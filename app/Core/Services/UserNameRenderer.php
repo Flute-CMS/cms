@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Database\Support\LoadedUsers;
 use Throwable;
 
 class UserNameRenderer
@@ -17,31 +20,25 @@ class UserNameRenderer
 
     public const PRIORITY_LOW = 10;
 
+    // The name is drawn inside lists that swap themselves: `hx-select="unset"` keeps their selector off the profile page.
+    private const NAVIGATION = ' hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true" hx-select="unset"';
+
     /**
-     * Global decorators applied to all users.
-     * Each entry: ['callback' => callable, 'position' => string, 'priority' => int]
-     *
      * @var array<int, array{callback: callable, position: string, priority: int}>
      */
     protected array $globalDecorators = [];
 
     /**
-     * Per-user decorators keyed by user ID.
-     *
      * @var array<int, array<int, array{callback: callable, position: string, priority: int}>>
      */
     protected array $userDecorators = [];
 
     /**
-     * Name transformers that modify the name text itself.
-     *
      * @var array<int, array{callback: callable, priority: int}>
      */
     protected array $nameTransformers = [];
 
     /**
-     * Register a global decorator that applies to every user.
-     *
      * The callback receives (User $user) and must return an HTML string (or empty string to skip).
      */
     public function addGlobalDecorator(
@@ -58,11 +55,6 @@ class UserNameRenderer
         return $this;
     }
 
-    /**
-     * Register a decorator for a specific user.
-     *
-     * The callback receives (User $user) and must return an HTML string (or empty string to skip).
-     */
     public function addUserDecorator(
         int $userId,
         callable $callback,
@@ -79,8 +71,6 @@ class UserNameRenderer
     }
 
     /**
-     * Register a name transformer that can modify the name text itself.
-     *
      * The callback receives (string $name, User $user) and must return the modified name string.
      */
     public function addNameTransformer(callable $callback, int $priority = self::PRIORITY_NORMAL): self
@@ -94,8 +84,43 @@ class UserNameRenderer
     }
 
     /**
-     * Render a fully decorated username as HTML.
-     *
+     * A role colour may be unreadable on one theme, so it moves toward that theme's text colour only as far as 4.5:1 requires.
+     * A browser without `light-dark()` keeps the plain colour.
+     */
+    public static function readableColor(string $hex): string
+    {
+        static $memo = [];
+
+        return $memo[$hex] ??= self::computeReadableColor($hex);
+    }
+
+    private static function computeReadableColor(string $hex): string
+    {
+        $on = static function (string $background, string $toward) use ($hex): string {
+            $out = $hex;
+            for (
+                $amount = 0.1;
+                $amount <= 1.0 && ProfileColorService::contrast($out, $background) < 4.5;
+                $amount += 0.1
+            ) {
+                $out = ProfileColorService::mixToward($hex, $toward, $amount) ?? $out;
+            }
+
+            return $out;
+        };
+
+        return (
+            'color: '
+            . $hex
+            . '; color: light-dark('
+            . $on('#f4f4f5', '#000000')
+            . ', '
+            . $on('#1a1b1e', '#ffffff')
+            . ')'
+        );
+    }
+
+    /**
      * @param User   $user     The user entity
      * @param string $class    Additional CSS class for the wrapper
      * @param bool   $withColor Whether to apply role color to the name
@@ -112,15 +137,21 @@ class UserNameRenderer
 
         $roleColor = $withColor ? $this->getUserRoleColor($user) : null;
         $colorStyle = $roleColor && preg_match('/^#[0-9A-Fa-f]{6}$/', $roleColor)
-            ? ' style="color: ' . e($roleColor) . '"'
+            ? ' style="' . e(self::readableColor($roleColor)) . '"'
             : '';
         $escapedName = e($name);
+        // Equipped nickname style; it keeps the role colour through `currentColor`.
+        $style = $user->getNicknameStyleClass();
+        $styleClass = $style === '' ? '' : ' ' . e($style);
 
-        $nameHtml = "<span class=\"user-name__text\"{$colorStyle}>{$escapedName}</span>";
+        $nameHtml = "<span class=\"user-name__text{$styleClass}\"{$colorStyle}>{$escapedName}</span>";
 
-        if ($link) {
-            $url = url('profile/' . $user->getUrl());
-            $nameHtml = "<a href=\"{$url}\" class=\"user-name__link\"{$colorStyle}>{$escapedName}</a>";
+        $url = $link ? $user->profileUrlForViewer() : null;
+
+        if ($url !== null) {
+            // The admin shell has no #main: a boosted link there would have no target.
+            $navigation = is_admin_path() ? '' : self::NAVIGATION;
+            $nameHtml = "<a href=\"{$url}\"{$navigation} data-user-card class=\"user-name__link{$styleClass}\"{$colorStyle}>{$escapedName}</a>";
         }
 
         $wrapperClass = 'user-name' . ( $class ? ' ' . e($class) : '' );
@@ -128,17 +159,11 @@ class UserNameRenderer
         return "<span class=\"{$wrapperClass}\">{$beforeHtml}{$nameHtml}{$afterHtml}</span>";
     }
 
-    /**
-     * Get just the plain text name after transformers (no HTML).
-     */
     public function getPlainName(User $user): string
     {
         return $this->transformName($user->name, $user);
     }
 
-    /**
-     * Get only the decorator HTML for a given position.
-     */
     public function getDecoratorsHtml(User $user, string $position = self::POSITION_AFTER): string
     {
         $decorators = $this->collectDecorators($user);
@@ -197,6 +222,8 @@ class UserNameRenderer
 
     protected function getUserRoleColor(User $user): ?string
     {
+        LoadedUsers::loadRoles($user);
+
         return $user->getPrimaryRole()?->color;
     }
 }

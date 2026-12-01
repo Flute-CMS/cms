@@ -40,7 +40,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ikona',
-                    'placeholder' => 'Zadejte ikonu (např. ph.regular.home)',
+                    'placeholder' => 'Zadejte ikonu (např. sl.linear.home)',
                     'help' => 'Identifikátor ikony (nepovinné)',
                 ],
                 'url' => [
@@ -65,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ikona',
-                    'placeholder' => 'Zadejte ikonu (např. ph.regular.discord-logo)',
-                    'help' => 'Identifikátor ikony, např. "ph.bold.discord-logo-bold"',
+                    'placeholder' => 'Zadejte ikonu (např. si.brands.discord)',
+                    'help' => 'Identifikátor ikony, např. "si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -81,6 +81,8 @@ return [
         'delete_social' => 'Opravdu chcete smazat tuto sociální síť?',
     ],
     'messages' => [
+        'url_invalid' => 'Odkaz začíná na /, # nebo https://',
+        'url_required' => 'Odkaz je povinný',
         'invalid_sort_data' => 'Neplatná data řazení.',
         'item_created' => 'Položka zápatí byla úspěšně vytvořena.',
         'item_updated' => 'Položka zápatí byla úspěšně aktualizována.',
@@ -90,5 +92,26 @@ return [
         'social_updated' => 'Sociální síť byla úspěšně aktualizována.',
         'social_deleted' => 'Sociální síť byla úspěšně smazána.',
         'social_not_found' => 'Sociální síť nebyla nalezena.',
+        'item_has_children' => 'Položku zápatí nelze smazat, protože obsahuje podřízené prvky.',
+    ],
+    'empty' => [
+        'title' => 'Žádné položky zápatí',
+        'sub' => 'Vytvořte položky, které se zobrazí v zápatí webu',
+        'socials' => [
+            'title' => 'Žádné odkazy na sociální sítě',
+            'sub' => 'Přidejte odkazy na své sociální sítě',
+        ],
+    ],
+    'position' => 'Pořadí',
+    'nothing_selected' => 'Nic není vybráno.',
+    'items_tab' => 'Hlavní položky',
+    'socials_tab' => 'Sociální sítě',
+    'add_item' => 'Přidat položku',
+    'add_social' => 'Přidat sociální síť',
+    'reorder_note_title' => 'Přetažením změníte pořadí',
+    'reorder_note_text' => 'Přetažením za úchyt změníte pořadí položek, nebo jednu přetáhněte na druhou a vnořte ji (maximálně dvě úrovně). Změny se ukládají automaticky.',
+    'tree_empty' => 'Zatím žádné položky zápatí. Vytvořte je pomocí „Přidat položku“.',
+    'preview' => [
+        'title' => 'Náhled zápatí',
     ],
 ];

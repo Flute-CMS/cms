@@ -50,7 +50,7 @@
         z-index: 5;
         opacity: 0;
         visibility: hidden;
-        transition: cubic-bezier(0.4, 0, 0.2, 1) var(--transition);
+        transition: var(--ease-std) var(--transition);
     }
 }
 
@@ -59,7 +59,7 @@
     background-color: transparent;
     border: 1px solid var(--transp-1);
     gap: 0.25rem;
-    transition: background-color 0.15s ease;
+    transition: background-color var(--dur-2) var(--ease-out);
 
     &:hover {
         background-color: var(--transp-1);
@@ -68,7 +68,7 @@
     .reorder-icon {
         color: var(--text-500);
         font-size: var(--h5);
-        transition: color 0.15s ease;
+        transition: color var(--dur-2) var(--ease-out);
     }
 
     &:hover .reorder-icon {
@@ -122,7 +122,7 @@
     background: transparent;
     color: var(--text-500);
     border-radius: var(--border05);
-    transition: all 0.15s ease;
+    transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
     cursor: pointer;
 
     &:hover {
@@ -151,7 +151,7 @@
         padding: 0;
         border-radius: var(--border05);
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 
         svg {
             font-size: 1rem;
@@ -179,10 +179,29 @@
     border: 1px solid var(--accent);
     border-radius: var(--border05);
     pointer-events: none;
-    animation: jc-pulse 1.2s ease-out 1;
+    animation: jc-pulse 1.2s var(--ease-out) 1;
 }
 
 @keyframes jc-pulse {
-    from { box-shadow: 0 0 0 0 rgba(50, 215, 75, 0.35); }
-    to { box-shadow: 0 0 0 10px rgba(0, 0, 0, 0); }
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--fui-success) 35%, transparent); }
+    to { box-shadow: 0 0 0 10px transparent; }
+}
+
+@media (max-width: 640px) {
+    .toggle-children,
+    .move-btn,
+    .sortable-toolbar .btn-link {
+        width: 40px;
+        height: 40px;
+    }
+
+    .sortable-toolbar {
+        gap: 0.125rem;
+        flex-wrap: wrap;
+    }
+
+    .reorder-handle {
+        min-width: 40px;
+        min-height: 40px;
+    }
 }

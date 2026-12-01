@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Annotations;
 
 use Attribute;

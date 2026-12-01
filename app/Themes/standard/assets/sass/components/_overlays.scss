@@ -1,0 +1,35 @@
+// Phones get the kit's bottom sheet (kit/css/overlay.css); only theme-specific dialog rules live here.
+.bottom-sheet.auth-modal .modal__body {
+    max-height: none;
+    overflow-y: auto;
+}
+
+// Settings paints its own surface edge to edge; the grabber row takes that colour.
+.bottom-sheet.user-settings-modal .modal__dialog {
+    background-color: var(--surface);
+}
+
+// The shared sheet (menus, account menu, notifications): its guests bring their own insets.
+#flute-sheet.bottom-sheet {
+    .modal__dialog {
+        padding-right: var(--space-3);
+        padding-bottom: var(--space-3);
+        padding-left: var(--space-3);
+    }
+
+    .modal__header {
+        padding: 0 var(--space-3);
+    }
+}
+
+// A kit popover aligned to its trigger (no arrow) gets a tighter body.
+.popover[data-popover-align] {
+    .popover__dialog {
+        padding: 12px 14px;
+    }
+
+    .popover__heading {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-semibold);
+    }
+}

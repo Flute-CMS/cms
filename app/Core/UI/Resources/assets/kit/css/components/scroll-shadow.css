@@ -1,0 +1,123 @@
+@layer components {
+  .scroll-shadow {
+    position: relative;
+    --scroll-shadow-size: 40px;
+    --scroll-shadow-scrollbar-size: 10px;
+  }
+  .scroll-shadow--vertical {
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--scrollbar-color);
+    scrollbar-gutter: var(--scrollbar-gutter);
+    overflow-y: auto;
+  }
+  .scroll-shadow--horizontal {
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--scrollbar-color);
+    scrollbar-gutter: var(--scrollbar-gutter);
+    overflow-x: auto;
+  }
+  .scroll-shadow--fade.scroll-shadow--vertical:where([data-top-scroll="true"], [data-bottom-scroll="true"], [data-top-bottom-scroll="true"]) {
+    mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
+    mask-position: left top, right top;
+    mask-repeat: no-repeat;
+    mask-size: calc(100% - var(--scroll-shadow-scrollbar-size)) 100%, var(--scroll-shadow-scrollbar-size) 100%;
+    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
+    -webkit-mask-position: left top, right top;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: calc(100% - var(--scroll-shadow-scrollbar-size)) 100%, var(--scroll-shadow-scrollbar-size) 100%;
+  }
+  .scroll-shadow--fade.scroll-shadow--vertical[data-top-scroll="true"] {
+    --scroll-linear-gradient: 0deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+  .scroll-shadow--fade.scroll-shadow--vertical[data-bottom-scroll="true"] {
+    --scroll-linear-gradient: 180deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+  .scroll-shadow--fade.scroll-shadow--vertical[data-top-bottom-scroll="true"] {
+    --scroll-linear-gradient: #000, #000, transparent 0, #000 var(--scroll-shadow-size),
+      #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+  .scroll-shadow--fade.scroll-shadow--horizontal:where([data-left-scroll="true"], [data-right-scroll="true"], [data-left-right-scroll="true"]) {
+    mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
+    mask-position: left top, left bottom;
+    mask-repeat: no-repeat;
+    mask-size: 100% calc(100% - var(--scroll-shadow-scrollbar-size)), 100% var(--scroll-shadow-scrollbar-size);
+    -webkit-mask-image: linear-gradient(var(--scroll-linear-gradient)), linear-gradient(#000, #000);
+    -webkit-mask-position: left top, left bottom;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: 100% calc(100% - var(--scroll-shadow-scrollbar-size)), 100% var(--scroll-shadow-scrollbar-size);
+  }
+  .scroll-shadow--fade.scroll-shadow--horizontal[data-left-scroll="true"] {
+    --scroll-linear-gradient: 270deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+  .scroll-shadow--fade.scroll-shadow--horizontal[data-right-scroll="true"] {
+    --scroll-linear-gradient: 90deg, #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+  .scroll-shadow--fade.scroll-shadow--horizontal[data-left-right-scroll="true"] {
+    --scroll-linear-gradient: to right, #000, #000, transparent 0, #000 var(--scroll-shadow-size),
+      #000 calc(100% - var(--scroll-shadow-size)), transparent;
+  }
+  .scroll-shadow--hide-scrollbar {
+    scrollbar-color: auto;
+    scrollbar-gutter: auto;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    --scroll-shadow-scrollbar-size: 0px;
+  }
+  .scroll-shadow-rail {
+    position: relative;
+    min-width: 0;
+  }
+  .scroll-shadow--horizontal[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+    scroll-snap-type: none;
+  }
+  .scroll-shadow--horizontal[data-dragging] > * {
+    pointer-events: none;
+  }
+  .scroll-shadow-rail__step {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    translate: 0 -50%;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    color: var(--foreground);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+  }
+  .scroll-shadow-rail__step::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: -45deg;
+    translate: -1px 0;
+  }
+  .scroll-shadow-rail__step--prev {
+    left: 4px;
+  }
+  .scroll-shadow-rail__step--prev::before {
+    rotate: 135deg;
+    translate: 1px 0;
+  }
+  .scroll-shadow-rail__step--next {
+    right: 4px;
+  }
+  @media (hover: hover) {
+    .scroll-shadow-rail:hover:has(> [data-left-scroll="true"], > [data-left-right-scroll="true"]) > .scroll-shadow-rail__step--prev,
+    .scroll-shadow-rail:hover:has(> [data-right-scroll="true"], > [data-left-right-scroll="true"]) > .scroll-shadow-rail__step--next {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}

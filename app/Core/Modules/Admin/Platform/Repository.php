@@ -1,13 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Countable;
 use Illuminate\Support\Arr;
 
-/**
- * Class Repository.
- */
 class Repository extends \Illuminate\Config\Repository implements Countable
 {
     /**
@@ -15,14 +14,9 @@ class Repository extends \Illuminate\Config\Repository implements Countable
      */
     protected $position = 0;
 
-    /**
-     * Create a new configuration repository.
-     *
-     * @return void
-     */
     public function __construct(iterable $items = [])
     {
-        $this->items = collect($items)->all();
+        parent::__construct(collect($items)->all());
     }
 
     /**
@@ -55,8 +49,6 @@ class Repository extends \Illuminate\Config\Repository implements Countable
         return $this;
     }
 
-    /**
-     */
     public function isEmpty(): bool
     {
         return $this->count() === 0;

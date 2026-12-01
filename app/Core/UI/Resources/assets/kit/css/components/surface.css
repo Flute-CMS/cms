@@ -1,0 +1,21 @@
+@layer components {
+  .surface {
+    position: relative;
+    color: var(--foreground);
+  }
+  .surface--transparent {
+    background-color: transparent;
+  }
+  .surface--default {
+    background-color: var(--surface);
+    color: var(--surface-foreground);
+  }
+  .surface--secondary {
+    background-color: var(--surface-secondary);
+    color: var(--surface-secondary-foreground);
+  }
+  .surface--tertiary {
+    background-color: var(--surface-tertiary);
+    color: var(--surface-tertiary-foreground);
+  }
+}

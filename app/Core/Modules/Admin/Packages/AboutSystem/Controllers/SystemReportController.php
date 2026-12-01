@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers;
 
 use Flute\Admin\Packages\AboutSystem\Controllers\Concerns\GeneratesEnvironmentInfo;
@@ -9,11 +11,11 @@ use Flute\Admin\Packages\AboutSystem\Controllers\Concerns\GeneratesQueriesAndVie
 use Flute\Admin\Packages\AboutSystem\Controllers\Concerns\GeneratesRequestInfo;
 use Flute\Admin\Packages\AboutSystem\Controllers\Concerns\GeneratesRoutesStats;
 use Flute\Admin\Packages\AboutSystem\Controllers\Concerns\ReportFormatting;
-use Flute\Admin\Packages\AboutSystem\Helpers\AboutSystemHelper;
 use Flute\Admin\Packages\Logs\Services\LogViewerService;
 use Flute\Core\ModulesManager\ModuleManager;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Theme\ThemeManager;
+use Flute\Core\Update\Package\IonCubePaths;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
@@ -51,7 +53,7 @@ class SystemReportController extends BaseController
 
         if (class_exists(\ZipArchive::class)) {
             $tmpFile = tempnam(sys_get_temp_dir(), 'flute_report_');
-            if (!is_string($tmpFile) || $tmpFile === '') {
+            if ($tmpFile === false) {
                 $tmpDir = storage_path('app/temp');
                 if (!is_dir($tmpDir)) {
                     @mkdir($tmpDir, 0o775, true);
@@ -61,11 +63,7 @@ class SystemReportController extends BaseController
             }
 
             $zip = new \ZipArchive();
-            if (
-                is_string($tmpFile)
-                && $tmpFile !== ''
-                && $zip->open($tmpFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true
-            ) {
+            if ($tmpFile !== false && $zip->open($tmpFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true) {
                 $zip->addFromString($basename . '.txt', $report);
                 $zip->close();
 
@@ -84,7 +82,7 @@ class SystemReportController extends BaseController
                 }
             }
 
-            if (is_string($tmpFile) && $tmpFile !== '') {
+            if ($tmpFile !== false) {
                 @unlink($tmpFile);
             }
         }
@@ -146,41 +144,10 @@ class SystemReportController extends BaseController
                 $lines[] = 'ionCube Version: ' . ioncube_loader_version();
             }
 
-            $encodedPaths = ini_get('ioncube.loader.encoded_paths');
-            $modulesPath = path('app/Modules');
-            $suggestedEncodedPath = AboutSystemHelper::normalizeFilesystemPathForComparison($modulesPath);
-            if ($suggestedEncodedPath === '') {
-                $suggestedEncodedPath = $modulesPath;
-            }
-
-            if ($encodedPaths) {
-                $lines[] = 'encoded_paths: ***SET***';
-
-                $paths = array_filter(array_map('trim', explode(PATH_SEPARATOR, $encodedPaths)));
-                $modulesConfigured = false;
-
-                foreach ($paths as $p) {
-                    if (AboutSystemHelper::ioncubeEncodedPathMatchesModulesDir($p, $modulesPath)) {
-                        $modulesConfigured = true;
-
-                        break;
-                    }
-                }
-
-                if ($modulesConfigured) {
-                    $lines[] = 'Status: OK - Modules path is configured in encoded_paths';
-                } else {
-                    $lines[] = '*** WARNING: Modules path NOT in encoded_paths! ***';
-                    $lines[] = '*** This causes ionCube to scan ALL files on EVERY request! ***';
-                    $lines[] = '*** Add Modules path to php.ini ioncube.loader.encoded_paths ***';
-                }
-            } else {
-                $lines[] = 'encoded_paths: NOT SET';
-                $lines[] = '*** WARNING: encoded_paths is not configured! ***';
-                $lines[] = '*** ionCube will scan ALL PHP files on EVERY request! ***';
-                $lines[] = '*** This SIGNIFICANTLY degrades performance! ***';
-                $lines[] = '*** Add Modules path to php.ini ioncube.loader.encoded_paths ***';
-            }
+            $recommendation = IonCubePaths::currentRecommendation(path('app/Modules'));
+            $lines[] = $recommendation === null
+                ? 'encoded_paths covers installed encoded modules'
+                : 'Suggested PHP configuration: ' . $recommendation;
         }
 
         $lines[] = '';

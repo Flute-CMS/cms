@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use Flute\Core\Services\PerformanceStatsService;
@@ -196,11 +198,11 @@ trait GeneratesRoutesStats
         $routeStats = [];
         foreach ($routes as $routeKey => $routeData) {
             $samples = $routeData['samples'] ?? [];
-            if (empty($samples)) {
+            $times = array_column($samples, 'time');
+            if ($times === []) {
                 continue;
             }
 
-            $times = array_column($samples, 'time');
             $dbTimes = array_column($samples, 'db_time');
             $dbQueries = array_column($samples, 'db_queries');
             $memories = array_column($samples, 'memory');

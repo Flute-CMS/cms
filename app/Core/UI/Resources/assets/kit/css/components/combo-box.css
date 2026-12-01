@@ -1,0 +1,185 @@
+@layer components {
+  .combo-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+    &[data-invalid="true"], &[aria-invalid="true"] {
+      [data-slot="description"] {
+        display: none;
+      }
+    }
+    [data-slot="label"] {
+      width: fit-content;
+    }
+    [data-slot="input"] {
+      min-width: 0px;
+      flex: 1;
+      &:has(+ .combo-box__trigger) {
+        padding-inline-end: calc(var(--spacing) * 7);
+      }
+      &:focus, &[data-focus] {
+        box-shadow: 0 0 0 calc(2px + 0px) var(--focus);
+        outline-style: none;
+        border-color: var(--field-border-focus);
+        background-color: var(--field-focus);
+      }
+      &:disabled, &[data-disabled], &[aria-disabled="true"] {
+        opacity: var(--disabled-opacity);
+        cursor: var(--cursor-disabled);
+        pointer-events: none;
+      }
+    }
+  }
+  .combo-box__input-group {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+  }
+  .combo-box__trigger {
+    position: absolute;
+    inset-inline-end: calc(var(--spacing) * 0);
+    top: calc(1 / 2 * 100%);
+    display: flex;
+    height: 100%;
+    flex-shrink: 0;
+    translate: 0 calc(calc(1 / 2 * 100%) * -1);
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding-inline-end: calc(var(--spacing) * 2);
+    color: var(--field-placeholder, var(--muted));
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--motion-duration-base);
+    transition-duration: var(--motion-duration-base);
+    -webkit-tap-highlight-color: transparent;
+    border-style: none;
+    background-color: transparent;
+    outline-style: none;
+    @media (hover: hover) {
+      &:hover, &[data-hovered="true"] {
+        color: var(--field-foreground, var(--foreground));
+      }
+    }
+    &:focus-visible:not(:focus), &[data-focus-visible="true"] {
+      border-radius: 0.25rem;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 calc(2px + 2px) var(--focus);
+      outline-style: none;
+    }
+    &[data-pressed="true"] {
+      opacity: 70%;
+    }
+    &:disabled, &[data-disabled], &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 50%;
+    }
+    [data-slot="combo-box-trigger-default-icon"] {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+      transition-property: transform, translate, scale, rotate;
+      transition-timing-function: var(--default-transition-timing-function);
+      transition-duration: var(--motion-duration-base);
+      transition-duration: var(--motion-duration-base);
+      &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+          transition-property: none;
+          &::before, &::after {
+            transition-property: none;
+          }
+        }
+      }
+    }
+    &[data-open="true"] [data-slot="combo-box-trigger-default-icon"] {
+      rotate: 180deg;
+    }
+  }
+  .combo-box__popover {
+    min-width: var(--trigger-width);
+    transform-origin: var(--trigger-anchor-point);
+    scroll-padding-block: var(--spacing);
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--scrollbar-color);
+    scrollbar-gutter: var(--scrollbar-gutter);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--overlay);
+    padding: 0px;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    border-radius: min(32px, var(--radius-3xl));
+    box-shadow: var(--shadow-overlay);
+    &:focus-visible:not(:focus), &[data-focus-visible="true"] {
+      outline-style: none;
+    }
+    &[data-entering="true"] {
+      animation: enter var(--motion-duration-base) var(--motion-ease-pop) 0s 1 normal none;
+      transition-duration: var(--motion-duration-base);
+      transition-timing-function: var(--motion-ease-standard);
+      --enter-opacity: calc(0/100);
+      --enter-opacity: 0;
+      --enter-scale: calc(95*1%);
+      --enter-scale: .95;
+      &[data-placement="top"] {
+        --enter-translate-y: calc(1*var(--spacing));
+      }
+      &[data-placement="bottom"] {
+        --enter-translate-y: calc(1*var(--spacing)*-1);
+      }
+      &[data-placement="left"] {
+        --enter-translate-x: calc(1*var(--spacing));
+      }
+      &[data-placement="right"] {
+        --enter-translate-x: calc(1*var(--spacing)*-1);
+      }
+    }
+    &[data-exiting="true"] {
+      animation: exit var(--motion-duration-fast) var(--motion-ease-in) 0s 1 normal none;
+      transition-duration: var(--motion-duration-fast);
+      transition-timing-function: var(--motion-ease-standard);
+      --exit-scale: calc(95*1%);
+      --exit-scale: .95;
+      --exit-opacity: 0;
+    }
+    &[data-exiting="true"], &[data-entering="true"] {
+      transition-property: opacity,transform;
+      transition-timing-function: var(--default-transition-timing-function);
+      transition-duration: var(--default-transition-duration);
+      will-change: opacity,transform;
+    }
+    & [data-slot="popover-overlay-arrow"] {
+      fill: var(--overlay);
+    }
+    &[data-placement="bottom"] [data-slot="popover-overlay-arrow"] {
+      rotate: 180deg;
+    }
+    &[data-placement="left"] [data-slot="popover-overlay-arrow"] {
+      rotate: -90deg;
+    }
+    &[data-placement="right"] [data-slot="popover-overlay-arrow"] {
+      rotate: 90deg;
+    }
+    [data-slot="list-box"] {
+      padding: calc(var(--spacing) * 1.5);
+      outline-style: none;
+    }
+    [data-slot="list-box-item"] {
+      padding-inline: calc(var(--spacing) * 2.5);
+      [data-slot="list-box-item-indicator--checkmark"] {
+        transition-property: none;
+      }
+    }
+  }
+  .combo-box--full-width {
+    width: 100%;
+  }
+  .combo-box__input-group--full-width {
+    width: 100%;
+  }
+}

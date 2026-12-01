@@ -1,0 +1,108 @@
+{
+    "key": "scpsl",
+    "order": 5,
+    "label": { "ru": "SCP: Secret Laboratory", "en": "SCP: Secret Laboratory" },
+    "hint": { "ru": "Стерильная «лабораторная» тема, красный сигнальный акцент", "en": "Sterile lab theme, red warning accent" },
+    "theme": {
+        "preset": "flute.neutral",
+        "fonts": { "body": "geist", "display": "geist" },
+        "delta": {
+            "accent": "#d7263d",
+            "accent.foreground": "#ffffff",
+            "background": { "light": "#f6f7f8", "dark": "#0b0c0d" },
+            "surface": { "light": "#ffffff", "dark": "#131516" },
+            "radius.scale": "none",
+            "shape": "stepped",
+            "surface.style": "bordered",
+            "density": "normal"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": ["home"],
+            "title": { "ru": "Главная", "en": "Home" },
+            "description": {
+                "ru": "Серверы SCP: Secret Laboratory с активной администрацией, ивентами и дружным комьюнити.",
+                "en": "SCP: Secret Laboratory servers with active staff, events and a friendly community."
+            },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.spotlight",
+                    "settings": {
+                        "title": { "ru": "Комплекс ждёт персонал", "en": "The facility needs staff" },
+                        "subtitle": { "ru": "Класс-D, учёные, МОГ или SCP: каждый раунд новая история. Честные правила, ивенты и администрация онлайн.", "en": "Class-D, scientists, MTF or SCPs: every round is a new story. Fair rules, events and staff online." },
+                        "cta_label": { "ru": "Выбрать сервер", "en": "Pick a server" },
+                        "cta_url": "@servers"
+                    }
+                },
+                {
+                    "type": "@servers", "preset": "servers.board",
+                    "settings": {
+                        "title": { "ru": "Серверы", "en": "Servers" },
+                        "subtitle": { "ru": "Найди сервер во внутреннем браузере игры по названию.", "en": "Find the server in the in-game browser by its name." },
+                        "limit": "6"
+                    }
+                },
+                {
+                    "type": "feature-cards", "preset": "feature-cards.grid",
+                    "settings": {
+                        "title": { "ru": "Почему у нас", "en": "Why play here" },
+                        "columns": "3",
+                        "cards": [
+                            { "icon": "sl.linear.test-tube", "title": { "ru": "Ивенты и RP", "en": "Events and RP" }, "text": { "ru": "Тематические раунды, ролевые ивенты и уникальные режимы по выходным.", "en": "Themed rounds, roleplay events and unique modes every weekend." } },
+                            { "icon": "sl.linear.shield-check", "title": { "ru": "Админы онлайн", "en": "Staff online" }, "text": { "ru": "Следим за тимингом и гриферами, жалобы решаются прямо в раунде.", "en": "We watch for teaming and griefers, and reports are handled mid-round." } },
+                            { "icon": "sl.linear.headphones-round-sound", "title": { "ru": "Голосовое общение", "en": "Proximity voice" }, "text": { "ru": "Договаривайся, обманывай и выживай. Голос решает.", "en": "Negotiate, bluff and survive. Your voice decides." } }
+                        ]
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": { "ru": "Частые вопросы", "en": "FAQ" },
+                        "open_first": "1",
+                        "items": [
+                            { "question": { "ru": "Как найти сервер?", "en": "How do I find the server?" }, "answer": { "ru": "Открой список серверов в игре и найди нас по названию из блока выше.", "en": "Open the in-game server list and search for the name shown above." } },
+                            { "question": { "ru": "Что такое тиминг?", "en": "What counts as teaming?" }, "answer": { "ru": "Сговор враждебных классов против остальных. На наших серверах он запрещён, подробности в правилах.", "en": "Hostile classes working together against everyone else. It's not allowed here. See the rules." } },
+                            { "question": { "ru": "Как попасть в администрацию?", "en": "How do I join the staff?" }, "answer": { "ru": "Следи за набором в сообществе, заявки открываем пару раз в месяц.", "en": "Watch the community for staff openings. Applications open a couple of times a month." } }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": ["rules", "server-rules"],
+            "title": { "ru": "Правила", "en": "Rules" },
+            "description": { "ru": "Правила серверов SCP:SL: тиминг, поведение SCP, голосовой чат.", "en": "SCP:SL server rules: teaming, SCP conduct, voice chat." },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.quiet",
+                    "settings": {
+                        "title": { "ru": "Протокол поведения", "en": "Code of conduct" },
+                        "subtitle": { "ru": "Соблюдай протокол, и комплекс останется весёлым местом для всех.", "en": "Follow protocol and the facility stays fun for everyone." }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Раунд</h2><ul><li>Тиминг враждебных классов запрещён.</li><li>Не убивай союзников намеренно и не мешай им в лифтах и дверях.</li><li>SCP не прячутся весь раунд и не стоят AFK.</li></ul><h2>Голос и чат</h2><ul><li>Без криков, саундпадов и оскорблений.</li><li>Не раскрывай информацию из спектатора.</li></ul><h2>Наказания</h2><p>Предупреждение, кик или бан по решению администратора в раунде.</p>",
+                            "en": "<h2>The round</h2><ul><li>Teaming between hostile classes is not allowed.</li><li>Don't kill teammates on purpose or block them in lifts and doors.</li><li>SCPs don't hide all round or stand AFK.</li></ul><h2>Voice and chat</h2><ul><li>No screaming, soundboards or insults.</li><li>Don't ghost information from spectator mode.</li></ul><h2>Punishments</h2><p>A warning, kick or ban, decided by the staff in the round.</p>"
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": { "ru": "Вопросы", "en": "Questions" },
+                        "open_first": "",
+                        "items": [
+                            { "question": { "ru": "Как обжаловать бан?", "en": "How do I appeal a ban?" }, "answer": { "ru": "Напиши в сообществе: SteamID, дата и сервер. Ответим в течение суток.", "en": "Message the community with your SteamID, date and server. We reply within a day." } }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

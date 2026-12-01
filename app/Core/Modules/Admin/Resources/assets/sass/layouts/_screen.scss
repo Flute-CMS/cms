@@ -1,0 +1,15 @@
+
+.flute-ui-page--legacy {
+    gap: 1rem;
+
+    .row > [class^='col'],
+    .row > [class*=' col'] {
+        min-width: 0;
+    }
+}
+
+.icon-container {
+    border-radius: var(--radius-full);
+    background-color: var(--transp-1);
+    padding: 10px;
+}

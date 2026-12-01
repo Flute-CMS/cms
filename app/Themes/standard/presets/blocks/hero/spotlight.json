@@ -1,0 +1,19 @@
+{
+    "key": "hero.spotlight",
+    "version": "1.0.0",
+    "type": "hero",
+    "label": "studio.blocks.hero.spotlight",
+    "layout": {
+        "width": "normal",
+        "rhythm": "xl",
+        "media": "background",
+        "align": "center"
+    },
+    "style": {
+        "surface": "none",
+        "radius": "l",
+        "titleScale": "xl",
+        "divider": "none",
+        "effect": "none"
+    }
+}

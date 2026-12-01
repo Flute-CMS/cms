@@ -10,74 +10,68 @@ use Cycle\Annotated\Annotation\Relation\ManyToMany;
 use Cycle\ORM\Entity\Behavior;
 
 #[Entity]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class PageBlock extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "Page", nullable: false)]
+    #[BelongsTo(target: 'Page', nullable: false)]
     public Page $page;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $widget;
 
-    #[Column(type: "json")]
+    #[Column(type: 'json')]
     public string $gridstack = '{}';
 
-    #[Column(type: "json")]
+    #[Column(type: 'json')]
     public string $settings = '{}';
 
-    #[Column(type: "json", nullable: true)]
+    #[Column(type: 'json', nullable: true)]
     public ?string $conditions = null;
 
-    #[ManyToMany(target: "Permission", through: "PageBlockPermission")]
+    #[ManyToMany(target: 'Permission', through: 'PageBlockPermission')]
     public array $permissions;
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
-    public function getId() : int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getPage() : Page
+    public function getPage(): Page
     {
         return $this->page;
     }
 
-    public function setPage(Page $page) : void
+    public function setPage(Page $page): void
     {
         $this->page = $page;
     }
 
-    public function getWidget() : string
+    public function getWidget(): string
     {
         return $this->widget;
     }
 
-    public function setWidget(string $widget) : void
+    public function setWidget(string $widget): void
     {
         $this->widget = $widget;
     }
 
-    public function getSettings() : string
+    public function getSettings(): string
     {
         return $this->settings;
     }
 
-    public function setSettings(string $settings) : void
+    public function setSettings(string $settings): void
     {
         $this->settings = $settings;
     }

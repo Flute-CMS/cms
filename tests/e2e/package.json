@@ -1,0 +1,12 @@
+{
+  "name": "flute-e2e",
+  "private": true,
+  "description": "Standalone (out-of-CI) Playwright e2e for the live Flute site: main template, modals, admin, installer.",
+  "scripts": {
+    "ensure": "node scripts/ensure.mjs",
+    "test": "npm run ensure && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49"
+  }
+}

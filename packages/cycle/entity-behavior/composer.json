@@ -1,0 +1,59 @@
+{
+    "name": "cycle/entity-behavior",
+    "version": "1.7.1",
+    "description": "Provides a collection of attributes that add behaviors to Cycle ORM entities",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://cycle-orm.dev",
+    "support": {
+        "issues": "https://github.com/cycle/entity-behavior/issues",
+        "source": "https://github.com/cycle/entity-behavior",
+        "docs": "https://cycle-orm.dev/docs",
+        "chat": "https://discord.gg/spiralphp"
+    },
+    "authors": [
+        {
+            "name": "Anton Titov (wolfy-j)",
+            "email": "wolfy-j@spiralscout.com"
+        },
+        {
+            "name": "Aleksei Gagarin (roxblnfk)",
+            "email": "alexey.gagarin@spiralscout.com"
+        },
+        {
+            "name": "Pavel Butchnev (butschster)",
+            "email": "pavel.buchnev@spiralscout.com"
+        },
+        {
+            "name": "Maksim Smakouz (msmakouz)",
+            "email": "maksim.smakouz@spiralscout.com"
+        }
+    ],
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/cycle"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "psr/event-dispatcher": "^1",
+        "cycle/database": "^2.14",
+        "cycle/orm": "^2.10",
+        "cycle/schema-builder": "^2.8",
+        "psr/container": "^1.0|^2.0",
+        "yiisoft/injector": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cycle\\ORM\\Entity\\Behavior\\": "src/"
+        }
+    },
+    "extra": {
+        "flute-fork": {
+            "upstream": "https://github.com/cycle/entity-behavior",
+            "base": "1.7.1",
+            "commit": "0b37f187140ea99ecd9bcc07bddb3f489522c437"
+        }
+    }
+}

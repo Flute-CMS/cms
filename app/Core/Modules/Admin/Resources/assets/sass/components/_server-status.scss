@@ -1,4 +1,4 @@
-﻿
+
 .sq {
     margin-bottom: 1rem;
     overflow: hidden;
@@ -9,7 +9,7 @@
 
 .sq__list {
     background: var(--transp-03);
-    border-radius: 10px;
+    border-radius: var(--fui-radius-md);
     overflow: hidden;
 
     & + & {
@@ -33,7 +33,7 @@
 .sq__label {
     color: var(--text);
     flex-shrink: 0;
-    line-height: 1.35;
+    line-height: var(--leading-snug);
 }
 
 .sq__val {
@@ -87,16 +87,15 @@
 .sq__avatar {
     width: 22px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: var(--fui-radius-xs);
     background: var(--transp-1);
     color: var(--text-500);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     flex-shrink: 0;
-    text-transform: uppercase;
 }
 
 .sq__item--more {
@@ -145,8 +144,8 @@
         align-items: center;
         gap: 6px;
         padding: 5px 10px;
-        border-radius: 6px;
-        transition: all 0.15s ease;
+        border-radius: var(--fui-radius-xs);
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 
         &.is-active {
             .db-wizard__num {
@@ -156,7 +155,7 @@
 
             .db-wizard__label {
                 color: var(--text);
-                font-weight: 500;
+                font-weight: var(--weight-medium);
             }
         }
 
@@ -191,9 +190,9 @@
         align-items: center;
         justify-content: center;
         font-size: 14px;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         flex-shrink: 0;
-        transition: all 0.15s ease;
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 
         i {
             font-size: 9px;
@@ -203,7 +202,7 @@
     &__label {
         font-size: 12px;
         white-space: nowrap;
-        transition: color 0.15s ease;
+        transition: color var(--dur-2) var(--ease-out);
         text-align: center;
         color: var(--text-500);
     }
@@ -229,6 +228,44 @@
             font-size: 14px;
             margin-top: 1px;
             color: var(--text-600);
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .sq {
+        font-size: 12px;
+    }
+
+    .sq__item {
+        padding: 0 10px;
+        gap: 8px;
+    }
+
+    .sq__list--players .sq__item--player {
+        padding: 0 10px;
+    }
+
+    .db-wizard {
+        &__steps {
+            gap: 4px;
+        }
+
+        &__step {
+            padding: 5px 2px;
+            gap: 5px;
+        }
+
+        &__num {
+            width: 32px;
+            height: 32px;
+            font-size: 13px;
+        }
+
+        &__label {
+            font-size: 11px;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
     }
 }

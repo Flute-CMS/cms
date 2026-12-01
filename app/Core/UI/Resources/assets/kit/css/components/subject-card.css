@@ -1,0 +1,187 @@
+@layer components {
+  .name-line {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2em var(--spacing);
+    min-width: 0;
+    max-width: 100%;
+    max-height: 1.6em;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+
+  .name-line > .user-name {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Wrapping drops badges that do not fit; after a leading tag it would drop the name itself. */
+  .name-line:has(> .name-line__tag:first-child) {
+    flex-wrap: nowrap;
+  }
+
+  .name-line:has(> .name-line__tag:first-child) > .user-name {
+    min-width: 4em;
+  }
+
+  .name-line__tag {
+    flex: none;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .name-line__badge {
+    display: inline-flex;
+    flex: none;
+    font-size: 1em;
+  }
+
+  /* A provider's own colour, pinned per theme so any hue stays readable. */
+  .name-line__badge[style] {
+    color: oklch(from var(--name-badge-color) 0.52 min(c, 0.17) h);
+  }
+
+  [data-theme='dark'] .name-line__badge[style] {
+    color: oklch(from var(--name-badge-color) 0.8 min(c, 0.15) h);
+  }
+
+  .name-line__badge svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  .name-line__badge--image img {
+    display: block;
+    height: 1.4em;
+    width: auto;
+    max-width: 3.5em;
+    object-fit: contain;
+  }
+
+  .card-lines {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .card-lines__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .card-lines__label {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    color: var(--muted);
+  }
+
+  .card-lines__label svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .card-lines__value {
+    margin: 0;
+    min-width: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .quick-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .fields-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .fields-stack__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 1.5);
+  }
+
+  .fields-stack__field[hidden] {
+    display: none;
+  }
+
+  /* an error line with nothing to say is not a row of the stack: it would double the gap */
+  .fields-stack .field-error:empty {
+    display: none;
+  }
+
+  .fields-stack .toggle-button-group {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    row-gap: calc(var(--spacing) * 1);
+  }
+
+  .fields-stack .switch__label {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .fields-stack__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  /* a row of choices needs the room: the form's modal widens instead of wrapping it */
+  .modal__dialog:has(.fields-stack .toggle-button-group) {
+    max-width: var(--container-lg);
+  }
+
+  /* wide: the row wraps and nothing scrolls, so focus rings are not clipped */
+  .fields-stack__field > .fields-stack__segment {
+    overflow: visible;
+  }
+
+  @media (width < 40rem) {
+    .fields-stack__field > .fields-stack__segment {
+      overflow-x: auto;
+      margin: -3px;
+      padding: 3px;
+    }
+
+    .fields-stack__segment .toggle-button-group {
+      flex-wrap: nowrap;
+      max-width: none;
+    }
+
+    .fields-stack__segment .toggle-button-group > * {
+      flex: none;
+    }
+
+    .modal__dialog .fields-stack__actions {
+      position: sticky;
+      /* covers the scroll area's own 3px inset: no field shows through under the buttons */
+      bottom: -3px;
+      z-index: 1;
+      margin-inline: -3px;
+      padding: calc(var(--spacing) * 3) 3px 3px;
+      background-color: var(--overlay);
+    }
+
+    .modal__dialog .fields-stack__actions .button {
+      flex: 1;
+    }
+  }
+}

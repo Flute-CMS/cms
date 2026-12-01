@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Traits;
 
 use DI\DependencyException;
@@ -9,9 +11,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 
 trait LangTrait
 {
-    /**
-     */
-    public ?string $lang = null;
+    protected ?string $lang = null;
 
     /**
      * @throws DependencyException

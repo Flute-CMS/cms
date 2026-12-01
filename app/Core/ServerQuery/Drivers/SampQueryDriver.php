@@ -1,193 +1,96 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServerQuery\Drivers;
 
 use Flute\Core\ServerQuery\QueryDriverInterface;
+use Flute\Core\ServerQuery\QueryFailure;
 use Flute\Core\ServerQuery\QueryResult;
+use Flute\Core\ServerQuery\Support\ByteReader;
+use Flute\Core\ServerQuery\Support\GameText;
+use Flute\Core\ServerQuery\Transport\UdpSocket;
 
 /**
- * SA-MP / open.mp Query Protocol.
+ * SA-MP / open.mp: `SAMP` + server IPv4 + port + opcode; `i` = info, `c` = player names and scores.
  *
  * @link https://www.open.mp/docs/tutorials/QueryMechanism
  */
 class SampQueryDriver implements QueryDriverInterface
 {
-    private const MAGIC = 'SAMP';
+    private const HEADER_LENGTH = 11;
 
-    private const OPCODE_INFO = 'i';
-
-    private const OPCODE_PLAYERS_DETAILED = 'd';
+    /** Servers stay silent on the player list above this many players. */
+    private const MAX_LISTED = 100;
 
     public function query(string $ip, int $port, int $timeout = 3, array $settings = []): QueryResult
     {
-        $result = new QueryResult();
-        $result->game = 'samp';
+        $address = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false ? $ip : gethostbyname($ip);
+        if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            throw new QueryFailure(QueryResult::ERROR_CLOSED, "cannot resolve {$ip}");
+        }
 
-        $address = "udp://{$ip}:{$port}";
-        $socket = @stream_socket_client($address, $errno, $errstr, $timeout);
+        $header =
+            'SAMP'
+            . implode('', array_map(static fn(string $o): string => chr((int) $o), explode('.', $address)))
+            . pack('v', $port);
+        $socket = UdpSocket::open($address, $port, $timeout);
+        $reply = static fn(string $opcode): \Closure => static fn(string $p): bool => str_starts_with(
+            $p,
+            $header . $opcode,
+        );
 
-        if (!$socket) {
-            logs()->warning("SampQuery: connect failed for {$address} (errno={$errno}: {$errstr})");
+        $result = self::parseInfo($socket->request($header . 'i', $reply('i')));
 
+        if ($result->players < 1 || $result->players > self::MAX_LISTED) {
             return $result;
         }
 
-        stream_set_blocking($socket, true);
-        stream_set_timeout($socket, $timeout);
-
         try {
-            $header = $this->buildHeader($ip, $port);
-
-            // Query server info (opcode 'i')
-            fwrite($socket, $header . self::OPCODE_INFO);
-            $response = @fread($socket, 4096);
-
-            if ($response === false || strlen($response) < 11) {
-                logs()->debug("SampQuery: no response from {$address}");
-
-                return $result;
-            }
-
-            // Verify SAMP signature
-            if (substr($response, 0, 4) !== self::MAGIC) {
-                return $result;
-            }
-
-            $offset = 11; // Skip 11-byte header echo
-
-            if (( $offset + 1 ) > strlen($response)) {
-                return $result;
-            }
-
-            $hasPassword = ord($response[$offset++]);
-
-            if (( $offset + 4 ) > strlen($response)) {
-                return $result;
-            }
-
-            $result->players = unpack('v', substr($response, $offset, 2))[1];
-            $offset += 2;
-            $result->maxPlayers = unpack('v', substr($response, $offset, 2))[1];
-            $offset += 2;
-
-            // Hostname
-            if (( $offset + 4 ) <= strlen($response)) {
-                $hostnameLen = unpack('V', substr($response, $offset, 4))[1];
-                $offset += 4;
-
-                if (( $offset + $hostnameLen ) <= strlen($response)) {
-                    $result->hostname = substr($response, $offset, $hostnameLen);
-                    $offset += $hostnameLen;
-                }
-            }
-
-            // Gamemode
-            if (( $offset + 4 ) <= strlen($response)) {
-                $modeLen = unpack('V', substr($response, $offset, 4))[1];
-                $offset += 4;
-
-                if (( $offset + $modeLen ) <= strlen($response)) {
-                    $result->map = substr($response, $offset, $modeLen);
-                    $offset += $modeLen;
-                }
-            }
-
-            // Language
-            if (( $offset + 4 ) <= strlen($response)) {
-                $langLen = unpack('V', substr($response, $offset, 4))[1];
-                $offset += 4;
-
-                if (( $offset + $langLen ) <= strlen($response)) {
-                    $result->additional['language'] = substr($response, $offset, $langLen);
-                }
-            }
-
-            $result->online = true;
-            $result->additional['password'] = $hasPassword;
-
-            // Query detailed player list (opcode 'd')
-            $result->playersData = $this->queryPlayers($socket, $header);
-        } finally {
-            fclose($socket);
+            // `c`, not `d`: many open.mp servers leave `d` unanswered, and the ping it adds is not shown.
+            $result->playersData = self::parsePlayers($socket->request($header . 'c', $reply('c'), 1));
+        } catch (QueryFailure) {
+            // The list is extra; the info answer stands.
+            return $result;
         }
 
         return $result;
     }
 
-    /**
-     * @return array<int, array{name: string, score: int, time: float}>
-     */
-    private function queryPlayers($socket, string $header): array
+    public static function parseInfo(string $packet): QueryResult
     {
-        fwrite($socket, $header . self::OPCODE_PLAYERS_DETAILED);
-        $response = @fread($socket, 65535);
-
-        if ($response === '' || strlen($response) < 13) {
-            return [];
+        if (!str_starts_with($packet, 'SAMP') || strlen($packet) < ( self::HEADER_LENGTH + 5 )) {
+            throw new QueryFailure(QueryResult::ERROR_WRONG_PROTOCOL);
         }
 
-        $offset = 11; // Skip header echo
+        $reader = new ByteReader(substr($packet, self::HEADER_LENGTH));
+        $string = static fn(): string => GameText::strip($reader->bytes($reader->uint32le()));
 
-        if (( $offset + 2 ) > strlen($response)) {
-            return [];
-        }
+        $result = new QueryResult();
+        $result->online = true;
+        $result->game = 'samp';
+        $result->password = $reader->uint8() === 1;
+        $result->players = $reader->uint16le();
+        $result->maxPlayers = $reader->uint16le();
+        $result->hostname = $string();
+        $result->mode = $string();
+        $result->additional['language'] = $string();
 
-        $playerCount = unpack('v', substr($response, $offset, 2))[1];
-        $offset += 2;
+        return $result;
+    }
 
+    /** @return list<array{name: string, score: int, time: float}> */
+    public static function parsePlayers(string $packet): array
+    {
+        $reader = new ByteReader(substr($packet, self::HEADER_LENGTH));
+        $count = $reader->uint16le();
         $players = [];
 
-        for ($i = 0; $i < $playerCount; $i++) {
-            if (( $offset + 1 ) > strlen($response)) {
-                break;
-            }
-
-            $playerId = ord($response[$offset++]);
-
-            if (( $offset + 1 ) > strlen($response)) {
-                break;
-            }
-
-            $nameLen = ord($response[$offset++]);
-
-            if (( $offset + $nameLen ) > strlen($response)) {
-                break;
-            }
-
-            $name = substr($response, $offset, $nameLen);
-            $offset += $nameLen;
-
-            if (( $offset + 8 ) > strlen($response)) {
-                break;
-            }
-
-            $score = unpack('l', substr($response, $offset, 4))[1];
-            $offset += 4;
-
-            $ping = unpack('V', substr($response, $offset, 4))[1];
-            $offset += 4;
-
-            $players[] = [
-                'name' => $name,
-                'score' => $score,
-                'time' => (float) $ping,
-            ];
+        for ($i = 0; $i < $count && !$reader->done(); $i++) {
+            $name = GameText::strip($reader->bytes($reader->uint8()));
+            $players[] = ['name' => $name, 'score' => $reader->int32le(), 'time' => 0.0];
         }
 
         return $players;
-    }
-
-    private function buildHeader(string $ip, int $port): string
-    {
-        $header = self::MAGIC;
-
-        foreach (explode('.', $ip) as $octet) {
-            $header .= chr((int) $octet);
-        }
-
-        $header .= chr($port & 0xFF);
-        $header .= chr(( $port >> 8 ) & 0xFF);
-
-        return $header;
     }
 }

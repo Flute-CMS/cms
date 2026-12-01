@@ -1,0 +1,21 @@
+{
+    "key": "cta-banner.quiet",
+    "version": "1.0.0",
+    "type": "cta-banner",
+    "label": "studio.blocks.cta_banner.quiet",
+    "layout": {
+        "width": "normal",
+        "rhythm": "m",
+        "align": "start"
+    },
+    "style": {
+        "surface": "soft",
+        "radius": "m",
+        "titleScale": "m",
+        "divider": "line",
+        "effect": "none"
+    },
+    "settings": {
+        "accent": ""
+    }
+}

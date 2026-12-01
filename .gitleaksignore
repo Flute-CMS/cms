@@ -1,0 +1,2 @@
+# A fixture password of an integration test, not a credential.
+f3b25f86b565559cdd9c192573015612fc0ad56f:tests/Integration/Core/InstallerOwnerGateTest.php:generic-api-key:26

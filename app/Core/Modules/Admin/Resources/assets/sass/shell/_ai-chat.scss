@@ -1,0 +1,1426 @@
+// Flute AI conversation kit. Values come from Vercel AI Elements,
+// Streamdown and assistant-ui (see UI/Resources/assets/third-party/LICENSES/
+// THIRD_PARTY.md), translated to admin tokens: surfaces are tone and fill,
+// never a border plus a shadow; the accent appears on the primary action and
+// on the thinking shimmer only.
+
+.flute-ai-log {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.flute-ai-log:empty {
+    display: none;
+}
+
+@keyframes flute-ai-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+.flute-ai-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-size: var(--ai-fs-prose);
+    line-height: var(--ai-lh-prose);
+    color: var(--ui-color-text);
+
+    &.is-new {
+        animation: flute-ai-in var(--dur-2) var(--ease-pop) both;
+    }
+
+    &.is-user {
+        align-self: flex-end;
+        align-items: flex-end;
+        max-width: min(80%, 40rem);
+    }
+
+    &.is-assistant {
+        align-self: stretch;
+    }
+
+    &.is-user + .flute-ai-msg.is-assistant {
+        margin-top: -8px;
+    }
+
+    &.is-assistant + .flute-ai-msg.is-user {
+        margin-top: 16px;
+    }
+
+    // Long threads: answers off screen skip layout and paint.
+    &.is-assistant:not(:last-child) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 240px;
+    }
+}
+
+.flute-ai-msg__content {
+    padding: 8px 14px;
+    border-radius: var(--fui-radius-xl);
+    background: var(--ui-color-fill);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.flute-ai-msg__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.flute-ai-msg__body:empty {
+    display: none;
+}
+
+.flute-ai-msg__ctx {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+
+    span {
+        max-width: 100%;
+        overflow: hidden;
+        padding: 2px 8px;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill);
+        font-size: var(--ai-fs-xs);
+        line-height: 1.5;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-ai-msg__files {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+
+    img {
+        max-width: 220px;
+        max-height: 180px;
+        border-radius: var(--fui-radius-md);
+        outline: 1px solid var(--ai-img-edge);
+        outline-offset: -1px;
+    }
+}
+
+.flute-ai-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin: -2px 0 0 -6px;
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.flute-ai-msg.is-user > .flute-ai-actions {
+    margin: -2px -6px 0 0;
+}
+
+.flute-ai-msg:hover > .flute-ai-actions,
+.flute-ai-msg:focus-within > .flute-ai-actions,
+.flute-ai-msg.is-assistant:last-child > .flute-ai-actions {
+    opacity: 1;
+}
+
+.flute-shell button.flute-ai-act {
+    display: inline-grid;
+    place-items: center;
+    width: var(--ai-h);
+    height: var(--ai-h);
+    border-radius: var(--fui-radius-xs);
+    color: var(--ui-color-text-muted);
+    transition:
+        color var(--dur-2) var(--ease-out),
+        background-color var(--dur-2) var(--ease-out),
+        transform var(--dur-1) var(--ease-out);
+
+    svg {
+        width: var(--ai-ic);
+        height: var(--ai-ic);
+    }
+
+    &:hover:not(:disabled) {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(var(--press-scale));
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+    &.is-on {
+        color: var(--ui-color-text);
+    }
+
+    &.is-done svg {
+        animation: flute-ai-pop var(--dur-3) var(--ease-pop);
+    }
+}
+
+@keyframes flute-ai-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+}
+
+.flute-shell .flute-ai-msg:not(:last-child) button.flute-ai-act--retry {
+    display: none;
+}
+
+.flute-shell button.flute-ai-act--undo {
+    color: var(--ui-color-text);
+}
+
+.flute-ai-actions__pager {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--ai-fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-color-text-muted);
+
+    .is-prev svg {
+        transform: rotate(90deg);
+    }
+
+    .is-next svg {
+        transform: rotate(-90deg);
+    }
+}
+
+.flute-ai-md {
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+
+    p { margin: 0 0 0.75em; }
+
+    h1, h2, h3, h4, h5, h6 {
+        margin: 1.3em 0 0.5em;
+        font-weight: 600;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+        color: var(--ui-color-text);
+    }
+
+    h1 { font-size: 1.3em; }
+    h2 { font-size: 1.15em; }
+    h3 { font-size: 1.05em; }
+    h4 { font-size: 1em; }
+    h5, h6 { font-size: 0.92em; color: var(--ui-color-text-muted); }
+
+    ol, ul { margin: 0.6em 0; padding-left: 1.4em; }
+    ul { list-style: disc; }
+    ol { list-style: decimal; }
+    li { margin: 0.25em 0; }
+    li > p { margin: 0 0 0.35em; }
+    li > ul, li > ol { margin: 0.3em 0; }
+    li::marker { color: var(--ui-color-text-muted); }
+
+    strong, b { font-weight: 600; }
+
+    a {
+        color: var(--ui-color-accent-ink);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 2px;
+        transition: text-decoration-color var(--dur-2) var(--ease-out);
+
+        &:hover { text-decoration-color: currentColor; }
+    }
+
+    :not(pre) > code {
+        padding: 0.08em 0.34em;
+        border-radius: var(--fui-radius-2xs);
+        background: color-mix(in srgb, var(--ui-color-fill) 65%, transparent);
+        font-family: var(--ai-font-code);
+        font-size: 0.84em;
+        font-weight: 400;
+        color: color-mix(in srgb, var(--ui-color-text) 88%, var(--ui-color-text-muted));
+        overflow-wrap: anywhere;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    blockquote {
+        margin: 0.9em 0;
+        padding: 0.5em 0.9em;
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text-muted);
+
+        > :last-child { margin-bottom: 0; }
+    }
+
+    hr {
+        margin: 1.4em 0;
+        border: 0;
+        border-top: 1px solid var(--ui-line);
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--fui-radius-sm);
+        outline: 1px solid var(--ai-img-edge);
+        outline-offset: -1px;
+    }
+
+    table {
+        display: block;
+        width: max-content;
+        max-width: 100%;
+        margin: 0.9em 0;
+        overflow-x: auto;
+        border-collapse: collapse;
+        border-radius: var(--fui-radius);
+        background: var(--ui-tone-1);
+        font-size: var(--ai-fs);
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+        padding: 7px 12px;
+        border-bottom: 1px solid var(--ui-line);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        font-weight: 500;
+        color: var(--ui-color-text-muted);
+        white-space: nowrap;
+        background: var(--ui-color-fill);
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+}
+
+.flute-ai-text.is-narration {
+    font-size: var(--ai-fs);
+    line-height: var(--ai-lh);
+    color: var(--ui-color-text-muted);
+
+    strong, b { color: inherit; }
+}
+
+/* Word fade-in — streamdown/styles.css (Apache-2.0). Only new words carry the
+   span; the delay is stamped by shell-ai-md.js on one shared timeline. */
+
+@keyframes sd-fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes sd-markerIn {
+    from { color: transparent; }
+}
+
+[data-sd-animate] {
+    animation: sd-fadeIn var(--dur-2) var(--ease-out) var(--sd-delay, 0ms) both;
+}
+
+[data-sd-animate-marker]::marker {
+    animation: sd-markerIn var(--dur-2) var(--ease-out) var(--sd-marker-delay, 0ms) both;
+}
+
+.flute-ai-code {
+    margin: 0.9em 0;
+    overflow: hidden;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 120px;
+
+    pre {
+        max-height: 400px;
+        margin: 0;
+        padding: 12px 14px;
+        overflow: auto;
+        border-top: 1px solid var(--ui-line);
+        font-family: var(--ai-font-code);
+        font-size: var(--ai-fs-mono);
+        line-height: 1.6;
+        tab-size: 4;
+    }
+
+    code {
+        font-family: inherit;
+        white-space: pre;
+    }
+}
+
+.flute-ai-code__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 32px;
+    padding: 0 4px 0 12px;
+}
+
+.flute-ai-code__lang {
+    font-family: var(--ai-font-code);
+    font-size: var(--ai-fs-xs);
+    text-transform: lowercase;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-shell button.flute-ai-code__copy {
+    display: inline-grid;
+    place-items: center;
+    width: var(--ai-h-sm);
+    height: var(--ai-h-sm);
+    border-radius: var(--fui-radius-xs);
+    color: var(--ui-color-text-muted);
+    transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+
+    svg {
+        width: var(--ai-ic);
+        height: var(--ai-ic);
+    }
+
+    &:hover:not(:disabled) {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+    &.is-done {
+        color: var(--ui-color-positive);
+    }
+}
+
+// The page kit sets the UI face on every element (`.flute-ui-page *`), so the
+// spans inside mono blocks (hljs tokens, diff lines) must take it back.
+.flute-shell :is(.flute-ai-code pre, .flute-ai-diff, .flute-ai-tool__out, .flute-ai-md code) * {
+    font-family: inherit;
+}
+
+.flute-ai-code {
+    .hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-meta .hljs-keyword, .hljs-doctag { color: var(--ui-color-accent-ink); }
+    .hljs-string, .hljs-regexp, .hljs-addition, .hljs-template-string { color: var(--ui-color-positive); }
+    .hljs-number, .hljs-literal, .hljs-symbol, .hljs-bullet { color: var(--ui-color-caution); }
+    .hljs-comment, .hljs-quote, .hljs-meta { color: var(--ui-color-text-muted); font-style: italic; }
+    .hljs-title, .hljs-section, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: var(--ui-color-text); font-weight: 500; }
+    .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-property { color: var(--ui-color-accent-ink); opacity: 0.85; }
+    .hljs-deletion { color: var(--ui-color-negative); }
+}
+
+.flute-ai-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.flute-ai-shimmer {
+    --ai-shimmer-spread: max(48px, calc(var(--ai-shimmer-len, 12) * 3px));
+
+    color: transparent;
+    background:
+        linear-gradient(90deg, transparent calc(50% - var(--ai-shimmer-spread)), var(--ui-color-text), transparent calc(50% + var(--ai-shimmer-spread))) 100% center / 300% 100% no-repeat,
+        linear-gradient(var(--ui-color-text-muted), var(--ui-color-text-muted));
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: flute-ai-shimmer 2.2s var(--ease-in-out) infinite;
+}
+
+@keyframes flute-ai-shimmer {
+    to { background-position: 0% center, 0 0; }
+}
+
+.flute-ai-spin {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: flute-ai-spin 0.6s linear infinite;
+}
+
+@keyframes flute-ai-spin {
+    to { transform: rotate(360deg); }
+}
+
+.flute-ai-fold::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+        block-size var(--dur-3) var(--ease-drawer),
+        opacity var(--dur-3) var(--ease-drawer),
+        content-visibility var(--dur-3) allow-discrete;
+}
+
+.flute-ai-fold[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+}
+
+.flute-ai-fold__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 26px;
+    padding: 0 8px;
+    margin-left: -8px;
+    border-radius: var(--fui-radius-xs);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    font-size: var(--ai-fs);
+    color: var(--ui-color-text-muted);
+    transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+
+    &::-webkit-details-marker { display: none; }
+
+    &:hover {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+        outline-offset: 0;
+    }
+}
+
+.flute-ai-fold__icon.has-bot {
+    overflow: visible;
+
+    > svg { display: none; }
+}
+
+.flute-ai-fold__icon {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: var(--ai-ic);
+    height: var(--ai-ic);
+
+    svg {
+        width: var(--ai-ic);
+        height: var(--ai-ic);
+    }
+}
+
+.flute-ai-chev {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    opacity: 0.6;
+    transform: rotate(-90deg);
+    transition: transform var(--dur-3) var(--ease-drawer), opacity var(--dur-2) var(--ease-out);
+
+    svg {
+        width: var(--ai-ic-sm);
+        height: var(--ai-ic-sm);
+    }
+}
+
+.flute-ai-fold[open] > summary .flute-ai-chev {
+    transform: rotate(0deg);
+}
+
+.flute-ai-fold__trigger:hover .flute-ai-chev {
+    opacity: 1;
+}
+
+.flute-ai-work__body,
+.flute-ai-reasoning > .flute-ai-fold__body,
+.flute-ai-agent > .flute-ai-fold__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 6px;
+    padding-left: 20px;
+}
+
+.flute-ai-reasoning__text {
+    padding: 2px 0;
+    font-size: var(--ai-fs-sm);
+    line-height: var(--ai-lh);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-work {
+    > summary {
+        max-width: 100%;
+    }
+}
+
+.flute-ai-work__glyph {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: var(--ai-ic);
+    height: var(--ai-ic);
+
+    svg {
+        width: var(--ai-ic);
+        height: var(--ai-ic);
+    }
+}
+
+.flute-ai-work__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-ai-work__time {
+    flex: 0 0 auto;
+    font-size: var(--ai-fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-color-text-muted);
+    opacity: 0.8;
+
+    &:empty { display: none; }
+}
+
+.flute-ai-work__body > .flute-ai-reasoning {
+    > summary { display: none; }
+
+    &::details-content {
+        content-visibility: visible;
+        block-size: auto;
+        opacity: 1;
+    }
+
+    > .flute-ai-fold__body {
+        margin: 0;
+        padding: 0;
+    }
+}
+
+.flute-ai-dots {
+    display: grid;
+    grid-template-columns: repeat(2, 4px);
+    gap: 2px;
+
+    i {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.25;
+        animation: flute-ai-dot 1.2s var(--ease-in-out) infinite;
+    }
+
+    i:nth-child(2) { animation-delay: var(--dur-4); }
+    i:nth-child(4) { animation-delay: 0.6s; }
+    i:nth-child(3) { animation-delay: 0.9s; }
+}
+
+@keyframes flute-ai-dot {
+    0%, 60%, 100% { opacity: 0.25; transform: scale(0.85); }
+    30% { opacity: 1; transform: scale(1); }
+}
+
+.flute-ai-tool {
+    min-width: 0;
+
+    > summary {
+        max-width: calc(100% + 8px);
+        min-width: 0;
+    }
+
+    &.is-empty > summary {
+        cursor: default;
+
+        &:hover { background: none; color: var(--ui-color-text-muted); }
+
+        .flute-ai-chev { visibility: hidden; }
+    }
+
+    > .flute-ai-fold__body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 0 8px 20px;
+    }
+}
+
+.flute-ai-tool__title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-ai-tool__state {
+    flex: 0 100 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ai-fs-sm);
+
+    &:empty { display: none; }
+}
+
+.flute-ai-tool.is-done .flute-ai-tool__icon {
+    opacity: 0.55;
+}
+
+.flute-ai-tool__time {
+    flex: 0 0 auto;
+    font-size: var(--ai-fs-xs);
+    font-variant-numeric: tabular-nums;
+
+    &:empty { display: none; }
+}
+
+.flute-ai-tool.is-await .flute-ai-tool__icon,
+.flute-ai-tool.is-await .flute-ai-tool__state { color: var(--ui-color-caution); }
+.flute-ai-tool.is-error .flute-ai-tool__icon { color: var(--ui-color-negative); }
+.flute-ai-tool.is-error .flute-ai-tool__state { color: color-mix(in srgb, var(--ui-color-negative) 80%, var(--ui-color-text-muted)); }
+.flute-ai-tool.is-denied .flute-ai-tool__title { text-decoration: line-through; }
+
+.flute-ai-tool__label {
+    margin-bottom: 4px;
+    font-size: var(--ai-fs-xs);
+    font-weight: 500;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-tool__out {
+    max-height: 240px;
+    margin: 0;
+    padding: 8px 10px;
+    overflow: auto;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+    font-family: var(--ai-font-code);
+    font-size: var(--ai-fs-mono);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ui-color-text);
+}
+
+.flute-ai-tool__section.is-error .flute-ai-tool__out {
+    background: color-mix(in srgb, var(--ui-color-negative) 9%, transparent);
+    color: var(--ui-color-negative);
+}
+
+.flute-ai-tool__section.is-denied .flute-ai-tool__out {
+    padding: 0;
+    background: none;
+    font-family: inherit;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-tool.is-await,
+.flute-ai-plan.is-await {
+    margin: 4px 0;
+    padding: 4px 12px 12px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+
+    > summary {
+        margin: 0 -4px;
+    }
+
+    > .flute-ai-fold__body {
+        padding: 4px 0 0;
+    }
+}
+
+.flute-ai-diff {
+    max-height: 320px;
+    margin: 0;
+    padding: 6px 0;
+    overflow: auto;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+    font-family: var(--ai-font-code);
+    font-size: var(--ai-fs-mono);
+    line-height: 1.55;
+}
+
+.flute-ai-diff__line {
+    display: block;
+    min-width: max-content;
+    padding: 0 10px;
+    white-space: pre;
+    color: var(--ui-color-text-muted);
+
+    &.is-add {
+        background: color-mix(in srgb, var(--ui-color-positive) 12%, transparent);
+        color: var(--ui-color-text);
+    }
+
+    &.is-del {
+        background: color-mix(in srgb, var(--ui-color-negative) 12%, transparent);
+        color: var(--ui-color-text);
+    }
+
+    &.is-hunk {
+        color: var(--ui-color-accent-ink);
+    }
+}
+
+.flute-ai-confirm {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.flute-shell button.flute-ai-confirm__allow,
+.flute-shell button.flute-ai-confirm__deny {
+    height: var(--ai-h);
+    padding: 0 12px;
+    border-radius: var(--fui-radius-xs);
+    font-size: var(--ai-fs);
+    font-weight: 500;
+    transition:
+        background-color var(--dur-2) var(--ease-out),
+        transform var(--dur-1) var(--ease-out);
+
+    &:active { transform: scale(var(--press-scale)); }
+}
+
+.flute-shell button.flute-ai-confirm__allow {
+    background: var(--ui-color-accent);
+    color: var(--ui-color-accent-contrast);
+
+    &:hover { background: var(--ui-color-accent-hover); }
+}
+
+.flute-shell button.flute-ai-confirm__deny {
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text);
+
+    &:hover { background: var(--ui-color-fill-hover); }
+}
+
+.flute-ai-task__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.flute-ai-task__meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ai-fs-sm);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+
+    &:empty { display: none; }
+}
+
+.flute-ai-plan > .flute-ai-fold__body {
+    padding: 4px 0 4px 20px;
+}
+
+.flute-ai-tasks {
+    > summary {
+        display: flex;
+        width: calc(100% + 16px);
+        max-width: none;
+        margin-right: -8px;
+    }
+
+    .flute-ai-task__title,
+    .flute-ai-task__meta {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+
+    > .flute-ai-fold__body {
+        padding: 4px 0 2px;
+    }
+}
+
+.flute-ai-plan__steps {
+    margin: 0;
+    padding-left: 1.3em;
+    list-style: decimal;
+    font-size: var(--ai-fs);
+    line-height: var(--ai-lh);
+
+    li { margin: 3px 0; }
+    li::marker { color: var(--ui-color-text-muted); }
+}
+
+.flute-ai-plan.is-denied .flute-ai-plan__steps {
+    color: var(--ui-color-text-muted);
+    text-decoration: line-through;
+}
+
+.flute-ai-plan__note {
+    margin: 8px 0 0;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-tasks__bar {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 24px;
+    max-width: 160px;
+    margin-left: 4px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: var(--fui-radius-pill);
+    background: var(--ui-color-fill-hover);
+
+    i {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--ui-color-positive);
+        transform: scaleX(var(--ai-tasks-p, 0));
+        transform-origin: left center;
+        transition: transform var(--dur-4) var(--ease-out);
+    }
+}
+
+.flute-ai-tasks__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--ai-fs);
+    line-height: var(--ai-lh);
+
+    // No negative margins: the live card scrolls its list, and a scroll box
+    // clips anything that pokes out of it (the status rings were halved).
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 3px 6px;
+        border-radius: var(--fui-radius-xs);
+        transition: background-color var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out);
+    }
+
+    li.is-pending,
+    li.is-done { color: var(--ui-color-text-muted); }
+
+    li.is-in_progress {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+}
+
+.flute-ai-tasks__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.flute-ai-tasks__mark {
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    margin-top: calc((1em * var(--ai-lh) - 14px) / 2);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--ui-line-strong);
+    color: var(--ui-tone-0);
+
+    svg {
+        width: 10px;
+        height: 10px;
+        stroke-width: 3;
+    }
+}
+
+.flute-ai-tasks__list li.is-in_progress .flute-ai-tasks__mark {
+    border: 1.5px solid var(--ui-line-strong);
+    border-top-color: var(--ui-color-text);
+    box-shadow: none;
+    animation: flute-ai-spin 0.8s linear infinite;
+}
+
+.flute-ai-tasks__list li.is-done .flute-ai-tasks__mark {
+    background: var(--ui-color-positive);
+    box-shadow: none;
+}
+
+.flute-ai-tasks__list li.is-fresh .flute-ai-tasks__mark {
+    animation: flute-ai-check-pop var(--dur-4) var(--ease-spring) both;
+
+    svg { animation: flute-ai-check-in var(--dur-3) var(--ease-pop) var(--dur-1) both; }
+}
+
+@keyframes flute-ai-check-pop {
+    from { transform: scale(0.6); }
+}
+
+@keyframes flute-ai-check-in {
+    from { opacity: 0; transform: scale(0.4); }
+}
+
+.flute-ai-agent-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.flute-ai-agent__sum {
+    margin: 4px 0 0;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-agent.is-done > summary .flute-ai-fold__icon { opacity: 0.55; }
+.flute-ai-agent:is(.is-denied, .is-error) > summary .flute-ai-fold__icon { color: var(--ui-color-negative); }
+
+.flute-ai-agent.is-denied .flute-ai-agent__sum,
+.flute-ai-agent.is-error .flute-ai-agent__sum {
+    color: var(--ui-color-negative);
+}
+
+.flute-aip__live .flute-ai-task {
+    display: block;
+    padding: 4px 12px 6px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+
+    > .flute-ai-fold__body {
+        max-height: min(40vh, 280px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+.flute-ai-question {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+    animation: flute-ai-in var(--dur-3) var(--ease-pop) both;
+
+    &.is-done {
+        padding: 0;
+        background: none;
+        animation: none;
+    }
+}
+
+.flute-ai-question__topic {
+    font-size: var(--ai-fs-xs);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-question__text {
+    font-size: var(--ai-fs-prose);
+    font-weight: 500;
+    line-height: var(--ai-lh-prose);
+}
+
+.flute-ai-question.is-done .flute-ai-question__text {
+    font-size: var(--ai-fs);
+    font-weight: 400;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-question__answer {
+    font-size: var(--ai-fs);
+    font-weight: 500;
+}
+
+.flute-ai-question__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 6px -6px 0;
+}
+
+.flute-shell button.flute-ai-question__option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--fui-radius-xs);
+    text-align: left;
+    color: var(--ui-color-text);
+    transition: background-color var(--dur-2) var(--ease-out);
+
+    &:hover { background: var(--ui-color-fill); }
+
+    > span {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    b {
+        font-size: var(--ai-fs);
+        font-weight: 500;
+    }
+
+    small {
+        font-size: var(--ai-fs-sm);
+        color: var(--ui-color-text-muted);
+    }
+
+    kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 20px;
+        border-radius: var(--fui-radius-2xs);
+        background: var(--ui-color-fill);
+        font-family: inherit;
+        font-size: var(--ai-fs-xs);
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-ai-question__free {
+    display: flex;
+    gap: 6px;
+    margin: 4px 6px 0;
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: var(--ai-h);
+        padding: 0 10px;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill);
+        font: inherit;
+        font-size: var(--ai-fs);
+        color: var(--ui-color-text);
+
+        &::placeholder { color: var(--ui-color-text-muted); }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 0;
+        }
+    }
+}
+
+.flute-ai-runstatus {
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+
+    &[data-tone='warn'] { color: var(--ui-color-caution); }
+}
+
+.flute-ai-note {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 8px 14px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+    font-size: var(--ai-fs);
+    color: var(--ui-color-text);
+
+    > span { flex: 1 1 auto; min-width: 0; }
+
+    &.is-error > span { color: var(--ui-color-negative); }
+
+    .flute-ai-note__details {
+        margin-top: 4px;
+        font-size: var(--ai-fs-sm);
+        color: var(--ui-color-text-muted);
+
+        .flute-ai-fold__body {
+            padding-top: 4px;
+            font-family: var(--ai-font-code);
+            font-size: var(--ai-fs-mono);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &:has(> .flute-ai-note__links) {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 14px;
+    }
+
+    .flute-ai-note__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &.is-compact {
+        justify-content: center;
+        padding: 0;
+        background: none;
+        font-size: var(--ai-fs-xs);
+        color: var(--ui-color-text-muted);
+
+        > span { flex: 0 1 auto; }
+    }
+}
+
+.flute-shell .flute-ai-note__action {
+    flex: 0 0 auto;
+    height: var(--ai-h);
+    padding: 0 12px;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+    font-size: var(--ai-fs);
+    font-weight: 500;
+    line-height: var(--ai-h);
+    color: var(--ui-color-text);
+    text-decoration: none;
+    transition: background-color var(--dur-2) var(--ease-out);
+
+    &:hover { background: var(--ui-color-fill-hover); }
+}
+
+.flute-ai-changes {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+
+    &.is-error .flute-ai-changes__note { color: var(--ui-color-negative); }
+}
+
+.flute-ai-changes__icon {
+    display: inline-grid;
+    place-items: center;
+    color: var(--ui-color-positive);
+
+    svg { width: var(--ai-ic); height: var(--ai-ic); }
+}
+
+.flute-ai-changes.is-undone .flute-ai-changes__icon {
+    color: var(--ui-color-text-muted);
+}
+
+.flute-ai-limit {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 14px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+}
+
+.flute-ai-limit__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: var(--ai-fs-sm);
+    line-height: 1.45;
+    color: var(--ui-color-text-muted);
+
+    b {
+        font-size: var(--ai-fs);
+        font-weight: 500;
+        color: var(--ui-color-text);
+    }
+}
+
+.flute-shell button.flute-ai-limit__action {
+    flex: 0 0 auto;
+    height: var(--ai-h);
+    padding: 0 12px;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-accent);
+    font-size: var(--ai-fs);
+    font-weight: 500;
+    color: var(--ui-color-accent-contrast);
+    transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+    &:hover { background: var(--ui-color-accent-hover); }
+    &:active { transform: scale(var(--press-scale)); }
+}
+
+.flute-ai-msg:not(:last-child) .flute-ai-limit__action,
+.flute-aip.is-busy .flute-ai-limit__action {
+    display: none;
+}
+
+@mixin flute-ai-still {
+    .flute-ai-shimmer {
+        animation: none;
+        background: none;
+        color: var(--ui-color-text-muted);
+    }
+
+    [data-sd-animate],
+    [data-sd-animate-marker]::marker,
+    .flute-ai-msg.is-new,
+    .flute-ai-question,
+    .flute-ai-spin,
+    .flute-ai-tasks__mark,
+    .flute-ai-tasks__mark svg,
+    .flute-ai-dots i {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @include flute-ai-still;
+}
+
+html[data-reduced-motion='true'] {
+    @include flute-ai-still;
+}
+
+.flute-ai-limit__link {
+    align-self: flex-start;
+    margin-top: 2px;
+    font-size: var(--ai-fs-sm);
+    font-weight: 500;
+    color: var(--ui-color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--ui-line-strong);
+    text-underline-offset: 3px;
+
+    &:hover { text-decoration-color: currentColor; }
+}
+
+.flute-ai-offer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    animation: flute-ai-in var(--dur-2) var(--ease-pop) both;
+
+    &[hidden] { display: none; }
+}
+
+.flute-shell button.flute-ai-offer__btn {
+    height: 30px;
+    max-width: 100%;
+    padding: 0 12px;
+    overflow: hidden;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+    font-size: var(--ai-fs);
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ui-color-text);
+    transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+    &:hover { background: var(--ui-color-fill-hover); }
+    &:active { transform: scale(var(--press-scale)); }
+
+    &.is-primary {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-accent-contrast);
+
+        &:hover { background: var(--ui-color-accent-hover); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-ai-offer { animation: none; }
+}
+
+.flute-ai-wait {
+    position: relative;
+    width: 160px;
+    margin: 4px 0 0;
+    transition: opacity var(--dur-2) var(--ease-exit), transform var(--dur-2) var(--ease-exit);
+    animation: flute-ai-in var(--dur-3) var(--ease-pop) both;
+
+    &.is-leaving {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    figcaption {
+        margin-top: 6px;
+        font-size: var(--ai-fs-xs);
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-ai-wait__stage {
+    display: block;
+    width: 160px;
+    height: 284px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+    object-fit: cover;
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+.flute-shell button.flute-ai-wait__close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ui-menu-bg);
+    box-shadow: var(--ui-elev-float);
+    color: var(--ui-color-text);
+
+    svg { width: 12px; height: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-ai-wait { animation: none; }
+}
+
+.flute-ai-agent > summary {
+    .flute-ai-task__title { flex: 0 1 auto; max-width: 60%; }
+    .flute-ai-task__meta { flex: 1 1 0; }
+}
+
+.flute-ai-log > .is-rewriting {
+    opacity: .4;
+    transition: opacity var(--dur-2) var(--ease-out);
+}

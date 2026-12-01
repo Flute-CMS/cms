@@ -9,44 +9,38 @@ use Cycle\Annotated\Annotation\Relation\ManyToMany;
 use Cycle\ORM\Entity\Behavior;
 
 #[Entity]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class GlobalPageBlock extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $widget;
 
-    #[Column(type: "json")]
+    #[Column(type: 'json')]
     public string $gridstack = '{}';
 
-    #[Column(type: "json")]
+    #[Column(type: 'json')]
     public string $settings = '{}';
 
-    #[Column(type: "integer", default: 0)]
+    #[Column(type: 'integer', default: 0)]
     public int $sortOrder = 0;
 
-    #[Column(type: "json", nullable: true)]
+    #[Column(type: 'json', nullable: true)]
     public ?string $excludedPaths = null;
 
-    #[Column(type: "json", nullable: true)]
+    #[Column(type: 'json', nullable: true)]
     public ?string $conditions = null;
 
-    #[ManyToMany(target: "Permission", through: "GlobalPageBlockPermission")]
+    #[ManyToMany(target: 'Permission', through: 'GlobalPageBlockPermission')]
     public array $permissions = [];
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
     public function getId(): int

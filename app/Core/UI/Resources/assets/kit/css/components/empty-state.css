@@ -1,0 +1,8 @@
+@layer components {
+  .empty-state {
+    padding: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--muted);
+  }
+}

@@ -1,26 +1,33 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\SystemHealth;
 
-use Flute\Core\SystemHealth\Migrations\CheckPermissionsMigration;
-use Flute\Core\SystemHealth\Migrations\EnsureUtf8mb4Migration;
+use Flute\Core\SystemHealth\Checks\PendingMigrationsCheck;
+use Flute\Core\SystemHealth\Checks\PermissionRowsCheck;
+use Flute\Core\SystemHealth\Checks\RequiredTablesCheck;
+use Flute\Core\SystemHealth\Checks\Utf8mb4Check;
 
 /**
- * This class checking system values and migrates them if it needed.
+ * Read-only health checks: they inspect and log, never mutate schema or data; migrations and db:seed do that.
  */
 class SystemHealthCheck
 {
     protected const SYSTEM_CACHE_KEY = 'flute.system_health';
 
     /**
-     * Bump this version whenever system migrations change (e.g. new permissions added).
-     * This invalidates the cache and forces re-run on next request.
+     * Bump this version whenever the check list changes. This invalidates the
+     * cache and forces a re-run on the next request.
      */
-    protected const SYSTEM_VERSION = 4;
+    protected const SYSTEM_VERSION = 10;
 
+    /** @var list<class-string> */
     protected array $systemServices = [
-        EnsureUtf8mb4Migration::class,
-        CheckPermissionsMigration::class,
+        PendingMigrationsCheck::class,
+        RequiredTablesCheck::class,
+        Utf8mb4Check::class,
+        PermissionRowsCheck::class,
     ];
 
     public function run(bool $force = false): void
@@ -30,27 +37,31 @@ class SystemHealthCheck
         }
 
         foreach ($this->systemServices as $service) {
-            if (is_callable([$service, 'run'])) {
-                app($service)->run();
+            $check = app($service);
+            if (method_exists($check, 'run')) {
+                $check->run();
             }
         }
 
         $this->updateSystemCacheKey();
     }
 
-    /**
-     * Check if system health check is allowed by cache
-     */
     protected function isAllowed(): bool
     {
-        return cache()->get(self::SYSTEM_CACHE_KEY) !== self::SYSTEM_VERSION;
+        try {
+            return cache()->get(self::SYSTEM_CACHE_KEY) !== static::SYSTEM_VERSION;
+        } catch (\Throwable) {
+            return true;
+        }
     }
 
-    /**
-     * Updates the allowed cache key
-     */
     protected function updateSystemCacheKey(): void
     {
-        cache()->set(self::SYSTEM_CACHE_KEY, self::SYSTEM_VERSION, 3600);
+        try {
+            cache()->set(self::SYSTEM_CACHE_KEY, static::SYSTEM_VERSION, 3600);
+        } catch (\Throwable) {
+            // Health checks already ran; cache write failure must not break requests.
+            return;
+        }
     }
 }

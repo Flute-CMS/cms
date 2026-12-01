@@ -1,0 +1,114 @@
+/* Ready-made themes: one row per theme with a sample in its colours and heading font, grouped by tabs. */
+.studio-style__presets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+}
+
+.studio-style__groups {
+    margin-bottom: var(--ui-space-2);
+}
+
+.studio-style .studio-preset {
+    min-height: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: none;
+    color: var(--ui-color-text);
+    font: inherit;
+    text-align: start;
+}
+
+.studio-style .studio-preset[hidden] {
+    display: none;
+}
+
+.studio-style .studio-preset:hover {
+    background: var(--ui-color-fill-hover);
+}
+
+.studio-style .studio-preset[aria-pressed='true'] {
+    background: var(--ui-color-fill);
+    box-shadow: inset 0 0 0 1.5px var(--ui-color-accent);
+}
+
+.studio-style .studio-preset:focus-visible {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: 2px;
+}
+
+.studio-preset__face {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    min-width: 0;
+}
+.studio-preset__sample {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    width: 76px;
+    height: 44px;
+    padding: 0 8px 0 10px;
+    border: var(--ui-border-hairline) solid var(--ui-color-hairline);
+    border-radius: var(--ui-radius-md);
+    background: var(--look-bg);
+}
+
+.studio-preset__aa {
+    color: var(--look-text);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.studio-preset__pill {
+    width: 18px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--look-accent);
+}
+
+.studio-preset__face[data-radius='none'] .studio-preset__pill { border-radius: 0; }
+.studio-preset__face[data-radius='l'] .studio-preset__pill,
+.studio-preset__face[data-radius='full'] .studio-preset__pill { border-radius: 99px; }
+
+.studio-preset__meta {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.studio-preset__name {
+    overflow: hidden;
+    font-size: var(--ui-font-size-sm);
+    font-weight: var(--ui-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-preset__fonts {
+    overflow: hidden;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-preset__dots {
+    display: flex;
+    flex: none;
+}
+
+.studio-preset__dot {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--ui-color-surface, var(--ui-color-bg));
+    border-radius: 50%;
+}
+
+.studio-preset__dot + .studio-preset__dot {
+    margin-inline-start: -5px;
+}

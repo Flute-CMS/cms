@@ -3,7 +3,7 @@
 return [
     'title' => 'Säkerhetskopior',
     'description' => 'Hantera säkerhetskopior av moduler, teman och CMS',
-
+    'summary' => 'Säkerhetskopior: :total, total storlek :size. Ladda ner en för att förvara den utanför den här servern.',
     'table' => [
         'type' => 'Typ',
         'name' => 'Namn',
@@ -12,25 +12,24 @@ return [
         'date' => 'Skapad',
         'actions' => 'Åtgärder',
         'empty' => 'Inga säkerhetskopior ännu',
+        'empty_hint' => 'Skapa en innan du uppdaterar Flute eller installerar en modul. Återställning tar ett klick.',
     ],
-
     'types' => [
         'module' => 'Modul',
         'theme' => 'Tema',
         'modules' => 'Alla moduler',
         'themes' => 'Alla teman',
         'cms' => 'CMS',
-        'full' => 'Fullständig säkerhetskopiering',
+        'full' => 'Filer och databas',
         'vendor' => 'Vendor',
         'composer' => 'Composer',
     ],
-
     'metrics' => [
         'total_backups' => 'Totalt antal säkerhetskopior',
         'total_size' => 'Total storlek',
     ],
-
     'actions' => [
+        'create' => 'Skapa en säkerhetskopia',
         'backup_module' => 'Säkerhetskopiera modul',
         'backup_theme' => 'Säkerhetskopiera tema',
         'backup_all_modules' => 'Säkerhetskopiera alla moduler',
@@ -43,25 +42,51 @@ return [
         'refresh' => 'Uppdatera',
         'create_backup' => 'Skapa säkerhetskopia',
     ],
-
+    'targets' => [
+        'full' => 'Hela webbplatsen: motor, moduler, teman, inställningar, privata uppladdningar och en databasdump',
+        'cms' => 'Endast motor och inställningar, utan moduler och teman',
+        'modules' => 'Alla moduler',
+        'themes' => 'Alla teman',
+        'module' => 'En modul',
+        'theme' => 'Ett tema',
+    ],
+    'fields' => [
+        'target' => [
+            'label' => 'Vad som ska kopieras',
+            'help' => 'En fullständig säkerhetskopia innehåller databasdumpen database.sql, som importeras manuellt. Kopior av webbplatsen och motorn innehåller krypteringsnyckeln och databaslösenordet: lämna inte arkivet till någon annan.',
+        ],
+        'module' => [
+            'label' => 'Modul',
+        ],
+        'theme' => [
+            'label' => 'Tema',
+        ],
+    ],
+    'filters' => [
+        'storage' => 'Lagring',
+        'storage_zip' => 'ZIP-arkiv',
+        'storage_dir' => 'Katalog',
+    ],
     'modal' => [
         'backup_module_title' => 'Skapa säkerhetskopia av modul',
         'backup_theme_title' => 'Skapa säkerhetskopia av tema',
         'select_module' => 'Välj modul',
         'select_theme' => 'Välj tema',
     ],
-
     'confirmations' => [
         'backup_all_modules' => 'Är du säker på att du vill säkerhetskopiera alla moduler?',
         'backup_all_themes' => 'Är du säker på att du vill säkerhetskopiera alla teman?',
         'backup_cms' => 'Är du säker på att du vill säkerhetskopiera CMS-kärnan?',
         'backup_full' => 'Är du säker på att du vill skapa en fullständig säkerhetskopia? Detta kan ta en stund.',
         'delete' => 'Är du säker på att du vill ta bort denna säkerhetskopia?',
+        'download' => 'En fullständig eller grundläggande säkerhetskopia innehåller databaslösenordet och webbplatsens nycklar. Håll filen privat.',
         'restore' => 'Är du säker på att du vill återställa från denna säkerhetskopia? Nuvarande filer kommer att skrivas över.',
     ],
-
     'messages' => [
         'backup_created' => 'Säkerhetskopia skapad: :filename',
+        'backup_queued' => 'Säkerhetskopieringen har startat. Den visas i listan inom en minut.',
+        'backup_done' => 'Säkerhetskopian har skapats.',
+        'restore_queued' => 'Återställning köad. Den körs i bakgrunden.',
         'backup_error' => 'Säkerhetskopieringsfel: :message',
         'backup_deleted' => 'Säkerhetskopia borttagen',
         'delete_error' => 'Borttagningsfel: :message',
@@ -69,8 +94,9 @@ return [
         'list_refreshed' => 'Listan uppdaterad',
         'restore_success' => 'Säkerhetskopian återställd framgångsrikt. Cache rensad.',
         'restore_error' => 'Återställningsfel: :message',
+        'nothing_selected' => 'Inget valt.',
+        'bulk_deleted' => 'Tog bort :done säkerhetskopia(or), hoppade över :skipped.',
     ],
-
     'errors' => [
         'module_not_found' => 'Modulen hittades inte',
         'module_path_not_found' => 'Modulkatalogen hittades inte',
@@ -82,5 +108,6 @@ return [
         'backup_not_found' => 'Säkerhetskopian hittades inte',
         'cannot_determine_destination' => 'Kan inte bestämma återställningsmål',
         'unknown_backup_type' => 'Okänd säkerhetskopietyp',
+        'restore_swap_failed' => 'Kunde inte byta mappen: den nuvarande versionen lämnades kvar',
     ],
 ];

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns;
 
 trait RemoteAssets
@@ -40,10 +42,6 @@ trait RemoteAssets
             return '';
         }
 
-        if (!$this->isBasicRemoteUrlSafe($normalizedUrl)) {
-            return '';
-        }
-
         $allowedExtensions = [
             'css' => ['css'],
             'js' => ['js', 'mjs'],
@@ -63,21 +61,51 @@ trait RemoteAssets
 
         $hash = sha1($normalizedUrl);
         $localPath = "assets/{$type}/cache/{$hash}.{$extension}";
-        $fullLocalPath = BASE_PATH . 'public/' . $localPath;
+        $fullLocalPath = $this->publicRoot . $localPath;
 
         if (!file_exists($fullLocalPath)) {
+            // The host check resolves DNS: only when the server is about to fetch, not on every page.
+            if (!$this->isBasicRemoteUrlSafe($normalizedUrl)) {
+                return '';
+            }
+
+            // A host that is down would hold every page for the fetch timeout: one try per five minutes.
+            $failed = 'remote_asset.failed.' . $hash;
+            if (self::remoteFailedRecently($failed)) {
+                return '';
+            }
+
             $content = $this->fetchRemoteAsset($normalizedUrl);
             if ($content === null) {
                 logs('templates')->warning('Failed to fetch remote asset: ' . $normalizedUrl);
+                self::rememberRemoteFailure($failed);
 
                 return '';
             }
             $this->saveAsset($fullLocalPath, $content);
         }
 
-        $version = filemtime($fullLocalPath);
+        $version = self::mtime($fullLocalPath) ?: time();
 
         return url($localPath) . "?v={$version}";
+    }
+
+    private static function remoteFailedRecently(string $key): bool
+    {
+        try {
+            return cache()->get($key) === true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function rememberRemoteFailure(string $key): void
+    {
+        try {
+            cache()->set($key, true, 300);
+        } catch (\Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — without a cache the next page simply tries again.
+        }
     }
 
     private function isBasicRemoteUrlSafe(string $url): bool

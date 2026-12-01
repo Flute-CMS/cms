@@ -1,184 +1,608 @@
-﻿:root {
-    --transition: .2s;
+@property --glow-intensity {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --card-opacity {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0.8;
+}
+
+:root {
+    --transition: var(--motion-duration-moderate);
+
     --blur-amount: 10px;
-    --max-content-width: 1200px;
-    --sidebar-width: 260px;
+    --max-content-width: 1360px;
     --card-opacity: 0.8;
     --glow-intensity: 0;
 
-    --shadow-small: 0 1px 3px rgba(0, 0, 0, 0.08);
-    --shadow-medium: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-    --shadow-large: 0 4px 20px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    --shadow-small: 0 1px 2px rgba(23, 24, 26, 0.05);
+    --shadow-medium: 0 18px 47px rgba(23, 24, 26, 0.035), 0 7.5px 19px rgba(23, 24, 26, 0.025), 0 1.2px 3.1px rgba(23, 24, 26, 0.02);
+    --shadow-large: 0 24px 64px rgba(23, 24, 26, 0.08), 0 8px 24px rgba(23, 24, 26, 0.05);
+
+    --radius-1: calc(var(--radius) * 0.375);
+    --radius-2: calc(var(--radius) * 0.5);
+    --radius-3: calc(var(--radius) * 0.75);
+    --radius-4: var(--radius);
+    --radius-5: calc(var(--radius) * 1.5);
+    --radius-6: calc(var(--radius) * 2);
+    --radius-full: 9999px;
+    --popover-row-hover: color-mix(in oklab, var(--foreground) 6%, transparent);
+
+    --white: #ffffff;
+    --black: #000000;
+    --snow: #fdfdfc;
+    --eclipse: #1f1f1e;
+
+    --spacing: 0.25rem;
+    --border-width: 1px;
+    --field-border-width: 0px;
+    --disabled-opacity: 0.5;
+    --ring-offset-width: 2px;
+    --cursor-interactive: pointer;
+    --cursor-disabled: not-allowed;
+
+    --radius: 0.5rem;
+    --field-radius: calc(var(--radius) * 1.5);
+
+    --tooltip-delay: 400ms;
+    --tooltip-close-delay: 150ms;
+
+    --border025: var(--radius-1);
+    --border05: 0.5rem;
+    --border1: 1rem;
+
+    // Motion scale lives in the kit (`--motion-*`, kit/css/components/base.css); these
+    // legacy names follow it, so a reduced-motion zero reaches them too. 600/700 are loop
+    // periods (spinners), not motion steps.
+    --duration-instant: 0ms;
+    --duration-flash: var(--motion-duration-fast);
+    --duration-100: var(--motion-duration-fast);
+    --duration-fast: var(--motion-duration-fast);
+    --duration-150: var(--motion-duration-base);
+    --duration-base: var(--motion-duration-base);
+    --duration-180: var(--motion-duration-base);
+    --duration-200: var(--motion-duration-moderate);
+    --duration-slow: var(--motion-duration-moderate);
+    --duration-240: var(--motion-duration-slow);
+    --duration-250: var(--motion-duration-slow);
+    --duration-280: var(--motion-duration-slow);
+    --duration-300: var(--motion-duration-slow);
+    --duration-slower: var(--motion-duration-slow);
+    --duration-350: var(--motion-duration-slower);
+    --duration-400: var(--motion-duration-slower);
+    --duration-slowest: var(--motion-duration-slower);
+    --duration-500: var(--motion-duration-scene);
+    --duration-600: 600ms;
+    --duration-700: 700ms;
+
+    --ease-linear: linear;
+    --ease-out: var(--motion-ease-out);
+    --ease-in-out: var(--motion-ease-in-out);
+    --ease-snappy: var(--motion-ease-standard);
+    --ease-spring: var(--motion-ease-bounce);
+    --ease-bounce: var(--motion-ease-bounce);
+
+    --control-height-1: 1.5rem;
+    --control-height-2: 1.75rem;
+    --control-height-3: 2rem;
+    --control-height-4: 2.25rem;
+    --control-height-5: 2.75rem;
+
+    --font: var(--font-body, 'Geist', 'Onest', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
+    --font-header: var(--font-display, 'Geist', 'Onest', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
+    --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+
+    --font-scale: 1.15;
+
+    --p: clamp(0.8rem, 2vw, 0.9rem);
+    --p-small: clamp(0.7rem, 1.8vw, calc(var(--p) / 1.1));
+
+    --h6: clamp(1rem, 2vw, calc(var(--p) * var(--font-scale)));
+    --h5: clamp(1.2rem, 2.5vw, calc(var(--h6) * var(--font-scale)));
+    --h4: clamp(1.4rem, 3vw, calc(var(--h5) * var(--font-scale)));
+    --h3: clamp(1.6rem, 4vw, calc(var(--h4) * var(--font-scale)));
+    --h2: clamp(1.8rem, 5vw, calc(var(--h3) * var(--font-scale)));
+    --h1: clamp(2rem, 6vw, calc(var(--h2) * var(--font-scale)));
+
+    --small: clamp(0.7rem, 1.5vw, calc(var(--p) / var(--font-scale)));
+
+    --medium: var(--p);
+    --large: var(--h5);
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
+    --text-5xl: 3rem;
+    --text-6xl: 3.75rem;
+    --text-7xl: 4.5rem;
+
+    --leading-none: 1;
+    --leading-tight: 1.2;
+    --leading-snug: 1.35;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.625;
+    --leading-loose: 1.85;
+
+    --leading-headings: 1.5;
+    --leading-body: 1.75;
+    --leading-prose: 1.6;
+
+    --tracking-tighter: -0.04em;
+    --tracking-tight: -0.02em;
+    --tracking-snug: -0.01em;
+    --tracking-normal: 0;
+    --tracking-wide: 0.025em;
+    --tracking-wider: 0.05em;
+    --tracking-widest: 0.1em;
+
+    --weight-thin: 100;
+    --weight-extralight: 200;
+    --weight-light: 300;
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --weight-extrabold: 800;
+    --weight-black: 900;
+
+    --space-0: 0;
+    --space-px: 1px;
+    --space-0_5: 0.125rem;
+    --space-1: 0.25rem;
+    --space-1_5: 0.375rem;
+    --space-2: 0.5rem;
+    --space-2_5: 0.625rem;
+    --space-3: 0.75rem;
+    --space-3_5: 0.875rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-7: 1.75rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-14: 3.5rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+    --space-32: 8rem;
+
+    --space-2xs: var(--space-1);
+    --space-xs: var(--space-2);
+    --space-sm: var(--space-3);
+    --space-md: var(--space-4);
+    --space-lg: var(--space-6);
+    --space-xl: var(--space-8);
+    --space-2xl: var(--space-12);
+    --space-3xl: var(--space-16);
+
+    --z-below: -1;
+    --z-base: 0;
+    --z-raised: 1;
+    --z-dropdown: 10;
+    --z-sticky: 20;
+    --z-fixed: 30;
+    --z-overlay: 40;
+    /* Floating layers must clear the theme's chrome z-indexes (up to 10010), so kit menus and toasts stack above it. */
+    --z-modal-backdrop: 10600;
+    --z-modal: 10610;
+    --z-popover: 10650;
+    --z-tooltip: 10700;
+    --z-toast: 10750;
+    --z-max: 10800;
+
+    --opacity-0: 0;
+    --opacity-disabled: 0.4;
+    --opacity-muted: 0.6;
+    --opacity-subtle: 0.8;
+    --opacity-full: 1;
+
+    --aspect-square: 1 / 1;
+    --aspect-video: 16 / 9;
+    --aspect-portrait: 3 / 4;
+    --aspect-wide: 21 / 9;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+
+    --focus-ring-width: 3px;
+    --focus-ring-offset: 2px;
 }
 
-:root[data-theme=light] {
-    --text: #1d1d1f;
-    --background: #ffffff;
-    --primary: #1d1d1f;
-    --secondary: #f5f5f7;
-    --accent: #34c759;
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-600: 0ms;
+        --duration-700: 0ms;
+    }
+}
 
-    --success: #30d158;
+// [data-theme-preview] scopes a subtree to one palette (appearance picker previews).
+:root[data-theme=light],
+[data-theme-preview=light] {
+    --background: #fafafb;
+    --foreground: #1f2124;
+    --muted: #62656b;
+
+    --surface: #ffffff;
+    --surface-foreground: var(--foreground);
+    --surface-secondary: color-mix(in srgb, var(--surface), var(--foreground) 3.5%);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: color-mix(in srgb, var(--surface-secondary), var(--foreground) 3%);
+    --surface-tertiary-foreground: var(--foreground);
+
+    --overlay: var(--white);
+    --overlay-foreground: var(--foreground);
+
+    --default: var(--surface-tertiary);
+    /* a chip on the near-white page needs more than the 6% of --default to read as filled */
+    --chip-default-bg: color-mix(in srgb, var(--surface), var(--foreground) 9%);
+    --default-foreground: var(--foreground);
+
+    /* a shade darker than the dark scheme's brand orange: on the near-white page that one falls under 3:1 */
+    --accent: #f2621a;
+    --accent-foreground: #17181a;
+
+    --success: #15843d;
+    --success-foreground: #ffffff;
+    --warning: #ef720d;
+    --warning-foreground: var(--eclipse);
+    --danger: #d23238;
+    --danger-foreground: #ffffff;
+
+    /* field fill = --default, never --surface (invisible on surface hosts) */
+    --field-background: var(--default);
+    --field-foreground: var(--foreground);
+    --field-placeholder: var(--muted);
+    --field-border: var(--border);
+
+    --segment: var(--surface);
+    --segment-foreground: var(--foreground);
+
+    --border: color-mix(in srgb, var(--surface), var(--foreground) 13.5%);
+    --separator: color-mix(in srgb, var(--surface), var(--foreground) 8.5%);
+    --focus: var(--accent);
+    --link: var(--foreground);
+    --backdrop: rgba(0, 0, 0, 0.5);
+
+    --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+    --scrollbar-track: transparent;
+    --scrollbar: var(--scrollbar-thumb);
+    --scrollbar-gutter: auto;
+    --scrollbar-width: thin;
+    --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+    --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
+    --background-secondary: color-mix(in oklab, var(--background) 96%, var(--foreground) 4%);
+    --background-tertiary: color-mix(in oklab, var(--background) 92%, var(--foreground) 8%);
+    --background-inverse: var(--foreground);
+
+    --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
+    --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
+    --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
+    --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
+    --danger-hover: color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%);
+
+    --field-hover: color-mix(in oklab, var(--field-background, var(--default)) 90%, var(--field-foreground, var(--foreground)) 2%);
+    --field-focus: var(--field-background, var(--default));
+    --field-border-hover: color-mix(in oklab, var(--field-border, var(--border)) 88%, var(--field-foreground, var(--foreground)) 10%);
+    --field-border-focus: color-mix(in oklab, var(--field-border, var(--border)) 74%, var(--field-foreground, var(--foreground)) 22%);
+    --field-shadow: inset 0 0 0 1px var(--border), inset 0 1px 2px rgba(0, 0, 0, 0.04);
+
+    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
+    --default-soft-foreground: var(--default-foreground);
+    --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
+    --accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+    --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
+    --accent-soft-hover: color-mix(in oklab, var(--accent) 20%, transparent);
+    --accent-text: color-mix(in oklab, var(--accent) 78%, #000);
+    --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+    --danger-soft-foreground: color-mix(in oklab, var(--danger) 70%, var(--foreground) 40%);
+    --danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+    --warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
+    --warning-soft-foreground: color-mix(in oklab, var(--warning) 80%, var(--foreground) 70%);
+    --warning-soft-hover: color-mix(in oklab, var(--warning) 20%, transparent);
+    --success-soft: color-mix(in oklab, var(--success) 15%, transparent);
+    --success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 60%);
+    --success-soft-hover: color-mix(in oklab, var(--success) 20%, transparent);
+
+    --separator-secondary: color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%);
+    --separator-tertiary: color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%);
+    --border-secondary: color-mix(in oklab, var(--surface) 78%, var(--surface-foreground) 22%);
+    --border-tertiary: color-mix(in oklab, var(--surface) 66%, var(--surface-foreground) 34%);
+
+    --surface-shadow: 0 0 0 1px var(--separator), 0 18px 47px rgba(23, 24, 26, 0.035), 0 7.5px 19px rgba(23, 24, 26, 0.025), 0 1.2px 3.1px rgba(23, 24, 26, 0.02);
+    --overlay-shadow: 0 0 0 1px var(--separator), 0 8px 28px rgba(23, 24, 26, 0.08), 0 2px 6px rgba(23, 24, 26, 0.04);
+
+    --text: var(--foreground);
+    --primary: var(--foreground);
+    --secondary: var(--surface-tertiary);
+    --surface-1: var(--surface);
+    --surface-2: var(--surface-secondary);
+    --surface-3: var(--surface-tertiary);
+    --surface-overlay: var(--overlay);
+    --border-subtle: var(--separator);
+    --border-default: var(--border);
+    --error: var(--danger);
+
     --success-light: rgba(48, 209, 88, 0.1);
-    --error: #ff3b30;
     --error-light: rgba(255, 59, 48, 0.1);
-    --warning: #ff9500;
     --warning-light: rgba(255, 149, 0, 0.1);
     --info: #5ac8fa;
     --info-light: rgba(90, 200, 250, 0.1);
 
-    --blurred-background: rgba(255, 255, 255, 0.8);
+    --blurred-background: rgba(250, 250, 251, 0.82);
+    // Sticky header once scrolled: enough ink to keep the menu legible over content.
+    --navbar-glass: color-mix(in oklab, var(--background) 78%, transparent);
 
-    --text-50: #1d1d1f;
-    --text-100: #2c2c2e;
-    --text-200: #3a3a3c;
-    --text-300: #48484a;
-    --text-400: #515154;
-    --text-500: #6d6d70;
-    --text-600: #8e8e93;
-    --text-700: #aeaeb2;
-    --text-800: #c7c7cc;
-    --text-900: #e5e5ea;
-    --text-950: #f2f2f7;
+    --text-50: var(--foreground);
+    --text-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --text-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --text-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --text-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --text-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --text-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --text-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --text-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --text-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --text-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --background-50: #1d1d1f;
-    --background-100: #2c2c2e;
-    --background-200: #3a3a3c;
-    --background-300: #48484a;
-    --background-400: #636366;
-    --background-500: #8e8e93;
-    --background-600: #aeaeb2;
-    --background-700: #c7c7cc;
-    --background-800: #d1d1d6;
-    --background-900: #f5f5f7;
-    --background-950: #ffffff;
+    --background-50: var(--foreground);
+    --background-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --background-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --background-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --background-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --background-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --background-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --background-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --background-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --background-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --background-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --primary-50: #1d1d1f;
-    --primary-100: #2c2c2e;
-    --primary-200: #3a3a3c;
-    --primary-300: #48484a;
-    --primary-400: #636366;
-    --primary-500: #8e8e93;
-    --primary-600: #aeaeb2;
-    --primary-700: #c7c7cc;
-    --primary-800: #d1d1d6;
-    --primary-900: #e5e5ea;
-    --primary-950: #f2f2f7;
+    --primary-50: var(--foreground);
+    --primary-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --primary-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --primary-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --primary-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --primary-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --primary-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --primary-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --primary-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --primary-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --primary-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --secondary-50: #1d1d1f;
-    --secondary-100: #2c2c2e;
-    --secondary-200: #3a3a3c;
-    --secondary-300: #48484a;
-    --secondary-400: #636366;
-    --secondary-500: #8e8e93;
-    --secondary-600: #aeaeb2;
-    --secondary-700: #c7c7cc;
-    --secondary-800: #d1d1d6;
-    --secondary-900: #e5e5ea;
-    --secondary-950: #f5f5f7;
+    --secondary-50: var(--foreground);
+    --secondary-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --secondary-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --secondary-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --secondary-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --secondary-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --secondary-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --secondary-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --secondary-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --secondary-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --secondary-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --accent-50: #e8f5e8;
-    --accent-100: #d1ebd1;
-    --accent-200: #a3d7a3;
-    --accent-300: #75c375;
-    --accent-400: #47af47;
-    --accent-500: #34c759;
-    --accent-600: #2a9f47;
-    --accent-700: #1f7735;
-    --accent-800: #154f23;
-    --accent-900: #0a2712;
-    --accent-950: #051409;
+    --accent-50: #fff4ec;
+    --accent-100: #ffe6d5;
+    --accent-200: #feccaa;
+    --accent-300: #fdac74;
+    --accent-400: #fc853c;
+    --accent-500: #fb691e;
+    --accent-600: #ec4f0a;
+    --accent-700: #c43c0b;
+    --accent-800: #9c3110;
+    --accent-900: #7e2b11;
+    --accent-950: #441207;
 
     --transp-02: rgba(0, 0, 0, 0.02);
     --transp-03: rgba(0, 0, 0, 0.03);
     --transp-05: rgba(0, 0, 0, 0.04);
     --transp-1: rgba(0, 0, 0, 0.08);
+    --transp-15: rgba(0, 0, 0, 0.1);
     --transp-2: rgba(0, 0, 0, 0.12);
     --transp-3: rgba(0, 0, 0, 0.16);
     --transp-4: rgba(0, 0, 0, 0.20);
     --transp-5: rgba(0, 0, 0, 0.25);
     --transp-6: rgba(0, 0, 0, 0.35);
 
+    --border-strong: rgba(31, 31, 30, 0.18);
+    --ring-color: rgba(31, 31, 30, 0.18);
+    --ring-accent: rgba(251, 105, 30, 0.34);
+    --ring-error: rgba(255, 59, 48, 0.32);
+
+    --shadow-popover:
+        0 0 0 1px rgba(0, 0, 0, 0.04),
+        0 8px 16px -4px rgba(0, 0, 0, 0.08),
+        0 12px 32px -8px rgba(0, 0, 0, 0.10);
+    --shadow-focus: 0 0 0 2px var(--focus);
+    --shadow-focus-accent: var(--shadow-focus);
+    --shadow-focus-error: 0 0 0 var(--focus-ring-width) var(--ring-error);
+
     color-scheme: light;
 }
 
-:root[data-theme=dark] {
-    --text: #e8e8ed;
-    --background: #121214;
-    --primary: #e8e8ed;
-    --secondary: #1e1e22;
-    --accent: #A5FF75;
+:root[data-theme=dark],
+[data-theme-preview=dark] {
+    --background: #0e0f10;
+    --foreground: #f2f3f4;
+    --muted: #a5a8ad;
 
-    --success: #34d399;
+    --surface: #151618;
+    --surface-foreground: var(--foreground);
+    --surface-secondary: color-mix(in srgb, var(--surface), var(--foreground) 2.5%);
+    --surface-secondary-foreground: var(--foreground);
+    --surface-tertiary: color-mix(in srgb, var(--surface-secondary), var(--foreground) 3%);
+    --surface-tertiary-foreground: var(--foreground);
+
+    --overlay: var(--surface-secondary);
+    --overlay-foreground: var(--foreground);
+
+    --default: var(--surface-tertiary);
+    --default-foreground: var(--foreground);
+
+    --accent: #fb691e;
+    --accent-foreground: #17181a;
+
+    --success: #3cbb72;
+    --success-foreground: var(--eclipse);
+    --warning: #f68f3c;
+    --warning-foreground: var(--eclipse);
+    --danger: #ee5c61;
+    --danger-foreground: var(--eclipse);
+
+    /* field fill sits above --default: on --overlay (dialogs) --default is only 3% apart */
+    --field-background: color-mix(in srgb, var(--surface), var(--foreground) 9%);
+    --field-foreground: var(--foreground);
+    --field-placeholder: var(--muted);
+    --field-border: var(--border);
+
+    --segment: color-mix(in srgb, var(--surface), var(--foreground) 17%);
+    --segment-foreground: var(--foreground);
+
+    --border: color-mix(in srgb, var(--surface), var(--foreground) 7.5%);
+    --separator: color-mix(in srgb, var(--surface), var(--foreground) 4%);
+    --focus: var(--accent);
+    --link: var(--foreground);
+    --backdrop: rgba(0, 0, 0, 0.6);
+
+    --scrollbar-thumb: color-mix(in oklch, var(--foreground) 15%, transparent);
+    --scrollbar-track: transparent;
+    --scrollbar: var(--scrollbar-thumb);
+    --scrollbar-gutter: auto;
+    --scrollbar-width: thin;
+    --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+    --surface-hover: color-mix(in oklab, var(--surface) 92%, var(--surface-foreground) 8%);
+    --background-secondary: color-mix(in oklab, var(--background) 96%, var(--foreground) 4%);
+    --background-tertiary: color-mix(in oklab, var(--background) 92%, var(--foreground) 8%);
+    --background-inverse: var(--foreground);
+
+    --default-hover: color-mix(in oklab, var(--default) 96%, var(--default-foreground) 4%);
+    --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
+    --success-hover: color-mix(in oklab, var(--success) 90%, var(--success-foreground) 10%);
+    --warning-hover: color-mix(in oklab, var(--warning) 90%, var(--warning-foreground) 10%);
+    --danger-hover: color-mix(in oklab, var(--danger) 90%, var(--danger-foreground) 10%);
+
+    --field-hover: color-mix(in oklab, var(--field-background, var(--default)) 90%, var(--field-foreground, var(--foreground)) 2%);
+    --field-focus: var(--field-background, var(--default));
+    --field-border-hover: color-mix(in oklab, var(--field-border, var(--border)) 88%, var(--field-foreground, var(--foreground)) 10%);
+    --field-border-focus: color-mix(in oklab, var(--field-border, var(--border)) 74%, var(--field-foreground, var(--foreground)) 22%);
+    --field-shadow: inset 0 0 0 1px var(--border);
+
+    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
+    --default-soft-foreground: var(--default-foreground);
+    --default-soft-hover: color-mix(in oklab, var(--default) 60%, transparent);
+    --accent-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+    --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);
+    --accent-soft-hover: color-mix(in oklab, var(--accent) 16%, transparent);
+    --accent-text: var(--accent);
+    --danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+    --danger-soft-foreground: color-mix(in oklab, var(--danger) 80%, var(--foreground) 30%);
+    --danger-soft-hover: color-mix(in oklab, var(--danger) 20%, transparent);
+    --warning-soft: color-mix(in oklab, var(--warning) 12%, transparent);
+    --warning-soft-foreground: color-mix(in oklab, var(--warning) 80%, var(--foreground) 30%);
+    --warning-soft-hover: color-mix(in oklab, var(--warning) 16%, transparent);
+    --success-soft: color-mix(in oklab, var(--success) 12%, transparent);
+    --success-soft-foreground: color-mix(in oklab, var(--success) 80%, var(--foreground) 30%);
+    --success-soft-hover: color-mix(in oklab, var(--success) 16%, transparent);
+
+    --separator-secondary: color-mix(in oklab, var(--surface) 85%, var(--surface-foreground) 15%);
+    --separator-tertiary: color-mix(in oklab, var(--surface) 81%, var(--surface-foreground) 19%);
+    --border-secondary: color-mix(in oklab, var(--surface) 78%, var(--surface-foreground) 22%);
+    --border-tertiary: color-mix(in oklab, var(--surface) 66%, var(--surface-foreground) 34%);
+
+    --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 6px rgba(0, 0, 0, 0.2);
+    --overlay-shadow: 0 0 0 1px rgba(255, 255, 255, 0.13), 0 8px 28px rgba(0, 0, 0, 0.34);
+
+    --text: var(--foreground);
+    --primary: var(--foreground);
+    --secondary: color-mix(in srgb, var(--background), #000 30%);
+    --surface-1: var(--surface);
+    --surface-2: var(--surface-secondary);
+    --surface-3: var(--surface-tertiary);
+    --surface-overlay: var(--overlay);
+    --border-subtle: var(--separator);
+    --border-default: var(--border);
+    --error: var(--danger);
+
     --success-light: rgba(52, 211, 153, 0.15);
-    --error: #f87171;
     --error-light: rgba(248, 113, 113, 0.15);
-    --warning: #fbbf24;
     --warning-light: rgba(251, 191, 36, 0.15);
     --info: #60a5fa;
     --info-light: rgba(96, 165, 250, 0.15);
 
-    --blurred-background: rgba(18, 18, 20, 0.8);
+    --blurred-background: color-mix(in srgb, var(--background) 85%, transparent);
+    --navbar-glass: color-mix(in oklab, var(--background) 72%, transparent);
 
-    --text-50: #fafafa;
-    --text-100: #f0f0f2;
-    --text-200: #e0e0e4;
-    --text-300: #c8c8ce;
-    --text-400: #a0a0a8;
-    --text-500: #78787f;
-    --text-600: #58585e;
-    --text-700: #404045;
-    --text-800: #2a2a2e;
-    --text-900: #1a1a1d;
-    --text-950: #0e0e10;
+    --text-50: var(--foreground);
+    --text-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --text-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --text-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --text-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --text-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --text-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --text-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --text-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --text-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --text-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --background-50: #fafafa;
-    --background-100: #f0f0f2;
-    --background-200: #e0e0e4;
-    --background-300: #c8c8ce;
-    --background-400: #a0a0a8;
-    --background-500: #78787f;
-    --background-600: #58585e;
-    --background-700: #404045;
-    --background-800: #2a2a2e;
-    --background-900: #1e1e22;
-    --background-950: #121214;
+    --background-50: var(--foreground);
+    --background-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --background-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --background-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --background-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --background-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --background-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --background-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --background-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --background-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --background-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --primary-50: #fafafa;
-    --primary-100: #f0f0f2;
-    --primary-200: #e0e0e4;
-    --primary-300: #c8c8ce;
-    --primary-400: #a0a0a8;
-    --primary-500: #78787f;
-    --primary-600: #58585e;
-    --primary-700: #404045;
-    --primary-800: #2a2a2e;
-    --primary-900: #1e1e22;
-    --primary-950: #121214;
+    --primary-50: var(--foreground);
+    --primary-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --primary-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --primary-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --primary-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --primary-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --primary-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --primary-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --primary-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --primary-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --primary-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --secondary-50: #fafafa;
-    --secondary-100: #f0f0f2;
-    --secondary-200: #e0e0e4;
-    --secondary-300: #c8c8ce;
-    --secondary-400: #a0a0a8;
-    --secondary-500: #78787f;
-    --secondary-600: #58585e;
-    --secondary-700: #404045;
-    --secondary-800: #2a2a2e;
-    --secondary-900: #1e1e22;
-    --secondary-950: #1e1e22;
+    --secondary-50: var(--foreground);
+    --secondary-100: color-mix(in srgb, var(--foreground) 90%, var(--background));
+    --secondary-200: color-mix(in srgb, var(--foreground) 83%, var(--background));
+    --secondary-300: color-mix(in srgb, var(--foreground) 76%, var(--background));
+    --secondary-400: color-mix(in srgb, var(--foreground) 64%, var(--background));
+    --secondary-500: color-mix(in srgb, var(--foreground) 52%, var(--background));
+    --secondary-600: color-mix(in srgb, var(--foreground) 39%, var(--background));
+    --secondary-700: color-mix(in srgb, var(--foreground) 26%, var(--background));
+    --secondary-800: color-mix(in srgb, var(--foreground) 17%, var(--background));
+    --secondary-900: color-mix(in srgb, var(--foreground) 9%, var(--background));
+    --secondary-950: color-mix(in srgb, var(--foreground) 4%, var(--background));
 
-    --accent-50: #f0fdf4;
-    --accent-100: #dcfce7;
-    --accent-200: #bbf7d0;
-    --accent-300: #86efac;
-    --accent-400: #4ade80;
-    --accent-500: #A5FF75;
-    --accent-600: #16a34a;
-    --accent-700: #15803d;
-    --accent-800: #166534;
-    --accent-900: #14532d;
-    --accent-950: #052e16;
+    --accent-50: #fff4ec;
+    --accent-100: #ffe6d5;
+    --accent-200: #feccaa;
+    --accent-300: #fdac74;
+    --accent-400: #fc853c;
+    --accent-500: #fb691e;
+    --accent-600: #ec4f0a;
+    --accent-700: #c43c0b;
+    --accent-800: #9c3110;
+    --accent-900: #7e2b11;
+    --accent-950: #441207;
 
     --transp-02: rgba(255, 255, 255, 0.02);
     --transp-03: rgba(255, 255, 255, 0.03);
@@ -191,5 +615,26 @@
     --transp-5: rgba(255, 255, 255, 0.25);
     --transp-6: rgba(255, 255, 255, 0.35);
 
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --ring-color: rgba(232, 232, 237, 0.18);
+    --ring-accent: rgba(251, 105, 30, 0.4);
+    --ring-error: rgba(248, 113, 113, 0.32);
+
+    --shadow-popover:
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 8px 16px -4px rgba(0, 0, 0, 0.40),
+        0 16px 40px -8px rgba(0, 0, 0, 0.55);
+    --shadow-focus: 0 0 0 2px var(--focus);
+    --shadow-focus-accent: var(--shadow-focus);
+    --shadow-focus-error: 0 0 0 var(--focus-ring-width) var(--ring-error);
+
     color-scheme: dark;
+}
+
+// Any picked accent stays readable as text on light surfaces: lightness capped for 4.5:1, hue kept.
+@supports (color: oklch(from red l c h)) {
+    :root[data-theme=light],
+    [data-theme-preview=light] {
+        --accent-text: #{'oklch(from var(--accent) min(l, 0.53) min(c, 0.19) h)'};
+    }
 }

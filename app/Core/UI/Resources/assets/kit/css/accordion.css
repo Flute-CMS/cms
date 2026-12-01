@@ -1,0 +1,18 @@
+.accordion__item,
+.disclosure {
+    interpolate-size: allow-keywords;
+}
+/* Not while closing: the item stays [open] until its height has run down to 0 (controls-disclosure.js). */
+.accordion__item[open]:not([data-closing]) .accordion__panel {
+    opacity: 1;
+    height: auto;
+}
+.accordion__item[open]:not([data-closing]) .accordion__indicator {
+    rotate: -180deg;
+}
+.accordion__trigger {
+    list-style: none;
+}
+.accordion__trigger::-webkit-details-marker {
+    display: none;
+}

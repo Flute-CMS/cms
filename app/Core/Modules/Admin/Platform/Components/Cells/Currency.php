@@ -1,16 +1,15 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Components\Cells;
 
-use Closure;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
 class Currency extends Component
 {
-    /**
-     * Create a new component instance.
-     */
     public function __construct(
         protected ?float $value,
         protected int $decimals = 2,
@@ -21,19 +20,21 @@ class Currency extends Component
     ) {
     }
 
-    /**
-     * Get the view/contents that represent the component.
-     *
-     * @return \Illuminate\Contracts\View\View|Closure|string
-     */
     public function render()
     {
-        $value = number_format($this->value, $this->decimals, $this->decimal_separator, $this->thousands_separator);
+        $value = number_format(
+            (float) $this->value,
+            $this->decimals,
+            $this->decimal_separator,
+            $this->thousands_separator,
+        );
 
-        return Str::of($value)
-            ->prepend($this->before . ' ')
-            ->append(' ' . $this->after)
-            ->trim()
-            ->toString();
+        return new HtmlString(
+            Str::of($value)
+                ->prepend($this->before . ' ')
+                ->append(' ' . $this->after)
+                ->trim()
+                ->toString(),
+        );
     }
 }

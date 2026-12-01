@@ -40,7 +40,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Icon',
-                    'placeholder' => 'Enter icon (e.g., ph.regular.home)',
+                    'placeholder' => 'Enter icon (e.g., sl.linear.home)',
                     'help' => 'Icon identifier (optional)',
                 ],
                 'url' => [
@@ -65,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Icon',
-                    'placeholder' => 'Enter icon (e.g., ph.regular.discord-logo)',
-                    'help' => 'Icon identifier, e.g. "ph.bold.discord-logo-bold"',
+                    'placeholder' => 'Enter icon (e.g., si.brands.discord)',
+                    'help' => 'Icon identifier, e.g. "si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -81,6 +81,8 @@ return [
         'delete_social' => 'Are you sure you want to delete this social network?',
     ],
     'messages' => [
+        'url_invalid' => 'Връзката започва с /, # или https://',
+        'url_required' => 'Връзката е задължителна',
         'invalid_sort_data' => 'Invalid sort data.',
         'item_created' => 'Footer item created successfully.',
         'item_updated' => 'Footer item updated successfully.',
@@ -90,5 +92,26 @@ return [
         'social_updated' => 'Social network updated successfully.',
         'social_deleted' => 'Social network deleted successfully.',
         'social_not_found' => 'Social network not found.',
+        'item_has_children' => 'Елементът от долния колонтитул не може да бъде изтрит, защото има дъщерни елементи.',
+    ],
+    'empty' => [
+        'title' => 'Няма елементи в долния колонтитул',
+        'sub' => 'Създайте елементи за показване в долния колонтитул на сайта',
+        'socials' => [
+            'title' => 'Няма връзки към социални мрежи',
+            'sub' => 'Добавете връзки към вашите социални мрежи',
+        ],
+    ],
+    'position' => 'Ред',
+    'nothing_selected' => 'Нищо не е избрано.',
+    'items_tab' => 'Основни елементи',
+    'socials_tab' => 'Социални мрежи',
+    'add_item' => 'Добавяне на елемент',
+    'add_social' => 'Добавяне на социална мрежа',
+    'reorder_note_title' => 'Плъзнете, за да пренаредите',
+    'reorder_note_text' => 'Плъзнете елементите за дръжката, за да промените реда им, или пуснете един върху друг, за да го вложите (до две нива). Промените се запазват автоматично.',
+    'tree_empty' => 'Все още няма елементи в долния колонтитул. Използвайте „Добавяне на елемент“, за да създадете такъв.',
+    'preview' => [
+        'title' => 'Преглед на долния колонтитул',
     ],
 ];

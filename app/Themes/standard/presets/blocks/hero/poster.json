@@ -1,0 +1,19 @@
+{
+    "key": "hero.poster",
+    "version": "1.0.0",
+    "type": "hero",
+    "label": "studio.blocks.hero.poster",
+    "layout": {
+        "width": "normal",
+        "rhythm": "s",
+        "media": "top",
+        "align": "start"
+    },
+    "style": {
+        "surface": "accent",
+        "radius": "s",
+        "titleScale": "xl",
+        "divider": "slope",
+        "effect": "none"
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use RecursiveDirectoryIterator;
@@ -12,8 +14,7 @@ trait ReportFormatting
     {
         $units = ['B', 'KB', 'MB', 'GB'];
         $bytes = max($bytes, 0);
-        $pow = floor(( $bytes ? log($bytes) : 0 ) / log(1024));
-        $pow = min($pow, count($units) - 1);
+        $pow = min((int) floor(( $bytes ? log($bytes) : 0 ) / log(1024)), count($units) - 1);
         $bytes /= 1 << ( 10 * $pow );
 
         return round($bytes, 1) . ' ' . $units[$pow];
@@ -204,6 +205,7 @@ trait ReportFormatting
                 }
             }
         } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — the report shows the size counted so far.
         }
 
         return $size;

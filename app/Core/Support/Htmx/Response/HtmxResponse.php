@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Htmx\Response;
 
 use InvalidArgumentException;
@@ -27,7 +29,7 @@ class HtmxResponse extends \Symfony\Component\HttpFoundation\Response
     public function setLocation(string $path, ?array $context = null): static
     {
         if (!empty($context)) {
-            $path = json_encode(array_merge(['path' => $path], $context));
+            $path = (string) json_encode(array_merge(['path' => $path], $context));
         }
         $this->headers->set(self::HX_LOCATION, $path);
 
@@ -83,7 +85,7 @@ class HtmxResponse extends \Symfony\Component\HttpFoundation\Response
             throw new InvalidArgumentException('Trigger value MUST be an non-empty string or array');
         }
         if (is_array($value)) {
-            $value = json_encode($value);
+            $value = (string) json_encode($value);
         }
         $this->headers->set($key, $value);
 

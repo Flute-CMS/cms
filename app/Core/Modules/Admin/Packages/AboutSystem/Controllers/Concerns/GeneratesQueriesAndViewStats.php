@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use Flute\Core\Services\PerformanceStatsService;
@@ -35,11 +37,11 @@ trait GeneratesQueriesAndViewStats
             $processedQueries = [];
             foreach ($queries as $queryKey => $queryData) {
                 $samples = $queryData['samples'] ?? [];
-                if (empty($samples)) {
+                $times = array_column($samples, 'time');
+                if ($times === []) {
                     continue;
                 }
 
-                $times = array_column($samples, 'time');
                 $query = $queryData['query'] ?? $queryKey;
 
                 if (preg_match('/^(SELECT|INSERT|UPDATE|DELETE|SHOW|DESCRIBE)/i', $query, $m)) {
@@ -160,11 +162,11 @@ trait GeneratesQueriesAndViewStats
             $processedWidgets = [];
             foreach ($widgets as $widgetName => $widgetData) {
                 $samples = $widgetData['samples'] ?? [];
-                if (empty($samples)) {
+                $times = array_column($samples, 'time');
+                if ($times === []) {
                     continue;
                 }
 
-                $times = array_column($samples, 'time');
                 $counts = array_column($samples, 'count');
                 $totalRenders = array_sum($counts);
 
@@ -272,11 +274,10 @@ trait GeneratesQueriesAndViewStats
             $processedViews = [];
             foreach ($views as $viewName => $viewData) {
                 $samples = $viewData['samples'] ?? [];
-                if (empty($samples)) {
+                $times = array_column($samples, 'time');
+                if ($times === []) {
                     continue;
                 }
-
-                $times = array_column($samples, 'time');
 
                 $processedViews[$viewName] = [
                     'name' => $viewName,

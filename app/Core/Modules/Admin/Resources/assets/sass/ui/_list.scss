@@ -1,0 +1,1063 @@
+.flute-cell-avatar-frame {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: var(--fui-radius-sm);
+}
+
+.flute-stats-strip {
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-surface);
+    overflow: hidden;
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1 1 0;
+        min-width: 140px;
+        padding: 14px 18px;
+
+        & + & {
+            border-left: 1px solid var(--ui-color-hairline-faint);
+        }
+    }
+
+    &__value {
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -.02em;
+        color: var(--fui-text);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__item--danger &__value {
+        color: var(--ui-color-negative);
+    }
+
+    &__item--warning &__value {
+        color: var(--ui-color-caution);
+    }
+
+    &__item--success &__value {
+        color: var(--ui-color-positive);
+    }
+
+    &__label {
+        order: -1;
+        margin-bottom: 4px;
+        font-size: .75rem;
+        font-weight: 500;
+        color: var(--fui-muted);
+    }
+
+    &__hint {
+        font-size: .72rem;
+        color: var(--fui-muted);
+    }
+
+    &__spark {
+        display: block;
+        height: 28px;
+        margin-top: auto;
+        padding-top: 10px;
+        box-sizing: content-box;
+
+        svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    }
+}
+
+// Link tabs: the underline marks the active tab; page tabs add an ink element that shell-product-glide.js carries across the swap.
+.flute-list-tabs[hidden] { display: none; }
+
+.flute-list-tabs {
+    --lt-ease: var(--ease-out);
+
+    display: flex;
+    align-self: stretch;
+    max-width: 100%;
+    gap: 2px;
+    isolation: isolate;
+    // The scroll box clips: the plate's shadow and the focus ring need this room inside it.
+    padding: 2px;
+    margin: -2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    // Two classes: tabs may be <button>s, and `.flute-shell button` resets colour.
+    & &__tab {
+        position: relative;
+        isolation: isolate;
+        flex: none;
+        border: 0;
+        background: none;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: var(--ui-control-h);
+        padding: 0 12px;
+        border-radius: var(--fui-radius-sm);
+        font-size: var(--ui-control-font);
+        font-weight: 500;
+        letter-spacing: -.005em;
+        white-space: nowrap;
+        color: var(--fui-muted);
+        text-decoration: none;
+        transition: color var(--dur-2) var(--lt-ease);
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: var(--ui-color-fill);
+            opacity: 0;
+            transition: opacity var(--dur-2) var(--lt-ease);
+        }
+
+        &:hover {
+            color: var(--fui-text);
+
+            &::before {
+                opacity: 1;
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: -2px;
+        }
+
+        // The hover plate drops at once when the tab becomes active: a fade-in after a swap reads as a flash.
+        // Below its neighbours: the plate gliding in from another tab passes under their labels.
+        &.is-active {
+            z-index: -1;
+            color: var(--fui-text);
+
+            &::before {
+                opacity: 0;
+                transition: none;
+            }
+        }
+
+        &.is-active:not(:has(.flute-list-tabs__ink))::after,
+        .flute-list-tabs__ink {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: var(--ui-color-control);
+            box-shadow: var(--ui-shadow-btn);
+        }
+
+        .flute-list-tabs__ink {
+            transform-origin: 0 0;
+        }
+    }
+
+    &__count {
+        min-width: 20px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--ui-color-fill);
+        color: var(--fui-muted);
+        font-size: 11.5px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        transition: color var(--dur-2) var(--lt-ease);
+    }
+
+    &__tab.is-active &__count {
+        background: color-mix(in srgb, var(--fui-text) 10%, transparent);
+        color: var(--fui-text);
+    }
+}
+
+// A strip with step buttons scrolls the row inside it: the buttons stay at the edges, outside the fade.
+.flute-list-tabs:has(> .flute-list-tabs__scroll) {
+    position: relative;
+    // No longer a scroll box, so it must be told it may shrink inside a flex or grid row.
+    min-width: 0;
+    overflow: visible;
+}
+
+.flute-list-tabs__scroll {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: inherit;
+    padding: 2px;
+    margin: -2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.flute-list-tabs .flute-list-tabs__step {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    display: none;
+    align-items: center;
+    width: 24px;
+    padding: 0;
+    color: var(--fui-muted);
+    transition: color var(--dur-2) var(--ease-out);
+
+    &--prev {
+        left: -2px;
+        justify-content: flex-start;
+    }
+
+    &--next {
+        right: -2px;
+        justify-content: flex-end;
+    }
+
+    &:hover {
+        color: var(--fui-text);
+    }
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+// A finger swipes the strip; the buttons are for a mouse.
+@media (hover: hover) {
+    .flute-list-tabs__scroll {
+        // The fade ends this far from the edge, leaving the step button a clear spot.
+        --strip-step: 24px;
+    }
+
+    .flute-list-tabs:has(> :is([data-overflow='start'], [data-overflow='both'])) > .flute-list-tabs__step--prev,
+    .flute-list-tabs:has(> :is([data-overflow='end'], [data-overflow='both'])) > .flute-list-tabs__step--next {
+        display: inline-flex;
+    }
+}
+
+// admin-tables-strips.js names the edge of a scrolling tab strip that hides tabs.
+:is(.flute-list-tabs, .flute-list-tabs__scroll, .flute-tabs__list)[data-overflow] {
+    --strip-fade-end: calc(100% - var(--strip-step, 0px));
+    --strip-fade: calc(var(--strip-fade-end) - 28px);
+}
+
+:is(.flute-list-tabs, .flute-list-tabs__scroll, .flute-tabs__list)[data-overflow='end'] {
+    mask-image: linear-gradient(90deg, #000 var(--strip-fade), transparent var(--strip-fade-end));
+}
+
+:is(.flute-list-tabs, .flute-list-tabs__scroll, .flute-tabs__list)[data-overflow='start'] {
+    mask-image: linear-gradient(270deg, #000 var(--strip-fade), transparent var(--strip-fade-end));
+}
+
+:is(.flute-list-tabs, .flute-list-tabs__scroll, .flute-tabs__list)[data-overflow='both'] {
+    mask-image:
+        linear-gradient(90deg, #000 var(--strip-fade), transparent var(--strip-fade-end)),
+        linear-gradient(270deg, #000 var(--strip-fade), transparent var(--strip-fade-end));
+    mask-composite: intersect;
+}
+
+// Hub tabs switch pages, so they stand above the page header where no header can move them: an underline strip, not plates.
+.flute-page-tabs {
+    gap: 4px;
+
+    & .flute-list-tabs__tab {
+        height: calc(var(--ui-control-h) + 4px);
+        padding: 0 10px 2px;
+
+        &::before {
+            inset: 4px 0 6px;
+            border-radius: var(--fui-radius-xs);
+        }
+
+        &.is-active:not(:has(.flute-list-tabs__ink))::after,
+        .flute-list-tabs__ink {
+            inset: auto 10px 0;
+            height: 2px;
+            border-radius: 2px 2px 0 0;
+            background: var(--fui-text);
+            box-shadow: none;
+        }
+    }
+}
+
+.flute-wizard > .flute-page-tabs {
+    margin-bottom: var(--space-4);
+}
+
+.flute-shell__wrap .flute-ui-page > .flute-page-tabs + .flute-ui-page-header {
+    padding-top: 8px;
+}
+
+// Hub tabs navigate the whole screen; no view-transition name, since a snapshot morph starts only after the server answers.
+
+// Field-kit switch reused in a table/card cell; the wrapper cancels the field's column stack so it centres.
+.flute-ui-page .flute-toggle-cell,
+#flute-admin-overlay .flute-toggle-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+
+    input:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    input[aria-busy='true'] {
+        opacity: .6;
+        pointer-events: none;
+    }
+}
+
+.flute-ui-page .flute-table__row--clickable {
+    cursor: pointer;
+
+    &:hover {
+        background: var(--transp-03);
+    }
+}
+
+.flute-ui-page .flute-table__row-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.flute-ui-page input[type=checkbox][data-flute-select],
+.flute-ui-page input[type=checkbox][data-flute-select-all],
+#flute-admin-overlay input[type=checkbox][data-flute-select] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    flex: 0 0 auto;
+    border-radius: var(--fui-radius-xs);
+    border: 1px solid #{'color-mix(in oklab, var(--fui-text) 28%, transparent)'};
+    background: transparent;
+    cursor: pointer;
+    display: inline-grid;
+    place-content: center;
+    vertical-align: middle;
+    transition: background var(--dur-2), border-color var(--dur-2);
+
+    &::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        scale: 0;
+        transition: scale var(--dur-2) var(--ease-std);
+        background: #fff;
+        clip-path: polygon(14% 46%, 0 66%, 40% 100%, 100% 20%, 84% 6%, 38% 66%);
+    }
+
+    &:hover {
+        border-color: var(--transp-5);
+    }
+
+    &:checked,
+    &:indeterminate {
+        background: var(--fui-accent);
+        border-color: color-mix(in srgb, var(--fui-accent) 80%, #fff);
+        box-shadow: none;
+    }
+
+    &:checked::after {
+        scale: 1;
+    }
+
+    &:indeterminate::after {
+        scale: 1;
+        height: 2px;
+        border-radius: 1px;
+        clip-path: none;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-color-focus-ring) 25%, transparent);
+    }
+}
+
+.flute-ui-page [data-flute-component][aria-busy='true'] {
+    opacity: .55;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out) var(--delay-busy);
+
+    &::before {
+        content: none;
+        animation: none;
+    }
+}
+
+.flute-admin-overlay__skeleton {
+    height: 52px;
+    border-radius: var(--fui-radius-md);
+    margin-bottom: 12px;
+    background: linear-gradient(100deg, var(--transp-05) 40%, var(--transp-1) 50%, var(--transp-05) 60%);
+    background-size: 200% 100%;
+    animation: busy-in var(--dur-2) var(--ease-pop) var(--delay-busy) both, flute-skeleton-shimmer 1.6s linear infinite;
+
+    &--head {
+        height: 64px;
+        width: 70%;
+    }
+}
+
+.flute-admin-overlay__body > :not(.flute-admin-overlay__skeleton) {
+    animation: fadeIn var(--dur-3) var(--ease-out) both;
+}
+
+@keyframes flute-skeleton-shimmer {
+    0% {
+        background-position: 120% 0;
+    }
+
+    100% {
+        background-position: -80% 0;
+    }
+}
+
+.flute-ui-page .flute-cardlist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    padding: 14px;
+}
+
+.flute-ui-page .flute-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-fill);
+    overflow: hidden;
+    transition: background var(--dur-1) var(--ease-out);
+
+    &--clickable {
+        cursor: pointer;
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+        }
+    }
+
+    &__select {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        display: inline-flex;
+        padding: 4px;
+        cursor: pointer;
+        opacity: 0.45;
+        transition: opacity var(--dur-2);
+    }
+
+    &:hover .flute-card__select,
+    &__select:has(:checked) {
+        opacity: 1;
+    }
+
+    // The checkbox sits in the top right corner: the body keeps that corner free.
+    &:has(> .flute-card__select) > .flute-card__body {
+        padding-right: 42px;
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        padding: 14px;
+    }
+
+    &__actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 10px;
+        border-top: 1px solid var(--ui-line);
+    }
+
+    &__actions-side {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-right: auto;
+        min-width: 0;
+    }
+}
+
+.flute-ui-page .flute-gateway-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__logo {
+        width: 38px;
+        height: 38px;
+        border-radius: var(--fui-radius-md);
+        object-fit: cover;
+        outline: 1px solid var(--transp-15);
+        outline-offset: -1px;
+        flex: 0 0 auto;
+    }
+
+    &__identity {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    &__name {
+        font-size: .92rem;
+        font-weight: 600;
+        color: var(--fui-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__adapter {
+        font-size: .74rem;
+        color: var(--fui-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    a.flute-gateway-card__adapter {
+        color: var(--ui-color-accent, var(--fui-primary));
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__head .flute-surface-badge {
+        margin-left: auto;
+        flex: 0 0 auto;
+    }
+
+    &__facts {
+        display: flex;
+        gap: 18px;
+        padding-top: 10px;
+        border-top: 1px solid var(--transp-05);
+    }
+
+    &__fact {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    &__fact-label {
+        font-size: .7rem;
+        color: var(--fui-muted);
+    }
+
+    &__fact-value {
+        font-size: .85rem;
+        font-weight: 550;
+        color: var(--fui-text);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.flute-ui-page .flute-table__th--expand,
+.flute-ui-page .flute-table__td--expand {
+    width: 1%;
+    text-align: right;
+}
+
+.flute-ui-page .flute-table__expand-toggle {
+    display: inline-flex;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: none;
+    color: var(--fui-muted);
+    cursor: pointer;
+    transition: transform var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+        outline-offset: -2px;
+    }
+
+    svg {
+        width: 13px;
+        height: 13px;
+    }
+}
+
+.flute-ui-page .flute-table__row.is-expanded {
+    .flute-table__expand-toggle {
+        transform: rotate(180deg);
+        color: var(--fui-text);
+    }
+}
+
+.flute-ui-page .flute-table__expansion-cell {
+    padding: 0;
+    background: color-mix(in oklab, var(--fui-text) 4%, var(--fui-surface-2));
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--fui-border) 60%, transparent);
+    border-bottom: 1px solid color-mix(in oklab, var(--fui-border) 45%, transparent);
+}
+
+.flute-shell[data-theme="dark"] .flute-ui-page .flute-table__expansion-cell {
+    background: color-mix(in oklab, #000 22%, var(--fui-surface-2));
+}
+
+// Height animation: a <tr> cannot be transitioned, a 0fr→1fr grid row can.
+.flute-expansion__inner {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--dur-3) var(--ease-in-out);
+}
+
+.flute-expansion__content {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity var(--dur-2) var(--ease-out) var(--dur-1), transform var(--dur-2) var(--ease-out) var(--dur-1);
+}
+
+.is-expansion-open .flute-expansion__inner {
+    grid-template-rows: 1fr;
+}
+
+.is-expansion-open .flute-expansion__content {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-expansion__inner,
+    .flute-expansion__content {
+        transition: none;
+    }
+}
+
+.flute-ui-page .flute-table__expansion-cell > *,
+.flute-ui-page .flute-expansion > * {
+    margin: 0;
+}
+
+// NOT display:block on the <td> — that drops it out of the table layout and the
+// colspan stops spanning, which is how the panel ended up as a narrow column.
+.flute-ui-page .flute-expansion {
+    display: block;
+}
+
+.flute-ui-page .flute-table__expansion-cell > .flute-ui-card,
+.flute-ui-page .flute-table__expansion-cell > .flute-ui-grid,
+.flute-ui-page .flute-expansion > .flute-ui-card,
+.flute-ui-page .flute-expansion > .flute-ui-grid {
+    margin: 0;
+}
+
+.flute-ui-page .flute-expansion {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 1px solid var(--fui-border);
+    border-top: 0;
+    border-radius: 0 0 var(--fui-radius) var(--fui-radius);
+    background: color-mix(in oklab, #000 22%, var(--fui-surface-2));
+    overflow: hidden;
+}
+
+.flute-ui-page .flute-card.is-expanded {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.flute-expansion__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 84px;
+    padding: 16px;
+}
+
+.flute-expansion__spinner {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in oklab, var(--fui-text) 16%, transparent);
+    border-top-color: var(--fui-accent);
+    animation: flute-expansion-spin .7s linear infinite;
+}
+
+@keyframes flute-expansion-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-expansion__spinner {
+        animation-duration: 2s;
+    }
+}
+
+.flute-table__expansion-cell .flute-ui-card,
+.flute-expansion .flute-ui-card {
+    background: transparent;
+    border: 0;
+    padding: 14px 16px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.flute-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+
+    // Fixed two columns: auto-fit drops to three on a wide panel and the pairs stop reading as a list.
+    &--split {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0 32px;
+
+        @container shell-main (min-width: 660px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    // A wide summary: each fact a label over its value, as many to a line as the width takes.
+    &--tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+        gap: 16px 24px;
+
+        .flute-facts__row {
+            grid-template-columns: minmax(0, 1fr);
+            align-content: start;
+            align-items: start;
+            gap: 4px;
+            padding: 0;
+        }
+
+        .flute-facts__value {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+        align-items: baseline;
+        gap: 14px;
+        padding: 6px 0;
+
+        &--stack {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2px;
+        }
+    }
+
+    &__label {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--fui-muted);
+    }
+
+    &__value {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0;
+        min-width: 0;
+        font-size: 13px;
+        color: var(--fui-text);
+    }
+
+    &__text {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__value .flute-dot {
+        align-self: center;
+    }
+
+    &__copy {
+        flex: 0 0 auto;
+        display: inline-flex;
+        padding: 2px;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: transparent;
+        color: var(--fui-muted);
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        &:hover,
+        &:focus-visible {
+            color: var(--fui-text);
+        }
+    }
+
+    &__row:hover &__copy,
+    &__copy:focus-visible {
+        opacity: 1;
+    }
+}
+
+// Card checkbox is hidden until hover, which touch lacks: always shown there, or selection is unreachable.
+@media (hover: none) {
+    .flute-ui-page .flute-card__select {
+        opacity: 1;
+    }
+}
+
+@container shell-main (max-width: 860px) {
+    .flute-ui-page .flute-table__th {
+        padding: .5rem .7rem;
+    }
+
+    .flute-ui-page .flute-table__td {
+        padding: .6rem .7rem;
+    }
+
+    .flute-ui-page .flute-table__scroll::-webkit-scrollbar {
+        height: 10px;
+    }
+
+    .flute-ui-page .flute-cardlist {
+        grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    }
+}
+
+@container shell-main (max-width: 640px) {
+    .flute-ui-page .flute-table {
+        padding: 0 .35rem .35rem;
+    }
+
+    // Rows are cards here: a hover-revealed action would leave its labelled cell blank.
+    .flute-ui-page .flute-table__td .flute-table__row-action {
+        opacity: 1;
+    }
+
+    .flute-ui-page .flute-table__toolbar {
+        gap: .5rem;
+        padding: .7rem .45rem .6rem;
+    }
+
+    .flute-ui-page .flute-table__filters {
+        gap: .5rem;
+    }
+
+    .flute-ui-page .flute-table__search {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .flute-ui-page .flute-table__filter {
+        flex: 1 1 calc(50% - .25rem);
+        min-width: 0;
+    }
+
+    // iOS zooms the viewport on focus under 16px and leaves the admin scrolled sideways with no way back.
+    .flute-ui-page .flute-table__filter input:not([type='checkbox']):not([type='radio']) {
+        font-size: 16px;
+    }
+
+    .flute-ui-page .flute-table__search-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    // Row-per-card: the <table> keeps its DOM (selection, row actions, expansion rows); only the box tree is swapped.
+    .flute-ui-page .flute-table__scroll {
+        overflow-x: visible;
+    }
+
+    .flute-ui-page .flute-table__grid,
+    .flute-ui-page .flute-table__grid tbody,
+    .flute-ui-page .flute-table__row,
+    .flute-ui-page .flute-table__td,
+    .flute-ui-page .flute-table__expansion,
+    .flute-ui-page .flute-table__expansion-cell {
+        display: block;
+    }
+
+    .flute-ui-page .flute-table__grid thead {
+        display: none;
+    }
+
+    .flute-ui-page .flute-table__row {
+        position: relative;
+        margin-bottom: .5rem;
+        padding: .1rem .75rem;
+        border-radius: min(16px, var(--fui-radius));
+        background: var(--fui-surface-2);
+    }
+
+    .flute-ui-page .flute-table__row:last-child {
+        margin-bottom: 0;
+    }
+
+    .flute-ui-page .flute-table__td,
+    .flute-ui-page .flute-table__row:hover .flute-table__td,
+    .flute-ui-page .flute-table__row:last-child .flute-table__td {
+        padding: .45rem 0;
+        background: transparent;
+        border-bottom: 1px solid color-mix(in oklab, var(--fui-border) 35%, transparent);
+    }
+
+    .flute-ui-page .flute-table__td[data-label] {
+        display: grid;
+        grid-template-columns: minmax(84px, 38%) minmax(0, 1fr);
+        align-items: baseline;
+        gap: .75rem;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .flute-ui-page .flute-table__td[data-label]::before {
+        content: attr(data-label);
+        font-size: .74rem;
+        line-height: 1.35;
+        color: color-mix(in oklab, var(--fui-muted) 88%, transparent);
+    }
+
+    .flute-ui-page .flute-table__td--select {
+        position: absolute;
+        top: .3rem;
+        right: .3rem;
+        width: auto;
+        padding: .5rem;
+        border-bottom: 0;
+    }
+
+    .flute-ui-page .flute-table__td--select + .flute-table__td {
+        padding-right: 2.25rem;
+    }
+
+    .flute-ui-page .flute-table__td--select input[type='checkbox'] {
+        position: relative;
+        width: 20px;
+        height: 20px;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: -10px;
+        }
+    }
+
+    .flute-ui-page .flute-table__td--actions,
+    .flute-ui-page .flute-table__td--expand {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: .25rem;
+        width: auto;
+        padding: .3rem 0;
+        white-space: normal;
+    }
+
+    .flute-ui-page .flute-table__actions {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .flute-ui-page .flute-table__row .flute-table__td:last-child {
+        border-bottom: 0;
+    }
+
+    // Stacked rows carry their own surface: the grid's flat hover tint would wash the card out.
+    .flute-ui-page .flute-table__row--clickable:hover {
+        background: color-mix(in oklab, var(--fui-text) 4%, var(--fui-surface-2));
+    }
+
+    .flute-ui-page .flute-table__row.is-expanded {
+        margin-bottom: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .flute-ui-page .flute-table__expansion-cell {
+        margin-bottom: .5rem;
+        border-radius: 0 0 min(16px, var(--fui-radius)) min(16px, var(--fui-radius));
+    }
+
+    .flute-ui-page .flute-table__row-action {
+        width: 40px;
+        height: 40px;
+        margin-left: 0;
+    }
+
+    .flute-ui-page .flute-card__actions {
+        gap: .25rem;
+        padding: .35rem .6rem;
+    }
+
+    .flute-ui-page .flute-cardlist {
+        grid-template-columns: 1fr;
+        gap: .5rem;
+        padding: .45rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .flute-ui-page .flute-table__filter {
+        flex: 1 1 100%;
+    }
+
+    .flute-ui-page .flute-table__row {
+        padding: .1rem .6rem;
+    }
+
+    .flute-ui-page .flute-table__td[data-label] {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: .15rem;
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Cache\Adapters;
 
 use Flute\Core\Cache\AbstractCacheDriver;
@@ -31,5 +33,7 @@ class FileSystemAdapterCacheDriver extends AbstractCacheDriver
         if ($staleTtl > 0) {
             $this->staleTtl = $staleTtl;
         }
+
+        $this->enableTagAwareness();
     }
 }

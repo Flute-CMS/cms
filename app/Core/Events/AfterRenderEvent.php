@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Events;
 
 use Illuminate\View\View;
@@ -11,17 +13,17 @@ class AfterRenderEvent extends Event
 
     private View $view;
 
-    public function __construct(&$view)
+    public function __construct(View $view)
     {
         $this->view = $view;
     }
 
-    public function getView()
+    public function getView(): View
     {
         return $this->view;
     }
 
-    public function setView(&$view)
+    public function setView(View $view): void
     {
         $this->view = $view;
     }

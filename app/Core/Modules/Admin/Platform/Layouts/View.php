@@ -1,29 +1,27 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
+use Illuminate\Contracts\Support\Arrayable;
 
-/**
- * Class View.
- */
 abstract class View extends Layout
 {
     /**
-     * @var array
+     * @var array<array-key, mixed>
      */
     private $data;
 
     /**
-     * View constructor.
-     *
-     * @param \Illuminate\Contracts\Support\Arrayable|array $data
+     * @param Arrayable<array-key, mixed>|array<array-key, mixed> $data
      */
-    public function __construct(string $template, $data = [])
+    public function __construct(string $template, Arrayable|array $data = [])
     {
         $this->template = $template;
-        $this->data = $data;
+        $this->data = $data instanceof Arrayable ? $data->toArray() : $data;
     }
 
     public function skeletonDescriptor(): array

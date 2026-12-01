@@ -1,0 +1,115 @@
+// Without JS only the position box and hint show; row tools appear with JS.
+.flute-repeater {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &__head,
+    &__row {
+        display: grid;
+        grid-template-columns: 56px var(--repeater-grid, 1fr) auto;
+        gap: 6px;
+        align-items: center;
+    }
+
+    &__head {
+        font-size: .75rem;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__rows {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__cell {
+        min-width: 0;
+    }
+
+    &__tools {
+        display: none;
+        gap: 2px;
+        width: 88px;
+    }
+
+    &__tool {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: var(--fui-radius-sm);
+        background: transparent;
+        color: var(--ui-color-text-muted);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--ui-color-hairline-faint);
+            color: var(--fui-text);
+        }
+
+        &:disabled {
+            opacity: .35;
+            cursor: default;
+        }
+    }
+
+    &__empty {
+        margin: 0;
+        font-size: .8125rem;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__add {
+        align-self: flex-start;
+        margin-top: 6px;
+    }
+}
+
+[data-repeater-ready] {
+    .flute-repeater__head,
+    .flute-repeater__row {
+        grid-template-columns: var(--repeater-grid, 1fr) auto;
+    }
+
+    .flute-repeater__order,
+    .flute-repeater__order-head,
+    .flute-repeater__nojs {
+        display: none;
+    }
+
+    .flute-repeater__tools {
+        display: flex;
+    }
+
+    .flute-repeater__tools-head {
+        width: 88px;
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-repeater__head {
+        display: none;
+    }
+
+    .flute-repeater__row {
+        grid-template-columns: 1fr;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--ui-color-hairline-faint);
+    }
+
+    [data-repeater-ready] .flute-repeater__row {
+        grid-template-columns: 1fr;
+    }
+}
+
+// A switch cell borrows the settings switch look, not its row layout.
+.flute-repeater__cell.flute-field--switch {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}

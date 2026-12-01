@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Rcon\Drivers;
 
+use Flute\Core\Rcon\Concerns\WritesFully;
 use Flute\Core\Rcon\RconDriverInterface;
+use Flute\Core\ServerQuery\Transport\HostLookup;
 use RuntimeException;
 
 /**
@@ -17,8 +21,18 @@ use RuntimeException;
  */
 class RustRconDriver implements RconDriverInterface
 {
-    public function execute(string $ip, int $port, string $password, string $command, int $timeout = 3): string
-    {
+    use WritesFully;
+
+    private const MAX_FRAME_BYTES = 4_194_304;
+
+    public function execute(
+        string $ip,
+        int $port,
+        #[\SensitiveParameter]
+        string $password,
+        string $command,
+        int $timeout = 3,
+    ): string {
         $socket = $this->connect($ip, $port, $password, $timeout);
 
         try {
@@ -28,11 +42,10 @@ class RustRconDriver implements RconDriverInterface
                 'Identifier' => $identifier,
                 'Message' => $command,
                 'Name' => 'WebRcon',
-            ]);
+            ], JSON_THROW_ON_ERROR);
 
             $this->sendWebSocketFrame($socket, $payload);
 
-            // Read responses until we find ours
             $deadline = microtime(true) + $timeout;
 
             while (microtime(true) < $deadline) {
@@ -49,7 +62,7 @@ class RustRconDriver implements RconDriverInterface
                 }
 
                 if (( $response['Identifier'] ?? 0 ) === $identifier) {
-                    return $response['Message'] ?? '';
+                    return is_scalar($response['Message'] ?? null) ? (string) $response['Message'] : '';
                 }
             }
 
@@ -59,7 +72,7 @@ class RustRconDriver implements RconDriverInterface
         }
     }
 
-    public function test(string $ip, int $port, string $password, int $timeout = 3): bool
+    public function test(string $ip, int $port, #[\SensitiveParameter] string $password, int $timeout = 3): bool
     {
         try {
             $socket = $this->connect($ip, $port, $password, $timeout);
@@ -74,9 +87,10 @@ class RustRconDriver implements RconDriverInterface
     /**
      * @return resource
      */
-    private function connect(string $ip, int $port, string $password, int $timeout)
+    private function connect(string $ip, int $port, #[\SensitiveParameter] string $password, int $timeout)
     {
-        $socket = @stream_socket_client("tcp://{$ip}:{$port}", $errno, $errstr, $timeout);
+        $host = HostLookup::bracket($ip);
+        $socket = @stream_socket_client("tcp://{$host}:{$port}", $errno, $errstr, $timeout);
 
         if (!$socket) {
             throw new RuntimeException("Rust RCON connection failed: {$errstr} ({$errno})");
@@ -84,20 +98,19 @@ class RustRconDriver implements RconDriverInterface
 
         stream_set_timeout($socket, $timeout);
 
-        // WebSocket handshake
         $key = base64_encode(random_bytes(16));
         $path = '/' . rawurlencode($password);
 
         $headers =
             "GET {$path} HTTP/1.1\r\n"
-            . "Host: {$ip}:{$port}\r\n"
+            . "Host: {$host}:{$port}\r\n"
             . "Upgrade: websocket\r\n"
             . "Connection: Upgrade\r\n"
             . "Sec-WebSocket-Key: {$key}\r\n"
             . "Sec-WebSocket-Version: 13\r\n"
             . "\r\n";
 
-        fwrite($socket, $headers);
+        $this->writeAll($socket, $headers);
 
         $response = '';
         $deadline = microtime(true) + $timeout;
@@ -125,6 +138,9 @@ class RustRconDriver implements RconDriverInterface
         return $socket;
     }
 
+    /**
+     * @param resource $socket
+     */
     private function sendWebSocketFrame($socket, string $data): void
     {
         $length = strlen($data);
@@ -139,18 +155,19 @@ class RustRconDriver implements RconDriverInterface
             $frame .= chr(127 | 0x80) . pack('J', $length);
         }
 
-        // Masking key
         $mask = random_bytes(4);
         $frame .= $mask;
 
-        // Mask the data
         for ($i = 0; $i < $length; $i++) {
             $frame .= $data[$i] ^ $mask[$i % 4];
         }
 
-        fwrite($socket, $frame);
+        $this->writeAll($socket, $frame);
     }
 
+    /**
+     * @param resource $socket
+     */
     private function readWebSocketFrame($socket): ?string
     {
         $header = fread($socket, 2);
@@ -164,7 +181,6 @@ class RustRconDriver implements RconDriverInterface
 
         $opcode = $firstByte & 0x0F;
 
-        // Close frame
         if ($opcode === 0x08) {
             return null;
         }
@@ -179,7 +195,13 @@ class RustRconDriver implements RconDriverInterface
                 return null;
             }
 
-            $length = unpack('n', $extLen)[1];
+            $unpacked = unpack('n', $extLen);
+
+            if ($unpacked === false) {
+                return null;
+            }
+
+            $length = $unpacked[1];
         } elseif ($length === 127) {
             $extLen = fread($socket, 8);
 
@@ -187,7 +209,17 @@ class RustRconDriver implements RconDriverInterface
                 return null;
             }
 
-            $length = unpack('J', $extLen)[1];
+            $unpacked = unpack('J', $extLen);
+
+            if ($unpacked === false) {
+                return null;
+            }
+
+            $length = $unpacked[1];
+        }
+
+        if ($length < 0 || $length > self::MAX_FRAME_BYTES) {
+            return null;
         }
 
         $mask = null;
@@ -215,9 +247,7 @@ class RustRconDriver implements RconDriverInterface
         }
 
         if ($mask !== null) {
-            for ($i = 0; $i < $length; $i++) {
-                $data[$i] ^= $mask[$i % 4];
-            }
+            $data ^= substr(str_repeat($mask, intdiv($length, 4) + 1), 0, $length);
         }
 
         return $data;

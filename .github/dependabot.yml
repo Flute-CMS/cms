@@ -1,0 +1,31 @@
+version: 2
+updates:
+  # Every pull request opened here runs the whole pipeline, so updates come
+  # grouped: one request for minor and patch releases, majors one by one.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: deps
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Held at ~1.46 in composer.json: later releases reformat the whole tree.
+      - dependency-name: carthage-software/mago
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']

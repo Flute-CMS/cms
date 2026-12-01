@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Image Cropper — Cropper.js modal using the native CMS A11yDialog system.
  *
@@ -9,16 +10,39 @@
 (function () {
     'use strict';
 
+    /** @typedef {HTMLElement & { dialogInstance?: { show(): void, hide(): void, on(type: string, fn: () => void): unknown } | null }} AdminCropperModal */
+    /** @typedef {HTMLElement & { _cropBusy?: boolean }} AdminCropContainer */
+    /**
+     * @typedef {{
+     *   getFiles(): { file?: File }[],
+     *   removeFiles(options: { revert: boolean }): void,
+     *   addFile(file: File): Promise<unknown>,
+     * }} AdminPondInstance
+     */
+
     var MODAL_ID = 'image-cropper-dialog';
+    /** @type {AdminCropperModal|null} */
     var _modalEl = null;
+    /** @type {AdminCropperInstance|null} */
     var _cropper = null;
+    /** @type {((file: File) => void)|null} */
     var _resolve = null;
+    /** @type {((reason: string) => void)|null} */
     var _reject = null;
+    /** @type {File|null} */
     var _file = null;
+    /** @type {Partial<AdminCropOptions>|null} */
     var _opts = null;
 
+    /** @param {string} s */
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+    }
+
+    /** @param {string} key */
     function _t(key) {
         var i18n = window.__imageCropperI18n || {};
+        /** @type {Record<string, string>} */
         var fb = {
             crop_image: 'Crop Image', rotate_left: 'Rotate Left',
             rotate_right: 'Rotate Right', flip_horizontal: 'Flip Horizontal',
@@ -28,8 +52,6 @@
         };
         return i18n[key] || fb[key] || key;
     }
-
-    // ── Icons ────────────────────────────────────────────────────────────────
 
     var I = {
         rotL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
@@ -46,18 +68,26 @@
         edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'
     };
 
+    /**
+     * @param {string} svg
+     * @param {string} [cls]
+     */
     function icon(svg, cls) { return '<span class="' + (cls || 'image-cropper__icon') + '">' + svg + '</span>'; }
 
-    // Tool button helper
+    /**
+     * @param {string} action
+     * @param {string} title
+     * @param {string} svg
+     */
     function toolBtn(action, title, svg) {
         return '<button type="button" class="image-cropper__tool-btn" data-crop-action="' + action + '" title="' + title + '">' + icon(svg) + '</button>';
     }
 
-    // ── Build modal DOM ──────────────────────────────────────────────────────
-
+    /** @returns {AdminCropperModal} */
     function ensureModal() {
         if (_modalEl) return _modalEl;
 
+        /** @type {AdminCropperModal} */
         var el = document.createElement('div');
         el.id = MODAL_ID;
         el.className = 'modal dialog-container modal--lg';
@@ -72,41 +102,39 @@
             '<div class="modal__container dialog-content image-cropper" role="document" tabindex="0">' +
 
                 '<header class="modal__header">' +
-                    '<h4 class="modal__title" id="' + MODAL_ID + '-title">' + _t('crop_image') + '</h4>' +
+                    '<h4 class="modal__title" id="' + MODAL_ID + '-title">' + esc(_t('crop_image')) + '</h4>' +
                     '<button class="modal__close dialog-close" aria-label="Close" data-a11y-dialog-hide="' + MODAL_ID + '"></button>' +
                 '</header>' +
 
                 '<div class="modal__content dialog-body image-cropper__body">' +
 
-                    // Canvas
                     '<div class="image-cropper__canvas">' +
                         '<img class="image-cropper__image" alt="">' +
                     '</div>' +
 
-                    // Toolbar: ratios left, tools right
                     '<div class="image-cropper__toolbar">' +
                         '<div class="image-cropper__ratios"></div>' +
                         '<div class="image-cropper__tools">' +
-                            toolBtn('rotate-left', _t('rotate_left'), I.rotL) +
-                            toolBtn('rotate-right', _t('rotate_right'), I.rotR) +
+                            toolBtn('rotate-left', esc(_t('rotate_left')), I.rotL) +
+                            toolBtn('rotate-right', esc(_t('rotate_right')), I.rotR) +
                             '<div class="image-cropper__tool-sep"></div>' +
-                            toolBtn('flip-h', _t('flip_horizontal'), I.flipH) +
-                            toolBtn('flip-v', _t('flip_vertical'), I.flipV) +
+                            toolBtn('flip-h', esc(_t('flip_horizontal')), I.flipH) +
+                            toolBtn('flip-v', esc(_t('flip_vertical')), I.flipV) +
                             '<div class="image-cropper__tool-sep"></div>' +
-                            toolBtn('zoom-in', _t('zoom_in'), I.zIn) +
-                            toolBtn('zoom-out', _t('zoom_out'), I.zOut) +
+                            toolBtn('zoom-in', esc(_t('zoom_in')), I.zIn) +
+                            toolBtn('zoom-out', esc(_t('zoom_out')), I.zOut) +
                             '<div class="image-cropper__tool-sep"></div>' +
-                            toolBtn('reset', _t('reset'), I.reset) +
+                            toolBtn('reset', esc(_t('reset')), I.reset) +
                         '</div>' +
                     '</div>' +
 
                 '</div>' +
 
                 '<footer class="modal__footer image-cropper__footer">' +
-                    '<button type="button" class="btn btn-outline-primary btn-small" data-crop-action="cancel">' + _t('cancel') + '</button>' +
+                    '<button type="button" class="btn btn-outline-primary btn-small" data-crop-action="cancel">' + esc(_t('cancel')) + '</button>' +
                     '<button type="button" class="btn btn-accent btn-small" data-crop-action="apply">' +
                         icon('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>', 'image-cropper__icon--sm') +
-                        _t('apply') +
+                        esc(_t('apply')) +
                     '</button>' +
                 '</footer>' +
 
@@ -115,9 +143,8 @@
         (document.getElementById('modals') || document.body).appendChild(el);
         _modalEl = el;
 
-        // Init via CMS modal system
-        if (typeof initializeA11yDialog === 'function') {
-            initializeA11yDialog(el.parentElement);
+        if (typeof window.initializeA11yDialog === 'function') {
+            window.initializeA11yDialog(el.parentElement || undefined);
         }
 
         if (el.dialogInstance) {
@@ -126,9 +153,8 @@
             });
         }
 
-        // Delegated click for all actions
         el.addEventListener('click', function (e) {
-            var btn = e.target.closest('[data-crop-action]');
+            var btn = e.target instanceof Element ? /** @type {HTMLElement|null} */ (e.target.closest('[data-crop-action]')) : null;
             if (!btn) return;
             e.preventDefault();
             var a = btn.dataset.cropAction;
@@ -150,10 +176,10 @@
         return el;
     }
 
-    // ── Ratio bar ────────────────────────────────────────────────────────────
-
+    /** @param {number} aspect */
     function buildRatioButtons(aspect) {
-        var box = _modalEl.querySelector('.image-cropper__ratios');
+        var modal = /** @type {AdminCropperModal} */ (_modalEl);
+        var box = /** @type {HTMLElement} */ (modal.querySelector('.image-cropper__ratios'));
         box.innerHTML = '';
 
         var presets = [
@@ -168,7 +194,7 @@
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'image-cropper__ratio-btn';
-            btn.innerHTML = icon(p.icon, 'image-cropper__icon--sm') + '<span>' + p.label + '</span>';
+            btn.innerHTML = icon(p.icon, 'image-cropper__icon--sm') + '<span>' + esc(p.label) + '</span>';
 
             var active = (isNaN(p.v) && isNaN(aspect)) ||
                          (!isNaN(p.v) && !isNaN(aspect) && Math.abs(p.v - aspect) < 0.01);
@@ -179,25 +205,29 @@
                 box.querySelectorAll('.image-cropper__ratio-btn').forEach(function (b) { b.classList.remove('is-active'); });
                 btn.classList.add('is-active');
                 _cropper.setAspectRatio(isNaN(p.v) ? NaN : p.v);
-                _modalEl.querySelector('.image-cropper__canvas').classList.toggle('is-round', p.v === 1);
+                /** @type {HTMLElement} */ (modal.querySelector('.image-cropper__canvas')).classList.toggle('is-round', p.v === 1);
             });
 
             box.appendChild(btn);
         });
     }
 
-    // ── Open ─────────────────────────────────────────────────────────────────
-
+    /**
+     * @param {File} file
+     * @param {Partial<AdminCropOptions>} [opts]
+     * @returns {Promise<File>}
+     */
     function openCropper(file, opts) {
         opts = opts || {};
         _file = file;
         _opts = opts;
 
         var modal = ensureModal();
-        var img = modal.querySelector('.image-cropper__image');
-        var canvasEl = modal.querySelector('.image-cropper__canvas');
+        var img = /** @type {HTMLImageElement} */ (modal.querySelector('.image-cropper__image'));
+        var canvasEl = /** @type {HTMLElement} */ (modal.querySelector('.image-cropper__canvas'));
 
-        var aspect = (opts.aspectRatio !== undefined && !isNaN(opts.aspectRatio)) ? opts.aspectRatio : NaN;
+        var ratio = opts.aspectRatio;
+        var aspect = (ratio !== undefined && !isNaN(ratio)) ? ratio : NaN;
         canvasEl.classList.toggle('is-round', !!opts.round);
         buildRatioButtons(aspect);
 
@@ -207,34 +237,37 @@
 
             var url = URL.createObjectURL(file);
             img.onload = function () {
-                if (typeof openModal === 'function') openModal(MODAL_ID);
+                if (typeof window.openModal === 'function') window.openModal(MODAL_ID);
                 else if (modal.dialogInstance) modal.dialogInstance.show();
 
-                _cropper = new Cropper(img, {
-                    aspectRatio: isNaN(aspect) ? NaN : aspect,
-                    viewMode: 1,
-                    dragMode: 'move',
-                    autoCropArea: 0.92,
-                    responsive: true,
-                    restore: false,
-                    guides: true,
-                    center: true,
-                    highlight: false,
-                    cropBoxMovable: true,
-                    cropBoxResizable: true,
-                    toggleDragModeOnDblclick: false,
-                    background: true
+                window.AdminAssetLoader?.ensure('cropper', function () {
+                    if (_file !== file) return;
+                    _cropper = new /** @type {AdminCropperCtor} */ (window.Cropper)(img, {
+                        aspectRatio: isNaN(aspect) ? NaN : aspect,
+                        viewMode: 1,
+                        dragMode: 'move',
+                        autoCropArea: 0.92,
+                        responsive: true,
+                        restore: false,
+                        guides: true,
+                        center: true,
+                        highlight: false,
+                        cropBoxMovable: true,
+                        cropBoxResizable: true,
+                        toggleDragModeOnDblclick: false,
+                        background: true
+                    });
                 });
             };
+            img.onerror = function () { doCancel(true); };
             img.src = url;
         });
     }
 
-    // ── Apply ────────────────────────────────────────────────────────────────
-
     function doApply() {
         if (!_cropper || !_resolve) return;
 
+        /** @type {{ imageSmoothingEnabled: boolean, imageSmoothingQuality: string, width?: number, height?: number }} */
         var co = { imageSmoothingEnabled: true, imageSmoothingQuality: 'high' };
         if (_opts && _opts.width) co.width = _opts.width;
         if (_opts && _opts.height) co.height = _opts.height;
@@ -243,44 +276,51 @@
         var mime = (_file && _file.type) || 'image/png';
 
         canvas.toBlob(function (blob) {
+            if (!blob) { doCancel(); return; }
             var name = _file ? _file.name : 'cropped.png';
+            /** @type {File & { _cropped?: boolean }} */
             var f = new File([blob], name, { type: blob.type || mime, lastModified: Date.now() });
             f._cropped = true;
             var cb = _resolve;
             cleanup();
-            cb(f);
+            if (cb) cb(f);
         }, mime, 0.92);
     }
 
+    /** @param {boolean} [fromHide] */
     function doCancel(fromHide) {
         var cb = _reject;
         cleanup(fromHide);
         if (cb) cb('cancelled');
     }
 
+    /** @param {boolean} [skipHide] */
     function cleanup(skipHide) {
         if (_cropper) { _cropper.destroy(); _cropper = null; }
         if (!skipHide) {
-            if (typeof closeModal === 'function') closeModal(MODAL_ID);
+            if (typeof window.closeModal === 'function') window.closeModal(MODAL_ID);
             else if (_modalEl && _modalEl.dialogInstance) _modalEl.dialogInstance.hide();
         }
         if (_modalEl) {
-            var img = _modalEl.querySelector('.image-cropper__image');
+            var img = /** @type {HTMLImageElement|null} */ (_modalEl.querySelector('.image-cropper__image'));
             if (img && img.src) { URL.revokeObjectURL(img.src); img.removeAttribute('src'); }
         }
         _resolve = null; _reject = null; _file = null; _opts = null;
     }
 
-    // ── Edit button on FilePond ──────────────────────────────────────────────
     // Injects a persistent edit button OUTSIDE the filepond--root (on the
     // .input-wrapper) so it isn't clipped by overflow:hidden.
 
+    /**
+     * @param {AdminPondInstance} pondInstance
+     * @param {AdminCropContainer} container
+     * @param {Partial<AdminCropOptions>} cropCfg
+     */
     function addEditButton(pondInstance, container, cropCfg) {
         // Place on container (.input-wrapper), OUTSIDE filepond--root
         // so FilePond's internal re-renders don't remove it.
         if (container.querySelector('.image-cropper__edit-btn')) return;
 
-        // Mark container for CSS positioning
         container.classList.add('has-crop-edit');
 
         var btn = document.createElement('button');
@@ -298,7 +338,7 @@
             if (container._cropBusy) return;
             container._cropBusy = true;
 
-            window.ImageCropper.open(files[0].file, cropCfg)
+            /** @type {AdminImageCropper} */ (window.ImageCropper).open(files[0].file, cropCfg)
                 .then(function (cropped) {
                     pondInstance.removeFiles({ revert: false });
                     pondInstance.addFile(cropped)
@@ -310,8 +350,6 @@
 
         container.appendChild(btn);
     }
-
-    // ── Public ───────────────────────────────────────────────────────────────
 
     window.ImageCropper = {
         open: openCropper,

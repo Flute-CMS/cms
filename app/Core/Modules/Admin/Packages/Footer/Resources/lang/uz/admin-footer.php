@@ -38,6 +38,11 @@ return [
                     'placeholder' => 'Element sarlavasini kiriting',
                     'help' => 'Footer elementi sarlavhasi',
                 ],
+                'icon' => [
+                    'label' => 'Ikonka',
+                    'placeholder' => 'Ikonka kiriting (masalan, sl.linear.home)',
+                    'help' => 'Ikonka identifikatori (ixtiyoriy)',
+                ],
                 'url' => [
                     'label' => 'URL',
                     'placeholder' => 'URL kiriting (masalan, /contact)',
@@ -60,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ikonka',
-                    'placeholder' => 'Ikonka kiriting (masalan, ph.regular.discord-logo)',
-                    'help' => 'Ikonka identifikatori, masalan "ph.bold.discord-logo-bold"',
+                    'placeholder' => 'Ikonka kiriting (masalan, si.brands.discord)',
+                    'help' => 'Ikonka identifikatori, masalan "si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -76,6 +81,8 @@ return [
         'delete_social' => 'Ushbu ijtimoiy tarmoqni oʻchirishga ishonchingiz komilmi?',
     ],
     'messages' => [
+        'url_invalid' => 'Havola /, # yoki https:// bilan boshlanadi',
+        'url_required' => 'Havola kiritish shart',
         'invalid_sort_data' => 'Notoʻgʻri saralash maʻlumotlari.',
         'item_created' => 'Footer elementi muvaffaqiyatli yaratildi.',
         'item_updated' => 'Footer elementi muvaffaqiyatli yangilandi.',
@@ -85,5 +92,26 @@ return [
         'social_updated' => 'Ijtimoiy tarmoq muvaffaqiyatli yangilandi.',
         'social_deleted' => 'Ijtimoiy tarmoq muvaffaqiyatli oʻchirildi.',
         'social_not_found' => 'Ijtimoiy tarmoq topilmadi.',
+        'item_has_children' => 'Pastki qism elementini o‘chirib bo‘lmaydi, chunki uning ichki elementlari bor.',
+    ],
+    'empty' => [
+        'title' => 'Pastki qism elementlari yo‘q',
+        'sub' => 'Saytning pastki qismida ko‘rsatish uchun elementlar yarating',
+        'socials' => [
+            'title' => 'Ijtimoiy tarmoq havolalari yo‘q',
+            'sub' => 'Ijtimoiy tarmoqlaringizga havolalar qo‘shing',
+        ],
+    ],
+    'position' => 'Tartib',
+    'nothing_selected' => 'Hech narsa tanlanmagan.',
+    'items_tab' => 'Asosiy elementlar',
+    'socials_tab' => 'Ijtimoiy tarmoqlar',
+    'add_item' => 'Element qo‘shish',
+    'add_social' => 'Ijtimoiy tarmoq qo‘shish',
+    'reorder_note_title' => 'Tartibni o‘zgartirish uchun torting',
+    'reorder_note_text' => 'Tartibini o‘zgartirish uchun elementlarni ushlagichdan torting yoki birini boshqasiga tashlab ichma-ich joylashtiring (ko‘pi bilan ikki daraja). O‘zgarishlar avtomatik saqlanadi.',
+    'tree_empty' => 'Hozircha pastki qism elementlari yo‘q. Yaratish uchun "Element qo‘shish"dan foydalaning.',
+    'preview' => [
+        'title' => 'Pastki qism ko‘rinishi',
     ],
 ];

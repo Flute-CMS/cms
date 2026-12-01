@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\User;
 
-use Flute\Admin\Packages\Search\Services\SlashCommandsRegistry;
-use Flute\Admin\Packages\User\Listeners\UserSearchListener;
+use Flute\Admin\Packages\User\Surfaces\UserEditSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class UserPackage extends AbstractAdminPackage
 {
@@ -23,9 +25,8 @@ class UserPackage extends AbstractAdminPackage
 
         $this->registerScss('Resources/assets/sass/user.scss');
 
-        SlashCommandsRegistry::register('user', __('search.search_users'), 'ph.regular.user');
-
-        events()->addSubscriber(new UserSearchListener());
+        $surfaces = app(AdminSurfaceRegistry::class);
+        $surfaces->register(new UserEditSurface());
     }
 
     /**
@@ -34,21 +35,6 @@ class UserPackage extends AbstractAdminPackage
     public function getPermissions(): array
     {
         return ['admin', 'admin.users'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'users',
-                'title' => __('admin-users.title.users'),
-                'icon' => 'ph.regular.user-circle',
-                'url' => url('/admin/users'),
-            ],
-        ];
     }
 
     public function getPriority(): int

@@ -1,15 +1,16 @@
 php-version = "8.2"
 
 [source]
-paths = ["app/Core"]
-# To analyse custom modules too, run:
-#   vendor/bin/mago analyze app/Modules
+paths = ["app/Core", "app/Helpers", "tests"]
+# To lint custom modules too, run:
+#   vendor/bin/mago lint app/Modules
 excludes = [
-    "app/Core/Database/Entities",
     "app/**/views/**/*.blade.php",
     "app/Modules/.disabled",
     "vendor",
     "storage",
+    # Released migrations stay byte for byte as shipped.
+    "app/Core/Database/Migrations",
     "bootstrap/cache",
     "i18n",
 ]
@@ -34,7 +35,7 @@ empty-line-before-return = true
 # --- Linter ---
 [linter]
 integrations = ["symfony"]
-minimum-fail-level = "error"
+minimum-fail-level = "warning"
 
 [linter.rules]
 # -- Enabled (catch real bugs) --
@@ -50,7 +51,7 @@ str-starts-with = { level = "warning" }
 combine-consecutive-issets = { level = "warning" }
 no-redundant-use = { level = "warning" }
 no-empty-catch-clause = { level = "warning" }
-single-class-per-file = { level = "warning" }
+single-class-per-file = { level = "warning", exclude = ["tests"] }
 
 # -- Disabled (stylistic / too noisy for this codebase) --
 no-else-clause = { enabled = false }
@@ -90,6 +91,4 @@ no-sprintf-concat = { enabled = false }
 no-multi-assignments = { enabled = false }
 no-protected-in-final = { enabled = false }
 
-# --- Analyzer (static analysis, replaces PHPStan) ---
-[analyzer]
-baseline = "mago-baseline.toml"
+# Static analysis is PHPStan (phpstan.neon.dist, `composer analyse`); mago only lints and formats.

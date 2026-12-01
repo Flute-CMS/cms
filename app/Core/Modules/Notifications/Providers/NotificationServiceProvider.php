@@ -1,7 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Notifications\Providers;
 
+use Flute\Admin\Packages\NotificationTemplates\Support\BroadcastRunner;
+use Flute\Core\Events\GrantExpiredEvent;
+use Flute\Core\Events\GrantExpiringEvent;
 use Flute\Core\Modules\Auth\Events\UserLoggedInEvent;
 use Flute\Core\Modules\Auth\Events\UserRegisteredEvent;
 use Flute\Core\Modules\Auth\Events\UserVerifiedEvent;
@@ -9,6 +14,7 @@ use Flute\Core\Modules\Notifications\Listeners\CoreNotificationListener;
 use Flute\Core\Modules\Notifications\Services\NotificationService;
 use Flute\Core\Modules\Notifications\Services\NotificationTemplateService;
 use Flute\Core\Modules\Payments\Events\PaymentSuccessEvent;
+use Flute\Core\Scheduler\TaskScheduler;
 use Flute\Core\Support\AbstractServiceProvider;
 
 class NotificationServiceProvider extends AbstractServiceProvider
@@ -29,9 +35,10 @@ class NotificationServiceProvider extends AbstractServiceProvider
         if (is_installed()) {
             $container->get(NotificationTemplateService::class)->registerProvider(new CoreNotificationProvider());
 
-            $this->loadRoutesFrom(cms_path('Notifications/Routes/notifications.php'));
-
-            $this->addNamespace('notifications', cms_path('Notifications/Resources/views'));
+            router()->registerAttributeRoutes([cms_path(
+                'Notifications/Controllers',
+                true,
+            )], 'Flute\\Core\\Modules\\Notifications\\Controllers');
 
             events()->addDeferredListener(UserRegisteredEvent::NAME, [
                 CoreNotificationListener::class,
@@ -43,6 +50,16 @@ class NotificationServiceProvider extends AbstractServiceProvider
                 'onPaymentSuccess',
             ]);
             events()->addDeferredListener(UserVerifiedEvent::NAME, [CoreNotificationListener::class, 'onUserVerified']);
+            events()->addDeferredListener(GrantExpiringEvent::NAME, [
+                CoreNotificationListener::class,
+                'onGrantExpiring',
+            ]);
+            events()->addDeferredListener(GrantExpiredEvent::NAME, [CoreNotificationListener::class, 'onGrantExpired']);
+
+            $container
+                ->get(TaskScheduler::class)
+                ->add('core.broadcasts', [BroadcastRunner::class, 'tick'])
+                ->label('admin-diagnostics.scheduler.tasks.broadcasts');
         }
     }
 }

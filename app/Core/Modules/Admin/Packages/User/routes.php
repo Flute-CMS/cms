@@ -1,8 +1,8 @@
 <?php
 
-use Flute\Admin\Packages\User\Screens\UserEditScreen;
-use Flute\Admin\Packages\User\Screens\UserListScreen;
-use Flute\Core\Router\Router;
+declare(strict_types = 1);
 
-Router::screen('/admin/users', UserListScreen::class);
-Router::screen('/admin/users/{id}/edit', UserEditScreen::class);
+// Old bookmarks land on the site accounts view.
+router()->any('/admin/users', static fn() => response()->redirect((string) url(
+    '/admin/players?players-table_filters%5Bsegment%5D=site',
+)))->middleware(['can:admin']);

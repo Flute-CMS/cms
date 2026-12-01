@@ -1,30 +1,29 @@
 <?php
 
-namespace Flute\Core\Modules\Auth\Events;
+declare(strict_types = 1);
 
-use Flute\Core\Database\Entities\SocialNetwork;
-use Flute\Core\Database\Entities\User;
+namespace Flute\Core\Modules\Auth\Events;
 
 class SocialProviderAddedEvent
 {
     public const NAME = 'flute.social_provider_added';
 
-    private SocialNetwork $socialNetwork;
+    private object $socialNetwork;
 
-    private ?User $user;
+    private ?object $user;
 
-    public function __construct(SocialNetwork $socialNetwork, ?User $user = null)
+    public function __construct(object $socialNetwork, ?object $user = null)
     {
         $this->socialNetwork = $socialNetwork;
         $this->user = $user;
     }
 
-    public function getSocialNetwork(): SocialNetwork
+    public function getSocialNetwork(): object
     {
         return $this->socialNetwork;
     }
 
-    public function getUser(): ?User
+    public function getUser(): ?object
     {
         return $this->user;
     }

@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'Hodisalar Jurnali',
-    'description' => 'Tizim jurnallarini koʻrish va boshqarish',
-
+    'title' => 'Log fayllari',
+    'description' => 'storage/logs dagi xom log fayllari: koʻrish, hajm va tozalash',
+    'back_to_errors' => 'Xatoliklarga qaytish',
+    'stats' => [
+        'files' => 'Fayllar',
+        'entries' => 'Yozuvlar',
+        'errors' => 'Xatolar',
+    ],
     'labels' => [
         'select_file' => 'Jurnal faylini tanlash',
         'log_file' => 'Fayl',
@@ -16,9 +21,14 @@ return [
         'details' => 'Tafsilotlar',
         'filter_by_level' => 'Barcha Darajalar',
         'no_logs' => 'Jurnallar topilmadi',
+        'no_logs_description' => 'Tanlangan filtrlar bo‘yicha jurnal yozuvlari topilmadi',
         'main' => 'Asosiy',
+        'entries' => 'yozuv',
+        'entries_loaded' => 'yozuv yuklandi',
+        'context_data' => 'Kontekst ma’lumotlari',
+        'search_placeholder' => 'Jurnallarni qidirish...',
+        'of' => '/',
     ],
-
     'level_labels' => [
         'debug' => 'Debug',
         'info' => 'Maʻlumot',
@@ -29,19 +39,27 @@ return [
         'alert' => 'Ogohlantirish',
         'emergency' => 'Favqulodda',
     ],
-
     'refresh' => 'Yangilash',
     'download' => 'Tafsilotlar bilan yuklab olish',
     'all_levels' => 'Barcha Darajalar',
     'show_context' => 'Kontekst',
     'show_more' => 'Koʻproq koʻrsatish',
     'show_less' => 'Kamroq koʻrsatish',
-
     'clear_log' => 'Jurnalni Tozalash',
     'clear_confirm' => 'Ushbu jurnal faylini tozalashga ishonchingiz komilmi?',
     'cleared_success' => 'Jurnal fayli muvaffaqiyatli tozalandi',
     'cleared_error' => 'Jurnal faylini tozalashda xatolik',
-
     'export_error' => 'Jurnal faylini eksport qilishda xatolik',
     'export_success' => 'Jurnal fayli yuklab olish uchun tayyorlandi',
+    'no_log_selected' => 'Jurnal fayli tanlanmagan',
+    'auto_refresh_enabled' => 'Avtomatik yangilash yoqilgan',
+    'auto_refresh_disabled' => 'Avtomatik yangilash o‘chirilgan',
+    'load_more' => 'Ko‘proq yozuv yuklash',
+    'search_logs' => 'Jurnallarni qidirish',
+    'page' => 'Sahifa',
+    'previous' => 'Oldingi',
+    'next' => 'Keyingi',
+    'file_view' => [
+        'empty' => 'Faylda yozuvlar yo‘q',
+    ],
 ];

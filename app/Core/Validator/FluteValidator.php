@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator;
 
 use Generator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
-use MadeSimple\Arrays\Arr;
-use MadeSimple\Arrays\ArrDots;
 
 class FluteValidator
 {
@@ -37,17 +38,12 @@ class FluteValidator
      */
     protected string $prefix = '';
 
-    /**
-     * Constructor initializes the validator.
-     */
     public function __construct()
     {
         $this->reset();
     }
 
     /**
-     * Adds a new rule to the validator.
-     *
      * @param string   $name     The name of the rule
      * @param callable $callable The handler function for the rule
      */
@@ -58,9 +54,6 @@ class FluteValidator
         return $this;
     }
 
-    /**
-     * Resets the validator to its initial state.
-     */
     public function reset(): self
     {
         $this->rules = [];
@@ -71,9 +64,6 @@ class FluteValidator
         return $this;
     }
 
-    /**
-     * Clears all errors from the validator.
-     */
     public function clearErrors(): self
     {
         $this->errors = new MessageBag();
@@ -81,25 +71,17 @@ class FluteValidator
         return $this;
     }
 
-    /**
-     * Checks if there are any validation errors.
-     */
     public function hasErrors(): bool
     {
         return !$this->errors->isEmpty();
     }
 
-    /**
-     * Retrieves the MessageBag containing errors.
-     */
     public function getErrors(): MessageBag
     {
         return $this->errors;
     }
 
     /**
-     * Validates the given data against the provided rule set.
-     *
      * @param array|object      $values    The data to validate
      * @param array             $ruleSet   The set of validation rules
      * @param array             $messages  Custom messages for validation
@@ -107,9 +89,12 @@ class FluteValidator
      */
     public function validate($values, array $ruleSet, array $messages = [], ?string $prefix = null): bool
     {
+        $this->clearErrors();
         $this->customMessages = $messages;
 
         if (empty($ruleSet)) {
+            $this->customMessages = [];
+
             return true;
         }
 
@@ -118,25 +103,55 @@ class FluteValidator
             $this->prefix .= $prefix . '.';
         }
 
-        foreach ($ruleSet as $pattern => $rules) {
-            $rules = is_string($rules) ? explode('|', $rules) : $rules;
+        try {
+            foreach ($ruleSet as $pattern => $rules) {
+                $pattern = (string) $pattern;
+                $rules = is_string($rules) ? explode('|', $rules) : $rules;
 
-            foreach ($rules as $rule) {
-                [$ruleName, $parameters] = array_pad(explode(':', $rule, 2), 2, '');
-                $parameters = array_map('trim', explode(',', $parameters));
+                // `nullable`: a null/absent value passes every other rule (type rules
+                // like integer/string would otherwise reject it).
+                if (in_array('nullable', $rules, true) && $this->allNull($values, $pattern)) {
+                    continue;
+                }
 
-                if (Arr::exists($this->rules, $ruleName)) {
+                foreach ($rules as $rule) {
+                    [$ruleName, $parameters] = array_pad(explode(':', $rule, 2), 2, '');
+                    $parameters = array_map('trim', explode(',', $parameters));
+
+                    if (!Arr::exists($this->rules, $ruleName)) {
+                        if ($ruleName !== '') {
+                            $this->unknownRule($ruleName);
+                        }
+
+                        continue;
+                    }
+
                     call_user_func($this->rules[$ruleName], $this, $values, $pattern, $ruleName, $parameters);
                 }
             }
+        } finally {
+            $this->prefix = $originalPrefix;
+            $this->customMessages = [];
         }
-
-        $this->prefix = $originalPrefix;
-        $this->customMessages = [];
 
         $this->flashErrors();
 
         return !$this->hasErrors();
+    }
+
+    /** A misspelled or missing rule used to pass silently; a developer hears of it at once, a live site in the log. */
+    public function unknownRule(string $name): void
+    {
+        static $logged = [];
+
+        if (is_debug()) {
+            throw new \InvalidArgumentException("Unknown validation rule '{$name}'.");
+        }
+
+        if (!isset($logged[$name])) {
+            $logged[$name] = true;
+            logs()->warning("Unknown validation rule '{$name}' was skipped.");
+        }
     }
 
     /**
@@ -153,19 +168,23 @@ class FluteValidator
 
         $message = $customMessage ?? __('validator.' . ( $rule ?: $attribute ));
 
-        $replacements = array_merge([
-            ':attribute' => $this->prettyAttribute($attribute),
-        ], $replacements);
+        $replacements = array_merge([':attribute' => $attribute], $replacements);
+
+        foreach ([':attribute', ':field', ':confirmation_field'] as $named) {
+            if (is_string($replacements[$named] ?? null) && str_contains($message, $named)) {
+                $replacements[$named] = $this->prettyAttribute($replacements[$named]);
+            }
+        }
 
         foreach ($replacements as $search => $replace) {
-            if (strpos($search, ':') === 0) {
-                $message = str_replace($search, $replace, $message);
-            } elseif (strpos($search, '!') === 0 && $replace) {
+            if (str_starts_with($search, ':')) {
+                $message = str_replace($search, (string) $replace, $message);
+            } elseif (str_starts_with($search, '!') && $replace) {
                 $pattern = substr($search, 1);
-                $replacement = substr($replace, -1) !== self::WILD ? '$1' : '$2';
+                $replacement = substr((string) $replace, -1) !== self::WILD ? '$1' : '$2';
                 $message = preg_replace('/' . preg_quote($pattern, '/') . '/', $replacement, $message);
             } else {
-                $message = str_replace($search, $replace, $message);
+                $message = str_replace($search, (string) $replace, $message);
             }
         }
 
@@ -173,17 +192,28 @@ class FluteValidator
     }
 
     /**
-     * Retrieves values from the array based on the given pattern.
-     *
-     * @param array  $array   The data array
-     * @param string $pattern The pattern to match
-     * @return Generator
+     * @return Generator<string, mixed>
      */
-    public static function getValues(&$array, $pattern)
+    public static function getValues(mixed $array, string $pattern): Generator
     {
-        foreach (ArrDots::collate($array, $pattern, static::WILD) as $attribute => $value) {
-            yield $attribute => $value;
+        foreach (DotPattern::collate($array, $pattern, static::WILD) as $attribute => $value) {
+            yield (string) $attribute => $value;
         }
+    }
+
+    private function allNull(mixed $values, string $pattern): bool
+    {
+        if (!is_array($values)) {
+            return false;
+        }
+
+        foreach (self::getValues($values, $pattern) as $value) {
+            if ($value !== null) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -195,11 +225,11 @@ class FluteValidator
      */
     public static function getValue(array $array, string $pattern)
     {
-        $imploded = ArrDots::implode($array);
+        $imploded = Arr::dot($array);
         $regexPattern = '/^' . str_replace(self::WILD, '\d+', preg_quote($pattern, '/')) . '$/';
 
         foreach ($imploded as $attribute => $value) {
-            if (preg_match($regexPattern, $attribute)) {
+            if (preg_match($regexPattern, (string) $attribute)) {
                 return $value;
             }
         }
@@ -249,6 +279,10 @@ class FluteValidator
      */
     protected function prettyAttribute(string $attribute): string
     {
-        return ucwords(str_replace(['_', '-'], ' ', $attribute));
+        $segments = explode('.', $attribute);
+        $key = 'validator.attributes.' . end($segments);
+        $label = function_exists('__') ? __($key) : $key;
+
+        return $label !== $key ? $label : ucwords(str_replace(['_', '-'], ' ', $attribute));
     }
 }

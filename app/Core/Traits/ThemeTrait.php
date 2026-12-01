@@ -1,18 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Traits;
 
 use Flute\Core\Template\Template;
 
 trait ThemeTrait
 {
-    /**
-     */
-    public string $theme = 'standard';
+    protected string $theme = 'standard';
 
-    /**
-     */
-    protected Template $Template;
+    protected Template $templateService;
 
     public function setTheme(string $theme): self
     {

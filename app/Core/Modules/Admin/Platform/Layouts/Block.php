@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Commander;
@@ -7,9 +9,6 @@ use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 use Illuminate\Support\Arr;
 
-/**
- * Class Block.
- */
 abstract class Block extends Layout
 {
     use Commander;
@@ -19,9 +18,6 @@ abstract class Block extends Layout
      */
     protected $template = 'admin::partials.layouts.block';
 
-    /**
-     * @var false[]
-     */
     protected $variables = [
         'vertical' => true,
         'class' => '',
@@ -30,15 +26,11 @@ abstract class Block extends Layout
     ];
 
     /**
-     * Button commands.
-     *
      * @var array
      */
     protected $commandBar = [];
 
     /**
-     * Layout constructor.
-     *
      * @param Layout[] $layouts
      */
     public function __construct(array $layouts = [])
@@ -66,9 +58,6 @@ abstract class Block extends Layout
         return $this->buildAsDeep($repository);
     }
 
-    /**
-     * Used to create the title of a group of form elements.
-     */
     public function title(string $title): self
     {
         $this->variables['title'] = $title;
@@ -77,9 +66,7 @@ abstract class Block extends Layout
     }
 
     /**
-     * Used to create the description of a group of form elements.
-     *
-     * @param string|\Illuminate\View\View description
+     * @param string|\Illuminate\View\View $description
      */
     public function description($description): self
     {
@@ -89,8 +76,6 @@ abstract class Block extends Layout
     }
 
     /**
-     * Used to define block orientation.
-     *
      * @param bool $vertical
      */
     public function vertical($vertical = true): self
@@ -114,7 +99,7 @@ abstract class Block extends Layout
         return $this;
     }
 
-    public function commands($commands): self
+    public function commands(mixed $commands): self
     {
         $this->commandBar = Arr::wrap($commands);
 

@@ -1,0 +1,509 @@
+/* Static primitive scales and --ui-color-* aliases over the :root theme tokens. Colour values live only in the SCSS file. */
+
+@font-face {
+    font-family: "Onest";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/onest/Onest-cyrillic-ext.woff2") format("woff2");
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+    font-family: "Onest";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/onest/Onest-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: "Onest";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/onest/Onest-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Onest";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/onest/Onest-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/geist/Geist-cyrillic-ext.woff2") format("woff2");
+    unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/geist/Geist-cyrillic.woff2") format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/geist/Geist-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url("/assets/fonts/geist/Geist-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* :root, not .flute-ui: popovers and tooltips are portalled to body, so a token scoped to the shell would not reach them. */
+:root,
+.flute-ui,
+[data-flute-ui] {
+    --ui-color-neutral-50: #fafafb;
+    --ui-color-neutral-100: #f1f2f3;
+    --ui-color-neutral-200: #e7e9eb;
+    --ui-color-neutral-300: #d2d4d8;
+    --ui-color-neutral-400: #9a9da3;
+    --ui-color-neutral-500: #707276;
+    --ui-color-neutral-600: #525458;
+    --ui-color-neutral-700: #3a3c40;
+    --ui-color-neutral-800: #2a2b2e;
+    --ui-color-neutral-900: #1f2124;
+    --ui-color-neutral-950: #17181a;
+
+    --ui-color-success-50: #e8f5ed;
+    --ui-color-success-100: #cdebd8;
+    --ui-color-success-300: #5ccf8b;
+    --ui-color-success-500: #3cbb72;
+    --ui-color-success-600: #147f3a;
+    --ui-color-success-700: #106a31;
+
+    --ui-color-warning-50: #fdf1e5;
+    --ui-color-warning-100: #fbe0c6;
+    --ui-color-warning-300: #f8a865;
+    --ui-color-warning-500: #ef720d;
+    --ui-color-warning-600: #c2600b;
+    --ui-color-warning-700: #974a09;
+
+    --ui-color-danger-50: #fcecec;
+    --ui-color-danger-100: #f9d4d5;
+    --ui-color-danger-300: #f48a8e;
+    --ui-color-danger-500: #e3474c;
+    --ui-color-danger-600: #cf2f35;
+    --ui-color-danger-700: #a82a2f;
+
+    --ui-color-bg: var(--background);
+    --ui-color-surface: var(--surface-1);
+    --ui-color-surface-raised: var(--surface-1);
+    --ui-color-surface-sunken: var(--secondary);
+    --ui-color-panel: var(--background);
+    --ui-color-hairline-faint: var(--border-subtle);
+    --ui-color-hairline: var(--border-default);
+    --ui-color-border: var(--border-default);
+    --ui-color-border-strong: var(--border-strong);
+    --ui-border-hairline: 1px;
+    --ui-color-fill: var(--transp-1);
+    --ui-color-fill-hover: var(--transp-2);
+    /* Raised off a fill track; never darker than the track it sits in. */
+    --ui-color-control: var(--surface-1);
+    --ui-color-text: var(--text);
+    --ui-color-text-muted: var(--text-400);
+    --ui-color-text-inverted: var(--surface-1);
+    --ui-color-accent: var(--accent);
+    --ui-color-accent-hover: var(--accent-600);
+    /* Ink, not white: white labels on the logo orange and skins fall under 4.5:1. */
+    --ui-color-accent-contrast: #17181a;
+    --ui-color-accent-ink: var(--accent-700);
+    --ui-color-accent-soft: rgba(var(--accent-rgb), 0.1);
+    /* The one focus colour: every :focus rule reads this token, never a literal. */
+    --ui-color-focus-ring: var(--accent);
+    --ui-color-overlay: rgb(23 24 26 / 0.4);
+
+    /* Status trio: components use these, never the numbered ramps. */
+    --ui-color-positive: var(--success);
+    --ui-color-positive-soft: var(--success-light);
+    --ui-color-caution: var(--warning);
+    --ui-color-negative: var(--error);
+
+    /* Short aliases the kit is written against; same :root scope as their targets, so portalled popovers keep them. */
+    --fui-surface: var(--ui-color-surface);
+    --fui-surface-2: var(--ui-color-surface-raised);
+    --fui-border: var(--ui-color-border);
+    --fui-border-strong: var(--ui-color-border-strong);
+    --fui-text: var(--ui-color-text);
+    --fui-muted: var(--ui-color-text-muted);
+    --fui-accent: var(--ui-color-accent);
+    --fui-accent-ink: var(--ui-color-accent-ink);
+    --fui-accent-soft: var(--ui-color-accent-soft);
+    --fui-accent-contrast: var(--ui-color-accent-contrast);
+    --fui-success: var(--ui-color-positive);
+    --fui-warning: var(--ui-color-caution);
+    --fui-danger: var(--ui-color-negative);
+    /* Motion: durations by role (1 press and small exits, 2 hover and enter, 3 modal and tab, 4 sheets and AI panel, 5 first-run only). Exits are shorter than enters and use --ease-exit. Only transform and opacity move. */
+    --dur-1: 100ms;
+    --dur-2: 160ms;
+    --dur-3: 200ms;
+    --dur-4: 280ms;
+    --dur-5: 400ms;
+    --stagger: 30ms;
+    --delay-busy: 300ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    /* On-screen travel: soft start so it moves in the first frame; the old quart sat still for ~80 ms and read as poking. */
+    --ease-in-out: cubic-bezier(0.3, 0, 0.2, 1);
+    --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-std: cubic-bezier(0.2, 0, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1); /* linear() under @supports at the end */
+    --ease-pop: cubic-bezier(0.3, 1.15, 0.5, 1);
+    --press-scale: 0.97;
+    --pop-scale: 0.96;
+    --motion-duration-fast: var(--dur-1);
+    --motion-duration-base: var(--dur-2);
+    --motion-duration-moderate: var(--dur-3);
+    --motion-duration-slow: var(--dur-4);
+    --motion-duration-slower: var(--dur-5);
+    --motion-duration-scene: var(--dur-5);
+    --motion-ease-standard: var(--ease-std);
+    --motion-ease-out: var(--ease-out);
+    --motion-ease-in: var(--ease-exit);
+    --motion-ease-in-out: var(--ease-in-out);
+    --motion-ease-drawer: var(--ease-drawer);
+    --motion-ease-spring: var(--ease-pop);
+    --motion-ease-pop: var(--ease-pop);
+    --motion-ease-bounce: var(--ease-spring);
+    --motion-press-scale: var(--press-scale);
+    --motion-pop-scale: var(--pop-scale);
+    --motion-shift: 4px;
+    --motion-stagger: var(--stagger);
+
+    /* One box for every single-line control: sm 28, md 36 (default), lg 44. Re-point the --ui-control-* set to resize. */
+    --ui-control-h-sm: 28px;
+    --ui-control-h-md: 36px;
+    --ui-control-h-lg: 44px;
+    --ui-control-h: var(--ui-control-h-md);
+    --ui-control-px: 12px;
+    --ui-control-font: 13px;
+    --ui-control-lh: 20px;
+    --ui-control-icon: 16px;
+    --ui-control-radius: var(--fui-radius-sm);
+    --fui-ease: var(--ease-out);
+    --ease-snappy: var(--ease-std);
+    --ease-bounce: var(--ease-spring);
+    --transition: var(--dur-3);
+    --duration-fast: var(--dur-1);
+    --duration-base: var(--dur-2);
+    --duration-slow: var(--dur-3);
+    --duration-slower: var(--dur-4);
+
+    /* Surfaces: separation is tone and spacing, not lines; a hairline only where two same-tone surfaces touch. */
+    --ui-tone-0: var(--background);
+    --ui-tone-1: var(--surface-1);
+    --ui-tone-2: var(--surface-2);
+    --ui-tone-3: var(--surface-3);
+    --ui-line: var(--border-subtle);
+    --ui-line-strong: var(--border-default);
+    --ui-elev-float: var(--ui-shadow-raised);
+    --ui-elev-modal: var(--ui-shadow-overlay);
+    /* Menu material shared by every floating list (ui/_menu.scss). */
+    --ui-menu-bg: var(--surface-1);
+    --ui-menu-shadow: var(--ui-elev-float);
+    --ui-menu-radius: var(--fui-radius);
+    --ui-menu-pad: 4px;
+    --ui-menu-item-h: 30px;
+    --ui-menu-item-radius: var(--fui-radius-sm);
+    --ui-menu-hl: var(--transp-1);
+    --ui-menu-sep: var(--border-default);
+    --ui-menu-danger-hl: color-mix(in srgb, var(--ui-color-negative) 12%, transparent);
+    /* 2px accent ring with a canvas gap, drawn as a shadow so it follows the radius; :focus-visible only. */
+    --ui-focus-ring: 0 0 0 2px var(--ui-color-bg), 0 0 0 4px var(--ui-color-focus-ring);
+
+    --ui-space-0: 0;
+    --ui-space-px: 1px;
+    --ui-space-0-5: 0.125rem;
+    --ui-space-0-75: 0.1875rem;
+    --ui-space-1: 0.25rem;
+    --ui-space-2: 0.5rem;
+    --ui-space-3: 0.75rem;
+    --ui-space-4: 1rem;
+    --ui-space-5: 1.25rem;
+    --ui-space-6: 1.5rem;
+    --ui-space-8: 2rem;
+    --ui-space-10: 2.5rem;
+    --ui-space-12: 3rem;
+    --ui-space-16: 4rem;
+
+    /* One radius scale: components pick a step, nothing hardcodes px. It must sit on :root with its aliases, or radius collapses to 0 under .flute-ui. */
+    --fui-radius-2xs: 4px;
+    --fui-radius-xs: 6px;
+    --fui-radius-sm: 8px;
+    --fui-radius-md: 10px;
+    --fui-radius: 12px;
+    --fui-radius-xl: 14px;
+    --fui-radius-2xl: 16px;
+    --fui-radius-pill: 999px;
+
+    --ui-radius-none: 0;
+    --ui-radius-xs: var(--fui-radius-2xs);
+    --ui-radius-sm: var(--fui-radius-xs);
+    --ui-radius-md: var(--fui-radius-sm);
+    --ui-radius-lg: var(--fui-radius-md);
+    --ui-radius-xl: var(--fui-radius);
+    --ui-radius-2xl: var(--fui-radius-2xl);
+    --ui-radius-full: var(--fui-radius-pill);
+
+    --ui-font-sans: var(--font);
+    --ui-font-display: var(--font-header);
+    --ui-font-mono: var(--font-mono);
+
+    --ui-font-size-xs: 0.75rem;
+    --ui-font-size-sm: 0.875rem;
+    --ui-font-size-md: 1rem;
+    --ui-font-size-lg: 1.125rem;
+    --ui-font-size-xl: 1.25rem;
+    --ui-font-size-2xl: 1.5rem;
+    --ui-font-size-3xl: 1.875rem;
+
+    --ui-font-weight-normal: 400;
+    --ui-font-weight-medium: 500;
+    --ui-font-weight-semibold: 600;
+    --ui-font-weight-bold: 700;
+
+    --ui-line-height-tight: 1.25;
+    --ui-line-height-normal: 1.5;
+    --ui-line-height-relaxed: 1.7;
+
+    /* Soft drops only: never combine a border with a ring token (double outline). */
+    --ui-shadow-xs: 0 1px 2px 0 rgb(23 24 26 / 0.04);
+    --ui-shadow-sm: 0 1px 2px 0 rgb(23 24 26 / 0.03), 0 2px 6px 0 rgb(23 24 26 / 0.025);
+    --ui-shadow-md: 0 1px 2px rgb(23 24 26 / 0.03), 0 4px 12px rgb(23 24 26 / 0.03);
+    --ui-shadow-lg: 0 2px 6px rgb(23 24 26 / 0.04), 0 12px 32px rgb(23 24 26 / 0.07);
+    --ui-shadow-xl: 0 2px 8px rgb(23 24 26 / 0.05), 0 24px 56px rgb(23 24 26 / 0.12);
+
+    /* Elevation: surfaces use a 1px ring in the shadow stack, not a border, so it takes no layout space. */
+    --ui-shadow-hairline: 0 0 0 1px var(--border-default);
+    --ui-shadow-card: 0 0 0 1px var(--border-subtle);
+    --ui-shadow-raised: 0 0 0 1px var(--border-default), var(--ui-shadow-lg);
+    --ui-shadow-overlay: 0 0 0 1px var(--border-default), var(--ui-shadow-xl);
+    --ui-shadow-btn: 0 0 0 0.5px rgb(23 24 26 / 0.06), 0 1px 2px rgb(23 24 26 / 0.08);
+    --ui-shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.04);
+
+    --ui-z-base: 0;
+    --ui-z-sticky: 100;
+    --ui-z-shell-nav: 200;
+    --ui-z-dropdown: 1000;
+    --ui-z-overlay: 1100;
+    --ui-z-drawer: 1200;
+    --ui-z-modal: 1300;
+    --ui-z-popover: 1400;
+    --ui-z-toast: 1500;
+
+    --ui-motion-duration-fast: var(--dur-2);
+    --ui-motion-duration-base: var(--dur-3);
+    --ui-motion-duration-slow: var(--dur-4);
+    --ui-motion-ease-standard: var(--ease-std);
+    --ui-motion-ease-emphasized: var(--ease-out);
+}
+
+:root[data-theme="dark"],
+.flute-ui[data-theme="dark"],
+[data-flute-ui][data-theme="dark"] {
+    --ui-color-surface-raised: var(--surface-2);
+    --ui-menu-bg: var(--surface-3);
+    --ui-color-panel: var(--secondary);
+    --ui-color-control: var(--surface-3);
+    --ui-color-accent-ink: var(--accent-300);
+    --ui-color-accent-soft: rgba(var(--accent-rgb), 0.16);
+    --ui-color-overlay: rgb(0 0 0 / 0.72);
+
+    --ui-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.22);
+    --ui-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.18), 0 2px 6px 0 rgb(0 0 0 / 0.16);
+    --ui-shadow-md: 0 1px 2px rgb(0 0 0 / 0.18), 0 4px 12px rgb(0 0 0 / 0.16);
+    --ui-shadow-lg: 0 2px 8px rgb(0 0 0 / 0.24), 0 12px 32px rgb(0 0 0 / 0.3);
+    --ui-shadow-xl: 0 4px 16px rgb(0 0 0 / 0.3), 0 24px 56px rgb(0 0 0 / 0.4);
+    /* Rings stay under 0.13 white so a menu separates from a card on near-black. */
+    --ui-shadow-hairline: 0 0 0 1px rgb(255 255 255 / 0.06);
+    --ui-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.05);
+    --ui-shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.08), var(--ui-shadow-lg);
+    --ui-shadow-overlay: 0 0 0 1px rgb(255 255 255 / 0.09), var(--ui-shadow-xl);
+    --ui-shadow-btn: 0 1px 2px rgb(0 0 0 / 0.32);
+    --ui-shadow-field: inset 0 1px 2px rgb(0 0 0 / 0.24);
+}
+
+/* Auto dark only when host has not pinned a theme; [data-theme="light"] blocks this. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not([data-theme="dark"]),
+    .flute-ui:not([data-theme="light"]):not([data-theme="dark"]),
+    [data-flute-ui]:not([data-theme="light"]):not([data-theme="dark"]) {
+        --ui-color-surface-raised: var(--surface-2);
+        --ui-menu-bg: var(--surface-3);
+        --ui-color-panel: var(--secondary);
+        --ui-color-accent-ink: var(--accent-300);
+        --ui-color-accent-soft: rgba(var(--accent-rgb), 0.16);
+        --ui-color-overlay: rgb(0 0 0 / 0.72);
+    }
+}
+
+/* Reduced motion (OS or the shell switch) zeroes durations; utils/_animations.scss stops loops. */
+@media (prefers-reduced-motion: reduce) {
+    :root,
+    .flute-ui,
+    [data-flute-ui] {
+        --dur-1: 0ms;
+        --dur-2: 0ms;
+        --dur-3: 0ms;
+        --dur-4: 0ms;
+        --dur-5: 0ms;
+        --stagger: 0ms;
+        --press-scale: 1;
+        --pop-scale: 1;
+    }
+}
+:root[data-reduced-motion="true"],
+.flute-ui[data-reduced-motion="true"],
+[data-flute-ui][data-reduced-motion="true"] {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-4: 0ms;
+    --dur-5: 0ms;
+    --stagger: 0ms;
+    --press-scale: 1;
+    --pop-scale: 1;
+}
+
+/* Colour schemes drive the theme --accent itself, so the kit alias and every legacy component follow the choice. */
+:root[data-color-scheme="ember"],
+.flute-ui[data-color-scheme="ember"],
+[data-flute-ui][data-color-scheme="ember"] {
+    --accent: #c65f3f;
+    --accent-rgb: 198, 95, 63;
+    --accent-300: color-mix(in oklab, #c65f3f 62%, white);
+    --accent-400: color-mix(in oklab, #c65f3f 80%, white);
+    --accent-500: #c65f3f;
+    --accent-600: #b3542f;
+    --accent-700: color-mix(in oklab, #c65f3f 72%, black);
+    --accent-900: color-mix(in oklab, #c65f3f 38%, black);
+    --accent-950: color-mix(in oklab, #c65f3f 22%, black);
+    --ui-color-accent-hover: #b3542f;
+}
+:root[data-color-scheme="ruby"],
+.flute-ui[data-color-scheme="ruby"],
+[data-flute-ui][data-color-scheme="ruby"] {
+    --accent: #cf5d5d;
+    --accent-rgb: 207, 93, 93;
+    --accent-300: color-mix(in oklab, #cf5d5d 62%, white);
+    --accent-400: color-mix(in oklab, #cf5d5d 80%, white);
+    --accent-500: #cf5d5d;
+    --accent-600: #b94e4e;
+    --accent-700: color-mix(in oklab, #cf5d5d 72%, black);
+    --accent-900: color-mix(in oklab, #cf5d5d 38%, black);
+    --accent-950: color-mix(in oklab, #cf5d5d 22%, black);
+    --ui-color-accent-hover: #b94e4e;
+}
+:root[data-color-scheme="amber"],
+.flute-ui[data-color-scheme="amber"],
+[data-flute-ui][data-color-scheme="amber"] {
+    --accent: #d9a05a;
+    --accent-rgb: 217, 160, 90;
+    --accent-300: color-mix(in oklab, #d9a05a 62%, white);
+    --accent-400: color-mix(in oklab, #d9a05a 80%, white);
+    --accent-500: #d9a05a;
+    --accent-600: #c48944;
+    --accent-700: color-mix(in oklab, #d9a05a 72%, black);
+    --accent-900: color-mix(in oklab, #d9a05a 38%, black);
+    --accent-950: color-mix(in oklab, #d9a05a 22%, black);
+    --ui-color-accent-hover: #c48944;
+}
+:root[data-color-scheme="sage"],
+.flute-ui[data-color-scheme="sage"],
+[data-flute-ui][data-color-scheme="sage"] {
+    --accent: #8fa387;
+    --accent-rgb: 143, 163, 135;
+    --accent-300: color-mix(in oklab, #8fa387 62%, white);
+    --accent-400: color-mix(in oklab, #8fa387 80%, white);
+    --accent-500: #8fa387;
+    --accent-600: #7b9073;
+    --accent-700: color-mix(in oklab, #8fa387 72%, black);
+    --accent-900: color-mix(in oklab, #8fa387 38%, black);
+    --accent-950: color-mix(in oklab, #8fa387 22%, black);
+    --ui-color-accent-hover: #7b9073;
+}
+:root[data-color-scheme="ocean"],
+.flute-ui[data-color-scheme="ocean"],
+[data-flute-ui][data-color-scheme="ocean"] {
+    --accent: #6f93ad;
+    --accent-rgb: 111, 147, 173;
+    --accent-300: color-mix(in oklab, #6f93ad 62%, white);
+    --accent-400: color-mix(in oklab, #6f93ad 80%, white);
+    --accent-500: #6f93ad;
+    --accent-600: #5d819b;
+    --accent-700: color-mix(in oklab, #6f93ad 72%, black);
+    --accent-900: color-mix(in oklab, #6f93ad 38%, black);
+    --accent-950: color-mix(in oklab, #6f93ad 22%, black);
+    --ui-color-accent-hover: #5d819b;
+}
+:root[data-color-scheme="mauve"],
+.flute-ui[data-color-scheme="mauve"],
+[data-flute-ui][data-color-scheme="mauve"] {
+    --accent: #a586a0;
+    --accent-rgb: 165, 134, 160;
+    --accent-300: color-mix(in oklab, #a586a0 62%, white);
+    --accent-400: color-mix(in oklab, #a586a0 80%, white);
+    --accent-500: #a586a0;
+    --accent-600: #91728c;
+    --accent-700: color-mix(in oklab, #a586a0 72%, black);
+    --accent-900: color-mix(in oklab, #a586a0 38%, black);
+    --accent-950: color-mix(in oklab, #a586a0 22%, black);
+    --ui-color-accent-hover: #91728c;
+}
+
+[data-control-size="sm"],
+.flute-ui-button--small,
+.button-group--small,
+.button-group--tiny {
+    --ui-control-h: var(--ui-control-h-sm);
+    --ui-control-px: 10px;
+    --ui-control-font: 12.5px;
+    --ui-control-lh: 18px;
+    --ui-control-icon: 14px;
+    --ui-control-radius: var(--fui-radius-xs);
+}
+
+[data-control-size="lg"],
+.flute-ui-button--large,
+.button-group--large {
+    --ui-control-h: var(--ui-control-h-lg);
+    --ui-control-px: 14px;
+    --ui-control-font: 14px;
+    --ui-control-lh: 20px;
+    --ui-control-icon: 18px;
+    --ui-control-radius: var(--fui-radius-md);
+}
+
+/* Phones: the default control grows to a 40px touch target. */
+@media (max-width: 640px) {
+    :root,
+    .flute-ui,
+    [data-flute-ui] {
+        --ui-control-h-md: 40px;
+    }
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+    :root,
+    .flute-ui,
+    [data-flute-ui] {
+        --ease-pop: linear(0, 0.014 2.1%, 0.062 4.6%, 0.157 7.9%, 0.534 18.8%, 0.682 23.8%, 0.789 28.3%, 0.876 33.3%, 0.94 38.8%, 0.986 45.4%, 1.011 54.2%, 1.012 71.7%, 1);
+        --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 20.5%, 1.043 24.4%, 1.035 28.3%, 1.007 36.7%, 0.998 45.4%, 1);
+    }
+}

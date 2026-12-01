@@ -1,0 +1,209 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Variable \$http_response_header on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: tests/Integration/App/InstallerReentryGuardIntegrationTest.php
+
+		-
+			message: '#^Variable \$http_response_header on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: tests/Integration/App/PublicEntrypointSmokeTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 3
+			path: tests/Integration/Core/BroadcastTestSendTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 2
+			path: tests/Integration/Core/GameLinkIntegrationTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, count\(\$variable\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/Integration/Core/GameLinkIntegrationTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, count\(\$variable\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/Integration/Core/GenerateMigrationDiffIntegrationTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 2
+			path: tests/Integration/Core/PaymentReversalIntegrationTest.php
+
+		-
+			message: '#^Call to an undefined method Cycle\\ORM\\Select\\Repository\<Flute\\Core\\Database\\Entities\\User\>\:\:withTrashed\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Integration/Core/SoftDeleteScopeIntegrationTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 5
+			path: tests/Integration/Core/WalletIntegrationTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, count\(\$variable\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/Integration/Core/WalletIntegrationTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method reserve\(\) of class Flute\\Core\\Modules\\Sections\\Services\\ReservedSlugRegistry\:
+				use register\(\) instead$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/Integration/Sections/SlugReservationTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method isSubclassOf\(\) of class PHPStan\\Reflection\\ClassReflection\:
+				Use isSubclassOfClass instead\.$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: tests/PHPStan/Rules/EntityExtendsActiveRecordRule.php
+
+		-
+			message: '#^Call to an undefined method Flute\\Admin\\Platform\\Field\:\:href\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Unit/Core/Admin/AdminButtonParametersTest.php
+
+		-
+			message: '#^Call to an undefined method Flute\\Admin\\Platform\\Field\:\:parameters\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Unit/Core/Admin/AdminButtonParametersTest.php
+
+		-
+			message: '#^You should use assertTrue\(\) instead of assertSame\(\) when expecting "true"$#'
+			identifier: phpunit.assertTrue
+			count: 1
+			path: tests/Unit/Core/Admin/GatewaySettingsAuditRedactionTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/Unit/Core/Admin/RepositoryTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method add\(\) of class Flute\\Admin\\UI\\Home\\HomeProviderRegistry\:
+				use register\(\)$#
+			'''
+			identifier: method.deprecated
+			count: 6
+			path: tests/Unit/Core/Admin/UI/Home/HomeAssemblerTest.php
+
+		-
+			message: '#^Call to an undefined method Flute\\Core\\Charts\\FluteChart\:\:addBar\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: tests/Unit/Core/Charts/ChartDataAggregationTest.php
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, \$variable\-\>count\(\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 2
+			path: tests/Unit/Core/Resilience/OutboundHttpTest.php
+
+		-
+			message: '#^Class FluteRouteFingerprintFixture not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: tests/Unit/Core/Router/AttributeRouteLoaderTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\MySQL\\ConnectionConfig\:\:\$charset\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\MySQL\\ConnectionConfig\:\:\$database\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\MySQL\\ConnectionConfig\:\:\$host\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\MySQL\\ConnectionConfig\:\:\$port\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\PDOConnectionConfig\:\:\$database\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\PDOConnectionConfig\:\:\$port\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '#^Access to an undefined property Cycle\\Database\\Config\\Postgres\\ConnectionConfig\:\:\$port\.$#'
+			identifier: property.notFound
+			count: 1
+			path: tests/Unit/Core/Services/DatabaseServiceBuildConfigTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method create\(\) of class OTPHP\\TOTP\:
+				Deprecated since v11\.1, use \:\:createFromSecret or \:\:generate instead$#
+			'''
+			identifier: staticMethod.deprecated
+			count: 1
+			path: tests/Unit/Core/Services/TwoFactorServiceTest.php
+
+		-
+			message: '#^Call to an undefined method Flute\\Core\\Theme\\ThemeManager\:\:runApiCheck\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: tests/Unit/Core/Theme/ThemeApiVersionTest.php
+
+		-
+			message: '#^Access to an undefined property Flute\\Core\\Modules\\Auth\\Services\\AuthenticationService\:\:\$loggedIn\.$#'
+			identifier: property.notFound
+			count: 2
+			path: tests/Unit/CoreModules/Auth/IdentityLoginGuardsTest.php
+
+		-
+			message: '''
+				#^Call to deprecated method getConfig\(\) of class GuzzleHttp\\Client\:
+				ClientInterface\:\:getConfig will be removed in guzzlehttp/guzzle\:8\.0\.$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: tests/Unit/CoreModules/Payments/GatewayFactoryConfigTest.php
+
+
+		-
+			message: '#^You should use assertCount\(\$expectedCount, \$variable\) instead of assertSame\(\$expectedCount, count\(\$variable\)\)\.$#'
+			identifier: phpunit.assertCount
+			count: 1
+			path: tests/Unit/Studio/BlockPresetsTest.php

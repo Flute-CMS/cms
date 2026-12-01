@@ -1,10 +1,15 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin;
 
+use Closure;
+use DI\Container;
 use Flute\Admin\Contracts\AdminPackageInterface;
 use InvalidArgumentException;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use WeakMap;
 
 class AdminPackageFactory
 {
@@ -19,11 +24,20 @@ class AdminPackageFactory
 
     protected string $baseNamespace;
 
-    protected ?array $menuItemsCache = null;
-
+    /** @var list<array{title: string, group: ?string, items: list<array<string, mixed>>, is_module: bool}>|null */
     protected ?array $moduleMenuItemsCache = null;
 
     protected bool $packagesLoaded = false;
+
+    protected bool $initialized = false;
+
+    protected bool $packagesSorted = true;
+
+    /** @var array<int, array> */
+    private array $directoryPermissions = [];
+
+    /** @var array<int, true> spl_object_id of every package already initialized. */
+    protected array $initializedPackages = [];
 
     public function __construct(
         EventDispatcher $dispatcher,
@@ -37,14 +51,20 @@ class AdminPackageFactory
 
     public function clearMenuCache(): void
     {
-        $this->menuItemsCache = null;
         $this->moduleMenuItemsCache = null;
     }
 
     public function registerPackage(AdminPackageInterface $package): void
     {
         $this->packages[] = $package;
-        $this->menuItemsCache = null;
+        $this->moduleMenuItemsCache = null;
+        $this->packagesSorted = false;
+
+        // Providers may register from bootRequest(), after initialize() swept the factory: a late package still gets both hooks.
+        if ($this->initialized) {
+            $this->initializePackage($package);
+            $this->runPackageHook($package, $package->boot(...));
+        }
 
         $event = new Events\PackageRegisteredEvent($package);
         $this->dispatcher->dispatch($event, Events\PackageRegisteredEvent::NAME);
@@ -52,7 +72,50 @@ class AdminPackageFactory
 
     public function initializePackages(): void
     {
-        if (empty($this->packages)) {
+        $this->sortPackages();
+
+        // Only what this pass has not seen: a late package already ran both hooks, and running them twice doubles its routes.
+        $pending = array_values(array_filter(
+            $this->packages,
+            fn(AdminPackageInterface $package): bool => !isset($this->initializedPackages[spl_object_id($package)]),
+        ));
+
+        foreach ($pending as $package) {
+            $this->initializePackage($package);
+        }
+
+        foreach ($pending as $package) {
+            $this->runPackageHook($package, $package->boot(...));
+        }
+
+        $this->initialized = true;
+    }
+
+    private function initializePackage(AdminPackageInterface $package): void
+    {
+        $this->initializedPackages[spl_object_id($package)] = true;
+        $this->runPackageHook($package, $package->initialize(...));
+
+        $this->dispatcher->dispatch(new Events\PackageInitializedEvent($package), Events\PackageInitializedEvent::NAME);
+    }
+
+    /** @param Closure(): void $hook */
+    private function runPackageHook(AdminPackageInterface $package, Closure $hook): void
+    {
+        $permissions = $this->directoryPermissions[spl_object_id($package)] ?? [];
+        if ($permissions !== [] && ( !is_cli() || defined('FLUTE_WORKER') && FLUTE_WORKER )) {
+            router()->group(['middleware' => 'can:' . implode(',', $permissions)], $hook);
+
+            return;
+        }
+
+        $hook();
+    }
+
+    /** Priority owns menu and route order — a late registration must not skip it. */
+    private function sortPackages(): void
+    {
+        if ($this->packagesSorted) {
             return;
         }
 
@@ -60,17 +123,7 @@ class AdminPackageFactory
             $this->packages,
             static fn(AdminPackageInterface $a, AdminPackageInterface $b) => $a->getPriority() <=> $b->getPriority(),
         );
-
-        foreach ($this->packages as $package) {
-            $package->initialize();
-
-            $event = new Events\PackageInitializedEvent($package);
-            $this->dispatcher->dispatch($event, Events\PackageInitializedEvent::NAME);
-        }
-
-        foreach ($this->packages as $package) {
-            $package->boot();
-        }
+        $this->packagesSorted = true;
     }
 
     /**
@@ -78,7 +131,30 @@ class AdminPackageFactory
      */
     public function getPackages(): array
     {
+        $this->sortPackages();
+
         return $this->packages;
+    }
+
+    /** @var WeakMap<Container, array<string, AdminPackageInterface>>|null */
+    private static ?WeakMap $bootPackages = null;
+
+    private function package(string $className): AdminPackageInterface
+    {
+        $packages = self::$bootPackages ??= new WeakMap();
+        $container = app()->getContainer();
+        $packages[$container] ??= [];
+
+        return $packages[$container][$className] ??= $container->get($className);
+    }
+
+    private function registerDirectoryPackage(AdminPackageInterface $package): void
+    {
+        $permissions = $package->getPermissions();
+        if ($permissions !== [] || is_cli()) {
+            $this->directoryPermissions[spl_object_id($package)] = $permissions;
+            $this->registerPackage($package);
+        }
     }
 
     public function loadPackagesFromDirectory(): void
@@ -100,11 +176,9 @@ class AdminPackageFactory
                     continue;
                 }
 
-                $package = app()->get($className);
+                $package = $this->package($className);
 
-                if ($package->getPermissions() && user()->can($package->getPermissions()) || is_cli()) {
-                    $this->registerPackage($package);
-                }
+                $this->registerDirectoryPackage($package);
             }
 
             $this->packagesLoaded = true;
@@ -138,11 +212,9 @@ class AdminPackageFactory
             $packageClasses[] = $className;
 
             /** @var AdminPackageInterface $package */
-            $package = app()->get($className);
+            $package = $this->package($className);
 
-            if ($package->getPermissions() && user()->can($package->getPermissions()) || is_cli()) {
-                $this->registerPackage($package);
-            }
+            $this->registerDirectoryPackage($package);
         }
 
         if (!empty($packageClasses) && !is_debug()) {
@@ -152,272 +224,94 @@ class AdminPackageFactory
         $this->packagesLoaded = true;
     }
 
-    public function getAllMenuItems(): array
+    /**
+     * Admin entries of module packages, filtered by permission. An item's `group` places it in a core shell group.
+     *
+     * @return list<array{title: string, group: ?string, items: list<array<string, mixed>>, is_module: bool}>
+     */
+    public function getModuleMenuItems(): array
     {
-        if ($this->menuItemsCache !== null) {
-            return $this->menuItemsCache;
+        if ($this->moduleMenuItemsCache !== null) {
+            return $this->moduleMenuItemsCache;
         }
 
-        // Collect all registered items by key
-        $registeredItems = [];
         $permissionsCache = [];
         $moduleItems = [];
-        $itemsWithoutKey = [];
+
+        $this->sortPackages();
 
         foreach ($this->packages as $package) {
-            $packageMenuItems = $package->getMenuItems();
             $moduleName = $this->getModuleNameFromPackage($package);
-            $isModulePackage = $moduleName !== null;
+            if ($moduleName === null) {
+                continue;
+            }
+
+            $permissions = $this->directoryPermissions[spl_object_id($package)] ?? [];
+            if ($permissions !== [] && !is_cli() && !user()->can($permissions)) {
+                continue;
+            }
+
+            try {
+                $packageMenuItems = $package->getMenuItems();
+            } catch (\Throwable $e) {
+                // One broken package (badge query, update check) must not 500
+                logs()->error('Admin nav: menu items failed for ' . $package::class . ': ' . $e->getMessage());
+
+                continue;
+            }
 
             foreach ($packageMenuItems as $item) {
+                if (!is_array($item) || ( $item['type'] ?? null ) === 'header') {
+                    continue;
+                }
+
                 if (!$this->checkItemPermission($item, $permissionsCache)) {
                     continue;
                 }
 
-                if (isset($item['type']) && $item['type'] === 'header') {
-                    continue;
-                }
-
-                $key = $item['key'] ?? null;
-
-                if ($key !== null) {
-                    $registeredItems[$key] = $item;
-                } elseif ($isModulePackage) {
-                    if (!isset($moduleItems[$moduleName])) {
-                        $moduleItems[$moduleName] = [];
-                    }
-                    $moduleItems[$moduleName][] = $item;
-                } else {
-                    $itemsWithoutKey[] = $item;
-                }
+                $moduleItems[$moduleName][] = $item;
             }
         }
 
-        // Get menu config (with defaults)
-        $menuConfig = config('admin-menu') ?? $this->getDefaultMenuConfig();
-        $result = [];
-        $currentSection = null;
-
-        foreach ($menuConfig as $configItem) {
-            // Section header
-            if (isset($configItem['section'])) {
-                if ($currentSection !== null && !empty($currentSection['items'])) {
-                    $result[] = $currentSection;
-                }
-                $currentSection = [
-                    'title' => __($configItem['section']),
-                    '_section_key' => $configItem['section'],
-                    'items' => [],
-                ];
-
-                continue;
-            }
-
-            $key = $configItem['key'] ?? null;
-            if ($key === null) {
-                continue;
-            }
-
-            // Group with children
-            if (isset($configItem['children']) && is_array($configItem['children'])) {
-                $children = [];
-                foreach ($configItem['children'] as $childKey) {
-                    if (isset($registeredItems[$childKey])) {
-                        $children[] = $registeredItems[$childKey];
-                        unset($registeredItems[$childKey]);
-                    }
-                }
-
-                if (empty($children)) {
-                    continue;
-                }
-
-                // If only 1 child - show it directly without nesting
-                if (count($children) === 1) {
-                    $menuItem = $children[0];
-                    if (empty($menuItem['icon']) && isset($configItem['icon'])) {
-                        $menuItem['icon'] = $configItem['icon'];
-                    }
-                    $menuItem['_config_key'] = $key;
-                } else {
-                    $menuItem = [
-                        'title' => __($configItem['title']),
-                        'icon' => $configItem['icon'] ?? 'ph.regular.folder',
-                        'url' => '#',
-                        'children' => $children,
-                        '_config_key' => $key,
-                    ];
-                }
-
-                $this->addToSection($result, $currentSection, $menuItem);
-            } else {
-                // Direct item
-                $menuItem = null;
-
-                if (isset($registeredItems[$key])) {
-                    $menuItem = $registeredItems[$key];
-                    if (isset($configItem['icon'])) {
-                        $menuItem['icon'] = $configItem['icon'];
-                    }
-                    $menuItem['_config_key'] = $key;
-                    unset($registeredItems[$key]);
-                } elseif (isset($configItem['url'])) {
-                    $menuItem = [
-                        'title' => __($configItem['title']),
-                        'icon' => $configItem['icon'] ?? 'ph.regular.circle',
-                        'url' => url($configItem['url']),
-                        '_config_key' => $key,
-                    ];
-                }
-
-                if ($menuItem !== null) {
-                    $this->addToSection($result, $currentSection, $menuItem);
-                }
-            }
-        }
-
-        // Add last section
-        if ($currentSection !== null && !empty($currentSection['items'])) {
-            $result[] = $currentSection;
-        }
-
-        // Remaining items (backward compatibility)
-        $remainingItems = array_merge(array_values($registeredItems), $itemsWithoutKey);
-        if (!empty($remainingItems)) {
-            $result[] = [
-                'title' => null,
-                'items' => $remainingItems,
+        $sections = [];
+        foreach ($moduleItems as $moduleName => $items) {
+            $sections[] = [
+                'title' => $moduleName,
+                'group' => $this->sectionGroup($items),
+                'items' => $items,
+                'is_module' => true,
             ];
         }
 
-        // Module items stored separately for two-level sidebar
-        $this->moduleMenuItemsCache = [];
-        foreach ($moduleItems as $moduleName => $items) {
-            if (count($items) === 1 && empty($items[0]['url']) && !empty($items[0]['children'])) {
-                $items = array_values($items[0]['children']);
-            }
+        $this->moduleMenuItemsCache = $sections;
 
-            if (!empty($items)) {
-                $this->moduleMenuItemsCache[] = [
-                    'title' => $moduleName,
-                    'items' => $items,
-                    'is_module' => true,
-                ];
-            }
-        }
-
-        // Filter empty sections
-        $this->menuItemsCache = array_values(array_filter($result, static fn($s) => !empty($s['items'])));
-
-        return $this->menuItemsCache;
+        return $sections;
     }
 
-    public function getModuleMenuItems(): array
+    /**
+     * Adopts a core shell group only when every item agrees on it; a mixed declaration stays in the module's section.
+     *
+     * @param list<array<string, mixed>> $items
+     */
+    protected function sectionGroup(array $items): ?string
     {
-        if ($this->moduleMenuItemsCache === null) {
-            $this->getAllMenuItems();
+        $groups = [];
+
+        foreach ($items as $item) {
+            $group = $item['group'] ?? null;
+            $groups[] = is_string($group) && $group !== '' ? $group : null;
         }
 
-        return $this->moduleMenuItemsCache ?? [];
-    }
+        $unique = array_values(array_unique($groups, SORT_REGULAR));
 
-    public function getModuleUrlPrefixes(): array
-    {
-        $prefixes = [];
-
-        foreach ($this->getModuleMenuItems() as $section) {
-            foreach ($section['items'] as $item) {
-                $url = $item['url'] ?? '';
-                if ($url && $url !== '#') {
-                    $parsed = parse_url($url, PHP_URL_PATH);
-                    if ($parsed) {
-                        $prefixes[] = $parsed;
-                    }
-                }
-                foreach ($item['children'] ?? [] as $child) {
-                    $childUrl = $child['url'] ?? '';
-                    if ($childUrl && $childUrl !== '#') {
-                        $parsed = parse_url($childUrl, PHP_URL_PATH);
-                        if ($parsed) {
-                            $prefixes[] = $parsed;
-                        }
-                    }
-                }
-            }
-        }
-
-        return $prefixes;
-    }
-
-    public function getDefaultMenuConfig(): array
-    {
-        return [
-            ['key' => 'dashboard'],
-            ['section' => 'admin-menu.sections.management'],
-            [
-                'key' => 'settings-group',
-                'title' => 'admin-menu.settings',
-                'icon' => 'ph.regular.gear',
-                'children' => ['main-settings', 'api-keys', 'socials'],
-            ],
-            [
-                'key' => 'users-group',
-                'title' => 'admin-menu.users',
-                'icon' => 'ph.regular.users',
-                'children' => ['users', 'roles'],
-            ],
-            [
-                'key' => 'content-group',
-                'title' => 'admin-menu.content',
-                'icon' => 'ph.regular.article',
-                'children' => ['pages', 'navigation', 'footer', 'redirects'],
-            ],
-            [
-                'key' => 'notifications-group',
-                'title' => 'admin-menu.notifications',
-                'icon' => 'ph.regular.bell',
-                'children' => ['notification-templates', 'notification-broadcast'],
-            ],
-            ['key' => 'servers'],
-            ['section' => 'admin-menu.sections.finance'],
-            [
-                'key' => 'finance-group',
-                'title' => 'admin-menu.finance',
-                'icon' => 'ph.regular.wallet',
-                'children' => ['gateways', 'invoices', 'promo-codes', 'currencies'],
-            ],
-            ['section' => 'admin-menu.sections.extensions'],
-            ['key' => 'modules'],
-            ['key' => 'themes'],
-            ['key' => 'marketplace'],
-            ['section' => 'admin-menu.sections.system'],
-            ['key' => 'updates'],
-            [
-                'key' => 'system-group',
-                'title' => 'admin-menu.system',
-                'icon' => 'ph.regular.info',
-                'children' => ['logs', 'about'],
-            ],
-        ];
-    }
-
-    protected function addToSection(array &$result, ?array &$currentSection, array $menuItem): void
-    {
-        if ($currentSection !== null) {
-            $currentSection['items'][] = $menuItem;
-        } else {
-            if (!isset($result['__main__'])) {
-                $result['__main__'] = ['title' => null, '_section_key' => '', 'items' => []];
-            }
-            $result['__main__']['items'][] = $menuItem;
-        }
+        return count($unique) === 1 ? $unique[0] : null;
     }
 
     protected function getModuleNameFromPackage(AdminPackageInterface $package): ?string
     {
         $basePath = $package->getBasePath();
 
-        if (strpos($basePath, 'app' . DIRECTORY_SEPARATOR . 'Modules' . DIRECTORY_SEPARATOR) !== false) {
+        if (str_contains($basePath, 'app' . DIRECTORY_SEPARATOR . 'Modules' . DIRECTORY_SEPARATOR)) {
             preg_match('/app[\/\\\\]Modules[\/\\\\]([^\/\\\\]+)/', $basePath, $matches);
             if (!empty($matches[1])) {
                 return $matches[1];
@@ -434,6 +328,9 @@ class AdminPackageFactory
         }
 
         $permissions = $item['permission'];
+        if (!is_string($permissions) && !is_array($permissions)) {
+            return false;
+        }
         $mode = isset($item['permission_mode']) ? strtolower($item['permission_mode']) : 'all';
         $cacheKey = $this->getPermissionCacheKey($permissions, $mode);
 
@@ -444,7 +341,8 @@ class AdminPackageFactory
         return $permissionsCache[$cacheKey];
     }
 
-    protected function getPermissionCacheKey($permissions, string $mode): string
+    /** @param string|array<mixed> $permissions */
+    protected function getPermissionCacheKey(string|array $permissions, string $mode): string
     {
         if (is_array($permissions)) {
             return $mode . '_' . implode('_', $permissions);
@@ -453,26 +351,11 @@ class AdminPackageFactory
         return 'single_' . $permissions;
     }
 
-    protected function userHasPermissions($permissions, string $mode = 'all'): bool
+    /** @param string|array<mixed> $permissions */
+    protected function userHasPermissions(string|array $permissions, string $mode = 'all'): bool
     {
         if (is_array($permissions)) {
-            if ($mode === 'any') {
-                foreach ($permissions as $perm) {
-                    if (user()->can($perm)) {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-
-            foreach ($permissions as $perm) {
-                if (!user()->can($perm)) {
-                    return false;
-                }
-            }
-
-            return true;
+            return $mode === 'any' ? user()->canAny($permissions) : user()->canAll($permissions);
         }
 
         return user()->can($permissions);

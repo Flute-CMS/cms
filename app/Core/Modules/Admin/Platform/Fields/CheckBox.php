@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
 
 /**
- * Class CheckBox.
- *
  * @method CheckBox accesskey($value = true)
  * @method CheckBox autofocus($value = true)
  * @method CheckBox checked($value = true)
@@ -36,8 +36,6 @@ class CheckBox extends Field
     protected $view = 'admin::partials.fields.checkbox';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -50,8 +48,6 @@ class CheckBox extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -76,6 +72,7 @@ class CheckBox extends Field
         'yesvalue',
     ];
 
+    /** @return $this */
     public function checked(bool $value = true)
     {
         $this->value($value);

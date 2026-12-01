@@ -1,0 +1,77 @@
+.ui-menu {
+    position: relative;
+    display: inline-block;
+}
+.ui-menu {
+    align-self: start;
+}
+.menu__popover {
+    position: absolute;
+    z-index: var(--z-popover, 10650);
+    top: calc(100% + 0.375rem);
+    left: 0;
+    min-width: 10rem;
+}
+.menu__popover,
+.dropdown__popover {
+    max-width: min(max(48svw, 20rem), calc(100vw - 16px));
+    overflow-x: hidden;
+}
+/* Hosted by an open modal dialog (menu.js): above the dialog's own backdrop and panel. */
+dialog > .dropdown__popover[data-portal] {
+    z-index: var(--z-popover, 10650);
+}
+.menu-item {
+    text-align: start;
+}
+.menu-item [data-slot="label"] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.menu__popover[hidden] {
+    display: none;
+}
+.menu-item:not([data-selected="true"])
+    > .menu-item__indicator:not(.menu-item__indicator--submenu) {
+    opacity: 0;
+}
+.menu-item__content,
+.list-box-item__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.menu-item__submenu-wrap {
+    display: contents;
+}
+.menu-item__submenu {
+    z-index: var(--z-popover, 10650);
+}
+.menu-item__icon,
+.list-box-item__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.25em;
+    color: var(--muted);
+}
+.quick-action-form {
+    display: contents;
+}
+/* Without scripts nothing lifts [hidden]: the menu shows while its trigger or one of its items holds the focus.
+   Closed, it is transparent rather than removed — Tab has to reach the items to keep it open. */
+@media (scripting: none) {
+    .dropdown__popover[hidden] {
+        display: block;
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .dropdown__trigger:focus + .dropdown__popover[hidden],
+    .dropdown__popover[hidden]:focus-within {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}

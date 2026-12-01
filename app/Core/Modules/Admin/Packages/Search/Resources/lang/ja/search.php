@@ -1,45 +1,173 @@
 <?php
 
 return [
-    // General
     'placeholder' => '検索...',
+    'try_different' => '別の検索用語を試してください',
+    'no_results_for' => '「:query」に一致する結果はありません',
+    'scope_empty' => 'まだ何もありません',
+    'category_other' => 'その他',
+    'hint_nav' => '移動',
+    'hint_open' => '開く',
+    'hint_close' => '閉じる',
+    'suggestions' => 'おすすめ',
+    'recent' => '最近',
+    'scopes' => '検索対象',
+    'scope' => [
+        'players' => 'プレイヤー: 名前、SteamID、メール',
+        'actions' => '操作',
+        'navigation' => '画面と設定',
+        'invoices' => '請求書番号で検索',
+    ],
+    'user_roles' => 'ロール',
+    'invoice_title' => '請求書 #:id',
+    'meta' => [
+        'status' => 'ステータス',
+        'balance' => '残高',
+        'last_seen' => '最終アクセス',
+        'disabled' => '無効',
+        'paid' => '支払い済み',
+        'unpaid' => '未払い',
+        'module_active' => '有効',
+        'module_inactive' => 'オフ',
+    ],
+    'category_actions' => '操作',
+    'category_navigation' => 'ナビゲーション',
+    'category_players' => 'プレイヤー',
+    'category_pages' => 'ページ',
+    'category_servers' => 'サーバー',
+    'category_settings' => '設定',
+    'category_invoices' => '請求書',
+    'category_roles' => 'ロール',
+    'category_modules' => 'モジュール',
+    'nav' => [
+        'pages' => 'ページ ルール ドキュメント 利用規約',
+        'structure' => 'メニュー ヘッダー フッター リンク ナビゲーション ソーシャル',
+        'announcements' => 'お知らせ バナー ポップアップ ワイプ セール',
+        'stickers' => 'ステッカー ステッカーパック リアクション 絵文字 telegram',
+        'translations' => '翻訳 言語 テキスト ローカライズ',
+        'players' => 'プレイヤー ユーザー BAN 残高 アカウント',
+        'roles' => 'ロール 権限 アクセス モデレーター 管理者 スタッフ VIP',
+        'servers' => 'サーバー プラグイン 配信 rcon ホスティング パネル トークン',
+        'inbox' => '通報 異議申し立て チケット モデレーション リクエスト',
+        'payments' => '支払い 通貨 レート ゲートウェイ プロバイダー 寄付',
+        'sales' => '支払い 請求書 購入 収益 返金 寄付',
+        'promo_codes' => 'プロモ クーポン ボーナス チャージ',
+        'avatar_frames' => 'フレーム エフェクト ニックネーム パック',
+        'extensions' => 'モジュール プラグイン テーマ テンプレート マーケットプレイス 拡張機能',
+        'settings' => '名前 ロゴ 住所 言語 メール SMTP キャプチャ 登録',
+        'socials' => 'ログイン サインイン 認証 steam discord telegram google',
+        'studio' => 'スタジオ デザイン 外観 テーマ カラー サイトエディター',
+        'bots' => 'ボット telegram discord コマンド botfather トークン',
+        'notifications' => '通知 メール 配信 テンプレート メール ベル',
+        'diagnostics' => 'エラー 失敗 ログ 破損',
+        'scheduler' => 'cron スケジュール バックグラウンドタスク',
+        'backups' => 'バックアップ 復元 ロールバック コピー',
+        'update' => 'アップデート バージョン アップグレード',
+        'journal' => 'ジャーナル 履歴 監査 変更者',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'サーバーを追加',
+            'keywords' => '新規サーバー 作成 ゲーム 追加',
+        ],
+        'server_import' => [
+            'title' => 'ホスティングパネルからサーバーをインポート',
+            'keywords' => 'インポート パネル pterodactyl ホスティング サーバー',
+        ],
+        'gateway_add' => [
+            'title' => '決済プロバイダーを接続',
+            'keywords' => '決済 ゲートウェイ プロバイダー 追加 入金 寄付',
+        ],
+        'balance_give' => [
+            'title' => '残高を付与…',
+            'keywords' => '残高 入金 クレジット チャージ 資金追加',
+        ],
+        'role_assign' => [
+            'title' => 'ロールを割り当て…',
+            'keywords' => 'プレイヤーにVIP・管理者ロールを付与',
+        ],
+        'player_ban' => [
+            'title' => 'プレイヤーをブロック…',
+            'keywords' => 'プレイヤーのBAN・ブロック',
+        ],
+        'role_create' => [
+            'title' => 'ロールを作成',
+            'keywords' => '新規ロール・グループ・権限',
+        ],
+        'page_create' => [
+            'title' => 'ページを作成',
+            'keywords' => '新規ページ・サイトコンテンツ',
+        ],
+        'announcement_create' => [
+            'title' => 'お知らせを作成',
+            'keywords' => 'お知らせ・バナー・通知',
+        ],
+        'promo_create' => [
+            'title' => 'プロモコードを作成',
+            'keywords' => 'プロモコード・割引・クーポン・新規',
+        ],
+        'broadcast' => [
+            'title' => '全員に通知を送信',
+            'keywords' => '一斉通知・お知らせ・メッセージ',
+        ],
+        'module_install' => [
+            'title' => 'モジュールをインストール',
+            'keywords' => 'モジュール・拡張・マーケットプレイス・プラグイン・インストール',
+        ],
+        'cache_clear' => [
+            'title' => 'キャッシュを消去',
+            'keywords' => 'cache キャッシュ 消去 クリア',
+        ],
+        'login_provider' => [
+            'title' => 'ログインを設定（Steam、Discord…）',
+            'keywords' => 'ログイン・steam・discord・telegram・ソーシャル認証・サインイン',
+        ],
+        'theme_toggle' => [
+            'title' => 'テーマを切り替え',
+            'keywords' => 'テーマ・ダーク・ライト・ナイトモード・外観',
+        ],
+        'theme_dark' => [
+            'title' => 'ダークテーマ',
+            'keywords' => 'テーマ・ダーク・ナイト',
+        ],
+        'theme_light' => [
+            'title' => 'ライトテーマ',
+            'keywords' => 'テーマ・ライト・デイ',
+        ],
+        'ai_open' => [
+            'title' => 'Flute AIを開く',
+            'keywords' => 'AIアシスタント・チャット・ヘルパー',
+        ],
+        'site_open' => [
+            'title' => 'サイトを開く',
+            'keywords' => 'サイト・フロントエンド・ホーム・訪問',
+        ],
+        'width_toggle' => [
+            'title' => 'コンテンツ幅を切り替え',
+            'keywords' => '幅・ワイド・コンテナ・ナロー',
+        ],
+        'motion_toggle' => [
+            'title' => 'モーション軽減を切り替え',
+            'keywords' => 'アニメーション・モーション・パフォーマンス・トランジション',
+        ],
+    ],
     'search_input' => '検索入力',
     'commands' => 'コマンド',
     'results' => '検索結果',
-
-    // Quick actions
     'quick_actions' => 'クイックアクション',
     'tip_users' => 'ユーザーを検索',
     'tip_settings' => '設定に移動',
     'tip_pages' => 'ページを検索',
     'tip_servers' => 'サーバーを検索',
-
-    // Hints
     'hint_navigate' => 'ナビゲート',
     'hint_select' => '選択',
     'hint_commands' => 'コマンド',
-
-    // Commands
     'available_commands' => '利用可能なコマンド',
     'no_commands' => 'コマンドが見つかりません',
-
-    // Results
     'no_results' => '見つかりませんでした',
-    'try_different' => '別の検索用語を試してください',
-    'category_other' => 'その他',
-
-    // Error states
     'search_error' => '検索エラーが発生しました',
     'try_again' => 'もう一度お試しください',
-
-    // Categories
-    'category_navigation' => 'ナビゲーション',
     'category_users' => 'ユーザー',
-    'category_pages' => 'ページ',
-    'category_servers' => 'サーバー',
-    'category_settings' => '設定',
-
-    // Commands descriptions
     'search_users' => 'ユーザーを検索',
     'settings' => '設定',
     'help' => 'ヘルプ',

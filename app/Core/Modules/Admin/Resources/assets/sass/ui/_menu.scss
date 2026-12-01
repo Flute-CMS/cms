@@ -1,0 +1,176 @@
+// Menu primitive: the one floating-list look; material and metrics come from the --ui-menu-* tokens.
+
+.flute-sel__drop,
+.flute-more__menu,
+[data-dropdown] {
+    padding: var(--ui-menu-pad);
+    border: 0;
+    border-radius: var(--ui-menu-radius);
+    background: var(--ui-menu-bg);
+    box-shadow: var(--ui-menu-shadow);
+    backdrop-filter: none;
+    max-width: calc(100vw - 16px);
+}
+
+.flute-sel__option,
+.flute-more__menu a,
+.flute-more__menu button,
+[data-dropdown] a,
+[data-dropdown] button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: var(--ui-menu-item-h);
+    margin: 0;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--ui-menu-item-radius);
+    background: transparent;
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+    // Labels wrap inside the viewport-capped panel instead of running under its edge.
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    transition: none;
+
+    svg {
+        flex: 0 0 auto;
+        width: 15px;
+        height: 15px;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+@media (hover: hover) {
+    .flute-more__menu a:hover,
+    .flute-more__menu button:hover,
+    [data-dropdown] a:hover,
+    [data-dropdown] button:hover {
+        background: var(--ui-menu-hl);
+    }
+}
+
+.flute-sel__option.is-active,
+.flute-more__menu a:focus-visible,
+.flute-more__menu button:focus-visible,
+[data-dropdown] a:focus-visible,
+[data-dropdown] button:focus-visible {
+    background: var(--ui-menu-hl);
+    outline: none;
+
+    svg { color: var(--ui-color-text); }
+}
+
+.flute-sel__option.is-selected {
+    font-weight: 500;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: 11px;
+        width: 5px;
+        height: 9px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: translateY(-58%) rotate(40deg);
+    }
+}
+
+.flute-more__menu .is-danger,
+[data-dropdown] .is-danger {
+    color: var(--ui-color-negative);
+
+    svg { color: currentColor; }
+}
+
+@media (hover: hover) {
+    .flute-more__menu .is-danger:hover,
+    [data-dropdown] .is-danger:hover {
+        background: var(--ui-menu-danger-hl);
+    }
+}
+
+.flute-more__menu .is-danger:focus-visible,
+[data-dropdown] .is-danger:focus-visible {
+    background: var(--ui-menu-danger-hl);
+}
+
+.flute-sel__option[aria-disabled='true'],
+.flute-sel__option.is-disabled,
+.flute-more__menu [aria-disabled='true'],
+.flute-more__menu :disabled {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
+}
+
+.flute-sel__group,
+.flute-menu__label {
+    display: flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 4px 8px 2px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ui-color-text-muted);
+    user-select: none;
+}
+
+.flute-more__menu hr,
+[data-dropdown] hr,
+.flute-menu__sep {
+    height: 1px;
+    margin: var(--ui-menu-pad) calc(var(--ui-menu-pad) * -1);
+    border: 0;
+    background: var(--ui-menu-sep);
+}
+
+// Edge fades are a scroll-driven mask; engines without scroll timelines just scroll.
+@property --menu-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --menu-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
+.flute-sel__list {
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 var(--menu-fade-top),
+        #000 calc(100% - var(--menu-fade-bottom)),
+        transparent
+    );
+    animation: flute-menu-fade linear both;
+    animation-timeline: scroll(self);
+
+    &::-webkit-scrollbar { width: 0; }
+}
+
+@keyframes flute-menu-fade {
+    0% { --menu-fade-top: 0px; --menu-fade-bottom: 16px; }
+    10% { --menu-fade-top: 16px; }
+    90% { --menu-fade-bottom: 16px; }
+    100% { --menu-fade-top: 16px; --menu-fade-bottom: 0px; }
+}
+
+@media (hover: none) {
+    .flute-sel__option,
+    .flute-more__menu a,
+    .flute-more__menu button {
+        min-height: 40px;
+    }
+}
+
+.flute-more__form {
+    display: contents;
+}

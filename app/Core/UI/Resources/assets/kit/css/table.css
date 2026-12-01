@@ -1,0 +1,30 @@
+.table__tree-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-end: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: var(--cursor-interactive, pointer);
+    vertical-align: middle;
+    border-radius: var(--radius-2, 4px);
+    transition:
+        transform var(--motion-duration-base) var(--ease-out, var(--motion-ease-standard)),
+        background var(--motion-duration-base),
+        color var(--motion-duration-base);
+}
+.table__tree-toggle:hover {
+    background: var(--default);
+    color: var(--foreground);
+}
+.table__tree-toggle:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+}
+.table__row[data-expanded="true"] .table__tree-toggle {
+    transform: rotate(90deg);
+}

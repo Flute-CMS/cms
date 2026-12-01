@@ -1,0 +1,129 @@
+@layer components {
+  .progress-bar {
+    display: grid;
+    width: 100%;
+    gap: var(--spacing);
+    grid-template-areas: "label output" "track track";
+    grid-template-columns: 1fr auto;
+    --progress-bar-fill: var(--accent);
+    [data-slot="label"] {
+      width: fit-content;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      grid-area: label;
+    }
+    .progress-bar__output {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      font-variant-numeric: tabular-nums;
+      grid-area: output;
+    }
+    .progress-bar__track {
+      position: relative;
+      overflow: hidden;
+      border-radius: calc(var(--radius) * 0.5);
+      background-color: var(--default);
+      grid-area: track;
+      height: calc(var(--spacing) * 2);
+    }
+    .progress-bar__fill {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      height: 100%;
+      border-radius: calc(var(--radius) * 0.5);
+      background-color: var(--progress-bar-fill);
+      transition: width var(--motion-duration-slow) var(--ease-out);
+      &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+          transition-property: none;
+          &::before, &::after {
+            transition-property: none;
+          }
+        }
+      }
+    }
+    &:not([aria-valuenow]) {
+      .progress-bar__fill {
+        width: calc(2 / 5 * 100%);
+        animation: progress-bar-indeterminate 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+          animation: none;
+          &::before, &::after {
+            animation: none;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+            animation: none;
+            &::before, &::after {
+              animation: none;
+            }
+          }
+        }
+      }
+    }
+    &:disabled, &[data-disabled="true"], &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+      [data-slot="label"] {
+        opacity: 100%;
+      }
+    }
+  }
+  
+  .progress-bar--sm .progress-bar__track {
+    height: var(--spacing);
+    border-radius: calc(var(--radius) * 0.25);
+  }
+  .progress-bar--sm .progress-bar__fill {
+    border-radius: calc(var(--radius) * 0.25);
+  }
+  .progress-bar--lg .progress-bar__track {
+    height: calc(var(--spacing) * 3);
+    border-radius: calc(var(--radius) * 0.75);
+  }
+  .progress-bar--lg .progress-bar__fill {
+    border-radius: calc(var(--radius) * 0.75);
+  }
+  .progress-bar--default {
+    --progress-bar-fill: var(--default-foreground);
+  }
+  .progress-bar--accent {
+    --progress-bar-fill: var(--accent);
+  }
+  .progress-bar--success {
+    --progress-bar-fill: var(--success);
+  }
+  .progress-bar--warning {
+    --progress-bar-fill: var(--warning);
+  }
+  .progress-bar--danger {
+    --progress-bar-fill: var(--danger);
+  }
+}
+
+/* The fill is a full-width bar cut to its share (`--fill`, set by the component): clip-path
+   moves no layout and keeps the rounded end, where a width or a scaleX would not. It fills in
+   from empty when it first appears and springs to a new value after a swap. */
+.progress-bar__fill[style*="--fill"] {
+  width: 100%;
+  clip-path: inset(0 calc(100% - var(--fill)) 0 0 round calc(var(--radius) * 0.5));
+  transition: clip-path var(--motion-duration-slower) var(--motion-ease-pop);
+  animation: flute-fill-in var(--motion-duration-slower) var(--motion-ease-out) both;
+}
+
+@keyframes flute-fill-in {
+  from {
+    clip-path: inset(0 100% 0 0 round calc(var(--radius) * 0.5));
+  }
+}

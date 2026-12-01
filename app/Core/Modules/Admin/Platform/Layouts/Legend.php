@@ -1,14 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Fields\Sight;
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 
-/**
- * Class Legend.
- */
 abstract class Legend extends Layout
 {
     /**
@@ -17,8 +16,6 @@ abstract class Legend extends Layout
     protected $template = 'admin::partials.layouts.legend';
 
     /**
-     * Used to create the title of a group of form elements.
-     *
      * @var string|null
      */
     protected $title;
@@ -29,10 +26,7 @@ abstract class Legend extends Layout
     protected $query;
 
     /**
-     * Data source.
-     *
-     * The name of the key to fetch it from the query.
-     * The results of which will be elements of the table.
+     * Query result key whose rows become the legend items.
      *
      * @var string
      */
@@ -46,7 +40,7 @@ abstract class Legend extends Layout
         $this->query = $repository;
 
         if (!$this->isVisible()) {
-            return;
+            return null;
         }
 
         $columns = collect($this->columns())->filter(static fn(Sight $sight) => $sight->isVisible());
@@ -60,9 +54,6 @@ abstract class Legend extends Layout
         ]);
     }
 
-    /**
-     * @return Rows
-     */
     public function title(?string $title = null): self
     {
         $this->title = $title;

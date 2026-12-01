@@ -2,112 +2,124 @@
 
 return [
     'title' => 'Redirecionamentos',
-    'description' => 'Gerenciar redirecionamentos de URL com condições',
-
+    'description' => 'Gerencie redirecionamentos de URL com condições',
     'fields' => [
+        'status_code' => [
+            'label' => 'Por quanto tempo',
+            'temporary' => 'Temporário',
+            'permanent' => 'Permanente',
+            'help' => 'Permanente informa aos mecanismos de busca que a página mudou definitivamente e transfere seu ranking. Temporário quando você planeja voltar atrás.',
+        ],
+        'conditions_toggle' => 'Apenas em alguns casos (condições)',
         'from_url' => [
             'label' => 'De URL',
-            'placeholder' => '/pagina-antiga',
-            'help' => 'O caminho da URL para redirecionar (ex.: /pagina-antiga)',
+            'placeholder' => '/old-page',
+            'help' => 'O caminho de URL a ser redirecionado (por exemplo /old-page)',
         ],
         'to_url' => [
             'label' => 'Para URL',
-            'placeholder' => '/pagina-nova',
-            'help' => 'A URL de destino para redirecionar',
+            'placeholder' => '/new-page',
+            'help' => 'Um caminho neste site ou um endereço externo completo',
         ],
         'conditions' => [
             'label' => 'Condições',
-            'help' => 'Condições opcionais que devem ser atendidas para o redirecionamento ser ativado',
         ],
         'condition_type' => [
             'label' => 'Tipo',
-            'placeholder' => 'Selecione o tipo de condição',
         ],
         'condition_operator' => [
             'label' => 'Operador',
-            'placeholder' => 'Selecione o operador',
         ],
         'condition_value' => [
             'label' => 'Valor',
-            'placeholder' => 'Digite o valor',
+            'placeholder' => 'Valor para comparar',
+        ],
+        'condition_name' => [
+            'label' => 'Nome',
+            'placeholder' => 'Cabeçalho / cookie / parâmetro',
         ],
     ],
-
     'condition_types' => [
         'ip' => 'Endereço IP',
         'cookie' => 'Cookie',
-        'referer' => 'Referência',
+        'referer' => 'Referer',
         'request_method' => 'Método HTTP',
         'user_agent' => 'User Agent',
         'header' => 'Cabeçalho HTTP',
         'lang' => 'Idioma',
+        'query' => 'Parâmetro da consulta',
     ],
-
     'operators' => [
         'equals' => 'Igual a',
         'not_equals' => 'Diferente de',
         'contains' => 'Contém',
         'not_contains' => 'Não contém',
     ],
-
+    'conditions' => [
+        'help' => 'O redirecionamento é acionado quando qualquer grupo corresponde. Cada condição precisa de um valor.',
+        'empty' => 'Sem condições — o redirecionamento é sempre acionado.',
+        'group_title' => 'Todas estas condições precisam corresponder',
+        'always' => 'Sempre',
+        'and' => 'e',
+        'or' => 'ou',
+        'groups' => 'grupos: :count',
+    ],
     'buttons' => [
-        'add' => 'Adicionar Redirecionamento',
-        'save' => 'Salvar',
+        'add' => 'Adicionar redirecionamento',
         'edit' => 'Editar',
         'delete' => 'Excluir',
-        'actions' => 'Ações',
         'add_condition_group' => 'Adicionar grupo de condições',
         'add_condition' => 'Adicionar condição',
-        'remove_condition' => 'Remover',
-        'clear_cache' => 'Limpar Cache',
+        'remove_condition' => 'Remover condição',
+        'remove_group' => 'Remover grupo',
+        'clear_cache' => 'Limpar cache',
     ],
-
     'messages' => [
         'save_success' => 'Redirecionamento salvo com sucesso.',
         'update_success' => 'Redirecionamento atualizado com sucesso.',
         'delete_success' => 'Redirecionamento excluído com sucesso.',
         'not_found' => 'Redirecionamento não encontrado.',
         'cache_cleared' => 'Cache de redirecionamentos limpo com sucesso.',
-        'route_conflict' => 'Atenção: a URL ":url" conflita com uma rota existente ":route". O redirecionamento pode não funcionar porque a rota tem prioridade.',
         'from_url_required' => 'O campo "De URL" é obrigatório.',
         'to_url_required' => 'O campo "Para URL" é obrigatório.',
-        'same_urls' => 'A URL "De" e "Para" não podem ser iguais.',
+        'same_urls' => 'Os URLs "De" e "Para" não podem ser iguais.',
+        'condition_incomplete' => 'Preencha o valor de cada condição ou remova as linhas não usadas.',
+        'condition_value_invalid' => '«:value» não é um valor válido para «:type».',
+        'condition_contradiction' => '«:type» não pode ser «:first» e «:second» ao mesmo tempo no mesmo grupo.',
     ],
-
+    'tabs' => [
+        'conditional' => 'Com condições',
+        'always' => 'Sem condições',
+        'issues' => 'Exigem atenção',
+    ],
+    'status' => [
+        'ok' => 'Ativo',
+        'relative' => 'Caminho sem barra inicial',
+        'relative_help' => 'O endereço é comparado literalmente, então um caminho sem barra inicial nunca corresponde.',
+        'self' => 'Aponta para si mesmo',
+        'self_help' => 'Origem e destino são o mesmo endereço, o que coloca o navegador em loop.',
+        'duplicate' => 'Nunca é executado',
+        'duplicate_help' => 'Uma regra anterior no mesmo endereço é acionada sem condições, então esta nunca é alcançada.',
+        'loop' => 'Loop de redirecionamentos',
+        'loop_help' => 'A cadeia de redirecionamentos volta para este endereço.',
+        'shadow' => 'Substitui uma página',
+        'shadow_help' => 'Existe uma página real neste endereço; em uma visita comum o redirecionamento a substitui.',
+    ],
     'empty' => [
-        'title' => 'Nenhum redirecionamento ainda',
-        'sub' => 'Crie seu primeiro redirecionamento para gerenciar o encaminhamento de URLs',
+        'title' => 'Ainda não há redirecionamentos',
+        'sub' => 'Crie o primeiro redirecionamento para começar a gerenciar as URLs',
+        'docs' => 'Como os redirecionamentos funcionam',
     ],
-
     'confirms' => [
         'delete' => 'Tem certeza de que deseja excluir este redirecionamento? Esta ação não pode ser desfeita.',
     ],
-
     'table' => [
-        'from' => 'De',
-        'to' => 'Para',
+        'rule' => 'Regra',
         'conditions' => 'Condições',
-        'actions' => 'Ações',
+        'status' => 'Status',
     ],
-
     'modal' => [
-        'create_title' => 'Criar Redirecionamento',
-        'edit_title' => 'Editar Redirecionamento',
-        'conditions_title' => 'Condições do Redirecionamento',
-        'conditions_help' => 'Entre grupos de condições usa-se lógica OU, dentro do grupo — E.',
-        'group_label' => 'Grupo :number',
-    ],
-
-    'settings' => [
-        'title' => 'Configurações',
-        'cache_time' => [
-            'label' => 'Duração do Cache (segundos)',
-            'help' => 'Quanto tempo as regras de redirecionamento são armazenadas em cache. Defina 0 para desativar.',
-            'placeholder' => '3600',
-        ],
-    ],
-
-    'alert' => [
-        'route_conflict_title' => 'Conflito de Rota Detectado',
+        'create_title' => 'Criar redirecionamento',
+        'edit_title' => 'Editar redirecionamento',
     ],
 ];

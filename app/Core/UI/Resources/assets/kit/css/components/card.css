@@ -1,0 +1,54 @@
+@layer components {
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+    overflow: visible;
+    padding: calc(var(--spacing) * 4);
+    box-shadow: var(--surface-shadow);
+    border-radius: min(32px, var(--radius-3xl));
+  }
+  .card__header {
+    display: flex;
+    flex-direction: column;
+  }
+  .card__title {
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 6);
+    line-height: calc(var(--spacing) * 6);
+    font-weight: var(--font-weight-medium);
+    color: var(--foreground);
+  }
+  .card__description {
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 5);
+    line-height: calc(var(--spacing) * 5);
+    color: var(--muted);
+  }
+  .card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing);
+  }
+  .card__footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  .card--transparent {
+    border-style: none;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .card--default {
+    background-color: var(--surface);
+  }
+  .card--secondary {
+    background-color: var(--surface-secondary);
+  }
+  .card--tertiary {
+    background-color: var(--surface-tertiary);
+  }
+}

@@ -1,0 +1,618 @@
+
+.flute-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .4rem 1rem;
+    min-height: 44px;
+    padding: .3rem .45rem 0;
+    font-size: .78rem;
+    color: var(--fui-muted);
+    font-variant-numeric: tabular-nums;
+
+    &__summary {
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    &__controls {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-inline-start: auto;
+    }
+
+    .flute-sel {
+        --sel-h: 28px;
+        --sel-r: var(--fui-radius-xs);
+        --sel-pad-x: 8px;
+        --sel-size: .78rem;
+        --sel-fg: var(--fui-muted);
+        --sel-bg: transparent;
+        --sel-bg-hover: var(--ui-color-fill);
+        --sel-bg-open: var(--ui-color-fill);
+        --sel-border: transparent;
+        --sel-border-hover: transparent;
+        width: auto;
+    }
+
+    &__content {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    &__link {
+        display: inline-grid;
+        place-items: center;
+        min-width: 28px;
+        height: 28px;
+        padding: 0 .4rem;
+        border-radius: var(--fui-radius-xs);
+        font-weight: 500;
+        color: var(--fui-muted);
+        text-decoration: none;
+        user-select: none;
+        transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+        svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background: var(--ui-color-fill);
+                color: var(--fui-text);
+            }
+        }
+
+        &:active {
+            scale: var(--press-scale);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+
+        &[data-active='true'] {
+            background: var(--ui-color-control);
+            box-shadow: var(--ui-shadow-btn);
+            color: var(--fui-text);
+        }
+
+        &[aria-disabled='true'] {
+            opacity: .35;
+            pointer-events: none;
+        }
+
+        &--nav {
+            color: var(--fui-text);
+        }
+    }
+
+    &__ellipsis {
+        min-width: 16px;
+        text-align: center;
+        color: color-mix(in oklab, var(--fui-muted) 70%, transparent);
+        user-select: none;
+    }
+
+    &__position {
+        display: none;
+        padding: 0 .35rem;
+        white-space: nowrap;
+    }
+}
+
+// A sticky thead needs the grid wrapper NOT to be a scroll container; only a grid wider than its card scrolls sideways.
+@media (min-width: 641px) {
+    .flute-shell__main .flute-table__scroll:not([data-overflowing]) {
+        overflow-x: visible;
+
+        .flute-table__th {
+            position: sticky;
+            top: var(--shell-top-h);
+            z-index: 2;
+            background: var(--fui-surface);
+        }
+    }
+
+    // An expanded row clips its content, so a header pinned to the shell bar would slide over the first rows.
+    .flute-shell__main .flute-expansion__content .flute-table__scroll .flute-table__th {
+        position: static;
+    }
+}
+
+.flute-ui-page .flute-table__th:has(> .flute-table__resize) {
+    position: relative;
+}
+
+.flute-table__columns {
+    align-self: flex-end;
+    margin-left: auto;
+
+    @media (max-width: 640px) {
+        display: none;
+    }
+
+    [role='menuitemcheckbox'] svg {
+        visibility: hidden;
+    }
+
+    [role='menuitemcheckbox'][aria-checked='true'] svg {
+        visibility: visible;
+    }
+}
+
+.flute-table__resize {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 25%;
+        bottom: 25%;
+        right: 0;
+        width: 1px;
+        border-radius: 1px;
+        background: var(--fui-text);
+        opacity: 0;
+        transition: opacity .15s ease-out;
+    }
+
+    &:hover::after {
+        opacity: .35;
+    }
+
+    &.is-dragging::after {
+        top: 0;
+        bottom: 0;
+        opacity: .7;
+    }
+}
+
+.flute-ui-page .flute-table__sort svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+}
+
+.flute-ui-page .flute-table__th[aria-sort] {
+    color: var(--fui-text);
+}
+
+.flute-ui-page .flute-table__th:not([aria-sort]) .flute-table__sort svg {
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.flute-ui-page .flute-table__th:not([aria-sort]) .flute-table__sort:is(:hover, :focus-visible) svg {
+    opacity: 1;
+}
+
+.flute-ui-page .flute-table__grid {
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-ui-page .flute-table__row:has(> .flute-table__td--select [data-flute-select]:checked) .flute-table__td {
+    background: color-mix(in oklab, var(--fui-text) 7%, var(--fui-surface-2));
+}
+
+// Row actions stay faintly in sight and come forward when the row is pointed at or focused; touch has no hover, so full there.
+@media (hover: hover) {
+    .flute-ui-page .flute-table__row-action {
+        opacity: 0.45;
+        transition: opacity var(--dur-2) var(--ease-out), background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+
+    // Kept in the tree for screen readers: the dimmed buttons need no visible heading.
+    .flute-ui-page .flute-table__th--actions {
+        color: transparent;
+    }
+
+    .flute-ui-page .flute-table__row:is(:hover, :focus-within) .flute-table__row-action,
+    .flute-ui-page .flute-card:is(:hover, :focus-within) .flute-table__row-action,
+    .flute-ui-page .flute-more[open] > .flute-table__row-action,
+    .flute-ui-page .flute-table__row-action[aria-busy='true'],
+    .flute-ui-page .flute-table__row.is-expanded .flute-table__row-action {
+        opacity: 1;
+    }
+}
+
+// Old rows dim at once; past ~400ms they cross-fade into skeleton bars, so fast reloads never flash one.
+.flute-ui-page .flute-table[aria-busy='true'] {
+    // The generic busy fade would also grey out the toolbar people type into.
+    opacity: 1;
+    pointer-events: auto;
+
+    .flute-table__scroll {
+        opacity: 1;
+    }
+
+    .flute-table__td {
+        position: relative;
+        animation: flute-table-skel-text var(--dur-3) var(--ease-out) var(--dur-5) both;
+
+        > * {
+            animation: flute-table-skel-out var(--dur-3) var(--ease-out) var(--dur-5) both;
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: calc(50% - .35rem) auto auto .9rem;
+            width: min(60%, 9rem);
+            height: .7rem;
+            border-radius: var(--fui-radius-xs);
+            background: linear-gradient(100deg, var(--transp-05) 40%, var(--transp-1) 50%, var(--transp-05) 60%);
+            background-size: 200% 100%;
+            animation:
+                flute-table-skel-in var(--dur-3) var(--ease-out) 400ms both,
+                flute-skeleton-shimmer 1.6s linear infinite;
+        }
+    }
+
+    .flute-table__td--select::after,
+    .flute-table__td--actions::after,
+    .flute-table__td--expand::after {
+        content: none;
+    }
+}
+
+@keyframes flute-table-skel-out {
+    from { opacity: .5; }
+    to { opacity: 0; }
+}
+
+@keyframes flute-table-skel-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes flute-table-skel-text {
+    from { color: color-mix(in oklab, var(--fui-text) 50%, transparent); }
+    to { color: transparent; }
+}
+
+@media (max-width: 640px) {
+    .flute-ui-page .flute-table__row > .flute-table__td[data-label]:is(:first-child, .flute-table__td--select + .flute-table__td) {
+        display: block;
+        padding-block: .6rem .5rem;
+        padding-inline-end: 2.25rem;
+        font-weight: 500;
+
+        &::before {
+            content: none;
+        }
+    }
+
+    .flute-ui-page .flute-table__td[data-label] {
+        justify-items: start;
+    }
+
+    .flute-ui-page .flute-table__td--expand {
+        position: absolute;
+        top: .55rem;
+        right: .6rem;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .flute-ui-page .flute-table__td--select ~ .flute-table__td--expand {
+        right: 2.6rem;
+    }
+
+    .flute-pagination__link {
+        min-width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 480px) {
+    .flute-pagination__link:not(.flute-pagination__link--nav),
+    .flute-pagination__ellipsis {
+        display: none;
+    }
+
+    .flute-pagination__position {
+        display: inline;
+    }
+}
+
+.flute-ui-page .flute-table {
+    &__phone-tools,
+    &__toolbar--phone,
+    &__sheet-head,
+    &__sheet-backdrop {
+        display: none;
+    }
+
+    &__sheet {
+        display: contents;
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-ui-page .flute-table {
+        &__phone-tools {
+            display: flex;
+            flex: 1 1 100%;
+            gap: .5rem;
+        }
+
+        &__toolbar--phone {
+            display: block;
+
+            &:not(:has(select)) {
+                display: none;
+            }
+        }
+
+        &__phone-sort {
+            flex: 1 1 0;
+            min-width: 0;
+
+            .flute-sel {
+                --sel-h: 40px;
+                --sel-bg: var(--tbl-field-bg);
+                --sel-bg-hover: var(--tbl-field-bg-hover);
+                --sel-bg-open: var(--tbl-field-bg-hover);
+                --sel-border: transparent;
+            }
+        }
+
+        &__phone-btn {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: .45rem;
+            min-height: 40px;
+            padding: 0 .85rem;
+            border: 0;
+            border-radius: var(--fui-radius-md);
+            background: var(--tbl-field-bg);
+            color: var(--fui-text);
+            font: inherit;
+            font-size: .85rem;
+            cursor: pointer;
+            transition: background var(--dur-2) var(--ease-out);
+
+            svg {
+                width: 16px;
+                height: 16px;
+                fill: currentColor;
+            }
+
+            &:active {
+                scale: var(--press-scale);
+            }
+        }
+
+        &__phone-count {
+            display: grid;
+            place-items: center;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 .3rem;
+            border-radius: var(--fui-radius-pill);
+            background: var(--fui-accent);
+            color: var(--fui-accent-contrast);
+            font-size: .7rem;
+            font-weight: 650;
+        }
+
+        &__sheet {
+            position: fixed;
+            inset: auto 0 0;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+            max-height: 80dvh;
+            overflow-y: auto;
+            padding: .5rem 1rem calc(1rem + env(safe-area-inset-bottom));
+            border-radius: var(--fui-radius-2xl) var(--fui-radius-2xl) 0 0;
+            background: var(--ui-tone-3);
+            box-shadow: var(--ui-elev-modal);
+            translate: 0 100%;
+            visibility: hidden;
+            transition:
+                translate var(--dur-4) var(--ease-drawer),
+                visibility 0s linear var(--dur-4);
+
+            .flute-table__filter {
+                flex: none;
+                width: 100%;
+            }
+        }
+
+        &__sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 44px;
+            font-weight: 600;
+            color: var(--fui-text);
+        }
+
+        &__sheet-done {
+            min-height: 40px;
+            padding: 0 .9rem;
+            border: 0;
+            border-radius: var(--fui-radius-md);
+            background: var(--ui-color-fill);
+            color: var(--fui-text);
+            font: inherit;
+            font-size: .85rem;
+            cursor: pointer;
+        }
+
+        &__sheet-backdrop {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: var(--ui-color-overlay);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--dur-3) var(--ease-exit);
+        }
+    }
+
+    .flute-ui-page .flute-table__toolbar.is-sheet-open {
+        .flute-table__sheet {
+            translate: 0 0;
+            visibility: visible;
+            transition: translate var(--dur-4) var(--ease-drawer);
+        }
+
+        .flute-table__sheet-backdrop {
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity var(--dur-3) var(--ease-out);
+        }
+    }
+
+    .flute-ui-page .flute-table__toolbar.is-sheet-instant :is(.flute-table__sheet, .flute-table__sheet-backdrop) {
+        transition: none;
+    }
+}
+
+// Offsets are root vars so the save bar (html[data-savebar]) can push it up without knowing about it.
+:root {
+    --bulkbar-h: 44px;
+    --bulkbar-bottom: 16px;
+}
+
+:root[data-savebar] {
+    --bulkbar-bottom: calc(52px + 12px);
+}
+
+.flute-table__bulk-bar {
+    --bulkbar-x: calc(var(--shell-nav-w, 0px) + (100vw - var(--shell-nav-w, 0px)) / 2);
+}
+
+:root:has([data-flute-bulk-bar]:not([hidden])) {
+    --toast-inset-bottom: calc(var(--bulkbar-bottom) + var(--bulkbar-h) + 12px);
+}
+
+html:has([data-flute-bulk-bar]:not([hidden])) .flute-shell__main {
+    scroll-padding-bottom: calc(var(--bulkbar-bottom) + var(--bulkbar-h) + var(--ui-space-4));
+
+    > .flute-shell__wrap {
+        --shell-wrap-pad-b: calc(var(--bulkbar-bottom) + var(--bulkbar-h) + var(--ui-space-10));
+    }
+}
+
+// Nav is a drawer here, so the bar can reach the corner; the dev pill steps up over it like the save bar.
+@media (max-width: 860px) {
+    .flute-table__bulk-bar {
+        --bulkbar-x: 50%;
+    }
+
+    :root:has([data-flute-bulk-bar]:not([hidden])) {
+        --flute-devbar-lift: calc(var(--bulkbar-bottom) + var(--bulkbar-h));
+    }
+}
+
+@media (max-width: 640px) {
+    :root {
+        --bulkbar-h: 104px;
+        --bulkbar-bottom: 0px;
+    }
+
+    :root[data-savebar] {
+        --bulkbar-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .flute-ui-page .flute-table__bulk-bar {
+        left: 0;
+        right: 0;
+        flex-wrap: wrap;
+        max-width: none;
+        padding: var(--ui-space-2) var(--ui-space-3) calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
+        border-radius: var(--fui-radius-2xl) var(--fui-radius-2xl) 0 0;
+        translate: 0 0;
+
+        @starting-style {
+            translate: 0 100%;
+        }
+
+        &[hidden] {
+            translate: 0 100%;
+        }
+    }
+
+    .flute-ui-page .flute-table__bulk-count {
+        order: -2;
+        box-shadow: none;
+    }
+
+    .flute-ui-page .flute-table__bulk-clear {
+        order: -1;
+        --ui-control-h: 40px;
+    }
+
+    .flute-ui-page .flute-table__bulk-actions {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    .flute-ui-page .flute-table__bulk-action {
+        flex: 1 1 0;
+        min-width: 0;
+        height: auto;
+        min-height: 44px;
+        padding: var(--ui-space-1) var(--ui-space-2);
+        background: var(--ui-color-fill);
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
+
+        svg {
+            display: none;
+        }
+    }
+}
+
+.flute-ui-page .flute-table__th--extra,
+.flute-ui-page .flute-table__td--extra { display: none; }
+
+.flute-shell[data-container-width="wide"] {
+    @container shell-main (min-width: 1360px) {
+        .flute-ui-page .flute-table__th--extra,
+        .flute-ui-page .flute-table__td--extra { display: table-cell; }
+    }
+}
+
+// A grid wider than its card scrolls sideways; the row menu must not leave the view with it.
+@media (min-width: 641px) {
+    .flute-ui-page .flute-table__scroll[data-overflowing] {
+        .flute-table__th--actions,
+        .flute-table__td--actions {
+            position: sticky;
+            right: 0;
+            background: var(--fui-surface);
+        }
+
+        .flute-table__row:hover .flute-table__td--actions {
+            background: color-mix(in oklab, var(--fui-text) 5%, var(--fui-surface-2));
+        }
+
+        // Sticky cells stack in row order: an open menu has to rise above the rows under it.
+        .flute-table__row:has(.flute-more[open]) .flute-table__td--actions {
+            z-index: 3;
+        }
+    }
+}

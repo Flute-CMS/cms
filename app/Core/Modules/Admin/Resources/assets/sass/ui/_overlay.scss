@@ -1,0 +1,801 @@
+.flute-admin-overlay {
+    --ovl-chrome: var(--ui-color-surface-raised);
+    --ovl-hairline: var(--ui-line);
+    --ovl-radius: var(--fui-radius);
+    --ovl-pad: 20px;
+    --ovl-shadow: var(--ui-elev-modal);
+    --ovl-ease: var(--ease-out);
+    --ovl-in: var(--dur-3);
+    --ovl-out: var(--dur-2);
+
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    visibility: hidden;
+    transition: visibility 0s var(--ovl-out);
+
+    &.is-open {
+        visibility: visible;
+        transition: visibility 0s 0s;
+    }
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--ui-color-overlay);
+        opacity: 0;
+        transition: opacity var(--ovl-out) var(--ease-exit);
+    }
+
+    &.is-open &__backdrop {
+        opacity: 1;
+        transition: opacity var(--ovl-in) var(--ovl-ease);
+    }
+
+    &__panel {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        background: var(--ovl-chrome);
+        color: var(--ui-color-text);
+        border-radius: var(--ovl-radius);
+        box-shadow: var(--ovl-shadow);
+        overflow: hidden;
+    }
+
+    &--modal &__panel {
+        top: 50%;
+        left: 50%;
+        width: min(640px, calc(100vw - 32px));
+        max-height: min(88dvh, 880px);
+        transform: translate(-50%, -50%) scale(var(--press-scale));
+        opacity: 0;
+        transition: transform var(--ovl-out) var(--ease-exit), opacity var(--ovl-out) var(--ease-exit);
+    }
+
+    &--modal.is-open &__panel {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+        transition: transform var(--ovl-in) var(--ease-pop), opacity var(--ovl-in) var(--ovl-ease);
+    }
+
+    // Hairline under the header only once content scrolls under it (scroll-driven, so no JS).
+    &__header {
+        position: relative;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: var(--ovl-pad) var(--ovl-pad) 12px;
+        flex: 0 0 auto;
+
+        &::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            bottom: -1px;
+            left: 0;
+            height: 1px;
+            background: var(--ovl-hairline);
+            opacity: 0;
+        }
+    }
+
+    // Scroll timeline must be named and hoisted to the common parent: the rule lives in the header, driven by the body.
+    @supports (timeline-scope: --ovl-body) {
+        &__panel {
+            timeline-scope: --ovl-body;
+        }
+
+        &__body {
+            scroll-timeline: --ovl-body block;
+        }
+
+        &__header::after {
+            animation: flute-overlay-rule linear both;
+            animation-timeline: --ovl-body;
+            animation-range: 0 16px;
+        }
+    }
+
+    &__avatar {
+        flex: 0 0 auto;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__heading {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.35;
+        letter-spacing: -.02em;
+        color: var(--ui-color-text);
+        text-wrap: balance;
+    }
+
+    &__subtitle {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--fui-muted);
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__close {
+        appearance: none;
+        background: none;
+        border: none;
+        color: var(--fui-muted);
+        width: 26px;
+        height: 26px;
+        border-radius: var(--fui-radius-xs);
+        cursor: pointer;
+        font-size: 13px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        position: relative;
+        transition: background var(--dur-1) var(--ovl-ease), color var(--dur-1) var(--ovl-ease);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -7px;
+        }
+
+        &:hover {
+            background: var(--transp-1);
+            color: var(--ui-color-text);
+        }
+
+        &:focus-visible {
+            outline: 1px solid var(--ui-color-focus-ring);
+            outline-offset: 1px;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-color-focus-ring) 30%, transparent);
+        }
+
+        &:active {
+            scale: .94;
+        }
+    }
+
+    &__body {
+        padding: 4px var(--ovl-pad) var(--ovl-pad);
+        overflow: auto;
+        flex: 1 1 auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--transp-2) transparent;
+    }
+
+    &__footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px var(--ovl-pad);
+        border-top: 1px solid var(--ovl-hairline);
+        flex: 0 0 auto;
+
+        &[hidden] {
+            display: none;
+        }
+
+        [type=submit] {
+            margin: 0;
+        }
+
+        [data-surface-footer] {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+    }
+
+    h1,
+    h2,
+    h3 {
+        margin-top: 0;
+    }
+}
+
+.flute-surface-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--fui-radius-pill);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--transp-1);
+    border: 1px solid var(--transp-1);
+    color: var(--fui-muted);
+    font-weight: 500;
+    font-size: 13px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        outline: 1px solid var(--transp-15);
+        outline-offset: -1px;
+    }
+
+    &--icon {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: var(--fui-muted);
+
+        svg,
+        .icon {
+            width: 18px;
+            height: 18px;
+        }
+    }
+}
+
+.flute-surface-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 23px;
+    padding: 0 9px;
+    border-radius: var(--fui-radius-pill);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+    background: var(--transp-1);
+    color: var(--fui-muted);
+
+    &--success {
+        background: color-mix(in srgb, var(--ui-color-positive) 14%, transparent);
+        color: var(--ui-color-positive);
+    }
+
+    &--danger {
+        background: color-mix(in srgb, var(--ui-color-negative) 14%, transparent);
+        color: var(--ui-color-negative);
+    }
+
+    &--warning {
+        background: color-mix(in srgb, var(--ui-color-caution) 14%, transparent);
+        color: var(--ui-color-caution);
+    }
+
+    &--accent {
+        background: color-mix(in srgb, var(--fui-accent) 16%, transparent);
+        color: var(--ui-color-accent-ink);
+    }
+}
+
+.flute-surface-section {
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--fui-radius-md);
+    background: var(--transp-03);
+
+    & + & {
+        margin-top: 10px;
+    }
+
+    > summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 13px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ui-color-text);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            margin-left: auto;
+            border-right: 1.5px solid var(--fui-muted);
+            border-bottom: 1.5px solid var(--fui-muted);
+            transform: rotate(-45deg);
+            transition: transform var(--dur-2) var(--ease-out);
+        }
+    }
+
+    &[open] > summary::after {
+        transform: rotate(45deg);
+    }
+
+    &__body {
+        padding: 2px 13px 13px;
+    }
+}
+
+.flute-surface-facts {
+    display: flex;
+    flex-direction: column;
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 0;
+
+        & + & {
+            border-top: 1px solid var(--transp-05);
+        }
+    }
+
+    &__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--fui-muted);
+        flex: 0 0 auto;
+
+        svg,
+        .icon {
+            width: 15px;
+            height: 15px;
+            opacity: .8;
+        }
+    }
+
+    &__value {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--ui-color-text);
+        text-align: right;
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        &--mono {
+            font-variant-numeric: tabular-nums;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        &--strong {
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: -.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        &--muted {
+            color: var(--fui-muted);
+        }
+    }
+}
+
+.flute-surface-footer-push {
+    margin-left: auto;
+}
+
+.flute-confirm {
+    --ovl-ease: var(--ease-out);
+
+    position: fixed;
+    inset: 0;
+    z-index: 9600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    transition: visibility 0s var(--dur-2);
+
+    // Sudo prompt is a modal <dialog>: drop the UA box so it stays the full-screen flex frame.
+    &:is(dialog) {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        overflow: visible;
+    }
+
+    &::backdrop {
+        background: transparent;
+    }
+
+    &.is-open {
+        visibility: visible;
+        transition: visibility 0s 0s;
+    }
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--ui-color-overlay);
+        opacity: 0;
+        transition: opacity var(--dur-2) var(--ease-exit);
+    }
+
+    &.is-open &__backdrop {
+        opacity: 1;
+        transition: opacity var(--dur-3) var(--ovl-ease);
+    }
+
+    &__panel {
+        position: relative;
+        width: min(460px, calc(100vw - 32px));
+        background: var(--ui-color-surface-raised);
+        color: var(--ui-color-text);
+        border-radius: var(--fui-radius);
+        padding: 20px 20px 16px;
+        box-shadow: var(--ui-elev-modal);
+        transform: scale(var(--press-scale));
+        opacity: 0;
+        transition: transform var(--dur-2) var(--ease-exit), opacity var(--dur-2) var(--ease-exit);
+    }
+
+    &.is-open &__panel {
+        transform: none;
+        opacity: 1;
+        transition: transform var(--dur-3) var(--ovl-ease), opacity var(--dur-3) var(--ovl-ease);
+    }
+
+    &__title {
+        margin: 0 0 6px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -.02em;
+        text-wrap: balance;
+    }
+
+    &__message {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--fui-muted);
+        text-wrap: pretty;
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    &__btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        border: none;
+        border-radius: var(--fui-radius-xs);
+        padding: 0 14px;
+        font-size: 13px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background var(--dur-1) var(--ovl-ease), color var(--dur-1) var(--ovl-ease);
+
+        &:active {
+            scale: .96;
+        }
+
+        &--cancel {
+            background: var(--transp-1);
+            color: var(--ui-color-text);
+
+            &:hover {
+                background: var(--transp-2);
+            }
+        }
+
+        &--ok {
+            background: var(--fui-danger);
+            color: var(--background);
+
+            &:hover {
+                background: color-mix(in srgb, var(--fui-danger) 88%, #fff);
+            }
+        }
+
+        &--primary {
+            background: var(--fui-accent);
+            color: #fff;
+
+            &:hover {
+                background: color-mix(in srgb, var(--fui-accent) 88%, #fff);
+            }
+        }
+    }
+
+    &__input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 32px;
+        margin-top: 14px;
+        padding: 0 10px;
+        border: 1px solid var(--fui-border);
+        border-radius: var(--fui-radius-sm);
+        background: transparent;
+        color: var(--ui-color-text);
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+
+        &:focus {
+            border-color: var(--ui-color-focus-ring);
+        }
+
+        // Browser autofill paints its own yellow: keep the field's surface and text colour.
+        &:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 40px var(--ui-color-surface-raised) inset;
+            -webkit-text-fill-color: var(--ui-color-text);
+            caret-color: var(--ui-color-text);
+        }
+    }
+
+    &__error {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: var(--fui-danger);
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+.flute-copy-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    &__label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--fui-text);
+    }
+
+    &__control {
+        display: flex;
+        gap: 6px;
+        align-items: stretch;
+    }
+
+    &__value {
+        flex: 1 1 auto;
+        min-width: 0;
+        background: color-mix(in srgb, var(--fui-surface-2) 55%, var(--ui-color-bg)) !important;
+        border: 1px solid var(--fui-border) !important;
+        border-radius: var(--fui-radius-xs);
+        color: var(--fui-muted) !important;
+        padding: .4rem .6rem;
+        font-size: 12px;
+
+        &--mono {
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__btn {
+        appearance: none;
+        flex: 0 0 auto;
+        width: 32px;
+        border: 1px solid var(--fui-border);
+        border-radius: var(--fui-radius-xs);
+        background: var(--transp-05);
+        color: var(--fui-muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background var(--dur-2), color var(--dur-2), border-color var(--dur-2);
+
+        svg,
+        .icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            background: var(--transp-15);
+            color: var(--fui-text);
+        }
+
+        &:active {
+            scale: .96;
+        }
+
+        &.is-copied {
+            background: color-mix(in srgb, var(--ui-color-positive) 16%, transparent);
+            border-color: color-mix(in srgb, var(--ui-color-positive) 40%, transparent);
+            color: var(--ui-color-positive);
+        }
+    }
+
+    &__hint {
+        font-size: 11px;
+        color: var(--fui-muted);
+    }
+}
+
+#flute-admin-overlay .flute-admin-overlay__body > * + * {
+    margin-top: 14px;
+}
+.flute-panel-status {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__conn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ui-color-text);
+        min-width: 0;
+
+        svg,
+        .icon {
+            width: 16px;
+            height: 16px;
+            color: var(--fui-accent);
+            flex: 0 0 auto;
+        }
+    }
+
+    &__id {
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--fui-muted);
+    }
+
+    &__head .flute-surface-badge {
+        margin-left: auto;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    &__stat {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 12px;
+        border: 1px solid var(--ui-color-border);
+        border-radius: var(--fui-radius-sm);
+        background: var(--transp-03);
+    }
+
+    &__stat-label {
+        font-size: 11px;
+        color: var(--fui-muted);
+    }
+
+    &__stat-value {
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -.02em;
+        color: var(--ui-color-text);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__power {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-admin-overlay--modal .flute-admin-overlay__panel {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        // dvh, not vh: with vh the mobile address bar hides the sheet footer.
+        max-height: 92dvh;
+        border-radius: var(--fui-radius-2xl) var(--fui-radius-2xl) 0 0;
+        opacity: 1;
+        transform: translateY(100%);
+        transition: transform var(--ovl-out) var(--ease-exit);
+    }
+
+    .flute-admin-overlay--modal.is-open .flute-admin-overlay__panel {
+        transform: none;
+        transition: transform var(--dur-4) var(--ease-drawer);
+    }
+
+    .flute-admin-overlay__header {
+        padding: 16px 16px 10px;
+    }
+
+    .flute-admin-overlay__body {
+        padding: 4px 16px 20px;
+    }
+
+    .flute-admin-overlay__footer {
+        flex-wrap: wrap;
+        padding: 11px 16px max(11px, env(safe-area-inset-bottom));
+
+        > *,
+        [data-surface-footer] > * {
+            flex: 1 1 140px;
+        }
+    }
+
+    .flute-surface-facts__row {
+        flex-wrap: wrap;
+        row-gap: 2px;
+    }
+
+    .flute-panel-status__grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .flute-confirm__panel {
+        width: calc(100vw - 24px);
+        padding: 18px 18px 16px;
+    }
+
+    .flute-confirm__actions {
+        flex-wrap: wrap;
+
+        .flute-confirm__btn {
+            flex: 1 1 120px;
+            min-height: 40px;
+        }
+    }
+}
+
+@keyframes flute-overlay-rule {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

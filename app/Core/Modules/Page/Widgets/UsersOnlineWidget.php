@@ -1,24 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use DateTimeImmutable;
 use Flute\Core\Database\Entities\User;
-use Flute\Core\Database\Repositories\UserRepository;
+use Flute\Core\Support\ElapsedTime;
 
 class UsersOnlineWidget extends AbstractWidget
 {
     protected const CACHE_TIME = 30;
-
-    /**
-     * @var UserRepository
-     */
-    protected $userRepository;
-
-    public function __construct()
-    {
-        $this->userRepository = rep(User::class);
-    }
 
     public function getName(): string
     {
@@ -27,7 +19,7 @@ class UsersOnlineWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.user-circle';
+        return 'sl.linear.user-circle';
     }
 
     public function render(array $settings): string
@@ -37,14 +29,12 @@ class UsersOnlineWidget extends AbstractWidget
 
         $users = cache()->callback(
             $cacheKey,
-            static function () use ($maxDisplay) {
-                return User::query()
-                    ->where('last_logged', '>=', ( new DateTimeImmutable() )->modify('-10 minutes'))
-                    ->where('hidden', false)
-                    ->orderBy(['last_logged' => 'DESC'])
-                    ->limit($maxDisplay)
-                    ->fetchAll();
-            },
+            static fn() => User::query()
+                ->where('last_logged', '>=', ElapsedTime::shift(new DateTimeImmutable(), -600))
+                ->where('hidden', false)
+                ->orderBy(['last_logged' => 'DESC'])
+                ->limit($maxDisplay)
+                ->fetchAll(),
             self::CACHE_TIME,
         );
 
@@ -93,9 +83,6 @@ class UsersOnlineWidget extends AbstractWidget
         return 3;
     }
 
-    /**
-     * Save settings
-     */
     public function saveSettings(array $input): array
     {
         return [

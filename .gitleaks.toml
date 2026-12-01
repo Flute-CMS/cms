@@ -1,0 +1,50 @@
+# gitleaks configuration for Flute CMS.
+#
+# Extends the upstream default ruleset (all built-in secret detectors stay
+# active) and adds a narrow allowlist for known NON-secret literals that the
+# repo intentionally commits:
+#   - the deterministic test-only APP_KEY (CI + tests/Bootstrap.php),
+#   - placeholder values in .env.example (changeme-*),
+#   - documentation / lockfiles.
+#
+# Flute philosophy: non-secret config literals may live in config; REAL secrets
+# must come from env. Anything not matched below still fails the build.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Flute non-secret config literals and example placeholders"
+
+# Files that only ever contain placeholders, examples, or vendored hashes.
+paths = [
+  '''^\.env\.example$''',
+  '''^composer\.lock$''',
+  '''(^|/)\.gitleaks\.toml$''',
+  '''^docs/''',
+  # Ed25519 public verification keys compiled into the engine; private halves never enter the repo.
+  '''^app/Core/Update/Security/ReleaseKeys\.php$''',
+]
+
+# Known non-secret literal strings committed on purpose.
+regexes = [
+  # Deterministic 32-byte test APP_KEY (base64). Mirrors tests/Bootstrap.php
+  # and the integration job in .github/workflows/integration.yml. Not a real key.
+  '''YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFh''',
+  # .env.example placeholder passwords.
+  '''changeme-[a-z-]+''',
+  # Update-runner test token (tests, tools/update-lab) and its fixture hash, sha256("test").
+  '''a3f1c2d4e5b6a7980a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f6071''',
+  '''9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08''',
+]
+
+# Allowlist the deterministic test APP_KEY wherever it appears (workflow YAML,
+# test bootstrap) without exempting the whole file from other rules.
+[[rules]]
+id = "flute-test-app-key"
+description = "Deterministic test-only APP_KEY (not a real secret)"
+regex = '''APP_KEY\s*[:=]\s*['"]?YWFhYWFh'''
+[rules.allowlist]
+description = "Deterministic test key — never a production secret"
+regexTarget = "match"
+regexes = ['''.*''']

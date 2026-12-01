@@ -1,33 +1,22 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
-use Flute\Core\Database\Entities\SocialNetwork;
+use Flute\Core\Auth\SocialTokens;
 use Flute\Core\Modules\Auth\Hybrid\Storage\StorageSession;
 use Hybridauth\Hybridauth;
 
 trait HandlesProviderInit
 {
-    private function initializeProviders(): void
-    {
-        $providers = cache()->callback(
-            'flute.social_networks',
-            static fn() => SocialNetwork::findAll(['enabled' => true]),
-            3600,
-        );
-
-        foreach ($providers as $socialNetwork) {
-            $this->registerSocial($socialNetwork);
-        }
-    }
-
     private function overrideDefaultProviders(): void
     {
         $this->replaceDiscordProvider();
         $this->initializePSR();
     }
 
-    private function initializePSR()
+    private function initializePSR(): void
     {
         $hybridPath =
             BASE_PATH
@@ -56,7 +45,7 @@ trait HandlesProviderInit
         $loader->register();
     }
 
-    private function replaceDiscordProvider()
+    private function replaceDiscordProvider(): void
     {
         $loader = app()->getLoader();
 
@@ -83,11 +72,18 @@ trait HandlesProviderInit
     {
         $callbackPath = $bind ? "profile/social/bind/{$providerName}" : "social/{$providerName}";
         $callbackUrl = url($callbackPath)->get();
+        $providers = $this->registeredProviders;
+        $adapter = $providerName === null ? null : $this->normalizeProviderName($providerName);
+
+        // Scopes an extension needs are asked when an account is linked, never at a login.
+        if ($bind && $adapter !== null && isset($providers[$adapter])) {
+            $providers[$adapter] = app(SocialTokens::class)->widen($providers[$adapter], $adapter);
+        }
 
         $this->hybridauth = new Hybridauth(
             [
                 'callback' => $callbackUrl,
-                'providers' => $this->registeredProviders,
+                'providers' => $providers,
             ],
             null,
             new StorageSession(),

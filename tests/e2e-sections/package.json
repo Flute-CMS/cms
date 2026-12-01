@@ -1,0 +1,11 @@
+{
+  "name": "flute-sections-e2e",
+  "private": true,
+  "description": "Standalone (out-of-CI) Playwright e2e for the live UI kit.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49"
+  }
+}

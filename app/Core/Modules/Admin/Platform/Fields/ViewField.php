@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
 
 /**
- * Class ViewField.
- *
  * @method ViewField name(string $value = null)
  * @method ViewField help(string $value = null)
  */

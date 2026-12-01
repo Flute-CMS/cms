@@ -1,0 +1,27 @@
+/* A frozen site's bar: the launcher's pills, always visible (scrolling and typing do not hide it), bottom-left above a cookie notice. */
+.studio-launcher[data-studio-frozen],
+.studio-launcher[data-studio-frozen].is-ready:is(.is-away, .is-typing) {
+    left: 16px;
+    z-index: 10900;
+    max-width: calc(100% - 32px);
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.studio-launcher[data-studio-frozen] > span.studio-launcher__button {
+    padding-inline-end: 12px;
+    cursor: default;
+}
+
+.studio-launcher[data-studio-frozen] > span.studio-launcher__button:hover {
+    background: var(--studio-bg);
+}
+
+@media (max-width: 767px) {
+    .studio-launcher[data-studio-frozen] {
+        display: flex;
+        flex-wrap: wrap;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+}

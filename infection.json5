@@ -1,0 +1,13 @@
+{
+    "$schema": "https://raw.githubusercontent.com/infection/infection/0.29.14/resources/schema.json",
+    "source": {
+        "directories": ["app/Core", "app/Helpers"],
+        "excludes": ["Resources", "Debug/Exception/Resources"]
+    },
+    "mutators": { "@default": true },
+    "testFramework": "phpunit",
+    "testFrameworkOptions": "--testsuite=unit --order-by=default --exclude-group=requires-modules",
+    "tmpDir": "storage/app/infection",
+    "logs": { "text": "storage/app/infection/infection.log", "summary": "storage/app/infection/summary.log" },
+    "timeout": 30
+}

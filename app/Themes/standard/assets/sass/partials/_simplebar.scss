@@ -1,4 +1,4 @@
-﻿[data-simplebar] {
+[data-simplebar] {
     position: relative;
     flex-direction: column;
     flex-wrap: wrap;
@@ -163,7 +163,7 @@
     left: 2px;
     right: 2px;
     opacity: 0;
-    transition: opacity 0.2s 0.5s linear;
+    transition: opacity var(--transition) var(--duration-500) linear;
 }
 
 .simplebar-scrollbar.simplebar-visible:before {

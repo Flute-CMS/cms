@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServiceProviders;
 
 use DI\ContainerBuilder;
@@ -9,14 +11,12 @@ use Flute\Core\Listeners\HeadersListener;
 use Flute\Core\Listeners\RedirectsListener;
 use Flute\Core\Support\AbstractServiceProvider;
 use Flute\Core\Support\FluteEventDispatcher;
+use Flute\Core\Template\ScopedStyles;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class EventsServiceProvider extends AbstractServiceProvider
 {
-    /**
-     * Register the services provided by the service provider.
-     */
     public function register(ContainerBuilder $containerBuilder): void
     {
         $containerBuilder->addDefinitions([
@@ -28,9 +28,6 @@ class EventsServiceProvider extends AbstractServiceProvider
         ]);
     }
 
-    /**
-     * Bootstrap the application services.
-     */
     public function boot(\DI\Container $container): void
     {
         if (!is_cli()) {
@@ -38,7 +35,13 @@ class EventsServiceProvider extends AbstractServiceProvider
                 RedirectsListener::class,
                 'onRoutingFinished',
             ]);
-            $container->get('events')->addListener(ResponseEvent::NAME, [HeadersListener::class, 'onRouteResponse']);
+            $container->get('events')->addListener(ResponseEvent::NAME, [ScopedStyles::class, 'onResponse']);
+            // Last: the ETag and its 304 must see the final body and headers (toasts, cookies, a preview's no-store).
+            $container->get('events')->addListener(
+                ResponseEvent::NAME,
+                [HeadersListener::class, 'onRouteResponse'],
+                -100,
+            );
             $container->get('events')->addListener(ResponseEvent::NAME, [
                 \Flute\Core\Listeners\RequestTimingListener::class,
                 'onRouteResponse',

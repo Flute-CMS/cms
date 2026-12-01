@@ -1,0 +1,83 @@
+// The header moderation button and its panel frame, on every page a moderator sees; the list inside brings the staff sheet.
+.navbar__moderation {
+    position: relative;
+}
+
+.navbar__moderation-count {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    background: var(--danger);
+    color: var(--danger-foreground);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-semibold);
+    line-height: 16px;
+    text-align: center;
+}
+
+.staff-peek[data-dropdown]:not(.dropdown__popover) {
+    width: 380px;
+    max-width: calc(100vw - var(--space-6));
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-5);
+    background-color: var(--surface-overlay);
+}
+
+.staff-peek {
+    &__head,
+    &__foot {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+    }
+
+    &__title {
+        font-weight: var(--weight-semibold);
+    }
+
+    &__group {
+        margin: 0;
+        padding: var(--space-2) var(--space-4) var(--space-1);
+        color: var(--muted);
+        font-size: var(--small);
+    }
+
+    &__head .link,
+    &__foot {
+        font-size: var(--small);
+    }
+
+    &__foot {
+        color: var(--muted);
+    }
+
+    &__state,
+    &__skeleton {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+        padding: var(--space-4);
+    }
+}
+
+.staff-peek .staff-rows {
+    padding: 0 var(--space-2);
+}
+
+[data-sheet-slot] .staff-peek__title {
+    display: none;
+}
+
+// The panel's error note is in the header markup, before the staff sheet is ever loaded.
+.staff__note {
+    color: var(--muted);
+    font-size: var(--small);
+}

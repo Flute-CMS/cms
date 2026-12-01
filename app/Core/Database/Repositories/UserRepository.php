@@ -1,59 +1,61 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Database\Repositories;
 
+use Cycle\ORM\Select;
 use Cycle\ORM\Select\Repository;
-use DateTimeImmutable;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Exceptions\DuplicateEmailException;
 use Flute\Core\Exceptions\DuplicateLoginException;
-use Flute\Core\Exceptions\IncorrectPasswordException;
-use Flute\Core\Exceptions\UserNotFoundException;
+use LogicException;
 use Nette\Utils\Validators;
 
+/**
+ * @extends Repository<User>
+ */
 class UserRepository extends Repository
 {
+    public static function instance(): self
+    {
+        $repository = orm()->getRepository(User::class);
+        if (!$repository instanceof self) {
+            throw new LogicException(User::class . ' is not mapped to ' . self::class);
+        }
+
+        return $repository;
+    }
+
     /**
-     * Method to find a user by login.
-     *
      * @param string $login The login to search for.
      * @return User|null The found user or null if not found.
      */
-    public function findByLogin(string $login)
+    public function findByLogin(string $login): ?User
     {
-        return $this
-            ->select()
-            ->where('isTemporary', false)
-            ->where('login', $login)
-            ->fetchOne();
+        return $this->fetchOneBy('login', $login, includeTemporary: false);
     }
 
     /**
-     * Method to find a user by email.
-     *
      * @param string $email The email to search for.
      * @return User|null The found user or null if not found.
      */
-    public function findByEmail(string $email)
+    public function findByEmail(string $email): ?User
     {
-        return $this
-            ->select()
-            ->where('isTemporary', false)
-            ->where('email', $email)
-            ->fetchOne();
+        return $this->fetchOneBy('email', $email, includeTemporary: false);
     }
 
     /**
-     * Check if the login or email is already in use
+     * Includes temporary users: a temporary account already owns its login and e-mail. Login paths stay temporary-blind.
      *
      * @param string $param The login or email to check.
      * @throws DuplicateEmailException|DuplicateLoginException If the login or email is duplicated.
      */
-    public function checkDuplicity(string $param)
+    public function checkDuplicity(string $param): void
     {
         $validate = $this->isEmail($param);
 
-        $user = $this->getByEmailOrLogin($param);
+        $user = $this->fetchOneBy($validate ? 'email' : 'login', $param, includeTemporary: true);
 
         if ($user) {
             throw $validate ? new DuplicateEmailException($param) : new DuplicateLoginException($param);
@@ -61,86 +63,69 @@ class UserRepository extends Repository
     }
 
     /**
-     * Method to get user either by email or login.
-     *
+     * Uniqueness lookup that sees temporary users (see {@see checkDuplicity()}).
+     * Never use it on a login path.
+     */
+    public function isTaken(string $field, string $value): bool
+    {
+        return $this->fetchOneBy($field, $value, includeTemporary: true) !== null;
+    }
+
+    /**
      * @param string $loginOrEmail The login or email to search for.
      * @return User|null The found user or null if not found.
      */
-    public function getByEmailOrLogin(string $loginOrEmail)
+    public function getByEmailOrLogin(string $loginOrEmail): ?User
     {
         return $this->isEmail($loginOrEmail) ? $this->findByEmail($loginOrEmail) : $this->findByLogin($loginOrEmail);
     }
 
     /**
-     * Check if the provided password is correct for the user.
-     *
-     * @param int $id The user ID.
-     * @param string $password The password to check.
-     * @throws UserNotFoundException If the user is not found.
-     * @throws IncorrectPasswordException If the password is incorrect.
-     * @return bool Returns true if the password is correct, false otherwise.
+     * @param string $field            'login' or 'email'
+     * @param bool   $includeTemporary true only for uniqueness checks; the login
+     *                                 paths must stay blind to temporary users
      */
-    public function checkUserPassword(int $id, string $password)
+    protected function fetchOneBy(string $field, string $value, bool $includeTemporary): ?User
     {
-        $user = $this->findByPK($id);
+        $select = $includeTemporary ? $this->applySoftDeleteScope(parent::select()) : $this->select();
 
-        if (!$user) {
-            throw new UserNotFoundException($id);
-        }
+        return $select->where($field, $value)->fetchOne();
+    }
 
-        return $this->checkUserPasswordHash($password, $user['password']);
+    /** @return Select<User> */
+    public function select(): Select
+    {
+        return $this->applySoftDeleteScope(parent::select())->where('isTemporary', false);
     }
 
     /**
-     * Verifies if the given password matches the hashed password.
+     * Repository select including soft-deleted users, for admin restore and audit flows; bypasses the isTemporary filter.
      *
-     * @param string $password The user's plaintext password
-     * @param string $hash The hashed password
-     * @throws IncorrectPasswordException If the password is incorrect.
-     * @return bool Returns true if the password matches the hash, false otherwise.
+     * @return Select<User>
      */
-    public function checkUserPasswordHash(string $password, string $hash)
+    public function withTrashed(): Select
     {
-        if (!password_verify($password, $hash)) {
-            throw new IncorrectPasswordException($password);
-        }
-
-        return true;
-    }
-
-    public function getLatestUsers(int $limit = 10): array
-    {
-        return $this
-            ->select()
-            ->where('createdAt', '>=', ( new DateTimeImmutable() )->modify('-7 day'))
-            ->orderBy(['createdAt' => 'DESC'])
-            ->limit($limit)
-            ->fetchAll();
-    }
-
-    public function getOnlineUsers(): array
-    {
-        return $this
-            ->select()
-            ->where('last_logged', '>=', ( new DateTimeImmutable() )->modify('-10 minutes'))
-            ->fetchAll();
-    }
-
-    public function getTodayUsers(): array
-    {
-        $startOfDay = new DateTimeImmutable('today');
-
-        return $this->select()->where('last_logged', '>=', $startOfDay)->fetchAll();
-    }
-
-    public function select(): \Cycle\ORM\Select
-    {
-        return parent::select()->where('isTemporary', false);
+        return parent::select()->scope(null);
     }
 
     /**
-     * Method to check if a string is a valid email format.
+     * Cycle does not mount the source scope on the root loader, so the role's soft-delete read scope is wired here.
      *
+     * @param Select<User> $select
+     * @return Select<User>
+     */
+    private function applySoftDeleteScope(Select $select): Select
+    {
+        $scope = \Cycle\ActiveRecord\Facade::getOrm()->getSource(User::class)->getScope();
+
+        if ($scope !== null) {
+            $select->scope($scope);
+        }
+
+        return $select;
+    }
+
+    /**
      * @param string $email The string to check.
      * @return bool Returns true if the string is a valid email format, false otherwise.
      */

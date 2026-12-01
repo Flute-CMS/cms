@@ -1,0 +1,309 @@
+/* Content blocks part 1. Tokens come from axes.css. */
+
+.fs-head { display: grid; gap: 0.5rem; margin-bottom: var(--fs-head-gap); }
+.fs-head:last-child { margin-bottom: 0; }
+.fs[data-align="center"] .fs-head { justify-items: center; }
+
+.fs-head__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--fs-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+.fs-head__eyebrow::before { content: ""; flex: none; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--accent); }
+
+.fs[data-surface="accent"] .fs-head__eyebrow { color: inherit; opacity: 0.85; }
+.fs[data-surface="accent"] .fs-head__eyebrow::before { background: currentColor; }
+
+.fs-head__title {
+    margin: 0;
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-title);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.14;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.fs-head__subtitle {
+    margin: 0;
+    color: var(--fs-muted);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+/* Module blocks put this class on the title that stands on the page, so a page has one heading size. */
+.fs[data-fs-block]:not(.fs .fs) .fs-title {
+    color: inherit;
+    margin: 0;
+    font-family: var(--fs-font-display);
+    font-size: var(--fs-title);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.14;
+}
+
+/* Room beside the title: the lead moves there instead of stacking under it. */
+@container (min-width: 60rem) {
+    .fs:not([data-align="center"], .fs-hero, .fs-cta-banner, .fs-faq) .fs-head:has(> .fs-head__title):has(> .fs-head__subtitle) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+        align-items: end;
+        column-gap: 3rem;
+    }
+    .fs:not([data-align="center"], .fs-hero, .fs-cta-banner, .fs-faq) .fs-head:has(> .fs-head__title):has(> .fs-head__subtitle) > .fs-head__eyebrow { grid-column: 1 / -1; }
+    .fs:not([data-align="center"], .fs-hero, .fs-cta-banner, .fs-faq) .fs-head:has(> .fs-head__title):has(> .fs-head__subtitle) > .fs-head__subtitle { justify-self: end; text-align: end; }
+}
+
+.fs-button,
+.fs-hero__cta,
+.fs-cta-banner__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    min-height: var(--control-height-4, 44px);
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: var(--decor-radius, var(--radius-4, 10px));
+    background: var(--fs-btn-bg);
+    color: var(--fs-btn-fg);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast, 120ms) ease, transform var(--duration-fast, 120ms) ease;
+}
+
+.fs-button:hover,
+.fs-hero__cta:hover,
+.fs-cta-banner__cta:hover { background: color-mix(in srgb, var(--fs-btn-bg) 88%, var(--fs-btn-fg)); }
+
+.fs-button:active,
+.fs-hero__cta:active,
+.fs-cta-banner__cta:active { transform: scale(0.98); }
+
+.fs-button:focus-visible,
+.fs-hero__cta:focus-visible,
+.fs-cta-banner__cta:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+
+.fs-button[data-fs-style="secondary"] { background: var(--fs-btn-soft); color: inherit; }
+.fs-button[data-fs-style="secondary"]:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.fs-button[data-fs-style="ghost"] { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px var(--fs-line); }
+.fs-button[data-fs-style="ghost"]:hover { background: var(--fs-btn-soft); }
+.fs-button__icon { width: 1.125em; height: 1.125em; flex: none; }
+
+.fs-hero { isolation: isolate; }
+.fs-hero__title { font-size: var(--fs-hero-title); line-height: 1.04; letter-spacing: -0.03em; }
+.fs-hero .fs-head { gap: 0.875rem; margin-bottom: 0; }
+.fs-hero__actions { margin-top: 1.75rem; }
+.fs-hero__cta--quiet { background: var(--fs-btn-soft); color: inherit; }
+.fs-hero__cta--quiet:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+
+/* Text on the left, figures and the server on the right; one column when the block is narrow. */
+.fs-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; column-gap: clamp(2rem, 5cqi, 4rem); }
+.fs-hero__inner > * { grid-column: 1; min-width: 0; }
+
+.fs-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 0.5rem;
+    margin: 2rem 0 0;
+    font-variant-numeric: tabular-nums;
+}
+.fs-hero__stat { display: grid; gap: 0.125rem; padding: 0.875rem 1rem; border-radius: var(--fs-radius-inner); background: var(--fs-card-bg); text-align: start; }
+.fs-hero__stat-value { margin: 0; font-family: var(--fs-font-display); font-size: clamp(1.25rem, 3cqi, 1.75rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.fs-hero__stat-label { color: var(--fs-muted); font-size: 0.8125rem; line-height: 1.3; }
+.fs-hero[data-media="background"] :is(.fs-hero__stat, .fs-hero__server) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+.fs-hero__server {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--fs-radius-inner);
+    background: var(--fs-card-bg);
+    font-variant-numeric: tabular-nums;
+}
+.fs-hero__stats + .fs-hero__server, .fs-hero__actions + .fs-hero__server { margin-top: 0.5rem; }
+.fs-hero__actions + .fs-hero__server { margin-top: 1.5rem; }
+.fs-hero__server-state { margin-inline-end: auto; }
+
+@container (min-width: 58rem) {
+    .fs-hero:not([data-align="center"]) .fs-hero__inner:has(> :is(.fs-hero__stats, .fs-hero__server)) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .fs-hero:not([data-align="center"]) .fs-hero__inner > :is(.fs-hero__stats, .fs-hero__server) { grid-column: 2; }
+    .fs-hero:not([data-align="center"]) .fs-hero__inner > .fs-hero__head { grid-row: 1 / span 2; align-self: end; }
+    .fs-hero:not([data-align="center"]) .fs-hero__inner > .fs-hero__actions { grid-row: 3; margin-top: 1.5rem; }
+    .fs-hero:not([data-align="center"]) .fs-hero__inner > .fs-hero__stats { grid-row: 1 / span 2; align-self: end; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+    .fs-hero:not([data-align="center"]) .fs-hero__inner > .fs-hero__server { grid-row: 3; align-self: end; margin-top: 0.5rem; }
+}
+.fs-hero[data-align="center"] .fs-hero__stats { max-width: min(100%, 44rem); margin-inline: auto; }
+.fs-hero[data-align="center"] .fs-hero__server { max-width: 44rem; margin-inline: auto; }
+.fs-hero__server-name { font-weight: 600; }
+.fs-hero__server-state { color: var(--fs-muted); }
+.fs-hero__server.is-online .fs-hero__server-state b { color: var(--success); }
+.fs-hero[data-rhythm] { --fs-rhythm-scale: 1.4; }
+
+.fs[data-media="none"] > [data-fs-slot="media"] { display: none; }
+
+/* A picture behind the block: the art keeps its colour, the text sits on a darkening laid at an angle,
+   and the block reads light on it in either theme. */
+.fs[data-media="background"] {
+    color: #fff;
+    --fs-muted: rgb(255 255 255 / 0.78);
+    --fs-line: rgb(255 255 255 / 0.2);
+    --fs-btn-soft: rgb(255 255 255 / 0.14);
+    --fs-card-bg: rgb(0 0 0 / 0.42);
+    --fs-card-hover: rgb(0 0 0 / 0.54);
+    --fs-scrim: linear-gradient(100deg, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.55) 42%, rgb(0 0 0 / 0.12) 78%);
+}
+.fs[data-media="background"][data-align="center"] { --fs-scrim: linear-gradient(rgb(0 0 0 / 0.52), rgb(0 0 0 / 0.62)); }
+
+.fs[data-media="background"] > [data-fs-slot="media"] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: max(var(--fs-gutter), (100% - var(--fs-width)) / 2);
+    z-index: -1;
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background-size: cover;
+    background-position: center;
+    transform: translateY(var(--fs-parallax, 0));
+}
+.fs[data-width="full"][data-media="background"] > [data-fs-slot="media"] { inset-inline: 0; border-radius: 0; }
+.fs .fs[data-media="background"] > [data-fs-slot="media"] { inset-inline: 0; }
+.fs[data-media="background"] + .fs[data-media="background"] { margin-top: var(--fs-gutter); }
+
+.fs[data-media="background"] > [data-fs-slot="media"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--fs-scrim);
+}
+
+.fs[data-media="background"] > :not([data-fs-slot="media"]) { box-sizing: border-box; padding-inline: clamp(1.25rem, 5cqi, 3.5rem); }
+
+.fs-hero[data-media="background"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(18rem, 36cqi, 26rem);
+}
+.fs-hero[data-media="background"] > .fs-hero__inner { width: 100%; }
+
+.fs-hero.fs-v-cinematic[data-media="background"] {
+    justify-content: flex-end;
+    min-height: clamp(24rem, 62vh, 40rem);
+    --fs-scrim: linear-gradient(to top, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.4) 48%, rgb(0 0 0 / 0.08));
+}
+
+.fs[data-media="top"],
+.fs[data-media="side"] {
+    display: grid;
+    gap: var(--fs-head-gap) clamp(1.5rem, 4vw, 3.5rem);
+    padding-inline: max(var(--fs-gutter), (100% - var(--fs-width)) / 2);
+}
+
+.fs[data-media="top"] > *,
+.fs[data-media="side"] > * { max-width: none; margin: 0; }
+
+.fs[data-media="top"] > [data-fs-slot="media"],
+.fs[data-media="side"] > [data-fs-slot="media"] {
+    width: 100%;
+    height: clamp(11rem, 34cqi, 24rem);
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background-size: cover;
+    background-position: center;
+}
+
+/* The rule styles the block itself, which cannot query its own container. */
+@media (min-width: 900px) {
+    .fs[data-media="side"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+    .fs[data-media="side"] > [data-fs-slot="media"] { order: 2; height: 100%; min-height: 20rem; }
+    .fs[data-media="side"] > :not([data-fs-slot="media"]) { align-self: center; }
+}
+
+/* Block templates have no inline style: the hero picture is an <img> in the media slot,
+   and a focus point arrives as fs-fx-N / fs-fy-N classes (10% steps). */
+.fs-hero__bg { position: relative; overflow: hidden; }
+.fs-hero__bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fs-fx, 50%) var(--fs-fy, 50%); }
+.fs-fx-0 { --fs-fx: 0%; } .fs-fx-10 { --fs-fx: 10%; } .fs-fx-20 { --fs-fx: 20%; } .fs-fx-30 { --fs-fx: 30%; } .fs-fx-40 { --fs-fx: 40%; } .fs-fx-50 { --fs-fx: 50%; } .fs-fx-60 { --fs-fx: 60%; } .fs-fx-70 { --fs-fx: 70%; } .fs-fx-80 { --fs-fx: 80%; } .fs-fx-90 { --fs-fx: 90%; } .fs-fx-100 { --fs-fx: 100%; }
+.fs-fy-0 { --fs-fy: 0%; } .fs-fy-10 { --fs-fy: 10%; } .fs-fy-20 { --fs-fy: 20%; } .fs-fy-30 { --fs-fy: 30%; } .fs-fy-40 { --fs-fy: 40%; } .fs-fy-50 { --fs-fy: 50%; } .fs-fy-60 { --fs-fy: 60%; } .fs-fy-70 { --fs-fy: 70%; } .fs-fy-80 { --fs-fy: 80%; } .fs-fy-90 { --fs-fy: 90%; } .fs-fy-100 { --fs-fy: 100%; }
+
+/* Default-template icons are <i data-icon> wrappers around the SVG: the wrapper takes the size the view gave the SVG. */
+:is(.fs-feature-cards__icon, .fs-button__icon, .fs-stat__icon, .fs-faq__mark)[data-icon],
+:is(.fs-socials__link, .fs-arrows__btn) > i[data-icon] { display: inline-flex; flex: none; }
+:is(.fs-feature-cards__icon, .fs-button__icon, .fs-stat__icon, .fs-faq__mark)[data-icon] > svg { width: 100%; height: 100%; }
+:where(.fs svg) { max-width: 100%; }
+
+.fs-cta-banner__inner {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background: var(--fs-card-bg);
+}
+
+.fs[data-align="center"] .fs-cta-banner__inner { justify-items: center; }
+.fs-cta-banner .fs-head { margin: 0; }
+.fs-cta-banner .fs-head__title { font-size: min(var(--fs-title), 2.5rem); }
+
+.fs-cta-banner__inner.is-accent {
+    background: var(--accent);
+    color: var(--accent-foreground, #fff);
+    --fs-muted: color-mix(in srgb, var(--accent-foreground, #fff) 78%, transparent);
+    --fs-btn-bg: var(--accent-foreground, #fff);
+    --fs-btn-fg: var(--accent);
+}
+
+.fs[data-surface="accent"] .fs-cta-banner__inner { padding: 0; background: none; }
+
+@container (min-width: 44rem) {
+    .fs-cta-banner.fs-v-split .fs-cta-banner__inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 2rem;
+        text-align: start;
+    }
+}
+
+.fs-rich-text__body { max-width: var(--fs-measure); line-height: 1.7; }
+.fs[data-align="center"] .fs-rich-text__body { margin-inline: auto; }
+.fs-rich-text__body > :first-child { margin-top: 0; }
+.fs-rich-text__body > :last-child { margin-bottom: 0; }
+.fs-rich-text__body :is(h1, h2, h3, h4) { margin: 1.6em 0 0.5em; font-family: var(--fs-font-display); font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+.fs-rich-text__body h1 { font-size: var(--fs-title); }
+.fs-rich-text__body h2 { font-size: calc(var(--fs-title) * 0.8); }
+.fs-rich-text__body h3 { font-size: 1.1875rem; }
+.fs-rich-text__body :is(p, ul, ol) { margin: 0 0 1em; }
+.fs-rich-text__body :is(ul, ol) { padding-inline-start: 1.25em; }
+.fs-rich-text__body li + li { margin-top: 0.35em; }
+.fs-rich-text__body a { color: var(--accent); text-underline-offset: 3px; }
+
+.fs-legacy-widget__placeholder {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--fs-radius);
+    background: var(--fs-card-bg);
+    color: var(--fs-muted);
+}
+.fs-legacy-widget__badge { font-size: 0.75rem; padding: 0.15em 0.6em; border-radius: 999px; background: var(--fs-btn-soft); }
+.fs-legacy-widget__name { font-weight: 600; color: var(--foreground); }
+.fs-legacy-widget__missing { font-size: 0.875rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fs-button, .fs-hero__cta, .fs-cta-banner__cta { transition: none; }
+}

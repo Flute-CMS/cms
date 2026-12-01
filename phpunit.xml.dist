@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="tests/Bootstrap.php"
+         colors="true"
+         cacheDirectory="storage/framework/phpunit/.cache"
+         cacheResult="false"
+         displayDetailsOnTestsThatTriggerDeprecations="true"
+         displayDetailsOnTestsThatTriggerErrors="true"
+         displayDetailsOnTestsThatTriggerNotices="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnSkippedTests="true"
+         displayDetailsOnIncompleteTests="true"
+         displayDetailsOnPhpunitDeprecations="true"
+         beStrictAboutOutputDuringTests="true"
+         beStrictAboutChangesToGlobalState="true"
+         failOnRisky="true"
+         failOnWarning="true"
+         failOnPhpunitDeprecation="true">
+    <php>
+        <!-- The php.ini default of 128M is too little for the whole unit suite in one process; not unlimited, so a runaway test fails instead of taking the machine down. -->
+        <ini name="memory_limit" value="1G"/>
+        <env name="APP_ENV" value="test" force="true"/>
+        <env name="FLUTE_TESTING" value="1" force="true"/>
+        <!-- Integration tests boot the real ORM against MySQL. Point them at an
+             ISOLATED clone (flute_test) so a test run can never mutate the live
+             dev database (e.g. a recompile dropping a column). Build/refresh it
+             with: tests/setup-test-db.sh (clones flute → flute_test). -->
+        <env name="DB_DATABASE" value="flute_test" force="true"/>
+        <!-- Same idea for the file cache: the suites share storage/ with a running dev server. -->
+        <env name="CACHE_DIRECTORY" value="storage/app/cache-test" force="true"/>
+        <!-- And for Studio's public files (skin sheets, the site script): written and swept there, never in public/. -->
+        <env name="STUDIO_ASSETS_DIRECTORY" value="storage/app/cache-test/studio-assets" force="true"/>
+        <env name="APP_ICONS_DIRECTORY" value="storage/app/cache-test/app-icons" force="true"/>
+        <!-- Compiled views and translation catalogues of a test run never land in the ones the site serves from. -->
+        <env name="VIEWS_DIRECTORY" value="storage/app/cache-test/views" force="true"/>
+        <env name="TRANSLATIONS_DIRECTORY" value="storage/app/cache-test/translations" force="true"/>
+        <env name="WORKER_GENERATION_FILE" value="storage/app/cache-test/worker_generation" force="true"/>
+    </php>
+    <extensions>
+        <bootstrap class="Flute\Tests\Support\SharedSourceMap"/>
+    </extensions>
+    <groups>
+        <exclude>
+            <!-- Needs a running S3-compatible server (MINIO_TEST_* env); run it with the requires-minio group option. -->
+            <group>requires-minio</group>
+        </exclude>
+    </groups>
+    <testsuites>
+        <testsuite name="unit">
+            <directory suffix="Test.php">tests/Unit</directory>
+            <directory suffix="Test.php">tests/Architecture</directory>
+            <directory suffix="Test.php">app/Modules/*/Tests/Unit</directory>
+        </testsuite>
+        <testsuite name="integration">
+            <directory suffix="Test.php">tests/Integration</directory>
+            <directory suffix="Test.php">app/Modules/*/Tests/Integration</directory>
+            <directory suffix="Test.php">app/Modules/*/Gateways/*/Tests</directory>
+        </testsuite>
+        <testsuite name="admin-screen">
+            <directory suffix="Test.php">tests/Admin/Screens</directory>
+            <directory suffix="Test.php">app/Modules/*/Tests/Admin</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">app/Core</directory>
+            <directory suffix=".php">app/Helpers</directory>
+            <directory suffix=".php">app/Modules</directory>
+        </include>
+        <exclude>
+            <directory>app/Modules/.disabled</directory>
+            <directory>app/Modules/*/Tests</directory>
+            <directory>app/Modules/*/tests</directory>
+            <directory>app/Modules/*/Gateways/*/Tests</directory>
+            <!-- No `**` here: PHPUnit walks the tree for it at the start of every file that runs a test in a separate process. -->
+            <directory suffix=".blade.php">app</directory>
+            <directory>app/Core/Debug/Exception/Resources/views</directory>
+            <directory>app/Modules/*/database/Migrations</directory>
+        </exclude>
+    </source>
+    <coverage includeUncoveredFiles="true"
+              ignoreDeprecatedCodeUnits="true"/>
+</phpunit>

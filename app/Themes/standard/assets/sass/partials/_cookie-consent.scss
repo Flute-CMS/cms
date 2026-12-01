@@ -1,0 +1,76 @@
+// Bottom-left notice: never covers the page centre, clear of the dev indicator.
+.cookie-consent {
+    position: fixed;
+    left: var(--space-5);
+    bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    z-index: 70;
+    width: min(380px, calc(100vw - 2 * var(--space-4)));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+    border-radius: var(--radius-5);
+    background: var(--overlay);
+    box-shadow: 0 0 0 1px var(--separator), var(--shadow-large);
+    color: var(--foreground);
+    font-size: var(--p-small);
+    line-height: var(--leading-snug);
+    animation: cookie-consent-in var(--duration-slow) var(--ease-out);
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__text {
+        margin: 0;
+        padding-top: var(--space-1);
+        color: var(--muted);
+
+        a {
+            color: var(--foreground);
+            text-decoration: underline;
+            text-decoration-color: var(--border);
+            text-underline-offset: 2px;
+
+            &:hover {
+                text-decoration-color: currentColor;
+            }
+        }
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-2);
+    }
+
+    @media (max-width: 768px) {
+        // Docked to the edge: a floating card lets the page's own buttons show through the gap under it.
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+        border-radius: var(--radius-5) var(--radius-5) 0 0;
+
+        html[data-mobile-nav-mode]:not([data-mobile-nav-mode='empty']) & {
+            bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: var(--space-4);
+        }
+
+        &__actions > * {
+            flex: 1 1 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes cookie-consent-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}

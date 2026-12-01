@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Database\Concerns;
 
+use Flute\Core\Cache\CacheKeys;
 use Spiral\Tokenizer\ClassLocator;
 use Spiral\Tokenizer\Config\TokenizerConfig;
 use Spiral\Tokenizer\Tokenizer;
@@ -9,9 +12,16 @@ use Throwable;
 
 trait HandlesEntityDirs
 {
-    public function addDir(string $directory): void
+    /** @return list<string> the entity directories of the schema: the core's, then whatever was added */
+    public function entityDirs(): array
     {
-        if (!file_exists($directory) || !is_dir($directory)) {
+        return array_values(array_unique([self::ENTITIES_DIR, ...$this->entitiesDirs]));
+    }
+
+    /** @param ?list<string> $entities what the directory holds, when the caller knows it */
+    public function addDir(string $directory, ?array $entities = null): void
+    {
+        if ($entities === null && !is_dir($directory)) {
             logs()->debug("Directory does not exist: {$directory}");
 
             return;
@@ -23,18 +33,13 @@ trait HandlesEntityDirs
             return;
         }
 
-        $newEntities = $this->getEntitiesFromDirectory($directory);
-        $schemaNeedsUpdate = false;
-
-        foreach ($newEntities as $entityClass) {
+        foreach ($entities ?? $this->getEntitiesFromDirectory($directory) as $entityClass) {
             if (!$this->isEntityInSchema($entityClass)) {
-                $schemaNeedsUpdate = true;
+                $this->schemaNeedsUpdate = true;
 
-                break;
+                return;
             }
         }
-
-        $this->schemaNeedsUpdate = $schemaNeedsUpdate;
     }
 
     protected function isEntityInSchema(string $entityClass): bool
@@ -50,15 +55,22 @@ trait HandlesEntityDirs
             return [];
         }
 
-        $finder = finder();
-        $finder->files()->in($directory)->name('*.php');
+        // Keyed on directory state: a file added or removed changes the mtime and so the key.
+        return cache()->callback(
+            'entity_dir.' . md5($directory . '|' . (int) @filemtime($directory)),
+            static function () use ($directory): array {
+                $finder = finder();
+                $finder->files()->in($directory)->name('*.php');
 
-        $entities = [];
-        foreach ($finder as $file) {
-            $entities[] = $file->getBasename('.php');
-        }
+                $entities = [];
+                foreach ($finder as $file) {
+                    $entities[] = $file->getBasename('.php');
+                }
 
-        return $entities;
+                return $entities;
+            },
+            86400,
+        );
     }
 
     protected function getClassLocator(): ClassLocator
@@ -68,28 +80,57 @@ trait HandlesEntityDirs
         ])) )->classLocator();
     }
 
-    private function ensureInstalledModuleEntityDirs(): void
+    /**
+     * @param bool $compiling the schema is being built now: the module list may be read from the
+     *                        database when the cache has none (a per-request load must not)
+     */
+    private function ensureInstalledModuleEntityDirs(bool $compiling = false): void
     {
-        $expectedDirs = $this->getExpectedSchemaEntityDirs();
+        $expectedDirs = $this->getExpectedSchemaEntityDirs($compiling);
         $this->entitiesDirs = $this->normalizeDirs(array_merge($this->entitiesDirs, $expectedDirs));
     }
 
     /**
      * @return array<int,string>
      */
-    private function getExpectedSchemaEntityDirs(): array
+    private function getExpectedSchemaEntityDirs(bool $compiling = false): array
     {
         $dirs = array_merge([self::ENTITIES_DIR], $this->entitiesDirs);
 
-        $moduleKeys = $this->getInstalledModuleKeys();
+        $moduleKeys = $this->getInstalledModuleKeys($compiling);
 
-        if (empty($moduleKeys) && !$this->shouldSynchronouslyCompileSchema()) {
+        if (empty($moduleKeys)) {
             $cachedDirs = $this->getCachedSchemaDirs();
             if ($cachedDirs !== []) {
                 return $this->normalizeDirs(array_merge($dirs, $cachedDirs));
             }
         }
 
+        $dirs = array_merge($dirs, $this->moduleEntityDirs($moduleKeys, $compiling));
+
+        return $this->normalizeDirs($dirs);
+    }
+
+    /**
+     * @param array<int,string> $moduleKeys
+     * @return list<string>
+     */
+    private function moduleEntityDirs(array $moduleKeys, bool $compiling): array
+    {
+        // Asked twice per request, and a stat of a missing directory is never cached by PHP.
+        static $found = [];
+        $memo = implode('|', $moduleKeys) . '|' . (int) @filemtime(path('app/Modules'));
+        if (!$compiling && isset($found[$memo])) {
+            return $found[$memo];
+        }
+
+        $key = 'schema.module_dirs.' . md5($memo);
+        $kept = $compiling || is_debug() ? null : cache()->get($key);
+        if (is_array($kept)) {
+            return $found[$memo] = array_values($kept);
+        }
+
+        $dirs = [];
         foreach ($moduleKeys as $moduleKey) {
             $candidates = [
                 path("app/Modules/{$moduleKey}/database/Entities"),
@@ -105,18 +146,22 @@ trait HandlesEntityDirs
             }
         }
 
-        return $this->normalizeDirs($dirs);
+        if (!$compiling && !is_debug()) {
+            cache()->set($key, $dirs, 3600);
+        }
+
+        return $found[$memo] = $dirs;
     }
 
     /**
      * @return array<int,string>
      */
-    private function getInstalledModuleKeys(): array
+    private function getInstalledModuleKeys(bool $compiling = false): array
     {
         $keys = [];
 
         try {
-            $cached = cache()->get('flute.modules.alldb', []);
+            $cached = cache()->get(CacheKeys::modulesAllDb(), []);
             if (is_array($cached)) {
                 foreach ($cached as $row) {
                     $key = $row['key'] ?? null;
@@ -126,14 +171,16 @@ trait HandlesEntityDirs
                     }
                 }
             }
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            logs('database')->debug('Cached module list unavailable for schema dirs: ' . $e->getMessage());
         }
 
         if (!empty($keys)) {
             return array_keys($keys);
         }
 
-        if (!$this->shouldSynchronouslyCompileSchema()) {
+        // A schema compiled without the module list has no module entities and would be served to every request.
+        if (!$compiling && !$this->shouldSynchronouslyCompileSchema()) {
             return [];
         }
 
@@ -152,7 +199,8 @@ trait HandlesEntityDirs
                     $keys[$key] = true;
                 }
             }
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            logs('database')->debug('Database module list unavailable for schema dirs: ' . $e->getMessage());
         }
 
         return array_keys($keys);
@@ -164,6 +212,14 @@ trait HandlesEntityDirs
      */
     private function normalizeDirs(array $dirs): array
     {
+        // Memoized per request: the same few dozen directories are checked several times.
+        static $resolved = [];
+        static $for = null;
+        if ($for !== ( $_SERVER['FLUTE_REQUEST_START'] ?? null )) {
+            $for = $_SERVER['FLUTE_REQUEST_START'] ?? null;
+            $resolved = [];
+        }
+
         $unique = [];
 
         foreach ($dirs as $dir) {
@@ -171,12 +227,10 @@ trait HandlesEntityDirs
                 continue;
             }
 
-            if (!is_dir($dir)) {
-                continue;
+            $real = $resolved[$dir] ??= is_dir($dir) ? ( realpath($dir) ?: $dir ) : '';
+            if ($real !== '') {
+                $unique[$real] = true;
             }
-
-            $real = realpath($dir);
-            $unique[$real !== false ? $real : $dir] = true;
         }
 
         $out = array_keys($unique);

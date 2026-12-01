@@ -1,140 +1,93 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Concerns;
 
 use Clickfwd\Yoyo\Exceptions\HttpException;
 use Flute\Core\Cache\SWRQueue;
 use Flute\Core\Events\OnRouteFoundEvent;
 use Flute\Core\Events\RoutingFinishedEvent;
-use Flute\Core\Exceptions\ForcedRedirectException;
+use Flute\Core\Router\CompiledRouteDumper;
 use Flute\Core\Router\Contracts\RouteInterface;
+use Flute\Core\Router\ForceHttps;
 use Flute\Core\Router\MiddlewareRunner;
 use Flute\Core\Router\Route;
+use Flute\Core\Router\SectionAddress;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Template\Template;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
-use Symfony\Component\Routing\Matcher\CompiledUrlMatcher;
-use Symfony\Component\Routing\Matcher\Dumper\CompiledUrlMatcherDumper;
 use Symfony\Component\Routing\Matcher\UrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
-use Throwable;
 
 trait HandlesRouteDispatch
 {
     public function dispatch(FluteRequest $request): Response
     {
+        $secureUrl = is_installed()
+            ? ForceHttps::target(
+                $request,
+                (string) config('app.url', ''),
+                filter_var(config('app.force_https', false), FILTER_VALIDATE_BOOLEAN),
+            )
+            : null;
+        if ($secureUrl !== null) {
+            // 308 keeps a form's method and body; a browser asking for a page gets the permanent 301.
+            return new RedirectResponse(
+                $secureUrl,
+                $request->isMethod('GET') || $request->isMethod('HEAD') ? 301 : 308,
+            );
+        }
+
         $this->container->get(Template::class);
 
         $context = new RequestContext();
         $context->fromRequest($request);
 
         $isAdmin = is_admin_path();
-        $compilable = new RouteCollection();
-        $dynamicCollection = new RouteCollection();
-        if ($isAdmin) {
-            $compilable->addCollection($this->frontCompilableRoutes);
-            $compilable->addCollection($this->adminCompilableRoutes);
-            $dynamicCollection->addCollection($this->frontDynamicRoutes);
-            $dynamicCollection->addCollection($this->adminDynamicRoutes);
-        } else {
-            $compilable->addCollection($this->frontCompilableRoutes);
-            $dynamicCollection->addCollection($this->frontDynamicRoutes);
-        }
+        $compiles = !is_debug() && !$isAdmin && !( defined('FLUTE_WORKER') && FLUTE_WORKER );
+        $fingerprint = $compiles ? $this->routesFingerprint() : null;
+        $tables = $fingerprint === null ? $this->matchTables($isAdmin) : null;
 
         $urlMatcher = null;
         $usedCompiledMatcher = false;
 
-        $cacheFile = path('storage/app/cache/routes_compiled' . ( $isAdmin ? '_admin' : '_front' ) . '.php');
-        $staleCacheDir = (string) ( config('cache.stale_directory') ?? '' );
-        $staleCacheFile = '';
-        if ($staleCacheDir !== '') {
-            $staleCacheFile =
-                rtrim(str_replace('\\', '/', $staleCacheDir), '/')
-                . '/routes_compiled'
-                . ( $isAdmin ? '_admin' : '_front' )
-                . '.php';
-        }
-
-        if (!is_debug()) {
-            $sourceFile = null;
-            if (file_exists($cacheFile)) {
-                $sourceFile = $cacheFile;
-            } elseif ($staleCacheFile !== '' && file_exists($staleCacheFile)) {
-                $sourceFile = $staleCacheFile;
-            }
-
-            if ($sourceFile) {
-                $compiledRoutes = require $sourceFile;
-                if ($compiledRoutes instanceof CompiledUrlMatcher) {
-                    $urlMatcher = $compiledRoutes;
-                    $urlMatcher->setContext($context);
-                    $usedCompiledMatcher = true;
-                }
+        $cacheFile = '';
+        if ($compiles) {
+            try {
+                $cacheFile = $fingerprint !== null
+                    ? CompiledRouteDumper::named('front', $fingerprint)
+                    : CompiledRouteDumper::file('front', $tables[0] ?? new RouteCollection());
+            } catch (\Throwable) {
+                // @mago-expect lint:no-empty-catch-clause — a table that cannot be named is matched as it stands.
             }
         }
 
-        if (!$urlMatcher) {
-            $urlMatcher = new UrlMatcher($compilable, $context);
+        if ($cacheFile !== '') {
+            try {
+                $urlMatcher = CompiledRouteDumper::matcher($cacheFile, $context);
+                $usedCompiledMatcher = $urlMatcher !== null;
+            } catch (\Throwable $e) {
+                // Corrupt/truncated compiled-routes cache: discard it and fall
+                // through to the uncompiled matcher below — a fresh dump is queued.
+                @unlink($cacheFile);
+                logs()->warning('Corrupt compiled routes cache dropped: ' . $cacheFile . ' (' . $e->getMessage() . ')');
+            }
+
+            if (!$usedCompiledMatcher) {
+                $tables ??= $this->matchTables($isAdmin);
+                $this->queueCompiledMatcher($tables[0], $fingerprint);
+                if ($fingerprint !== null) {
+                    $this->queueCompiledUrls($fingerprint);
+                }
+            }
         }
 
-        if (!is_debug() && !file_exists($cacheFile)) {
-            SWRQueue::queue('router.routes_compiled.' . ( $isAdmin ? 'admin' : 'front' ), static function () use (
-                $cacheFile,
-                $staleCacheFile,
-                $compilable,
-            ): void {
-                if (file_exists($cacheFile)) {
-                    return;
-                }
-
-                if ($staleCacheFile !== '' && file_exists($staleCacheFile)) {
-                    $content = @file_get_contents($staleCacheFile);
-                    if (is_string($content) && $content !== '') {
-                        @mkdir(dirname($cacheFile), 0o755, true);
-                        $tmp = $cacheFile . '.' . uniqid('routes', true) . '.tmp';
-                        if (@file_put_contents($tmp, $content, LOCK_EX) !== false) {
-                            @rename($tmp, $cacheFile);
-
-                            return;
-                        }
-                    }
-                }
-
-                $lockFile = $cacheFile . '.lock';
-
-                $lockHandle = \Flute\Core\Services\FileLockService::acquireLock($lockFile);
-                if ($lockHandle === false) {
-                    return;
-                }
-
-                try {
-                    if (file_exists($cacheFile)) {
-                        return;
-                    }
-
-                    $dumper = new CompiledUrlMatcherDumper($compilable);
-                    $compiledSource = $dumper->dump(['class' => 'FluteCompiledRoutes']);
-                    $compiledSource = (string) $compiledSource;
-                    $php =
-                        ( str_contains($compiledSource, '<?php') ? $compiledSource : "<?php\n" . $compiledSource )
-                        . "\nreturn new FluteCompiledRoutes([]);";
-
-                    $tmp = $cacheFile . '.' . uniqid('routes', true) . '.tmp';
-                    if (@file_put_contents($tmp, $php, LOCK_EX) !== false) {
-                        @rename($tmp, $cacheFile);
-                    }
-                } catch (Throwable $e) {
-                    if (function_exists('logs')) {
-                        logs()->warning($e);
-                    }
-                } finally {
-                    \Flute\Core\Services\FileLockService::releaseLock($lockHandle);
-                }
-            });
-        }
+        $urlMatcher ??= new UrlMatcher(( $tables ??= $this->matchTables($isAdmin) )[0], $context);
 
         $t0 = microtime(true);
 
@@ -167,94 +120,63 @@ trait HandlesRouteDispatch
             return $response;
         };
 
+        // The outer catch wraps the not-found fallback too: a throw in one catch block is not caught by its sibling.
+        // Without this an htmx swap got a bare 500 and failed silently.
         try {
-            $parameters = $urlMatcher->match($request->getPathInfo());
-            $response = $runMatched($parameters);
-        } catch (ResourceNotFoundException|MethodNotAllowedException $e) {
-            $handled = false;
+            try {
+                /** @var array<array-key, mixed> $parameters */
+                $parameters = $urlMatcher->match($request->getPathInfo());
+                $response = $runMatched($parameters);
+            } catch (ResourceNotFoundException|MethodNotAllowedException $e) {
+                $handled = false;
 
-            if ($usedCompiledMatcher) {
-                try {
-                    $fallbackMatcher = new UrlMatcher($compilable, $context);
-                    $parameters = $fallbackMatcher->match($request->getPathInfo());
+                $tables ??= $this->matchTables($isAdmin);
 
-                    SWRQueue::queue(
-                        'router.routes_compiled.rebuild.' . ( $isAdmin ? 'admin' : 'front' ),
-                        static function () use ($cacheFile, $compilable): void {
-                            $lockFile = $cacheFile . '.lock';
-                            $lockHandle = @fopen($lockFile, 'w+');
-                            if (!$lockHandle) {
-                                return;
-                            }
+                if ($usedCompiledMatcher) {
+                    try {
+                        $fallbackMatcher = new UrlMatcher($tables[0], $context);
 
-                            if (!@flock($lockHandle, LOCK_EX | LOCK_NB)) {
-                                @fclose($lockHandle);
+                        /** @var array<array-key, mixed> $parameters */
+                        $parameters = $fallbackMatcher->match($request->getPathInfo());
 
-                                return;
-                            }
+                        $this->queueCompiledMatcher($tables[0], $fingerprint);
 
-                            try {
-                                $dumper = new CompiledUrlMatcherDumper($compilable);
-                                $compiledSource = $dumper->dump(['class' => 'FluteCompiledRoutes']);
-                                $compiledSource = (string) $compiledSource;
-                                $php =
-                                    (
-                                        str_contains($compiledSource, '<?php')
-                                            ? $compiledSource
-                                            : "<?php\n" . $compiledSource
-                                    ) . "\nreturn new FluteCompiledRoutes([]);";
+                        $response = $runMatched($parameters);
+                        $handled = true;
+                    } catch (ResourceNotFoundException|MethodNotAllowedException) {
+                        // @mago-expect lint:no-empty-catch-clause — not in the compiled table: the full router below decides.
+                    }
+                }
 
-                                @mkdir(dirname($cacheFile), 0o755, true);
-                                $tmp = $cacheFile . '.' . uniqid('routes', true) . '.tmp';
-                                if (@file_put_contents($tmp, $php, LOCK_EX) !== false) {
-                                    @rename($tmp, $cacheFile);
-                                }
-                            } catch (Throwable $e) {
-                                if (function_exists('logs')) {
-                                    logs()->warning($e);
-                                }
-                            } finally {
-                                @flock($lockHandle, LOCK_UN);
-                                @fclose($lockHandle);
-                                @unlink($lockFile);
-                            }
-                        },
-                    );
+                if (!$handled) {
+                    $dynamicMatcher = new UrlMatcher($tables[1], $context);
+                    $parameters = null;
 
-                    $response = $runMatched($parameters);
-                    $handled = true;
-                } catch (ResourceNotFoundException|MethodNotAllowedException) {
+                    try {
+                        /** @var array<array-key, mixed> $parameters */
+                        $parameters = $dynamicMatcher->match($request->getPathInfo());
+                    } catch (ResourceNotFoundException|MethodNotAllowedException $dynamicE) {
+                        // An API client gets the API envelope, not the site's HTML 404 page.
+                        $response = str_starts_with($request->getPathInfo(), '/api/')
+                            ? ( new \Flute\Core\Http\ContentNegotiator($request) )->error([
+                                'code' => 'not_found',
+                                'message' => 'No such API endpoint.',
+                                'details' => null,
+                            ], 404)
+                            : $this->notFoundPage($isAdmin);
+                    }
+
+                    if ($parameters !== null) {
+                        $response = $runMatched($parameters);
+                    }
                 }
             }
-
-            if (!$handled) {
-                $dynamicMatcher = new UrlMatcher($dynamicCollection, $context);
-
-                try {
-                    $parameters = $dynamicMatcher->match($request->getPathInfo());
-                } catch (ResourceNotFoundException|MethodNotAllowedException $dynamicE) {
-                    $response = response()->error(404, __('def.page_not_found'));
-                    $response->setStatusCode(404);
-                }
-
-                if (!isset($response)) {
-                    $response = $runMatched($parameters);
-                }
-            }
-        } catch (ForcedRedirectException $exception) {
-            $response = response()->redirect($exception->getUrl(), $exception->getStatusCode());
-        } catch (HttpException $exception) {
-            $response = response()->error($exception->getStatusCode(), $exception->getMessage());
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
-            $response = response()->error($exception->getStatusCode(), $exception->getMessage());
         } catch (\Throwable $exception) {
-            if (is_debug()) {
-                throw $exception;
-            }
+            $response = $this->container->get(\Flute\Core\Http\ExceptionHandler::class)->render($exception);
+        }
 
-            \Flute\Core\Support\ExceptionReporter::report($exception, 'router');
-
-            $response = response()->error(500, __('def.internal_server_error'));
+        if ($response->getStatusCode() === 404) {
+            $response = SectionAddress::forward($request, $this->sectionAddresses()) ?? $response;
         }
 
         $event = new RoutingFinishedEvent($response);
@@ -272,70 +194,80 @@ trait HandlesRouteDispatch
         }
 
         if ($event->isPropagationStopped()) {
-            throw new HttpException($event->getResponse()->getStatusCode(), $event->getResponse()->getContent());
+            $content = $event->getResponse()->getContent();
+
+            throw new HttpException($event->getResponse()->getStatusCode(), $content === false ? null : $content);
         }
+
+        return $event->getResponse();
+    }
+
+    /** A guest never gets the admin table: an admin address asks to sign in, and signing in reloads it. */
+    private function notFoundPage(bool $isAdmin): Response
+    {
+        $status = $isAdmin && !user()->isLoggedIn() ? 401 : 404;
+        $response = response()->error($status, __($status === 401 ? 'def.auth_required' : 'def.page_not_found'));
+        $response->setStatusCode($status);
 
         return $response;
     }
 
-    /**
-     * Ensures compiled routes cache file exists (front/admin).
-     */
+    /** Compiles the front table ahead of the first request; the admin table is never compiled. */
     public function warmupCompiledRoutes(bool $admin = false): void
     {
-        if (is_debug()) {
+        if (is_debug() || $admin) {
             return;
         }
+
+        $fingerprint = $this->routesFingerprint();
+        $this->materializeRoutes();
+        $dumper = new CompiledRouteDumper();
+
+        $cacheFile = $fingerprint !== null
+            ? CompiledRouteDumper::named('front', $fingerprint)
+            : CompiledRouteDumper::file('front', $this->frontCompilableRoutes);
+        if (!is_file($cacheFile)) {
+            $dumper->dump($this->frontCompilableRoutes, $cacheFile);
+        }
+
+        if ($fingerprint !== null && !is_file(CompiledRouteDumper::named('urls', $fingerprint))) {
+            $dumper->dumpUrls($this->routes, CompiledRouteDumper::named('urls', $fingerprint));
+        }
+    }
+
+    /** @return array{0: RouteCollection, 1: RouteCollection} what the request is matched against: compilable, closures */
+    private function matchTables(bool $isAdmin): array
+    {
+        $this->materializeRoutes();
 
         $compilable = new RouteCollection();
-        if ($admin) {
-            $compilable->addCollection($this->frontCompilableRoutes);
+        $dynamic = new RouteCollection();
+        $compilable->addCollection($this->frontCompilableRoutes);
+        $dynamic->addCollection($this->frontDynamicRoutes);
+        if ($isAdmin) {
             $compilable->addCollection($this->adminCompilableRoutes);
-        } else {
-            $compilable->addCollection($this->frontCompilableRoutes);
+            $dynamic->addCollection($this->adminDynamicRoutes);
         }
 
-        $cacheFile = path('storage/app/cache/routes_compiled' . ( $admin ? '_admin' : '_front' ) . '.php');
-        if (file_exists($cacheFile)) {
-            return;
-        }
+        return [$compilable, $dynamic];
+    }
 
-        $lockFile = $cacheFile . '.lock';
-        $lockHandle = @fopen($lockFile, 'w+');
-        if (!$lockHandle) {
-            return;
-        }
-
-        if (!@flock($lockHandle, LOCK_EX | LOCK_NB)) {
-            @fclose($lockHandle);
+    private function queueCompiledMatcher(RouteCollection $compilable, ?string $fingerprint): void
+    {
+        if ($fingerprint === null) {
+            // Named when it runs: the table may have moved to another address since.
+            SWRQueue::queue('router.routes_compiled.front', static function () use ($compilable): void {
+                ( new CompiledRouteDumper() )->dump($compilable, CompiledRouteDumper::file('front', $compilable));
+            });
 
             return;
         }
 
-        try {
-            if (file_exists($cacheFile)) {
-                return;
-            }
-
-            $dumper = new CompiledUrlMatcherDumper($compilable);
-            $compiledSource = $dumper->dump(['class' => 'FluteCompiledRoutes']);
-            $compiledSource = (string) $compiledSource;
-            $php =
-                ( str_contains($compiledSource, '<?php') ? $compiledSource : "<?php\n" . $compiledSource )
-                . "\nreturn new FluteCompiledRoutes([]);";
-
-            @mkdir(dirname($cacheFile), 0o755, true);
-            $tmp = $cacheFile . '.' . uniqid('routes', true) . '.tmp';
-            if (@file_put_contents($tmp, $php, LOCK_EX) !== false) {
-                @rename($tmp, $cacheFile);
-            }
-        } catch (Throwable $e) {
-            logs()->warning($e);
-        } finally {
-            @flock($lockHandle, LOCK_UN);
-            @fclose($lockHandle);
-            @unlink($lockFile);
-        }
+        // The record is gone once the tables are built: a copy of them as they were when the name was taken.
+        $copy = clone $compilable;
+        SWRQueue::queue('router.routes_compiled.front', static function () use ($copy, $fingerprint): void {
+            ( new CompiledRouteDumper() )->dump($copy, CompiledRouteDumper::named('front', $fingerprint));
+        });
     }
 
     protected function resolveRoute(array $parameters): RouteInterface
@@ -343,9 +275,19 @@ trait HandlesRouteDispatch
         $action = $parameters['_controller'] ?? null;
         $routeName = $parameters['_route'] ?? null;
         $middleware = $parameters['_middleware'] ?? [];
-        unset($parameters['_controller'], $parameters['_route'], $parameters['_middleware']);
+        $excludedMiddleware = $parameters['_excluded_middleware'] ?? [];
+        unset(
+            $parameters['_controller'],
+            $parameters['_route'],
+            $parameters['_middleware'],
+            $parameters['_excluded_middleware'],
+        );
 
-        $symfonyRoute = $this->routes->get($routeName);
+        $symfonyRoute = $this->deferred !== null ? $this->deferredRoute((string) $routeName) : null;
+        if (!$symfonyRoute instanceof \Symfony\Component\Routing\Route) {
+            $this->materializeRoutes();
+            $symfonyRoute = $this->routes->get($routeName);
+        }
 
         $route = new Route([], '', $action);
         $route->setSymfonyRoute($symfonyRoute);
@@ -354,6 +296,10 @@ trait HandlesRouteDispatch
 
         if (!empty($middleware)) {
             $route->middleware($middleware);
+        }
+
+        if (!empty($excludedMiddleware)) {
+            $route->withoutMiddleware($excludedMiddleware);
         }
 
         return $route;
@@ -370,6 +316,12 @@ trait HandlesRouteDispatch
 
     protected function buildRoutePathIndex(): void
     {
+        if ($this->deferred !== null) {
+            $this->indexDeferredPaths();
+
+            return;
+        }
+
         $this->routePathIndex = [];
 
         foreach ($this->routes->all() as $route) {

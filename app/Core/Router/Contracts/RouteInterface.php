@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Contracts;
 
 use DI\Container;
@@ -23,6 +25,8 @@ interface RouteInterface
     public function getName(): ?string;
 
     public function getUri(): string;
+
+    public function getMethods(): array;
 
     public function setParameters(array $parameters): void;
 

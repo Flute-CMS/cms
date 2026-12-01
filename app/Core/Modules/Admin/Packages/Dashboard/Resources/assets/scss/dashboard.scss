@@ -1,18 +1,11 @@
-.chart-wrapper {
-    &.skeleton {
-        border-radius: 12px;
-        background: var(--transp-05);
-    }
-}
-
 .dash-widget {
     background: var(--background);
     border: 1px solid var(--transp-1);
-    border-radius: 0.875rem;
+    border-radius: var(--fui-radius-xl);
     overflow: hidden;
 
     :root[data-theme=light] & {
-        border-color: rgba(0, 0, 0, 0.08);
+        border-color: rgba(var(--shadow-ink-rgb), 0.08);
     }
 
     &__header {
@@ -21,10 +14,8 @@
         gap: 8px;
         padding: 14px 16px 10px;
         font-size: 13px;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         color: var(--text-500);
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
     }
 
     &__header-icon {
@@ -44,7 +35,7 @@
         padding: 10px 16px;
         text-decoration: none;
         color: var(--text);
-        transition: background var(--transition) ease;
+        transition: background var(--transition) var(--ease-std);
         position: relative;
 
         &:not(:last-child)::after {
@@ -86,7 +77,7 @@
 
     &__row-title {
         font-size: 15px;
-        font-weight: 400;
+        font-weight: var(--weight-regular);
         color: var(--text);
         white-space: nowrap;
         overflow: hidden;
@@ -137,9 +128,9 @@
 
     &__kv-badge {
         font-size: 12px;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         padding: 2px 8px;
-        border-radius: 6px;
+        border-radius: var(--fui-radius-xs);
         line-height: 1.4;
 
         &--ok {
@@ -169,3 +160,39 @@
         }
     }
 }
+
+.analytics-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+
+    .flute-list-tabs {
+        align-self: auto;
+        box-shadow: none;
+    }
+
+    &__range {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+
+        label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--fui-muted);
+            font-size: 13px;
+        }
+
+        .flute-date {
+            width: 200px;
+        }
+    }
+
+    &__compare {
+        margin-left: auto;
+    }
+}
+

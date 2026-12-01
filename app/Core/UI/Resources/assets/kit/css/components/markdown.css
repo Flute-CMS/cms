@@ -1,0 +1,79 @@
+@layer components {
+  .typography-prose .md-spoiler,
+  .typography-prose .md-callout {
+    margin-block: calc(var(--spacing) * 4);
+    border-radius: calc(var(--radius) * 1.5);
+    background-color: var(--default);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  }
+
+  .typography-prose .md-spoiler > summary {
+    cursor: pointer;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .typography-prose .md-spoiler[open] > summary {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  .typography-prose .md-callout__title {
+    margin-bottom: calc(var(--spacing) * 1);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .typography-prose .md-callout--note {
+    background-color: var(--accent-soft);
+  }
+
+  .typography-prose .md-callout--note .md-callout__title {
+    color: var(--accent-soft-foreground);
+  }
+
+  .typography-prose .md-callout--warning {
+    background-color: var(--warning-soft);
+  }
+
+  .typography-prose .md-callout--warning .md-callout__title {
+    color: var(--warning-soft-foreground);
+  }
+
+  .typography-prose .md-callout--tip {
+    background-color: var(--success-soft);
+  }
+
+  .typography-prose .md-callout--tip .md-callout__title {
+    color: var(--success-soft-foreground);
+  }
+
+  .typography-prose .md-quote__author {
+    margin-top: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-style: normal;
+  }
+
+  .typography-prose .md-quote__author::before {
+    content: "— ";
+  }
+
+  .typography-prose .md-figure {
+    margin-block: calc(var(--spacing) * 4);
+  }
+
+  .typography-prose .md-figure img {
+    margin-block: 0;
+    max-width: 100%;
+  }
+
+  .typography-prose .md-figure figcaption {
+    margin-top: calc(var(--spacing) * 2);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--muted);
+  }
+
+  .typography-prose .md-spoiler > div > :last-child,
+  .typography-prose .md-callout > div > :last-child {
+    margin-bottom: 0;
+  }
+}

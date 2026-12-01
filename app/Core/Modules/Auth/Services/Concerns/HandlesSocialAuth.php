@@ -1,21 +1,31 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
 use DateTimeImmutable;
 use Exception;
+use Flute\Core\Auth\SocialTokens;
+use Flute\Core\Authorization\ElevationService;
 use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Database\Entities\UserSocialNetwork;
 use Flute\Core\Exceptions\NeedRegistrationException;
+use Flute\Core\Exceptions\SocialBindException;
 use Flute\Core\Modules\Auth\Events\SocialProviderAddedEvent;
 use Flute\Core\Modules\Auth\Events\UserRegisteredEvent;
+use Flute\Core\Router\Middlewares\BanCheckMiddleware;
 use Flute\Core\Services\DiscordService;
+use Hybridauth\Adapter\AdapterInterface;
 use Hybridauth\User\Profile;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
 
 trait HandlesSocialAuth
 {
+    use KnowsSpokenLocale;
+
     /**
      * @throws Exception
      */
@@ -35,24 +45,41 @@ trait HandlesSocialAuth
             logs()->warning($e);
         }
 
-        $existingUser = $this->findUserBySocialProfile($authData['profile']);
+        $link = $this->findSocialLink($authData['profile'], $social['entity']->key);
+        $elevation = app(ElevationService::class);
 
-        if ($existingUser) {
+        if ($link !== null) {
+            $existingUser = $link->user;
             $this->updateAvatarFromProfileIfNeeded($existingUser, $authData['profile']);
             $this->updateBannerFromProfileIfNeeded($existingUser, $authData['profile']);
+            $elevation->rememberSocialSignIn($existingUser->id, !$link->linkedSignedIn());
 
             return $existingUser;
+        }
+
+        $elevation->rememberSocialSignIn(0, false);
+
+        // An address banned for another account signs in to existing accounts only.
+        $banned = app(BanCheckMiddleware::class)->addressBlockReason(request()->getClientIp());
+        if ($banned !== null) {
+            throw new AccessDeniedHttpException(BanCheckMiddleware::message($banned));
         }
 
         if ($this->requiresAdditionalRegistration()) {
             throw new NeedRegistrationException($authData['profile'], $social['entity']);
         }
 
-        return $this->registerNewUser($authData['profile'], $social['entity']);
+        $user = $this->registerNewUser($authData['profile'], $social['entity']);
+        // A concurrent request may have attached this identity first: what it left decides.
+        $link = $this->findSocialLink($authData['profile'], $social['entity']->key);
+        $elevation->rememberSocialSignIn($user->id, $link !== null && !$link->linkedSignedIn());
+
+        return $user;
     }
 
     /**
      * @throws Exception
+     * @return array{profile: Profile, adapter: AdapterInterface, tokens: array<string, mixed>}
      */
     public function authenticate(string $providerName, bool $bind = false): array
     {
@@ -60,29 +87,32 @@ trait HandlesSocialAuth
 
         try {
             $adapter = $this->hybridauth->authenticate($this->normalizeProviderName($providerName));
-            $userProfile = $adapter->getUserProfile();
-        } catch (\Hybridauth\Exception\UnexpectedApiResponseException $e) {
+
             try {
-                if (isset($adapter) && method_exists($adapter, 'getStorage')) {
+                $userProfile = $adapter->getUserProfile();
+            } catch (\Hybridauth\Exception\UnexpectedApiResponseException $e) {
+                try {
                     $adapter->getStorage()->clear();
+                } catch (Throwable $inner) {
+                    logs()->warning($inner);
                 }
-            } catch (Throwable $inner) {
-                logs()->warning($inner);
-            }
 
-            try {
-                if (isset($adapter) && method_exists($adapter, 'disconnect')) {
+                try {
                     $adapter->disconnect();
+                } catch (Throwable $inner) {
+                    logs()->warning($inner);
                 }
-            } catch (Throwable $inner) {
-                logs()->warning($inner);
-            }
 
+                throw $e;
+            }
+        } catch (\Hybridauth\Exception\UnexpectedApiResponseException $e) {
             logs()->warning('Social authenticate UnexpectedApiResponseException: ' . $e->getMessage());
 
             throw new Exception('Failed to load social profile. Please try again.');
         }
 
+        // Read before the adapters are cleared below.
+        $tokens = $adapter->getAccessToken();
         $this->clearAuthData();
 
         if (!$userProfile) {
@@ -92,12 +122,14 @@ trait HandlesSocialAuth
         return [
             'profile' => $userProfile,
             'adapter' => $adapter,
+            'tokens' => is_array($tokens) ? $tokens : [],
         ];
     }
 
     public function registerNewUser(Profile $userProfile, SocialNetwork $socialNetwork): User
     {
-        $email = $userProfile->email;
+        // An address the provider did not vouch for could be someone else's, who would later recover this account through it.
+        $email = $userProfile->emailVerified ?: null;
 
         if ($email) {
             $existingUser = User::query()->where(['email' => $email])->fetchOne();
@@ -109,7 +141,9 @@ trait HandlesSocialAuth
 
         $avatarPath = $userProfile->photoURL ?? config('profile.default_avatar');
 
-        $this->findAndDeleteTemporaryUser($socialNetwork->key, $userProfile->identifier);
+        $identifier = (string) $userProfile->identifier;
+
+        $this->findAndDeleteTemporaryUser($socialNetwork->key, $identifier);
 
         $user = new User();
         $user->name = mb_substr($userProfile->displayName, 0, 255);
@@ -118,9 +152,10 @@ trait HandlesSocialAuth
         $user->login = null;
         $user->avatar = $avatarPath;
         $user->verified = true;
+        $user->locale = $this->spokenLocale();
 
         $userSocialNetwork = new UserSocialNetwork();
-        $userSocialNetwork->value = $userProfile->identifier;
+        $userSocialNetwork->value = $identifier;
         $userSocialNetwork->url = $userProfile->profileURL;
         $userSocialNetwork->name = $userProfile->displayName;
         $userSocialNetwork->user = $user;
@@ -147,7 +182,7 @@ trait HandlesSocialAuth
         } catch (\Cycle\Database\Exception\StatementException\ConstrainException $e) {
             logs()->warning($e);
 
-            $existingUser = $this->findUserBySocialProfile($userProfile);
+            $existingUser = $this->findUserBySocialProfile($userProfile, $socialNetwork->key);
             if ($existingUser) {
                 return $existingUser;
             }
@@ -162,7 +197,12 @@ trait HandlesSocialAuth
             $userSocialNetwork->save();
         }
 
+        // @mago-ignore analysis:non-existent-function
         events()->dispatch(new UserRegisteredEvent($user), UserRegisteredEvent::NAME);
+        // @mago-ignore analysis:non-existent-function
+        // @mago-ignore analysis:possibly-invalid-argument
+        // @mago-ignore analysis:no-value
+        events()->dispatch(new SocialProviderAddedEvent($socialNetwork, $user), SocialProviderAddedEvent::NAME);
 
         if ($socialNetwork->key === 'Discord') {
             app()->get(DiscordService::class)->linkRoles($user, $user->roles);
@@ -179,10 +219,15 @@ trait HandlesSocialAuth
     public function bindSocialNetwork(User $user, string $socialNetworkName): void
     {
         $normalized = $this->normalizeProviderName($socialNetworkName);
-        $authData = $this->authenticate($normalized, true);
+        // An unknown or switched-off provider is refused before Hybridauth is asked about it.
         $social = $this->retrieveSocialNetwork($normalized);
+        // The return address is built from the saved key: it is the one shown to the admin to register.
+        $authData = $this->authenticate((string) $social['entity']->key, true);
 
-        $socialNetworkEntity = SocialNetwork::findByPK($social['entity']->id);
+        $socialNetworkEntity = SocialNetwork::findByPK($social['entity']->id) ?: $social['entity'];
+        if (!is_object($socialNetworkEntity)) {
+            throw new Exception('Social network could not be resolved.');
+        }
 
         $userSocialNetwork = UserSocialNetwork::query()
             ->where([
@@ -193,21 +238,16 @@ trait HandlesSocialAuth
             ->fetchOne();
 
         $profile = $authData['profile'];
-        $token = $authData['adapter']->getAccessToken();
-
+        $identifier = (string) $profile->identifier;
         $existingSocials = UserSocialNetwork::query()
             ->where([
-                'value' => $profile->identifier,
+                'value' => $identifier,
                 'socialNetwork.id' => $social['entity']->id,
             ])
             ->fetchAll();
 
         foreach ($existingSocials as $existingSocial) {
-            $existingUser = null;
-            try {
-                $existingUser = $existingSocial->user;
-            } catch (Throwable $e) {
-            }
+            $existingUser = isset($existingSocial->user) ? $existingSocial->user : null;
 
             if ($existingUser && $existingUser->id === $user->id) {
                 continue;
@@ -225,32 +265,34 @@ trait HandlesSocialAuth
                     throw new Exception('Failed to reassign social account. Please try again.');
                 }
             } else {
-                throw new Exception('This social account is already linked to another user.');
+                throw new SocialBindException(__('profile.errors.social_binded'));
             }
         }
         $now = new DateTimeImmutable();
 
         if ($userSocialNetwork) {
             $lastLinked = $userSocialNetwork->linkedAt;
+            // Another identity in an existing slot is as new as a fresh link; the same one keeps what it had.
+            $linkedSignedIn = $userSocialNetwork->linkedSignedIn() || $userSocialNetwork->value !== $identifier;
 
             if (
                 $social['entity']->cooldownTime > 0
                 && $lastLinked
                 && ( $now->getTimestamp() - $lastLinked->getTimestamp() ) < $social['entity']->cooldownTime
             ) {
-                throw new Exception(__('profile.errors.social_delay'));
+                throw new SocialBindException(__('profile.errors.social_delay'));
             }
 
-            $userSocialNetwork->value = $profile->identifier;
+            $userSocialNetwork->value = $identifier;
             $userSocialNetwork->url = $profile->profileURL;
             $userSocialNetwork->name = $profile->displayName;
             $userSocialNetwork->linkedAt = new DateTimeImmutable();
 
-            if ($social['entity']->key === 'Discord' && !empty($userSocialNetwork->value)) {
+            if ($socialNetworkEntity->key === 'Discord' && !empty($userSocialNetwork->value)) {
                 $userSocialNetwork->url = 'https://discord.com/users/' . $userSocialNetwork->value;
             }
 
-            $additionalData = $token ? json_decode(json_encode($token), true) : [];
+            $additionalData = [];
             if (!empty($profile->photoURL)) {
                 $additionalData['photoUrl'] = $profile->photoURL;
             }
@@ -260,8 +302,16 @@ trait HandlesSocialAuth
             if ($social['entity']->key === 'Telegram') {
                 $additionalData['user_id'] = $user->id;
             }
+            $additionalData = app(SocialTokens::class)->keep(
+                $additionalData,
+                $social['entity']->key,
+                $authData['tokens'],
+            );
+            if ($linkedSignedIn) {
+                $additionalData[UserSocialNetwork::LINKED_SIGNED_IN] = true;
+            }
             if (!empty($additionalData)) {
-                $userSocialNetwork->additional = json_encode($additionalData);
+                $userSocialNetwork->setAdditional($additionalData);
             }
 
             try {
@@ -269,11 +319,11 @@ trait HandlesSocialAuth
             } catch (\Cycle\Database\Exception\StatementException\ConstrainException $e) {
                 logs()->warning($e);
 
-                throw new Exception('This social account is already linked to another user.');
+                throw new SocialBindException(__('profile.errors.social_binded'));
             }
         } else {
             $userSocialNetwork = new UserSocialNetwork();
-            $userSocialNetwork->value = $profile->identifier;
+            $userSocialNetwork->value = $identifier;
             $userSocialNetwork->url = $profile->profileURL;
             $userSocialNetwork->name = $profile->displayName;
             $userSocialNetwork->user = $user;
@@ -284,7 +334,7 @@ trait HandlesSocialAuth
                 $userSocialNetwork->url = 'https://discord.com/users/' . $userSocialNetwork->value;
             }
 
-            $additionalData = $token ? json_decode(json_encode($token), true) : [];
+            $additionalData = [];
             if (!empty($profile->photoURL)) {
                 $additionalData['photoUrl'] = $profile->photoURL;
             }
@@ -294,33 +344,31 @@ trait HandlesSocialAuth
             if ($social['entity']->key === 'Telegram') {
                 $additionalData['user_id'] = $user->id;
             }
-            if (!empty($additionalData)) {
-                $userSocialNetwork->additional = json_encode($additionalData);
-            }
+            $additionalData = app(SocialTokens::class)->keep(
+                $additionalData,
+                $social['entity']->key,
+                $authData['tokens'],
+            );
+            $additionalData[UserSocialNetwork::LINKED_SIGNED_IN] = true;
+            $userSocialNetwork->setAdditional($additionalData);
 
             try {
                 transaction($userSocialNetwork)->run();
             } catch (\Cycle\Database\Exception\StatementException\ConstrainException $e) {
                 logs()->warning($e);
 
-                throw new Exception('This social account is already linked to another user.');
+                throw new SocialBindException(__('profile.errors.social_binded'));
             }
         }
 
-        if (!isset($user->roles)) {
-            $user = User::query()
-                ->load(['roles'])
-                ->where(['id' => $user->id])
-                ->fetchOne();
-        }
-
-        if ($social['entity']->key === 'Discord') {
+        if ($socialNetworkEntity->key === 'Discord') {
             app()->get(DiscordService::class)->linkRoles($user, $user->roles);
         }
 
-        events()->dispatch(new SocialProviderAddedEvent($socialNetworkEntity, $user), SocialProviderAddedEvent::NAME);
-
         $this->updateAvatarFromProfileIfNeeded($user, $profile);
+
+        // @mago-ignore analysis:non-existent-function
+        events()->dispatch(new SocialProviderAddedEvent($socialNetworkEntity, $user), SocialProviderAddedEvent::NAME);
 
         $authData['adapter']->disconnect();
 
@@ -341,12 +389,12 @@ trait HandlesSocialAuth
                     try {
                         $adapter->getStorage()->clear();
                     } catch (Throwable $e) {
-                        logs()->warning($e);
+                        logs()->warning($e); // @mago-expect analysis:mixed-method-access
                     }
                 }
             }
         } catch (\Hybridauth\Exception\InvalidArgumentException $e) {
-            logs()->warning($e);
+            logs()->warning($e); // @mago-expect analysis:mixed-method-access
         }
     }
 }

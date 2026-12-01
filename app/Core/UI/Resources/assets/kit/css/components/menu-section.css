@@ -1,0 +1,15 @@
+@layer components {
+  .menu-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0px;
+    > [data-slot="heading"] {
+      padding-inline: calc(var(--spacing) * 2);
+      padding-block: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1);
+      font-size: var(--text-xs, 0.75rem);
+      font-weight: 500;
+      color: var(--muted);
+    }
+  }
+}

@@ -1,0 +1,52 @@
+// The kit's SVG charts on a public page: the theme's tokens under the names the chart sheet of the admin reads.
+.flute-viz,
+.flute-viz-tip {
+    --fui-accent: var(--accent);
+    --fui-text: var(--foreground);
+    --fui-muted: var(--muted);
+    --fui-radius: var(--radius);
+    --fui-radius-sm: calc(var(--radius) * 0.5);
+    --fui-radius-xs: calc(var(--radius) * 0.25);
+    --ui-color-fill: var(--surface-secondary);
+    --ui-color-fill-hover: var(--surface-tertiary);
+    --ui-color-positive: var(--success);
+    --ui-color-negative: var(--danger);
+    --ui-color-caution: var(--warning);
+    --ui-color-focus-ring: var(--focus);
+    --ui-color-surface-raised: var(--surface);
+    --ui-color-overlay: var(--overlay);
+    --ui-color-control: var(--surface-secondary);
+    --ui-line: var(--border);
+    --ui-line-strong: var(--border-strong);
+    --ui-tone-1: var(--surface-secondary);
+    --ui-tone-2: var(--surface-tertiary);
+    --ui-tone-3: var(--border);
+    --ui-menu-bg: var(--overlay);
+    --ui-menu-radius: calc(var(--radius) * 0.75);
+    --ui-elev-float: var(--shadow-popover);
+    --ui-elev-modal: var(--shadow-large);
+    --ui-shadow-btn: none;
+    --ui-control-h-sm: 1.75rem;
+    --ui-z-popover: var(--z-popover);
+    --ease-exit: var(--ease-in-out);
+    --pop-scale: 0.96;
+    --dur-1: 120ms;
+    --dur-2: 200ms;
+    --dur-3: 280ms;
+    --dur-4: 400ms;
+    --dur-5: 600ms;
+
+    @media (prefers-reduced-motion: reduce) {
+        --dur-1: 0ms;
+        --dur-2: 0ms;
+        --dur-3: 0ms;
+        --dur-4: 0ms;
+        --dur-5: 0ms;
+    }
+}
+
+.flute-viz text {
+    font-size: 12px;
+}
+
+@import '../../../Modules/Admin/Resources/assets/sass/ui/charts';

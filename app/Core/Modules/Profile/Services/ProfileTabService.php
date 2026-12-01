@@ -1,18 +1,23 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Services;
 
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Modules\Profile\Support\ProfileTab;
+use Flute\Core\Runtime\RequestMark;
+use Flute\Core\Support\Concerns\DefersRegistration;
+use Flute\Core\Support\UserData;
 use Illuminate\Support\Collection;
 
 class ProfileTabService
 {
+    use DefersRegistration;
+
     private const CACHE_KEY = 'profile_tabs_cache';
 
     /**
-     * Collection of registered tabs.
-     *
      * @var Collection
      */
     protected $tabs;
@@ -22,12 +27,24 @@ class ProfileTabService
         $this->tabs = collect();
     }
 
-    /**
-     * Registers a new tab.
-     */
-    public function registerTab(ProfileTab $tab)
+    /** @param ProfileTab|class-string<ProfileTab> $tab */
+    public function registerTab(ProfileTab|string $tab): void
     {
+        $this->defer($tab, $this->admit(...));
+    }
+
+    private function admit(ProfileTab $tab): void
+    {
+        ProfileTab::assertValidRegistration($tab);
+
         $this->tabs->push($tab);
+    }
+
+    private function registered(): Collection
+    {
+        $this->settle($this->admit(...));
+
+        return $this->tabs;
     }
 
     /**
@@ -36,8 +53,9 @@ class ProfileTabService
      */
     public function cacheTabsForAdmin(): void
     {
-        $tabsData = $this->tabs
-            ->sortByDesc(static fn(ProfileTab $tab) => $tab->getOrder())
+        $tabsData = $this
+            ->registered()
+            ->sortBy(static fn(ProfileTab $tab) => $tab->getOrder())
             ->groupBy(static fn(ProfileTab $tab) => $tab->getPath())
             ->map(static function (Collection $group, string $path) {
                 $highestPriorityTab = $group->first();
@@ -52,32 +70,54 @@ class ProfileTabService
             ->values()
             ->toArray();
 
-        cache()->set(self::CACHE_KEY, $tabsData, 86400 * 30);
+        if ($this->getCachedTabs() !== $tabsData) {
+            cache()->set(self::CACHE_KEY, $tabsData, 86400 * 30);
+        }
     }
 
-    /**
-     * Returns cached tabs for admin panel.
-     */
     public function getCachedTabs(): array
     {
         return cache()->get(self::CACHE_KEY, []);
     }
 
-    /**
-     * Returns all registered tabs, adjusted and sorted by custom order from config or default priority.
-     *
-     * @return Collection|ProfileTab[]
-     */
     public function getTabs(?User $user = null): Collection
     {
-        $customOrder = config('profile.tabs_order', []);
+        // The page and its overview both list the tabs: each tab's `canView` / `getBadge` runs once a request.
+        if ($user === null) {
+            return $this->listTabs(null);
+        }
+        $this->mark ??= new RequestMark();
+        if ($this->mark->changed()) {
+            $this->listed = [];
+        }
+        $viewer = (int) ( function_exists('user') ? user()->getCurrentUser()->id ?? 0 : 0 );
 
-        $tabs = $user !== null ? $this->tabs->filter(static fn(ProfileTab $tab) => $tab->canView($user)) : $this->tabs;
+        // Which tabs this viewer gets on this profile, and their badges: kept until either account's data
+        // changes ({@see UserData}) — one read instead of every module's checks.
+        return $this->listed[$user->id . ':' . $viewer] ??= collect(UserData::remember(
+            'profile.tabs.' . md5((string) json_encode($this->getCustomOrder())),
+            [(int) $user->id, $viewer],
+            fn(): array => $this->listTabs($user)->all(),
+        ));
+    }
+
+    /** @var array<string, Collection> */
+    private array $listed = [];
+
+    private ?RequestMark $mark = null;
+
+    private function listTabs(?User $user): Collection
+    {
+        $customOrder = $this->getCustomOrder();
+
+        $tabs = $user !== null
+            ? $this->registered()->filter(static fn(ProfileTab $tab) => $tab->canView($user))
+            : $this->registered();
 
         $grouped = $tabs
-            ->sortByDesc(static fn(ProfileTab $tab) => $tab->getOrder())
+            ->sortBy(static fn(ProfileTab $tab) => $tab->getOrder())
             ->groupBy(static fn(ProfileTab $tab) => $tab->getPath())
-            ->map(static function (Collection $group) {
+            ->map(static function (Collection $group) use ($user) {
                 $highestPriorityTab = $group->first();
 
                 return [
@@ -86,53 +126,90 @@ class ProfileTabService
                     'title' => $highestPriorityTab->getTitle(),
                     'icon' => $highestPriorityTab->getIcon(),
                     'isFullWidth' => $highestPriorityTab->isFullWidth(),
+                    'badge' => $user !== null ? $highestPriorityTab->getBadge($user) : null,
+                    'group' => $highestPriorityTab->getGroup(),
                 ];
             });
 
-        if (!empty($customOrder)) {
-            $ordered = collect();
-            foreach ($customOrder as $path) {
-                if ($grouped->has($path)) {
-                    $ordered->put($path, $grouped->get($path));
-                }
-            }
-            foreach ($grouped as $path => $tab) {
-                if (!$ordered->has($path)) {
-                    $ordered->put($path, $tab);
-                }
-            }
+        return $this->applyCustomOrder($grouped, $customOrder)->values();
+    }
 
-            return $ordered->values();
+    /**
+     * Merge the admin-defined order with the natural getOrder() sequence.
+     *
+     * Paths missing from the saved order keep their natural position relative to
+     * the saved ones instead of being dumped at the end — a core tab like
+     * `overview` (order 0) must stay first even though the stored order predates it.
+     *
+     * @param array<int,string> $customOrder
+     */
+    private function applyCustomOrder(Collection $grouped, array $customOrder): Collection
+    {
+        if (empty($customOrder)) {
+            return $grouped;
         }
 
-        return $grouped->values();
+        $natural = $grouped->keys()->all();
+        $naturalIndex = array_flip($natural);
+
+        $paths = [];
+        foreach ($customOrder as $path) {
+            if ($grouped->has($path) && !in_array($path, $paths, true)) {
+                $paths[] = $path;
+            }
+        }
+
+        foreach ($natural as $path) {
+            if (in_array($path, $paths, true)) {
+                continue;
+            }
+
+            $position = 0;
+            foreach ($paths as $index => $placed) {
+                if (( $naturalIndex[$placed] ?? PHP_INT_MAX ) < $naturalIndex[$path]) {
+                    $position = $index + 1;
+                }
+            }
+
+            array_splice($paths, $position, 0, [$path]);
+        }
+
+        $ordered = collect();
+        foreach ($paths as $path) {
+            $ordered->put($path, $grouped->get($path));
+        }
+
+        return $ordered;
     }
 
-    /**
-     * Returns all registered tabs without grouping (for admin panel).
-     *
-     * @return Collection|ProfileTab[]
-     */
     public function getAllRegisteredTabs(): Collection
     {
-        return $this->tabs;
+        return $this->registered();
     }
 
     /**
-     * Returns unique tab paths for sorting in admin panel.
-     * Uses cached tabs if available, otherwise falls back to currently registered.
+     * Unique tab paths for admin sorting.
+     * Prefers cache; falls back to currently registered tabs.
      */
     public function getUniqueTabPaths(): Collection
     {
-        $customOrder = config('profile.tabs_order', []);
+        $customOrder = $this->getCustomOrder();
         $cachedTabs = $this->getCachedTabs();
 
-        // Use cached tabs if available, otherwise use currently registered
         if (!empty($cachedTabs)) {
-            $grouped = collect($cachedTabs)->keyBy('path');
+            $grouped = collect($cachedTabs)
+                ->filter(
+                    static fn($tab) => (
+                        is_array($tab)
+                        && isset($tab['path'])
+                        && ProfileTab::isValidSlug((string) $tab['path'])
+                    ),
+                )
+                ->keyBy('path');
         } else {
-            $grouped = $this->tabs
-                ->sortByDesc(static fn(ProfileTab $tab) => $tab->getOrder())
+            $grouped = $this
+                ->registered()
+                ->sortBy(static fn(ProfileTab $tab) => $tab->getOrder())
                 ->groupBy(static fn(ProfileTab $tab) => $tab->getPath())
                 ->map(static function (Collection $group, string $path) {
                     $highestPriorityTab = $group->first();
@@ -146,30 +223,9 @@ class ProfileTabService
                 });
         }
 
-        if (!empty($customOrder)) {
-            $ordered = collect();
-
-            foreach ($customOrder as $path) {
-                if ($grouped->has($path)) {
-                    $ordered->put($path, $grouped->get($path));
-                }
-            }
-
-            foreach ($grouped as $path => $tab) {
-                if (!$ordered->has($path)) {
-                    $ordered->put($path, $tab);
-                }
-            }
-
-            return $ordered->values();
-        }
-
-        return $grouped->values();
+        return $this->applyCustomOrder($grouped, $customOrder)->values();
     }
 
-    /**
-     * Renders all tabs under a given path for a user.
-     */
     public function renderTabsByPath(string $path, User $user): string
     {
         $tabs = $this->getTabsByPath($path)->filter(static fn(ProfileTab $tab) => $tab->canView($user));
@@ -197,15 +253,29 @@ class ProfileTabService
         return $content;
     }
 
-    /**
-     * Returns all tabs under a specific path, sorted by order.
-     *
-     * @return Collection|ProfileTab[]
-     */
     public function getTabsByPath(string $path): Collection
     {
-        return $this->tabs
+        if (!ProfileTab::isValidSlug($path)) {
+            return collect();
+        }
+
+        return $this
+            ->registered()
             ->filter(static fn(ProfileTab $tab) => $tab->getPath() === $path)
             ->sortBy(static fn(ProfileTab $tab) => $tab->getOrder());
+    }
+
+    private function getCustomOrder(): array
+    {
+        $customOrder = config('profile.tabs_order', []);
+
+        if (!is_array($customOrder)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $customOrder,
+            static fn($path) => is_string($path) && ProfileTab::isValidSlug($path),
+        ));
     }
 }

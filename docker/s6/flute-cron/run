@@ -1,0 +1,12 @@
+#!/command/with-contenv sh
+# The scheduler of a site started as a single container (Dokploy, Coolify, `docker run`). Compose has its own `cron`
+# service and turns this one off.
+if [ "${FLUTE_CRON:-on}" = off ]; then
+    exec sleep infinity
+fi
+
+trap 'exit 0' TERM INT
+while :; do
+    php /var/www/html/flute cron:run --quiet || true
+    sleep 60 & wait $!
+done

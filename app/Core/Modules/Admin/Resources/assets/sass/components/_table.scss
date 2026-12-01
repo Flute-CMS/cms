@@ -31,7 +31,7 @@ tr {
 
             tr th {
                 padding: 0.5rem 0.75rem;
-                font-weight: 500;
+                font-weight: var(--weight-medium);
                 font-size: 0.8125rem;
                 border-bottom: 1px solid var(--transp-1);
                 color: var(--text-500);
@@ -56,8 +56,7 @@ tr {
                 border-top: 0;
                 color: var(--text-500);
                 font-size: 0.75rem;
-                font-weight: 500;
-                letter-spacing: 0.02em;
+                font-weight: var(--weight-medium);
                 vertical-align: middle;
                 border-bottom: 1px solid var(--transp-1);
                 padding: 0.625rem 1rem;
@@ -70,7 +69,7 @@ tr {
                     align-items: center;
                     gap: 0.375rem;
                     flex-direction: row;
-                    transition: color 0.15s ease;
+                    transition: color var(--dur-2) var(--ease-out);
                     cursor: pointer;
                 }
 
@@ -97,7 +96,7 @@ tr {
         vertical-align: inherit;
 
         tr {
-            transition: background-color 0.1s ease;
+            transition: background-color var(--dur-1) var(--ease-out);
 
             &:hover {
                 background-color: var(--transp-05);
@@ -151,9 +150,9 @@ tr {
             justify-content: center;
             min-width: 32px;
             height: 32px;
-            border-radius: 0.5rem;
+            border-radius: var(--fui-radius-sm);
             color: var(--text-400);
-            transition: color 0.15s ease, background-color 0.15s ease;
+            transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
 
             a,
             span {
@@ -165,7 +164,7 @@ tr {
                 padding: 0 0.375rem;
                 color: inherit;
                 font-size: 0.8125rem;
-                font-weight: 500;
+                font-weight: var(--weight-medium);
 
                 &.link-icon {
                     font-size: 0.875rem;
@@ -181,7 +180,7 @@ tr {
                 &.active {
                     color: var(--text);
                     background-color: var(--transp-1);
-                    font-weight: 600;
+                    font-weight: var(--weight-semibold);
                 }
             }
 
@@ -234,20 +233,20 @@ tr {
         justify-content: center;
         width: 48px;
         height: 48px;
-        border-radius: 0.75rem;
+        border-radius: var(--fui-radius);
         background: var(--transp-05);
         margin-bottom: 1rem;
         color: var(--text-400);
         font-size: 1.25rem;
 
         :root[data-theme=light] & {
-            background-color: rgba(0, 0, 0, 0.03);
+            background-color: rgba(var(--shadow-ink-rgb), 0.03);
         }
     }
 
     &__title {
         font-size: 0.9375rem;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         color: var(--text);
         margin: 0 0 0.25rem;
     }
@@ -305,7 +304,7 @@ th.selection-col > div {
     .sort-indicator {
         display: inline-flex;
         align-items: center;
-        transition: opacity 0.15s ease;
+        transition: opacity var(--dur-2) var(--ease-out);
         opacity: 0.3;
 
         svg {
@@ -338,18 +337,18 @@ th.sortable-column {
     z-index: 1050;
     display: none;
     border: 1px solid var(--transp-1);
-    border-radius: 0.75rem;
+    border-radius: var(--fui-radius);
     background-color: var(--background);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 32px rgba(var(--shadow-ink-rgb), 0.12);
     padding: 0.5rem 0.75rem;
     max-width: min(640px, calc(100vw - 2rem));
     opacity: 0;
     transform: translate(-50%, 8px) scale(0.98);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
     pointer-events: none;
 
     :root[data-theme=light] & {
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 8px 32px rgba(var(--shadow-ink-rgb), 0.1), 0 0 0 1px rgba(var(--shadow-ink-rgb), 0.05);
     }
 
     .bulk-actions-inner {
@@ -373,11 +372,11 @@ th.sortable-column {
         align-items: center;
         gap: 0.375rem;
         padding: 0.375rem 0.625rem;
-        border-radius: 0.5rem;
+        border-radius: var(--fui-radius-sm);
         background: var(--transp-1);
         color: var(--text-400);
         font-size: 0.8125rem;
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         white-space: nowrap;
     }
 
@@ -400,7 +399,7 @@ th.sortable-column {
         width: 36px;
         height: 36px;
         padding: 0;
-        border-radius: 0.5rem;
+        border-radius: var(--fui-radius-sm);
         overflow: hidden;
 
         .me-1 {
@@ -414,6 +413,37 @@ th.sortable-column {
         svg {
             width: 1rem;
             height: 1rem;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .table {
+        thead tr th {
+            padding: 0.5rem 0.625rem;
+        }
+
+        tbody tr td {
+            padding: 0.5rem 0.625rem;
+        }
+
+        &__search {
+            max-width: 100%;
+        }
+
+        &__footer {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem;
+        }
+
+        &__pagination {
+            flex-wrap: wrap;
+
+            &-item {
+                min-width: 40px;
+                height: 40px;
+            }
         }
     }
 }

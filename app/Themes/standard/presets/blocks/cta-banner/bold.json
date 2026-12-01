@@ -1,0 +1,21 @@
+{
+    "key": "cta-banner.bold",
+    "version": "1.0.0",
+    "type": "cta-banner",
+    "label": "studio.blocks.cta_banner.bold",
+    "layout": {
+        "width": "normal",
+        "rhythm": "l",
+        "align": "center"
+    },
+    "style": {
+        "surface": "accent",
+        "radius": "l",
+        "titleScale": "xl",
+        "divider": "none",
+        "effect": "none"
+    },
+    "settings": {
+        "accent": "1"
+    }
+}

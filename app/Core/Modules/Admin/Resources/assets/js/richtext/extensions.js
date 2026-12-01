@@ -1,6 +1,60 @@
+// @ts-check
 window.FluteRichText = window.FluteRichText || {};
 
-window.FluteRichText.createExtensions = function (textarea, T) {
+/** @type {FluteRtNs} */ (window.FluteRichText).createExtensions = function (textarea, T, vars) {
+    var RT = /** @type {FluteRtNs} */ (window.FluteRichText);
+    var format = textarea.getAttribute('data-format') || 'html';
+    var extra = vars ? [RT.variableNode(T, vars)] : [];
+    if (RT.buttonsOn && RT.buttonsOn(textarea)) {
+        extra.push(RT.emailButtonNode(T));
+    }
+
+    if (format === 'text') {
+        return [
+            T.StarterKit.configure({
+                blockquote: false,
+                bold: false,
+                bulletList: false,
+                code: false,
+                codeBlock: false,
+                heading: false,
+                horizontalRule: false,
+                italic: false,
+                link: false,
+                listItem: false,
+                listKeymap: false,
+                orderedList: false,
+                strike: false,
+                underline: false,
+                trailingNode: false,
+            }),
+            T.Placeholder.configure({ placeholder: textarea.getAttribute('placeholder') || '' }),
+        ].concat(extra);
+    }
+
+    // Markdown: only what Markdown can hold, so nothing is lost on save.
+    if (format === 'markdown') {
+        return [
+            T.StarterKit.configure({
+                heading: { levels: [1, 2, 3, 4, 5, 6] },
+                link: false,
+                underline: false,
+            }),
+            T.Link.configure({
+                openOnClick: false,
+                HTMLAttributes: { rel: 'noopener noreferrer nofollow' },
+            }),
+            T.Image.configure({ allowBase64: false, HTMLAttributes: { loading: 'lazy' } }),
+            T.Table.configure({ resizable: false }),
+            T.TableRow,
+            T.TableCell,
+            T.TableHeader,
+            T.Focus.configure({ className: 'has-focus', mode: 'deepest' }),
+            T.Placeholder.configure({ placeholder: textarea.getAttribute('placeholder') || '' }),
+            T.CharacterCount,
+        ].concat(extra);
+    }
+
     return [
         T.StarterKit.configure({
             heading: { levels: [1, 2, 3, 4, 5, 6] },
@@ -44,5 +98,5 @@ window.FluteRichText.createExtensions = function (textarea, T) {
             placeholder: textarea.getAttribute('placeholder') || '',
         }),
         T.CharacterCount,
-    ];
+    ].concat(extra);
 };

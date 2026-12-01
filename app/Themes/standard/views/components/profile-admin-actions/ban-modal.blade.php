@@ -1,9 +1,9 @@
 <form class="profile-admin-modal" hx-post="{{ url('api/profile/' . $user->id . '/ban') }}" hx-swap="none"
-    hx-on::after-request="if(event.detail.successful) { closeModal('profile-ban-modal'); setTimeout(() => location.reload(), 300); }">
+    data-success-close="profile-ban-modal" data-success-reload="300">
     @csrf
     <div class="profile-admin-modal__info">
         <div class="profile-admin-modal__user">
-            <img src="{{ url($user->avatar) }}" alt="{{ $user->name }}" class="profile-admin-modal__avatar" loading="lazy" decoding="async">
+            {!! $user->getAvatar(true, ['class' => 'profile-admin-modal__avatar', 'size' => 48]) !!}
             <div class="profile-admin-modal__user-details">
                 <span class="profile-admin-modal__name">{!! $user->getDisplayName() !!}</span>
             </div>
@@ -33,7 +33,7 @@
             @t('def.cancel')
         </x-button>
         <x-button type="error" submit withLoading>
-            <x-icon path="ph.regular.prohibit" />
+            <x-icon path="sl.linear.forbidden-circle" />
             @t('profile.admin_actions.ban_user')
         </x-button>
     </div>

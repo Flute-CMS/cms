@@ -1,0 +1,179 @@
+dialog[data-overlay] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+}
+/* The kit draws its own scrim (.modal__backdrop / drawer backdrop); the UA's
+   rgba(0,0,0,.1) ::backdrop under it greys light pages a second time. */
+dialog[data-overlay]::backdrop {
+    background: transparent;
+}
+/* The full-screen dialog only parks focus while its content loads; its UA ring
+   would frame the whole viewport. Controls inside keep their own rings. */
+dialog[data-overlay]:focus {
+    outline: none;
+}
+.tooltip {
+    z-index: var(--z-tooltip, 10700);
+    pointer-events: none;
+}
+/* Rich tips hold links/buttons (overlay.js keeps them open while hovered). */
+.tooltip[data-rich="true"] {
+    pointer-events: auto;
+}
+/* Popover top-layer join (overlay.js showPopover): reset the UA popover box
+   without losing the look from components/tooltip.css. */
+.tooltip[popover],
+.tooltip:popover-open {
+    inset: auto !important;
+    margin: 0 !important;
+    border: none !important;
+    padding: 5px 9px !important;
+    background-color: var(--tooltip-bg, #17181a) !important;
+    color: var(--tooltip-fg, #f2f3f5) !important;
+    overflow: visible !important;
+    width: max-content !important;
+    max-width: min(18rem, calc(100vw - 16px)) !important;
+}
+.tooltip[data-rich="true"]:popover-open {
+    padding: 0.75rem !important;
+    max-width: min(24rem, calc(100vw - 16px)) !important;
+}
+.popover,
+.popover__surface,
+.dropdown-menu,
+[data-slot="popover"] {
+    z-index: var(--z-popover, 10650);
+}
+
+/* Bottom sheet — how every kit dialog is presented on a phone. overlay.js adds
+   `.bottom-sheet` at <=768px and drives enter/exit through [data-entering] /
+   [data-exiting] as TRANSITIONS (interruptible, retargetable by the drag in
+   sheet.js); the centred-modal keyframes are switched off here. */
+html:has(dialog[data-overlay].bottom-sheet[open]) {
+    overflow: hidden;
+}
+dialog[data-overlay].bottom-sheet {
+    overflow: hidden;
+}
+/* The scrim fades as a colour, not as opacity: the panel is nested inside this
+   element and would fade with it. */
+dialog.bottom-sheet [data-overlay-backdrop] {
+    top: var(--sheet-top, 0px);
+    bottom: auto;
+    height: var(--visual-viewport-height, 100dvh);
+    align-items: flex-end;
+    background-color: var(--backdrop);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: none;
+    transition: background-color var(--motion-duration-slow) var(--motion-ease-drawer);
+    touch-action: none;
+    overscroll-behavior: contain;
+}
+dialog.bottom-sheet [data-overlay-backdrop]:is([data-entering="true"], [data-exiting="true"]) {
+    background-color: transparent;
+}
+dialog.bottom-sheet [data-overlay-backdrop][data-exiting="true"] {
+    transition-duration: var(--sheet-exit, var(--motion-duration-moderate));
+}
+dialog.bottom-sheet :is(.modal__container, .alert-dialog__container) {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    align-items: stretch;
+    justify-content: flex-end;
+    animation: none;
+}
+dialog.bottom-sheet :is(.modal__dialog, .alert-dialog__dialog) {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100% - 12px);
+    max-height: min(90dvh, calc(100% - 12px));
+    margin: auto auto 0;
+    padding-top: 0;
+    border-radius: min(28px, var(--radius-3xl)) min(28px, var(--radius-3xl)) 0 0;
+    /* the far shadow layer is the sheet's own colour below its edge: it fills
+       the gap when the sheet is pulled up past its rest position */
+    box-shadow: var(--overlay-shadow), 0 160px 0 0 var(--overlay);
+    translate: 0 0;
+    transition: translate var(--motion-duration-slower) var(--motion-ease-drawer);
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+}
+dialog.bottom-sheet [data-entering="true"] > :is(.modal__dialog, .alert-dialog__dialog),
+dialog.bottom-sheet [data-exiting="true"] > :is(.modal__dialog, .alert-dialog__dialog) {
+    translate: 0 100%;
+}
+dialog.bottom-sheet [data-exiting="true"] > :is(.modal__dialog, .alert-dialog__dialog) {
+    transition-duration: var(--sheet-exit, var(--motion-duration-moderate));
+}
+/* Grabber and home-indicator clearance are flex rows, so they also work on
+   dialogs that zero their padding. */
+dialog.bottom-sheet :is(.modal__dialog, .alert-dialog__dialog)::before {
+    content: "";
+    flex: none;
+    align-self: center;
+    width: 36px;
+    height: 5px;
+    margin: 8px 0 12px;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+dialog.bottom-sheet :is(.modal__dialog, .alert-dialog__dialog)::after {
+    content: "";
+    flex: none;
+    height: env(safe-area-inset-bottom, 0px);
+}
+dialog.bottom-sheet :is(.modal__close-trigger, .alert-dialog__close-trigger):not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+dialog.bottom-sheet.is-dragging :is(.modal__dialog, .alert-dialog__dialog) {
+    transition: none;
+    will-change: translate;
+}
+dialog.bottom-sheet.is-dragging [data-overlay-backdrop] {
+    transition: none;
+}
+dialog.bottom-sheet[data-sheet-motion="reduced"] :is(.modal__dialog, .alert-dialog__dialog) {
+    transition: opacity var(--motion-duration-base) linear;
+}
+dialog.bottom-sheet[data-sheet-motion="reduced"] :is([data-entering="true"], [data-exiting="true"]) > :is(.modal__dialog, .alert-dialog__dialog) {
+    translate: 0 0;
+    opacity: 0;
+}
+dialog.bottom-sheet[data-sheet-motion="reduced"] [data-overlay-backdrop] {
+    transition-duration: var(--motion-duration-base);
+}
+/* A popover lent to the shared sheet (FluteSheet.present): its own floating
+   skin and placement are switched off, the sheet is the surface. */
+dialog.bottom-sheet [data-sheet-slot] > * {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    overflow: visible !important;
+}

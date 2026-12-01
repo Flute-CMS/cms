@@ -1,13 +1,14 @@
-﻿.skeleton {
-    @extend .blur-bg;
-
+// `skeleton` is also a kit class (`.skeleton skeleton--pulse|--shimmer`). Match only
+// the un-modified class so unlayered theme shimmer does not override kit modifiers.
+// Ceiling: `<x-skeleton animation="none">` still matches; rename to `.legacy-skeleton` later.
+.skeleton:not([class*='skeleton--']) {
     background-color: var(--transp-1);
     display: inline-block;
     min-height: 1em;
     min-width: 1em;
     position: relative;
     overflow: hidden;
-    border-radius: var(--border1);
+    border-radius: var(--radius-3);
 
     &::after {
         position: absolute;
@@ -41,9 +42,9 @@
     flex-direction: column;
     gap: var(--space-md);
     padding: var(--space-lg);
-    background: var(--transp-02);
-    border: 1px solid var(--transp-05);
-    border-radius: var(--border1);
+    background-color: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-5);
 
     &__header {
         display: flex;
@@ -54,7 +55,7 @@
     &__icon {
         width: 36px;
         height: 36px;
-        border-radius: 8px;
+        border-radius: var(--radius-4);
         background: var(--transp-1);
         flex-shrink: 0;
 
@@ -74,14 +75,14 @@
         height: 14px;
         width: 45%;
         min-width: 100px;
-        border-radius: 4px;
+        border-radius: var(--radius-2);
     }
 
     &__subtitle {
         height: 10px;
         width: 30%;
         min-width: 60px;
-        border-radius: 3px;
+        border-radius: var(--radius-1);
         opacity: 0.6;
     }
 
@@ -120,20 +121,20 @@
     &__label {
         height: 10px;
         width: 80px;
-        border-radius: 3px;
+        border-radius: var(--radius-1);
         opacity: 0.5;
     }
 
     &__input {
         height: 38px;
         width: 100%;
-        border-radius: 6px;
+        border-radius: var(--radius-3);
     }
 
     &__textarea {
         height: 80px;
         width: 100%;
-        border-radius: 6px;
+        border-radius: var(--radius-3);
     }
 
     &__toggle {
@@ -153,7 +154,7 @@
     &__toggle-label {
         height: 12px;
         width: 120px;
-        border-radius: 3px;
+        border-radius: var(--radius-1);
     }
 }
 
@@ -172,7 +173,7 @@
     &__social-btn {
         width: 100%;
         height: 50px;
-        border-radius: var(--border1);
+        border-radius: var(--radius-5);
     }
 
     &__divider {
@@ -193,7 +194,7 @@
     &__divider-text {
         width: 24px;
         height: 12px;
-        border-radius: 4px;
+        border-radius: var(--radius-2);
         flex-shrink: 0;
     }
 
@@ -207,7 +208,7 @@
     &__label {
         height: 12px;
         width: 100px;
-        border-radius: 4px;
+        border-radius: var(--radius-2);
 
         &--link {
             width: 80px;
@@ -223,7 +224,7 @@
     &__input {
         height: 44px;
         width: 100%;
-        border-radius: var(--border05);
+        border-radius: var(--radius-4);
     }
 
     &__checkbox {
@@ -236,20 +237,20 @@
     &__checkbox-box {
         width: 18px;
         height: 18px;
-        border-radius: 4px;
+        border-radius: var(--radius-2);
         flex-shrink: 0;
     }
 
     &__checkbox-label {
         height: 12px;
         width: 110px;
-        border-radius: 4px;
+        border-radius: var(--radius-2);
     }
 
     &__submit {
         height: 46px;
         width: 100%;
-        border-radius: var(--border05);
+        border-radius: var(--radius-4);
     }
 
     &__footer {
@@ -261,58 +262,88 @@
     &__footer-text {
         height: 12px;
         width: 180px;
-        border-radius: 4px;
+        border-radius: var(--radius-2);
     }
 
-&__currency-bar {
-        display: flex;
-        gap: var(--space-2xs);
-        margin-bottom: var(--space-sm);
-    }
-
-    &__currency-item {
-        flex: 1;
-        height: 38px;
-        border-radius: var(--border05);
-    }
-
-    &__amount-input {
-        height: 46px;
-        width: 100%;
-        border-radius: var(--border05);
-        margin-bottom: var(--space-sm);
-    }
-
-    &__presets {
-        display: flex;
-        gap: var(--space-2xs);
-        margin-bottom: var(--space-md);
-    }
-
-    &__preset {
-        flex: 1;
-        height: 36px;
-        border-radius: var(--border05);
-    }
-
-    &__gateways {
+&__lk-main,
+    &__lk-aside {
         display: flex;
         flex-direction: column;
-        gap: var(--space-sm);
-        margin-bottom: var(--space-md);
+        gap: 16px;
+        min-width: 0;
+        padding: 16px;
+        border-radius: 14px;
+        background: color-mix(in oklab, var(--foreground) 4%, transparent);
     }
 
-    &__gateway-card {
-        height: 60px;
-        width: 100%;
-        border-radius: var(--border1);
+    &__lk-aside {
+        align-self: start;
     }
 
-    &__promo {
-        height: 42px;
+    &__lk-title {
+        grid-column: 1 / -1;
+        height: 26px;
+        width: 220px;
+        margin-bottom: 8px;
+        border-radius: var(--radius-4);
+    }
+
+    &__lk-amount {
+        height: 56px;
         width: 100%;
-        border-radius: var(--border05);
-        margin-bottom: var(--space-md);
+        border-radius: 10px;
+    }
+
+    &__lk-presets {
+        display: flex;
+        gap: 8px;
+    }
+
+    &__lk-preset {
+        flex: 1;
+        height: 48px;
+        border-radius: 10px;
+    }
+
+    &__lk-gw {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    &__lk-gw-card {
+        height: 64px;
+        border-radius: 10px;
+    }
+
+    &__lk-submit {
+        height: 54px;
+        width: 100%;
+        border-radius: var(--radius-full);
+    }
+
+    &--lk {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+        gap: 16px;
+        margin-top: 0;
+        padding: 28px;
+
+        @media (max-width: 860px) {
+            grid-template-columns: minmax(0, 1fr);
+
+            .modal-skeleton__lk-aside {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            padding: 20px 16px;
+
+            .modal-skeleton__lk-gw {
+                grid-template-columns: 1fr;
+            }
+        }
     }
 
 &--auth,
@@ -340,49 +371,49 @@
 
         >*:nth-child(2) .skeleton {
             &::after {
-                animation-delay: 0.06s;
+                animation-delay: var(--duration-flash);
             }
         }
 
         >*:nth-child(3) .skeleton {
             &::after {
-                animation-delay: 0.12s;
+                animation-delay: var(--duration-fast);
             }
         }
 
         >*:nth-child(4) .skeleton {
             &::after {
-                animation-delay: 0.18s;
+                animation-delay: var(--duration-180);
             }
         }
 
         >*:nth-child(5) .skeleton {
             &::after {
-                animation-delay: 0.24s;
+                animation-delay: var(--duration-240);
             }
         }
 
         >*:nth-child(6) .skeleton {
             &::after {
-                animation-delay: 0.30s;
+                animation-delay: var(--duration-300);
             }
         }
 
         >*:nth-child(7) .skeleton {
             &::after {
-                animation-delay: 0.36s;
+                animation-delay: var(--duration-350);
             }
         }
 
         >*:nth-child(8) .skeleton {
             &::after {
-                animation-delay: 0.42s;
+                animation-delay: var(--motion-duration-slower);
             }
         }
 
         >*:nth-child(9) .skeleton {
             &::after {
-                animation-delay: 0.48s;
+                animation-delay: var(--motion-duration-slower);
             }
         }
 

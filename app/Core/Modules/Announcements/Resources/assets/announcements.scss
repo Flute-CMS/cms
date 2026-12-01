@@ -1,0 +1,317 @@
+.site-announce-wrap {
+    container: announce / inline-size;
+    margin-bottom: 16px;
+    transition:
+        height 220ms cubic-bezier(0.32, 0.72, 0, 1),
+        margin 220ms cubic-bezier(0.32, 0.72, 0, 1),
+        opacity 160ms ease-out;
+
+    &.is-leaving {
+        overflow: hidden;
+        margin-bottom: 0;
+        opacity: 0;
+    }
+}
+
+.site-announce {
+    --ann-bg: color-mix(in oklab, var(--foreground) 6%, var(--background));
+    --ann-fg: var(--foreground);
+    --ann-muted: var(--muted);
+    --ann-btn-bg: var(--foreground);
+    --ann-btn-fg: var(--background);
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 6px 6px 16px;
+    border-radius: 12px;
+    background: var(--ann-bg);
+    color: var(--ann-fg);
+    font-size: 14px;
+    line-height: 1.4;
+
+    &--accent {
+        --ann-bg: var(--accent);
+        --ann-fg: var(--accent-foreground);
+        --ann-muted: color-mix(in oklab, var(--accent-foreground) 72%, var(--accent));
+        --ann-btn-bg: var(--accent-foreground);
+        --ann-btn-fg: var(--accent);
+    }
+
+    &--warning {
+        --ann-bg: color-mix(in oklab, var(--warning) 16%, var(--background));
+        --ann-btn-bg: var(--warning);
+        --ann-btn-fg: var(--warning-foreground);
+    }
+
+    &--success {
+        --ann-bg: color-mix(in oklab, var(--success) 16%, var(--background));
+        --ann-btn-bg: var(--success);
+        --ann-btn-fg: var(--success-foreground);
+    }
+
+    &__icon {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        color: var(--ann-fg);
+    }
+
+    &__image {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 8px;
+        min-width: 0;
+        margin: 0;
+        padding: 4px 0;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    &--linked:hover {
+        background: color-mix(in oklab, var(--ann-fg) 4%, var(--ann-bg));
+    }
+
+    &--linked:has(.site-announce__body:focus-visible) {
+        outline: 2px solid var(--ann-fg);
+        outline-offset: 2px;
+    }
+
+    &__actions {
+        display: flex;
+        flex: none;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    &__title,
+    &__text {
+        color: inherit;
+        font-size: inherit;
+    }
+
+    &__title {
+        font-weight: 600;
+    }
+
+    &__countdown {
+        color: var(--ann-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    &__button {
+        --ann-b-bg: var(--ann-btn-bg);
+        --ann-b-fg: var(--ann-btn-fg);
+
+        display: inline-flex;
+        flex: 0 1 auto;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        height: 32px;
+        padding: 0 14px;
+        border-radius: var(--radius-full, 999px);
+        background: var(--ann-b-bg);
+        color: var(--ann-b-fg);
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+
+        &:hover {
+            opacity: 0.88;
+            color: var(--ann-b-fg);
+        }
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        svg {
+            flex: none;
+            width: 16px;
+            height: 16px;
+        }
+
+        &--secondary {
+            --ann-b-bg: color-mix(in oklab, var(--ann-fg) 10%, transparent);
+            --ann-b-fg: var(--ann-fg);
+        }
+
+        &--link {
+            --ann-b-bg: transparent;
+            --ann-b-fg: var(--ann-fg);
+
+            padding: 0 8px;
+
+            &:hover span {
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+        }
+    }
+
+    &__close {
+        display: inline-grid;
+        flex: none;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-full, 999px);
+        background: transparent;
+        color: var(--ann-muted);
+        cursor: pointer;
+        transition:
+            background-color var(--motion-duration-fast) var(--motion-ease-out),
+            color var(--motion-duration-fast) var(--motion-ease-out);
+
+        &:hover {
+            background: color-mix(in oklab, var(--ann-fg) 10%, transparent);
+            color: var(--ann-fg);
+        }
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &__button,
+    &__close {
+        position: relative;
+        z-index: 1;
+    }
+
+    &__button:focus-visible,
+    &__close:focus-visible {
+        outline: 2px solid var(--ann-fg);
+        outline-offset: 2px;
+    }
+
+}
+
+.site-announce--linked .site-announce__body {
+    outline: none;
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        content: '';
+    }
+}
+
+@container announce (max-width: 640px) {
+    .site-announce {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        padding-left: 12px;
+    }
+
+    .site-announce__image,
+    .site-announce__icon {
+        margin-top: 4px;
+    }
+
+    .site-announce__body {
+        flex: 1 1 calc(100% - 88px);
+    }
+
+    .site-announce__actions {
+        order: 3;
+        flex: 1 1 100%;
+        margin: 0 0 6px;
+    }
+}
+
+.site-announce-popup {
+    --ann-btn-bg: var(--foreground);
+    --ann-btn-fg: var(--background);
+
+    &--accent {
+        --ann-btn-bg: var(--accent);
+        --ann-btn-fg: var(--accent-foreground);
+    }
+
+    &--warning {
+        --ann-btn-bg: var(--warning);
+        --ann-btn-fg: var(--warning-foreground);
+    }
+
+    &--success {
+        --ann-btn-bg: var(--success);
+        --ann-btn-fg: var(--success-foreground);
+    }
+
+    &__icon {
+        display: block;
+        width: 28px;
+        height: 28px;
+        margin-bottom: 12px;
+        color: var(--foreground);
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+
+    &__text {
+        margin: 0;
+        color: var(--foreground);
+        font-size: 15px;
+        line-height: 1.5;
+        white-space: pre-line;
+    }
+
+    &__link {
+        display: block;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--foreground);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    &__countdown {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .site-announce__button.site-announce-popup__button {
+        --ann-fg: var(--foreground);
+
+        flex: 1 1 0;
+        justify-content: center;
+        height: 40px;
+    }
+}

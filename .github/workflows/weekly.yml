@@ -1,0 +1,65 @@
+name: Weekly
+
+# What is too slow for every push, once a week and on demand: coverage of all
+# suites merged into one report, the databases shared hostings still run, the
+# PHP versions newer than the shipped image, and the system level, which a week
+# of new advisories and base-image updates can break without a single commit.
+
+on:
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Coverage
+    uses: ./.github/workflows/integration.yml
+    with:
+      coverage: true
+      databases: >-
+        [{"name": "MySQL 8.4", "image": "mysql:8.4", "health": "mysqladmin ping -h 127.0.0.1"}]
+
+  hosting-databases:
+    name: Hosting databases
+    uses: ./.github/workflows/integration.yml
+    with:
+      databases: >-
+        [
+          {"name": "MySQL 8.0", "image": "mysql:8.0", "health": "mysqladmin ping -h 127.0.0.1"},
+          {"name": "MariaDB 10.11", "image": "mariadb:10.11", "health": "healthcheck.sh --connect --innodb_initialized"}
+        ]
+
+  system:
+    name: System
+    uses: ./.github/workflows/system.yml
+
+  newer-php:
+    name: Unit (PHP ${{ matrix.php-version }})
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Past the image's 8.3: what a host that upgraded PHP first would meet.
+        php-version: ['8.4', '8.5']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP and dependencies
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: ${{ matrix.php-version }}
+
+      - name: Unit tests
+        run: php tests/parallel.php unit -- --exclude-group requires-modules

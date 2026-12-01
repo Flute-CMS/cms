@@ -1,0 +1,49 @@
+// Secondary fields folded under a quiet summary line, inside forms and modals.
+.flute-disclosure {
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-fill);
+
+    &__summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--ui-color-text-muted);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            color: var(--ui-color-text);
+        }
+    }
+
+    &__chevron {
+        width: 13px;
+        height: 13px;
+        transition: rotate var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+    }
+
+    &[open] &__chevron {
+        rotate: 90deg;
+    }
+
+    &__hint {
+        margin-left: auto;
+        font-weight: 400;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+        padding: 4px 14px 14px;
+    }
+}

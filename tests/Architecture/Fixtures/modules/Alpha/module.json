@@ -1,0 +1,10 @@
+{
+    "name": "Alpha",
+    "description": "Fixture module Alpha",
+    "version": "1.0.0",
+    "dependencies": {
+        "modules": {
+            "Beta": "^1.0.0"
+        }
+    }
+}

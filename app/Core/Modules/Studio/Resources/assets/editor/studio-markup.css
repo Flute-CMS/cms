@@ -1,0 +1,97 @@
+.studio-ai__review-note,
+.studio-ai__hint {
+    margin: 0 var(--ui-space-3) var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-xs);
+}
+
+.studio-ai__hint a {
+    color: var(--ui-color-accent);
+}
+
+.studio-ai__review-actions {
+    flex-wrap: wrap;
+}
+
+.studio-publish__theme {
+    padding: var(--ui-space-2);
+}
+
+.studio-publish__theme .label {
+    color: var(--ui-color-text);
+}
+
+.studio-sudo .flute-confirm__backdrop {
+    display: none;
+}
+
+.studio-sudo .flute-confirm__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+}
+
+.studio-sudo .flute-confirm__title,
+.studio-sudo .flute-confirm__message,
+.studio-sudo .flute-confirm__error {
+    margin: 0;
+}
+
+.studio-sudo .flute-confirm__title {
+    font-size: var(--ui-font-size-lg);
+    font-weight: var(--ui-font-weight-semibold);
+}
+
+.studio-sudo .flute-confirm__message {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-sudo .flute-confirm__error {
+    color: var(--danger);
+    font-size: var(--ui-font-size-xs);
+}
+
+.studio-sudo .flute-confirm__error:empty {
+    display: none;
+}
+
+.studio-sudo .flute-confirm__input,
+.studio-sudo .flute-confirm__btn {
+    height: var(--ui-control-h);
+    padding-inline: var(--ui-space-3);
+    border: 0;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-sudo .flute-confirm__input:focus-visible {
+    outline: calc(2 * var(--ui-border-hairline)) solid var(--ui-color-accent);
+    outline-offset: var(--ui-border-hairline);
+}
+
+.studio-sudo .flute-confirm__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ui-space-1);
+}
+
+.studio-sudo .flute-confirm__btn {
+    cursor: pointer;
+}
+
+.studio-sudo .flute-confirm__btn:hover {
+    background: var(--ui-color-fill-hover);
+}
+
+.studio-sudo .flute-confirm__btn--primary {
+    background: var(--ui-color-accent);
+    color: var(--ui-color-accent-contrast);
+}
+
+.studio-sudo .flute-confirm__btn--primary:hover {
+    background: var(--ui-color-accent-hover);
+}

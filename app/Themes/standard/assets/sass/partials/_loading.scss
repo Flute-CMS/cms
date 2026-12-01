@@ -1,4 +1,4 @@
-﻿#nprogress {
+#nprogress {
     pointer-events: none;
 }
 
@@ -47,8 +47,8 @@
     border-left-color: var(--accent);
     border-radius: 50%;
 
-    -webkit-animation: nprogress-spinner 400ms linear infinite;
-    animation: nprogress-spinner 400ms linear infinite;
+    -webkit-animation: nprogress-spinner var(--duration-400) linear infinite;
+    animation: nprogress-spinner var(--duration-400) linear infinite;
 }
 
 .nprogress-custom-parent {
@@ -93,5 +93,32 @@ html[data-theme=light] {
 
     100% {
         transform: rotate(360deg);
+    }
+}
+// Navigation feedback (htmx-progress.js): content dims only when loading takes longer than a blink.
+html[data-navigating] #main {
+    opacity: 0.55;
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard) var(--motion-duration-base);
+    pointer-events: none;
+}
+
+#main {
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+[data-nav-busy] {
+    pointer-events: none;
+}
+
+[data-nav-busy],
+a[aria-busy="true"],
+button[aria-busy="true"] {
+    cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-navigating] #main,
+    #main {
+        transition: none;
     }
 }

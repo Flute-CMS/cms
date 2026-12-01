@@ -1,0 +1,2539 @@
+// Layout only: message internals come from the assistant kit in _ai.scss; this file gives it a screen.
+
+// Savebar reserves and #screen-container's bottom reserve are wrong when the screen is the viewport: zeroed here.
+body .flute-shell__wrap:has(.flute-aip) {
+    --shell-wrap-pad-x: 0px;
+    --shell-wrap-pad-y: 0px;
+    --shell-wrap-pad-b: 0px;
+    max-width: none;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+}
+
+body #screen-container.flute-ui-page:has(.flute-aip) {
+    padding-bottom: 0;
+}
+
+// `clip`, not `hidden`: a hidden box is scrollable, and a focus scroll in a long thread would drag both rails.
+.flute-shell__main:has(.flute-aip) {
+    overflow: clip;
+
+    .flute-shell__aura {
+        display: none;
+    }
+
+    .flute-shell__footer {
+        display: none;
+    }
+}
+
+.flute-shell__body:has(#screen-container .flute-aip) .flute-shell__nav,
+.flute-shell__body:has(#screen-container .flute-aip) .flute-shell__nav-scrim,
+.flute-shell__main:has(.flute-aip) .flute-shell__bar {
+    display: none;
+}
+
+.flute-aip__dock > * {
+    position: relative;
+    z-index: 1;
+}
+
+.flute-ui-page:has(.flute-aip) {
+    display: flex;
+    flex: 1;
+    // Without it a long nowrap chip sets the min-content width and a phone scrolls sideways.
+    min-width: 0;
+    min-height: 0;
+    gap: 0;
+}
+
+.flute-aip {
+    --aip-side: 260px;
+    --aip-aside: 288px;
+    --aip-col: 46rem;
+
+    // Height comes from the flex chain, not a viewport calc: the top bar and debug bar change it.
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    color: var(--ui-color-text);
+}
+
+.flute-aip__side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 0 0 var(--aip-side);
+    width: var(--aip-side);
+    min-width: 0;
+    padding: 8px 8px 8px;
+    border-right: 1px solid var(--ui-line);
+    background: transparent;
+    overflow: hidden;
+    transition: flex-basis var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                width var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                padding var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+
+.flute-aip.is-side-closed .flute-aip__side {
+    flex-basis: 0;
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-right-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.flute-aip__side-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 0 0 8px;
+}
+
+.flute-aip__side-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ai-fs);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ui-color-text);
+}
+
+// Author display beats UA [hidden]: !important is deliberate, since hidden must mean absent here.
+.flute-aip [hidden] {
+    display: none !important;
+}
+
+.flute-shell .flute-aip__iconbtn {
+    display: grid;
+    place-items: center;
+    width: var(--ai-h);
+    height: var(--ai-h);
+    flex: 0 0 var(--ai-h);
+    border: 0;
+    border-radius: var(--ai-r);
+    background: transparent;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                scale var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+
+    &:active {
+        scale: 0.94;
+    }
+}
+
+.flute-aip__bar-side {
+    display: none;
+}
+
+.flute-aip.is-side-closed .flute-aip__bar-side {
+    display: grid;
+}
+
+.flute-aip__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.flute-shell .flute-aip__action {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 30px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text);
+    font-size: var(--ai-fs);
+    font-family: inherit;
+    font-weight: 450;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        color: var(--ui-color-text-muted);
+    }
+
+    span {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    kbd {
+        flex: 0 0 auto;
+        padding: 2px 6px;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text-muted);
+        font-family: var(--ui-font-mono);
+        font-size: var(--ai-fs-xs);
+        opacity: 0;
+        transition: opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+    }
+
+    &:hover {
+        background: var(--ui-color-fill);
+
+        svg {
+            color: var(--ui-color-text);
+        }
+
+        kbd {
+            opacity: 1;
+        }
+    }
+}
+
+.flute-aip__action-count {
+    flex: 0 0 auto;
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: var(--fui-radius-pill);
+    background: color-mix(in srgb, var(--ui-color-accent) 20%, transparent);
+    color: var(--ui-color-accent);
+    font-size: var(--ai-fs-xs);
+    font-style: normal;
+    font-weight: 600;
+    text-align: center;
+}
+
+.flute-aip__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    margin: 2px 0;
+    padding: 0 8px;
+    border-radius: var(--ai-r);
+    background: var(--ui-color-fill);
+    border: 1px solid transparent;
+    transition: border-color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        color: var(--ui-color-text-muted);
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        border: 0;
+        background: none;
+        color: var(--ui-color-text);
+        font-size: var(--ai-fs);
+        font-family: inherit;
+    }
+
+    input::placeholder {
+        color: var(--ui-color-text-muted);
+    }
+
+    // The shell's 2px focus outline reads as an error on a filled field, so the field draws its own focus state.
+    input:focus,
+    input:focus-visible {
+        outline: none;
+    }
+
+    &:focus-within {
+        border-color: var(--ui-color-border-strong);
+        background: var(--ui-tone-1);
+    }
+}
+
+.flute-aip__runs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0 4px;
+    border-bottom: 1px solid var(--ui-line);
+}
+
+.flute-aip__runs-head {
+    padding: 0 8px 4px;
+    font-size: var(--ai-fs-sm);
+    font-weight: 600;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-shell .flute-aip__run {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text);
+    font-size: var(--ai-fs);
+    text-align: left;
+    cursor: pointer;
+
+    span {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        background: var(--ui-tone-1);
+    }
+}
+
+.flute-shell .flute-aip__run .flute-aip__run-bot {
+    flex: 0 0 20px;
+    height: 20px;
+    overflow: visible;
+}
+
+.flute-aip__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 4px;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: transparent;
+        border-radius: var(--fui-radius-pill);
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+        background: var(--ui-color-border-strong);
+    }
+}
+
+.flute-aip__group {
+    padding: 12px 8px 4px;
+    font-size: var(--ai-fs-sm);
+    font-weight: 500;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-shell .flute-aip__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ai-fs);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    &:hover {
+        background: var(--ui-tone-1);
+        color: var(--ui-color-text);
+    }
+
+    &.is-active {
+        background: var(--ui-tone-1);
+        box-shadow: var(--ui-shadow-hairline);
+        color: var(--ui-color-text);
+    }
+}
+
+.flute-aip__item-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-aip__item-acts {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    translate: 0 -50%;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    padding-left: 16px;
+    border-radius: var(--ai-r);
+    // The title slides under the icons, so it has to fade out beneath them.
+    background: linear-gradient(90deg, transparent, var(--ui-tone-1) 16px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+
+.flute-aip__item:hover .flute-aip__item-acts,
+.flute-aip__item:focus-within .flute-aip__item-acts,
+.flute-aip__item.is-confirming .flute-aip__item-acts {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+// While renaming, the field owns the row: hover actions would squeeze the input into a sliver.
+.flute-aip__item:has(.flute-aip__rename) .flute-aip__item-acts {
+    display: none;
+}
+
+.flute-aip__item-act {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: var(--fui-radius-xs);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ai-fs-sm);
+    white-space: nowrap;
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    &[data-ai-confirm-yes],
+    &[data-ai-confirm-no] {
+        width: auto;
+        font-weight: 550;
+    }
+
+    &[data-ai-confirm-yes] {
+        color: var(--ai-c-danger);
+    }
+
+    &:hover {
+        background: var(--ui-color-hairline);
+        color: var(--ui-color-text);
+    }
+
+    &.is-danger:hover {
+        background: color-mix(in srgb, var(--ai-c-danger) 14%, transparent);
+        color: var(--ai-c-danger);
+    }
+}
+
+.flute-aip__item.is-pinned .flute-aip__item-act[data-ai-dialog-pin] {
+    color: var(--ui-color-accent);
+}
+
+.flute-aip__item.is-confirming {
+    background: color-mix(in srgb, var(--ai-c-danger) 10%, transparent);
+}
+
+.flute-aip__rename {
+    width: 100%;
+    height: 26px;
+    padding: 0 8px;
+    margin: -3px 0;
+    border: 1px solid transparent;
+    border-radius: var(--ai-r-xs);
+    background: var(--ui-color-fill-hover);
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: var(--ai-fs);
+
+    &:focus,
+    &:focus-visible {
+        outline: none;
+        border-color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-aip__empty {
+    padding: 20px 12px 10px;
+    text-align: center;
+    font-size: var(--ai-fs);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__bone {
+    height: 30px;
+    margin-bottom: 1px;
+    border-radius: var(--ai-r);
+    background: linear-gradient(
+        90deg,
+        var(--ui-tone-1) 0%,
+        var(--ui-color-fill) 50%,
+        var(--ui-tone-1) 100%
+    );
+    background-size: 200% 100%;
+    animation: flute-aip-bone 1.2s linear infinite;
+
+    &:nth-child(3n + 1) { width: 84%; }
+    &:nth-child(3n + 2) { width: 68%; }
+    &:nth-child(3n + 3) { width: 92%; }
+}
+
+@keyframes flute-aip-bone {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-aip__bone {
+        animation: none;
+    }
+}
+
+.flute-shell .flute-aip__plan {
+    max-width: 190px;
+
+    span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &.is-off .flute-shell__ai-top-dot {
+        background: var(--ui-color-text-muted);
+    }
+
+    &.is-warn .flute-shell__ai-top-dot {
+        background: var(--ai-c-warn);
+    }
+}
+
+.flute-aip__main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.flute-aip__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--ui-motion-duration-base) var(--ui-motion-ease-standard);
+}
+
+.flute-aip.is-chatting .flute-aip__bar {
+    border-bottom-color: var(--ui-color-hairline);
+}
+
+.flute-shell .flute-aip__exit {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    height: var(--ai-h);
+    padding: 0 10px 0 7px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: var(--ui-color-control);
+    box-shadow: var(--ui-shadow-btn);
+    color: var(--ui-color-text);
+    font-size: var(--ai-fs);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                border-color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        color: var(--ui-color-text-muted);
+        transition: color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+    }
+
+    &:hover {
+        background: var(--ui-color-fill);
+
+        svg {
+            color: var(--ui-color-text);
+        }
+    }
+
+    &:active {
+        scale: 0.98;
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-shell .flute-aip__exit span {
+        display: none;
+    }
+
+    .flute-shell .flute-aip__exit {
+        padding: 0 7px;
+    }
+}
+
+.flute-aip__titlewrap {
+    margin: 0;
+    min-width: 0;
+    max-width: min(48ch, 100%);
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.flute-shell button.flute-aip__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+    height: var(--ai-h);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text);
+    font-family: inherit;
+    font-size: var(--ai-fs);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        background: var(--ui-color-fill);
+    }
+
+    &:disabled {
+        cursor: default;
+        background: none;
+
+        .flute-aip__tool-caret {
+            display: none;
+        }
+    }
+}
+
+.flute-aip__title-input {
+    width: min(48ch, 100%);
+    height: var(--ai-h);
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--ai-r);
+    background: var(--ui-color-fill-hover);
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: var(--ai-fs);
+    font-weight: 600;
+    outline: none;
+}
+
+.flute-aip__pop--left {
+    left: 0;
+    right: auto;
+}
+
+.flute-aip__popwrap {
+    position: relative;
+}
+
+.flute-aip__pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 40;
+}
+
+// The menu brings its own padding: the popover shell must not add a second one.
+.flute-aip__pop:has(> .flute-shell__pop-menu) {
+    width: 208px;
+    padding: 0;
+}
+
+.flute-aip__pop .flute-shell__pop-menu {
+    padding: 4px;
+}
+
+.flute-aip__pop .flute-shell__pop-item {
+    gap: 8px;
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: var(--ai-fs);
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.flute-aip__box .flute-aip__pop {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: auto;
+}
+
+.flute-aip [data-ai-pop='ai-plan'] { width: 300px; }
+
+.flute-aip__box .flute-aip__pop--right {
+    left: auto;
+    right: 0;
+}
+
+// The shell's phone rule spans popovers across the viewport; the bar's own `absolute` must not undo it.
+@media (max-width: 640px) {
+    .flute-aip__box .flute-aip__popwrap { position: static; }
+
+    .flute-shell .flute-aip__box .flute-aip__pop.flute-aimenu {
+        left: 0;
+        right: 0;
+        width: auto;
+    }
+
+    .flute-aip__pop:not(.flute-aip__box *) {
+        position: fixed;
+        top: calc(var(--shell-top-h) + 6px);
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+}
+
+.flute-aip__ring {
+    flex: 0 0 auto;
+}
+
+// Bar-corner menus open downward: the composer-local override does not apply here.
+// Plan quotas measure a subscription this install lacks: only session and context stay here.
+.flute-aip.is-byok [data-ai-plan-limits] {
+    display: none;
+}
+
+.flute-aip__meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.flute-aip__thread {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 24px max(16px, calc(50% - var(--aip-col) / 2)) 24px;
+    // No smooth scroll-behavior: shell-ai-scroll.js follows the stream every frame, and smooth would fight it.
+
+    &::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: transparent;
+        border-radius: var(--fui-radius-pill);
+        transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+        background: var(--ui-color-border-strong);
+    }
+}
+
+.flute-aip:not(.is-chatting) .flute-aip__thread {
+    justify-content: flex-end;
+    padding-bottom: 0;
+}
+
+.flute-aip:not(.is-chatting) .flute-aip__dock {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+}
+
+.flute-aip__hero {
+    text-align: center;
+    padding: 0 0 20px;
+    animation: flute-aip-rise var(--ui-motion-duration-slow) var(--ai-ease-pop) both;
+}
+
+// The greeting waits for the archive: showing it and then yanking it away is the reload users complained about.
+// visibility, not display: the composer is centred against this block, and hiding it would make it jump.
+.flute-aip.is-booting .flute-aip__hero {
+    visibility: hidden;
+}
+
+.flute-aip__backdrop {
+    --aibg-back: var(--ui-color-bg);
+    --aibg-soft: color-mix(in oklab, var(--ui-color-accent) 20%, var(--ui-color-bg));
+    --aibg-ink: color-mix(in oklab, var(--ui-color-text) 10%, var(--ui-color-bg));
+    --aibg-accent: color-mix(in oklab, var(--ui-color-accent) 10%, var(--ui-color-text) 6%);
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black 30%, transparent 88%);
+    opacity: 0;
+    transition: opacity var(--dur-5) var(--ease-out);
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    &.is-live { opacity: 1; }
+}
+
+[data-theme="light"] .flute-aip__backdrop {
+    --aibg-soft: oklch(from var(--ui-color-accent) .92 .06 h);
+    --aibg-ink: oklch(from var(--ui-color-accent) .96 .035 calc(h + 34));
+    --aibg-accent: oklch(from var(--ui-color-accent) .9 .07 calc(h - 14));
+}
+
+.flute-aip.is-chatting,
+.flute-aip.is-booting,
+.flute-aip.is-sched,
+.flute-aip.is-memory {
+    .flute-aip__backdrop { opacity: 0; }
+}
+
+.flute-aip__bar,
+.flute-aip__thread,
+.flute-aip__dock {
+    position: relative;
+    z-index: 1;
+}
+
+.flute-aip__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--ui-color-text);
+}
+
+@keyframes flute-aip-rise {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.flute-aip__dock {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px max(16px, calc(50% - var(--aip-col) / 2)) 12px;
+}
+
+.flute-aip.is-chatting .flute-aip__dock::before {
+    content: '';
+    position: absolute;
+    inset: -40px 0 100% 0;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--ui-color-bg), transparent);
+}
+
+.flute-aip__live {
+    animation: flute-aip-rise var(--ui-motion-duration-base) var(--ai-ease-pop) both;
+}
+
+.flute-aip__box {
+    width: 100%;
+    padding: 10px 8px 8px 12px;
+    border: 0;
+    border-radius: var(--fui-radius-xl);
+    background: var(--ui-tone-1);
+    box-shadow: 0 0 0 1px var(--ui-line), var(--ui-shadow-lg);
+    cursor: text;
+    transition: box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.flute-aip:not(.is-chatting) .flute-aip__input {
+    min-height: 48px;
+}
+
+.flute-aip__box:focus-within {
+    box-shadow: 0 0 0 1px var(--ui-line-strong), var(--ui-shadow-lg);
+}
+
+.flute-shell .flute-aip__input {
+    max-height: 240px;
+    padding: 2px 2px 8px;
+    font-size: var(--ai-fs-prose);
+    line-height: var(--ai-lh-prose);
+    scrollbar-width: thin;
+
+    // The box shows focus; the field inside it never draws its own ring.
+    &:focus,
+    &:focus-visible {
+        outline: none;
+        box-shadow: none;
+    }
+}
+
+.flute-aip__tool-select {
+    display: inline-flex;
+    width: auto;
+
+    .flute-sel {
+        --sel-h: var(--ai-h);
+        --sel-r: var(--ai-r);
+        --sel-pad-x: 8px;
+        --sel-size: var(--ai-fs-sm);
+        --sel-bg: transparent;
+        --sel-bg-open: var(--ui-color-fill);
+        --sel-border: transparent;
+        --sel-border-hover: transparent;
+        --sel-border-focus: transparent;
+        --sel-fg: var(--ui-color-text-muted);
+        width: auto;
+        min-width: 0;
+    }
+
+    .flute-sel__trigger {
+        width: auto;
+        gap: 6px;
+        padding-right: var(--sel-pad-x);
+        font-weight: 500;
+        white-space: nowrap;
+
+        &:hover:not([aria-disabled='true']) {
+            background: var(--ui-color-fill);
+            color: var(--ui-color-text);
+        }
+    }
+
+    .flute-sel.is-open .flute-sel__trigger {
+        box-shadow: none;
+        color: var(--ui-color-text);
+    }
+
+    .flute-sel__trigger .flute-sel__icon {
+        color: inherit;
+    }
+
+    .flute-sel__label {
+        flex: 0 1 auto;
+        max-width: 148px;
+    }
+
+    .flute-sel__chev {
+        width: 12px;
+        height: 12px;
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+}
+
+.flute-sel__option-desc.flute-aimode__desc {
+    max-width: 280px;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.flute-aip__tool-select.is-open-access .flute-sel__label::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--ui-color-caution);
+}
+
+.flute-aip__mode-label {
+    font-size: var(--ai-fs);
+    font-weight: 550;
+}
+
+.flute-aip button.flute-shell__ai-send {
+    width: 30px;
+    height: 30px;
+    margin-left: 2px;
+    border-radius: var(--fui-radius-pill);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text-muted);
+    transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+    &:active { scale: 1; transform: scale(var(--press-scale)); }
+
+    svg { transition: transform var(--dur-2) var(--ease-out); }
+}
+
+.flute-aip .flute-shell__ai-send svg {
+    width: 15px;
+    height: 15px;
+}
+
+.flute-aip__hints {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+
+    kbd {
+        padding: 2px 5px;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill);
+        font-family: var(--ui-font-mono);
+        font-size: var(--ai-fs-xs);
+    }
+}
+
+@media (max-width: 900px) {
+    .flute-aip__hints {
+        display: none;
+    }
+}
+
+// Doubled selector: the kit's jump-button anchor (0-2-1) would otherwise win; this one sits centred above the composer.
+.flute-aip button.flute-aip__jump {
+    top: -34px;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    z-index: 3;
+}
+
+.flute-aip.is-chatting .flute-aip__ideas,
+.flute-aip.is-chatting .flute-aip__fineprint {
+    display: none;
+}
+
+.flute-aip__ideas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 0 0;
+}
+
+.flute-aip__fineprint {
+    display: none;
+}
+
+.flute-aip__fineprint {
+    margin: 0;
+    text-align: center;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__offline {
+    display: none;
+}
+
+.flute-aip.is-offline .flute-aip__offline {
+    display: flex;
+}
+
+.flute-aip.has-draft button.flute-shell__ai-send {
+    background: var(--ui-color-accent);
+    color: var(--ui-color-accent-contrast);
+
+    &:hover { background: var(--ui-color-accent-hover); }
+}
+
+.flute-aip.is-busy:not(.has-draft) button.flute-shell__ai-send {
+    background: var(--ui-color-text);
+    color: var(--ui-color-bg);
+
+    .flute-shell__ai-send-stop { fill: currentColor; }
+}
+
+.flute-aip.is-busy .flute-shell__ai-send-go,
+.flute-aip.is-busy.has-draft .flute-shell__ai-send-stop {
+    display: none;
+}
+
+.flute-aip.is-busy .flute-shell__ai-send-stop,
+.flute-aip.is-busy.has-draft .flute-shell__ai-send-go {
+    display: block;
+}
+
+.flute-aip.is-offline button.flute-shell__ai-send,
+.flute-aip.is-exhausted button.flute-shell__ai-send {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+// Wraps by its own width, not the window's: the same line lives in the narrow dock on a wide screen.
+.flute-aip__notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--ai-r-lg);
+    background: var(--ui-tone-1);
+}
+
+.flute-aip__notice-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 260px;
+    min-width: 0;
+
+    b {
+        font-size: var(--ai-fs);
+        font-weight: 600;
+        color: var(--ui-color-text);
+    }
+
+    small {
+        font-size: var(--ai-fs);
+        line-height: 1.45;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-aip.is-locked .flute-aip__box {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.flute-aip.is-locked .flute-aip__box [data-ai-mic] {
+    pointer-events: auto;
+}
+
+.flute-aip__tools,
+.flute-aip__lead {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.flute-shell .flute-aip__tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--ai-h);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text-muted);
+    font-family: inherit;
+    font-size: var(--ai-fs-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    &:hover {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+
+    &--icon {
+        padding: 0;
+        width: var(--ai-h);
+        justify-content: center;
+    }
+}
+
+.flute-aip__tool-mark {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+}
+
+.flute-aip__tool--icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.flute-aip__tool-caret {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 12px;
+    opacity: 0.6;
+}
+
+.flute-aip__tool-sep {
+    width: 1px;
+    height: 16px;
+    flex: 0 0 1px;
+    margin: 0 4px;
+    background: var(--ui-color-hairline);
+}
+
+.flute-shell .flute-aip__tool.is-open-access {
+    color: var(--ai-c-amber);
+
+    .flute-aip__tool-mark {
+        color: var(--ai-c-amber);
+    }
+}
+
+.flute-aip__pop-note {
+    margin: 0 0 10px;
+    font-size: var(--ai-fs);
+    line-height: 1.5;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.flute-aip__file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 5px 5px;
+    border-radius: var(--ai-r);
+    background: var(--ui-color-fill);
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+
+    img {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--fui-radius-xs);
+        object-fit: cover;
+    }
+}
+
+.flute-shell .flute-aip__file-off {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: var(--fui-radius-2xs);
+    background: none;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+
+    svg {
+        width: 10px;
+        height: 10px;
+    }
+
+    &:hover {
+        background: var(--ui-color-hairline);
+        color: var(--ui-color-text);
+    }
+}
+
+.flute-aip__file-note {
+    align-self: center;
+    font-size: var(--ai-fs-sm);
+    color: var(--ai-c-danger);
+}
+
+.flute-aip.is-dropping .flute-aip__box {
+    border-color: var(--ui-color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-color-accent) 16%, transparent);
+}
+
+.flute-aip.is-sched .flute-aip__thread,
+.flute-aip.is-sched .flute-aip__dock {
+    display: none;
+}
+
+.flute-aip__sched {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px max(16px, calc(50% - var(--aip-col) / 2)) 40px;
+    animation: flute-aip-rise var(--ui-motion-duration-base) var(--ai-ease-pop) both;
+}
+
+.flute-aip__sched-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.flute-aip__sched-head {
+    text-align: center;
+    padding-bottom: 20px;
+
+    h2 {
+        margin: 0 0 6px;
+        font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--ui-color-text);
+    }
+
+    p {
+        // The admin reset pins `p` to the left, so centring is restated here.
+        margin: 0 auto;
+        max-width: 40rem;
+        text-align: center;
+        font-size: var(--ai-fs-prose);
+        line-height: 1.5;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-aip__sched-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.flute-aip__sched-search {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    background: var(--ui-tone-1);
+}
+
+.flute-aip__sched-section {
+    margin: 16px 0 6px;
+    font-size: var(--ai-fs-sm);
+    font-weight: 500;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__sched-ideas {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.flute-shell .flute-aip__preset {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    > svg {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 15px;
+        margin-top: 2px;
+        color: var(--ui-color-text-muted);
+    }
+
+    &:hover {
+        background: var(--ui-color-fill);
+    }
+}
+
+.flute-aip__preset-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    b {
+        font-size: var(--ai-fs);
+        font-weight: 600;
+        color: var(--ui-color-text);
+    }
+
+    em {
+        margin-left: 6px;
+        font-style: normal;
+        font-weight: 400;
+        color: var(--ui-color-text-muted);
+    }
+
+    small {
+        font-size: var(--ai-fs);
+        line-height: 1.45;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-aip__sched-manual {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--ui-color-hairline);
+
+    > summary {
+        list-style: none;
+        cursor: pointer;
+        font-size: var(--ai-fs);
+        color: var(--ui-color-text-muted);
+    }
+
+    > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    > summary:hover {
+        color: var(--ui-color-text);
+    }
+
+    &[open] > summary {
+        margin-bottom: 14px;
+    }
+}
+
+.flute-aip__sheet-empty {
+    margin: 0;
+    padding: 10px 0 4px;
+    font-size: var(--ai-fs);
+    color: var(--ui-color-text-muted);
+}
+
+@keyframes flute-aip-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.flute-aip__sched-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.flute-aip__schedrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 6px 12px;
+    border-radius: var(--ai-r-lg);
+    background: var(--ui-tone-1);
+
+    &.is-off {
+        opacity: 0.55;
+    }
+}
+
+.flute-aip__schedrow-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 260px;
+    min-width: 0;
+
+    b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--ai-fs);
+        font-weight: 500;
+    }
+
+    small {
+        font-size: var(--ai-fs-sm);
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-shell .flute-aip__sched-act {
+    display: grid;
+    place-items: center;
+    width: var(--ai-h);
+    height: var(--ai-h);
+    flex: 0 0 var(--ai-h);
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    &:hover {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+
+    &.is-on {
+        color: var(--ai-c-ok);
+    }
+
+    &.is-danger:hover {
+        background: color-mix(in srgb, var(--ai-c-danger) 14%, transparent);
+        color: var(--ai-c-danger);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+}
+
+.flute-aip__sched-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ui-color-hairline);
+}
+
+.flute-aip__field-row {
+    display: flex;
+    gap: 12px;
+
+    > .flute-field {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    .flute-aip__field-row {
+        flex-wrap: wrap;
+    }
+}
+
+.flute-aip__sheet-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.flute-aip__sched-error {
+    font-size: var(--ai-fs-xs);
+    color: var(--ai-c-danger);
+}
+
+@media (max-width: 1000px) {
+    .flute-aip {
+        --aip-side: 232px;
+    }
+}
+
+@media (max-width: 640px) {
+    // iOS zooms when a focused field is under 16px; the kit sets this earlier, so the page restates it.
+    .flute-aip__input {
+        font-size: 16px;
+        max-height: 140px;
+    }
+
+    .flute-aip__tools [data-ai-model-label],
+    .flute-aip__tools .flute-aip__tool-caret,
+    .flute-aip__tool-sep {
+        display: none;
+    }
+
+    .flute-aip__tool-select .flute-sel__label {
+        max-width: 132px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+@media (max-width: 780px) {
+    // The rail becomes an overlay on a phone; over the thread it cannot be transparent, or messages read through it.
+    .flute-aip__side {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 30;
+        background: var(--ui-tone-0);
+        box-shadow: var(--ui-elev-modal);
+    }
+
+    .flute-aip {
+        position: relative;
+    }
+
+    .flute-aip__bar-side {
+        display: grid;
+    }
+
+    .flute-aip__thread,
+    .flute-aip__dock {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}
+
+.flute-aip__aside {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 var(--aip-aside);
+    width: var(--aip-aside);
+    min-width: 0;
+    padding: 8px 8px 8px;
+    border-left: 1px solid var(--ui-line);
+    overflow: hidden;
+    transition: flex-basis var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                width var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                padding var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+
+.flute-aip:not(.is-aside-open) .flute-aip__aside {
+    flex-basis: 0;
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-left-color: transparent;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.flute-aip.is-aside-open .flute-aip__bar-aside {
+    color: var(--ui-color-text);
+}
+
+.flute-aip__bar-aside {
+    position: relative;
+}
+
+.flute-aip__bar-aside-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-color-accent);
+}
+
+.flute-aip__aside-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 0 6px 8px;
+}
+
+.flute-aip__aside-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--ai-fs);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ui-color-text);
+}
+
+.flute-aip__aside-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+// The dev profiler pill is fixed in the bottom-right corner, where the run panel sits: scroll the last row clear of it.
+:root:has(> #flute-devbar) .flute-aip__aside-body {
+    padding-bottom: 44px;
+}
+
+.flute-aip__aside-sec-title {
+    margin: 0 0 4px;
+    padding: 0 8px;
+    font-size: var(--ai-fs-sm);
+    font-weight: 500;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__aside-empty {
+    margin: 0;
+    padding: 24px 10px;
+    text-align: center;
+    font-size: var(--ai-fs);
+    line-height: 1.5;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__agents {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.flute-aip__artifacts {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.flute-shell .flute-aip__artifact {
+    display: block;
+    width: 100%;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text-muted);
+    font-family: inherit;
+    font-size: var(--ai-fs);
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+    &:hover {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+}
+
+.flute-aip .flute-ai-widget.is-flash {
+    animation: flute-aip-flash 1.2s var(--ui-motion-ease-standard);
+}
+
+@keyframes flute-aip-flash {
+    0%, 100% { box-shadow: var(--ui-shadow-card); }
+    25% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-color-accent) 55%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-aip .flute-ai-widget.is-flash { animation: none; }
+}
+
+.flute-aip__agent {
+    border-radius: var(--ai-r-lg);
+    background: var(--ui-tone-1);
+}
+
+.flute-shell .flute-aip__agent-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--ai-r-lg);
+    background: none;
+    color: var(--ui-color-text);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.flute-aip__agent-dot {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--ui-color-text-muted);
+}
+
+.flute-aip__agent.is-running .flute-aip__agent-dot {
+    background: var(--ui-color-accent);
+    animation: flute-aip-pulse 1.4s ease-in-out infinite;
+}
+
+.flute-aip__agent.is-done .flute-aip__agent-dot {
+    background: var(--ai-c-ok);
+}
+
+.flute-aip__agent.is-denied .flute-aip__agent-dot {
+    background: var(--ai-c-danger);
+}
+
+@keyframes flute-aip-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-aip__agent.is-running .flute-aip__agent-dot {
+        animation: none;
+    }
+}
+
+.flute-aip__agent-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    b {
+        font-size: var(--ai-fs);
+        font-weight: 550;
+        color: var(--ui-color-text);
+    }
+
+    small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--ai-fs-sm);
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-aip__agent-steps {
+    padding: 0 10px 10px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.flute-aip__agent-step {
+    font-size: var(--ai-fs-sm);
+    line-height: 1.4;
+    color: var(--ui-color-text-muted);
+}
+
+@media (max-width: 1100px) {
+    .flute-aip.is-aside-open .flute-aip__aside {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        background: var(--ui-tone-0);
+        box-shadow: var(--ui-elev-modal);
+    }
+}
+
+.flute-shell .flute-aip__unlimited[aria-pressed='true'] {
+    background: color-mix(in srgb, var(--ui-color-caution) 14%, transparent);
+    color: var(--ui-color-caution);
+}
+
+/* Confirmation of a mode with consequences ------------------------------ */
+
+// Inside .flute-shell, whose button reset outranks the kit's button classes.
+.flute-airisk .flute-confirm__panel {
+    width: min(460px, calc(100vw - 32px));
+    padding: 20px;
+}
+
+.flute-airisk .flute-confirm__title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.flute-airisk__facts {
+    margin: 16px 0 0;
+    padding: 2px 14px;
+    border-radius: var(--fui-radius-sm);
+    background: var(--ui-color-fill);
+}
+
+.flute-airisk__fact {
+    display: grid;
+    grid-template-columns: minmax(96px, 34%) 1fr;
+    gap: 12px;
+    padding: 9px 0;
+    font-size: 13px;
+    line-height: 1.45;
+
+    & + & { border-top: 1px solid var(--ui-line); }
+
+    dt { color: var(--ui-color-text-muted); }
+
+    dd {
+        margin: 0;
+        color: var(--ui-color-text);
+        text-wrap: pretty;
+    }
+}
+
+.flute-airisk__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.flute-airisk__remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+
+    input {
+        appearance: none;
+        display: grid;
+        place-content: center;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 1px solid var(--ui-line-strong);
+        border-radius: var(--fui-radius-xs);
+        cursor: pointer;
+        transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+
+        &::after {
+            content: '';
+            width: 9px;
+            height: 9px;
+            background: var(--ui-color-accent-contrast);
+            clip-path: polygon(14% 44%, 0 60%, 39% 100%, 100% 18%, 84% 3%, 39% 69%);
+            transform: scale(0);
+            transition: transform var(--dur-2) var(--ease-out);
+        }
+
+        &:checked {
+            border-color: var(--ui-color-accent);
+            background: var(--ui-color-accent);
+
+            &::after { transform: scale(1); }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.flute-shell button.flute-airisk__btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ui-color-text);
+    transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+    &:hover { background: var(--ui-color-fill-hover); }
+    &:active { transform: scale(var(--press-scale)); }
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+        outline-offset: 2px;
+    }
+
+    &.is-primary {
+        background: var(--ui-color-accent);
+        color: var(--ui-color-accent-contrast);
+
+        &:hover { background: var(--ui-color-accent-hover); }
+    }
+}
+
+@media (max-width: 480px) {
+    .flute-airisk__fact {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .flute-airisk__remember {
+        flex-basis: 100%;
+    }
+}
+
+.flute-shell .flute-aip__box {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        'files files'
+        'chips chips'
+        'input input'
+        'lead tools';
+    align-items: center;
+    column-gap: 12px;
+    min-height: 104px;
+    padding: 0 11px 11px;
+    border-radius: 20px;
+    background: color-mix(in oklab, var(--ui-color-text) 7%, var(--ui-color-bg));
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--ui-color-text) 9%, transparent),
+        inset 0 0 50px color-mix(in srgb, var(--ui-color-text) 2%, transparent);
+
+    &:focus-within {
+        box-shadow:
+            inset 0 0 0 1px color-mix(in srgb, var(--ui-color-text) 14%, transparent),
+            inset 0 0 50px color-mix(in srgb, var(--ui-color-text) 2%, transparent);
+    }
+
+    > .flute-aip__files { grid-area: files; margin: 11px 3px 0; }
+    > .flute-aichips { grid-area: chips; margin: 11px 3px 0; }
+    > .flute-aip__lead { grid-area: lead; align-self: end; }
+    > .flute-aip__tools { grid-area: tools; align-self: end; justify-content: flex-end; gap: 12px; }
+
+    > .flute-aip__input {
+        grid-area: input;
+        min-height: 0;
+        max-height: 240px;
+        padding: 20px 3px 19px;
+        font-size: 14px;
+        line-height: 16px;
+    }
+
+    > .flute-aip__input::placeholder { color: color-mix(in srgb, var(--ui-color-text) 32%, transparent); }
+    > .flute-aip__next {
+        grid-area: input;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 20px 3px 19px;
+        font-size: 14px;
+        line-height: 16px;
+        color: var(--ui-color-text-muted);
+        pointer-events: none;
+        transition: opacity var(--dur-2) var(--ease-out);
+
+        @starting-style { opacity: 0; }
+
+        &[hidden] { display: none; }
+    }
+}
+
+.has-next .flute-aip__input::placeholder,
+.flute-shell .has-next .flute-aip__box > .flute-aip__input::placeholder { color: transparent; }
+
+.flute-aip__next-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-shell button.flute-aip__next-key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-fill);
+    font-size: var(--ai-fs-sm);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ui-color-text-muted);
+    pointer-events: auto;
+    transition: color var(--dur-2) var(--ease-out);
+
+    svg { width: 13px; height: 13px; }
+
+    &:hover { color: var(--ui-color-text); }
+
+    @media (hover: none) {
+        span { display: none; }
+    }
+}
+
+.flute-shell .flute-aip :is(button.flute-aip__round, button.flute-aip__auto, button.flute-shell__ai-mic, button.flute-shell__ai-send) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 36px;
+    background: color-mix(in srgb, var(--ui-color-text) 10%, transparent);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--ui-color-text) 4%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--ui-color-text) 6%, transparent);
+    color: var(--ui-color-text);
+    opacity: 1;
+    animation: none;
+    transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+    svg { width: 16px; height: 16px; }
+
+    &:hover,
+    &[aria-expanded='true'] { background: color-mix(in srgb, var(--ui-color-text) 16%, transparent); }
+
+    &:active { transform: scale(var(--press-scale)); }
+}
+
+.flute-shell .flute-aip button.flute-aip__auto {
+    gap: 4px;
+    width: auto;
+    padding: 0 10px 0 14px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 14px;
+    color: color-mix(in srgb, var(--ui-color-text) 80%, transparent);
+}
+
+.flute-shell .flute-aip button.flute-shell__ai-mic.is-live {
+    background: color-mix(in srgb, var(--ui-color-text) 20%, transparent);
+    color: var(--ui-color-text);
+}
+
+.flute-aip__auto-icon {
+    display: none;
+}
+
+.flute-aip__auto > span {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-aip__auto-caret {
+    width: 16px;
+    height: 16px;
+    opacity: 0.4;
+}
+
+.flute-aip__auto-dot {
+    display: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-color-caution);
+}
+
+.flute-aip.is-unlimited .flute-aip__auto-dot,
+.flute-aip__box.is-open-access .flute-aip__auto-dot {
+    display: block;
+}
+
+.flute-shell .flute-aip button.flute-shell__ai-send {
+    position: relative;
+
+    svg {
+        position: absolute;
+        inset: 0;
+        width: 18px;
+        height: 18px;
+        margin: auto;
+        transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+    }
+
+    &:active { transform: scale(var(--press-scale)); }
+}
+
+.flute-shell .flute-aip.has-draft button.flute-shell__ai-send,
+.flute-shell .flute-aip.is-busy button.flute-shell__ai-send {
+    background: var(--ui-color-text);
+    color: var(--ui-color-bg);
+    opacity: 1;
+}
+
+.flute-aip__ctxline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--ui-color-text-muted);
+
+    &[hidden] { display: none; }
+
+    > span:first-child {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    button {
+        flex: 0 0 auto;
+        padding: 0;
+        background: none;
+        font: inherit;
+        color: var(--ui-color-text-muted);
+        text-decoration: underline;
+        text-decoration-color: var(--ui-line-strong);
+        text-underline-offset: 3px;
+        cursor: pointer;
+
+        &:hover { color: var(--ui-color-text); }
+    }
+}
+
+.flute-aip.is-chatting .flute-aip__ctxline { display: none; }
+
+.flute-shell .flute-aip__pop.flute-aimenu {
+    width: 288px;
+    max-width: calc(100vw - 32px);
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--ui-menu-bg);
+    box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.06),
+        0 2px 6px rgb(0 0 0 / 0.05),
+        0 4px 42px rgb(0 0 0 / 0.24),
+        inset 0 0 0 1px color-mix(in srgb, var(--ui-color-text) 4%, transparent),
+        inset 0 1px 0 color-mix(in srgb, var(--ui-color-text) 3%, transparent);
+}
+
+.flute-aimenu__label {
+    padding: 6px 10px 4px;
+    font-size: 12px;
+    line-height: 16px;
+    color: color-mix(in srgb, var(--ui-color-text) 45%, transparent);
+}
+
+.flute-shell .flute-aimenu__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 32px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: none;
+    text-align: left;
+    color: var(--ui-color-text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-1) var(--ease-out);
+
+    &:hover,
+    &[role='menuitemradio'][aria-checked='true'] { background: color-mix(in srgb, var(--ui-color-text) 7%, transparent); }
+
+    &.is-link { min-height: 28px; padding-top: 2px; padding-bottom: 6px; }
+}
+
+.flute-aimenu__icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aimenu__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+
+    b {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    small {
+        font-size: 12px;
+        line-height: 16px;
+        color: color-mix(in srgb, var(--ui-color-text) 50%, transparent);
+    }
+}
+
+.flute-aimenu__row[data-ai-unlimited] { margin-top: 4px; }
+
+.flute-aimenu__check {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    visibility: hidden;
+}
+
+.flute-aimenu__row[aria-checked='true'] .flute-aimenu__check,
+.flute-aimenu__row.is-checked .flute-aimenu__check {
+    visibility: visible;
+}
+
+.flute-aimenu__switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 16px;
+    border-radius: 8px;
+    background: var(--ui-color-fill-hover);
+    transition: background-color var(--dur-2) var(--ease-out);
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--ui-tone-0);
+        box-shadow: var(--ui-shadow-btn);
+        transition: transform var(--dur-2) var(--ease-out);
+    }
+}
+
+.flute-aimenu__row:is([aria-checked='true'], [aria-pressed='true']) .flute-aimenu__switch {
+    background: var(--ui-color-text);
+
+    &::after { transform: translateX(12px); }
+}
+
+.flute-aimenu__recent {
+    display: flex;
+    flex-direction: column;
+
+    &:empty::before {
+        content: attr(data-empty);
+        padding: 4px 10px 8px;
+        font-size: 12px;
+        color: var(--ui-color-text-muted);
+    }
+
+    .flute-aimenu__row { min-height: 32px; font-size: 13px; }
+
+    .flute-aimenu__row span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.flute-aip:not(.is-chatting) .flute-aip__input {
+    min-height: 0;
+}
+
+.flute-aip button.flute-shell__ai-send {
+    position: relative;
+
+    svg {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+    }
+}
+
+.flute-aip .flute-shell__ai-send-stop {
+    display: block;
+    opacity: 0;
+    transform: scale(0.5) rotate(-45deg);
+}
+
+.flute-aip.is-busy:not(.has-draft) {
+    .flute-shell__ai-send-go {
+        display: block;
+        opacity: 0;
+        transform: scale(0.5) rotate(45deg);
+    }
+
+    .flute-shell__ai-send-stop {
+        display: block;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.flute-shell button.flute-aip__tip-go {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: var(--fui-radius-sm);
+    background: none;
+    font-size: var(--ai-fs);
+    line-height: 1.4;
+    text-align: left;
+    color: var(--ui-color-text);
+    transition: background-color var(--dur-2) var(--ease-out);
+
+    svg {
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        color: var(--ui-color-text-muted);
+    }
+
+    span { min-width: 0; }
+
+    &:hover { background: var(--ui-color-fill); }
+}
+
+.flute-aip__hello {
+    margin: 10px 0 0;
+    font-size: var(--ai-fs-prose);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__starter-tabs {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.flute-shell button.flute-aip__starter-tab {
+    flex: none;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--fui-radius-pill);
+    background: none;
+    font-size: var(--ai-fs);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ui-color-text-muted);
+    transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+    &:hover { color: var(--ui-color-text); }
+
+    &[aria-selected='true'] {
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+    }
+}
+
+.flute-aip__starter-list {
+    display: flex;
+    flex-direction: column;
+    animation: flute-aip-rise var(--dur-3) var(--ease-out) both;
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.flute-aip__starter-hint {
+    margin: 4px 12px 0;
+    font-size: var(--ai-fs-sm);
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__item-time {
+    flex: none;
+    font-size: var(--ai-fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-aip__item mark {
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--ui-color-accent) 26%, transparent);
+    color: inherit;
+}
+
+.flute-aip__side-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 8px;
+
+    a { text-decoration: none; }
+}
+
+
+.flute-aip--dock:not(.is-chatting) {
+    .flute-aip__dock { flex: 0 0 auto; }
+
+    .flute-aip__ideas {
+        order: -1;
+        padding: 0 0 10px;
+    }
+
+    .flute-aip__input { min-height: 0; }
+
+    .flute-aip__hero {
+        padding: 0 4px 14px;
+        text-align: left;
+    }
+
+    .flute-aip__brand {
+        justify-content: flex-start;
+        gap: 8px;
+        font-size: 17px;
+        letter-spacing: -0.02em;
+    }
+
+    .flute-aip__hello {
+        margin-top: 6px;
+        font-size: var(--ai-fs);
+    }
+}
+
+.flute-aip--dock {
+    .flute-aip__starter-tab {
+        height: 26px;
+        padding: 0 9px;
+        font-size: var(--ai-fs-sm);
+    }
+
+    button.flute-aip__tip-go {
+        gap: 8px;
+        min-height: 32px;
+        padding: 5px 9px;
+    }
+
+    .flute-aip__starter-hint {
+        margin: 2px 9px 0;
+        font-size: var(--ai-fs-xs);
+    }
+
+    .flute-aip__auto { font-size: var(--ai-fs-sm); }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-aip__starter-list { animation: none; }
+}

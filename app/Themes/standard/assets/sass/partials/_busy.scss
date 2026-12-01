@@ -1,36 +1,124 @@
-﻿$color-spinner: var(--text);
+$color-spinner: var(--text);
 $spinner-opacity: 0.75;
 $spinner-speed: 0.75s;
 $spacing-unit: 8px;
+
+// Inline text hosts keep the flow spinner; block hosts get an overlay so the
+// spinner never becomes a layout participant that shifts the block's content.
+// Selector lists are Sass lists, expanded below: scssphp fails on `:is(a, b)` / `:not(a, b)`.
+$busy-inline-hosts: span, small, em, strong, b, i, u, s, code, kbd, samp, var, abbr, cite, q, mark, time, output, sub, sup, label, legend, dt, dd, figcaption;
+$busy-control-hosts: button, a, unquote('[role="button"]'), unquote('.btn'), unquote('.button'), unquote('input[type="button"]'), unquote('input[type="submit"]'), unquote('input[type="reset"]');
+
+// Table parts get NEITHER spinner: a ::before/::after on a tr becomes an
+// anonymous cell, so the row grows two phantom columns and every column width is
+// recomputed. A busy row just dims — the control inside it carries the spinner.
+$busy-table-hosts: table, thead, tbody, tfoot, tr, td, th, caption, colgroup, col;
+
+$busy-generic: '[aria-busy="true"]:not(input):not(select):not(textarea):not(html)';
+
+// Host first: a type selector after a pseudo-class (`[aria-busy]:not(x)tr`) is
+// invalid and the whole rule is dropped.
+@function busy-any($hosts, $suffix: '') {
+    $out: ();
+
+    @each $host in $hosts {
+        $out: append($out, unquote('#{$host}#{$busy-generic}#{$suffix}'), comma);
+    }
+
+    @return $out;
+}
+
+@function busy-none($hosts) {
+    $sel: $busy-generic;
+
+    @each $host in $hosts {
+        $sel: '#{$sel}:not(#{$host})';
+    }
+
+    @return $sel;
+}
+
+$busy-block: busy-none(join(join($busy-inline-hosts, $busy-control-hosts, comma), $busy-table-hosts, comma));
 
 [aria-busy="true"] {
     cursor: progress;
 }
 
-[aria-busy="true"]:not(input, select, textarea, html)::before {
+#{busy-any(join($busy-inline-hosts, $busy-control-hosts, comma), '::before')} {
     display: inline-block;
     width: .8em;
     height: .8em;
-    border: 0.1875em solid currentColor;
+    border: 0.1875em solid color-mix(in oklab, currentColor 25%, transparent);
     border-radius: 1em;
-    border-right-color: transparent;
+    border-top-color: currentColor;
     content: "";
     vertical-align: text-bottom;
     vertical-align: -0.125em;
-    animation: spinner $spinner-speed linear infinite;
+    animation: spinner $spinner-speed linear infinite, busy-in var(--motion-duration-base) var(--motion-ease-out) var(--delay-busy, 200ms) both;
     opacity: $spinner-opacity;
     order: 2;
 }
 
-[aria-busy="true"]:not(input, select, textarea, html):not(:empty)::before {
+#{busy-any(join($busy-inline-hosts, $busy-control-hosts, comma), ':not(:empty)::before')} {
     margin-right: $spacing-unit * 0.5;
     margin-left: 0;
     margin-inline-start: 0;
     margin-inline-end: $spacing-unit * 0.5;
 }
 
-[aria-busy="true"]:not(input, select, textarea, html):empty {
+#{busy-any(join($busy-inline-hosts, $busy-control-hosts, comma), ':empty')} {
     text-align: center;
+}
+
+#{busy-any($busy-table-hosts)} {
+    opacity: .55;
+}
+
+// A cascade layer (not :where()) drops this below every unlayered rule, so an
+// already positioned host (absolute/fixed/sticky panels) keeps its own position
+// and still anchors the overlay. :where() around this selector makes scssphp's
+// @extend matcher walk a nested pseudo list and fatal in glueFunctionSelectors.
+@layer flute-busy {
+    #{$busy-block} {
+        position: relative;
+    }
+}
+
+#{$busy-block}::before,
+#{$busy-block}::after {
+    position: absolute;
+    z-index: 4;
+    content: "";
+    pointer-events: none;
+}
+
+#{$busy-block}::before {
+    inset: 0;
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--background, #fff) 72%, transparent);
+    animation: busy-in var(--motion-duration-base) var(--motion-ease-out) var(--delay-busy, 200ms) both;
+    opacity: 1;
+}
+
+#{$busy-block}::after {
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid color-mix(in oklab, currentColor 25%, transparent);
+    border-radius: 50%;
+    border-top-color: currentColor;
+    animation: spinner $spinner-speed linear infinite, busy-in var(--motion-duration-base) var(--motion-ease-out) var(--delay-busy, 200ms) both;
+    opacity: $spinner-opacity;
+}
+
+#{$busy-block}:where([data-busy-size="sm"])::after {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
 }
 
 a[aria-busy="true"],
@@ -39,6 +127,13 @@ input[type="button"][aria-busy="true"],
 input[type="reset"][aria-busy="true"],
 input[type="submit"][aria-busy="true"] {
     pointer-events: none;
+}
+
+// A quick answer never shows the busy mark: it fades in only after --delay-busy.
+@keyframes busy-in {
+    from {
+        opacity: 0;
+    }
 }
 
 @keyframes spinner {
@@ -53,7 +148,7 @@ input[type="submit"][aria-busy="true"] {
     :not([aria-busy=true])::after,
     :not([aria-busy=true])::before {
         background-attachment: initial !important;
-        animation-duration: 1ms !important;
+        animation-duration: var(--motion-duration-fast) !important;
         animation-delay: -1ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;

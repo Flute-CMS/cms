@@ -1,275 +1,161 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Marketplace\Services;
 
 use Exception;
-use Flute\Core\Services\FluteApiClient;
+use Flute\Core\Platform\Exceptions\PlatformException;
+use GuzzleHttp\Exception\ConnectException;
 
 class MarketplaceService
 {
-    protected FluteApiClient $api;
+    /** Set when the platform failed: the next page loads answer from cache at once instead of waiting on it again. */
+    private const DOWN_KEY = 'marketplace_api_down';
 
-    /**
-     * Список модулей в кеше
-     */
-    protected ?array $cachedModules = null;
+    private const DOWN_SECONDS = 30;
 
-    /**
-     * Время кеширования модулей (в секундах)
-     */
-    protected int $cacheTime = 3600; // 1 hour
+    private const PAGE_RETRY_SECONDS = 120;
 
-    public function __construct()
+    protected int $cacheTime = 3600;
+
+    private PlatformCatalogSource $platform;
+
+    public function __construct(?PlatformCatalogSource $platform = null)
     {
-        $this->api = new FluteApiClient(timeout: 10, connectTimeout: 5);
+        $this->platform = $platform ?? app(PlatformCatalogSource::class);
     }
 
-    /**
-     * Получить список модулей
-     *
-     * @throws Exception
-     */
-    public function getModules(string $searchQuery = '', string $category = '', bool $force = false): array
+    /** @return array<array-key, mixed> empty for a site that is not connected */
+    public function getModules(bool $force = false): array
     {
-        $cacheKey = 'marketplace_modules_' . md5($searchQuery . '_' . $category);
-
-        if ($force) {
-            return $this->fetchModules($cacheKey, $searchQuery, $category);
+        if (!$this->platform->active()) {
+            return [];
         }
 
-        return cache()->callback(
-            $cacheKey,
-            fn() => $this->fetchModules($cacheKey, $searchQuery, $category),
-            $this->cacheTime,
-        );
+        // The platform list is short and unfiltered; the screens search and group it in memory.
+        $cacheKey = 'marketplace_modules_platform_' . app()->getLang();
+        $fetch = fn(): array => $this->fetchOrFallback($cacheKey, fn() => $this->platform->rows('module'));
+
+        return $force ? $fetch() : cache()->callback($cacheKey, $fetch, $this->cacheTime);
     }
 
-    /**
-     * Get module information by slug
-     *
-     * @throws Exception
-     */
+    /** @return array<string, mixed> */
     public function getModuleBySlug(string $slug): array
     {
-        $cacheKey = 'marketplace_module_' . $slug;
-
-        return cache()->callback($cacheKey, fn() => $this->fetchModuleBySlug($cacheKey, $slug), $this->cacheTime);
+        return PlatformCatalogSource::find($this->getModules(), $slug);
     }
 
-    /**
-     * Get module version history
-     *
-     * @throws Exception
-     */
+    /** @return list<array{version: string, date: string}> */
     public function getModuleVersions(string $slug): array
     {
-        $cacheKey = 'marketplace_module_versions_' . $slug;
-
-        return cache()->callback($cacheKey, fn() => $this->fetchModuleVersions($cacheKey, $slug), $this->cacheTime);
+        return PlatformCatalogSource::versions($this->getModuleBySlug($slug));
     }
 
     /**
-     * Get module categories (filters)
+     * The product's catalogue page as the platform sent it, [] when it has none or does not answer. A failure is
+     * remembered briefly and never marks the whole marketplace down: the page only loses its extra blocks.
      *
-     * @throws Exception
+     * @return array<array-key, mixed>
      */
-    public function getCategories(): array
+    public function getModulePage(string $slug): array
     {
-        $cacheKey = 'marketplace_categories';
+        if (!$this->platform->active()) {
+            return [];
+        }
 
-        return cache()->callback($cacheKey, fn() => $this->fetchCategories($cacheKey), $this->cacheTime);
-    }
+        $cacheKey = 'marketplace_module_page_' . $slug;
+        $cached = cache()->get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
 
-    /**
-     * Download module
-     *
-     * @throws Exception
-     * @return string Path to the downloaded file
-     */
-    public function downloadModule(string $slug): string
-    {
+        $this->updateModuleCacheKeys($cacheKey);
+        if (cache()->get(self::DOWN_KEY) === true) {
+            return [];
+        }
+
         try {
-            $module = $this->getModuleBySlug($slug);
+            $page = $this->platform->page($slug);
+            cache()->set($cacheKey, $page, $this->cacheTime);
 
-            if (empty($module['downloadUrl'])) {
-                throw new Exception('Download link for the module not found');
-            }
-
-            $downloadUrl = $module['downloadUrl'];
-
-            // Relative URL — prepend active mirror base.
-            if (!str_starts_with($downloadUrl, 'http')) {
-                $downloadUrl = rtrim($this->api->getActiveBaseUrl(), '/') . '/' . ltrim($downloadUrl, '/');
-            }
-
-            $tempDir = storage_path('app/temp/modules');
-            if (!is_dir($tempDir)) {
-                @mkdir($tempDir, 0o755, true);
-            }
-
-            $filePath = $tempDir . '/' . $slug . '.zip';
-
-            $response = $this->api->getClient()->get($downloadUrl, [
-                'sink' => $filePath,
-                'http_errors' => false,
-                'timeout' => 60,
-                'connect_timeout' => 10,
-            ]);
-
-            $statusCode = $response->getStatusCode();
-
-            if ($statusCode >= 400) {
-                $body = is_file($filePath) ? (string) @file_get_contents($filePath, false, null, 0, 512) : '';
-                @unlink($filePath);
-                throw new Exception("Module download returned HTTP {$statusCode}: {$body}");
-            }
-
-            if (!is_file($filePath) || filesize($filePath) < 22) {
-                @unlink($filePath);
-                throw new Exception('Downloaded module file is empty or too small');
-            }
-
-            if (class_exists(\ZipArchive::class)) {
-                $zip = new \ZipArchive();
-                if ($zip->open($filePath, \ZipArchive::CHECKCONS) !== true) {
-                    $contentType = $response->getHeaderLine('Content-Type');
-                    @unlink($filePath);
-                    throw new Exception("Downloaded module is not a valid ZIP (Content-Type: {$contentType})");
-                }
-                $zip->close();
-            }
-
-            return $filePath;
+            return $page;
         } catch (\Throwable $e) {
-            logs()->error('Marketplace download error: ' . $e->getMessage());
+            logs()->warning('Marketplace page fetch failed: ' . $e->getMessage(), ['slug' => $slug]);
+            $missing = $e instanceof PlatformException && $e->httpStatus() === 404;
+            cache()->set($cacheKey, [], $missing ? $this->cacheTime : self::PAGE_RETRY_SECONDS);
 
-            throw new Exception(__('admin-marketplace.api_error', $e->getMessage()));
+            return [];
         }
     }
 
-    /**
-     * Clear all marketplace cache
-     */
+    /** @return list<array<string, mixed>> empty for a site that is not connected */
+    public function getThemes(bool $force = false): array
+    {
+        if (!$this->platform->active()) {
+            return [];
+        }
+
+        $cacheKey = 'marketplace_themes_platform_' . app()->getLang();
+        $cached = $force ? null : cache()->get($cacheKey);
+        if (is_array($cached)) {
+            return array_values(array_filter($cached, 'is_array'));
+        }
+
+        $themes = $this->fetchOrFallback($cacheKey, fn() => $this->platform->rows('theme'));
+        $themes = array_values(array_filter($themes, 'is_array'));
+        cache()->set($cacheKey, $themes, $this->cacheTime);
+
+        return $themes;
+    }
+
     public function clearCache(): void
     {
-        cache()->delete('marketplace_modules');
-        cache()->delete('marketplace_categories');
-
         $cacheKeys = cache()->get('marketplace_module_caches', []);
-        foreach ($cacheKeys as $key) {
-            cache()->delete($key);
+        foreach (is_array($cacheKeys) ? $cacheKeys : [] as $key) {
+            if (is_string($key)) {
+                cache()->delete($key);
+            }
         }
 
         cache()->delete('marketplace_module_caches');
     }
 
-    /**
-     * Clear cache for a specific module
-     */
-    public function clearModuleCache(string $slug): void
-    {
-        cache()->delete('marketplace_module_' . $slug);
-        cache()->delete('marketplace_module_versions_' . $slug);
-
-        $cacheKeys = cache()->get('marketplace_module_caches', []);
-        foreach ($cacheKeys as $key) {
-            if (str_starts_with($key, 'marketplace_modules_')) {
-                cache()->delete($key);
-            }
-        }
-    }
-
     protected function updateModuleCacheKeys(string $cacheKey): void
     {
         $cacheKeys = cache()->get('marketplace_module_caches', []);
-        if (!in_array($cacheKey, $cacheKeys)) {
+        $cacheKeys = is_array($cacheKeys) ? $cacheKeys : [];
+        if (!in_array($cacheKey, $cacheKeys, true)) {
             $cacheKeys[] = $cacheKey;
-            cache()->set('marketplace_module_caches', $cacheKeys, $this->cacheTime * 2);
-        }
-    }
-
-    private function getPHPVersion(): string
-    {
-        return substr(PHP_VERSION, 0, 3);
-    }
-
-    private function fetchModules(string $cacheKey, string $searchQuery = '', string $category = ''): array
-    {
-        $queryParams = [
-            'accessKey' => $this->api->getApiKey(),
-            'php' => $this->getPHPVersion(),
-        ];
-
-        if ($searchQuery !== '') {
-            $queryParams['search'] = $searchQuery;
         }
 
-        if ($category !== '') {
-            $queryParams['category'] = $category;
-        }
-
-        return $this->fetchOrFallback(
-            $cacheKey,
-            function () use ($queryParams, $cacheKey) {
-                $modules = $this->api->getJson('/api/external/modules', $queryParams);
-                $this->updateModuleCacheKeys($cacheKey);
-
-                return $modules;
-            },
-            [],
-        );
+        // Rewritten on every miss: the list must outlive every key it names.
+        cache()->set('marketplace_module_caches', $cacheKeys, $this->cacheTime * 2);
     }
 
-    private function fetchModuleBySlug(string $cacheKey, string $slug): array
-    {
-        return $this->fetchOrFallback(
-            $cacheKey,
-            function () use ($slug, $cacheKey) {
-                $module = $this->api->getJson("/api/external/modules/{$slug}", [
-                    'accessKey' => $this->api->getApiKey(),
-                    'php' => $this->getPHPVersion(),
-                ]);
-
-                $this->updateModuleCacheKeys($cacheKey);
-
-                return $module;
-            },
-            $this->findModuleInCachedLists($slug),
-        );
-    }
-
-    private function fetchModuleVersions(string $cacheKey, string $slug): array
-    {
-        return $this->fetchOrFallback($cacheKey, fn() => $this->api->getJson("/api/external/modules/{$slug}/versions", [
-            'accessKey' => $this->api->getApiKey(),
-            'php' => $this->getPHPVersion(),
-        ]), []);
-    }
-
-    private function fetchCategories(string $cacheKey): array
-    {
-        return $this->fetchOrFallback(
-            $cacheKey,
-            function () {
-                $data = $this->api->getJson('/api/external/market/filters', [
-                    'accessKey' => $this->api->getApiKey(),
-                ]);
-
-                return $data['tags'] ?? [];
-            },
-            [],
-        );
-    }
-
+    /** The caller's cache()->callback() stores the fallback too, so every key is tracked for clearCache(). */
     private function fetchOrFallback(string $cacheKey, callable $callback, array $default = []): array
     {
+        $this->updateModuleCacheKeys($cacheKey);
+
         try {
+            if (cache()->get(self::DOWN_KEY) === true) {
+                throw new Exception('Marketplace API marked unavailable');
+            }
             $result = $callback();
             cache()->set($cacheKey, $result, $this->cacheTime);
 
             return is_array($result) ? $result : $default;
         } catch (\Throwable $e) {
             logs()->warning('Marketplace API error: ' . $e->getMessage(), ['cache_key' => $cacheKey]);
+            // Only an unreachable API trips it, not a 404 for one module.
+            if (
+                $e instanceof ConnectException
+                || $e instanceof PlatformException && $e->httpStatus() >= 500
+                || preg_match('~cURL error~', $e->getMessage()) === 1
+            ) {
+                cache()->set(self::DOWN_KEY, true, self::DOWN_SECONDS);
+            }
 
             $cached = cache()->get($cacheKey);
             if (is_array($cached)) {
@@ -278,33 +164,5 @@ class MarketplaceService
 
             return $default;
         }
-    }
-
-    private function findModuleInCachedLists(string $slug): array
-    {
-        $cacheKeys = cache()->get('marketplace_module_caches', []);
-
-        if (!is_array($cacheKeys)) {
-            return [];
-        }
-
-        foreach ($cacheKeys as $key) {
-            if (!is_string($key) || !str_starts_with($key, 'marketplace_modules_')) {
-                continue;
-            }
-
-            $modules = cache()->get($key, []);
-            if (!is_array($modules)) {
-                continue;
-            }
-
-            foreach ($modules as $module) {
-                if (is_array($module) && ( $module['slug'] ?? null ) === $slug) {
-                    return $module;
-                }
-            }
-        }
-
-        return [];
     }
 }

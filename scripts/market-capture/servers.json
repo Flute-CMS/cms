@@ -1,0 +1,13 @@
+{
+  "2": {"identity": "minecraft", "players": 23, "max": 100, "map": "world"},
+  "33": {"identity": "steam", "players": 18, "max": 24, "map": "de_mirage"},
+  "47": {"identity": "steam", "players": 8, "max": 10, "map": "de_dust2"},
+  "48": {"identity": "steam", "players": 27, "max": 32, "map": "de_inferno"},
+  "49": {"identity": "steam", "players": 30, "max": 32, "map": "de_dust2"},
+  "50": {"identity": "steam", "players": 12, "max": 32, "map": "de_ancient"},
+  "51": {"identity": "steam", "players": 19, "max": 32, "map": "de_mirage"},
+  "52": {"identity": "steam", "players": 16, "max": 24, "map": "aim_map"},
+  "53": {"identity": "steam", "players": 9, "max": 24, "map": "bhop_ambience"},
+  "55": {"identity": "minecraft", "players": 41, "max": 120, "map": "lobby"},
+  "56": {"identity": "minecraft", "players": 87, "max": 150, "map": "skyblock"}
+}

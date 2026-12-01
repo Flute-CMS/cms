@@ -8,18 +8,31 @@
     'href' => null,
     'icon' => null,
     'swap' => null,
+    'swapTarget' => '#main',
+    'swapSwap' => 'outerHTML transition:true',
     'confirm' => null,
     'confirmType' => 'error',
     'baseClasses' => 'btn',
+    'block' => false,
+    'iconOnly' => false,
 ])
 
 @php
+    // `secondary` is an alias of the surface variant.
+    $aliases = ['secondary' => 'surface'];
+    $resolvedType = $aliases[(string) $type] ?? (string) $type;
+
     $typeClasses = [
         'accent' => 'btn-accent',
         'primary' => 'btn-primary',
         'error' => 'btn-error',
         'warning' => 'btn-warning',
         'success' => 'btn-success',
+        'info' => 'btn-info',
+        'surface' => 'btn-surface',
+        'ghost' => 'btn-ghost',
+        'soft-primary' => 'btn-soft-primary',
+        'soft-accent' => 'btn-soft-accent',
         'outline-accent' => 'btn-outline-accent',
         'outline-primary' => 'btn-outline-primary',
         'outline-error' => 'btn-outline-error',
@@ -32,11 +45,13 @@
         'medium' => 'btn-medium',
         'large' => 'btn-large',
     ];
-    $classes = implode(' ', [
+    $classes = implode(' ', array_filter([
         $baseClasses,
-        $typeClasses[$type] ?? $typeClasses['primary'],
+        $typeClasses[$resolvedType] ?? $typeClasses['primary'],
         $sizeClasses[$size] ?? $sizeClasses['medium'],
-    ]);
+        $block ? 'btn-block' : null,
+        $iconOnly ? 'btn-icon' : null,
+    ]));
 
     $isLink = $isLink || !empty($href);
     $elementAttributes = ['class' => $classes];
@@ -61,14 +76,14 @@
     }
 
     if ($withLoading) {
-        $elementAttributes['data-loading-aria-busy'] = 'true';
+        $elementAttributes['data-loading-own'] = true;
     }
 
     if ($swap) {
         $elementAttributes['hx-trigger'] = 'none';
         $elementAttributes['hx-boost'] = 'true';
-        $elementAttributes['hx-target'] = '#main';
-        $elementAttributes['hx-swap'] = 'outerHTML transition:true';
+        $elementAttributes['hx-target'] = $swapTarget;
+        $elementAttributes['hx-swap'] = $swapSwap;
     }
 
     if ($confirm) {
@@ -77,14 +92,12 @@
         $elementAttributes['hx-trigger'] = 'confirmed';
     }
 
-    // Yoyo actions should include the current screen inputs by default (toggles/selects/etc).
-    // Allow explicit overrides via attributes (e.g. hx-include="none").
+    // Yoyo actions include the screen inputs by default; an explicit hx-include overrides it.
     // NOTE: use raw attributes array to reliably detect keys like "yoyo:post".
     $rawAttrs = method_exists($attributes, 'getAttributes') ? $attributes->getAttributes() : [];
     $hasYoyoPost = array_key_exists('yoyo:post', $rawAttrs);
     $hasHxInclude = array_key_exists('hx-include', $rawAttrs);
     if ($tag === 'button' && $hasYoyoPost && !$hasHxInclude) {
-        // Include all inputs from current screen (works with htmx/yoyo serialization)
         $elementAttributes['hx-include'] = '#screen-container';
     }
 @endphp

@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Redirects;
 
+use Flute\Admin\Packages\Redirects\Surfaces\RedirectFormSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class RedirectsPackage extends AbstractAdminPackage
 {
@@ -20,6 +24,8 @@ class RedirectsPackage extends AbstractAdminPackage
         $this->loadViews('Resources/views', 'admin-redirects');
 
         $this->loadTranslations('Resources/lang');
+
+        app(AdminSurfaceRegistry::class)->register(new RedirectFormSurface());
     }
 
     /**
@@ -28,21 +34,6 @@ class RedirectsPackage extends AbstractAdminPackage
     public function getPermissions(): array
     {
         return ['admin', 'admin.system'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'redirects',
-                'title' => __('admin-redirects.title'),
-                'icon' => 'ph.regular.arrow-u-down-right',
-                'url' => url('/admin/redirects'),
-            ],
-        ];
     }
 
     public function getPriority(): int

@@ -1,0 +1,6 @@
+@props(['id' => 'popover', 'trigger' => null, 'placement' => 'bottom', 'heading' => null, 'align' => null, 'variant' => 'secondary'])
+@php($variant = in_array((string) $variant, ['primary', 'secondary', 'tertiary', 'outline', 'ghost'], true) ? (string) $variant : 'secondary')
+{{-- align: CSS selector of a trigger ancestor; the surface then takes that box's left edge and width
+     (still opening below/above the trigger) and drops the arrow, which would point at nothing. --}}
+<button {{ $attributes->merge(['type' => 'button', 'class' => 'button button--' . $variant . ' popover__trigger']) }} data-popover-open="{{ $id }}" aria-expanded="false" aria-controls="{{ $id }}">{{ $trigger ?: $id }}</button>
+<div id="{{ $id }}" class="popover" data-overlay="popover" data-placement="{{ $placement }}" @if($align) data-popover-align="{{ $align }}" @endif role="dialog" hidden @if($heading) aria-labelledby="{{ $id }}-heading" @endif>@unless($align)<svg data-slot="popover-overlay-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 0 L6 6 L12 0"/></svg>@endunless<div class="popover__dialog">@if($heading)<div class="popover__heading" id="{{ $id }}-heading">{{ $heading }}</div>@endif{{ $slot }}</div></div>

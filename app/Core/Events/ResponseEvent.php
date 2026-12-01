@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Events;
 
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +18,7 @@ class ResponseEvent extends Event
         $this->response = $response;
     }
 
-    public function setResponse(Response $response)
+    public function setResponse(Response $response): void
     {
         $this->response = $response;
     }

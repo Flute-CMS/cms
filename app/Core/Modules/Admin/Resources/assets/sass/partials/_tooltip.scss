@@ -1,28 +1,52 @@
+// Tooltip chip: small, inverted against the page, short fade; .instant (script.js) swaps with no motion.
 .tooltip {
-    background-color: var(--secondary);
-    color: var(--text);
     position: absolute;
     z-index: 10000;
-    font-size: var(--small);
-    padding: .8em 1em;
-    border-radius: var(--border05);
-    max-width: 200px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s ease-out,
-        transform .2s ease-in-out;
-    opacity: 0;
-    will-change: transform;
-    line-height: 1.5;
+    max-width: min(18rem, calc(100vw - 16px));
+    padding: 5px 9px;
+    border-radius: var(--fui-radius-sm);
+    background-color: var(--ui-color-neutral-800);
+    color: var(--ui-color-neutral-50);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), var(--ui-shadow-sm);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
     text-align: center;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transform: scale(var(--pop-scale));
+    pointer-events: none;
+    transition:
+        opacity var(--dur-1) var(--ease-exit),
+        transform var(--dur-1) var(--ease-exit);
 
     :root[data-theme=light] & {
-        background-color: #1d1d1f;
-        color: #f2f2f7;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        background-color: var(--ui-color-neutral-950);
+        box-shadow: var(--ui-shadow-sm);
+    }
+
+    &.instant {
+        transition: none;
     }
 }
 
 .tooltip.show {
     opacity: 1;
+    transform: none;
+    transition-duration: var(--dur-2);
+    transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tooltip {
+        transition: none;
+    }
+}
+
+// Touch has no hover-out, so a shown tooltip sticks over the tapped control
+// until the next tap lands somewhere else.
+@media (hover: none) {
+    .tooltip {
+        display: none;
+    }
 }

@@ -1,29 +1,27 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Initializers;
 
 use Flute\Core\Database\Entities\PaymentGateway as PaymentGatewayEntity;
 use Flute\Core\Modules\Payments\Events\RegisterPaymentFactoriesEvent;
 use Flute\Core\Modules\Payments\Factories\GatewayFactory;
+use Flute\Core\Modules\Payments\Gateway\GatewayRegistry;
 use Flute\Core\Modules\Payments\Processors\PaymentProcessor;
 use Flute\Core\Modules\Payments\Services\PaymentPromo;
 use Omnipay\Common\Helper;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Throwable;
 
 class GatewayInitializer
 {
-    private ?GatewayFactory $gatewayFactory;
+    private GatewayFactory $gatewayFactory;
 
-    private ?PaymentProcessor $paymentProcessor;
+    private PaymentProcessor $paymentProcessor;
 
-    private ?PaymentPromo $promoValidator;
-
-    private array $initializedGateways = [];
+    private PaymentPromo $promoValidator;
 
     /**
-     * Initializes the GatewayInitializer with necessary dependencies.
-     *
      * @param GatewayFactory   $gatewayFactory  Factory to create payment gateways.
      * @param PaymentPromo     $paymentPromo    Service to handle promo codes.
      * @param EventDispatcher  $eventDispatcher Event dispatcher for handling events.
@@ -37,104 +35,68 @@ class GatewayInitializer
         $this->promoValidator = $paymentPromo;
         $this->paymentProcessor = new PaymentProcessor($this->gatewayFactory, $eventDispatcher);
 
-        $this->initializeGateways();
+        events()->dispatch(new RegisterPaymentFactoriesEvent(), RegisterPaymentFactoriesEvent::NAME);
     }
 
     /**
-     * Returns all initialized gateways.
+     * Whether a top-up is possible now: balance on and an enabled gateway row, not an installed adapter.
+     */
+    public function isTopUpAvailable(): bool
+    {
+        if (!config('app.balance_enabled', true)) {
+            return false;
+        }
+
+        return $this->getAllGateways() !== [];
+    }
+
+    /**
+     * Enabled gateway rows; the 1.x name stays for themes that still ask it.
      *
-     * @return array List of initialized gateways.
+     * @return list<PaymentGatewayEntity>
      */
     public function getAllGateways(): array
     {
-        return $this->initializedGateways;
+        return array_values(array_filter($this->stored(), static fn(object $g): bool => (bool) $g->enabled));
     }
 
     /**
-     * Retrieves a specific gateway by name.
+     * Every gateway row, from the cache: asked on every page (is a top-up possible?), changed only in the admin.
+     * Whatever writes a gateway deletes `flute.payment_gateways`.
      *
-     * @param string $name Name of the gateway.
-     *
-     * @return mixed The gateway object or null if not found.
+     * @return list<PaymentGatewayEntity>
      */
-    public function getGateway(string $name)
+    public function stored(): array
     {
-        return $this->initializedGateways[$name] ?? null;
+        return cache()->callback(
+            'flute.payment_gateways',
+            static fn(): array => PaymentGatewayEntity::query()->fetchAll(),
+            3600,
+        );
     }
 
-    /**
-     * Gets the gateway factory.
-     *
-     * @return GatewayFactory|null The gateway factory instance.
-     */
-    public function factory(): ?GatewayFactory
+    public function factory(): GatewayFactory
     {
         return $this->gatewayFactory;
     }
 
-    /**
-     * Gets the payment processor.
-     *
-     * @return PaymentProcessor|null The payment processor instance.
-     */
-    public function processor(): ?PaymentProcessor
+    public function processor(): PaymentProcessor
     {
         return $this->paymentProcessor;
     }
 
-    /**
-     * Gets the promo code validator.
-     *
-     * @return PaymentPromo|null The promo validator instance.
-     */
-    public function promo(): ?PaymentPromo
+    public function promo(): PaymentPromo
     {
         return $this->promoValidator;
     }
 
-    /**
-     * Checks if a gateway exists.
-     *
-     * @param string $gateway Name of the gateway.
-     *
-     * @return bool True if the gateway exists, false otherwise.
-     */
-    public function gatewayExists(string $gateway): bool
+    public function gateways(): GatewayRegistry
     {
-        return class_exists(Helper::getGatewayClassName($gateway));
+        return app(GatewayRegistry::class);
     }
 
-    /**
-     * Initializes all enabled gateways.
-     */
-    protected function initializeGateways(): void
+    public function gatewayExists(string $gateway): bool
     {
-        events()->dispatch(new RegisterPaymentFactoriesEvent(), RegisterPaymentFactoriesEvent::NAME);
-
-        $gatewayEntities = array_filter(
-            (array) cache()->callback(
-                'flute.payment_gateways',
-                static fn() => PaymentGatewayEntity::query()->fetchAll(),
-                3600,
-            ),
-            static fn($gateway) => (bool) $gateway->enabled,
-        );
-
-        foreach ($gatewayEntities as $gatewayEntity) {
-            if (!$this->gatewayExists($gatewayEntity->adapter)) {
-                continue;
-            }
-
-            try {
-                $gateway = $this->gatewayFactory->create($gatewayEntity);
-                if ($gateway !== null) {
-                    $this->initializedGateways[$gatewayEntity->adapter] = $gateway;
-                } else {
-                    logs()->error("Failed to initialize gateway: {$gatewayEntity->adapter}");
-                }
-            } catch (Throwable $e) {
-                logs()->error("Failed to initialize gateway: {$gatewayEntity->adapter}");
-            }
-        }
+        return $this->gateways()->native($gateway) !== null || class_exists(Helper::getGatewayClassName($gateway));
     }
 }

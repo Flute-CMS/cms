@@ -1,0 +1,132 @@
+/*
+ * Editor colour: the Flute brand is defined here once; other editor colours derive from it or the neutral chrome tokens.
+ * Repainting the site never recolours the editor. Text in brand colour uses --studio-brand-ink (raw orange is too light).
+ */
+.studio-launcher,
+.studio-chrome,
+.studio-hello,
+.studio-panel,
+.studio-narrow,
+.studio-rail,
+.studio-devices,
+.studio-stage,
+:root.studio-canvas {
+    --studio-brand: #fb691e;
+    --studio-brand-2: #fea805;
+    --studio-brand-soft: color-mix(in oklab, var(--studio-brand) 12%, transparent);
+    --studio-brand-ink: color-mix(in oklab, var(--studio-brand) 78%, black);
+
+    --studio-accent: var(--studio-brand);
+    --studio-accent-hover: color-mix(in oklab, var(--studio-brand) 88%, black);
+    --studio-on-accent: white;
+    --studio-accent-soft: var(--studio-brand-soft);
+    --studio-accent-soft-hover: color-mix(in oklab, var(--studio-brand) 18%, transparent);
+    --studio-accent-line: color-mix(in oklab, var(--studio-brand) 45%, transparent);
+    --studio-accent-ring: color-mix(in oklab, var(--studio-brand) 26%, transparent);
+    --studio-focus: var(--studio-brand);
+
+    --studio-select: var(--studio-brand);
+    --studio-on-select: white;
+    --studio-select-halo: inset 0 0 0 1px rgb(255 255 255 / 0.85), 0 0 0 1px rgb(0 0 0 / 0.22);
+
+    --studio-ok: oklch(0.66 0.16 150);
+    --studio-warn: oklch(0.76 0.15 72);
+    --studio-danger: oklch(0.6 0.21 25);
+
+    /* Floating editor UI over any site: always a dark pill, whatever the page. */
+    --studio-float-bg: oklch(0.23 0.01 260);
+    --studio-float-fg: oklch(0.98 0 0);
+    --studio-float-muted: oklch(0.75 0.01 260);
+    --studio-float-hover: oklch(0.32 0.01 260);
+    --studio-float-shadow: 0 12px 32px -6px rgb(0 0 0 / 0.4), 0 2px 6px -2px rgb(0 0 0 / 0.2);
+}
+
+:root[data-theme='dark'] :is(.studio-launcher, .studio-chrome, .studio-hello, .studio-panel, .studio-narrow, .studio-rail, .studio-devices, .studio-stage) {
+    --studio-brand-soft: color-mix(in oklab, var(--studio-brand) 18%, transparent);
+    --studio-brand-ink: color-mix(in oklab, var(--studio-brand) 70%, white);
+    --studio-accent-hover: color-mix(in oklab, var(--studio-brand) 85%, white);
+    --studio-accent-soft-hover: color-mix(in oklab, var(--studio-brand) 26%, transparent);
+    --studio-accent-ring: color-mix(in oklab, var(--studio-brand) 34%, transparent);
+    --studio-float-bg: oklch(0.3 0.01 260);
+    --studio-float-hover: oklch(0.38 0.01 260);
+}
+
+/* A plain monochrome glyph, never a tinted tile. */
+.studio-tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: var(--studio-muted);
+}
+
+.studio-tile svg {
+    width: 16px;
+    height: 16px;
+}
+
+.studio-tile--sm {
+    width: 18px;
+    height: 18px;
+}
+
+.studio-tile--sm svg {
+    width: 15px;
+    height: 15px;
+}
+
+[data-studio-tip] {
+    position: relative;
+}
+
+[data-studio-tip]::after {
+    content: attr(data-studio-tip);
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 6px);
+    left: 50%;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--studio-float-bg);
+    color: var(--studio-float-fg);
+    font: 500 12px/1.3 var(--font, system-ui, sans-serif);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -2px);
+    transition:
+        opacity var(--motion-duration-fast, 100ms) var(--motion-ease-out, ease-out) 250ms,
+        transform var(--motion-duration-fast, 100ms) var(--motion-ease-out, ease-out) 250ms;
+}
+
+[data-studio-tip][data-studio-tip-side='right']::after {
+    top: 50%;
+    left: calc(100% + 8px);
+    transform: translate(-2px, -50%);
+}
+
+[data-studio-tip][data-studio-tip-side='top']::after {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
+[data-studio-tip]:is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+[data-studio-tip][data-studio-tip-side='right']:is(:hover, :focus-visible)::after {
+    transform: translate(0, -50%);
+}
+
+[data-studio-tip][aria-expanded='true']::after {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-studio-tip]::after {
+        transition: none;
+    }
+}

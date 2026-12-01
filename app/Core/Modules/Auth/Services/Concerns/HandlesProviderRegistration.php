@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
 use Flute\Core\Database\Entities\SocialNetwork;
@@ -10,10 +12,7 @@ trait HandlesProviderRegistration
     {
         $socialNetwork = new SocialNetwork();
         $socialNetwork->key = $config['key'];
-        $socialNetwork->settings = json_encode($this->prepareSettingsPayload(
-            $config['key'],
-            $config['settings'] ?? [],
-        ));
+        $socialNetwork->settings = $this->prepareSettingsPayload($config['key'], $config['settings'] ?? []);
         $socialNetwork->icon = $config['icon'] ?? '';
         $socialNetwork->enabled = $config['enabled'] ?? true;
         $socialNetwork->allowToRegister = $config['allowToRegister'] ?? true;
@@ -24,7 +23,7 @@ trait HandlesProviderRegistration
         $this->registerSocial($socialNetwork);
     }
 
-    public function registerSocials()
+    public function registerSocials(): void
     {
         $providers = cache()->callback(
             'flute.social_networks',
@@ -37,25 +36,29 @@ trait HandlesProviderRegistration
         }
     }
 
-    public function registerSocial(SocialNetwork $socialNetwork)
+    public function registerSocial(SocialNetwork $socialNetwork): void
     {
-        $providerName = $this->normalizeProviderName($socialNetwork->key);
-        $settings = json_decode($socialNetwork->settings, true) ?? [];
+        $this->registeredProviders[$this->normalizeProviderName($socialNetwork->key)] =
+            $this->providerConfig($socialNetwork);
+    }
 
-        $settings = $this->normalizeSettingsStructure($socialNetwork->key, $settings);
-        $settings = $this->mapProviderSettings($socialNetwork->key, $settings);
+    /**
+     * @return array{entity: SocialNetwork, ...}
+     */
+    private function providerConfig(SocialNetwork $socialNetwork): array
+    {
+        $settings = $this->normalizeSettingsStructure($socialNetwork->key, $socialNetwork->settings);
+        $provider = ['enabled' => true, ...$this->mapProviderSettings($socialNetwork->key, $settings)];
+        $provider['entity'] = $socialNetwork;
 
-        $this->registeredProviders[$providerName] = array_merge([
-            'enabled' => true,
-            'entity' => $socialNetwork,
-        ], $settings);
+        return $provider;
     }
 
     public function addSocial(string $key, array $settings, string $icon, bool $enabled = true): SocialNetwork
     {
         $socialNetwork = new SocialNetwork();
         $socialNetwork->key = $key;
-        $socialNetwork->settings = json_encode($settings);
+        $socialNetwork->settings = $settings;
         $socialNetwork->icon = $icon;
         $socialNetwork->enabled = $enabled;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
 use Flute\Core\Database\Entities\User;
@@ -9,18 +11,29 @@ use Throwable;
 
 trait HandlesSocialProfileSync
 {
-    private function findUserBySocialProfile(Profile $profile): ?User
+    private function findUserBySocialProfile(Profile $profile, string $socialNetworkKey): ?User
     {
+        return $this->findSocialLink($profile, $socialNetworkKey)?->user;
+    }
+
+    private function findSocialLink(Profile $profile, string $socialNetworkKey): ?UserSocialNetwork
+    {
+        // MUST be scoped to the provider: numeric ids collide across networks
+        // (e.g. VK vs Telegram), and an unscoped match lets a legitimate login
+        // on one provider resolve to another provider's user.
         $userSocial = UserSocialNetwork::query()
             ->load(['user', 'user.roles'])
             ->where('user.isTemporary', false)
-            ->where(['value' => $profile->identifier])
+            ->where([
+                'socialNetwork.key' => $socialNetworkKey,
+                'value' => (string) $profile->identifier,
+            ])
             ->fetchOne();
 
-        return $userSocial ? $userSocial->user : null;
+        return $userSocial instanceof UserSocialNetwork ? $userSocial : null;
     }
 
-    private function findAndDeleteTemporaryUser(string $key, string $identifier): void
+    public function findAndDeleteTemporaryUser(string $key, string $identifier): void
     {
         try {
             $userSocialNetwork = UserSocialNetwork::query()

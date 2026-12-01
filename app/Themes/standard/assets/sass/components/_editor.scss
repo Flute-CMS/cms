@@ -1,7 +1,7 @@
-﻿.richtext-editor {
-	border-radius: var(--border05);
+.richtext-editor {
+	border-radius: var(--radius-4);
 	border: none;
-	transition: all var(--transition);
+	transition: background-color var(--transition) var(--motion-ease-standard), color var(--transition) var(--motion-ease-standard), border-color var(--transition) var(--motion-ease-standard), opacity var(--transition) var(--motion-ease-standard);
 	background-color: transparent;
 }
 
@@ -14,11 +14,11 @@
 }
 
 .tiptap-editor {
-	border-radius: var(--border05);
+	border-radius: var(--radius-4);
 	transition: border-color var(--transition), box-shadow var(--transition);
 	overflow: visible;
 	margin-bottom: 0;
-	border: 1px solid var(--transp-1);
+	border: 1px solid var(--border-subtle);
 	position: relative;
 
 	:root[data-theme=light] & {
@@ -41,7 +41,6 @@
 		min-height: 200px;
 		outline: none;
 		white-space: pre-wrap;
-		@extend .md-content;
 
 		> * + * {
 			margin-top: 0.75em;
@@ -62,13 +61,13 @@ a {
 img {
 			max-width: 100%;
 			height: auto;
-			border-radius: var(--border05);
+			border-radius: var(--radius-4);
 			cursor: pointer;
-			transition: outline 0.15s;
+			transition: outline var(--duration-150);
 
 			&.ProseMirror-selectednode {
 				outline: 2px solid var(--accent);
-				border-radius: var(--border05);
+				border-radius: var(--radius-4);
 			}
 		}
 
@@ -78,7 +77,7 @@ img {
 
 &.ProseMirror-selectednode {
 				outline: 2px solid var(--accent);
-				border-radius: var(--border05);
+				border-radius: var(--radius-4);
 			}
 
 			&.ProseMirror-selectednode [data-resize-handle],
@@ -97,7 +96,7 @@ width: 10px;
 			z-index: 10;
 			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 			opacity: 0;
-			transition: opacity 0.15s;
+			transition: opacity var(--duration-150);
 
 &[data-resize-handle='top-left'] {
 				cursor: nwse-resize;
@@ -133,7 +132,7 @@ width: 10px;
 			width: 100%;
 			overflow: visible;
 			margin: 0;
-			border-radius: 4px;
+			border-radius: var(--radius-2);
 
 			td,
 			th {
@@ -143,7 +142,7 @@ width: 10px;
 				vertical-align: top;
 				position: relative;
 				box-sizing: border-box;
-				transition: background-color 0.1s;
+				transition: background-color var(--duration-100);
 
 				&:hover {
 					background-color: var(--transp-05);
@@ -156,7 +155,7 @@ p {
 
 			th {
 				background-color: var(--transp-05);
-				font-weight: 600;
+				font-weight: var(--weight-semibold);
 
 				&:hover {
 					background-color: var(--transp-1);
@@ -230,15 +229,16 @@ ul[data-type='taskList'] {
 		}
 
 blockquote {
-			border-left: 3px solid var(--accent);
-			padding-left: 1rem;
+			padding: 0.5rem 1rem;
 			margin-left: 0;
+			border-radius: var(--radius-4);
+			background: var(--transp-1);
 			color: var(--text-400);
 		}
 
 		pre {
 			background: var(--transp-1);
-			border-radius: var(--border05);
+			border-radius: var(--radius-4);
 			padding: 0.75rem 1rem;
 			overflow-x: auto;
 
@@ -251,10 +251,10 @@ blockquote {
 
 		code {
 			background: var(--transp-1);
-			border-radius: 4px;
+			border-radius: var(--radius-2);
 			padding: 0.15rem 0.3rem;
 			font-size: 0.9em;
-			color: var(--accent);
+			color: var(--accent-text, var(--accent));
 		}
 
 		hr {
@@ -271,7 +271,7 @@ blockquote {
 
 		iframe {
 			max-width: 100%;
-			border-radius: var(--border05);
+			border-radius: var(--radius-4);
 		}
 	}
 
@@ -279,7 +279,7 @@ blockquote {
 		border: none;
 		background-color: var(--transp-05);
 		padding: 4px 8px;
-		border-bottom: 1px solid var(--transp-1);
+		border-bottom: 1px solid var(--border-subtle);
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1px;
@@ -295,8 +295,8 @@ blockquote {
 			color: var(--text-500);
 			background: none;
 			border: none;
-			border-radius: 6px;
-			transition: all 0.15s;
+			border-radius: var(--radius-3);
+			transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard), border-color var(--duration-150) var(--motion-ease-standard), opacity var(--duration-150) var(--motion-ease-standard);
 			margin: 0;
 			width: 32px;
 			height: 32px;
@@ -319,7 +319,7 @@ blockquote {
 
 			&.is-active {
 				background-color: rgba(var(--accent-rgb, 99, 102, 241), 0.12);
-				color: var(--accent);
+				color: var(--accent-text, var(--accent));
 			}
 		}
 
@@ -355,7 +355,7 @@ blockquote {
 				svg {
 					width: 12px;
 					height: 12px;
-					transition: transform 0.15s;
+					transition: transform var(--duration-150);
 				}
 			}
 		}
@@ -366,8 +366,8 @@ blockquote {
 			top: calc(100% + 4px);
 			left: 0;
 			background: var(--background);
-			border: 1px solid var(--transp-1);
-			border-radius: 8px;
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-4);
 			padding: 4px;
 			min-width: 160px;
 			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -388,9 +388,9 @@ blockquote {
 			background: none;
 			color: var(--text);
 			font-size: 13px;
-			border-radius: 6px;
+			border-radius: var(--radius-3);
 			cursor: pointer;
-			transition: all 0.1s;
+			transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 			height: auto;
 
 			.dropdown-item-icon {
@@ -410,7 +410,7 @@ blockquote {
 
 			&.is-active {
 				background: rgba(var(--accent-rgb, 99, 102, 241), 0.1);
-				color: var(--accent);
+				color: var(--accent-text, var(--accent));
 			}
 		}
 	}
@@ -454,7 +454,7 @@ blockquote {
 			top: calc(100% + 6px);
 			left: 0;
 			background: var(--background);
-			border: 1px solid var(--transp-1);
+			border: 1px solid var(--border-subtle);
 			border-radius: 10px;
 			padding: 10px;
 			width: 280px;
@@ -476,7 +476,7 @@ blockquote {
 		color: var(--text-600);
 		padding: 4px 12px;
 		background-color: var(--transp-05);
-		border-top: 1px solid var(--transp-1);
+		border-top: 1px solid var(--border-subtle);
 		font-size: 0.75em;
 		display: flex;
 		justify-content: flex-end;
@@ -543,9 +543,9 @@ blockquote {
 	background: none;
 	color: var(--text);
 	font-size: 13px;
-	border-radius: 8px;
+	border-radius: var(--radius-4);
 	cursor: pointer;
-	transition: all 0.1s;
+	transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 
 	.popup-list-icon {
 		display: flex;
@@ -579,10 +579,10 @@ blockquote {
 
 .rt-pickr-host {
 	width: 100%;
-	border-radius: 8px;
+	border-radius: var(--radius-4);
 	overflow: hidden;
 	background: var(--transp-02);
-	border: 1px solid var(--transp-1);
+	border: 1px solid var(--border-subtle);
 
 	:root[data-theme=light] & {
 		background: rgba(0, 0, 0, 0.02);
@@ -604,7 +604,7 @@ blockquote {
 	gap: 6px;
 	padding-top: 8px;
 	margin-top: 8px;
-	border-top: 1px solid var(--transp-1);
+	border-top: 1px solid var(--border-subtle);
 }
 
 .rt-pickr-reset {
@@ -615,12 +615,12 @@ blockquote {
 	font-size: 12px;
 	color: var(--text-600);
 	background: none;
-	border: 1px solid var(--transp-1);
-	border-radius: 6px;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-3);
 	cursor: pointer;
 	width: auto;
 	height: auto;
-	transition: all 0.1s;
+	transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 
 	svg {
 		width: 12px;
@@ -645,9 +645,9 @@ blockquote {
 		width: 24px;
 		height: 24px;
 		border: 1px solid var(--transp-2);
-		border-radius: 3px;
+		border-radius: var(--radius-1);
 		cursor: pointer;
-		transition: all 0.1s;
+		transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 
 		&.is-selected {
 			background: rgba(var(--accent-rgb, 99, 102, 241), 0.2);
@@ -664,13 +664,18 @@ blockquote {
 	text-align: center;
 	font-size: 12px;
 	color: var(--text-500);
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 }
 
-.modal .modal__footer {
+.tiptap-modal__field {
 	display: flex;
-	gap: 8px;
-	justify-content: flex-end;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin-bottom: var(--space-3);
+
+	.input {
+		width: 100%;
+	}
 }
 
 .tiptap-bubble-menu {
@@ -678,7 +683,7 @@ blockquote {
 	left: 0;
 	top: 0;
 	background: var(--background);
-	border: 1px solid var(--transp-1);
+	border: 1px solid var(--border-subtle);
 	border-radius: 10px;
 	padding: 4px;
 	display: flex;
@@ -711,7 +716,7 @@ blockquote {
 
 	.bubble-link-url {
 		font-size: 12px;
-		color: var(--accent);
+		color: var(--accent-text, var(--accent));
 		padding: 4px 8px;
 		text-decoration: none;
 		max-width: 200px;
@@ -733,12 +738,12 @@ blockquote {
 		border: none;
 		background: none;
 		color: var(--text-500);
-		border-radius: 6px;
+		border-radius: var(--radius-3);
 		cursor: pointer;
-		transition: all 0.1s;
+		transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 		padding: 0;
 		font-size: 12px;
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 
 		svg {
 			width: 14px;
@@ -753,7 +758,7 @@ blockquote {
 
 		&.is-active {
 			background: rgba(var(--accent-rgb, 99, 102, 241), 0.12);
-			color: var(--accent);
+			color: var(--accent-text, var(--accent));
 		}
 
 		&-danger {
@@ -789,7 +794,7 @@ blockquote {
 		svg {
 			width: 10px;
 			height: 10px;
-			transition: transform 0.15s;
+			transition: transform var(--duration-150);
 		}
 	}
 
@@ -799,8 +804,8 @@ blockquote {
 		top: calc(100% + 4px);
 		left: 0;
 		background: var(--background);
-		border: 1px solid var(--transp-1);
-		border-radius: 8px;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-4);
 		padding: 4px;
 		min-width: 140px;
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
@@ -822,9 +827,9 @@ blockquote {
 		background: none;
 		color: var(--text);
 		font-size: 13px;
-		border-radius: 6px;
+		border-radius: var(--radius-3);
 		cursor: pointer;
-		transition: all 0.1s;
+		transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 
 		svg {
 			width: 16px;
@@ -838,7 +843,7 @@ blockquote {
 
 		&.is-active {
 			background: rgba(var(--accent-rgb, 99, 102, 241), 0.1);
-			color: var(--accent);
+			color: var(--accent-text, var(--accent));
 		}
 	}
 
@@ -888,7 +893,7 @@ blockquote {
 		left: 50%;
 		transform: translateX(-50%);
 		background: var(--background);
-		border: 1px solid var(--transp-1);
+		border: 1px solid var(--border-subtle);
 		border-radius: 10px;
 		padding: 10px;
 		width: 280px;
@@ -924,10 +929,10 @@ blockquote {
 	justify-content: center;
 	background: none;
 	border: 1.5px dashed var(--transp-2);
-	border-radius: 6px;
+	border-radius: var(--radius-3);
 	color: var(--text-600);
 	cursor: pointer;
-	transition: all 0.15s;
+	transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard), border-color var(--duration-150) var(--motion-ease-standard), opacity var(--duration-150) var(--motion-ease-standard);
 	padding: 0;
 
 	svg {
@@ -937,7 +942,7 @@ blockquote {
 
 	&:hover {
 		border-color: var(--accent);
-		color: var(--accent);
+		color: var(--accent-text, var(--accent));
 		background: rgba(var(--accent-rgb, 99, 102, 241), 0.06);
 		border-style: solid;
 	}
@@ -956,7 +961,7 @@ blockquote {
 	position: absolute;
 	background: none;
 	border: none;
-	border-radius: 4px;
+	border-radius: var(--radius-2);
 	cursor: pointer;
 	display: flex;
 	align-items: center;
@@ -964,12 +969,12 @@ blockquote {
 	padding: 0;
 	color: var(--text-600);
 	opacity: 0.4;
-	transition: all 0.15s;
+	transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard), border-color var(--duration-150) var(--motion-ease-standard), opacity var(--duration-150) var(--motion-ease-standard);
 
 	&:hover {
 		opacity: 1;
 		background: rgba(var(--accent-rgb, 99, 102, 241), 0.12);
-		color: var(--accent);
+		color: var(--accent-text, var(--accent));
 	}
 
 	svg {
@@ -982,12 +987,12 @@ blockquote {
 	position: fixed;
 	z-index: 200;
 	background: var(--background);
-	border: 1px solid var(--transp-1);
+	border: 1px solid var(--border-subtle);
 	border-radius: 10px;
 	padding: 4px;
 	min-width: 200px;
 	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
-	animation: tableCtxFadeIn 0.12s ease-out;
+	animation: tableCtxFadeIn var(--duration-fast) var(--motion-ease-out);
 }
 
 @keyframes tableCtxFadeIn {
@@ -1011,9 +1016,9 @@ blockquote {
 	background: none;
 	color: var(--text);
 	font-size: 13px;
-	border-radius: 6px;
+	border-radius: var(--radius-3);
 	cursor: pointer;
-	transition: all 0.1s;
+	transition: background-color var(--duration-100) var(--motion-ease-standard), color var(--duration-100) var(--motion-ease-standard), border-color var(--duration-100) var(--motion-ease-standard), opacity var(--duration-100) var(--motion-ease-standard);
 	text-align: left;
 
 	&:hover {
@@ -1049,7 +1054,7 @@ blockquote {
 	color: #fff;
 	font-size: var(--p);
 	z-index: 10;
-	border-radius: var(--border05);
+	border-radius: var(--radius-4);
 	pointer-events: none;
 	backdrop-filter: blur(2px);
 
@@ -1059,7 +1064,7 @@ blockquote {
 		border: 3px solid rgba(255, 255, 255, 0.3);
 		border-top-color: #fff;
 		border-radius: 50%;
-		animation: tiptap-spin 0.6s linear infinite;
+		animation: tiptap-spin var(--duration-600) linear infinite;
 	}
 }
 
@@ -1072,11 +1077,11 @@ blockquote {
 [id^='tiptap-modal-'] {
 	z-index: 1100;
 
-	.modal__overlay {
+	.legacy-modal__overlay {
 		z-index: 1100;
 	}
 
-	.modal__container {
+	.legacy-modal__container {
 		z-index: 1101;
 	}
 }

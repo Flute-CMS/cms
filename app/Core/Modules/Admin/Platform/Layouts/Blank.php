@@ -1,13 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 
-/**
- * Class Blank.
- */
 class Blank extends Layout
 {
     /**
@@ -16,8 +15,6 @@ class Blank extends Layout
     protected $template = 'admin::partials.layouts.blank';
 
     /**
-     * Layout constructor.
-     *
      * @param Layout[] $layouts
      */
     public function __construct(array $layouts = [])

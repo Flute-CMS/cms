@@ -1,0 +1,123 @@
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity,1);
+    transform: translate3d(var(--enter-translate-x,0),var(--enter-translate-y,0),0)scale3d(var(--enter-scale,1),var(--enter-scale,1),var(--enter-scale,1))rotate(var(--enter-rotate,0));
+    filter: blur(var(--enter-blur,0));
+  }
+}
+
+@keyframes exit {
+  to {
+    opacity: var(--exit-opacity,1);
+    transform: translate3d(var(--exit-translate-x,0),var(--exit-translate-y,0),0)scale3d(var(--exit-scale,1),var(--exit-scale,1),var(--exit-scale,1))rotate(var(--exit-rotate,0));
+    filter: blur(var(--exit-blur,0));
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes skeleton {
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes progress-bar-indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(350%);
+    }
+  }
+
+@keyframes progress-circle-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes toast-slide-bottom-in {
+    from {
+      translate: 0 100%;
+      opacity: 0;
+    }
+  }
+
+@keyframes toast-slide-bottom-out {
+    to {
+      translate: 0 100%;
+      opacity: 0;
+    }
+  }
+
+@keyframes toast-slide-top-in {
+    from {
+      translate: 0 -100%;
+      opacity: 0;
+    }
+  }
+
+@keyframes toast-slide-top-out {
+    to {
+      translate: 0 -100%;
+      opacity: 0;
+    }
+  }
+
+@keyframes slot-value-in {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.8);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+@keyframes caret-blink {
+  0%, 70%, 100% {
+    opacity: 1;
+  }
+  20%, 50% {
+    opacity: 0;
+  }
+}
+
+@keyframes flute-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+[data-stagger] > * {
+  animation: flute-rise var(--motion-duration-slow) var(--motion-ease-pop) backwards;
+}
+
+[data-stagger] > :nth-child(2) { animation-delay: calc(1 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(3) { animation-delay: calc(2 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(4) { animation-delay: calc(3 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(5) { animation-delay: calc(4 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(6) { animation-delay: calc(5 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(7) { animation-delay: calc(6 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(8) { animation-delay: calc(7 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(9) { animation-delay: calc(8 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(10) { animation-delay: calc(9 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(11) { animation-delay: calc(10 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(12) { animation-delay: calc(11 * var(--motion-stagger)); }
+[data-stagger] > :nth-child(n + 13) { animation-delay: calc(11 * var(--motion-stagger)); }

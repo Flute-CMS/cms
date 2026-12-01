@@ -1,20 +1,13 @@
+// @ts-check
 window.FluteRichText = window.FluteRichText || {};
 
 /**
- * Notion-like table controls — overlay-based.
- *
- * Overlay appears when:
- *  1. Editor cursor is inside a table cell (selection-based)
- *  2. Mouse hovers over a table (hover-based)
- *
- * Features:
- *  - Column grip handles (top) — click opens dropdown menu
- *  - Row grip handles (left) — click opens dropdown menu
- *  - "+" buttons on right / bottom edges to add columns / rows
- *  - Right-click context menu on table cells
+ * Table controls: an overlay shown while the cursor is in a cell or the table is hovered.
  */
-window.FluteRichText.TableControls = class {
+/** @type {FluteRtNs} */ (window.FluteRichText).TableControls = /** @type {new (editor: FluteRtEditor, wrapper: HTMLElement) => FluteRtTableControls} */ (/** @type {unknown} */ (class {
+    /** @param {FluteRtEditor} editor @param {HTMLElement} wrapper */
     constructor(editor, wrapper) {
+        var self = /** @type {FluteRtTableControls} */ (/** @type {unknown} */ (this));
         this.editor = editor;
         this.wrapper = wrapper;
         this.contentArea = wrapper.querySelector('.tiptap-content-area');
@@ -25,28 +18,26 @@ window.FluteRichText.TableControls = class {
         this._hoverTW = null;
         this._selTW = null;
 
-        this._boundUpdate = this._scheduleUpdate.bind(this);
-        this._boundHideMenus = this._onGlobalDown.bind(this);
-        this._boundCtxMenu = this._onContextMenu.bind(this);
-        this._boundMouseMove = this._onMouseMove.bind(this);
-        this._boundMouseLeave = this._onMouseLeave.bind(this);
-        this._boundScroll = this._scheduleUpdate.bind(this);
-        this._boundKeydown = this._onKeydown.bind(this);
+        this._boundUpdate = self._scheduleUpdate.bind(self);
+        this._boundHideMenus = self._onGlobalDown.bind(self);
+        this._boundCtxMenu = self._onContextMenu.bind(self);
+        this._boundMouseMove = self._onMouseMove.bind(self);
+        this._boundMouseLeave = self._onMouseLeave.bind(self);
+        this._boundScroll = self._scheduleUpdate.bind(self);
+        this._boundKeydown = self._onKeydown.bind(self);
 
-        this._createOverlay();
-        this._bindEvents();
-        this._scheduleUpdate();
+        self._createOverlay();
+        self._bindEvents();
+        self._scheduleUpdate();
     }
 
-    /* ---- helpers ---- */
-
+    /** @param {string} key @param {string} [fallback] */
     _t(key, fallback) {
-        var i18n = window.FluteRichText && window.FluteRichText.i18n;
+        var i18n = /** @type {FluteRtNs | undefined} */ (window.FluteRichText)?.i18n;
         return (i18n && i18n[key]) || fallback || key;
     }
 
-    /* ---- find tableWrapper from editor selection ---- */
-
+    /** @this {FluteRtTableControls} */
     _selectionTW() {
         try {
             var state = this.editor.state;
@@ -54,22 +45,20 @@ window.FluteRichText.TableControls = class {
             var pos = sel.$from || sel.$anchor;
             if (!pos) return null;
             var dom = this.editor.view.domAtPos(pos.pos);
-            var node = dom.node;
-            if (node.nodeType === 3) node = node.parentElement;
+            var node = /** @type {Element | null} */ (dom.node);
+            if (node && node.nodeType === 3) node = node.parentElement;
             return node ? node.closest('.tableWrapper') : null;
         } catch (e) {
             return null;
         }
     }
 
-    /* ---- active table wrapper (selection OR hover) ---- */
-
+    /** @this {FluteRtTableControls} */
     _activeTW() {
         return this._selectionTW() || this._hoverTW || null;
     }
 
-    /* ---- overlay container ---- */
-
+    /** @this {FluteRtTableControls} */
     _createOverlay() {
         var el = document.createElement('div');
         el.className = 'table-controls-overlay';
@@ -78,8 +67,7 @@ window.FluteRichText.TableControls = class {
         this._overlay = el;
     }
 
-    /* ---- events ---- */
-
+    /** @this {FluteRtTableControls} */
     _bindEvents() {
         this.editor.on('update', this._boundUpdate);
         this.editor.on('selectionUpdate', this._boundUpdate);
@@ -90,7 +78,7 @@ window.FluteRichText.TableControls = class {
             area.addEventListener('mouseleave', this._boundMouseLeave);
         }
 
-        var pm = this.wrapper.querySelector('.ProseMirror');
+        var pm = /** @type {HTMLElement | null} */ (this.wrapper.querySelector('.ProseMirror'));
         if (pm) {
             pm.addEventListener('contextmenu', this._boundCtxMenu);
         }
@@ -103,16 +91,13 @@ window.FluteRichText.TableControls = class {
         document.addEventListener('keydown', this._boundKeydown);
     }
 
-    /* ---- hover tracking ---- */
-
+    /** @this {FluteRtTableControls} @param {MouseEvent} e */
     _onMouseMove(e) {
         clearTimeout(this._leaveTimer);
 
-        var target = e.target;
+        var target = /** @type {Element} */ (e.target);
 
-        // Over overlay element — keep current state
         if (this._overlay && this._overlay.contains(target)) return;
-        // Over dropdown — keep current state
         if (this._gripDropdown && this._gripDropdown.contains(target)) return;
         if (this._contextMenu && this._contextMenu.contains(target)) return;
 
@@ -123,6 +108,7 @@ window.FluteRichText.TableControls = class {
         }
     }
 
+    /** @this {FluteRtTableControls} */
     _onMouseLeave() {
         var self = this;
         clearTimeout(this._leaveTimer);
@@ -132,17 +118,16 @@ window.FluteRichText.TableControls = class {
         }, 150);
     }
 
-    /* ---- global mousedown — hide menus ---- */
-
+    /** @this {FluteRtTableControls} @param {MouseEvent} e */
     _onGlobalDown(e) {
-        if (this._contextMenu && !this._contextMenu.contains(e.target)) {
+        var target = /** @type {Element} */ (e.target);
+        if (this._contextMenu && !this._contextMenu.contains(target)) {
             this._hideContextMenu();
         }
-        if (this._gripDropdown && !this._gripDropdown.contains(e.target)) {
-            // Check if click is on a grip button itself (will open new dropdown)
-            var isGrip = e.target.closest && (
-                e.target.closest('.table-ctrl-col-grip') ||
-                e.target.closest('.table-ctrl-row-grip')
+        if (this._gripDropdown && !this._gripDropdown.contains(target)) {
+            var isGrip = target.closest && (
+                target.closest('.table-ctrl-col-grip') ||
+                target.closest('.table-ctrl-row-grip')
             );
             if (!isGrip) {
                 this._hideGripDropdown();
@@ -150,6 +135,7 @@ window.FluteRichText.TableControls = class {
         }
     }
 
+    /** @this {FluteRtTableControls} @param {KeyboardEvent} e */
     _onKeydown(e) {
         if (e.key === 'Escape') {
             this._hideContextMenu();
@@ -157,8 +143,8 @@ window.FluteRichText.TableControls = class {
         }
     }
 
-    /* ---- update scheduling (debounced rAF) ---- */
-
+    // Debounced via rAF so selection+hover don't double-paint.
+    /** @this {FluteRtTableControls} */
     _scheduleUpdate() {
         if (this._raf) return;
         var self = this;
@@ -168,8 +154,7 @@ window.FluteRichText.TableControls = class {
         });
     }
 
-    /* ---- main render ---- */
-
+    /** @this {FluteRtTableControls} */
     _doUpdate() {
         if (!this._overlay) return;
         this._overlay.innerHTML = '';
@@ -218,8 +203,7 @@ window.FluteRichText.TableControls = class {
         this._visible = true;
     }
 
-    /* ---- column grips (top) — click opens dropdown ---- */
-
+    /** @this {FluteRtTableControls} @param {HTMLTableElement} table @param {DOMRect} tRect @param {number} gW @param {number} gH */
     _renderColumnGrips(table, tRect, gW, gH) {
         var self = this;
         var firstRow = table.querySelector('tr');
@@ -245,12 +229,11 @@ window.FluteRichText.TableControls = class {
                 self._showColumnDropdown(btn, cell);
             });
 
-            self._overlay.appendChild(btn);
+            /** @type {HTMLElement} */ (self._overlay).appendChild(btn);
         });
     }
 
-    /* ---- row grips (left) — click opens dropdown ---- */
-
+    /** @this {FluteRtTableControls} @param {HTMLTableElement} table @param {DOMRect} tRect @param {number} gW @param {number} gH */
     _renderRowGrips(table, tRect, gW, gH) {
         var self = this;
         var rows = table.querySelectorAll('tr');
@@ -274,12 +257,11 @@ window.FluteRichText.TableControls = class {
                 self._showRowDropdown(btn, row);
             });
 
-            self._overlay.appendChild(btn);
+            /** @type {HTMLElement} */ (self._overlay).appendChild(btn);
         });
     }
 
-    /* ---- "+" add column button (right edge) ---- */
-
+    /** @this {FluteRtTableControls} @param {HTMLTableElement} table @param {DOMRect} tRect @param {number} gW @param {number} gH @param {number} pad */
     _renderAddColumnBtn(table, tRect, gW, gH, pad) {
         var self = this;
         var btn = document.createElement('button');
@@ -303,11 +285,10 @@ window.FluteRichText.TableControls = class {
             }, 0);
         });
 
-        this._overlay.appendChild(btn);
+        /** @type {HTMLElement} */ (this._overlay).appendChild(btn);
     }
 
-    /* ---- "+" add row button (bottom edge) ---- */
-
+    /** @this {FluteRtTableControls} @param {HTMLTableElement} table @param {DOMRect} tRect @param {number} gW @param {number} gH @param {number} pad */
     _renderAddRowBtn(table, tRect, gW, gH, pad) {
         var self = this;
         var btn = document.createElement('button');
@@ -331,232 +312,10 @@ window.FluteRichText.TableControls = class {
             }, 0);
         });
 
-        this._overlay.appendChild(btn);
+        /** @type {HTMLElement} */ (this._overlay).appendChild(btn);
     }
 
-    /* ---- column grip dropdown ---- */
-
-    _showColumnDropdown(gripBtn, cell) {
-        this._hideGripDropdown();
-        this._hideContextMenu();
-
-        var self = this;
-        var t = this._t.bind(this);
-
-        var actions = [
-            { label: t('insert_left', 'Insert left'), cmd: 'addColumnBefore' },
-            { label: t('insert_right', 'Insert right'), cmd: 'addColumnAfter' },
-            { type: 'separator' },
-            { label: t('toggle_header_col', 'Toggle header column'), cmd: 'toggleHeaderColumn' },
-            { type: 'separator' },
-            { label: t('delete_column', 'Delete column'), cmd: 'deleteColumn', danger: true },
-        ];
-
-        this._gripDropdown = this._buildDropdown(actions, gripBtn);
-    }
-
-    /* ---- row grip dropdown ---- */
-
-    _showRowDropdown(gripBtn, row) {
-        this._hideGripDropdown();
-        this._hideContextMenu();
-
-        var self = this;
-        var t = this._t.bind(this);
-
-        var actions = [
-            { label: t('insert_above', 'Insert above'), cmd: 'addRowBefore' },
-            { label: t('insert_below', 'Insert below'), cmd: 'addRowAfter' },
-            { type: 'separator' },
-            { label: t('toggle_header_row', 'Toggle header row'), cmd: 'toggleHeaderRow' },
-            { type: 'separator' },
-            { label: t('delete_row', 'Delete row'), cmd: 'deleteRow', danger: true },
-        ];
-
-        this._gripDropdown = this._buildDropdown(actions, gripBtn);
-    }
-
-    /* ---- build dropdown (reused for col/row grips) ---- */
-
-    _buildDropdown(actions, anchorBtn) {
-        var self = this;
-        var menu = document.createElement('div');
-        menu.className = 'table-context-menu';
-
-        actions.forEach(function (action) {
-            if (action.type === 'separator') {
-                var sep = document.createElement('div');
-                sep.className = 'table-ctx-sep';
-                menu.appendChild(sep);
-                return;
-            }
-
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'table-ctx-item' + (action.danger ? ' table-ctx-danger' : '');
-            btn.textContent = action.label;
-
-            btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                var chain = self.editor.chain().focus();
-                if (typeof chain[action.cmd] === 'function') {
-                    chain[action.cmd]().run();
-                }
-                self._hideGripDropdown();
-            });
-
-            menu.appendChild(btn);
-        });
-
-        document.body.appendChild(menu);
-
-        // Position below the anchor button
-        var aRect = anchorBtn.getBoundingClientRect();
-        requestAnimationFrame(function () {
-            if (!menu.parentNode) return;
-            var mRect = menu.getBoundingClientRect();
-            var vw = window.innerWidth;
-            var vh = window.innerHeight;
-
-            var left = aRect.left;
-            var top = aRect.bottom + 4;
-
-            if (left + mRect.width > vw - 8) left = vw - mRect.width - 8;
-            if (top + mRect.height > vh - 8) top = aRect.top - mRect.height - 4;
-            if (left < 8) left = 8;
-            if (top < 8) top = 8;
-
-            menu.style.left = left + 'px';
-            menu.style.top  = top + 'px';
-        });
-
-        return menu;
-    }
-
-    _hideGripDropdown() {
-        if (!this._gripDropdown) return;
-        this._gripDropdown.remove();
-        this._gripDropdown = null;
-    }
-
-    /* ---- cell focus helpers ---- */
-
-    _focusCellAt(cell) {
-        try {
-            var pos = this.editor.view.posAtDOM(cell, 0);
-            if (pos != null) {
-                this.editor.chain().focus().setTextSelection(pos).run();
-            }
-        } catch (e) { /* ignore */ }
-    }
-
-    _focusLastCell(table, direction) {
-        var rows = table.querySelectorAll('tr');
-        if (!rows.length) return;
-        var cell;
-        if (direction === 'row') {
-            cell = rows[rows.length - 1].querySelector('td, th');
-        } else {
-            var lastRow = rows[rows.length - 1];
-            var cells = lastRow.querySelectorAll('td, th');
-            cell = cells[cells.length - 1];
-        }
-        if (cell) this._focusCellAt(cell);
-    }
-
-    /* ---- right-click context menu ---- */
-
-    _onContextMenu(e) {
-        var cell = e.target.closest && e.target.closest('td, th');
-        if (!cell) return;
-        if (!cell.closest('.tableWrapper')) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-        this._focusCellAt(cell);
-        this._hideGripDropdown();
-        this._showContextMenu(e.clientX, e.clientY);
-    }
-
-    _showContextMenu(x, y) {
-        this._hideContextMenu();
-
-        var self = this;
-        var t = this._t.bind(this);
-        var menu = document.createElement('div');
-        menu.className = 'table-context-menu';
-
-        var actions = [
-            { label: t('insert_left', 'Insert left'), cmd: 'addColumnBefore' },
-            { label: t('insert_right', 'Insert right'), cmd: 'addColumnAfter' },
-            { label: t('insert_above', 'Insert above'), cmd: 'addRowBefore' },
-            { label: t('insert_below', 'Insert below'), cmd: 'addRowAfter' },
-            { type: 'separator' },
-            { label: t('delete_column', 'Delete column'), cmd: 'deleteColumn', danger: true },
-            { label: t('delete_row', 'Delete row'), cmd: 'deleteRow', danger: true },
-            { type: 'separator' },
-            { label: t('merge_cells', 'Merge cells'), cmd: 'mergeCells' },
-            { label: t('toggle_header_row', 'Toggle header row'), cmd: 'toggleHeaderRow' },
-            { label: t('toggle_header_col', 'Toggle header column'), cmd: 'toggleHeaderColumn' },
-            { type: 'separator' },
-            { label: t('delete_table', 'Delete table'), cmd: 'deleteTable', danger: true },
-        ];
-
-        actions.forEach(function (action) {
-            if (action.type === 'separator') {
-                var sep = document.createElement('div');
-                sep.className = 'table-ctx-sep';
-                menu.appendChild(sep);
-                return;
-            }
-
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'table-ctx-item' + (action.danger ? ' table-ctx-danger' : '');
-            btn.textContent = action.label;
-
-            btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                var chain = self.editor.chain().focus();
-                if (typeof chain[action.cmd] === 'function') {
-                    chain[action.cmd]().run();
-                }
-                self._hideContextMenu();
-            });
-
-            menu.appendChild(btn);
-        });
-
-        document.body.appendChild(menu);
-        this._contextMenu = menu;
-
-        requestAnimationFrame(function () {
-            if (!self._contextMenu) return;
-            var rect = menu.getBoundingClientRect();
-            var vw = window.innerWidth;
-            var vh = window.innerHeight;
-            var left = x, top = y;
-            if (left + rect.width > vw - 8)  left = vw - rect.width - 8;
-            if (top + rect.height > vh - 8)  top  = vh - rect.height - 8;
-            if (left < 8) left = 8;
-            if (top  < 8) top  = 8;
-            menu.style.left = left + 'px';
-            menu.style.top  = top + 'px';
-        });
-    }
-
-    _hideContextMenu() {
-        if (!this._contextMenu) return;
-        this._contextMenu.remove();
-        this._contextMenu = null;
-    }
-
-    /* ---- cleanup ---- */
-
+    /** @this {FluteRtTableControls} */
     destroy() {
         if (this._raf) cancelAnimationFrame(this._raf);
         clearTimeout(this._leaveTimer);
@@ -573,7 +332,7 @@ window.FluteRichText.TableControls = class {
             area.removeEventListener('scroll', this._boundScroll);
         }
 
-        var pm = this.wrapper.querySelector('.ProseMirror');
+        var pm = /** @type {HTMLElement | null} */ (this.wrapper.querySelector('.ProseMirror'));
         if (pm) {
             pm.removeEventListener('contextmenu', this._boundCtxMenu);
         }
@@ -586,4 +345,13 @@ window.FluteRichText.TableControls = class {
         }
         this._overlay = null;
     }
-};
+}));
+
+(function () {
+    var RT = /** @type {FluteRtNs} */ (window.FluteRichText);
+    var from = /** @type {Record<string, unknown>} */ (/** @type {{ prototype: object }} */ (RT.TableMenusMixin).prototype);
+    var to = /** @type {Record<string, unknown>} */ (/** @type {{ prototype: object }} */ (RT.TableControls).prototype);
+    Object.getOwnPropertyNames(from).forEach((key) => {
+        if (key !== 'constructor') to[key] = from[key];
+    });
+})();

@@ -3,15 +3,19 @@
 @endphp
 
 @php
+    $sanitizeCssVar = static function ($key, $value) {
+        return \Flute\Core\Theme\ThemeCssValueSanitizer::sanitizeCustomProperty((string) $key, $value);
+    };
+
     $skipVars = ['--gradient-stops', '--emoji-settings'];
     $themeModes = ['dark', 'light'];
     $defaultAccentColors = [
-        'dark' => '#A5FF75',
-        'light' => '#34c759',
+        'dark' => '#FB691E',
+        'light' => '#F2621A',
     ];
     $defaultGradientStops = [
-        ['color' => '#A5FF75', 'position' => 0, 'opacity' => 100],
-        ['color' => '#121214', 'position' => 100, 'opacity' => 100],
+        ['color' => '#FB691E', 'position' => 0, 'opacity' => 100],
+        ['color' => '#0e0f10', 'position' => 100, 'opacity' => 100],
     ];
     $defaultEmojiSettings = [
         'preset' => 'stars',
@@ -53,21 +57,6 @@
 
         $fontValue = trim($fontValue, "\"'");
         return "'" . $fontValue . "', system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-    };
-
-    $extractFontName = static function ($fontValue) {
-        if (!$fontValue || !is_string($fontValue)) {
-            return null;
-        }
-
-        if (preg_match("/['\"]?([^'\"',]+)/", $fontValue, $matches)) {
-            $fontName = trim($matches[1]);
-            if ($fontName && !in_array($fontName, ['sans-serif', 'serif', 'system-ui'], true)) {
-                return $fontName;
-            }
-        }
-
-        return null;
     };
 
     $hexToRgba = static function ($hex, $alpha) {
@@ -305,7 +294,6 @@
 
     $themeCustomization = [];
     $normalizedColors = [];
-    $fontsToLoad = [];
 
     foreach ($themeModes as $mode) {
         $themeColors = $colors[$mode] ?? [];
@@ -338,23 +326,19 @@
         $themeCustomization[$mode] = [
             'vars' => [],
             'attrs' => [
-                'nav-style' => $themeColors['--nav-style'] ?? 'default',
-                'sidebar-style' => $themeColors['--sidebar-style'] ?? 'default',
-                'sidebar-mode' => $themeColors['--sidebar-mode'] ?? 'full',
-                'sidebar-position' => $themeColors['--sidebar-position'] ?? 'top',
-                'sidebar-mini-labels' => $themeColors['--sidebar-mini-labels'] ?? 'text',
+                'nav-style' => frame('header.layout') === 'side' ? 'sidebar' : 'default',
                 'nav-fixed' => ($themeColors['--nav-fixed'] ?? 'true') === 'true' ? 'true' : 'false',
                 'nav-blur' => ($themeColors['--nav-blur'] ?? 'true') === 'true' ? 'true' : 'false',
                 'nav-socials' => ($themeColors['--nav-socials'] ?? 'true') === 'true' ? 'true' : 'false',
                 'gradient-type' => $gradientType,
                 'bg-effect' => $themeColors['--bg-effect'] ?? 'none',
-                'footer-type' => $themeColors['--footer-type'] ?? 'default',
+                'footer-type' => frame('footer.layout') === 'columns' ? 'expanded' : 'default',
                 'footer-socials' => ($themeColors['--footer-socials'] ?? 'true') === 'true' ? 'true' : 'false',
                 'footer-logo' => ($themeColors['--footer-logo'] ?? 'true') === 'true' ? 'true' : 'false',
                 'animations' => ($themeColors['--animations'] ?? 'true') === 'true' ? 'true' : 'false',
                 'hover-scale' => ($themeColors['--hover-scale'] ?? 'true') === 'true' ? 'true' : 'false',
                 'content-align' => $themeColors['--content-align'] ?? 'left',
-                'container-width' => $themeColors['--container-width'] ?? 'container',
+                'container-width' => match (frame('content.width')) { 'full' => 'fullwidth', 'wide' => 'wide', default => 'container' },
             ],
             'gradient_stops' => $gradientStops,
             'emoji_settings' => $emojiSettings,
@@ -405,22 +389,17 @@
             $themeCustomization[$mode]['vars']['--emoji-accent-filter'] = $emojiPattern['accent_filter'];
         }
 
-        $normalizedColors[$mode] = $themeCustomization[$mode]['vars'];
-
-        $fontValue = $themeCustomization[$mode]['vars']['--font'] ?? null;
-        $headingValue = $themeCustomization[$mode]['vars']['--font-header'] ?? null;
-
-        $fontName = $extractFontName($fontValue);
-        if ($fontName && $fontName !== 'Manrope' && !in_array($fontName, $fontsToLoad, true)) {
-            $fontsToLoad[] = $fontName;
-        }
-
-        if ($headingValue && $headingValue !== 'inherit') {
-            $headingName = $extractFontName($headingValue);
-            if ($headingName && $headingName !== 'Manrope' && !in_array($headingName, $fontsToLoad, true)) {
-                $fontsToLoad[] = $headingName;
+        foreach ($themeCustomization[$mode]['vars'] as $key => $value) {
+            $safeValue = $sanitizeCssVar($key, $value);
+            if ($safeValue === null) {
+                unset($themeCustomization[$mode]['vars'][$key]);
+                continue;
             }
+
+            $themeCustomization[$mode]['vars'][$key] = $safeValue;
         }
+
+        $normalizedColors[$mode] = $themeCustomization[$mode]['vars'];
     }
 @endphp
 
@@ -428,7 +407,7 @@
     <style>
         @foreach ($normalizedColors as $mode => $vars)
             :root[data-theme="{{ $mode }}"] {
-                @foreach ($vars as $key => $value)
+                @foreach ($vars + \Flute\Core\Modules\Studio\Skin\SkinCss::logo((string) ($vars['--background'] ?? '')) as $key => $value)
                     {{ $key }}: {{ $value }};
                 @endforeach
             }
@@ -436,16 +415,7 @@
     </style>
 @endif
 
-@if(!empty($fontsToLoad))
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    @foreach($fontsToLoad as $font)
-        <link rel="preload" href="https://fonts.googleapis.com/css2?family={{ urlencode($font) }}:wght@400;500;600;700;800&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-        <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{ urlencode($font) }}:wght@400;500;600;700;800&display=swap"></noscript>
-    @endforeach
-@endif
-
-<script>
+<script @nonce>
     (function() {
         var themeData = {!! json_encode($themeCustomization, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!};
         window.__themeCustomization = themeData;

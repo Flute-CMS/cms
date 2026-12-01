@@ -1,0 +1,457 @@
+// Entity picker: the field is filled like every input; the popover is the one floating layer.
+.flute-picker {
+    position: relative;
+
+    &__field {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        min-height: var(--ui-control-h);
+        padding: 3px 4px 3px 4px;
+        border: 1px solid transparent;
+        border-radius: var(--ui-control-radius);
+        font-size: var(--ui-control-font);
+        background: var(--ui-color-fill);
+        cursor: pointer;
+        transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+        }
+    }
+
+    &.is-open &__field,
+    &__field:focus-within {
+        background: var(--ui-color-fill-hover);
+        border-color: var(--ui-color-focus-ring);
+    }
+
+    &__chips {
+        display: contents;
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        height: calc(var(--ui-control-h) - 10px);
+        padding: 0 4px 0 8px;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-control);
+        color: var(--fui-text);
+        font-size: 12.5px;
+        line-height: 1;
+        cursor: default;
+    }
+
+    &__chip--more {
+        padding: 0 8px;
+        background: none;
+        color: var(--fui-muted);
+        cursor: pointer;
+    }
+
+    &__chip-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__chip-x {
+        display: inline-grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--fui-radius-pill);
+        background: none;
+        color: var(--fui-muted);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--fui-text);
+        }
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &__face {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        overflow: hidden;
+        border-radius: var(--fui-radius-pill);
+        background: var(--ui-menu-hl);
+        color: var(--fui-muted);
+        font-size: var(--ui-font-size-xs);
+        font-weight: 600;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: var(--fui-radius-pill);
+        background: var(--dot, var(--fui-muted));
+    }
+
+    &__trigger {
+        display: inline-flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-width: 90px;
+        height: calc(var(--ui-control-h) - 10px);
+        padding: 0 calc(var(--ui-control-px) - 8px);
+        border: 0;
+        background: none;
+        color: var(--fui-muted);
+        font: inherit;
+        font-size: var(--ui-control-font);
+        cursor: pointer;
+        outline: none;
+
+        svg {
+            flex: none;
+            width: var(--ui-control-icon);
+            height: var(--ui-control-icon);
+        }
+    }
+
+    &--single &__chip {
+        padding: 0 calc(var(--ui-control-px) - 6px);
+        background: none;
+        font-size: var(--ui-control-font);
+    }
+
+    &--single &__field {
+        flex-wrap: nowrap;
+    }
+
+    &--single &__chip {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &--single &__chips:has(> .flute-picker__chip) + &__trigger {
+        flex: none;
+        min-width: 0;
+    }
+
+    &__pop {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        display: none;
+        flex-direction: column;
+        max-height: min(380px, 70vh);
+        padding: 0;
+        border: 0;
+        border-radius: var(--ui-menu-radius);
+        background: var(--ui-menu-bg);
+        color: var(--fui-text);
+        box-shadow: var(--ui-menu-shadow);
+        overflow: hidden;
+        transform-origin: top center;
+        transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+
+        &:popover-open {
+            display: flex;
+
+            @starting-style {
+                opacity: 0;
+                transform: scale(var(--pop-scale)) translateY(-4px);
+            }
+        }
+
+        &.is-above {
+            transform-origin: bottom center;
+        }
+    }
+
+    &__search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        box-shadow: inset 0 -1px 0 var(--ui-line);
+        color: var(--fui-muted);
+
+        svg {
+            flex: none;
+            width: 16px;
+            height: 16px;
+        }
+
+    }
+
+    // :is() with the id outranks the generic .flute-field input chrome, which would box the search.
+    :is(.flute-field, #flute-admin-overlay) & &__search input.flute-picker__search-input[data-picker-search][type='search'],
+    :is(.flute-field, #flute-admin-overlay) & &__search input.flute-picker__search-input[data-picker-search][type='search']:is(:hover, :focus, :focus-visible) {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fui-text);
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+        box-shadow: none;
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+    }
+
+    &__list {
+        flex: 1;
+        min-height: 0;
+        padding: var(--ui-menu-pad);
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+    }
+
+    &__group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 8px 4px;
+        color: var(--fui-muted);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    &__option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        min-height: var(--ui-menu-item-h);
+        padding: 7px 8px;
+        border-radius: var(--ui-menu-item-radius);
+        cursor: pointer;
+
+        &.is-active {
+            background: var(--ui-menu-hl);
+        }
+
+        .flute-picker__dot {
+            margin-top: 5px;
+        }
+    }
+
+    &__check {
+        flex: none;
+        position: relative;
+        width: 16px;
+        height: 16px;
+        margin-top: 1px;
+        border-radius: var(--fui-radius-2xs);
+        box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--fui-text) 30%, transparent);
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: var(--ui-color-accent-contrast);
+            clip-path: polygon(14% 46%, 0 62%, 40% 100%, 100% 18%, 84% 5%, 39% 68%);
+            scale: 0;
+            transition: scale var(--dur-1) var(--ease-out);
+        }
+    }
+
+    &__option.is-selected &__check {
+        background: var(--ui-color-accent);
+        box-shadow: none;
+
+        &::after {
+            scale: 1;
+        }
+    }
+
+    &--single &__check {
+        box-shadow: none;
+    }
+
+    &--single &__option.is-selected &__check {
+        background: none;
+
+        &::after {
+            background: var(--ui-color-accent);
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__label {
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    &__desc {
+        color: var(--fui-muted);
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    &__empty {
+        margin: 0;
+        padding: 14px 10px;
+        color: var(--fui-muted);
+        font-size: 12.5px;
+        text-align: center;
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        box-shadow: inset 0 1px 0 var(--ui-line);
+        color: var(--fui-muted);
+        font-size: 12px;
+    }
+
+    &__link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fui-muted);
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--fui-text);
+        }
+    }
+}
+
+.flute-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    &__chip {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: var(--ui-control-h);
+        padding: 0 var(--ui-control-px);
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-control);
+        color: var(--ui-color-text-muted);
+        font-size: var(--ui-control-font);
+        cursor: pointer;
+        user-select: none;
+
+        svg {
+            width: var(--ui-control-icon);
+            height: var(--ui-control-icon);
+        }
+
+        .flute-chips__img {
+            width: 20px;
+            height: 20px;
+        }
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+        }
+
+        &:has(:checked) {
+            background: var(--ui-color-text);
+            color: var(--ui-color-bg);
+        }
+
+        &:has(:focus-visible) {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 1px;
+        }
+    }
+
+    &__input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    &__chip--emoji {
+        padding: 0 10px;
+        font-size: 16px;
+
+        &:not(:has(:checked)) {
+            opacity: .45;
+        }
+    }
+
+    &__add {
+        flex: none;
+        width: 11rem;
+        max-width: 11rem;
+        height: var(--ui-control-h);
+        padding: 0 var(--ui-control-px);
+        border: 0;
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-control);
+        color: var(--ui-color-text);
+        font-size: var(--ui-control-font);
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 1px;
+        }
+    }
+}
+
+// Value-list picker: the box is the field, so its input drops the field fill every .flute-field input gets.
+.flute-value-list {
+    cursor: text;
+}
+
+.flute-field .flute-value-list > input.flute-value-list__add:not([type=hidden]):not([type=checkbox]) {
+    min-height: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: var(--fui-text);
+    cursor: text;
+
+    &:focus,
+    &:focus-visible {
+        border: 0;
+        background: none;
+        box-shadow: none;
+        outline: none;
+    }
+
+    &::placeholder {
+        color: var(--fui-muted);
+    }
+}

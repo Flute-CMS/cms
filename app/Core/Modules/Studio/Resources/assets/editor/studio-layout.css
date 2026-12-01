@@ -1,0 +1,366 @@
+:root.studio {
+    --studio-backdrop: var(--ui-color-surface-sunken);
+    background: var(--studio-backdrop);
+    color: var(--ui-color-text);
+    color-scheme: light;
+    /* clip, not hidden: focusing an element below the fold must never scroll the shell away. */
+    overflow: clip;
+}
+
+:root.studio #flute-devbar {
+    display: none !important;
+}
+
+/* In dark the kit's panel and sunken tones coincide; the backdrop sinks below the panel tone so the containers read. */
+:root.studio[data-theme='dark'] {
+    --studio-backdrop: color-mix(in srgb, var(--ui-color-panel) 45%, black);
+    color-scheme: dark;
+}
+
+body.studio__body {
+    display: grid;
+    grid-template: var(--studio-topbar-h) minmax(0, 1fr) / var(--studio-panel-w) minmax(0, 1fr);
+    gap: var(--studio-inset);
+    box-sizing: border-box;
+    height: 100vh;
+    margin: 0;
+    padding: 0 var(--studio-inset) var(--studio-inset);
+    overflow: hidden;
+    background: var(--studio-backdrop);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-sans);
+    font-size: var(--ui-font-size-sm);
+    transition: grid-template-columns var(--studio-dur-move) var(--studio-ease-spring);
+}
+
+/* Code tab open: template code needs a wider panel (studio-code.js toggles the attribute). */
+body.studio__body[data-studio-wide-panel] {
+    grid-template-columns: var(--studio-panel-code-w) minmax(0, 1fr);
+}
+
+.studio-topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-gap);
+    min-width: 0;
+}
+
+.studio-topbar__side {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--ui-space-1);
+    min-width: 0;
+}
+
+.studio-topbar__side--end {
+    justify-content: flex-end;
+    min-width: max-content;
+}
+
+.studio-topbar__count {
+    font-variant-numeric: tabular-nums;
+}
+
+.studio-topbar__lang {
+    gap: var(--ui-space-1);
+}
+
+.studio-topbar__lang-code {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* A translation on the canvas: the switcher is the way back, so it stays visible. */
+.studio-topbar__lang[data-on='true'] {
+    background: color-mix(in srgb, var(--studio-brand, #fb691e) 16%, transparent);
+    color: var(--ui-color-text);
+}
+
+.studio-topbar__lang .studio-topbar__count {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--ui-color-text) 12%, transparent);
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+}
+
+.studio-lang .menu-item [data-slot='description']:empty {
+    display: none;
+}
+
+/* Kit buttons and tabs set display, which outranks the UA rule for [hidden]. */
+.studio-topbar [hidden],
+.studio-panel__tabs[hidden] {
+    display: none;
+}
+
+/* The kit takes the pointer off a disabled button; these two answer a hover with why they are off. */
+.studio-topbar :is([data-studio-undo], [data-studio-redo])[aria-disabled='true'] {
+    pointer-events: auto;
+    background: none;
+    cursor: default;
+}
+
+.studio-topbar .toggle-button {
+    --toggle-button-bg-selected: var(--ui-color-fill-hover);
+    --toggle-button-bg-selected-hover: var(--ui-color-fill-hover);
+    --toggle-button-fg-selected: var(--ui-color-text);
+}
+
+.studio-topbar__slot:empty {
+    display: none;
+}
+
+.studio-ai-offer {
+    display: grid;
+    gap: 8px;
+    max-width: 280px;
+    padding: 12px;
+}
+
+.studio-ai-offer p {
+    margin: 0;
+}
+
+.studio-panel {
+    display: flex;
+    gap: var(--studio-gap);
+    min-height: 0;
+}
+
+/* The rail sits on the backdrop; only the body is a card. */
+.studio-panel__body {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+}
+
+.studio-panel__body,
+.studio-stage {
+    border-radius: var(--studio-shell-radius);
+    background: var(--ui-color-panel);
+}
+
+.studio-panel__tabs {
+    flex: none;
+}
+
+.studio-panel__tabs .tabs__list-container {
+    background: none;
+}
+
+.studio-panel__tabs .tabs__list {
+    padding: 0;
+}
+
+.studio-panel__tabs .tabs__indicator {
+    background: var(--ui-color-panel);
+    box-shadow: none;
+}
+
+.studio-panel__tabs .tabs__tab:hover,
+.studio-panel__tabs .tabs__tab[aria-selected='true'] {
+    color: var(--ui-color-text);
+}
+
+.studio-panel__tabs .tabs__tab {
+    width: var(--studio-rail-w);
+    min-width: 0;
+    height: var(--studio-rail-w);
+    color: var(--ui-color-text-muted);
+    padding: 0;
+}
+
+.studio-panel__tabs .tabs__tab > svg {
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+}
+
+.studio-panel__host {
+    padding: var(--ui-space-3);
+}
+
+.studio-panel__host[hidden] {
+    display: none;
+}
+
+.studio-stage {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--studio-gap);
+    /* clip, not hidden: a scaled frame is taller in layout than on screen, and a scrollIntoView() inside it would scroll a hidden box. */
+    overflow: clip;
+    transition: padding var(--studio-dur-move) var(--studio-ease-spring);
+}
+
+.studio-stage:not([data-device='834'], [data-device='390']) {
+    padding: 0;
+}
+
+.studio-stage__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: var(--ui-color-surface);
+    transition:
+        width var(--studio-dur-move) var(--studio-ease-spring),
+        border-radius var(--studio-dur-move) var(--studio-ease-spring);
+}
+
+.studio-stage[data-scaled] {
+    align-items: flex-start;
+}
+
+.studio-stage__frame {
+    position: relative;
+}
+
+/* The sheet a device switch moves behind the frame (studio-stage.js). */
+.studio-stage__sheet {
+    position: fixed;
+    background: color-mix(in srgb, var(--ui-color-text) 6%, transparent);
+    pointer-events: none;
+}
+
+/* !important: the device rules below cap the width at the stage, which is what a scaled frame must outgrow. */
+.studio-stage[data-scaled] .studio-stage__frame {
+    flex: none;
+    width: var(--studio-frame-w) !important;
+    height: calc(100% / var(--studio-frame-scale));
+    transform: scale(var(--studio-frame-scale));
+    transform-origin: top center;
+}
+
+.studio-stage[data-device='834'] .studio-stage__frame {
+    width: min(100%, var(--studio-device-tablet));
+    border-radius: var(--studio-shell-radius);
+}
+
+.studio-stage[data-device='390'] .studio-stage__frame {
+    width: min(100%, var(--studio-device-phone));
+    border-radius: var(--studio-shell-radius);
+}
+
+/* Centred in the viewport: the kit's .modal__dialog is position:relative inside its own overlay, which a bare <dialog> lacks. */
+.modal__dialog.studio-dialog {
+    position: fixed;
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    width: min(100% - var(--ui-space-8), var(--studio-dialog-w));
+    max-height: calc(100vh - var(--ui-space-16));
+    padding: var(--ui-space-5);
+    border: 0;
+    border-radius: var(--ui-radius-xl);
+    color: var(--ui-color-text);
+    box-shadow: var(--ui-elev-float);
+}
+
+/* The kit's .modal__dialog is display:flex, which would beat the UA rule that hides a closed dialog. */
+.studio-dialog:not([open]) {
+    display: none;
+}
+
+.studio-dialog::backdrop {
+    background: var(--ui-color-overlay);
+}
+
+.studio-popover {
+    width: var(--studio-popover-w);
+    margin: 0;
+    padding: var(--ui-space-1);
+    border: 0;
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-menu-bg);
+    color: var(--ui-color-text);
+    box-shadow: var(--ui-elev-float);
+}
+
+.studio-topbar__side > * {
+    flex: none;
+}
+
+.studio-narrow {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    body.studio__body {
+        display: block;
+        padding: 0;
+    }
+
+    body.studio__body > :not(.studio-narrow) {
+        display: none !important;
+    }
+
+    .studio-narrow {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: var(--ui-space-4);
+        overflow-y: auto;
+        background: var(--studio-backdrop);
+    }
+}
+
+.studio-narrow__card {
+    display: grid;
+    justify-items: center;
+    gap: var(--ui-space-3);
+    width: min(100%, 400px);
+    padding: var(--ui-space-6) var(--ui-space-5);
+    border-radius: var(--ui-radius-xl);
+    background: var(--ui-color-panel);
+    text-align: center;
+}
+
+.studio-narrow__card > .button {
+    width: 100%;
+}
+
+.studio-narrow__glyph {
+    width: 40px;
+    height: 40px;
+    color: var(--ui-color-text-muted);
+}
+
+.studio-narrow__title {
+    margin: 0;
+    font-size: var(--ui-font-size-lg, 18px);
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.studio-narrow__text {
+    margin: 0 0 var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    line-height: 1.5;
+    text-wrap: pretty;
+}
+
+.studio-narrow__back {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

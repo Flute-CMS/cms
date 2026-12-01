@@ -1,0 +1,86 @@
+@import '../../../../../../Announcements/Resources/assets/announcements';
+
+.ann-preview {
+    display: grid;
+    gap: 12px;
+
+    &__frame {
+        margin: 0;
+        display: grid;
+        gap: 6px;
+    }
+
+    &__caption {
+        color: var(--fui-muted);
+        font-size: 12px;
+    }
+
+    &__page {
+        display: grid;
+        gap: 12px;
+        padding: 12px;
+        border-radius: var(--fui-radius-md);
+        background: var(--background);
+        color: var(--foreground);
+        box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+    }
+
+    .container {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .site-announce-wrap {
+        margin: 0;
+    }
+
+    .site-announce__close svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    &__lines {
+        display: grid;
+        gap: 6px;
+        padding: 0 4px 4px;
+
+        span {
+            height: 8px;
+            border-radius: 4px;
+            background: color-mix(in oklab, var(--foreground) 7%, transparent);
+
+            &:nth-child(2) {
+                width: 80%;
+            }
+
+            &:nth-child(3) {
+                width: 55%;
+            }
+        }
+    }
+
+    &__dialog {
+        width: min(100%, 320px);
+        margin: 4px auto 0;
+        padding: 20px;
+        border-radius: 16px;
+        background: color-mix(in oklab, var(--foreground) 5%, var(--background));
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    &__dialog-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    &__hint {
+        margin: 0;
+        color: var(--fui-muted);
+        font-size: 12px;
+    }
+}

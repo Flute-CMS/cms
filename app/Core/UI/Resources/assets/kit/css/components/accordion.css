@@ -1,0 +1,171 @@
+@layer components {
+  .accordion {
+    width: 100%;
+    contain: layout style;
+  }
+  .accordion__body {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .accordion__body-inner {
+    padding-inline: calc(var(--spacing) * 4);
+    padding-top: 0px;
+    padding-bottom: calc(var(--spacing) * 4);
+    color: var(--muted);
+  }
+  .accordion__heading {
+    display: flex;
+  }
+  .accordion__indicator {
+    margin-left: auto;
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    flex-shrink: 0;
+    color: var(--muted);
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--motion-duration-slow);
+    transition-duration: var(--motion-duration-slow);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    &[data-expanded="true"] {
+      rotate: calc(180deg * -1);
+    }
+  }
+  .accordion__item {
+    position: relative;
+    border-style: none;
+  }
+  .accordion__item::after {
+    content: "";
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    height: 1px;
+    width: 100%;
+    border-radius: calc(var(--radius) * 0.25);
+    background-color: var(--separator);
+  }
+  .accordion__item:last-child::after {
+    content: none;
+  }
+  .accordion__item[data-hide-separator="true"]::after {
+    display: none;
+  }
+  .accordion__trigger {
+    cursor: var(--cursor-interactive);
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 4);
+    text-align: left;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--motion-duration-base) var(--ease-out), box-shadow var(--motion-duration-base) var(--ease-out);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    @media (hover: hover) {
+      &:hover:not([aria-expanded="true"]), &[data-hovered="true"]:not([aria-expanded="true"]) {
+        background-color: var(--foreground);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--foreground) 3%, transparent 90%);
+        }
+      }
+    }
+    &:focus-visible:not(:focus), &[data-focus-visible="true"] {
+      box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
+      outline-style: none;
+    }
+    &:disabled, &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+  }
+  .accordion__panel {
+    opacity: 0;
+    height: var(--disclosure-panel-height);
+    overflow: clip;
+    /* Opens with an even in-out, closes front-loaded and shorter (the JS backstop is 260ms). */
+    transition: height var(--motion-duration-slow) var(--motion-ease-in-out), opacity var(--motion-duration-moderate) var(--motion-ease-standard);
+    [data-closing="true"] & {
+      transition-duration: var(--motion-duration-moderate), var(--motion-duration-fast);
+      transition-timing-function: var(--motion-ease-out);
+    }
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    &[data-expanded="true"] {
+      will-change: height, opacity;
+      opacity: 1;
+    }
+  }
+  .accordion--surface {
+    background-color: var(--surface);
+    border-radius: min(32px, var(--radius-3xl));
+    .accordion__trigger {
+      @media (hover: hover) {
+        &:hover:not([aria-expanded="true"]), &[data-hovered="true"]:not([aria-expanded="true"]) {
+          background-color: var(--default);
+        }
+      }
+    }
+    .accordion__item::after {
+      background-color: var(--surface-foreground);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--surface-foreground) 6%, transparent);
+      }
+    }
+  }
+  .accordion--surface .accordion__item::after {
+    left: 3%;
+    width: 94%;
+  }
+  .accordion--surface .accordion__item:first-child [data-slot="accordion-trigger"] {
+    border-top-left-radius: min(32px, var(--radius-3xl));
+    border-top-right-radius: min(32px, var(--radius-3xl));
+  }
+  .accordion--surface .accordion__item:last-child:not(:has([data-slot="accordion-trigger"][aria-expanded="true"])) [data-slot="accordion-trigger"] {
+    border-bottom-left-radius: min(32px, var(--radius-3xl));
+    border-bottom-right-radius: min(32px, var(--radius-3xl));
+  }
+}

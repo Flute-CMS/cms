@@ -6,30 +6,55 @@
     view-transition-name: main-content;
 }
 
-@keyframes fade-main-in {
-    from {
-        opacity: 0;
+// htmx swaps of #main run one View Transition with no cross-fade: two half-opacity pages read as a double exposure.
+// Full page loads get the cross-document transition, so a shared element can fly between pages.
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
     }
 }
 
-@keyframes fade-main-out {
-    to {
-        opacity: 0;
-    }
+::view-transition-group(main-content),
+::view-transition-group(flute-header),
+::view-transition-group(sidebar-nav) {
+    animation-duration: 0s;
 }
 
-@keyframes slide-from-right {
-    from {
-        transform: translateX(20px);
-    }
+::view-transition-old(main-content) {
+    animation: none;
+    opacity: 0;
 }
 
-@keyframes slide-to-left {
-    to {
-        transform: translateX(-20px);
-    }
+::view-transition-new(main-content) {
+    animation: none;
 }
 
+// Only on arrival: a later swap that puts one of these blocks back must not play the entry again.
+#main:where(:not([data-entered])) > .container > :not(script, link, style, .fs-zone:empty) {
+    animation: flute-rise var(--motion-duration-slow) var(--motion-ease-pop) backwards;
+    &:nth-child(2) { animation-delay: calc(1 * var(--motion-stagger)); }
+    &:nth-child(3) { animation-delay: calc(2 * var(--motion-stagger)); }
+    &:nth-child(4) { animation-delay: calc(3 * var(--motion-stagger)); }
+    &:nth-child(5) { animation-delay: calc(4 * var(--motion-stagger)); }
+    &:nth-child(6) { animation-delay: calc(5 * var(--motion-stagger)); }
+    &:nth-child(7) { animation-delay: calc(6 * var(--motion-stagger)); }
+    &:nth-child(8) { animation-delay: calc(7 * var(--motion-stagger)); }
+    &:nth-child(n + 9) { animation-delay: calc(7 * var(--motion-stagger)); }
+}
+
+::view-transition-group(flute-shared) {
+    animation-duration: var(--motion-duration-slower);
+    animation-timing-function: var(--motion-ease-pop);
+}
+
+::view-transition-old(flute-shared),
+::view-transition-new(flute-shared) {
+    height: 100%;
+    object-fit: cover;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
 ::view-transition-old(flute-header),
 ::view-transition-new(flute-header),
 ::view-transition-old(sidebar-nav),

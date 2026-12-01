@@ -1,113 +1,125 @@
 <?php
 
 return [
-    'title' => 'Yo\'naltirishlar',
-    'description' => 'Shartli URL yo\'naltirishlarni boshqarish',
-
+    'title' => 'Yo‘naltirishlar',
+    'description' => 'Shartli URL yo‘naltirishlarni boshqarish',
     'fields' => [
+        'status_code' => [
+            'label' => 'Qancha vaqtga',
+            'temporary' => 'Vaqtinchalik',
+            'permanent' => 'Doimiy',
+            'help' => 'Doimiy qilib belgilash qidiruv tizimlariga sahifa butunlay ko‘chganini bildiradi va uning reytingini saqlab qoladi. Qaytishni rejalashtirsangiz — vaqtinchalik.',
+        ],
+        'conditions_toggle' => 'Faqat ayrim holatlarda (shartlar)',
         'from_url' => [
             'label' => 'Qayerdan',
-            'placeholder' => '/eski-sahifa',
-            'help' => 'Yo\'naltirish uchun URL manzil (masalan: /eski-sahifa)',
+            'placeholder' => '/old-page',
+            'help' => 'Yo‘naltirish boshlanadigan URL yo‘li (masalan /old-page)',
         ],
         'to_url' => [
             'label' => 'Qayerga',
-            'placeholder' => '/yangi-sahifa',
-            'help' => 'Yo\'naltirish uchun maqsad URL',
+            'placeholder' => '/new-page',
+            'help' => 'Shu saytdagi yo‘l yoki to‘liq tashqi manzil',
         ],
         'conditions' => [
             'label' => 'Shartlar',
-            'help' => 'Yo\'naltirishni faollashtirish uchun bajarilishi kerak bo\'lgan ixtiyoriy shartlar',
         ],
         'condition_type' => [
             'label' => 'Turi',
-            'placeholder' => 'Shart turini tanlang',
         ],
         'condition_operator' => [
             'label' => 'Operator',
-            'placeholder' => 'Operatorni tanlang',
         ],
         'condition_value' => [
             'label' => 'Qiymat',
-            'placeholder' => 'Qiymatni kiriting',
+            'placeholder' => 'Taqqoslanadigan qiymat',
+        ],
+        'condition_name' => [
+            'label' => 'Nomi',
+            'placeholder' => 'Sarlavha / cookie / parametr',
         ],
     ],
-
     'condition_types' => [
         'ip' => 'IP manzil',
         'cookie' => 'Cookie',
         'referer' => 'Referer',
-        'request_method' => 'HTTP usul',
+        'request_method' => 'HTTP metodi',
         'user_agent' => 'User Agent',
-        'header' => 'HTTP sarlavha',
+        'header' => 'HTTP sarlavhasi',
         'lang' => 'Til',
+        'query' => 'So‘rov parametri',
     ],
-
     'operators' => [
         'equals' => 'Teng',
         'not_equals' => 'Teng emas',
-        'contains' => 'O\'z ichiga oladi',
-        'not_contains' => 'O\'z ichiga olmaydi',
+        'contains' => 'Tarkibida bor',
+        'not_contains' => 'Tarkibida yo‘q',
     ],
-
+    'conditions' => [
+        'help' => 'Yo‘naltirish istalgan guruh mos kelganda ishlaydi. Har bir shartda qiymat bo‘lishi kerak.',
+        'empty' => 'Shartlar yo‘q — yo‘naltirish har doim ishlaydi.',
+        'group_title' => 'Barcha shartlar mos kelishi kerak',
+        'always' => 'Har doim',
+        'and' => 'va',
+        'or' => 'yoki',
+        'groups' => 'guruhlar: :count',
+    ],
     'buttons' => [
-        'add' => 'Yo\'naltirish qo\'shish',
-        'save' => 'Saqlash',
+        'add' => 'Yo‘naltirish qo‘shish',
         'edit' => 'Tahrirlash',
-        'delete' => 'O\'chirish',
-        'actions' => 'Amallar',
-        'add_condition_group' => 'Shartlar guruhini qo\'shish',
-        'add_condition' => 'Shart qo\'shish',
-        'remove_condition' => 'O\'chirish',
+        'delete' => 'O‘chirish',
+        'add_condition_group' => 'Shartlar guruhini qo‘shish',
+        'add_condition' => 'Shart qo‘shish',
+        'remove_condition' => 'Shartni olib tashlash',
+        'remove_group' => 'Guruhni olib tashlash',
         'clear_cache' => 'Keshni tozalash',
     ],
-
     'messages' => [
-        'save_success' => 'Yo\'naltirish muvaffaqiyatli saqlandi.',
-        'update_success' => 'Yo\'naltirish muvaffaqiyatli yangilandi.',
-        'delete_success' => 'Yo\'naltirish muvaffaqiyatli o\'chirildi.',
-        'not_found' => 'Yo\'naltirish topilmadi.',
-        'cache_cleared' => 'Yo\'naltirishlar keshi muvaffaqiyatli tozalandi.',
-        'route_conflict' => 'Diqqat: ":url" URL mavjud ":route" yo\'l bilan ziddiyatda. Yo\'naltirish kutilganidek ishlamasligi mumkin, chunki yo\'l ustunlikka ega.',
-        'from_url_required' => '«Qayerdan» maydoni to\'ldirilishi shart.',
-        'to_url_required' => '«Qayerga» maydoni to\'ldirilishi shart.',
-        'same_urls' => '«Qayerdan» va «Qayerga» URL bir xil bo\'lishi mumkin emas.',
+        'save_success' => 'Yo‘naltirish muvaffaqiyatli saqlandi.',
+        'update_success' => 'Yo‘naltirish muvaffaqiyatli yangilandi.',
+        'delete_success' => 'Yo‘naltirish muvaffaqiyatli o‘chirildi.',
+        'not_found' => 'Yo‘naltirish topilmadi.',
+        'cache_cleared' => 'Yo‘naltirishlar keshi muvaffaqiyatli tozalandi.',
+        'from_url_required' => '«Qayerdan» maydoni to‘ldirilishi shart.',
+        'to_url_required' => '«Qayerga» maydoni to‘ldirilishi shart.',
+        'same_urls' => '«Qayerdan» va «Qayerga» manzillari bir xil bo‘lishi mumkin emas.',
+        'condition_incomplete' => 'Har bir shartga qiymat kiriting yoki keraksiz qatorlarni o‘chiring.',
+        'condition_value_invalid' => '«:value» — «:type» uchun yaroqsiz qiymat.',
+        'condition_contradiction' => '«:type» bitta guruhda bir vaqtning o‘zida «:first» va «:second» bo‘la olmaydi.',
     ],
-
+    'tabs' => [
+        'conditional' => 'Shartli',
+        'always' => 'Shartsiz',
+        'issues' => 'E’tibor talab qiladi',
+    ],
+    'status' => [
+        'ok' => 'Ishlayapti',
+        'relative' => 'Yo‘l boshida slesh yo‘q',
+        'relative_help' => 'Manzil so‘zma-so‘z taqqoslanadi, shuning uchun boshida sleshi yo‘q yo‘l hech qachon mos kelmaydi.',
+        'self' => 'O‘ziga ishora qiladi',
+        'self_help' => 'Manba va maqsad bir xil manzil, brauzer tsiklga tushadi.',
+        'duplicate' => 'Hech qachon ishlamaydi',
+        'duplicate_help' => 'Shu manzildagi oldingi qoida shartsiz ishlaydi, shuning uchun bunga navbat kelmaydi.',
+        'loop' => 'Yo‘naltirishlar tsikli',
+        'loop_help' => 'Yo‘naltirishlar zanjiri yana shu manzilga qaytadi.',
+        'shadow' => 'Sahifani qoplaydi',
+        'shadow_help' => 'Bu manzilda haqiqiy sahifa bor; oddiy tashrifda yo‘naltirish uni almashtiradi.',
+    ],
     'empty' => [
-        'title' => 'Hozircha yo\'naltirishlar yo\'q',
-        'sub' => 'URL yo\'naltirishlarni boshqarish uchun birinchi yo\'naltirishni yarating',
+        'title' => 'Hozircha yo‘naltirishlar yo‘q',
+        'sub' => 'URL yo‘naltirishlarini boshqarish uchun birinchi qoidani yarating',
+        'docs' => 'Yo‘naltirishlar qanday ishlaydi',
     ],
-
     'confirms' => [
-        'delete' => 'Bu yo\'naltirishni o\'chirishga ishonchingiz komilmi? Bu amalni qaytarib bo\'lmaydi.',
+        'delete' => 'Bu yo‘naltirishni o‘chirmoqchimisiz? Bu amalni bekor qilib bo‘lmaydi.',
     ],
-
     'table' => [
-        'from' => 'Qayerdan',
-        'to' => 'Qayerga',
+        'rule' => 'Qoida',
         'conditions' => 'Shartlar',
-        'actions' => 'Amallar',
+        'status' => 'Holati',
     ],
-
     'modal' => [
-        'create_title' => 'Yo\'naltirish yaratish',
-        'edit_title' => 'Yo\'naltirishni tahrirlash',
-        'conditions_title' => 'Yo\'naltirish shartlari',
-        'conditions_help' => 'Shartlar guruhlari orasida YOKI mantiqiy, guruh ichida — VA mantiqiy ishlatiladi.',
-        'group_label' => 'Guruh :number',
-    ],
-
-    'settings' => [
-        'title' => 'Sozlamalar',
-        'cache_time' => [
-            'label' => 'Kesh muddati (soniyalarda)',
-            'help' => 'Yo\'naltirish qoidalari qancha vaqt keshlanadi. O\'chirish uchun 0 ni belgilang.',
-            'placeholder' => '3600',
-        ],
-    ],
-
-    'alert' => [
-        'route_conflict_title' => 'Yo\'l ziddiyati aniqlandi',
+        'create_title' => 'Yo‘naltirish yaratish',
+        'edit_title' => 'Yo‘naltirishni tahrirlash',
     ],
 ];

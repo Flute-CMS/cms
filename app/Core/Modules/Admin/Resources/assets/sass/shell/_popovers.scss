@@ -1,0 +1,248 @@
+.flute-shell__popwrap { position: relative; }
+.flute-shell__pop {
+    position: absolute; top: calc(100% + 8px); right: 0;
+    width: 264px; padding: 14px;
+    background: var(--ui-color-surface-raised);
+    border-radius: var(--fui-radius);
+    box-shadow: var(--ui-elev-float);
+    z-index: var(--ui-z-popover);
+    transform-origin: top right;
+}
+// Enter scales from the trigger's corner; exit is a shorter fade (allow-discrete lets [hidden] toggle after it).
+// Engines without discrete transitions just toggle; tokens are 0 under reduced motion.
+.flute-shell__pop {
+    transition:
+        opacity var(--dur-2) var(--ease-out),
+        scale var(--dur-2) var(--ease-out),
+        translate var(--dur-2) var(--ease-out),
+        display var(--dur-2) allow-discrete;
+
+    @starting-style {
+        opacity: 0;
+        translate: 0 -4px;
+        scale: var(--pop-scale);
+    }
+
+    &[hidden] {
+        display: none;
+        opacity: 0;
+        transition:
+            opacity var(--dur-1) var(--ease-exit),
+            display var(--dur-1) allow-discrete;
+    }
+}
+.flute-shell__pop-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 600; color: var(--ui-color-text);
+    margin-bottom: 10px;
+}
+.flute-shell__pop-title svg { width: 14px; height: 14px; color: var(--ui-color-text-muted); }
+.flute-shell__pop-section { margin-bottom: 12px; }
+.flute-shell__pop-section:last-child { margin-bottom: 0; }
+.flute-shell__pop-label {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500; color: var(--ui-color-text-muted);
+    margin-bottom: 6px;
+}
+.flute-shell__pop-label svg { width: 13px; height: 13px; opacity: 0.75; }
+// The `.flute-shell button` prefix beats the global button reset (border, background).
+.flute-shell__seg {
+    display: flex; gap: 2px; padding: 2px;
+    background: var(--ui-color-fill);
+    border-radius: var(--fui-radius-sm);
+}
+.flute-shell button.flute-shell__seg-btn {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    height: 26px; padding: 0 6px; border-radius: var(--fui-radius-xs);
+    font-size: 11.5px; font-weight: 500; color: var(--ui-color-text-muted);
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__seg-btn svg { width: 13px; height: 13px; }
+.flute-shell button.flute-shell__seg-btn:hover { color: var(--ui-color-text); }
+.flute-shell button.flute-shell__seg-btn.is-active {
+    background: var(--ui-color-control);
+    color: var(--ui-color-text);
+    box-shadow: var(--ui-shadow-btn);
+}
+.flute-shell__swatches { display: flex; gap: 7px; flex-wrap: wrap; }
+button.flute-shell__swatch {
+    position: relative;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--swatch);
+    border: 2px solid transparent;
+    transition: scale var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                border-color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__swatch::before { content: ""; position: absolute; inset: -7px; }
+.flute-shell__swatch:active { scale: var(--press-scale); }
+.flute-shell__swatch.is-active { border-color: var(--ui-color-text); }
+.flute-shell__pop-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 40px; padding: 6px 8px; border-radius: var(--fui-radius-sm);
+    text-align: left; color: var(--ui-color-text);
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__pop-row:hover { background: var(--ui-color-surface-sunken); }
+.flute-shell__pop-row-text { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.flute-shell__pop-row-text svg { width: 15px; height: 15px; color: var(--ui-color-text-muted); }
+.flute-shell__switch {
+    flex: 0 0 32px; width: 32px; height: 18px; border-radius: var(--fui-radius-pill);
+    background: var(--ui-color-border-strong); position: relative;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%; background: #fff;
+    transition: translate var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__switch.is-on { background: var(--ui-color-text); }
+.flute-shell__switch.is-on::after { background: var(--ui-color-bg); }
+.flute-shell__switch.is-on::after { translate: 14px 0; }
+.flute-shell__profile { width: 240px; padding: 0; overflow: hidden; }
+.flute-shell__profile-hero {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px;
+    border-bottom: 1px solid var(--ui-color-border);
+    background: var(--ui-color-surface-sunken);
+}
+.flute-shell__profile-avatar {
+    width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+    outline: 1px solid rgb(0 0 0 / 0.1);
+}
+.flute-shell[data-theme="dark"] .flute-shell__profile-avatar { outline-color: rgb(255 255 255 / 0.1); }
+.flute-shell__profile-info { min-width: 0; display: flex; flex-direction: column; }
+.flute-shell__profile-name {
+    font-size: 13px; font-weight: 600; color: var(--ui-color-text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.flute-shell__profile-sub { font-size: 11.5px; color: var(--ui-color-text-muted); }
+.flute-shell__pop-menu { padding: 6px; }
+.flute-shell__pop-footer { padding: 6px; border-top: 1px solid var(--ui-menu-sep); }
+.flute-shell__pop-footer form { margin: 0; }
+.flute-shell__pop-item {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; min-height: var(--ui-menu-item-h); padding: 0 8px; border-radius: var(--ui-menu-item-radius);
+    font-size: 13px; font-weight: 450; color: var(--ui-color-text);
+    text-decoration: none; text-align: left;
+}
+.flute-shell__pop-item svg { width: 15px; height: 15px; color: var(--ui-color-text-muted); }
+@media (hover: hover) {
+    .flute-shell__pop-item:hover { background: var(--ui-menu-hl); }
+    .flute-shell__pop-item--danger:hover { background: var(--ui-menu-danger-hl); }
+}
+.flute-shell__pop-item:focus-visible { background: var(--ui-menu-hl); outline: none; }
+.flute-shell__pop-item svg.flute-shell__pop-item-out {
+    margin-left: auto; width: 12px; height: 12px; opacity: 0.55;
+}
+.flute-shell__pop-item--danger,
+.flute-shell__pop-item--danger svg { color: var(--ui-color-negative); }
+.flute-shell__tuser-img {
+    width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: block;
+}
+
+// Bell feed scrolls: wider than setting popovers, and padded by its rows so the track runs edge to edge.
+.flute-shell__pop.flute-shell__notifs { width: 344px; padding: 0; }
+.flute-shell__notifs-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px 9px; border-bottom: 1px solid var(--ui-color-border);
+}
+.flute-shell__notifs-head .flute-shell__pop-title { margin-bottom: 0; }
+.flute-shell button.flute-shell__notifs-readall {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 500; color: var(--ui-color-text-muted);
+    padding: 3px 6px; border-radius: var(--ui-radius-sm); cursor: pointer;
+    transition: color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__notifs-readall svg { width: 13px; height: 13px; }
+.flute-shell button.flute-shell__notifs-readall:hover {
+    color: var(--ui-color-text); background: var(--ui-color-surface-sunken);
+}
+.flute-shell__notifs-list { max-height: 380px; overflow-y: auto; padding: 6px; }
+.flute-shell__notif {
+    position: relative; display: flex; align-items: flex-start; gap: 9px;
+    padding: 8px; border-radius: var(--fui-radius-sm);
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__notif:hover { background: var(--ui-color-surface-sunken); }
+.flute-shell__notif-icon {
+    display: flex; flex: none; margin-top: 2px; color: var(--ui-color-text-muted);
+}
+.flute-shell__notif-icon svg { width: 16px; height: 16px; }
+.flute-shell__notif-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.flute-shell__notif-link,
+.flute-shell__notif-title {
+    font-size: 12.5px; font-weight: 500; color: var(--ui-color-text-muted); text-decoration: none;
+}
+.flute-shell__notif.is-unread :is(.flute-shell__notif-link, .flute-shell__notif-title) {
+    font-weight: 550; color: var(--ui-color-text);
+}
+.flute-shell__notif.is-unread :is(.flute-shell__notif-link, .flute-shell__notif-title)::before {
+    content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 6px 1px 0;
+    border-radius: var(--ui-radius-full); background: var(--ui-color-accent); vertical-align: middle;
+}
+// Whole row is the hit area; the delete button lifts above it.
+.flute-shell__notif-link::after { content: ''; position: absolute; inset: 0; border-radius: var(--fui-radius-sm); }
+.flute-shell__notif-text {
+    font-size: 11.5px; color: var(--ui-color-text-muted); line-height: 1.45;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.flute-shell__notif-ago { font-size: 11px; color: var(--ui-color-text-muted); }
+.flute-shell button.flute-shell__notif-del {
+    position: relative; z-index: 1; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: var(--fui-radius-xs); cursor: pointer;
+    color: var(--ui-color-text-muted); opacity: 0.45;
+    transition: opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__notif-del svg { width: 11px; height: 11px; }
+.flute-shell__notif:hover .flute-shell__notif-del,
+.flute-shell button.flute-shell__notif-del:focus-visible { opacity: 1; }
+@media (hover: none) {
+    .flute-shell button.flute-shell__notif-del { opacity: 1; }
+}
+.flute-shell button.flute-shell__notif-del:hover { background: var(--ui-color-surface); color: var(--ui-color-text); }
+.flute-shell__notifs-empty {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    padding: 26px 12px; font-size: 12px; color: var(--ui-color-text-muted);
+}
+.flute-shell__notifs-empty svg { width: 18px; height: 18px; opacity: 0.7; }
+.flute-shell__notifs-foot { padding: 8px 12px; border-top: 1px solid var(--ui-color-border); }
+.flute-shell__notifs-foot a {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--ui-color-text-muted); text-decoration: none;
+    transition: color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__notifs-foot a svg { width: 13px; height: 13px; }
+.flute-shell__notifs-foot a:hover { color: var(--ui-color-text); }
+
+// Anchored popovers overflow the right edge on a phone, so below 640px they span the viewport.
+@media (max-width: 640px) {
+    .flute-shell__pop,
+    .flute-shell__pop.flute-shell__notifs,
+    .flute-shell__profile {
+        position: fixed;
+        top: calc(var(--shell-top-h) + 6px);
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - var(--shell-top-h) - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform-origin: top center;
+    }
+
+    .flute-shell__notifs-list {
+        max-height: min(380px, 55dvh);
+    }
+
+    .flute-shell__pop-item,
+    .flute-shell__pop-row {
+        min-height: 40px;
+    }
+}
+
+.flute-shell__pop.is-instant { transition: none; }

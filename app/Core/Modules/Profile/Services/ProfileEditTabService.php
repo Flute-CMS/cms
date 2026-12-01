@@ -1,16 +1,19 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Services;
 
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Modules\Profile\Support\ProfileTab;
+use Flute\Core\Support\Concerns\DefersRegistration;
 use Illuminate\Support\Collection;
 
 class ProfileEditTabService
 {
+    use DefersRegistration;
+
     /**
-     * Collection of registered tabs.
-     *
      * @var Collection
      */
     protected $tabs;
@@ -20,25 +23,34 @@ class ProfileEditTabService
         $this->tabs = collect();
     }
 
-    /**
-     * Registers a new tab.
-     */
-    public function register(ProfileTab $tab)
+    /** @param ProfileTab|class-string<ProfileTab> $tab */
+    public function register(ProfileTab|string $tab): void
     {
+        $this->defer($tab, $this->admit(...));
+    }
+
+    private function admit(ProfileTab $tab): void
+    {
+        ProfileTab::assertValidRegistration($tab);
+
         $this->tabs->push($tab);
     }
 
-    /**
-     * Returns all registered tabs, adjusted and sorted by priority.
-     *
-     * @return Collection|ProfileTab[]
-     */
+    private function registered(): Collection
+    {
+        $this->settle($this->admit(...));
+
+        return $this->tabs;
+    }
+
     public function getTabs(?User $user = null): Collection
     {
-        $tabs = $user !== null ? $this->tabs->filter(static fn(ProfileTab $tab) => $tab->canView($user)) : $this->tabs;
+        $tabs = $user !== null
+            ? $this->registered()->filter(static fn(ProfileTab $tab) => $tab->canView($user))
+            : $this->registered();
 
         return $tabs
-            ->sortByDesc(static fn(ProfileTab $tab) => $tab->getOrder())
+            ->sortBy(static fn(ProfileTab $tab) => $tab->getOrder())
             ->groupBy(static fn(ProfileTab $tab) => $tab->getPath())
             ->map(static function (Collection $group) {
                 $highestPriorityTab = $group->first();
@@ -48,15 +60,13 @@ class ProfileEditTabService
                     'description' => $highestPriorityTab->getDescription(),
                     'title' => $highestPriorityTab->getTitle(),
                     'icon' => $highestPriorityTab->getIcon(),
+                    'group' => $highestPriorityTab->getGroup(),
                     'isFullWidth' => $highestPriorityTab->isFullWidth(),
                 ];
             })
             ->values();
     }
 
-    /**
-     * Renders all tabs under a given path for a user.
-     */
     public function renderTabsByPath(string $path, User $user): string
     {
         $tabs = $this->getTabsByPath($path)->filter(static fn(ProfileTab $tab) => $tab->canView($user));
@@ -84,14 +94,14 @@ class ProfileEditTabService
         return $content;
     }
 
-    /**
-     * Returns all tabs under a specific path, sorted by order.
-     *
-     * @return Collection|ProfileTab[]
-     */
     public function getTabsByPath(string $path): Collection
     {
-        return $this->tabs
+        if (!ProfileTab::isValidSlug($path)) {
+            return collect();
+        }
+
+        return $this
+            ->registered()
             ->filter(static fn(ProfileTab $tab) => $tab->getPath() === $path)
             ->sortBy(static fn(ProfileTab $tab) => $tab->getOrder());
     }

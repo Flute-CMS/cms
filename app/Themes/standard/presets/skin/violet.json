@@ -1,0 +1,87 @@
+{
+    "key": "flute.violet",
+    "version": "1.0.0",
+    "label": "studio.presets.violet.label",
+    "meta": {
+        "description": "studio.presets.violet.description",
+        "group": "media"
+    },
+    "values": {
+        "background": {
+            "light": "#f7f7fb",
+            "dark": "#111018"
+        },
+        "foreground": {
+            "light": "#1c1b29",
+            "dark": "#eeedf6"
+        },
+        "surface": {
+            "light": "#ffffff",
+            "dark": "#181722"
+        },
+        "surface.secondary": {
+            "light": "#efeff6",
+            "dark": "#201f2c"
+        },
+        "muted": {
+            "light": "#62617a",
+            "dark": "#a09fb4"
+        },
+        "border": {
+            "light": "#e1e0eb",
+            "dark": "#2a2938"
+        },
+        "separator": {
+            "light": "#ebeaf2",
+            "dark": "#22212f"
+        },
+        "accent": "#7357f6",
+        "accent.foreground": "#ffffff",
+        "success": {
+            "light": "#15813c",
+            "dark": "#3cbb72"
+        },
+        "success.foreground": {
+            "light": "#ffffff",
+            "dark": "#1f1f1e"
+        },
+        "warning": {
+            "light": "#ef720d",
+            "dark": "#f68f3c"
+        },
+        "warning.foreground": "#17181a",
+        "danger": {
+            "light": "#d72f36",
+            "dark": "#ee5c61"
+        },
+        "danger.foreground": {
+            "light": "#ffffff",
+            "dark": "#1f1f1e"
+        },
+        "background.type": "solid",
+        "background.gradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+                {
+                    "color": "var(--background)",
+                    "pos": 0
+                },
+                {
+                    "color": "var(--surface)",
+                    "pos": 100
+                }
+            ]
+        },
+        "radius.scale": "l",
+        "density": "airy",
+        "surface.style": "elevated",
+        "shape": "rounded",
+        "elevation": "soft",
+        "font.body": "'Manrope', system-ui, sans-serif",
+        "font.display": "'Lora', system-ui, sans-serif",
+        "type.scale": "normal",
+        "motion": "subtle",
+        "motion.speed": "slow"
+    }
+}

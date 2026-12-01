@@ -1,0 +1,25 @@
+name: Build the test schema
+description: Marks the checkout as an installed site and builds an empty database the way the install wizard does (DB_* and APP_KEY from the job's env).
+
+runs:
+  using: composite
+  steps:
+    # app.key is read from config only (config/app.php ships it empty, a dev
+    # machine sets it in the git-ignored config-dev/ overlay). The same overlay
+    # marks the site installed: config/installer.php ships a fresh, uninstalled site.
+    - name: App key and installed flag
+      shell: bash
+      run: |
+        mkdir -p config-dev
+        printf "<?php\n\nreturn ['key' => '%s'];\n" "$APP_KEY" > config-dev/app.php
+        printf "<?php\n\nreturn ['finished' => true];\n" > config-dev/installer.php
+
+    # Boot never creates tables, and shipped migrations alone cannot build an
+    # empty database. Doing it here keeps schema problems apart from test failures.
+    - name: Build schema as a fresh install
+      shell: bash
+      run: php tests/install-schema.php
+
+    - name: Warm up application (compile ORM schema)
+      shell: bash
+      run: php flute cache:warmup

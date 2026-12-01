@@ -1,0 +1,241 @@
+// --shell-top-h is its height: toasts, sticky headers and mobile popovers clear it through that var.
+.flute-shell {
+    --shell-top-h: 52px;
+    --shell-top-ctl: 32px;
+    --shell-top-ghost: var(--ui-color-fill);
+    --shell-top-ghost-strong: var(--ui-color-fill-hover);
+}
+
+// Fill, blur and hairline come from the pane's own scroll timeline, so no JS; at rest it is the canvas.
+.flute-shell__bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--shell-top-h);
+    flex: 0 0 var(--shell-top-h);
+    padding: 0 12px 0 20px;
+    background: color-mix(in srgb, var(--ui-color-bg) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 1px;
+        background: var(--ui-line);
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+@supports (animation-timeline: scroll()) {
+    .flute-shell__bar {
+        animation: flute-bar-solid linear both;
+        animation-timeline: scroll(nearest block);
+        animation-range: 0 48px;
+    }
+    .flute-shell__bar::after {
+        animation: flute-bar-scrolled linear both;
+        animation-timeline: scroll(nearest block);
+        animation-range: 0 12px;
+    }
+}
+@keyframes flute-bar-solid {
+    from { background-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@keyframes flute-bar-scrolled {
+    to { opacity: 1; }
+}
+
+.flute-shell__bar-start { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
+.flute-shell__bar-end { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none; }
+.flute-shell__bar-sep {
+    width: 1px; height: 16px; margin: 0 6px;
+    background: var(--ui-line);
+}
+
+.flute-shell__crumbnav { display: flex; align-items: center; min-width: 0; }
+.flute-shell__crumbs {
+    display: flex; align-items: center; min-width: 0;
+    margin: 0; padding: 0; list-style: none;
+    font-size: 13px; line-height: 20px; font-weight: 500;
+}
+.flute-shell__crumb {
+    display: flex; align-items: center; min-width: 0;
+
+    & + &::before {
+        content: "›";
+        flex: none;
+        padding: 0 7px;
+        color: var(--ui-color-text-muted);
+        opacity: 0.6;
+        font-size: 15px;
+        font-weight: 400;
+    }
+}
+.flute-shell__crumb-link,
+.flute-shell__crumb-current {
+    display: block;
+    max-width: 26ch;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 2px 4px; margin: 0 -4px;
+    border-radius: var(--ui-radius-sm);
+}
+.flute-shell__crumb-link,
+.flute-shell__crumb-current[data-crumb-parent] {
+    color: var(--ui-color-text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--dur-2) var(--ease-out);
+
+    &:hover { color: var(--ui-color-text); }
+}
+.flute-shell__crumb-current { color: var(--ui-color-text); }
+// Ancestors give way first when squeezed; shell-product-nav.js folds the middle ones into '…'.
+.flute-shell__crumb:last-child { flex-shrink: 0; max-width: 100%; }
+.flute-shell__crumb.is-folded { display: none; }
+.flute-shell__crumb--more {
+    flex: none;
+
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker { display: none; }
+    }
+}
+.flute-shell__crumb-back {
+    display: none;
+    align-items: center; justify-content: center; flex: none;
+    width: var(--shell-top-ctl); height: var(--shell-top-ctl);
+    border-radius: var(--ui-radius-md);
+    color: var(--ui-color-text-muted);
+    transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+    &:hover { background: var(--shell-top-ghost); color: var(--ui-color-text); }
+
+    svg { width: 16px; height: 16px; }
+}
+
+// The search entry stands in for the nav only while the nav is a drawer.
+// Scoped to the bar so it outranks the generic `.flute-shell__tbtn` display.
+.flute-shell__bar .flute-shell__barsearch { display: none; }
+
+.flute-shell__navhead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex; flex-direction: column; gap: 6px;
+    margin: -8px -8px 0;
+    padding: 8px;
+    background: var(--ui-color-surface-sunken);
+}
+.flute-shell__navbrand { display: flex; align-items: center; gap: 4px; min-width: 0; height: 34px; padding: 0 4px; }
+.flute-shell__acct {
+    display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
+    height: 32px;
+}
+.flute-shell__logo-img { width: 22px; height: 22px; object-fit: contain; display: block; }
+.flute-shell__acct-email {
+    font-size: 13.5px; color: var(--ui-color-text); font-weight: 600; letter-spacing: -0.01em;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+// Fixed to the viewport top; position comes from shell-progress.js as --shell-progress (0..1).
+.flute-shell__progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 100025; // above shell content, below select popovers
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity var(--dur-3) var(--ui-motion-ease-standard);
+    pointer-events: none;
+}
+.flute-shell__progress.is-active {
+    opacity: 1;
+    transition-duration: var(--dur-1);
+}
+.flute-shell__progress-bar {
+    height: 100%;
+    background: var(--ui-color-accent);
+    transform: translate3d(calc((var(--shell-progress, 0) - 1) * 100%), 0, 0);
+    transition: transform var(--dur-3) var(--ease-out);
+}
+// Set while the script rewinds the bar for the next run.
+.flute-shell__progress.is-instant .flute-shell__progress-bar {
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .flute-shell__progress-bar {
+        transition: none;
+    }
+}
+
+.flute-shell__site-arrow {
+    width: 12px; height: 12px; opacity: 0.6;
+    transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+}
+.flute-shell__site:hover .flute-shell__site-arrow { transform: translate(1px, -1px); opacity: 1; }
+
+.flute-shell__tbtn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: var(--shell-top-ctl); padding: 0 10px;
+    border-radius: var(--ui-radius-md); color: var(--ui-color-text-muted); text-decoration: none;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    transition: background var(--dur-2) var(--ease-out),
+                color var(--dur-2) var(--ease-out),
+                transform var(--dur-1) var(--ease-out);
+}
+.flute-shell__tbtn:hover { background: var(--shell-top-ghost); color: var(--ui-color-text); }
+.flute-shell__tbtn:active { transform: scale(var(--press-scale)); }
+.flute-shell__tbtn[aria-expanded="true"] {
+    background: var(--shell-top-ghost-strong); color: var(--ui-color-text);
+}
+.flute-shell__tbtn--icon { width: var(--shell-top-ctl); padding: 0; justify-content: center; }
+.flute-shell__tbtn-icon { width: 17px; height: 17px; flex: none; }
+.flute-shell__tbtn:focus-visible,
+.flute-shell__crumb-link:focus-visible,
+.flute-shell__crumb-current:focus-visible,
+.flute-shell__crumb-back:focus-visible,
+.flute-shell__navtoggle:focus-visible {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: 2px;
+}
+
+.flute-shell__tbtn--ai { padding: 0 10px 0 8px; }
+.flute-shell__tbtn--ai[aria-expanded="true"] .flute-shell__tbtn-icon { color: var(--ui-color-accent); }
+
+.flute-shell button.flute-shell__tbtn--bell {
+    position: relative; width: var(--shell-top-ctl); padding: 0; justify-content: center; cursor: pointer;
+}
+.flute-shell__bell-badge {
+    position: absolute; top: 1px; right: -1px;
+    min-width: 15px; height: 15px; padding: 0 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--ui-radius-full);
+    box-shadow: 0 0 0 2px var(--ui-color-bg);
+    background: var(--ui-color-text-muted); color: var(--ui-color-bg);
+    font-size: 9.5px; font-weight: 600; line-height: 1;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+@media (max-width: 860px) {
+    .flute-shell__bar { padding: 0 8px; gap: 4px; }
+    .flute-shell__bar .flute-shell__barsearch { display: inline-flex; }
+    .flute-shell__bar .flute-shell__site,
+    .flute-shell__bar .flute-shell__bar-sep,
+    .flute-shell__bar .flute-shell__popwrap:has(.flute-shell__tbtn--customizer) { display: none; }
+    .flute-shell__crumb-back { display: inline-flex; }
+    .flute-shell__crumb:not([data-crumb-here]) { display: none; }
+    .flute-shell__crumb[data-crumb-here]::before { content: none; }
+    .flute-shell__crumb[data-crumb-here] .flute-shell__crumb-current {
+        max-width: none; color: var(--ui-color-text); cursor: default;
+        font-size: 14px; font-weight: 600;
+    }
+}

@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns;
 
+use Flute\Core\Template\Autoprefixer;
 use MatthiasMullie\Minify;
-use Padaliyajay\PHPAutoprefixer\Autoprefixer;
 use Symfony\Component\Filesystem\Filesystem;
-use Throwable;
 
 trait AssetCaching
 {
@@ -24,45 +25,48 @@ trait AssetCaching
 
     public function clearStyleCache(): void
     {
-        $cssCachePath = BASE_PATH . '/public/assets/css/cache/*';
+        $cssCachePath = $this->publicRoot . 'assets/css/cache/*';
         $filesystem = new Filesystem();
-        $filesystem->remove(glob($cssCachePath));
+        $filesystem->remove(glob($cssCachePath) ?: []);
         $this->clearCache();
-    }
-
-    public function getCacheStats(): array
-    {
-        return [
-            'asset_path_cache_size' => count($this->assetPathCache),
-            'compilation_cache_size' => count($this->compilationCache),
-            'debug_mode' => $this->debugMode,
-            'context' => $this->context,
-        ];
     }
 
     protected function getCacheDir(string $type): string
     {
-        return "assets/{$type}/cache/{$this->context}/";
+        return "assets/{$type}/cache/{$this->context()}/";
     }
 
     protected function getStaleCacheDir(string $type): string
     {
-        return "assets/{$type}/cache_stale/{$this->context}/";
+        return "assets/{$type}/cache_stale/{$this->context()}/";
     }
 
     protected function saveAsset(string $path, string $content): void
     {
         $content = $this->minifyContent($path, $content);
         $this->ensureDirectoryExists(dirname($path));
+        // The web server sends the .br copy as is: the old one would outlive this write.
+        @unlink($path . '.br');
 
-        if (file_put_contents($path, $content, LOCK_EX) === false) {
+        // Written beside and renamed in: the web server ignores flock, and a half-written sheet under an
+        // immutable ?v= would stay in browsers.
+        $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (file_put_contents($tmp, $content) === false || !rename($tmp, $path)) {
+            @unlink($tmp);
             logs()->error("Failed to write asset to path: {$path}");
+
+            return;
         }
+
+        \Flute\Core\Template\Precompressed::write($path, $content);
     }
 
     protected function copyAsset(string $sourcePath, string $destinationPath): void
     {
         $this->ensureDirectoryExists(dirname($destinationPath));
+
+        // A brotli copy of what used to be here would be served instead of the new file.
+        @unlink($destinationPath . '.br');
 
         if (!copy($sourcePath, $destinationPath)) {
             logs()->error("Failed to copy asset from {$sourcePath} to {$destinationPath}");
@@ -81,38 +85,9 @@ trait AssetCaching
         }
 
         if ($extension === 'css' && $this->minifyAssets) {
+            // In debug too: the pass costs a millisecond, and a dev that skips it does not see what production serves.
             if ($this->autoprefixAssets) {
-                if ($this->autoprefixMaxBytes > 0 && strlen($content) > $this->autoprefixMaxBytes) {
-                    logs()->warning(sprintf(
-                        'Autoprefix skipped: CSS size %d bytes exceeds limit %d',
-                        strlen($content),
-                        $this->autoprefixMaxBytes,
-                    ));
-                } else {
-                    if (!is_debug()) {
-                        $originalContent = $content;
-                        $autoprefixTimeout = 10;
-
-                        try {
-                            $startTime = microtime(true);
-                            $autoprefixer = new Autoprefixer($content);
-                            $content = $autoprefixer->compile();
-                            $elapsed = microtime(true) - $startTime;
-
-                            if ($elapsed > $autoprefixTimeout) {
-                                logs()->warning(sprintf(
-                                    'Autoprefixer took %.2fs (threshold: %ds), CSS size: %d bytes',
-                                    $elapsed,
-                                    $autoprefixTimeout,
-                                    strlen($originalContent),
-                                ));
-                            }
-                        } catch (Throwable $e) {
-                            logs()->warning('Autoprefixer skipped: ' . $e->getMessage());
-                            $content = $originalContent;
-                        }
-                    }
-                }
+                $content = Autoprefixer::prefix($content);
             }
 
             if ($content === '') {
@@ -130,8 +105,9 @@ trait AssetCaching
 
     protected function ensureDirectoryExists(string $directory): void
     {
-        if (!is_dir($directory)) {
-            mkdir($directory, 0o755, true);
+        // Two requests building assets at once both see no directory: the loser's mkdir fails with "File exists".
+        if (!is_dir($directory) && !@mkdir($directory, 0o755, true) && !is_dir($directory)) {
+            throw new \RuntimeException('Cannot create asset directory: ' . $directory);
         }
     }
 

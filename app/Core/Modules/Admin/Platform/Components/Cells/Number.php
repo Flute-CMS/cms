@@ -1,15 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Components\Cells;
 
-use Closure;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Component;
 
 class Number extends Component
 {
-    /**
-     * Create a new component instance.
-     */
     public function __construct(
         protected float $value,
         protected int $decimals = 0,
@@ -18,13 +17,13 @@ class Number extends Component
     ) {
     }
 
-    /**
-     * Get the view/contents that represent the component.
-     *
-     * @return \Illuminate\Contracts\View\View|Closure|string
-     */
     public function render()
     {
-        return number_format($this->value, $this->decimals, $this->decimal_separator, $this->thousands_separator);
+        return new HtmlString(number_format(
+            $this->value,
+            $this->decimals,
+            $this->decimal_separator,
+            $this->thousands_separator,
+        ));
     }
 }

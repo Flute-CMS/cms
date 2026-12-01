@@ -1,45 +1,65 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Clickfwd\Yoyo\ClassHelpers;
 use Clickfwd\Yoyo\Component;
 use Clickfwd\Yoyo\Exceptions\BypassRenderMethod;
 use Clickfwd\Yoyo\Interfaces\ViewProviderInterface;
+use Clickfwd\Yoyo\Services\Response;
 use Flute\Core\Contracts\FluteComponentInterface;
 use Flute\Core\Exceptions\TooManyRequestsException;
+use Flute\Core\Validator\FluteValidator;
+use Illuminate\Support\MessageBag;
 use ReflectionException;
 use ReflectionNamedType;
 use ReflectionProperty;
 use TypeError;
 
-/**
- * Class FluteComponent
- *
- * Extends the base Component to provide additional utility methods.
- */
 abstract class FluteComponent extends Component implements FluteComponentInterface
 {
     public array $confirmedActions = [];
 
     protected array $excludesVariables = ['redirectTo', 'confirmedActions'];
 
-    protected function view($template, $vars = []): ViewProviderInterface
+    protected function view(mixed $template, mixed $vars = []): ViewProviderInterface
     {
         $template = template()->resolveViewReplacement($template);
 
         return parent::view($template, $vars);
     }
 
-    protected $validator;
+    protected ?FluteValidator $validator = null;
 
     private static array $propertyTypeCache = [];
 
+    public function confirmAction(array $params = []): void
+    {
+        $actionKey = $params['actionKey'] ?? null;
+
+        if (is_string($actionKey) && $actionKey !== '') {
+            $this->recordConfirmedAction($actionKey);
+        }
+    }
+
+    public function recordConfirmedAction(string $actionKey): void
+    {
+        if ($actionKey === '' || in_array($actionKey, $this->confirmedActions, true)) {
+            return;
+        }
+
+        $this->confirmedActions[] = $actionKey;
+    }
+
+    public function hasConfirmedAction(string $actionKey): bool
+    {
+        return $this->confirmed($actionKey);
+    }
+
     public function boot(array $variables, array $attributes)
     {
-        if (!is_array($variables)) {
-            $variables = [];
-        }
         $requestData = $this->request->all();
         if (!is_array($requestData)) {
             $requestData = [];
@@ -52,11 +72,14 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
         $this->attributes = $attributes;
 
         $publicProperties = ClassHelpers::getPublicProperties($this, __CLASS__);
-
-        $this->validator = validator();
+        $bindableProperties = $this->bindableProperties();
 
         foreach ($publicProperties as $property) {
             if (in_array($property, $this->excludesVariables)) {
+                continue;
+            }
+
+            if (is_array($bindableProperties) && !in_array($property, $bindableProperties, true)) {
                 continue;
             }
 
@@ -73,11 +96,25 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
             try {
                 $this->{$property} = $value ?? $this->{$property};
             } catch (TypeError $e) {
-                continue;
+                // Request params arrive as int/string mixed; keep the pre-strict_types scalar coercion.
+                $type = ( new ReflectionProperty($this, $property) )->getType();
+                if (
+                    is_scalar($value)
+                    && $type instanceof ReflectionNamedType
+                    && in_array($type->getName(), ['string', 'int', 'float', 'bool'], true)
+                    && ( $type->getName() === 'string' || is_numeric($value) || is_bool($value) )
+                ) {
+                    settype($value, $type->getName());
+                    $this->{$property} = $value;
+                }
             }
         }
 
         foreach ($this->getDynamicProperties() as $property) {
+            if (is_array($bindableProperties) && !in_array($property, $bindableProperties, true)) {
+                continue;
+            }
+
             if (!in_array($property, $this->excludesVariables)) {
                 $this->{$property} = $data[$property] ?? null;
             }
@@ -87,48 +124,31 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Validate component data against rules.
-     *
      * @return bool
      */
     public function validate(array $rules, ?array $data = null, array $messages = [])
     {
         $data ??= $this->getPublicProperties();
 
-        return $this->validator->validate($data, $rules, $messages, null);
+        return $this->getValidator()->validate($data, $rules, $messages, null);
     }
 
-    /**
-     * Get the validator errors.
-     *
-     * @return \Illuminate\Support\MessageBag
-     */
-    public function getValidatorErrors()
+    public function getValidatorErrors(): MessageBag
     {
-        return $this->validator->getErrors();
+        return $this->getValidator()->getErrors();
     }
 
-    /**
-     * Get the validator instance.
-     *
-     * @return \Flute\Core\Validator\FluteValidator
-     */
-    public function getValidator()
+    public function getValidator(): FluteValidator
     {
-        return $this->validator;
+        return $this->validator ??= validator();
     }
 
-    /**
-     * Get the response instance.
-     */
-    public function response()
+    public function response(): Response
     {
         return $this->response;
     }
 
     /**
-     * Show confirmation dialog.
-     *
      * @param string $actionKey The action key
      * @param string $type The confirmation type (accent, primary, error, warning, info)
      * @param string $message The confirmation message
@@ -164,28 +184,18 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Check if an action has been confirmed.
-     *
      * @param string $actionKey A unique key to identify this confirmed action
      */
     protected function confirmed(string $actionKey): bool
     {
-        /**
-         * 1.  Проверяем клавиши, пришедшие вместе с запросом (старое‑поведение).
-         * 2.  Дополнительно смотрим локальное свойство $this->confirmedActions,
-         *     которое пополняется методом confirmAction().
-         *     Это гарантия, что подтверждение «доживёт» до
-         *     следующего запроса‑рендера даже без скрытых полей формы.
-         */
-        $fromRequest = $this->request->get('confirmed_action', '');
+        // Legacy request confirm keys plus $this->confirmedActions, which survive to the next render without hidden fields.
+        $fromRequest = isset($this->request) ? $this->request->get('confirmed_action', '') : '';
         $fromRequest = is_string($fromRequest) ? explode(',', $fromRequest) : (array) $fromRequest;
 
         return \in_array($actionKey, $fromRequest, true) || \in_array($actionKey, $this->confirmedActions, true);
     }
 
     /**
-     * Redirect to a specified URL with optional delay.
-     *
      * @return void
      */
     protected function redirectTo(string $url, int $delay = 0)
@@ -201,8 +211,6 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Flash a message to the user.
-     *
      * @return void
      */
     protected function flashMessage(string $message, string $type = 'success')
@@ -210,19 +218,12 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
         toast()->$type($message)->push();
     }
 
-    /**
-     * Flash a error message in input.
-     *
-     * @return void
-     */
-    protected function inputError(string $name, $error)
+    protected function inputError(string $name, string $error): void
     {
         template()->addError($name, $error);
     }
 
     /**
-     * Skip rendering and respond with a specific HTTP status code.
-     *
      * @throws BypassRenderMethod
      * @return static
      */
@@ -235,8 +236,6 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Emit an event to other components or the browser.
-     *
      * @param mixed  ...$args
      * @return void
      */
@@ -245,12 +244,7 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
         $this->emit($event, ...$args);
     }
 
-    /**
-     * Set multiple properties at once.
-     *
-     * @return self
-     */
-    protected function setProperties(array $properties)
+    protected function setProperties(array $properties): static
     {
         foreach ($properties as $key => $value) {
             $this->$key = $value;
@@ -260,8 +254,6 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Open a modal.
-     *
      * @param string $modalId The ID of the modal to open.
      */
     protected function modalOpen(string $modalId): void
@@ -272,8 +264,6 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Close a modal.
-     *
      * @param string $modalId The ID of the modal to close.
      * @return void
      */
@@ -285,9 +275,7 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Handle a request that requires confirmation.
-     * If the request is not confirmed, it will show a confirmation dialog.
-     * If it is confirmed, it will execute the action and return the result.
+     * Runs $action only once confirmed; otherwise shows the confirmation dialog.
      *
      * @param string $actionKey The unique action key
      * @param string $type The confirmation type (accent, primary, error, warning, info)
@@ -318,10 +306,9 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Check if a value is type-compatible with a typed property.
      * Prevents assigning scalars/arrays to object-typed properties.
      */
-    protected function isPropertyAssignable(string $property, $value): bool
+    protected function isPropertyAssignable(string $property, mixed $value): bool
     {
         $cacheKey = static::class . '::' . $property;
 
@@ -350,8 +337,6 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
     }
 
     /**
-     * Throttle the requests to limit the number of attempts per minute.
-     *
      * @param string $key The action key.
      * @param int $maxRequest The maximum number of requests allowed.
      * @param int $perMinute The time period in minutes.
@@ -363,13 +348,13 @@ abstract class FluteComponent extends Component implements FluteComponentInterfa
         throttler()->throttle(['action' => $key, request()->ip()], $maxRequest, $perMinute, $burstiness);
     }
 
-    /**
-     * Get public properties of the component.
-     *
-     * @return array
-     */
-    protected function getPublicProperties()
+    protected function getPublicProperties(): array
     {
         return $this->viewVars();
+    }
+
+    protected function bindableProperties(): ?array
+    {
+        return null;
     }
 }

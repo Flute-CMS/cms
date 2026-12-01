@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Console\Command;
 
 use Closure;
@@ -11,10 +13,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class ListRoutesCommand extends Command
 {
-    protected static $defaultName = 'route:list';
-
-    protected static $defaultDescription = 'Displays a list of all registered routes';
-
     protected Router $router;
 
     public function __construct(Router $router)
@@ -60,7 +58,7 @@ class ListRoutesCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function getActionRepresentation($action): string
+    private function getActionRepresentation(mixed $action): string
     {
         if (is_string($action)) {
             return $action;

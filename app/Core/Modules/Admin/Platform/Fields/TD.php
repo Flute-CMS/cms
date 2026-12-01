@@ -1,59 +1,32 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
+use Flute\Admin\Platform\Fields\Concerns\HasColumnAttributes;
+use Flute\Admin\Platform\Fields\Concerns\HasColumnLayout;
+use Flute\Admin\Platform\Fields\Concerns\ResolvesColumnValue;
 use Flute\Admin\Platform\Repository;
 use Illuminate\Contracts\View\Factory;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Throwable;
 
 class TD extends Cell
 {
-    /**
-     * Align the cell to the left.
-     */
+    use HasColumnLayout;
+    use HasColumnAttributes;
+    use ResolvesColumnValue;
+
     public const ALIGN_LEFT = 'start';
 
-    /**
-     * Align the cell to the center.
-     */
     public const ALIGN_CENTER = 'center';
 
-    /**
-     * Align the cell to the right.
-     */
     public const ALIGN_RIGHT = 'end';
-
-    /**
-     * @var string|int|null
-     */
-    protected $width;
-
-    /**
-     * @var string|null
-     */
-    protected $style;
-
-    /**
-     * @var string|null
-     */
-    protected $class;
 
     /**
      * @var bool
      */
     protected $sort = false;
-
-    /**
-     * @var string
-     */
-    protected $align = self::ALIGN_LEFT;
-
-    /**
-     * @var int
-     */
-    protected $colspan = 1;
 
     /**
      * @var bool
@@ -81,58 +54,10 @@ class TD extends Cell
     protected $searchable = true;
 
     /**
-     * @var string|null
-     */
-    protected $minWidth;
-
-    /**
-     * @var array
-     */
-    protected $attributes = [];
-
-    /**
      * @var bool
      */
     protected $isSelection = false;
 
-    /**
-     * @param string|int $width
-     */
-    public function width($width): self
-    {
-        $this->width = $width;
-
-        return $this;
-    }
-
-    public function minWidth($width): self
-    {
-        $this->minWidth = $width;
-
-        return $this;
-    }
-
-    /**
-     */
-    public function style(string $style): self
-    {
-        $this->style = $style;
-
-        return $this;
-    }
-
-    /**
-     */
-    public function class(string $class): self
-    {
-        $this->class = $class;
-
-        return $this;
-    }
-
-    /**
-     * Enable sorting for the column
-     */
     public function sort(bool $sort = true): self
     {
         $this->sort = $sort;
@@ -140,62 +65,8 @@ class TD extends Cell
         return $this;
     }
 
-    /**
-     * Set alignment for the column
-     */
-    public function align(string $align): self
-    {
-        $this->align = $align;
-
-        return $this;
-    }
-
-    /**
-     * Align the column to the left
-     */
-    public function alignLeft(): self
-    {
-        $this->align = self::ALIGN_LEFT;
-
-        return $this;
-    }
-
-    /**
-     * Align the column to the right
-     */
-    public function alignRight(): self
-    {
-        $this->align = self::ALIGN_RIGHT;
-
-        return $this;
-    }
-
-    /**
-     * Align the column to the center
-     */
-    public function alignCenter(): self
-    {
-        $this->align = self::ALIGN_CENTER;
-
-        return $this;
-    }
-
-    /**
-     * Set colspan for the column
-     */
-    public function colspan(int $colspan): self
-    {
-        $this->colspan = $colspan;
-
-        return $this;
-    }
-
-    /**
-     * Builds a column header.
-     */
     public function buildTh(): Factory|View
     {
-        // Special rendering for selection column
         if ($this->isSelection) {
             $tableId = $this->getAttribute('tableId', 'default');
 
@@ -209,7 +80,6 @@ class TD extends Cell
         $width = is_numeric($this->width) ? $this->width . 'px' : $this->width;
         $minWidth = is_numeric($this->minWidth) ? $this->minWidth . 'px' : $this->minWidth;
 
-        // Add hidden style if needed
         if ($this->hasAttribute('hidden')) {
             $style = ( $style ? $style . '; ' : '' ) . 'display: none;';
         }
@@ -234,17 +104,11 @@ class TD extends Cell
         ]);
     }
 
-    /**
-     * Builds content for the column.
-     *
-     * @param object $source
-     */
-    public function buildTd($source, ?object $loop = null): Factory|View
+    public function buildTd(mixed $source, ?object $loop = null): Factory|View
     {
         $value = null;
         $style = $this->style;
 
-        // Add hidden style if needed
         if ($this->hasAttribute('hidden')) {
             $style = ( $style ? $style . '; ' : '' ) . 'display: none;';
         }
@@ -252,10 +116,7 @@ class TD extends Cell
         if ($source instanceof Repository) {
             $value = $this->render ? $this->handler($source, $loop) : $source->getContent($this->name);
         } else {
-            // There was a bug with EntityProxyInterface. #TODO: Implement new ways to display values.
-            $value = $this->render
-                ? $this->handler($source, $loop)
-                : ( is_array($source) ? $source[$this->name] : $source->{$this->name} );
+            $value = $this->render ? $this->handler($source, $loop) : $this->resolveSourceValue($source);
         }
 
         if ($this->isSelection) {
@@ -285,17 +146,11 @@ class TD extends Cell
         return $this->name;
     }
 
-    /**
-     * Determine if the column can be hidden by the user.
-     */
     public function isAllowUserHidden(): bool
     {
         return $this->allowUserHidden;
     }
 
-    /**
-     * Builds an item menu for showing/hiding the column.
-     */
     public function buildItemMenu(): Factory|View|null
     {
         if (!$this->isAllowUserHidden()) {
@@ -309,9 +164,6 @@ class TD extends Cell
         ]);
     }
 
-    /**
-     * Prevent the user from hiding a column in the interface.
-     */
     public function cantHide(bool $hidden = false): self
     {
         $this->allowUserHidden = $hidden;
@@ -319,9 +171,6 @@ class TD extends Cell
         return $this;
     }
 
-    /**
-     * Set the column to be hidden by default.
-     */
     public function defaultHidden(bool $hidden = true): self
     {
         $this->defaultHidden = $hidden;
@@ -329,9 +178,6 @@ class TD extends Cell
         return $this;
     }
 
-    /**
-     * Build the sort URL for the column.
-     */
     public function buildSortUrl(): string
     {
         $currentSort = request()->input('sort', '');
@@ -342,9 +188,6 @@ class TD extends Cell
         return url()->withGet()->addParams($query)->get();
     }
 
-    /**
-     * Disable search for this column.
-     */
     public function disableSearch(bool $disable = true): self
     {
         $this->searchable = !$disable;
@@ -352,17 +195,11 @@ class TD extends Cell
         return $this;
     }
 
-    /**
-     * Returns if search is allowed for this column.
-     */
     public function isSearchable(): bool
     {
         return $this->searchable;
     }
 
-    /**
-     * Set the search for this column.
-     */
     public function searchable(bool $searchable = true): self
     {
         $this->searchable = $searchable;
@@ -370,19 +207,11 @@ class TD extends Cell
         return $this;
     }
 
-    /**
-     * Check if any columns are visible.
-     *
-     * @param TD[] $columns
-     */
     public static function isShowVisibleColumns(array $columns): bool
     {
         return collect($columns)->filter(static fn($column) => $column->isAllowUserHidden())->isNotEmpty();
     }
 
-    /**
-     * Mark this column as a selection column (checkboxes).
-     */
     public function asSelection(bool $selection = true): self
     {
         $this->isSelection = $selection;
@@ -392,25 +221,17 @@ class TD extends Cell
         return $this;
     }
 
-    /**
-     * Create a ready-to-use selection column.
-     */
     public static function selection(string $name = 'id'): self
     {
         return static::make($name)->asSelection();
     }
 
-    /**
-     * Check if this column is a selection column.
-     */
     public function isSelectionColumn(): bool
     {
         return $this->isSelection;
     }
 
     /**
-     * Check if the column should be hidden based on user preferences in cookies.
-     *
      * @param string $tableId The table identifier
      */
     public function isHiddenByUserPreference(string $tableId): bool
@@ -426,49 +247,14 @@ class TD extends Cell
             return $this->defaultHidden;
         }
 
-        try {
-            $preferences = json_decode($cookieValue, true);
-            $columnSlug = $this->sluggable();
+        $preferences = is_string($cookieValue) ? json_decode($cookieValue, true) : null;
+        $columnSlug = $this->sluggable();
 
-            if (isset($preferences[$columnSlug])) {
-                return !$preferences[$columnSlug];
-            }
-        } catch (Throwable $e) {
+        if (is_array($preferences) && isset($preferences[$columnSlug])) {
+            return !$preferences[$columnSlug];
         }
 
         return $this->defaultHidden;
-    }
-
-    /**
-     * Set a custom attribute on the column.
-     *
-     * @param mixed $value
-     * @return $this
-     */
-    public function setAttribute(string $name, $value): self
-    {
-        $this->attributes[$name] = $value;
-
-        return $this;
-    }
-
-    /**
-     * Get a custom attribute from the column.
-     *
-     * @param mixed $default
-     * @return mixed
-     */
-    public function getAttribute(string $name, $default = null)
-    {
-        return $this->attributes[$name] ?? $default;
-    }
-
-    /**
-     * Check if the column has a specific attribute.
-     */
-    public function hasAttribute(string $name): bool
-    {
-        return isset($this->attributes[$name]);
     }
 
     public function defaultSort(bool $defaultSort = true, string $defaultSortDirection = 'asc'): self
@@ -484,13 +270,5 @@ class TD extends Cell
         $this->setAttribute('defaultSortDirection', $defaultSortDirection);
 
         return $this;
-    }
-
-    /**
-     * Slugify the column name for HTML attributes.
-     */
-    protected function sluggable(): string
-    {
-        return Str::slug($this->name);
     }
 }

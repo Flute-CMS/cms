@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Concerns;
 
 trait HandlesRouteGroups
 {
-    /**
-     * Create a group of routes with middleware.
-     */
     public function group(array|callable $attributes, ?callable $callback = null): void
     {
         if (is_callable($attributes)) {
@@ -14,11 +13,14 @@ trait HandlesRouteGroups
             $attributes = [];
         }
 
+        $stack = $this->groupStack;
         $this->updateGroupStack($attributes);
 
-        $callback($this);
-
-        array_pop($this->groupStack);
+        try {
+            $callback($this);
+        } finally {
+            $this->groupStack = $stack;
+        }
     }
 
     protected function updateGroupStack(array $attributes): self
@@ -52,7 +54,7 @@ trait HandlesRouteGroups
         return array_merge($old, $new);
     }
 
-    protected function getGroupAttribute(string $key, $default = null)
+    protected function getGroupAttribute(string $key, mixed $default = null): mixed
     {
         return $this->groupStack ? $this->groupStack[count($this->groupStack) - 1][$key] ?? $default : $default;
     }

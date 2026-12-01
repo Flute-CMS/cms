@@ -1,0 +1,30 @@
+// Frame asset is a square with its art in the outer thirds (9-slice), so one image fits any card height; it overhangs by --pf-outset.
+.pf-host {
+    position: relative;
+}
+
+.pf-layer {
+    --pf-size: 88px;
+    --pf-outset: 16px;
+
+    position: absolute;
+    inset: calc(var(--pf-outset) * -1);
+    z-index: 6;
+    pointer-events: none;
+    border: var(--pf-size) solid transparent;
+    border-image: var(--pf-img) 33.333% / var(--pf-size) round;
+
+    &[hidden] {
+        display: none;
+    }
+
+    .user-card & {
+        --pf-size: 64px;
+        --pf-outset: 12px;
+    }
+
+    @media (max-width: 480px) {
+        --pf-size: 72px;
+        --pf-outset: 8px;
+    }
+}

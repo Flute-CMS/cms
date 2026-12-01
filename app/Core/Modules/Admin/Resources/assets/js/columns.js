@@ -1,3 +1,8 @@
+// @ts-check
+
+/**
+ * @param {Element} wrapper
+ */
 function initializeTable(wrapper) {
     const wrapperId = wrapper.getAttribute('yoyo:name');
     const columnsList = wrapper.querySelector('.table__columns');
@@ -8,25 +13,38 @@ function initializeTable(wrapper) {
     const preferencesKey = `tableColumnPreferences-${tableId}`;
     const cookieKey = `columns_${tableId}`;
 
+    /** @type {Record<string, boolean>} */
     let cookiePreferences = {};
     try {
         const cookieValue = getCookie(cookieKey);
         if (cookieValue) {
             cookiePreferences = JSON.parse(cookieValue);
+            if (!cookiePreferences || typeof cookiePreferences !== 'object' || Array.isArray(cookiePreferences)) {
+                cookiePreferences = {};
+            }
         }
     } catch (e) {
         console.error('Error parsing cookie preferences:', e);
     }
 
-    const localPreferences = JSON.parse(
-        localStorage.getItem(preferencesKey) || '{}',
-    );
+    /** @type {Record<string, boolean>} */
+    let localPreferences = {};
+    try {
+        localPreferences = JSON.parse(
+            localStorage.getItem(preferencesKey) || '{}',
+        );
+        if (!localPreferences || typeof localPreferences !== 'object' || Array.isArray(localPreferences)) {
+            localPreferences = {};
+        }
+    } catch (e) {
+        console.error('Error parsing local table preferences:', e);
+    }
 
     const preferences = { ...localPreferences, ...cookiePreferences };
 
-    const checkboxes = wrapper.querySelectorAll(
+    const checkboxes = /** @type {NodeListOf<HTMLInputElement>} */ (wrapper.querySelectorAll(
         '.table__columns input[type="checkbox"]',
-    );
+    ));
 
     checkboxes.forEach((cb) => {
         const column = cb.value.replace(/_/g, '-');
@@ -39,7 +57,9 @@ function initializeTable(wrapper) {
             const isChecked = cb.checked;
             preferences[cb.value] = isChecked;
 
-            localStorage.setItem(preferencesKey, JSON.stringify(preferences));
+            try {
+                localStorage.setItem(preferencesKey, JSON.stringify(preferences));
+            } catch (e) {}
 
             setCookie(cookieKey, JSON.stringify(preferences), 365);
 
@@ -47,9 +67,14 @@ function initializeTable(wrapper) {
         });
     });
 
+    /**
+     * @param {Element} wrapper
+     * @param {string} column
+     * @param {boolean} show
+     */
     function toggleColumn(wrapper, column, show) {
-        const th = wrapper.querySelector(`th[data-column="${column}"]`);
-        const tds = wrapper.querySelectorAll(`td[data-column="${column}"]`);
+        const th = /** @type {HTMLElement|null} */ (wrapper.querySelector(`th[data-column="${column}"]`));
+        const tds = /** @type {NodeListOf<HTMLElement>} */ (wrapper.querySelectorAll(`td[data-column="${column}"]`));
 
         if (!th && !tds.length) {
             return;
@@ -82,5 +107,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('htmx:afterSwap', (evt) => {
-    evt.detail.elt.querySelectorAll('#screen-container').forEach(initializeTable);
+    const detail = /** @type {CustomEvent<AdminHtmxDetail>} */ (evt).detail;
+    const elt = detail && detail.elt;
+    if (elt instanceof Element) {
+        elt.querySelectorAll('#screen-container').forEach(initializeTable);
+    }
 });

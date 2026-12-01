@@ -1,0 +1,4 @@
+{{#image_url}}<figure class="fs-image__frame" data-fs-slot="media" data-fs-ratio="{{ratio}}" data-fs-fit="{{fit}}">
+  {{#href}}<a href="{{href}}"><img class="fs-image__img {{focus_class}}" src="{{image_url}}" alt="{{alt}}" loading="lazy"></a>{{/href}}{{^href}}<img class="fs-image__img {{focus_class}}" src="{{image_url}}" alt="{{alt}}" loading="lazy">{{/href}}
+</figure>{{/image_url}}
+{{^image_url}}<p class="fs-image__empty" data-fs-slot="media">{{empty_label}}</p>{{/image_url}}

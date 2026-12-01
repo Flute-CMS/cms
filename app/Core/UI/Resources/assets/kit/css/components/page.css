@@ -1,0 +1,308 @@
+@layer components {
+  .page {
+    --page-line: color-mix(in srgb, var(--foreground) 11%, transparent);
+    --page-pad: calc(var(--spacing) * 6);
+    display: grid;
+    min-width: 0;
+    border: 1px solid var(--page-line);
+    border-radius: calc(var(--radius) * 1.5);
+    overflow: clip;
+  }
+  .page > * {
+    min-width: 0;
+  }
+  .page > * + * {
+    border-top: 1px solid var(--page-line);
+  }
+
+  .page-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1px);
+    background-size: 1rem 1rem;
+    background-position: 0.5rem 0.5rem;
+  }
+  .page-head__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+    min-width: 0;
+    padding: calc(var(--spacing) * 8) var(--page-pad);
+  }
+  .page-head__titles {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+  .page-head__before,
+  .page-head__text {
+    color: var(--muted);
+  }
+  .page-head__before {
+    font-size: var(--text-sm);
+  }
+  .page-head__title {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--foreground);
+    font-family: var(--font-header, inherit);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .page-head__lead {
+    color: var(--muted);
+  }
+  .page-head__text {
+    max-width: 40rem;
+  }
+  .page-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .page-stats {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8.5rem, auto);
+    margin: 0;
+    background-color: var(--background);
+  }
+  .page > .page-stats {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .page > .page-stats > :first-child {
+    box-shadow: none;
+  }
+  .page-stats__item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: center;
+    gap: calc(var(--spacing) * 0.5);
+    padding: calc(var(--spacing) * 4) var(--page-pad);
+    box-shadow: -1px 0 0 var(--page-line);
+  }
+  .page-stats__label {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+  .page-stats__dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--muted);
+  }
+  .page-stats__dot--success { background-color: var(--success); }
+  .page-stats__dot--warning { background-color: var(--warning); }
+  .page-stats__dot--danger { background-color: var(--danger); }
+  .page-stats__dot--accent { background-color: var(--accent); }
+  .page-stats__value {
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-header, inherit);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 2.25rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .page-stats__value small {
+    color: var(--muted);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .page-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 6);
+    margin: 0;
+    padding: calc(var(--spacing) * 2.5) var(--page-pad);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .page-note__action {
+    margin-inline-start: auto;
+  }
+
+  .page-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding: calc(var(--spacing) * 3) var(--page-pad);
+  }
+  .page-bar__start,
+  .page-bar__end,
+  .page-bar form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* A kit select keeps room under its trigger for a hint and is as wide as its value:
+     in the bar every control is one height and a choice moves nothing. */
+  .page-bar .select {
+    width: 11rem;
+    height: 2.25rem;
+  }
+  .page-bar .select__trigger-wrap,
+  .page-bar .select__trigger {
+    width: 100%;
+  }
+  .page-bar .select__value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .page-chip {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    height: 2.25rem;
+    padding-inline: calc(var(--spacing) * 3);
+    border: 0;
+    border-radius: calc(var(--radius) * 1.5);
+    background-color: var(--default);
+    color: var(--foreground);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: var(--cursor-interactive, pointer);
+    transition: background-color var(--motion-duration-base) var(--ease-out), color var(--motion-duration-base) var(--ease-out);
+  }
+  .page-chip:hover {
+    background-color: color-mix(in srgb, var(--default), var(--foreground) 8%);
+  }
+  .page-chip.is-active,
+  .page-chip:has(.page-chip__input:checked) {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+  .page-chip:focus-visible,
+  .page-chip:has(.page-chip__input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .page-chip__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .page-chip__count {
+    color: color-mix(in srgb, currentColor 62%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Cells share their lines: each draws a 1px ring into the gap, the sheet clips the outer one. */
+  .page-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--page-grid-min, 15rem), calc((100% - (var(--page-grid-columns, 3) - 1) * 1px) / var(--page-grid-columns, 3))), 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: clip;
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--foreground) 5%, transparent) 0 1px, transparent 1px 8px);
+  }
+  .page-grid > * {
+    min-width: 0;
+    background-color: var(--background);
+    box-shadow: 0 0 0 1px var(--page-line, var(--separator));
+  }
+
+  .page .empty-state {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 14) var(--page-pad);
+    text-align: center;
+    background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--foreground) 5%, transparent) 0 1px, transparent 1px 8px);
+  }
+
+  @media (max-width: 56rem) {
+    .page-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .page-stats {
+      grid-auto-columns: minmax(0, 1fr);
+      border-top: 1px solid var(--page-line);
+    }
+    .page-stats__item:first-child {
+      box-shadow: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .page {
+      --page-pad: calc(var(--spacing) * 4);
+    }
+    .page-head__main {
+      padding-block: calc(var(--spacing) * 6);
+    }
+    .page-stats__item {
+      padding-block: calc(var(--spacing) * 3);
+    }
+    .page-stats__value {
+      font-size: 1.5rem;
+    }
+    .page-stats__label {
+      font-size: var(--text-xs);
+      white-space: normal;
+    }
+    .page-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .page-bar__start,
+    .page-bar__end,
+    .page-bar__end > *,
+    .page-bar form {
+      flex: 1 1 100%;
+    }
+    .page-bar__start form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .page-bar__end form {
+      flex: 1 1 0;
+    }
+    .page-bar .page-chip,
+    .page-bar .select {
+      width: auto;
+      min-width: 0;
+      justify-content: center;
+    }
+    .page-bar .page-chip {
+      padding-inline: calc(var(--spacing) * 2);
+    }
+    .page-bar__end .select {
+      flex: 1 1 auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-chip {
+      transition: none;
+    }
+  }
+}

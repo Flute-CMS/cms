@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Flute\Admin\Platform\Contracts\LayoutInterface;
@@ -11,17 +13,11 @@ abstract class Layout implements LayoutInterface
     use IsVisible;
 
     /**
-     * The Main template to display the layer
-     * Represents the view() argument.
-     *
      * @var string
      */
     protected $template;
 
     /**
-     * Nested layers that should be
-     * displayed along with it.
-     *
      * @var Layout[]
      */
     protected $layouts = [];
@@ -43,7 +39,6 @@ abstract class Layout implements LayoutInterface
 
     /**
      * Returns skeleton descriptor for lazy-loaded tab placeholders.
-     * Each layout provides its type and metadata so a Blade template can render it.
      *
      * @return array{type: string, ...}
      */
@@ -53,8 +48,6 @@ abstract class Layout implements LayoutInterface
     }
 
     /**
-     * Collects skeleton descriptors from nested child layouts.
-     *
      * @return array[]
      */
     protected function childrenSkeletonDescriptors(): array
@@ -108,10 +101,10 @@ abstract class Layout implements LayoutInterface
     }
 
     /**
-     * @param array      $layouts
+     * @param iterable<mixed> $layouts
      * @param int|string $key
      *
-     * @return array
+     * @return array<int|string, list<mixed>>
      */
     protected function buildChild(iterable $layouts, $key, Repository $repository)
     {
@@ -119,7 +112,7 @@ abstract class Layout implements LayoutInterface
             ->flatten()
             ->map(static fn($layout) => is_object($layout) ? $layout : app()->get($layout))
             ->filter(fn() => $this->isVisible())
-            ->reduce(static function ($build, self $layout) use ($key, $repository) {
+            ->reduce(static function (array $build, self $layout) use ($key, $repository) {
                 $build[$key][] = $layout->build($repository);
 
                 return $build;

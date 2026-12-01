@@ -1,24 +1,22 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Charts;
 
+use Flute\Core\Charts\Traits\BuildsOptions;
+use Flute\Core\Charts\Traits\ConfiguresChart;
 use Flute\Core\Charts\Traits\HasOptions;
+use Flute\Core\Charts\Traits\MakesCharts;
+use Illuminate\View\View;
 use Nette\Utils\Random;
 
 class FluteChart
 {
     use HasOptions;
-
-    /*
-     |--------------------------------------------------------------------------
-     | Chart
-     |--------------------------------------------------------------------------
-     |
-     | This class build the chart by passing setters to the object, it will
-     | use the method container and scripts to generate a JSON
-     | in blade view
-     |
-     */
+    use MakesCharts;
+    use ConfiguresChart;
+    use BuildsOptions;
 
     public string $id;
 
@@ -40,7 +38,7 @@ class FluteChart
 
     protected int $height = 500;
 
-    protected $width = '100%';
+    protected string|int $width = '100%';
 
     protected string $colors;
 
@@ -70,18 +68,10 @@ class FluteChart
 
     protected string $sparkline;
 
-    protected static $cdnLoaded = false;
-
-    /*
-     |--------------------------------------------------------------------------
-     | Constructors
-     |--------------------------------------------------------------------------
-     */
-
     public function __construct()
     {
         $this->id = Random::generate(10);
-        $this->horizontal = json_encode(['horizontal' => false]);
+        $this->horizontal = json_encode(['horizontal' => false], JSON_THROW_ON_ERROR);
         $this->colors = json_encode([
             '#3b82f6',
             '#10b981',
@@ -96,303 +86,43 @@ class FluteChart
             '#84cc16',
             '#a855f7',
             '#22d3ee',
-        ]);
+        ], JSON_THROW_ON_ERROR);
         $this->setXAxis([]);
+        $this->setDataset([]);
         $this->fontFamily = 'Manrope';
-        $this->grid = json_encode(['show' => false]);
-        $this->markers = json_encode(['show' => false]);
-        $this->toolbar = json_encode(['show' => false]);
-        $this->zoom = json_encode(['enabled' => true]);
-        $this->dataLabels = json_encode(['enabled' => false]);
-        $this->sparkline = json_encode(['enabled' => false]);
+        $this->grid = json_encode(['show' => false], JSON_THROW_ON_ERROR);
+        $this->markers = json_encode(['show' => false], JSON_THROW_ON_ERROR);
+        $this->toolbar = json_encode(['show' => false], JSON_THROW_ON_ERROR);
+        $this->zoom = json_encode(['enabled' => true], JSON_THROW_ON_ERROR);
+        $this->dataLabels = json_encode(['enabled' => false], JSON_THROW_ON_ERROR);
+        $this->sparkline = json_encode(['enabled' => false], JSON_THROW_ON_ERROR);
     }
 
-    public function pieChart(): PieChart
+    public function transformLabels(array $array): string
     {
-        return new PieChart();
+        return json_encode($this->normalizeLabels($array), JSON_THROW_ON_ERROR);
     }
 
-    public function donutChart(): DonutChart
+    private function normalizeLabels(array $labels): array
     {
-        return new DonutChart();
-    }
+        $normalized = [];
 
-    public function radialChart(): RadialChart
-    {
-        return new RadialChart();
-    }
+        foreach ($labels as $label) {
+            if ($label === null || $label === '') {
+                continue;
+            }
 
-    public function polarAreaChart(): PolarAreaChart
-    {
-        return new PolarAreaChart();
-    }
+            if (!is_scalar($label) && !$label instanceof \Stringable) {
+                continue;
+            }
 
-    public function lineChart(): LineChart
-    {
-        return new LineChart();
-    }
-
-    public function areaChart(): AreaChart
-    {
-        return new AreaChart();
-    }
-
-    public function barChart(): BarChart
-    {
-        return new BarChart();
-    }
-
-    public function horizontalBarChart(): HorizontalBar
-    {
-        return new HorizontalBar();
-    }
-
-    public function heatMapChart(): HeatMapChart
-    {
-        return new HeatMapChart();
-    }
-
-    public function radarChart(): RadarChart
-    {
-        return new RadarChart();
-    }
-
-    /*
-     |--------------------------------------------------------------------------
-     | Setters
-     |--------------------------------------------------------------------------
-     */
-
-    /**
-     * @deprecated deprecated since version 2.0
-     * @param ?string $type
-     * @return $this
-     */
-    public function setType($type = null): FluteChart
-    {
-        $this->type = $type;
-
-        return $this;
-    }
-
-    public function setBackground(string $background): FluteChart
-    {
-        $this->background = $background;
-
-        return $this;
-    }
-
-    public function setFontFamily($fontFamily): FluteChart
-    {
-        $this->fontFamily = $fontFamily;
-
-        return $this;
-    }
-
-    public function setFontColor($fontColor): FluteChart
-    {
-        $this->foreColor = $fontColor;
-
-        return $this;
-    }
-
-    public function setDataset(array $dataset): FluteChart
-    {
-        $this->dataset = json_encode($dataset);
-
-        return $this;
-    }
-
-    public function setHeight(int $height): FluteChart
-    {
-        $this->height = $height;
-
-        return $this;
-    }
-
-    public function setWidth($width): FluteChart
-    {
-        $this->width = $width;
-
-        return $this;
-    }
-
-    public function setColors(array $colors): FluteChart
-    {
-        $this->colors = json_encode($colors);
-
-        return $this;
-    }
-
-    public function setHorizontal(bool $horizontal): FluteChart
-    {
-        $this->horizontal = json_encode(['horizontal' => $horizontal]);
-
-        return $this;
-    }
-
-    public function setTitle(string $title): FluteChart
-    {
-        $this->title = $title;
-
-        return $this;
-    }
-
-    public function setSubtitle(string $subtitle, string $position = 'left'): FluteChart
-    {
-        $this->subtitle = $subtitle;
-        $this->subtitlePosition = $position;
-
-        return $this;
-    }
-
-    public function setLabels(array $labels): FluteChart
-    {
-        $this->labels = $labels;
-
-        return $this;
-    }
-
-    public function setXAxis(array $categories): FluteChart
-    {
-        $this->xAxis = json_encode($categories);
-
-        return $this;
-    }
-
-    public function setGrid($color = '#e5e5e5', $opacity = 0.1): FluteChart
-    {
-        $this->grid = json_encode([
-            'show' => true,
-            'row' => [
-                'colors' => [$color, 'transparent'],
-                'opacity' => $opacity,
-            ],
-        ]);
-
-        return $this;
-    }
-
-    public function setMarkers($colors = [], $width = 4, $hoverSize = 7): FluteChart
-    {
-        if (empty($colors)) {
-            $colors = [
-                '#008FFB',
-                '#00E396',
-                '#feb019',
-                '#ff455f',
-                '#775dd0',
-                '#80effe',
-                '#0077B5',
-                '#ff6384',
-                '#c9cbcf',
-                '#0057ff',
-                '#00a9f4',
-                '#2ccdc9',
-                '#5e72e4',
-            ];
+            $normalized[] = (string) $label;
         }
 
-        $this->markers = json_encode([
-            'size' => $width,
-            'colors' => $colors,
-            'strokeColors' => '#fff',
-            'strokeWidth' => $width / 2,
-            'hover' => [
-                'size' => $hoverSize,
-            ],
-        ]);
-
-        return $this;
+        return $normalized;
     }
 
-    public function setStroke(int $width, array $colors = [], string $curve = 'straight'): FluteChart
-    {
-        if (empty($colors)) {
-            $colors = [
-                '#008FFB',
-                '#00E396',
-                '#feb019',
-                '#ff455f',
-                '#775dd0',
-                '#80effe',
-                '#0077B5',
-                '#ff6384',
-                '#c9cbcf',
-                '#0057ff',
-                '#00a9f4',
-                '#2ccdc9',
-                '#5e72e4',
-            ];
-        }
-
-        $this->stroke = json_encode([
-            'show' => true,
-            'width' => $width,
-            'colors' => $colors,
-            'curve' => $curve,
-        ]);
-
-        return $this;
-    }
-
-    public function setToolbar(bool $show, bool $zoom = true): FluteChart
-    {
-        $this->toolbar = json_encode(['show' => $show]);
-        $this->zoom = json_encode(['enabled' => $zoom ? $zoom : false]);
-
-        return $this;
-    }
-
-    public function setDataLabels(bool $enabled = true): FluteChart
-    {
-        $this->dataLabels = json_encode(['enabled' => $enabled]);
-
-        return $this;
-    }
-
-    public function setTheme(string $theme): FluteChart
-    {
-        $this->theme = $theme;
-
-        return $this;
-    }
-
-    public function setSparkline(bool $enabled = true): FluteChart
-    {
-        $this->sparkline = json_encode(['enabled' => $enabled]);
-
-        return $this;
-    }
-
-    public function setStacked(bool $stacked = true): FluteChart
-    {
-        $this->stacked = $stacked;
-
-        return $this;
-    }
-
-    public function setShowLegend(bool $showLegend = true): self
-    {
-        $this->showLegend = $showLegend;
-
-        return $this;
-    }
-
-    /*
-     |--------------------------------------------------------------------------
-     | Getters
-     |--------------------------------------------------------------------------
-     */
-
-    public function transformLabels(array $array)
-    {
-        $stringArray = array_filter($array, static fn($string) => "{$string}");
-
-        return json_encode(['"' . implode('","', $stringArray) . '"']);
-    }
-
-    public function container()
+    public function container(): View
     {
         return render('Core/Charts/Views/container', [
             'id' => $this->id(),
@@ -402,33 +132,70 @@ class FluteChart
         ]);
     }
 
-    public function script()
+    /**
+     * @deprecated The chart kit mounts every `container()` by itself; kept so
+     *             callers printing `container()` + `script()` keep working.
+     */
+    public function script(): string
     {
-        return render('Core/Charts/Views/script', ['chart' => $this]);
+        return '';
     }
-
-    public function cdn(): string
-    {
-        if (self::$cdnLoaded) {
-            return '';
-        }
-
-        self::$cdnLoaded = true;
-
-        $cdnLink = asset('assets/js/libs/apex-charts.js');
-
-        return "<script src=\"{$cdnLink}\" defer></script>";
-    }
-
-    // public static function cdn(): string
-    // {
-    //     return 'https://cdn.jsdelivr.net/npm/apexcharts';
-    // }
 
     /**
-     * @return string
+     * This chart as a chart-kit config. The kit draws in the admin palette, so colors, fonts, toolbar, zoom, markers and grid no longer apply.
+     *
+     * @return array<string, mixed>
      */
-    public function background()
+    public function toViz(): array
+    {
+        $horizontal = (bool) ( json_decode($this->horizontal, true)['horizontal'] ?? false );
+        $sparkline = (bool) ( json_decode($this->sparkline, true)['enabled'] ?? false );
+        $type = match ($this->type) {
+            'line' => 'line',
+            'area' => 'area',
+            'donut', 'pie', 'polarArea' => 'donut',
+            'radialBar' => 'meter',
+            default => $horizontal ? 'hbar' : 'bar',
+        };
+
+        $dataset = json_decode($this->dataset, true);
+        $dataset = is_array($dataset) ? array_values($dataset) : [];
+        $flat = $dataset !== [] && !is_array($dataset[0]);
+        $series = $flat
+            ? [['name' => '', 'data' => $dataset]]
+            : array_map(
+                static fn($s): array => [
+                    'name' => (string) ( $s['name'] ?? '' ),
+                    'data' => array_values((array) ( $s['data'] ?? [] )),
+                ],
+                array_filter($dataset, 'is_array'),
+            );
+
+        $labels = $this->labels !== [] ? $this->labels : (array) json_decode($this->xAxis, true);
+        $curve = (string) ( json_decode($this->stroke ?: '{}', true)['curve'] ?? '' );
+
+        if ($sparkline && in_array($type, ['line', 'area', 'bar'], true)) {
+            $mode = $type === 'bar' ? 'bars' : 'line';
+            $type = 'sparkline';
+        }
+
+        return array_filter(
+            [
+                'type' => $type,
+                'mode' => $mode ?? null,
+                'labels' => array_values($labels),
+                'series' => $series,
+                'max' => $type === 'meter' ? 100 : null,
+                'stacked' => $this->stacked ?: null,
+                'curve' => $curve === 'straight' || $curve === 'stepline' ? 'straight' : null,
+                'legend' => $this->showLegend ? null : false,
+                'label' => $this->title !== '' ? $this->title : null,
+            ],
+            static fn($v) => $v !== null,
+        );
+    }
+
+    public function background(): string
     {
         return $this->background;
     }
@@ -485,15 +252,15 @@ class FluteChart
 
     public function width(): string
     {
-        return $this->width;
+        return (string) $this->width;
     }
 
-    public function colors()
+    public function colors(): string
     {
         return $this->colors;
     }
 
-    public function horizontal()
+    public function horizontal(): string
     {
         return $this->horizontal;
     }
@@ -503,12 +270,12 @@ class FluteChart
         return $this->xAxis;
     }
 
-    public function grid()
+    public function grid(): string
     {
         return $this->grid;
     }
 
-    public function markers()
+    public function markers(): string
     {
         return $this->markers;
     }
@@ -518,27 +285,27 @@ class FluteChart
         return $this->stroke;
     }
 
-    public function toolbar()
+    public function toolbar(): string
     {
         return $this->toolbar;
     }
 
-    public function zoom()
+    public function zoom(): string
     {
         return $this->zoom;
     }
 
-    public function dataLabels()
+    public function dataLabels(): string
     {
         return $this->dataLabels;
     }
 
-    public function sparkline()
+    public function sparkline(): string
     {
         return $this->sparkline;
     }
 
-    public function theme()
+    public function theme(): string
     {
         return $this->theme;
     }
@@ -551,135 +318,5 @@ class FluteChart
     public function showLegend(): string
     {
         return $this->showLegend ? 'true' : 'false';
-    }
-
-    /*
-     |--------------------------------------------------------------------------
-     | JSON Options Builder
-     |--------------------------------------------------------------------------
-     */
-
-    public function toJson()
-    {
-        $options = [
-            'chart' => [
-                'type' => $this->type(),
-                'height' => $this->height(),
-                'width' => $this->width(),
-                'toolbar' => json_decode($this->toolbar()),
-                'zoom' => json_decode($this->zoom()),
-                'fontFamily' => json_decode($this->fontFamily()),
-                'foreColor' => $this->foreColor(),
-                'sparkline' => $this->sparkline(),
-                'stacked' => $this->stacked(),
-            ],
-            'plotOptions' => [
-                'bar' => json_decode($this->horizontal()),
-            ],
-            'colors' => json_decode($this->colors()),
-            'series' => json_decode($this->dataset()),
-            'dataLabels' => json_decode($this->dataLabels()),
-            'theme' => [
-                'mode' => $this->theme,
-            ],
-            'title' => [
-                'text' => $this->title(),
-            ],
-            'subtitle' => [
-                'text' => $this->subtitle() ? $this->subtitle() : '',
-                'align' => $this->subtitlePosition() ? $this->subtitlePosition() : '',
-            ],
-            'xaxis' => [
-                'categories' => json_decode($this->xAxis()),
-            ],
-            'grid' => json_decode($this->grid()),
-            'markers' => json_decode($this->markers()),
-            'legend' => [
-                'show' => $this->showLegend(),
-            ],
-        ];
-
-        if ($this->labels()) {
-            $options['labels'] = $this->labels();
-        }
-
-        if ($this->stroke()) {
-            $options['stroke'] = json_decode($this->stroke());
-        }
-
-        return json([
-            'id' => $this->id(),
-            'options' => $options,
-        ]);
-    }
-
-    public function getChartOptions(): array
-    {
-        $options = [
-            'theme' => [
-                'mode' => $this->theme(),
-            ],
-            'chart' => [
-                'type' => $this->type(),
-                'height' => $this->height(),
-                'width' => $this->width(),
-                'toolbar' => json_decode($this->toolbar(), true),
-                'zoom' => json_decode($this->zoom(), true),
-                'sparkline' => json_decode($this->sparkline(), true),
-                'background' => $this->background(),
-            ],
-            'plotOptions' => [
-                'bar' => json_decode($this->horizontal(), true),
-            ],
-            'colors' => json_decode($this->colors(), true),
-            'series' => json_decode($this->dataset(), true),
-            'dataLabels' => json_decode($this->dataLabels(), true),
-            'title' => [
-                'text' => $this->title(),
-                'offsetX' => 20,
-                'style' => [
-                    'fontSize' => '24px',
-                    'fontWeight' => '600',
-                    'cssClass' => 'apexcharts-yaxis-title',
-                ],
-            ],
-            'subtitle' => [
-                'text' => $this->subtitle(),
-                'align' => $this->subtitlePosition(),
-                'offsetX' => 20,
-                'style' => [
-                    'fontSize' => '14px',
-                    'cssClass' => 'apexcharts-yaxis-title',
-                ],
-            ],
-            'xaxis' => [
-                'categories' => json_decode($this->xAxis(), true),
-            ],
-            'grid' => json_decode($this->grid(), true),
-            'markers' => json_decode($this->markers(), true),
-            'legend' => [
-                'show' => $this->showLegend(),
-            ],
-        ];
-
-        if ($this->labels()) {
-            $options['labels'] = $this->labels();
-        }
-
-        if ($this->type() === 'pie') {
-            $options['stroke'] = [
-                'show' => false,
-            ];
-        }
-
-        if ($this->stroke()) {
-            $options['stroke'] = json_decode($this->stroke(), true);
-        }
-
-        if ($this->stacked()) {
-            $options['chart']['stacked'] = $this->stacked();
-        }
-
-        return $options;
     }
 }

@@ -9,108 +9,178 @@ use Cycle\Annotated\Annotation\Relation\HasMany;
 use Cycle\Annotated\Annotation\Table;
 use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\ORM\Entity\Behavior;
+use Flute\Core\Servers\RankPack;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["enabled"])
-    ]
-)]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Table(indexes: [
+    new Index(columns: ['enabled']),
+    new Index(columns: ['connect_key_id']),
+])]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class Server extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $name;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $ip;
 
-    #[Column(type: "int")]
+    #[Column(type: 'int')]
     public int $port;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $mod;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $rcon = null;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $display_ip = null;
 
-    #[Column(type: "string", default: "default")]
+    #[Column(type: 'integer', nullable: true)]
+    public ?int $panel_connection_id = null;
+
+    #[Column(type: 'string', nullable: true)]
+    public ?string $panel_identifier = null;
+
+    #[Column(type: 'string', default: 'default')]
     public string $ranks = 'default';
 
-    #[Column(type: "boolean", default: false)]
+    #[Column(type: 'boolean', default: false)]
     public bool $ranks_premier = false;
 
-    #[Column(type: "string", default: "webp")]
+    #[Column(type: 'string', default: 'webp')]
     public string $ranks_format = 'webp';
 
-    #[Column(type: "text", nullable: true)]
-    public ?string $additional = null;
-
-    #[HasMany(target: "DatabaseConnection", cascade: false, nullable: true)]
-    public array $dbconnections;
-
-    #[Column(type: "datetime")]
-    public \DateTimeImmutable $createdAt;
-
-    #[Column(type: "datetime", nullable: true)]
-    public ?\DateTimeImmutable $updatedAt = null;
-
-    #[Column(type: "boolean", default: true)]
-    public bool $enabled = true;
+    /** @var array<string, mixed>|null Decoded transparently by the JSON typecast. */
+    #[Column(type: 'text', nullable: true, typecast: 'json')]
+    public ?array $additional = null;
 
     /**
-     * Get database connection by mod
+     * Spare addresses a player may connect through: admin repeater rows (address, label, countries, check).
+     * @var list<array<string, mixed>>|null
      */
-    public function getDbConnection(string $mod): ?DatabaseConnection
+    #[Column(type: 'text', nullable: true, typecast: 'json')]
+    public ?array $proxies = null;
+
+    /** Pull token of the game companion plugin; only its sha256 hash is stored. */
+    #[Column(type: 'string', nullable: true)]
+    public ?string $connect_token = null;
+
+    /** Names the server in a request that carries no token: {@see \Flute\Core\Api\GameLink\LinkSignature::keyId()}. */
+    #[Column(type: 'string(32)', nullable: true)]
+    public ?string $connect_key_id = null;
+
+    /** Non-secret prefix of the pull token, shown in the admin UI for recognition. */
+    #[Column(type: 'string', nullable: true)]
+    public ?string $connect_token_prefix = null;
+
+    /** Last GameLink heartbeat. */
+    #[Column(type: 'datetime', nullable: true)]
+    public ?\DateTimeImmutable $lastSeenAt = null;
+
+    /** @var list<DatabaseConnection> */
+    #[HasMany(target: 'DatabaseConnection', nullable: true)]
+    public array $dbconnections = [];
+
+    #[Column(type: 'datetime')]
+    public \DateTimeImmutable $createdAt;
+
+    #[Column(type: 'datetime', nullable: true)]
+    public ?\DateTimeImmutable $updatedAt = null;
+
+    #[Column(type: 'boolean', default: true)]
+    public bool $enabled = true;
+
+    /** By id, the one this request already loaded first: a list that names servers row by row asks once per server. */
+    public static function byId(int $id): ?self
+    {
+        $loaded = orm()->getHeap()->find('server', ['id' => $id]);
+
+        return $loaded instanceof self ? $loaded : self::findByPK($id);
+    }
+
+    public function getDbConnection(string $integration): ?DatabaseConnection
     {
         foreach ($this->dbconnections as $dbConnection) {
-            if ($dbConnection->mod === $mod) {
+            if (!$dbConnection instanceof DatabaseConnection) {
+                continue;
+            }
+
+            if (strcasecmp($dbConnection->integration, $integration) === 0) {
                 return $dbConnection;
             }
         }
+
         return null;
     }
 
     /**
-     * Get server connection string
+     * All database connections of this server, keyed by integration; falls back to a direct query when not eager-loaded.
+     *
+     * @return array<string, DatabaseConnection>
      */
+    public function dbConnections(): array
+    {
+        $byIntegration = [];
+
+        if (!empty($this->dbconnections)) {
+            foreach ($this->dbconnections as $connection) {
+                if ($connection instanceof DatabaseConnection) {
+                    $byIntegration[$connection->integration] = $connection;
+                }
+            }
+
+            return $byIntegration;
+        }
+
+        return dbservice()->connectionsOf($this->id);
+    }
+
+    public function hasDb(string $integration): bool
+    {
+        foreach (array_keys($this->dbConnections()) as $key) {
+            if (strcasecmp($key, $integration) === 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Opens a ready-to-use external database for one of this server's integrations; uses the eager-loaded relation when present.
+     * @throws \Exception when the server has no usable connection for $integration
+     */
+    public function db(string $integration): \Cycle\Database\DatabaseInterface
+    {
+        $connection = $this->getDbConnection($integration);
+
+        return $connection !== null ? dbservice()->openExternal($connection) : dbservice()->open($integration, $this);
+    }
+
     public function getConnectionString(): string
     {
         return empty($this->display_ip) ? $this->ip . ':' . $this->port : $this->display_ip;
     }
 
-    /**
-     * Set settings for the server
-     */
     public function setSettings(array $settings): void
     {
-        $this->additional = json_encode($settings);
+        $this->additional = $settings ?: null;
     }
 
     /**
-     * Get settings for the server
+     * @return array<string, mixed>
      */
     public function getSettings(): array
     {
-        return json_decode($this->additional ?? '{}', true) ?: [];
+        return $this->additional ?? [];
     }
 
-    /**
-     * Get settings for the server
-     */
     public function getSetting(string $key): mixed
     {
         return $this->getSettings()[$key] ?? null;
@@ -118,7 +188,7 @@ class Server extends ActiveRecord
 
     public function getRank(?string $rank, ?int $points): string
     {
-        $points = $points ?? 0;
+        $points ??= 0;
 
         if ($this->ranks_premier) {
             $rankClass = 'gray-rank';
@@ -140,10 +210,58 @@ class Server extends ActiveRecord
             return '<div class="premier-rank ' . $rankClass . '">' . number_format($points) . '</div>';
         }
 
-        if (empty($rank) || $rank === '0') {
+        if ($rank === null || $rank === '' || $rank === '0') {
             return '';
         }
 
-        return '<img src="' . asset('assets/img/ranks/' . ($this->ranks ?? 'default') . '/' . $rank . '.' . ($this->ranks_format ?? 'webp')) . '" alt="' . $rank . '" loading="lazy">';
+        $safeRank = preg_replace('/[^a-zA-Z0-9_\-]/', '', $rank) ?: '';
+        if ($safeRank === '') {
+            return '';
+        }
+
+        $safeAlt = htmlspecialchars($rank, ENT_QUOTES, 'UTF-8');
+        $safeRanksDir = preg_replace('/[^a-zA-Z0-9_\-]/', '', $this->ranks) ?: 'default';
+
+        $pack = RankPack::find($safeRanksDir);
+
+        if ($pack?->style() === 'numeric') {
+            if (!ctype_digit($safeRank)) {
+                return '';
+            }
+
+            // The colour is `#rrggbb` by the manifest's own validation.
+            $color = $pack->tier($safeRank);
+
+            return (
+                '<span class="rank-numeric"'
+                . ( $color === null ? '' : ' style="--rank-color: ' . $color . '; color: ' . $color . '"' )
+                . '>'
+                . $safeRank
+                . '</span>'
+            );
+        }
+
+        // A set with a manifest names its own files and ranks.
+        if ($pack?->hasManifest() && $pack->url($safeRank) !== '') {
+            return (
+                '<img src="'
+                . htmlspecialchars($pack->url($safeRank), ENT_QUOTES, 'UTF-8')
+                . '" alt="'
+                . htmlspecialchars($pack->title($safeRank) ?? $rank, ENT_QUOTES, 'UTF-8')
+                . '" loading="lazy">'
+            );
+        }
+        $safeFormat = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $this->ranks_format) ?: 'webp');
+        if (!in_array($safeFormat, ['webp', 'png', 'jpg', 'jpeg', 'gif', 'svg'], true)) {
+            $safeFormat = 'webp';
+        }
+
+        return (
+            '<img src="'
+            . asset('assets/img/ranks/' . $safeRanksDir . '/' . $safeRank . '.' . $safeFormat)
+            . '" alt="'
+            . $safeAlt
+            . '" loading="lazy">'
+        );
     }
 }

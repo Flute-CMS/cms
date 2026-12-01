@@ -1,0 +1,190 @@
+name: Database suites
+
+# The integration suite against each database handed in, on a schema built the
+# way a fresh install builds it. With `coverage` the unit and admin-screen
+# suites run here too and every suite's coverage is merged into one report.
+
+on:
+  workflow_call:
+    inputs:
+      databases:
+        description: 'JSON array of {"name", "image", "health"}: a MySQL-protocol server image and its health command.'
+        type: string
+        required: true
+      coverage:
+        description: Measure coverage of the unit, admin-screen and integration suites together.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  suite:
+    name: ${{ matrix.db.name }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: ${{ inputs.coverage && 60 || 25 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        db: ${{ fromJSON(inputs.databases) }}
+
+    services:
+      db:
+        image: ${{ matrix.db.image }}
+        env:
+          MYSQL_DATABASE: flute_test
+          MYSQL_USER: flute
+          MYSQL_PASSWORD: flute
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.db.health }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+      # Throwaway PostgreSQL for the pgsql driver checks (PostgresQueueAndCleanupTest).
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=24
+
+    env:
+      APP_ENV: test
+      FLUTE_TESTING: '1'
+      # Deterministic 32-byte key, mirrors tests/Bootstrap.php (not a secret).
+      APP_KEY: YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE=
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      # phpunit.xml.dist forces DB_DATABASE=flute_test; the schema is built in that database.
+      DB_DATABASE: flute_test
+      DB_USERNAME: flute
+      DB_PASSWORD: flute
+      # PdoDumperTest creates and drops scratch databases.
+      TEST_MYSQL_ROOT_PASSWORD: root
+      CACHE_DRIVER: redis
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: '6379'
+      TEST_PGSQL_PORT: '5432'
+      TEST_PGSQL_PASSWORD: postgres
+      COVERAGE: ${{ inputs.coverage }}
+      # More than the runner has cores: the suite mostly waits on the database.
+      TEST_WORKERS: '4'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # pcov comes from an ini file, never `-d`: tests that run in a separate
+      # process spawn PHP without command-line settings.
+      - name: PHP and dependencies
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.3'
+          coverage: ${{ inputs.coverage && 'pcov' || 'none' }}
+          ini-values: ${{ inputs.coverage && format('pcov.directory={0}/app', github.workspace) || '' }}
+
+      - name: Test schema
+        uses: ./.github/actions/test-schema
+
+      # The dump and client of the server itself, so no version of them has to match on the runner.
+      - name: A database copy per test worker
+        if: ${{ !inputs.coverage }}
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          docker exec -i -e WORKERS="$TEST_WORKERS" "$DB_CONTAINER" sh -e <<'COPY'
+          dump=$(command -v mariadb-dump || command -v mysqldump)
+          client=$(command -v mariadb || command -v mysql)
+          export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
+          for i in $(seq 1 "$WORKERS"); do
+            "$client" -uroot -e "CREATE DATABASE flute_test_$i; GRANT ALL PRIVILEGES ON flute_test_$i.* TO '$MYSQL_USER'@'%';"
+            "$dump" -uroot flute_test | "$client" -uroot "flute_test_$i"
+          done
+          COPY
+
+      # The unit suite passes only one process per file, so its coverage is one
+      # report per file: tests/parallel.php writes them into TEST_COVERAGE_DIR.
+      - name: Unit tests with coverage
+        if: inputs.coverage
+        run: |
+          export TEST_COVERAGE_DIR="$RUNNER_TEMP/coverage"
+          mkdir -p "$TEST_COVERAGE_DIR"
+          php tests/parallel.php unit -- --exclude-group requires-modules
+          if ! compgen -G "$TEST_COVERAGE_DIR/*.cov" > /dev/null; then
+            echo "::error::tests/parallel.php wrote no coverage reports: it does not honour TEST_COVERAGE_DIR."
+            exit 1
+          fi
+
+      - name: Admin screen tests with coverage
+        if: ${{ inputs.coverage && !cancelled() }}
+        run: >-
+          vendor/bin/phpunit --testsuite admin-screen --exclude-group requires-modules
+          --coverage-php "$RUNNER_TEMP/coverage/admin-screen.cov"
+
+      # --fail-on-skipped: a skip in CI means broken infrastructure (DB down,
+      # php -S failed to start) — that must never produce a green run.
+      # Coverage keeps one process: the suite's report is one file.
+      - name: Integration tests
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "$COVERAGE" = true ]; then
+            vendor/bin/phpunit --testsuite integration --fail-on-skipped --exclude-group requires-modules \
+              --do-not-fail-on-empty-test-suite --coverage-php "$RUNNER_TEMP/coverage/integration.cov"
+          else
+            TEST_DB_PER_WORKER=1 php tests/parallel.php integration "$TEST_WORKERS" -- \
+              --fail-on-skipped --exclude-group requires-modules
+          fi
+
+      - name: Merge the coverage reports
+        if: ${{ inputs.coverage && !cancelled() }}
+        run: |
+          php -d memory_limit=4G .github/scripts/merge-coverage.php "$RUNNER_TEMP/coverage" coverage
+          {
+            echo '## Coverage'
+            echo '```'
+            cat coverage/summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: ${{ inputs.coverage && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage
+          retention-days: 7
+
+      - name: Upload application logs
+        # Storage for artifacts is an account quota: a full one must not turn a passed job red.
+        continue-on-error: true
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.coverage && 'coverage' || 'integration' }}-logs-${{ strategy.job-index }}
+          path: storage/logs
+          retention-days: 5
+          if-no-files-found: ignore

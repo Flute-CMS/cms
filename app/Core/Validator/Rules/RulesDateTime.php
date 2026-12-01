@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
 use DateTime;
@@ -8,7 +10,7 @@ use Throwable;
 
 trait RulesDateTime
 {
-    public static function timezone(FluteValidator $validator, $data, $pattern, $rule)
+    public static function timezone(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         $validTimezones = timezone_identifiers_list();
 
@@ -27,14 +29,19 @@ trait RulesDateTime
         }
     }
 
-    public static function date(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function date(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $format = !empty($parameters[0]) ? $parameters[0] : 'Y-m-d';
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (null === $value || empty($value)) {
                 continue;
             }
-            $d = DateTime::createFromFormat($format, $value);
+            $d = DateTime::createFromFormat($format, (string) $value);
             if ($d && $d->format($format) == $value) {
                 continue;
             }
@@ -43,8 +50,13 @@ trait RulesDateTime
         }
     }
 
-    public static function datetime(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function datetime(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $format = !empty($parameters[0]) ? $parameters[0] : null;
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
@@ -53,15 +65,15 @@ trait RulesDateTime
             }
 
             if ($format) {
-                $dateTime = DateTime::createFromFormat($format, $value);
+                $dateTime = DateTime::createFromFormat($format, (string) $value);
                 $errors = DateTime::getLastErrors();
 
-                if (!$dateTime || $errors['error_count'] > 0 || $errors['warning_count'] > 0) {
+                if (!$dateTime || $errors !== false && ( $errors['error_count'] > 0 || $errors['warning_count'] > 0 )) {
                     $validator->addError($attribute, $rule, [':format' => $format]);
                 }
             } else {
                 try {
-                    new DateTime($value);
+                    new DateTime((string) $value);
                 } catch (Throwable) {
                     $validator->addError($attribute, $rule);
                 }
@@ -69,8 +81,13 @@ trait RulesDateTime
         }
     }
 
-    public static function after(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function after(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $comparison = $parameters[0];
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
@@ -78,46 +95,26 @@ trait RulesDateTime
                 continue;
             }
 
-            if (preg_match('/^\d{4}-\d{2}-\d{2}(?:\s\d{2}:\d{2}(?::\d{2})?)?$/', $comparison)) {
-                $compareValue = FluteValidator::getValue($data, $comparison);
+            $compareValue = FluteValidator::getValue($data, $comparison);
+            $compareInput = is_null($compareValue) || $compareValue === '' ? $comparison : $compareValue;
 
-                if (is_null($compareValue) || empty($compareValue)) {
-                    continue;
-                }
+            try {
+                $compareDate = \Carbon\Carbon::parse($compareInput);
+                $currentDate = \Carbon\Carbon::parse($value);
 
-                $date1 = DateTime::createFromFormat('Y-m-d H:i:s', $value) ?: DateTime::createFromFormat(
-                    'Y-m-d',
-                    $value,
-                );
-                $date2 = DateTime::createFromFormat('Y-m-d H:i:s', $compareValue) ?: DateTime::createFromFormat(
-                    'Y-m-d',
-                    $compareValue,
-                );
-
-                if (!$date1 || !$date2 || $date1 <= $date2) {
+                if ($currentDate->lte($compareDate)) {
                     $validator->addError($attribute, $rule, [
                         ':date' => $comparison,
                     ]);
                 }
-            } else {
-                try {
-                    $compareDate = \Carbon\Carbon::parse($comparison);
-                    $currentDate = \Carbon\Carbon::parse($value);
-
-                    if ($currentDate->lte($compareDate)) {
-                        $validator->addError($attribute, $rule, [
-                            ':date' => $comparison,
-                        ]);
-                    }
-                } catch (Throwable $e) {
-                    if (is_debug()) {
-                        throw $e;
-                    }
-
-                    $validator->addError($attribute, $rule, [
-                        ':date' => $e->getMessage(),
-                    ]);
+            } catch (Throwable $e) {
+                if (is_debug()) {
+                    throw $e;
                 }
+
+                $validator->addError($attribute, $rule, [
+                    ':date' => $comparison,
+                ]);
             }
         }
     }

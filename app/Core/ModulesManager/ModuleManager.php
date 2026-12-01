@@ -1,24 +1,28 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ModulesManager;
 
 use Exception;
+use Flute\Core\Cache\CacheKeys;
 use Flute\Core\Composer\ComposerManager;
 use Flute\Core\Database\Entities\Module;
+use Flute\Core\ModulesManager\Concerns\PersistsModuleDatabase;
+use Flute\Core\ModulesManager\Concerns\ResolvesModuleDependencies;
+use Flute\Core\ModulesManager\Concerns\WithholdsUnlicensedModules;
 use Flute\Core\ModulesManager\Events\ModuleRegistered;
-use Flute\Core\ModulesManager\Exceptions\ModuleDependencyException;
-use Flute\Core\Theme\ThemeManager;
+use Flute\Core\Template\CachingViewFinder;
 use Illuminate\Support\Collection;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Throwable;
 
-/**
- * Class ModuleManager
- *
- * Manages the modules of the application.
- */
 class ModuleManager
 {
+    use PersistsModuleDatabase;
+    use ResolvesModuleDependencies;
+    use WithholdsUnlicensedModules;
+
     public const ACTIVE = 'active';
 
     public const DISABLED = 'disabled';
@@ -27,7 +31,7 @@ class ModuleManager
 
     public const INSTALLED = 'installed';
 
-    protected const CACHE_TIME = 60 * 60; // 1 hour
+    protected const CACHE_TIME = 60 * 60;
 
     public Collection $installedModules;
 
@@ -78,9 +82,6 @@ class ModuleManager
         $this->installedModules = collect();
     }
 
-    /**
-     * Initialize the module manager.
-     */
     public function initialize(): void
     {
         if ($this->initialized || !is_installed()) {
@@ -96,6 +97,7 @@ class ModuleManager
         $this->setDisabledModules();
         $this->setActiveModules();
         $this->checkModulesDependencies();
+        $this->withholdUnlicensedModules();
         $this->setServiceProviders();
 
         $this->initialized = true;
@@ -103,9 +105,6 @@ class ModuleManager
         $this->registerModules();
     }
 
-    /**
-     * Get the module dependencies.
-     */
     public function getModuleDependencies(): ModuleDependencies
     {
         $this->initialize();
@@ -113,9 +112,6 @@ class ModuleManager
         return $this->dependencyChecker;
     }
 
-    /**
-     * Get the active modules.
-     */
     public function getActive(): Collection
     {
         $this->initialize();
@@ -123,19 +119,17 @@ class ModuleManager
         return $this->activeModules;
     }
 
-    /**
-     * Get the module json.
-     */
     public function getModuleJson(string $key): string
     {
         $this->initialize();
 
+        if (!isset($this->modulesJson[$key])) {
+            throw new Exception("Module {$key} wasn't found");
+        }
+
         return $this->modulesJson[$key];
     }
 
-    /**
-     * Get the module.
-     */
     public function getModule(string $key): ModuleInformation
     {
         $this->initialize();
@@ -147,9 +141,6 @@ class ModuleManager
         return $this->modules->get($key);
     }
 
-    /**
-     * Check if the module exists.
-     */
     public function issetModule(string $key): bool
     {
         $this->initialize();
@@ -158,13 +149,14 @@ class ModuleManager
     }
 
     /**
-     * Refresh the modules.
+     * @param bool $filesChanged false for a plain re-scan of the list: resetting opcache throws away every compiled
+     *                           file of the site, which only a lifecycle step that wrote module or vendor files needs
      */
-    public function refreshModules(): void
+    public function refreshModules(bool $filesChanged = true): void
     {
         $this->clearCache();
 
-        $this->forceReloadModulesJson();
+        $this->forceReloadModulesJson($filesChanged);
         $this->forceReloadModulesCollections();
         $this->forceReloadModulesFromDatabase();
         $this->setInstalledModules();
@@ -172,14 +164,21 @@ class ModuleManager
         $this->setDisabledModules();
         $this->setActiveModules();
         $this->checkModulesDependencies();
+        $this->withholdUnlicensedModules();
         $this->setServiceProviders();
     }
 
+    public function recordInstalledVersion(string $key, string $version): void
+    {
+        $row = Module::findOne(['key' => $key]);
+        if ($row instanceof Module) {
+            $row->installedVersion = $version;
+            $row->save();
+        }
+    }
+
     /**
-     * Run the composer install only if necessary.
-     *
-     * For module installation/update: only run if module has a composer.json file
-     * For module uninstallation: run without checking since module directory is already gone
+     * Runs composer install only when the module ships a composer.json, or when forced (uninstall, where its directory is gone).
      *
      * @param ModuleInformation|null $module Module to check for composer.json
      * @param bool $forceUpdate Force update regardless of composer.json existence
@@ -199,14 +198,14 @@ class ModuleManager
             return false;
         }
 
-        app(ComposerManager::class)->install();
+        $unlocked = ComposerManager::unlockedRequirements($composerJsonPath, path('composer.lock'));
+        $unlocked === []
+            ? app(ComposerManager::class)->install()
+            : app(ComposerManager::class)->updatePackages($unlocked);
 
         return true;
     }
 
-    /**
-     * Get the modules.
-     */
     public function getModules(): Collection
     {
         $this->initialize();
@@ -214,42 +213,30 @@ class ModuleManager
         return $this->modules;
     }
 
-    /**
-     * Clear the cache.
-     *
-     * @return void
-     */
-    public function clearCache()
+    /** Title of the module a stored key belongs to, in any letter case; the key itself when no such module is left. */
+    public function titleOf(string $key): string
+    {
+        foreach ($this->getModules() as $module) {
+            if (strcasecmp((string) $module->key, $key) === 0) {
+                return $module->title();
+            }
+        }
+
+        return $key;
+    }
+
+    public function clearCache(): void
     {
         cache()->delete('flute.modules.collection');
-        cache()->delete('flute.modules.alldb');
+        cache()->delete(CacheKeys::modulesAllDb());
         cache()->delete('flute.modules.json');
+        CachingViewFinder::bump();
         $this->invalidateCompiledRouteCaches();
     }
 
-    /**
-     * Drop compiled Symfony URL matchers so routes are rebuilt after module install/remove.
-     */
     protected function invalidateCompiledRouteCaches(): void
     {
-        $names = ['routes_compiled_front.php', 'routes_compiled_admin.php'];
-        foreach ($names as $name) {
-            $p = path('storage/app/cache/' . $name);
-            if (is_file($p)) {
-                @unlink($p);
-            }
-        }
-
-        $staleDir = (string) ( config('cache.stale_directory') ?? '' );
-        if ($staleDir !== '') {
-            $staleDir = rtrim(str_replace('\\', '/', $staleDir), '/');
-            foreach ($names as $name) {
-                $p = $staleDir . '/' . $name;
-                if (is_file($p)) {
-                    @unlink($p);
-                }
-            }
-        }
+        \Flute\Core\Router\CompiledRouteDumper::forget();
     }
 
     public function registerModules(): void
@@ -259,14 +246,11 @@ class ModuleManager
         ModuleRegister::registerServiceProviders($this->serviceProviders);
     }
 
-    /**
-     * Force reload modules from filesystem without cache.
-     */
-    public function forceReloadModulesJson(): void
+    public function forceReloadModulesJson(bool $resetOpcache = true): void
     {
         clearstatcache(true);
 
-        if (function_exists('opcache_reset')) {
+        if ($resetOpcache && function_exists('opcache_reset')) {
             @opcache_reset();
         }
 
@@ -285,7 +269,7 @@ class ModuleManager
             }
 
             try {
-                $moduleData = ModuleFinder::getModuleJson($modulePath);
+                $moduleInformation = ModuleInformation::fromPath($modulePath, $moduleName);
             } catch (Throwable $e) {
                 logs('modules')->warning("Skipping module {$moduleName}: " . $e->getMessage(), [
                     'exception' => $e,
@@ -294,7 +278,6 @@ class ModuleManager
                 continue;
             }
 
-            $moduleInformation = new ModuleInformation($moduleData, $moduleName);
             $this->createModuleInCollection($moduleName, $moduleInformation);
             $collection->put($moduleName, $moduleInformation);
         }
@@ -304,118 +287,11 @@ class ModuleManager
         cache()->set('flute.modules.collection', $this->modules, self::CACHE_TIME);
     }
 
-    protected function forceReloadModulesFromDatabase(): void
-    {
-        try {
-            $modules = Module::findAll();
-        } catch (Throwable $e) {
-            $this->useCachedModulesDatabase($e);
-            $this->setCurrentStatusModules();
-
-            return;
-        }
-
-        $this->databaseUnavailable = false;
-        $this->modulesDatabase = $this->mapDatabaseModules($modules);
-
-        cache()->set('flute.modules.alldb', $this->modulesDatabase, self::CACHE_TIME);
-
-        $this->setCurrentStatusModules();
-    }
-
-    /**
-     * Register PSR-4 autoloading for all modules.
-     */
     protected function registerModulesAutoload(): void
     {
         $loader = app()->getLoader();
 
         $loader->addPsr4('Flute\\Modules\\', $this->modulesPath . DIRECTORY_SEPARATOR);
-
-        if (!is_dir($this->modulesPath)) {
-            return;
-        }
-
-        $moduleDirs = @scandir($this->modulesPath);
-
-        if ($moduleDirs === false) {
-            return;
-        }
-
-        foreach ($moduleDirs as $dir) {
-            if ($dir === '.' || $dir === '..' || $dir === '.disabled') {
-                continue;
-            }
-
-            $modulePath = $this->modulesPath . DIRECTORY_SEPARATOR . $dir;
-
-            if (!is_dir($modulePath)) {
-                continue;
-            }
-
-            $namespace = 'Flute\\Modules\\' . $dir . '\\';
-            $loader->addPsr4($namespace, $modulePath . DIRECTORY_SEPARATOR);
-        }
-    }
-
-    protected function checkModulesDependencies(): void
-    {
-        static $checking = false;
-
-        if ($checking) {
-            return;
-        }
-
-        $stateHash = md5(json_encode($this->activeModules->keys()));
-
-        if (cache()->get('modules.dependencies.hash') === $stateHash) {
-            return;
-        }
-
-        $checking = true;
-
-        try {
-            /** @var ThemeManager $themeManager */
-            $themeManager = app(ThemeManager::class);
-            $modulesToDisable = [];
-
-            foreach ($this->activeModules as $module) {
-                try {
-                    $this->dependencyChecker->checkDependencies(
-                        $module->dependencies,
-                        $this->activeModules,
-                        $themeManager->getThemeInfo(),
-                    );
-                } catch (ModuleDependencyException $e) {
-                    logs('modules')->emergency(
-                        '[EMERGENCY MODULE SHUTDOWN] Flute module "' . $module->key . '" dependency check failed - '
-                            . $e->getMessage(),
-                    );
-                    $modulesToDisable[] = $module;
-                }
-            }
-
-            if (!empty($modulesToDisable)) {
-                foreach ($modulesToDisable as $module) {
-                    ( new ModuleActions() )->disableModule($module, $this);
-                }
-
-                cache()->delete('flute.modules.alldb');
-                cache()->delete('modules.dependencies.hash');
-
-                $this->loadModulesFromDatabase();
-                $this->setInstalledModules();
-                $this->setNotInstalledModules();
-                $this->setDisabledModules();
-                $this->setActiveModules();
-
-                $stateHash = md5(json_encode($this->activeModules->keys()));
-            }
-
-            cache()->set('modules.dependencies.hash', $stateHash, self::CACHE_TIME);
-        } finally {
-            $checking = false;
-        }
     }
 
     protected function setInstalledModules(): void
@@ -438,33 +314,6 @@ class ModuleManager
         $this->notInstalledModules = $this->filterModules(self::NOTINSTALLED);
     }
 
-    protected function setServiceProviders(): void
-    {
-        $providers = [];
-
-        foreach ($this->modules as $module) {
-            /** @var ModuleInformation $module */
-            foreach ($module->providers as $provider) {
-                $providerClass = is_object($provider) && isset($provider->class) ? $provider->class : $provider;
-                $order = is_object($provider) && isset($provider->order) ? $provider->order : 0;
-
-                $providers[] = [
-                    'class' => $providerClass,
-                    'order' => $order,
-                    'module' => $module->key,
-                    'active' => $module->status === self::ACTIVE,
-                ];
-            }
-        }
-
-        usort($providers, static fn($a, $b) => $a['order'] <=> $b['order']);
-
-        $this->serviceProviders = $providers;
-    }
-
-    /**
-     * Ensure modules directory exists to avoid runtime Finder errors.
-     */
     protected function ensureModulesDirectoryExists(): void
     {
         if (is_dir($this->modulesPath)) {
@@ -486,6 +335,12 @@ class ModuleManager
             self::CACHE_TIME,
         );
 
+        // A folder added or removed changes the directory's mtime: the list is compared with the disk then, not per request.
+        $changed = (int) @filemtime($this->modulesPath);
+        if ($changed > 0 && cache()->get('flute.modules.json.checked') === $changed) {
+            return;
+        }
+
         $removed = false;
         foreach ($this->modulesJson as $moduleName => $jsonPath) {
             if (!is_file($jsonPath)) {
@@ -499,140 +354,13 @@ class ModuleManager
             cache()->delete('flute.modules.collection');
             $this->modulesJson = ModuleFinder::getAllJson($this->modulesPath);
         }
-    }
 
-    protected function loadModulesFromDatabase(): void
-    {
-        try {
-            $this->modulesDatabase = cache()->callback(
-                'flute.modules.alldb',
-                fn() => $this->mapDatabaseModules(Module::findAll()),
-                self::CACHE_TIME,
-            );
-            $this->databaseUnavailable = false;
-        } catch (Throwable $e) {
-            $this->useCachedModulesDatabase($e);
-        }
-
-        $this->setCurrentStatusModules();
-    }
-
-    protected function setCurrentStatusModules(): void
-    {
-        $dbByKey = [];
-        foreach ($this->modulesDatabase as $row) {
-            $dbByKey[$row['key']] = $row;
-        }
-
-        foreach ($this->modules as $module) {
-            $moduleResult = $this->modules->get($module->key);
-
-            if (!isset($dbByKey[$module->key])) {
-                if ($this->databaseUnavailable) {
-                    continue;
-                }
-
-                $this->createModuleInDatabase($module);
-            } else {
-                $row = $dbByKey[$module->key];
-                $moduleResult->createdAt = $row['createdAt'];
-                $moduleResult->status = $row['status'];
-                $moduleResult->installedVersion = $row['installedVersion'];
-            }
-
-            $this->modules->put($module->key, $moduleResult);
+        if ($changed < ( time() - 2 )) {
+            cache()->set('flute.modules.json.checked', $changed, self::CACHE_TIME);
         }
     }
 
-    protected function createModuleInDatabase(ModuleInformation $moduleInformation): void
-    {
-        if ($this->databaseUnavailable) {
-            return;
-        }
-
-        $existing = Module::findOne(['key' => $moduleInformation->key]);
-        if ($existing) {
-            $this->modulesDatabase[] = [
-                'key' => $existing->key,
-                'createdAt' => $existing->createdAt,
-                'status' => $existing->status,
-                'installedVersion' => $existing->installedVersion,
-            ];
-
-            return;
-        }
-
-        $module = new Module();
-        $module->key = $moduleInformation->key;
-        $module->name = $moduleInformation->name;
-        $module->description = $moduleInformation->description;
-        $module->status = $moduleInformation->status ?? self::NOTINSTALLED;
-
-        try {
-            transaction($module)->run();
-            logs('modules')->info("Module {$module->key} was initialized in database");
-
-            $this->modulesDatabase[] = [
-                'key' => $module->key,
-                'createdAt' => $module->createdAt,
-                'status' => $module->status,
-                'installedVersion' => $module->installedVersion,
-            ];
-        } catch (Throwable $e) {
-            if (str_contains($e->getMessage(), 'Duplicate entry')) {
-                logs('modules')->warning(
-                    "Module {$moduleInformation->key} already exists in database, skipping create",
-                );
-
-                $existing = Module::findOne(['key' => $moduleInformation->key]);
-                if ($existing) {
-                    $this->modulesDatabase[] = [
-                        'key' => $existing->key,
-                        'createdAt' => $existing->createdAt,
-                        'status' => $existing->status,
-                        'installedVersion' => $existing->installedVersion,
-                    ];
-                }
-
-                return;
-            }
-
-            logs('modules')->error('Ошибка при создании модуля в базе данных: ' . $e->getMessage());
-        }
-    }
-
-    protected function mapDatabaseModules(array $modules): array
-    {
-        return array_map(static fn($m) => [
-            'key' => $m->key,
-            'createdAt' => $m->createdAt,
-            'status' => $m->status,
-            'installedVersion' => $m->installedVersion,
-        ], $modules);
-    }
-
-    protected function useCachedModulesDatabase(Throwable $e): void
-    {
-        $this->databaseUnavailable = true;
-        $cachedModules = [];
-
-        try {
-            $cachedModules = cache()->get('flute.modules.alldb', []);
-        } catch (Throwable) {
-            $cachedModules = [];
-        }
-
-        $this->modulesDatabase = is_array($cachedModules) ? $cachedModules : [];
-
-        if (!$this->databaseFailureLogged) {
-            logs('modules')->warning(
-                'Module database lookup failed, using cached module metadata: ' . $e->getMessage(),
-            );
-            $this->databaseFailureLogged = true;
-        }
-    }
-
-    protected function loadModulesCollections()
+    protected function loadModulesCollections(): void
     {
         $this->modules = cache()->callback(
             'flute.modules.collection',
@@ -647,7 +375,7 @@ class ModuleManager
                     }
 
                     try {
-                        $moduleData = ModuleFinder::getModuleJson($modulePath);
+                        $moduleInformation = ModuleInformation::fromPath($modulePath, $moduleName);
                     } catch (Throwable $e) {
                         logs('modules')->warning("Skipping module {$moduleName}: " . $e->getMessage(), [
                             'exception' => $e,
@@ -656,7 +384,6 @@ class ModuleManager
                         continue;
                     }
 
-                    $moduleInformation = new ModuleInformation($moduleData, $moduleName);
                     $this->createModuleInCollection($moduleName, $moduleInformation);
                     $collection->put($moduleName, $moduleInformation);
                 }

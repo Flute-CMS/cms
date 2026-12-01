@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServiceProviders;
 
+use Flute\Core\Controllers\CspReportController;
 use Flute\Core\Support\AbstractServiceProvider;
 use Flute\Core\Support\FluteEventDispatcher;
 use Flute\Core\Template\Template;
@@ -28,6 +31,8 @@ class ViewServiceProvider extends AbstractServiceProvider
 
     public function boot(\DI\Container $container): void
     {
+        router()->registerAttributeRoutesFromClass(CspReportController::class);
+
         if (!is_cli()) {
             $container->get(FluteEventDispatcher::class)->addListener(ThemeChangedEvent::NAME, static function (ThemeChangedEvent $event) {
                 app()->setTheme($event->getTheme());

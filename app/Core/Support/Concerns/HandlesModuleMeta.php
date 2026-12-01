@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Concerns;
 
 use SplFileInfo;
@@ -15,6 +17,15 @@ trait HandlesModuleMeta
     public function setModuleName(string $moduleName): void
     {
         $this->moduleName = $moduleName;
+        $this->modulePathCache = [];
+        $this->layout = null;
+    }
+
+    /** Keys the module's layout snapshot: a new version reads the disk again. */
+    public function setModuleVersion(string $version): void
+    {
+        $this->moduleVersion = $version;
+        $this->layout = null;
     }
 
     public function getModuleName(): string
@@ -32,10 +43,10 @@ trait HandlesModuleMeta
         return $this;
     }
 
-    public function getUpdateChannel()
+    public function getUpdateChannel(): ?string
     {
         if (empty($this->updateChannel)) {
-            return false;
+            return null;
         }
 
         return "https://api.github.com/repos/{$this->updateChannel['org']}/{$this->updateChannel['rep']}/releases/latest";
@@ -60,6 +71,7 @@ trait HandlesModuleMeta
         $this->directoryCache = [];
         $this->modulePathCache = [];
         $this->loadedStatus = [];
+        $this->layout = null;
 
         cache()->deleteByTag("module.{$moduleName}");
 
@@ -80,6 +92,7 @@ trait HandlesModuleMeta
                 }
             }
         } catch (Throwable $e) {
+            logs()->warning($e);
         }
     }
 

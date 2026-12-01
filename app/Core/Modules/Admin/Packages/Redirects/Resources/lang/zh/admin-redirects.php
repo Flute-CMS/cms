@@ -1,0 +1,125 @@
+<?php
+
+return [
+    'title' => '重定向',
+    'description' => '页面被移动或重命名了？将访客和搜索引擎从旧地址引导到新地址。',
+    'fields' => [
+        'status_code' => [
+            'label' => '持续时间',
+            'temporary' => '临时',
+            'permanent' => '永久',
+            'help' => '永久重定向会告知搜索引擎该页面已永久移动，并传递其排名权重。计划日后切回时请选择临时。',
+        ],
+        'conditions_toggle' => '仅在某些情况下（条件）',
+        'from_url' => [
+            'label' => '旧地址',
+            'placeholder' => '/old-page',
+            'help' => '要重定向的路径，例如 /old-page。在 ? 之后，+ 表示空格；加号本身请写作 %2B。',
+        ],
+        'to_url' => [
+            'label' => '新地址',
+            'placeholder' => '/new-page',
+            'help' => '本站路径或完整的外部地址',
+        ],
+        'conditions' => [
+            'label' => '条件',
+        ],
+        'condition_type' => [
+            'label' => '类型',
+        ],
+        'condition_operator' => [
+            'label' => '运算符',
+        ],
+        'condition_value' => [
+            'label' => '值',
+            'placeholder' => '用于比较的值',
+        ],
+        'condition_name' => [
+            'label' => '名称',
+            'placeholder' => '请求头 / Cookie / 参数',
+        ],
+    ],
+    'condition_types' => [
+        'ip' => 'IP 地址',
+        'cookie' => 'Cookie',
+        'referer' => '来源页',
+        'request_method' => 'HTTP 方法',
+        'user_agent' => '用户代理',
+        'header' => 'HTTP 请求头',
+        'lang' => '语言',
+        'query' => '查询参数',
+    ],
+    'operators' => [
+        'equals' => '等于',
+        'not_equals' => '不等于',
+        'contains' => '包含',
+        'not_contains' => '不包含',
+    ],
+    'conditions' => [
+        'help' => '任意一组匹配时即触发重定向。每个条件都需要填写值。',
+        'empty' => '没有条件，因此重定向始终触发。',
+        'group_title' => '以下条件必须全部匹配',
+        'always' => '始终',
+        'and' => '且',
+        'or' => '或',
+        'groups' => ':count 组',
+    ],
+    'buttons' => [
+        'add' => '添加重定向',
+        'edit' => '编辑',
+        'delete' => '删除',
+        'add_condition_group' => '添加条件组',
+        'add_condition' => '添加条件',
+        'remove_condition' => '移除条件',
+        'remove_group' => '移除组',
+        'clear_cache' => '清除缓存',
+    ],
+    'messages' => [
+        'save_success' => '重定向已保存。',
+        'update_success' => '重定向已更新。',
+        'delete_success' => '重定向已删除。',
+        'not_found' => '未找到重定向。',
+        'cache_cleared' => '重定向缓存已清除。',
+        'from_url_required' => '请输入旧地址。',
+        'to_url_required' => '请输入新地址。',
+        'same_urls' => '旧地址和新地址不能相同。',
+        'condition_incomplete' => '请为每个条件填写值，或移除未使用的行。',
+        'condition_value_invalid' => '«:value» 不是“:type”的有效值。',
+        'condition_contradiction' => '在同一组中，“:type”不能同时为 «:first» 和 «:second»。',
+    ],
+    'tabs' => [
+        'conditional' => '带条件',
+        'always' => '无条件',
+        'issues' => '需要处理',
+    ],
+    'status' => [
+        'ok' => '启用',
+        'relative' => '路径未以根开头',
+        'relative_help' => '地址按字面比较，因此没有前导斜杠的路径永远不会匹配。',
+        'self' => '指向自身',
+        'self_help' => '源地址与目标地址相同，会导致浏览器循环。',
+        'duplicate' => '永不执行',
+        'duplicate_help' => '同一地址上更早的规则会无条件触发，因此这条规则永远不会被执行。',
+        'loop' => '重定向循环',
+        'loop_help' => '跟随目标地址会回到此地址。',
+        'shadow' => '覆盖页面',
+        'shadow_help' => '此地址上存在真实页面；重定向会在常规访问时替换它。',
+    ],
+    'empty' => [
+        'title' => '暂无重定向',
+        'sub' => '页面已移动或重命名？重定向可将访客和搜索引擎从旧地址引导至新地址。',
+        'docs' => '重定向如何工作',
+    ],
+    'confirms' => [
+        'delete' => '确定要删除此重定向吗？此操作无法撤销。',
+    ],
+    'table' => [
+        'rule' => '规则',
+        'conditions' => '条件',
+        'status' => '状态',
+    ],
+    'modal' => [
+        'create_title' => '创建重定向',
+        'edit_title' => '编辑重定向',
+    ],
+];

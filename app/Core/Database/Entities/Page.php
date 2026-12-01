@@ -12,166 +12,172 @@ use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\ORM\Entity\Behavior;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["route"], unique: true)
-    ]
-)]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Table(indexes: [
+    new Index(columns: ['route'], unique: true),
+])]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class Page extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $route;
 
-    #[Column(type: "string")]
+    #[Column(type: 'text')]
     public string $title;
 
-    #[Column(type: "text", nullable: true)]
+    #[Column(type: 'text', nullable: true)]
     public ?string $description = null;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $keywords = null;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $robots = null;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $og_image = null;
 
-    #[HasMany(target: "PageBlock")]
+    #[Column(type: 'boolean', default: false)]
+    public bool $visibleOnlyForGuests = false;
+
+    #[Column(type: 'boolean', default: false)]
+    public bool $visibleOnlyForLoggedIn = false;
+
+    #[HasMany(target: 'PageBlock')]
     public array $blocks = [];
 
-    #[ManyToMany(target: "Permission", through: "PagePermission")]
+    #[ManyToMany(target: 'Permission', through: 'PagePermission')]
     public array $permissions = [];
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
-    public function getId() : int
+    public function getId(): int
     {
         return $this->id;
     }
 
-    public function getRoute() : string
+    public function getRoute(): string
     {
         return $this->route;
     }
 
-    public function setRoute(string $route) : void
+    public function setRoute(string $route): void
     {
         $this->route = $route;
     }
 
-    public function getTitle() : string
+    public function getTitle(): string
     {
         return $this->title;
     }
 
-    public function setTitle(string $title) : void
+    public function setTitle(string $title): void
     {
         $this->title = $title;
     }
 
-    public function getDescription() : ?string
+    public function getDescription(): ?string
     {
         return $this->description;
     }
 
-    public function setDescription(?string $description) : void
+    public function setDescription(?string $description): void
     {
         $this->description = $description;
     }
 
-    public function getKeywords() : ?string
+    public function getKeywords(): ?string
     {
         return $this->keywords;
     }
 
-    public function setKeywords(?string $keywords) : void
+    public function setKeywords(?string $keywords): void
     {
         $this->keywords = $keywords;
     }
 
-    public function getRobots() : ?string
+    public function getRobots(): ?string
     {
         return $this->robots;
     }
 
-    public function setRobots(?string $robots) : void
+    public function setRobots(?string $robots): void
     {
         $this->robots = $robots;
     }
 
-    public function getOgImage() : ?string
+    public function getOgImage(): ?string
     {
         return $this->og_image;
     }
 
-    public function setOgImage(?string $og_image) : void
+    public function setOgImage(?string $og_image): void
     {
         $this->og_image = $og_image;
     }
 
-    public function getBlocks()
+    /** @return array<PageBlock> */
+    public function getBlocks(): array
     {
         return $this->blocks;
     }
 
-    public function getPermissions()
+    /** @return array<Permission> */
+    public function getPermissions(): array
     {
         return $this->permissions;
     }
 
-    public function addBlock(PageBlock $block) : void
+    public function addBlock(PageBlock $block): void
     {
         if (!in_array($block, $this->blocks, true)) {
             $this->blocks[] = $block;
         }
     }
 
-    public function removeBlock(PageBlock $block) : void
+    public function removeBlock(PageBlock $block): void
     {
-        $this->blocks = array_filter(
-            $this->blocks,
-            fn($b) => $b !== $block
-        );
+        $this->blocks = array_filter($this->blocks, static fn($b) => $b !== $block);
     }
 
-    public function removeAllBlocks() : void
+    public function removeAllBlocks(): void
     {
         $this->blocks = [];
     }
 
-    public function addPermission(Permission $permission) : void
+    public function addPermission(Permission $permission): void
     {
         if (!in_array($permission, $this->permissions, true)) {
             $this->permissions[] = $permission;
         }
     }
 
-    public function hasPermission(Permission $permission) : bool
+    public function hasPermission(Permission $permission): bool
     {
         return in_array($permission, $this->permissions, true);
     }
 
-    public function removePermission(Permission $permission) : void
+    public function removePermission(Permission $permission): void
     {
-        $this->permissions = array_filter(
-            $this->permissions,
-            fn($p) => $p !== $permission
-        );
+        $this->permissions = array_filter($this->permissions, static fn($p) => $p !== $permission);
+    }
+
+    public function isAccessibleBy(bool $isLoggedIn): bool
+    {
+        if ($this->visibleOnlyForGuests && $isLoggedIn) {
+            return false;
+        }
+        if ($this->visibleOnlyForLoggedIn && !$isLoggedIn) {
+            return false;
+        }
+
+        return true;
     }
 }

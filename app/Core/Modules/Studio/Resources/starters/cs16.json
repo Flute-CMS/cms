@@ -1,0 +1,267 @@
+{
+    "key": "cs16",
+    "order": 2,
+    "mods": [
+        "10"
+    ],
+    "label": {
+        "ru": "Counter-Strike 1.6",
+        "en": "Counter-Strike 1.6"
+    },
+    "hint": {
+        "ru": "Ретро в духе старого Steam: оливковые панели, моноширинные заголовки",
+        "en": "Retro in the spirit of old Steam: olive panels, monospace headings"
+    },
+    "theme": {
+        "preset": "flute.neutral",
+        "fonts": {
+            "body": "onest",
+            "display": "mono"
+        },
+        "delta": {
+            "accent": "#c4b550",
+            "accent.foreground": "#1d2016",
+            "background": {
+                "light": "#e6e3d3",
+                "dark": "#2b3024"
+            },
+            "foreground": {
+                "light": "#23271d",
+                "dark": "#dfe3d4"
+            },
+            "surface": {
+                "light": "#f2f0e4",
+                "dark": "#3a4232"
+            },
+            "surface.secondary": {
+                "light": "#dcd8c4",
+                "dark": "#454e3b"
+            },
+            "muted": {
+                "light": "#5f6650",
+                "dark": "#a5ae96"
+            },
+            "border": {
+                "light": "#c4bfa6",
+                "dark": "#58624b"
+            },
+            "separator": {
+                "light": "#d3cfb9",
+                "dark": "#4a5340"
+            },
+            "success": "#7ea04a",
+            "radius.scale": "none",
+            "shape": "stepped",
+            "surface.style": "bordered",
+            "elevation": "none",
+            "density": "compact",
+            "type.scale": "normal",
+            "motion": "subtle"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": [
+                "home"
+            ],
+            "title": {
+                "ru": "Главная",
+                "en": "Home"
+            },
+            "description": {
+                "ru": "Серверы Counter-Strike 1.6: классический паблик, CSDM и миксы. Смотри онлайн и заходи.",
+                "en": "Counter-Strike 1.6 servers: classic public, CSDM and mixes. Check who's online and join."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.spotlight",
+                    "settings": {
+                        "title": {
+                            "ru": "Старый добрый Dust2 ждёт",
+                            "en": "Good old Dust2 is waiting"
+                        },
+                        "subtitle": {
+                            "ru": "Паблик на 32 слота, CSDM и миксы по пятницам. Всё как в компьютерном клубе, только без очереди за местом.",
+                            "en": "A 32-slot public, CSDM and Friday mixes. Just like the old LAN club, minus the queue for a seat."
+                        },
+                        "cta_label": {
+                            "ru": "Выбрать сервер",
+                            "en": "Pick a server"
+                        },
+                        "cta_url": "@servers",
+                        "image": "assets/img/maps/10/de_dust2.webp",
+                        "server": "@server"
+                    },
+                    "layout": {
+                        "align": "start"
+                    }
+                },
+                {
+                    "type": "@servers",
+                    "settings": {
+                        "title": {
+                            "ru": "Серверы",
+                            "en": "Servers"
+                        },
+                        "subtitle": {
+                            "ru": "Карта и онлайн обновляются сами.",
+                            "en": "Map and player count update on their own."
+                        }
+                    }
+                },
+                {
+                    "type": "feature-cards",
+                    "settings": {
+                        "title": {
+                            "ru": "Почему у нас",
+                            "en": "Why play here"
+                        },
+                        "columns": "3",
+                        "cards": [
+                            {
+                                "icon": "sl.linear.map",
+                                "title": {
+                                    "ru": "Классические карты",
+                                    "en": "Classic maps"
+                                },
+                                "text": {
+                                    "ru": "Dust2, Inferno, Nuke, Train и Aztec в ротации. Никаких «кастомок» на паблике.",
+                                    "en": "Dust2, Inferno, Nuke, Train and Aztec in rotation. No custom maps on the public."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.users-group-two-rounded",
+                                "title": {
+                                    "ru": "Свои люди",
+                                    "en": "Familiar faces"
+                                },
+                                "text": {
+                                    "ru": "Многие играют у нас годами. Заходи вечером, тут всегда кто-то есть.",
+                                    "en": "Lots of people have played here for years. Drop in at night, there's always someone on."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.shield-check",
+                                "title": {
+                                    "ru": "Админы на месте",
+                                    "en": "Admins on duty"
+                                },
+                                "text": {
+                                    "ru": "Читеров и любителей покричать в микрофон убирают быстро.",
+                                    "en": "Cheaters and mic screamers get removed fast."
+                                }
+                            }
+                        ]
+                    },
+                    "preset": "feature-cards.tiles"
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {
+                            "ru": "Частые вопросы",
+                            "en": "FAQ"
+                        },
+                        "open_first": "1",
+                        "items": [
+                            {
+                                "question": {
+                                    "ru": "Как подключиться?",
+                                    "en": "How do I connect?"
+                                },
+                                "answer": {
+                                    "ru": "Скопируй адрес сервера, открой консоль клавишей ~ и введи connect и адрес.",
+                                    "en": "Copy the server address, open the console with the ~ key and type connect followed by the address."
+                                }
+                            },
+                            {
+                                "question": {
+                                    "ru": "Какой клиент нужен?",
+                                    "en": "Which client do I need?"
+                                },
+                                "answer": {
+                                    "ru": "Подойдёт Counter-Strike 1.6 из Steam. Если играешь с другого клиента, спроси в сообществе, пустит ли сервер.",
+                                    "en": "Counter-Strike 1.6 from Steam works. If you play on another client, ask in the community whether the server lets it in."
+                                }
+                            },
+                            {
+                                "question": {
+                                    "ru": "Как получить VIP?",
+                                    "en": "How do I get VIP?"
+                                },
+                                "answer": {
+                                    "ru": "Купи привилегию в магазине. Она появится на сервере после смены карты.",
+                                    "en": "Buy it in the shop. It shows up on the server after the map changes."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": [
+                "rules",
+                "server-rules"
+            ],
+            "title": {
+                "ru": "Правила",
+                "en": "Rules"
+            },
+            "description": {
+                "ru": "Правила серверов CS 1.6: что можно, что нельзя и какие бывают наказания.",
+                "en": "CS 1.6 server rules: what's allowed, what isn't, and how we punish."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.quiet",
+                    "settings": {
+                        "title": {
+                            "ru": "Правила серверов",
+                            "en": "Server rules"
+                        },
+                        "subtitle": {
+                            "ru": "Коротко и по делу. Незнание правил от бана не спасает.",
+                            "en": "Short and to the point. Not knowing them won't save you from a ban."
+                        }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Игра</h2><ul><li>Читы, скрипты и «помощники» прицеливания: вечный бан.</li><li>Не стоим AFK на респе и не блокируем проходы своим.</li><li>Багоюз на картах запрещён.</li></ul><h2>Общение</h2><ul><li>Без мата в адрес игроков, расизма и угроз.</li><li>Голосовой чат для игры, а не для музыки.</li><li>Реклама других серверов: бан.</li></ul><h2>Наказания</h2><p>Гаг, мут, кик или бан, смотря по нарушению. Обжаловать можно в сообществе.</p>",
+                            "en": "<h2>Gameplay</h2><ul><li>Cheats, scripts and aim helpers: permanent ban.</li><li>Don't idle at spawn or block the way for your team.</li><li>Map exploits are not allowed.</li></ul><h2>Communication</h2><ul><li>No swearing at players, no racism, no threats.</li><li>Voice chat is for the game, not for music.</li><li>Advertising other servers: ban.</li></ul><h2>Punishments</h2><p>Gag, mute, kick or ban, depending on what happened. Appeals go through the community.</p>"
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {
+                            "ru": "Вопросы о наказаниях",
+                            "en": "Questions about punishments"
+                        },
+                        "open_first": "",
+                        "items": [
+                            {
+                                "question": {
+                                    "ru": "Меня забанили по ошибке",
+                                    "en": "I was banned by mistake"
+                                },
+                                "answer": {
+                                    "ru": "Напиши апелляцию в сообществе: ник, дата и что произошло. Отвечаем в течение суток.",
+                                    "en": "Send an appeal in the community with your name, the date and what happened. We reply within a day."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

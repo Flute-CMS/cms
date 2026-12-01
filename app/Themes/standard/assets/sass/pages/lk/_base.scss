@@ -15,7 +15,7 @@
         align-items: center;
         gap: calc(var(--space-2xs) + 2px);
         font-size: var(--p-small);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
     }
 
     &-payment-container {
@@ -26,11 +26,11 @@
 
     &-payment-error {
         padding: var(--space-md) var(--space-lg);
-        border-radius: var(--border05);
+        border-radius: var(--radius-4);
         color: var(--error);
         background: var(--error-light);
         text-align: center;
         font-size: var(--p-small);
-        font-weight: 500;
+        font-weight: var(--weight-medium);
     }
 }

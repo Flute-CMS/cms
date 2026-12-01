@@ -1,0 +1,214 @@
+/* Scene: one coloured panel a page gets where it wants a call. Its bottom corner is cut out in the page's colour
+   and the action stands in that notch, joined to the panel by inverted rounded corners. */
+.fs-cta-banner__inner {
+    --fs-notch-r: var(--decor-radius, var(--fs-radius));
+    position: relative;
+    isolation: isolate;
+    padding: clamp(1.5rem, 5cqi, 3.5rem);
+}
+
+.fs-cta-banner .fs-head__title { font-size: clamp(1.5rem, 4.6cqi, 3rem); text-wrap: balance; }
+.fs-cta-banner .fs-head__subtitle { font-size: clamp(0.9375rem, 1.6cqi, 1.125rem); }
+
+@container (min-width: 44rem) {
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__inner:has(> .fs-cta-banner__actions) {
+        display: block;
+        min-height: 13rem;
+        padding-block-end: clamp(2.5rem, 6cqi, 4.5rem);
+    }
+
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__inner:has(> .fs-cta-banner__actions) > .fs-head { max-width: min(44rem, 64%); }
+
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions {
+        --fs-btn-bg: var(--accent);
+        --fs-btn-fg: var(--accent-foreground, #fff);
+        position: absolute;
+        inset-inline-end: 0;
+        inset-block-end: 0;
+        padding: 0.75rem 0 0 0.75rem;
+        border-start-start-radius: calc(var(--fs-notch-r) + 0.75rem);
+        background: var(--background);
+    }
+
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions::before,
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions::after {
+        content: "";
+        position: absolute;
+        width: var(--fs-notch-r);
+        height: var(--fs-notch-r);
+        background: radial-gradient(circle at 0 0, transparent calc(var(--fs-notch-r) - 0.5px), var(--background) var(--fs-notch-r));
+    }
+
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions::before { inset-block-end: 100%; inset-inline-end: 0; }
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions::after { inset-block-end: 0; inset-inline-end: 100%; }
+
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions .fs-cta-banner__cta {
+        min-height: 3.5rem;
+        padding: 0 1.75rem;
+        border-radius: var(--fs-notch-r);
+        font-size: 1.0625rem;
+    }
+
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions .fs-cta-banner__cta::after { content: "\2192"; transition: translate var(--duration-fast, 120ms) ease; }
+    .fs[data-surface="none"]:not([data-align="center"]) .fs-cta-banner__actions .fs-cta-banner__cta:hover::after { translate: 0.25rem 0; }
+}
+
+[dir="rtl"] .fs-cta-banner__actions::before,
+[dir="rtl"] .fs-cta-banner__actions::after { scale: -1 1; }
+
+/* Countdown: an open band on the page between two thin rules, the digits as large as the column lets them be. */
+.fs-countdown__inner {
+    position: relative;
+    padding: clamp(1.5rem, 4cqi, 2.5rem) 0;
+    border-radius: 0;
+    background: none;
+}
+
+.fs-countdown__inner::before,
+.fs-countdown__inner::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 1px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.fs-countdown__inner::before { inset-block-start: 0; }
+.fs-countdown__inner::after { inset-block-end: 0; }
+.fs-countdown__clock { gap: clamp(1rem, 4cqi, 2.5rem); }
+.fs-countdown__value,
+.fs-countdown__unit + .fs-countdown__unit::before { font-size: calc(clamp(2rem, 9cqi, 4.5rem) * var(--fs-type)); }
+.fs-countdown__unit + .fs-countdown__unit::before { left: calc(clamp(1rem, 4cqi, 2.5rem) / -2); }
+.fs-countdown__unit:first-child .fs-countdown__value { color: var(--accent-text, var(--accent)); }
+.fs[data-surface="accent"] .fs-countdown__unit:first-child .fs-countdown__value { color: inherit; }
+.fs-countdown.fs-v-compact .fs-countdown__inner { padding: 1.25rem 0; }
+.fs-countdown.fs-v-compact .fs-countdown__value,
+.fs-countdown.fs-v-compact .fs-countdown__unit + .fs-countdown__unit::before { font-size: calc(clamp(1.75rem, 10cqi, 2.75rem) * var(--fs-type)); }
+
+/* Pricing: the plans stand open on the page, parted by hairlines; the chosen one alone is a filled scene,
+   taller than its neighbours. */
+.fs-pricing__grid { gap: 0; margin-block: 1rem; }
+
+.fs-pricing__plan {
+    padding: clamp(1.25rem, 3cqi, 2rem);
+    border-radius: 0;
+    background: none;
+}
+
+.fs-pricing__plan + .fs-pricing__plan { box-shadow: -1px 0 0 var(--fs-line); }
+.fs-pricing__amount { font-size: calc(clamp(1.75rem, 10cqi, 2.75rem) * var(--fs-type)); }
+
+.fs-pricing__plan.is-featured {
+    --fs-muted: color-mix(in srgb, var(--accent-foreground, #fff) 80%, transparent);
+    --fs-btn-bg: var(--accent-foreground, #fff);
+    --fs-btn-fg: var(--accent);
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    margin-block: -1rem;
+    padding-block: calc(clamp(1.25rem, 3cqi, 2rem) + 1rem);
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background: var(--accent);
+    box-shadow: none;
+    color: var(--accent-foreground, #fff);
+}
+
+.fs-pricing__plan.is-featured :is(.fs-pricing__name, .fs-pricing__check) { color: inherit; }
+
+@container (max-width: 40rem) {
+    .fs-pricing__plan + .fs-pricing__plan { box-shadow: 0 -1px 0 var(--fs-line); }
+    .fs-pricing__plan.is-featured { margin-block: 0; padding-block: clamp(1.25rem, 3cqi, 2rem); }
+}
+
+/* Socials: one ruled strip of cells, not a row of cards. The network's own colour sits on its mark and comes
+   forward on hover; under the name stands the address a visitor will land on. */
+.fs-socials__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+    overflow: hidden;
+    border-radius: var(--decor-radius, var(--fs-radius));
+    box-shadow: inset 0 0 0 1px var(--fs-line);
+}
+
+.fs-socials__link {
+    --fs-brand: currentColor;
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: 1.75rem;
+    min-width: 0;
+    padding: 1.25rem;
+    box-shadow: -1px -1px 0 var(--fs-line);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--duration-fast, 120ms) ease;
+}
+
+.fs-socials__link.is-discord { --fs-brand: #5865f2; }
+.fs-socials__link.is-telegram { --fs-brand: #26a5e4; }
+.fs-socials__link.is-youtube { --fs-brand: #ff0033; }
+.fs-socials__link.is-steam { --fs-brand: #66c0f4; }
+.fs-socials__link.is-vk { --fs-brand: #0077ff; }
+.fs-socials__link.is-twitch { --fs-brand: #9146ff; }
+.fs-socials__link.is-tiktok { --fs-brand: #fe2c55; }
+.fs-socials__link.is-instagram { --fs-brand: #e4405f; }
+
+.fs-socials__link > :is(svg, i[data-icon]) { width: 1.75rem; height: 1.75rem; color: var(--fs-brand); }
+.fs-socials__link > i[data-icon] > svg { width: 100%; height: 100%; }
+
+.fs-socials__link::after {
+    content: "\2197";
+    position: absolute;
+    inset-block-start: 1.125rem;
+    inset-inline-end: 1.25rem;
+    color: var(--fs-muted);
+    font-size: 1.125rem;
+    line-height: 1;
+    transition: translate var(--duration-fast, 120ms) ease, color var(--duration-fast, 120ms) ease;
+}
+
+.fs-socials__link:hover { background: color-mix(in srgb, var(--fs-brand) 12%, transparent); }
+.fs-socials__link:hover::after { color: var(--fs-brand); translate: 0.125rem -0.125rem; }
+.fs-socials__link:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; }
+
+.fs-socials__text { display: grid; gap: 0.125rem; min-width: 0; }
+.fs-socials__name { font-family: var(--fs-font-display); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+.fs-socials__handle { overflow: hidden; color: var(--fs-muted); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+.fs-socials__link:hover .fs-socials__name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+/* A narrow column has no room for cells: the same links as rows, the mark, the words, the arrow. */
+@container (max-width: 27rem) {
+    .fs-socials__list { grid-template-columns: minmax(0, 1fr); }
+    .fs-socials__link:not(.is-icon) { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.875rem; padding: 0.875rem 2.75rem 0.875rem 1rem; }
+    .fs-socials__link:not(.is-icon)::after { inset-block-start: calc(50% - 0.5625rem); inset-inline-end: 1rem; }
+    .fs-socials__name { font-size: 1rem; }
+}
+
+/* Marks only, and the quiet variant: no strip, the marks stand on the page. */
+.fs-socials__list:has(> .is-icon),
+.fs-socials.fs-v-minimal .fs-socials__list { display: flex; flex-wrap: wrap; gap: 0.5rem; overflow: visible; border-radius: 0; box-shadow: none; }
+.fs[data-align="center"] :is(.fs-socials__list:has(> .is-icon), .fs-socials.fs-v-minimal .fs-socials__list) { justify-content: center; }
+
+.fs-socials__link.is-icon,
+.fs-socials.fs-v-minimal .fs-socials__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: var(--decor-radius, var(--fs-radius-inner));
+    box-shadow: none;
+    background: var(--fs-card-bg);
+}
+
+.fs-socials__link.is-icon { width: 2.75rem; padding: 0; justify-content: center; }
+.fs-socials__link.is-icon::after,
+.fs-socials.fs-v-minimal .fs-socials__link::after { content: none; }
+:is(.fs-socials__link.is-icon, .fs-socials.fs-v-minimal .fs-socials__link) > :is(svg, i[data-icon]) { width: 1.25rem; height: 1.25rem; }
+.fs-socials.fs-v-minimal .fs-socials__text { display: block; }
+.fs-socials.fs-v-minimal .fs-socials__name { font-family: inherit; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; }
+.fs-socials.fs-v-minimal .fs-socials__handle { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fs-socials__link, .fs-socials__link::after, .fs-cta-banner__cta::after { transition: none; }
+}

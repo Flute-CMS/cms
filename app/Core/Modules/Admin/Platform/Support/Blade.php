@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Support;
 
 use Closure;
@@ -11,16 +13,12 @@ use Illuminate\View\Component as ViewComponent;
 
 class Blade
 {
+    /** @var array<string, array{0: class-string, 1: ?string}> */
     private static array $components = [];
 
-    /**
-     * The component tag compiler instance.
-     */
     private static ComponentTagCompiler $compiler;
 
     /**
-     * Used to render a Blade component from a class and an array of data
-     *
      * @param mixed  $data
      *
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
@@ -36,7 +34,7 @@ class Blade
         $view = $component->resolveView();
 
         if ($view instanceof Closure) {
-            $view = $component->resolveView()($component->data());
+            $view = $view($component->data());
 
             return view($view)->render();
         }
@@ -53,13 +51,9 @@ class Blade
     }
 
     /**
-     * Get instance of the ViewComponent based on the provided class and data
-     *
-     * @param mixed  $data
-     *
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      */
-    public static function resolveComponent(string $component, $data): ViewComponent
+    public static function resolveComponent(string $component, array $data): ViewComponent
     {
         [$class, $view] = static::componentInfo($component);
 
@@ -71,36 +65,32 @@ class Blade
     }
 
     /**
-     * Get information about a component
-     *
-     * Response is array with two elements:
-     *  0 - class name of component
-     *  1 - view used only for anonymous components
+     * @return array{0: class-string, 1: ?string} class + optional anonymous-component view
      */
     public static function componentInfo(string $component): array
     {
-        return static::$components[$component] ??= static::detectComponentInfo($component);
+        return self::$components[$component] ??= self::detectComponentInfo($component);
     }
 
+    /**
+     * @return array{0: class-string, 1: ?string}
+     */
     private static function detectComponentInfo(string $component): array
     {
         if (is_subclass_of($component, ViewComponent::class)) {
             return [$component, null];
         }
 
-        $view = static::compiler()->componentClass($component);
+        $view = self::compiler()->componentClass($component);
 
         return is_subclass_of($view, ViewComponent::class) ? [$view, null] : [AnonymousComponent::class, $view];
     }
 
-    /**
-     * Get an instance of the Blade tag compiler.
-     */
     private static function compiler(): ComponentTagCompiler
     {
         $compiler = template()->getBlade()->compiler();
 
-        return static::$compiler ??= new ComponentTagCompiler(
+        return self::$compiler ??= new ComponentTagCompiler(
             $compiler->getClassComponentAliases(),
             $compiler->getClassComponentNamespaces(),
             $compiler,

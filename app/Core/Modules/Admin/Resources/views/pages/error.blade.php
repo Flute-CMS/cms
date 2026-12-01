@@ -1,22 +1,35 @@
-@extends('admin::app')
-
-@section('title')
-    {{ $code . ' - ' . $message }}
-@endsection
-
-@push('content')
-    @includeWhen(request()->isBoost(), 'admin::partials.breadcrumb')
-
-    <section id="page-error-container">
-        @if ($code == 404)
-            <div class="not-found-image">
-                @at(tt('assets/images/not_found.svg'))
-            </div>
-        @endif
-        
-        <div>
-            <h1>{{ $code }}</h1>
-            <p>{{ $message }}</p>
-        </div>
-    </section>
-@endpush
+@php
+    /**
+     * Admin HTTP errors (404/403/…). Product Shell only — never admin::app.
+     */
+    $code = (int) ($code ?? 404);
+    $message = (string) ($message ?? __('def.page_not_found'));
+    $title = $code . ' - ' . $message;
+    $isFragment = false;
+    try {
+        $isFragment = function_exists('request')
+            && request()
+            && method_exists(request(), 'htmx')
+            && request()->htmx()->isHtmxRequest();
+    } catch (\Throwable) {
+        $isFragment = false;
+    }
+@endphp
+@if ($isFragment)
+    <div id="screen-container" class="flute-ui-page" hx-encoding="multipart/form-data">
+        <span hidden data-shell-title="{{ $title }} - {{ config('app.name') }}"></span>
+        @include('admin::pages.partials.error-body', ['code' => $code, 'message' => $message])
+        <div id="modals-container"></div>
+    </div>
+@else
+    @php
+        $schemaHtml = view('admin::pages.partials.error-body', [
+            'code' => $code,
+            'message' => $message,
+        ])->render();
+    @endphp
+    @include('admin::ui.shell-chrome', [
+        'schemaHtml' => $schemaHtml,
+        'title' => $title,
+    ])
+@endif

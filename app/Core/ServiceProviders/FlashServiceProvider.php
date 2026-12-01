@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServiceProviders;
 
 use Flute\Core\Events\ResponseEvent;
@@ -11,9 +13,6 @@ use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 
 class FlashServiceProvider extends AbstractServiceProvider
 {
-    /**
-     * Register the services provided by the service provider.
-     */
     public function register(\DI\ContainerBuilder $containerBuilder): void
     {
         $containerBuilder->addDefinitions([

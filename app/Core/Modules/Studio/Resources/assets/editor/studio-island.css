@@ -1,0 +1,287 @@
+.studio-island {
+    position: relative;
+    flex: none;
+    width: min(var(--studio-island-max), 34vw);
+    height: var(--studio-island-h);
+}
+
+.studio-island__float {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 20;
+    translate: -50% 0;
+}
+
+.studio-island__shape,
+.studio-island__bubble {
+    background: var(--studio-island-bg);
+    box-shadow: 0 0 0 var(--ui-border-hairline) var(--studio-island-ring-edge);
+    color: var(--studio-island-fg);
+}
+
+.studio-island__shape {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: var(--studio-island-max);
+    min-height: var(--studio-island-h);
+    overflow: hidden;
+    border-radius: calc(var(--studio-island-h) / 2);
+    font-size: var(--ui-font-size-sm);
+    outline: none;
+    transition: scale var(--studio-dur-move) var(--studio-ease-pop);
+}
+
+.studio-island[data-tall] .studio-island__shape {
+    min-height: var(--studio-island-h-open);
+    border-radius: calc(var(--studio-island-h-open) / 2);
+}
+
+.studio-island__shape:has(.studio-island__page:active),
+.studio-island__action:active,
+.studio-island__btn:active {
+    scale: var(--studio-island-press);
+    transition-duration: var(--studio-dur-press);
+    transition-timing-function: var(--studio-ease-enter);
+}
+
+/* Content keeps its own width (capped like the shape): a morphing shape clips it from the centre, never re-wraps it. */
+.studio-island__rest,
+.studio-island__act {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ui-space-2);
+    box-sizing: border-box;
+    max-width: var(--studio-island-max);
+}
+
+.studio-island__act {
+    min-height: inherit;
+    padding-inline: var(--ui-space-3);
+    cursor: pointer;
+}
+
+.studio-island__live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.studio-island__ghost {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+.studio-island__page,
+.studio-island__action,
+.studio-island__btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding-inline: var(--ui-space-3);
+    border: 0;
+    border-radius: 999px;
+    background: var(--studio-island-fill);
+    color: inherit;
+    font: inherit;
+    font-weight: var(--ui-font-weight-medium);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color var(--studio-dur-press) var(--studio-ease-enter),
+        scale var(--studio-dur-move) var(--studio-ease-pop),
+        padding var(--studio-dur-swap) var(--studio-ease-spring);
+}
+
+.studio-island__action:hover,
+.studio-island__btn:hover {
+    background: var(--studio-island-fill-hover);
+}
+
+.studio-island__page {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: var(--studio-island-h);
+    background: transparent;
+}
+
+.studio-island__page:hover {
+    padding-inline: calc(var(--ui-space-3) + var(--studio-island-hover));
+}
+
+.studio-island :is(.studio-island__page, .studio-island__action, .studio-island__btn, .studio-island__shape, .studio-island__text):focus-visible {
+    outline: 2px solid var(--ui-color-focus-ring);
+    outline-offset: -2px;
+}
+
+.studio-island svg {
+    flex: none;
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+}
+
+.studio-island__name {
+    max-width: calc(var(--studio-island-max) - var(--ui-space-16));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-island__saved {
+    color: var(--studio-island-muted);
+    font-size: var(--ui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+    .studio-island__saved {
+        display: none;
+    }
+
+    .studio-island__name {
+        max-width: calc(var(--ui-space-16) + var(--ui-space-8));
+    }
+}
+
+@media (min-width: 900px) and (max-width: 1100px) {
+    .studio-island {
+        width: 18vw;
+    }
+}
+
+.studio-island__count {
+    min-width: var(--ui-space-4);
+    padding-inline: var(--ui-space-1);
+    border-radius: 999px;
+    background: var(--studio-island-fill-hover);
+    font-size: var(--ui-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--ui-space-4);
+    text-align: center;
+}
+
+.studio-island .studio-foreign__chip {
+    border-color: transparent;
+    background: var(--studio-island-fill-hover);
+}
+
+.studio-island .studio-foreign__chip,
+.studio-island .studio-foreign__chip .chip__label {
+    color: inherit;
+}
+
+.studio-island .studio-dot[data-studio-page-state='draft'] {
+    background: var(--studio-island-muted);
+}
+
+.studio-island .studio-dot[data-studio-page-state='published'] {
+    background: var(--studio-island-success);
+}
+
+.studio-island__act[data-tone='success'] .studio-island__glyph,
+.studio-island__bubble[data-tone='success'] {
+    color: var(--studio-island-success);
+}
+
+.studio-island__act[data-tone='danger'],
+.studio-island__bubble[data-tone='danger'] {
+    color: var(--studio-island-danger);
+}
+
+.studio-island__glyph {
+    display: flex;
+}
+
+.studio-island__text {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-space-1);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.studio-island__line {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    padding-block: var(--ui-space-1);
+    line-height: var(--ui-line-height-tight);
+}
+
+.studio-island__tick {
+    position: absolute;
+    inset: 0;
+}
+
+.studio-island__meta {
+    color: var(--studio-island-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.studio-island__action {
+    height: var(--studio-island-action-h);
+    margin-inline-end: calc(var(--ui-space-1) - var(--ui-space-3));
+}
+
+.studio-island__bubble {
+    position: absolute;
+    top: 0;
+    left: calc(100% + var(--studio-island-gap));
+    display: grid;
+    place-items: center;
+    width: var(--studio-island-h);
+    height: var(--studio-island-h);
+    border-radius: 50%;
+}
+
+/* Indeterminate ring; under reduced motion a still ring (no animation at all, not a 0ms loop). */
+.studio-island__ring {
+    width: var(--studio-island-ring);
+    height: var(--studio-island-ring);
+    box-sizing: border-box;
+    border: 2px solid var(--studio-island-fill-hover);
+    border-top-color: var(--studio-island-fg);
+    border-radius: 50%;
+    animation: studio-island-spin var(--studio-island-spin) linear infinite;
+}
+
+@keyframes studio-island-spin {
+    to {
+        rotate: 1turn;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-island__ring {
+        animation: none;
+    }
+}
+
+:root[data-reduced-motion='true'] .studio-island__ring {
+    animation: none;
+}

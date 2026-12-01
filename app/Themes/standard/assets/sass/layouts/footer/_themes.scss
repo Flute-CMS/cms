@@ -1,15 +1,7 @@
-html[data-theme="light"] {
-    .footer__logo-light {
-        display: flex;
-    }
-
-    .footer__logo-dark {
-        display: none;
-    }
+.footer__logo-dark {
+    display: var(--logo-dark-display, flex);
 }
 
-html[data-theme="dark"] {
-    .footer__logo-light {
-        display: none;
-    }
+.footer__logo-light {
+    display: var(--logo-light-display, flex);
 }

@@ -1,0 +1,183 @@
+.studio-sec {
+    padding-block: var(--ui-space-3);
+}
+
+.studio-sec + .studio-sec {
+    border-top: var(--ui-border-hairline) solid var(--ui-color-hairline);
+}
+
+.studio-sec__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-height: var(--ui-control-h-sm);
+    color: var(--ui-color-text);
+}
+
+.studio-sec__head > svg {
+    flex: none;
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+    color: var(--ui-color-text-muted);
+}
+
+.studio-sec__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--ui-font-size-sm);
+    font-weight: 600;
+}
+
+.studio-sec__head > :last-child:not(.studio-sec__title, svg) {
+    margin-inline-start: auto;
+}
+
+.studio-sec__body {
+    display: grid;
+    gap: var(--ui-space-2);
+    padding-top: var(--ui-space-2);
+}
+
+.studio-sec.disclosure > .disclosure__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding: 0;
+    border-radius: var(--studio-radius);
+}
+
+.studio-sec.disclosure > .disclosure__trigger > .studio-sec__head {
+    flex: 1;
+    min-width: 0;
+}
+
+.studio-sec .disclosure__body-inner {
+    display: grid;
+    gap: var(--ui-space-2);
+    padding-top: var(--ui-space-2);
+}
+
+.studio-prop {
+    display: grid;
+    grid-template-columns: var(--studio-row-label-w) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-height: var(--ui-control-h-sm);
+}
+
+.studio-prop__label {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-sm);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.studio-prop .color-picker__label {
+    display: none;
+}
+
+.studio-prop > .switch,
+.studio-prop > .studio-seg,
+.studio-prop > [data-ui-choice],
+.studio-prop > .color-picker,
+.studio-prop > .studio-number {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.studio-seg .toggle-button-group__separator {
+    display: none;
+}
+
+/* Segments share the row by their label width and never overflow it: a label that still does not fit
+   shrinks to an ellipsis (full text in a tooltip). */
+.studio-seg > .toggle-button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: var(--ui-space-1);
+    border-radius: var(--studio-radius);
+}
+
+.studio-seg__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-icon-btn[data-danger] {
+    color: var(--danger);
+}
+
+.studio-dialog__text {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+}
+
+/* Theme preset card base (Task 5 finishes it): the preset's own colours are content. */
+.studio-preset {
+    display: grid;
+    gap: var(--ui-space-1);
+    min-height: var(--studio-preset-h);
+    padding: var(--ui-space-2);
+    border-radius: var(--studio-radius);
+    cursor: pointer;
+}
+
+.studio-preset[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--ui-color-accent);
+}
+
+.studio-swatch {
+    width: var(--studio-swatch);
+    height: var(--studio-swatch);
+    border-radius: 50%;
+    background: var(--swatch);
+}
+
+.studio .select__popover {
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-menu-bg);
+    box-shadow: var(--ui-elev-float);
+    scroll-padding-block: var(--ui-space-1);
+}
+
+.studio .select__popover > .list-box {
+    display: grid;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-1);
+}
+
+.studio .select__popover > .list-box > * + * {
+    margin-top: 0;
+}
+
+.studio .select__popover .list-box-section {
+    align-items: stretch;
+}
+
+.studio .select__popover .list-box-item {
+    min-height: var(--ui-control-h-sm);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border-radius: var(--ui-menu-item-radius);
+}
+
+.studio .select__popover [data-slot='heading'] {
+    padding: var(--ui-space-1) var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-xs);
+    font-weight: 600;
+}
+
+/* Locked while AI works (S.controls.lock): still hoverable, so its tooltip says why. */
+.button[data-studio-locked],
+[data-studio-locked][aria-disabled="true"] {
+    pointer-events: auto;
+}

@@ -86,10 +86,69 @@ return [
         'daily_revenue' => '日次収益',
         'daily_payments' => '支払い数',
     ],
+    'widgets' => [
+        'recent_users' => '最近の登録',
+        'no_recent_users' => '登録ユーザーはまだいません',
+        'system_info' => 'システム情報',
+    ],
     'tabs' => [
         'main' => '基本情報',
         'activity' => 'アクティビティ',
         'payments' => '支払い',
+    ],
+    'attention' => [
+        'domain_moved' => 'The site\'s domain on the platform is now :domain. Change the site address in settings and paid modules will download again. Until :date they keep working as before.',
+        'domain_mismatch' => 'The site runs on :host, but the platform lists the domain :domain. Check the site address in settings or the domain in your account.',
+        'errors' => 'サイトに:count件の未解決エラーがあります',
+        'servers_offline' => ':count台のサーバーが応答していません',
+        'chargebacks' => ':count件の未処理のチャージバックがあり、購入者は支払いできません',
+        'updates' => ':count件のアップデートがあります',
+        'debug' => 'デバッグモードが有効です。公開サイトではオフにしてください',
+        'cron' => 'バックグラウンドジョブが5分以上実行されていません',
+        'performance' => ':count件の高速化をおすすめします',
+        'permissions' => 'サイトが:count個のフォルダに書き込めません',
+        'disk' => 'ディスク容量不足: 空き:count MB。キャッシュをクリアしてください',
+        'translations' => ':count件のテキストが翻訳待ちです',
+        'payment_events' => ':count件の支払い通知が処理されませんでした',
+    ],
+    'onboarding' => [
+        'next' => '次へ',
+        'prev' => '戻る',
+        'finish' => '了解しました！',
+        'welcome' => [
+            'title' => 'Fluteへようこそ！',
+            'text' => '管理パネルのクイックツアーで、各機能の場所を確認しましょう。',
+        ],
+        'sidebar' => [
+            'title' => 'ナビゲーション',
+            'text' => 'サイドバーがメインナビゲーションです。すべてのセクション（サーバー、モジュール、テーマ、ユーザー）はここにあります。',
+        ],
+        'search' => [
+            'title' => 'クイック検索',
+            'text' => '<kbd>Ctrl+K</kbd>を押すと、設定・ページ・モジュールをすぐに検索できます。',
+        ],
+        'settings' => [
+            'title' => '設定',
+            'text' => 'サイト名、メール、ログイン方法、言語など、一般設定はここにまとまっています。',
+        ],
+        'servers' => [
+            'title' => 'サーバー',
+            'text' => 'ゲームサーバーを接続して、オンライン監視・統計・管理を行えます。',
+        ],
+        'marketplace' => [
+            'title' => 'マーケットプレイス',
+            'text' => 'マーケットプレイスからモジュールやテーマをワンクリックでインストールし、コードなしで機能を追加できます。',
+        ],
+        'checklist' => [
+            'title' => 'セットアップチェックリスト',
+            'text' => 'このチェックリストに沿って初期設定を完了してください。完了した項目は緑になります。',
+        ],
+        'done' => [
+            'title' => '準備完了です！',
+            'text' => 'ダッシュボードのチェックリストから始めて、自分のペースで進めましょう。ヘルプはドキュメントでいつでも確認できます。',
+        ],
+        'restart' => 'ツアーを開始',
+        'restart_success' => 'ツアーは次回のページ読み込み時に開始されます',
     ],
     'ioncube' => [
         'perf_title' => 'これを行ってパフォーマンスを大幅に向上',
@@ -108,5 +167,20 @@ return [
         'step3_title' => 'php.iniに追加',
         'step4_title' => 'PHPを再起動',
         'step5_title' => '確認',
+    ],
+    'analytics' => [
+        'title' => '分析',
+        'description' => '一定期間の売上・プレイヤー・サーバーを、前期間との比較やスプレッドシートへのエクスポートとともに表示します。',
+        'aggregate' => [
+            'sum' => '期間合計',
+            'avg' => '期間平均',
+            'max' => '期間ピーク',
+        ],
+        'all' => 'すべての分析',
+        'previous' => '前期間',
+        'compare' => '前期間と比較',
+        'export' => 'CSVをダウンロード',
+        'empty_title' => 'グラフはまだありません',
+        'empty_text' => 'アクセス権のあるセクションのグラフがここに表示されます。',
     ],
 ];

@@ -3,6 +3,10 @@
 return [
     'title' => 'Navegação',
     'description' => 'Esta página lista todos os itens de navegação criados no Flute',
+    'reorder_hint' => 'Arraste os itens pela alça para reordená-los, ou solte um sobre outro para aninhá-lo (até três níveis). Você também pode usar as setas para cima/baixo. As alterações são salvas automaticamente.',
+    'preview' => [
+        'title' => 'Prévia da barra de navegação',
+    ],
     'table' => [
         'title' => 'Título',
         'actions' => 'Ações',
@@ -11,6 +15,15 @@ return [
         'create' => 'Criar Item',
         'edit' => 'Editar',
         'delete' => 'Excluir',
+        'move_up' => 'Mover para cima',
+        'move_down' => 'Mover para baixo',
+    ],
+    'fields' => [
+        'parent' => [
+            'label' => 'Item pai',
+            'help' => 'Aninhe este item sob outro. Deixe vazio para um item de nível superior.',
+            'none' => 'Sem pai (nível superior)',
+        ],
     ],
     'modal' => [
         'item' => [
@@ -38,7 +51,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ícone',
-                    'placeholder' => 'Digite o ícone (ex.: ph.regular.house)',
+                    'placeholder' => 'Digite o ícone (ex.: sl.linear.home-2)',
                 ],
                 'visibility_auth' => [
                     'label' => 'Visibilidade',
@@ -69,10 +82,20 @@ return [
         'delete_item' => 'Tem certeza de que deseja excluir este item de navegação?',
     ],
     'messages' => [
+        'url_invalid' => 'Um link começa com /, # ou https://',
         'invalid_sort_data' => 'Dados de ordenação inválidos.',
         'item_created' => 'Item de navegação criado com sucesso.',
         'item_updated' => 'Item de navegação atualizado com sucesso.',
         'item_deleted' => 'Item de navegação excluído com sucesso.',
         'item_not_found' => 'Item de navegação não encontrado.',
+        'item_has_children' => 'Não é possível excluir um item com elementos filhos.',
+        'reordered' => 'Ordem da navegação atualizada.',
+        'parent_locked' => 'Este item está dentro de um item de menu de um cargo superior. Apenas alguém desse nível pode movê-lo para fora.',
+        'delete_locked' => 'Salvo. Os itens de um cargo superior foram mantidos: :items. Apenas alguém desse nível pode excluí-los.',
+        'too_deep' => 'Não salvo. «:item» contém itens de um cargo superior e, neste local, eles ficariam com mais de :levels níveis de profundidade. Coloque «:item» mais acima.',
+    ],
+    'empty' => [
+        'title' => 'Nenhum item de navegação',
+        'sub' => 'Crie itens para montar a navegação do site',
     ],
 ];

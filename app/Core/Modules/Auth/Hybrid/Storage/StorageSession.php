@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Hybrid\Storage;
 
 use Hybridauth\Storage\StorageInterface;
@@ -7,13 +9,6 @@ use Throwable;
 
 class StorageSession implements StorageInterface
 {
-    /**
-     * Retrieve a item from storage
-     *
-     * @param string $key
-     *
-     * @return mixed
-     */
     public function get($key)
     {
         $storage = session()->get('HYBRIDAUTH::STORAGE', []);
@@ -49,13 +44,7 @@ class StorageSession implements StorageInterface
         return $value;
     }
 
-    /**
-     * Add or Update an item to storage
-     *
-     * @param string $key
-     * @param string $value
-     */
-    public function set($key, $value)
+    public function set($key, $value): void
     {
         $storage = session()->get('HYBRIDAUTH::STORAGE', []);
 
@@ -68,11 +57,6 @@ class StorageSession implements StorageInterface
         session()->set('HYBRIDAUTH::STORAGE', $storage);
     }
 
-    /**
-     * Delete an item from storage
-     *
-     * @param string $key
-     */
     public function delete($key = null): void
     {
         if ($key === null) {
@@ -89,17 +73,12 @@ class StorageSession implements StorageInterface
         }
     }
 
-    /**
-     * Delete a item from storage
-     *
-     * @param string $key
-     */
-    public function deleteMatch($key)
+    public function deleteMatch($key): void
     {
         $storage = session()->get('HYBRIDAUTH::STORAGE', []);
 
         foreach (array_keys($storage) as $k) {
-            if (strpos($k, $key) !== false) {
+            if (str_contains((string) $k, $key)) {
                 unset($storage[$k]);
             }
         }
@@ -107,10 +86,7 @@ class StorageSession implements StorageInterface
         session()->set('HYBRIDAUTH::STORAGE', $storage);
     }
 
-    /**
-     * Clear all items in storage
-     */
-    public function clear()
+    public function clear(): void
     {
         session()->remove('HYBRIDAUTH::STORAGE');
     }

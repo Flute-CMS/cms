@@ -1,0 +1,95 @@
+{
+    "key": "universal",
+    "order": 7,
+    "label": { "ru": "Универсальный", "en": "Universal" },
+    "hint": { "ru": "Спокойная нейтральная тема под любую игру", "en": "Calm neutral theme for any game" },
+    "theme": {
+        "preset": "flute.neutral",
+        "fonts": { "body": "geist", "display": "geist" },
+        "delta": {
+            "accent": "#1570ef",
+            "accent.foreground": "#ffffff",
+            "radius.scale": "m",
+            "surface.style": "bordered",
+            "density": "normal"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": ["home"],
+            "title": { "ru": "Главная", "en": "Home" },
+            "description": {
+                "ru": "Игровые серверы с живым сообществом, честными правилами и регулярными ивентами.",
+                "en": "Game servers with a lively community, fair rules and regular events."
+            },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.spotlight",
+                    "settings": {
+                        "title": { "ru": "Играй с теми, с кем интересно", "en": "Play with people worth playing with" },
+                        "subtitle": { "ru": "Стабильные серверы, живая администрация и сообщество, в которое хочется возвращаться.", "en": "Stable servers, active staff and a community you'll want to come back to." },
+                        "cta_label": { "ru": "Выбрать сервер", "en": "Pick a server" },
+                        "cta_url": "@servers"
+                    }
+                },
+                {
+                    "type": "@servers", "preset": "servers.board",
+                    "settings": {
+                        "title": { "ru": "Наши серверы", "en": "Our servers" },
+                        "subtitle": { "ru": "Онлайн обновляется в реальном времени.", "en": "Player counts update in real time." },
+                        "limit": "6"
+                    }
+                },
+                {
+                    "type": "feature-cards", "preset": "feature-cards.grid",
+                    "settings": {
+                        "title": { "ru": "Почему у нас", "en": "Why play here" },
+                        "columns": "3",
+                        "cards": [
+                            { "icon": "sl.linear.lightning", "title": { "ru": "Стабильно", "en": "Stable" }, "text": { "ru": "Хорошее железо и защита от атак: серверы работают, когда ты хочешь играть.", "en": "Good hardware and DDoS protection: the servers are up when you want to play." } },
+                            { "icon": "sl.linear.shield-check", "title": { "ru": "Честно", "en": "Fair" }, "text": { "ru": "Понятные правила и администрация, которая их соблюдает сама.", "en": "Clear rules and staff who follow them too." } },
+                            { "icon": "sl.linear.users-group-two-rounded", "title": { "ru": "Сообщество", "en": "Community" }, "text": { "ru": "Ивенты, турниры и общение вне игры.", "en": "Events, tournaments and hanging out outside the game." } }
+                        ]
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": { "ru": "Частые вопросы", "en": "FAQ" },
+                        "open_first": "1",
+                        "items": [
+                            { "question": { "ru": "Как начать играть?", "en": "How do I start playing?" }, "answer": { "ru": "Выбери сервер в списке выше, скопируй адрес и подключись из игры.", "en": "Pick a server above, copy its address and connect from the game." } },
+                            { "question": { "ru": "Нужна ли регистрация?", "en": "Do I need an account?" }, "answer": { "ru": "Играть можно и без неё, а с аккаунтом появятся профиль, статистика и друзья.", "en": "You can play without one; an account adds a profile, stats and friends." } },
+                            { "question": { "ru": "Куда писать, если что-то не так?", "en": "Where do I go if something's wrong?" }, "answer": { "ru": "В наше сообщество. Ссылки на странице контактов.", "en": "Our community. The links are on the contacts page." } }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": ["rules", "server-rules"],
+            "title": { "ru": "Правила", "en": "Rules" },
+            "description": { "ru": "Общие правила проекта: честная игра, общение и наказания.", "en": "Project rules: fair play, communication and punishments." },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.quiet",
+                    "settings": {
+                        "title": { "ru": "Правила проекта", "en": "Project rules" },
+                        "subtitle": { "ru": "Действуют на всех серверах и в сообществе.", "en": "They apply on every server and in the community." }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Честная игра</h2><ul><li>Читы, эксплойты и сторонний софт: бан.</li><li>Мешать другим играть намеренно запрещено.</li></ul><h2>Общение</h2><ul><li>Без оскорблений, угроз, рекламы и спама.</li><li>Уважай администрацию: спорные решения обжалуются в сообществе.</li></ul><h2>Наказания</h2><p>Предупреждение, мут, кик или бан, в зависимости от нарушения.</p>",
+                            "en": "<h2>Fair play</h2><ul><li>Cheats, exploits and third-party software mean a ban.</li><li>Deliberately ruining the game for others is not allowed.</li></ul><h2>Communication</h2><ul><li>No insults, threats, ads or spam.</li><li>Respect the staff: disputed decisions are appealed in the community.</li></ul><h2>Punishments</h2><p>A warning, mute, kick or ban, depending on the offence.</p>"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

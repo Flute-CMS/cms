@@ -17,8 +17,8 @@
             background-color: var(--primary);
 
             :root[data-theme=light] & {
-                background-color: var(--accent);
-                border-color: var(--accent);
+                background-color: var(--ui-color-text);
+                border-color: var(--ui-color-text);
             }
 
             &::before {
@@ -48,12 +48,12 @@
         height: 34px;
         border: 1px solid var(--primary-700);
         border-radius: 34px;
-        @include transition(all);
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
         flex-shrink: 0;
 
         :root[data-theme=light] & {
-            border-color: rgba(0, 0, 0, 0.2);
-            background-color: rgba(0, 0, 0, 0.06);
+            border-color: rgba(var(--shadow-ink-rgb), 0.2);
+            background-color: rgba(var(--shadow-ink-rgb), 0.06);
         }
 
         &::before {
@@ -65,11 +65,18 @@
             bottom: 5px;
             background-color: var(--primary);
             border-radius: 50%;
-            @include transition(all);
+            transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 
             :root[data-theme=light] & {
                 background-color: #999999;
             }
         }
+    }
+}
+
+@media (hover: none) {
+    .toggle-switch {
+        min-height: 40px;
+        justify-content: center;
     }
 }

@@ -10,7 +10,16 @@ return [
         'actions' => 'Actions',
         'actions_description' => 'Actions on the currency',
     ],
-
+    'stats' => [
+        'total' => 'Общо валути',
+        'auto' => 'Автоматичен курс',
+        'manual' => 'Ръчен курс',
+    ],
+    'tabs' => [
+        'all' => 'Всички',
+        'auto' => 'Автоматичен',
+        'manual' => 'Ръчен',
+    ],
     'fields' => [
         'name' => [
             'label' => 'Name',
@@ -20,21 +29,56 @@ return [
             'label' => 'Code',
             'placeholder' => 'Enter currency code',
             'help' => 'Unique currency code (e.g.: USD, EUR, RUB)',
+            'invalid' => 'Кодът на валутата е три латински букви, например USD.',
+            'popover' => 'Трибуквен код по ISO 4217. Използва се за интеграция с платежни системи и автоматично извличане на курсове.',
+        ],
+        'gateways' => [
+            'label' => 'Методи за плащане',
+            'help' => 'Къде играчите могат да плащат в тази валута. Ако е празно, валутата не се показва на страницата за зареждане.',
         ],
         'minimum_value' => [
             'label' => 'Minimum Amount',
             'placeholder' => 'Enter minimum amount',
             'help' => 'Minimum top-up amount for this currency',
+            'popover' => 'Потребителите няма да могат да зареждат по-малко от тази сума. Задайте 0, ако не е нужен лимит.',
         ],
         'rate' => [
             'label' => 'Rate',
+            'column' => 'Курс към :unit',
             'placeholder' => 'Enter currency rate',
             'help' => 'Rate relative to the base currency',
+            'current' => 'Сега 1 :code = :rate :unit · артикул за 100 :unit струва :price :code. Промяната на курса не засяга вече начислените баланси.',
+            'pair' => '1 :code = :rate :unit',
+            'no_code' => 'единица',
+            'help_auto' => 'Курсът се обновява автоматично. Ръчната стойност ще бъде презаписана при следващото обновяване.',
+            'popover' => 'Колко единици от баланса на сайта купува 1 единица от тази валута.',
+        ],
+        'rate_mode' => [
+            'label' => 'Курс',
+            'popover' => 'Вашият собствен курс остава, докато не го промените. Пазарният курс се обновява сам всеки час.',
+            'manual' => 'Зададох го',
+            'auto' => 'Пазарен курс',
+        ],
+        'auto_rate' => [
+            'badge' => 'авто',
+        ],
+        'anchor' => [
+            'badge' => 'котва',
+            'hint' => 'Автоматичните курсове се изчисляват от тази валута: тя има ръчен курс и най-нисък такъв.',
+            'help' => 'Котвена валута: :code (1 :code = :rate :unit).',
+            'help_none' => 'Добавете поне една валута с ръчен курс. Автоматичните курсове се изчисляват от нея.',
+        ],
+        'rate_markup' => [
+            'label' => 'Надценка на курса',
+            'placeholder' => '0',
+            'help' => 'Играчът получава с този процент по-малко :unit от пазарния курс. 0 = без надценка.',
+            'popover' => 'Например при пазарен курс 1 USD = 90 :unit; с 5% надценка играчът получава 85.71 :unit.',
         ],
         'preset_amounts' => [
             'label' => 'Бързи суми',
             'placeholder' => '100, 500, 1000, 5000',
             'help' => 'Суми за бърз избор на страницата за зареждане (разделени със запетая)',
+            'popover' => 'Тези суми се показват като бутони за бърз избор на страницата за зареждане. Оставете празно, ако не е нужно.',
         ],
         'enabled' => [
             'label' => 'Enabled',
@@ -43,13 +87,11 @@ return [
         'created_at' => 'Created At',
         'updated_at' => 'Updated At',
     ],
-
     'status' => [
         'active' => 'Active',
         'inactive' => 'Inactive',
         'default' => 'Default',
     ],
-
     'buttons' => [
         'add' => 'Add Currency',
         'save' => 'Save',
@@ -58,20 +100,46 @@ return [
         'edit' => 'Edit',
         'actions' => 'Actions',
         'update_rates' => 'Update Rates',
+        'update_rates_hint' => 'Валутите на пазарния курс получават нов от open.er-api.com. Курсовете, които зададете сами, остават както са.',
     ],
-
     'messages' => [
         'currency_not_found' => 'Currency not found.',
+        'currency_in_use' => 'По тази валута има фактури и тя не може да бъде изтрита. Откачете платежните шлюзове от нея.',
         'save_success' => 'Currency saved successfully.',
+        'code_exists' => 'Тази валута вече съществува.',
         'delete_success' => 'Currency deleted successfully.',
         'update_rates_success' => 'Currency rates updated successfully.',
         'default_currency_delete' => 'Cannot delete the default currency.',
+        'no_permission' => [
+            'manage' => 'Нямате права да управлявате валути.',
+            'delete' => 'Нямате права да изтривате валути.',
+        ],
+        'invalid_payment_gateways' => 'Една или повече избрани платежни системи са невалидни.',
+        'no_auto_currencies' => 'Няма валути с включен автоматичен курс.',
+        'rates_fetch_error' => 'Неуспешно извличане на обменните курсове. Проверете достъпността на API.',
+        'code_invoiced' => 'Фактури вече използват тази валута, затова кодът ѝ не може да се промени.',
+        'anchor_changed' => 'Пазарните курсове вече се изчисляват от :code.',
+        'rates_updated' => 'Курсовете са обновени за :count валута(и).',
         'no_permission.manage' => 'You do not have permission to manage currencies.',
         'no_permission.delete' => 'You do not have permission to delete currencies.',
     ],
-
+    'empty' => [
+        'title' => 'Все още няма валути',
+        'sub' => 'Добавете валутата, в която играчите плащат (например USD), и задайте колко :unit купува 1 единица.',
+    ],
+    'setup' => [
+        'unbound_title' => 'Играчите не могат да зареждат в момента',
+        'unbound_text' => 'Няма валута, свързана с включен метод за плащане. Отворете метода и изберете неговите валути.',
+        'bind' => 'Свързване на валути',
+        'first_title' => 'Прозорецът за зареждане няма методи за плащане',
+        'first_text' => 'Изборът на валута е изключен, затова прозорецът показва само :code, а :code няма методи за плащане. Включете избора или свържете метод с :code.',
+        'first_button' => 'Включване на избора',
+        'no_anchor_title' => 'Пазарните курсове нямат от какво да се изчисляват',
+        'no_anchor' => 'Всеки курс следва пазара. Задайте на една валута фиксиран курс и останалите се изчисляват от нея.',
+    ],
     'confirms' => [
         'delete_currency' => 'Are you sure you want to delete this currency? This action cannot be undone.',
         'set_default' => 'Are you sure you want to set this currency as default? All rates will be recalculated.',
+        'update_rates' => 'Да се обновят ли курсовете за всички валути с включен автоматичен курс?',
     ],
 ];

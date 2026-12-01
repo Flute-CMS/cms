@@ -1,12 +1,21 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Notifications\Controllers\Components;
 
+use Flute\Core\Router\Annotations\Get;
 use Flute\Core\Support\BaseController;
+use Flute\Core\Support\FluteRequest;
+use Flute\Core\Support\Htmx\Response\HtmxResponse;
+use Illuminate\View\View;
 
 class NotificationsSidebar extends BaseController
 {
-    public function sidebarNotifications()
+    private const PAGE = 30;
+
+    #[Get('sidebar/notifications', middleware: ['auth', 'htmx', 'site_mode:notifications'])]
+    public function sidebarNotifications(): HtmxResponse
     {
         return $this->htmxRender('flute::partials.notifications', [
             'countAll' => notification()->countAll(),
@@ -14,31 +23,37 @@ class NotificationsSidebar extends BaseController
         ])->setTriggers('open-right-sidebar');
     }
 
-    public function allSplitted()
+    #[Get(
+        'sidebar/notifications/all',
+        name: 'notifications.all',
+        middleware: ['auth', 'htmx', 'site_mode:notifications'],
+    )]
+    public function all(FluteRequest $request): View
     {
-        $notifications = notification()->all(true);
-
-        return view('flute::partials.notifications.list', compact('notifications'));
+        return $this->page($request, false, 'notifications.all');
     }
 
-    public function all()
+    #[Get(
+        'sidebar/notifications/unread',
+        name: 'notifications.unread',
+        middleware: ['auth', 'htmx', 'site_mode:notifications'],
+    )]
+    public function unread(FluteRequest $request): View
     {
-        $notifications = notification()->all();
-
-        return view('flute::partials.notifications.list', compact('notifications'));
+        return $this->page($request, true, 'notifications.unread');
     }
 
-    public function unread()
+    /** Keyset paging: «Show more» asks for the rows below the last id, not an offset. */
+    private function page(FluteRequest $request, bool $unreadOnly, string $route): View
     {
-        $notifications = notification()->unread();
+        $before = max(0, (int) $request->input('before', 0));
+        $page = notification()->page($unreadOnly, self::PAGE, $before);
+        $last = end($page['items']);
 
-        return view('flute::partials.notifications.list', compact('notifications'));
-    }
-
-    public function unreadSplitted()
-    {
-        $notifications = notification()->unread(true);
-
-        return view('flute::partials.notifications.list', compact('notifications'));
+        return view('flute::partials.notifications.list', [
+            'notifications' => $page['items'],
+            'continued' => $before > 0,
+            'moreUrl' => $page['more'] && $last ? route($route, ['before' => $last->id]) : null,
+        ]);
     }
 }

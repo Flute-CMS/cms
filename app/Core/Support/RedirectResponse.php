@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Flute\Core\Router\Contracts\RouterInterface;
-use Flute\Core\Router\Router;
 use Flute\Core\Services\SessionService;
 use Nette\Utils\Strings;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
@@ -11,21 +12,10 @@ use Symfony\Component\HttpFoundation\RedirectResponse as BaseRedirectResponse;
 
 class RedirectResponse extends BaseRedirectResponse
 {
-    /**
-     * The request instance.
-     */
     protected FluteRequest $request;
 
-    /**
-     * The session store instance.
-     */
     protected SessionService $session;
 
-    /**
-     * Route dispatcher instance.
-     *
-     * @var Router
-     */
     protected RouterInterface $router;
 
     public function __construct(
@@ -52,8 +42,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Flash a piece of data to the session.
-     *
      * @param  string|array  $key
      * @param  mixed  $value
      * @return $this
@@ -70,8 +58,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Add multiple cookies to the response.
-     *
      * @return $this
      */
     public function withCookies(array $cookies): RedirectResponse
@@ -84,13 +70,12 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Flash an array of input to the session.
-     *
      * @return $this
      */
     public function withInput(?array $input = null): RedirectResponse
     {
         $inputs = !is_null($input) ? $input : $this->request->input();
+        $inputs = $this->removeFilesFromInput($inputs);
 
         foreach ($inputs as $key => $value) {
             $this->session->set("__input_{$key}", $value);
@@ -100,8 +85,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Flash an array of input to the session.
-     *
      * @return $this
      */
     public function onlyInput(): RedirectResponse
@@ -110,8 +93,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Flash an array of input to the session.
-     *
      * @return $this
      */
     public function exceptInput(): RedirectResponse
@@ -120,8 +101,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Flash a container of errors to the session.
-     *
      * @param  array|string  $values
      *
      * @return $this
@@ -142,8 +121,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Add a fragment identifier to the URL.
-     *
      * @return $this
      */
     public function withFragment(string $fragment): RedirectResponse
@@ -152,8 +129,6 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Remove any fragment identifier from the response URL.
-     *
      * @return $this
      */
     public function withoutFragment(): RedirectResponse
@@ -162,61 +137,38 @@ class RedirectResponse extends BaseRedirectResponse
     }
 
     /**
-     * Redirect the user back to their previous location.
-     *
      * @return $this
      */
     public function back(int $status = 302, array $headers = []): RedirectResponse
     {
         $targetUrl = $this->sanitizeBackUrl($this->request->headers->get('referer'));
 
-        $this
-            ->setTargetUrl($targetUrl)
-            ->setStatusCode($status)
-            ->headers->add($headers);
+        $this->setTargetUrl($targetUrl)->setStatusCode($status)->headers->add($headers);
 
         return $this;
     }
 
-    /**
-     * Get the request instance.
-     */
     public function getRequest(): ?FluteRequest
     {
         return $this->request;
     }
 
-    /**
-     * Set the request instance.
-     *
-     * @return void
-     */
-    public function setRequest(FluteRequest $request)
+    public function setRequest(FluteRequest $request): void
     {
         $this->request = $request;
     }
 
-    /**
-     * Get the session store instance.
-     */
     public function getSession(): ?SessionService
     {
         return $this->session;
     }
 
-    /**
-     * Set the session store instance.
-     *
-     * @return void
-     */
-    public function setSession(SessionService $session)
+    public function setSession(SessionService $session): void
     {
         $this->session = $session;
     }
 
     /**
-     * Redirect to a named route.
-     *
      * @return $this
      */
     public function route(
@@ -227,27 +179,27 @@ class RedirectResponse extends BaseRedirectResponse
     ): RedirectResponse {
         $url = router()->url($name, $parameters);
 
-        $this
-            ->setTargetUrl($url)
-            ->setStatusCode($status)
-            ->headers->add($headers);
+        $this->setTargetUrl($url)->setStatusCode($status)->headers->add($headers);
 
         return $this;
     }
 
-    /**
-     * Keep back redirects constrained to the current host.
-     */
+    /** A referer on another host or port falls back, so back() is never an open redirect. */
     protected function sanitizeBackUrl(?string $referer): string
     {
-        $fallback = config('app.url') ?: '/';
+        $fallback = $this->backFallbackUrl();
 
         if (!$referer) {
             return $fallback;
         }
 
+        $referer = trim($referer);
+        if ($referer === '') {
+            return $fallback;
+        }
+
         if (str_starts_with($referer, '/')) {
-            return $referer;
+            return LocalReturn::sanitize($referer, $this->request->getHost()) ?? $fallback;
         }
 
         $parsed = parse_url($referer);
@@ -256,19 +208,33 @@ class RedirectResponse extends BaseRedirectResponse
             return $fallback;
         }
 
-        $currentHost = parse_url($this->request->getSchemeAndHttpHost(), PHP_URL_HOST);
-        $currentPort = parse_url($this->request->getSchemeAndHttpHost(), PHP_URL_PORT);
-        $refererPort = $parsed['port'] ?? null;
+        $currentUrl = $this->request->getSchemeAndHttpHost();
+        $currentScheme = parse_url($currentUrl, PHP_URL_SCHEME) ?: 'http';
+        $currentHost = parse_url($currentUrl, PHP_URL_HOST);
+        $currentPort = $this->normalizeUrlPort($currentScheme, parse_url($currentUrl, PHP_URL_PORT));
+        $refererScheme = $parsed['scheme'] ?? $currentScheme;
+        $refererPort = $this->normalizeUrlPort($refererScheme, $parsed['port'] ?? null);
 
         $hostMatches = $currentHost && strcasecmp($parsed['host'], $currentHost) === 0;
-        $portMatches = !$refererPort || !$currentPort || (string) $refererPort === (string) $currentPort;
+        $portMatches = $refererPort === $currentPort;
 
         return $hostMatches && $portMatches ? $referer : $fallback;
     }
 
-    /**
-     * Remove all uploaded files form the given input array.
-     */
+    protected function backFallbackUrl(): string
+    {
+        return function_exists('config') ? ( config('app.url') ?: '/' ) : '/';
+    }
+
+    private function normalizeUrlPort(string $scheme, mixed $port): int
+    {
+        if ($port !== null) {
+            return (int) $port;
+        }
+
+        return strtolower($scheme) === 'https' ? 443 : 80;
+    }
+
     protected function removeFilesFromInput(array $input): array
     {
         foreach ($input as $key => $value) {

@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Flute\Core\Exceptions\TooManyRequestsException;
 use Flute\Core\Support\Htmx\HtmxControllerTrait;
 use Flute\Core\Support\Htmx\Response\HtmxResponse;
 use Flute\Core\Validator\FluteValidator;
+use Illuminate\Support\Arr;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -16,14 +19,16 @@ abstract class BaseController
     protected array $middlewares = [];
 
     /**
-     * Return error for API or View
-     *
-     * @param string|array<string, mixed> $message Error message
-     * @param int $status HTTP Status code
+     * @param string|array<string, mixed> $message
      */
     public function error(string|array $message, int|string $status = 403): Response
     {
         $status = (int) $status;
+
+        // Mask like Response::error(): raw exception messages (SQL, paths) must not reach clients.
+        if ($status >= 500 && is_string($message) && function_exists('is_debug') && !is_debug()) {
+            $message = __('def.internal_server_error');
+        }
 
         /** @var FluteRequest $request */
         $request = app(FluteRequest::class);
@@ -34,77 +39,49 @@ abstract class BaseController
             ], $status);
         }
 
-        return response()->error($status, $message);
+        return response()->error(
+            $status,
+            is_array($message) ? implode(' ', array_filter(Arr::flatten($message), 'is_string')) : $message,
+        );
     }
 
-    /**
-     */
     public function errors(): ErrorHandler
     {
         return new ErrorHandler($this);
     }
 
     /**
-     * Common method for generating an error response
-     *
      * @param string|null $message Error message
      * @param int $status HTTP status code
      */
     public function respondWithError(?string $message = null, int $status = 403): Response
     {
-        return $this->error($message, $status);
+        return $this->error($message ?? '', $status);
     }
 
-    /**
-     * Return success for API
-     *
-     * @param string|array $message Success message
-     * @param int $status HTTP Status code
-     */
-    public function success($message = null, int $status = 200): JsonResponse
+    public function success(mixed $message = null, int $status = 200): JsonResponse
     {
         return json([
             'success' => $message,
         ], $status);
     }
 
-    /**
-     * Return flash message
-     *
-     * @param string $message Error message
-     */
     public function flash(string $message, string $type = 'error'): void
     {
         flash()->add($type, $message);
     }
 
-    /**
-     * Return toast message
-     */
     public function toast(string $message, string $type = 'error'): void
     {
         toast()->$type($message)->push();
     }
 
-    /**
-     * Return json response
-     */
     public function json(array $data, int $status = 200): JsonResponse
     {
         return response()->json($data, $status);
     }
 
     /**
-     * Check if csrf token is valid
-     */
-    public function isCsrfValid(): bool
-    {
-        return template()->getBlade()->csrfIsValid();
-    }
-
-    /**
-     * Throttle the requests to limit the number of attempts per minute.
-     *
      * @param string $key The action key.
      * @param int $maxRequest The maximum number of requests allowed.
      * @param int $perMinute The time period in minutes.
@@ -117,8 +94,6 @@ abstract class BaseController
     }
 
     /**
-     * Validate request parameters for presence and non-emptiness.
-     *
      * @param array $requestParams Parameters to validate.
      * @param array $requiredParams List of required parameter keys.
      */
@@ -143,14 +118,14 @@ abstract class BaseController
         return $validator;
     }
 
-    protected function htmx()
+    protected function htmx(): HtmxResponse
     {
         return response()->htmx();
     }
 
     protected function htmxRender(string $view, array $parameters = [], ?HtmxResponse $response = null): HtmxResponse
     {
-        $content = render($view, $parameters);
+        $content = render($view, $parameters)->render();
 
         if ($response) {
             $response->setContent($content);

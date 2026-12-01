@@ -1,0 +1,72 @@
+# Static analysis gate: `composer analyse`. Policy: tests/AGENTS.md §2 (new code never adds baseline entries).
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 7
+    stubFiles:
+        - tests/PHPStan/stubs/Profile.stub
+    phpVersion: 80200
+    paths:
+        - app/Core
+        - app/Helpers
+        - bootstrap
+        - config
+    excludePaths:
+        analyseAndScan:
+            # git-ignored third-party code; core must never reference it (flute.coreReferencesModule).
+            - app/Modules (?)
+            - app/Themes (?)
+            # Released migrations stay as shipped; tests scan them (phpstan-tests.neon.dist).
+            - app/Core/Database/Migrations
+            - */Resources/views/*
+            - *.blade.php
+    bootstrapFiles:
+        - tests/PHPStan/bootstrap.php
+    # Set at runtime from env/config, so never treat them as literal.
+    dynamicConstantNames:
+        - FLUTE_DEBUG
+        - FLUTE_WORKER
+        - FLUTE_IONCUBE_AVAILABLE
+        - FLUTE_HELPERS_OK
+        - FLUTE_START
+        - FLUTE_BOOTSTRAP_START
+        - FLUTE_ROUTER_START
+        - FLUTE_ROUTER_END
+        - FLUTE_EVENTS_END
+        - FLUTE_DISPATCH_END
+        - FLUTE_DEFERRED_SAVE_END
+        - FLUTE_DB_SETUP_END
+        - FLUTE_CONTAINER_START
+        - FLUTE_CONTAINER_END
+    tmpDir: storage/framework/phpstan
+    reportUnmatchedIgnoredErrors: true
+    # Legacy phpdoc is often wrong; only native types may prove a check "always true/false".
+    treatPhpDocTypesAsCertain: false
+    # strict-rules: only the ones that point at bugs, not style.
+    strictRules:
+        allRules: false
+        requireParentConstructorCall: true
+        overwriteVariablesWithLoop: true
+        matchingInheritedMethodNames: true
+        numericOperandsInArithmeticOperators: true
+        illegalConstructorMethodCall: true
+        dynamicCallOnStaticMethod: true
+        switchConditionsMatchingType: true
+    ignoreErrors:
+        # Annotation debt, not logic: array shapes / generics nobody wrote down.
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics
+        # "never returns null, narrow the declared type" — a style hint, not a defect.
+        - identifier: return.unusedType
+
+services:
+    -
+        class: Flute\Tests\PHPStan\Rules\ConfigEnvOnlyForInfrastructureRule
+        arguments: [%currentWorkingDirectory%/config]
+        tags: [phpstan.rules.rule]
+
+rules:
+    - Flute\Tests\PHPStan\Rules\NoModuleReferenceInCoreRule
+    - Flute\Tests\PHPStan\Rules\RoutesOnlyViaAttributesRule
+    - Flute\Tests\PHPStan\Rules\EntityExtendsActiveRecordRule

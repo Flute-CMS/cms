@@ -1,0 +1,21 @@
+{
+    "key": "feature-cards.list",
+    "version": "1.0.0",
+    "type": "feature-cards",
+    "label": "studio.blocks.feature_cards.list",
+    "layout": {
+        "width": "narrow",
+        "rhythm": "m",
+        "align": "start"
+    },
+    "style": {
+        "surface": "none",
+        "radius": "s",
+        "titleScale": "m",
+        "divider": "line",
+        "effect": "none"
+    },
+    "settings": {
+        "columns": "2"
+    }
+}

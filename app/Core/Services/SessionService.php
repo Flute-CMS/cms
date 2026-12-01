@@ -1,59 +1,94 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
+use Flute\Core\Cache\SWRQueue;
 use Flute\Core\Modules\Translation\Events\LangChangedEvent;
 use Flute\Core\Support\FluteRequest;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBag;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MetadataBag;
+use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 
 class SessionService implements SessionInterface
 {
+    private const IDLE_LIFETIME = 10800;
+
     private Session $session;
 
     private array $cookieOptions = [];
 
     private ?FluteRequest $request;
 
+    /** Session storage in use, see getDriver(). */
+    private string $driver = 'file';
+
     /**
-     * Set once the request explicitly closed the session (long-lived streams do
-     * this up front). Re-opening would re-acquire the session file lock and hold
-     * it until the response ends, freezing every other request from that browser.
+     * Set only by close() — the explicit "this request is done with the session"
+     * call long-lived streams make up front. Re-opening would re-acquire the
+     * session file lock and hold it until the response ends, freezing every other
+     * request from that browser. A plain save() does not latch it.
      */
     private bool $closed = false;
 
     /**
-     * SessionService constructor.
+     * Attributes as they were at close(). Symfony re-starts a saved session on
+     * the next read (and takes the file lock again), so after close() every
+     * accessor answers from this copy instead of touching the session.
+     *
+     * @var array<string, mixed>
      */
+    private array $closedData = [];
+
     public function __construct(EventDispatcher $eventDispatcher, ?FluteRequest $request = null)
     {
         $this->request = $request;
         $this->cookieOptions = $this->buildCookieOptions();
         $this->applyCookieConfiguration();
 
-        $this->session = new Session();
+        $this->session = $this->createSession();
         $this->setSessionLanguage();
 
         $this->listen($eventDispatcher);
+
+        $this->releaseForPrefetch();
     }
 
     /**
-     * Listen to change lang event.
+     * A prefetch only reads state (its cookies are dropped, see HeadersListener).
+     * Read the session and release the lock at once: with the native file handler
+     * a burst of hover/viewport prefetches otherwise holds the browser's session
+     * file for their whole render, and the real navigation queues behind them in
+     * whichever provider touches the session first (UIKit's template boot).
      */
+    private function releaseForPrefetch(): void
+    {
+        // Not $this->request: the container leaves that optional argument null.
+        $request = request();
+
+        if (!$request->isPrefetch() || !$request->isMethodSafe()) {
+            return;
+        }
+
+        if ($request->hasSessionCookie()) {
+            $this->session->start();
+        }
+
+        $this->close();
+    }
+
     public function listen(EventDispatcher $eventDispatcher): void
     {
         $eventDispatcher->addListener(LangChangedEvent::NAME, [$this, 'onLangChanged']);
     }
 
     /**
-     * Handle the LangChangedEvent.
-     *
-     * This method is used as event listener to update the session language when the application language is changed.
-     *
      * @param LangChangedEvent $event The LangChangedEvent instance.
      */
     public function onLangChanged(LangChangedEvent $event): void
@@ -61,17 +96,12 @@ class SessionService implements SessionInterface
         $this->set('lang', $event->getNewLang());
     }
 
-    /**
-     * Return flash bang
-     */
     public function getFlashBag(): FlashBagInterface
     {
-        return $this->session->getFlashBag();
+        // The Symfony session would re-start (and re-lock) on bag access after close().
+        return $this->closed ? new FlashBag() : $this->session->getFlashBag();
     }
 
-    /**
-     * Start the session.
-     */
     public function start(): bool
     {
         if ($this->closed) {
@@ -79,44 +109,41 @@ class SessionService implements SessionInterface
         }
 
         if (!$this->session->isStarted()) {
+            // Another SessionService in this process already owns PHP's session — it
+            // happens in worker mode when an instance built during boot outlives the
+            // pass. Hand the session over instead of letting Symfony throw
+            // "already started by PHP"; both instances read the same id from the cookie.
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                @session_write_close();
+            }
+
             $this->applyCookieConfiguration();
             $started = $this->session->start();
         } else {
             $started = true;
         }
 
-        if ($started) {
-            $this->touchSession();
-        }
-
         return $started;
     }
 
-    /**
-     * Set a session value.
-     *
-     * @param string $name The name of the session variable.
-     * @param mixed $value The value to store in the session.
-     */
-    public function set(string $name, $value): void
+    public function set(string $name, mixed $value): void
     {
         if ($this->closed) {
+            $this->closedData[$name] = $value;
+
             return;
         }
 
         $this->session->set($name, $value);
     }
 
-    /**
-     * Get a session value.
-     *
-     * @param string $name The name of the session variable.
-     * @param mixed|null $default The default value to return if the session variable is not set.
-     * @return mixed The value of the session variable or the default value.
-     */
-    public function get(string $name, $default = null): mixed
+    public function get(string $name, mixed $default = null): mixed
     {
         if ($this->closed) {
+            return array_key_exists($name, $this->closedData) ? $this->closedData[$name] : $default;
+        }
+
+        if ($this->nothingStored()) {
             return $default;
         }
 
@@ -124,22 +151,34 @@ class SessionService implements SessionInterface
     }
 
     /**
-     * Gets all session values.
+     * A visitor who sent no session cookie has nothing stored. Reading must not start a session for them:
+     * a started session puts Set-Cookie on the response, which keeps every guest page out of the page cache.
      */
+    private function nothingStored(): bool
+    {
+        return !$this->session->isStarted() && !request()->cookies->has($this->session->getName());
+    }
+
     public function all(): array
     {
-        return $this->closed ? [] : $this->session->all();
+        if ($this->closed) {
+            return $this->closedData;
+        }
+
+        return $this->nothingStored() ? [] : $this->session->all();
     }
 
     /**
-     * Check if a session variable exists.
-     *
      * @param string $name The name of the session variable.
      * @return bool True if the session variable exists, false otherwise.
      */
     public function has(string $name): bool
     {
-        return !$this->closed && $this->session->has($name);
+        if ($this->closed) {
+            return array_key_exists($name, $this->closedData);
+        }
+
+        return !$this->nothingStored() && $this->session->has($name);
     }
 
     /**
@@ -149,44 +188,36 @@ class SessionService implements SessionInterface
      */
     public function remove(string $name): mixed
     {
-        return $this->closed ? null : $this->session->remove($name);
+        if ($this->closed) {
+            $value = $this->closedData[$name] ?? null;
+            unset($this->closedData[$name]);
+
+            return $value;
+        }
+
+        return $this->session->remove($name);
     }
 
-    /**
-     * Clear all session variables.
-     */
     public function clear(): void
     {
         $this->session->clear();
     }
 
-    /**
-     * Get the session ID.
-     */
     public function getId(): string
     {
         return $this->session->getId();
     }
 
-    /**
-     * Set the session ID.
-     */
     public function setId(string $id): void
     {
         $this->session->setId($id);
     }
 
-    /**
-     * Get the session name.
-     */
     public function getName(): string
     {
         return $this->session->getName();
     }
 
-    /**
-     * Set the session name.
-     */
     public function setName(string $name): void
     {
         $this->session->setName($name);
@@ -208,21 +239,40 @@ class SessionService implements SessionInterface
         return $this->session->migrate($destroy, $lifetime);
     }
 
-    /**
-     * Save and close the session.
-     */
     public function save(): void
     {
         if ($this->closed) {
             return;
         }
 
-        $this->closed = true;
         $this->session->save();
     }
 
     /**
-     * True once save() ran: the data is still readable in memory, but the
+     * Flush and release the session lock for the rest of this request. Long-lived
+     * streams call this before their first byte: every other request from the same
+     * browser stays blocked on the session file until the stream ends otherwise.
+     * Data written before the call stays readable in memory; later writes are not
+     * persisted.
+     */
+    public function close(): void
+    {
+        if ($this->closed) {
+            return;
+        }
+
+        $this->closed = true;
+
+        if ($this->session->isStarted()) {
+            $this->closedData = $this->session->all();
+            $this->session->save();
+        } elseif (session_status() === PHP_SESSION_ACTIVE) {
+            @session_write_close();
+        }
+    }
+
+    /**
+     * True once close() ran: the data is still readable in memory, but the
      * session must not be re-opened for the rest of this request.
      */
     public function isClosed(): bool
@@ -238,41 +288,26 @@ class SessionService implements SessionInterface
         $this->session->replace($attributes);
     }
 
-    /**
-     * Check if the session has started.
-     */
     public function isStarted(): bool
     {
         return $this->session->isStarted();
     }
 
-    /**
-     * Register a session bag.
-     */
     public function registerBag(SessionBagInterface $bag): void
     {
         $this->session->registerBag($bag);
     }
 
-    /**
-     * Get a session bag.
-     */
     public function getBag(string $name): SessionBagInterface
     {
         return $this->session->getBag($name);
     }
 
-    /**
-     * Get the session metadata bag.
-     */
     public function getMetadataBag(): MetadataBag
     {
         return $this->session->getMetadataBag();
     }
 
-    /**
-     * Sets the session language
-     */
     protected function setSessionLanguage(): void
     {
         $availableLanguages = app('lang.available');
@@ -283,10 +318,57 @@ class SessionService implements SessionInterface
         } else {
             $lang = in_array($defaultLanguage, (array) $availableLanguages, true)
                 ? $defaultLanguage
-                : substr(request()->getPreferredLanguage((array) $availableLanguages), 0, 2);
+                : substr((string) request()->getPreferredLanguage((array) $availableLanguages), 0, 2);
         }
 
         app()->setLang($lang);
+    }
+
+    /**
+     * The storage actually in use: 'redis', 'memcached' or 'file'. Diagnostics
+     * report this, not the configured wish.
+     */
+    public function getDriver(): string
+    {
+        return $this->driver;
+    }
+
+    private function createSession(): Session
+    {
+        [$this->driver, $handler] = SessionHandlerResolver::resolve(
+            (string) config('app.session.driver', 'auto'),
+            (string) config('cache.driver', 'file'),
+            config('cache.client'),
+            (string) ( config('app.session.redis_prefix') ?? config('cache.namespace', 'flute') . '_sess:' ),
+            $this->savePath(),
+        );
+
+        // Symfony stamps `_sf2_meta` every second by default, which changes the data
+        // on every request and defeats lazy_write. Nothing here reads that stamp.
+        $storage = new NativeSessionStorage(['gc_probability' => 0], $handler, new MetadataBag('_sf2_meta', 86_400));
+
+        // `gc_probability` 0: PHP would collect old sessions inside session_start(): one visitor in a hundred waits for a scan
+        // of every session file. The same odds, after the response is sent — and at most once in ten minutes: on a
+        // busy site one request in a hundred is a scan of every session file several times a second.
+        if (random_int(1, 100) === 1) {
+            $stamp = $this->savePath() . '/.gc';
+
+            SWRQueue::queue('session.gc', static function () use ($handler, $stamp): void {
+                if ((int) @filemtime($stamp) > ( time() - 600 )) {
+                    return;
+                }
+
+                @touch($stamp);
+                $handler->gc((int) ini_get('session.gc_maxlifetime'));
+            });
+        }
+
+        return new Session($storage);
+    }
+
+    private function savePath(): string
+    {
+        return rtrim((string) ( config('app.session.save_path') ?: storage_path('framework/sessions') ), '/\\');
     }
 
     /**
@@ -294,6 +376,14 @@ class SessionService implements SessionInterface
      */
     private function applyCookieConfiguration(): void
     {
+        // PHP refuses both calls below once a session is active and raises a warning
+        // the error handler turns into an exception. Reachable whenever one process
+        // serves several requests (FrankenPHP workers), where an already-started
+        // session is normal rather than a bug.
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            return;
+        }
+
         $options = $this->cookieOptions;
         $this->applyStorageConfiguration($options);
 
@@ -312,7 +402,7 @@ class SessionService implements SessionInterface
     }
 
     /**
-     * Keep app sessions out of the shared PHP session directory and align GC with auth lifetime.
+     * Align GC (file sessions) and TTL (Redis/Memcached) with the auth lifetime.
      */
     private function applyStorageConfiguration(array $options): void
     {
@@ -320,17 +410,7 @@ class SessionService implements SessionInterface
             return;
         }
 
-        $savePath = (string) ( config('app.session.save_path') ?: storage_path('framework/sessions') );
-        if ($savePath !== '' && !is_dir($savePath)) {
-            @mkdir($savePath, 0775, true);
-        }
-
-        if ($savePath !== '' && is_dir($savePath) && is_writable($savePath)) {
-            ini_set('session.save_path', $savePath);
-        }
-
-        $gcMaxLifetime = $this->resolveGcMaxLifetime((int) $options['lifetime']);
-        ini_set('session.gc_maxlifetime', (string) $gcMaxLifetime);
+        ini_set('session.gc_maxlifetime', (string) $this->resolveGcMaxLifetime((int) $options['lifetime']));
     }
 
     private function resolveGcMaxLifetime(int $sessionLifetime): int
@@ -339,41 +419,10 @@ class SessionService implements SessionInterface
             return $sessionLifetime;
         }
 
-        $rememberDuration = config('auth.remember_me') ? config('auth.remember_me_duration') : null;
-        if (is_int($rememberDuration) || is_string($rememberDuration) && ctype_digit($rememberDuration)) {
-            return max(1440, (int) $rememberDuration);
-        }
-
-        return max(1440, (int) ini_get('session.gc_maxlifetime'));
+        // A long sign-in is the remember token's job; a plain session ends when the browser closes or sits idle.
+        return max(self::IDLE_LIFETIME, (int) ini_get('session.gc_maxlifetime'));
     }
 
-    /**
-     * Touch the session to avoid aggressive GC dropping CSRF tokens on some hosts.
-     */
-    private function touchSession(): void
-    {
-        if (!$this->session->isStarted()) {
-            return;
-        }
-
-        $now = time();
-        $lastTouch = (int) $this->session->get('_flute_last_activity', 0);
-        $gcMaxLifetime = (int) ini_get('session.gc_maxlifetime');
-
-        if ($gcMaxLifetime <= 0) {
-            $gcMaxLifetime = 1440;
-        }
-
-        $touchInterval = max(30, (int) floor($gcMaxLifetime / 2));
-
-        if ($lastTouch === 0 || ( $now - $lastTouch ) >= $touchInterval) {
-            $this->session->set('_flute_last_activity', $now);
-        }
-    }
-
-    /**
-     * Build cookie options from config and request context.
-     */
     private function buildCookieOptions(): array
     {
         $sessionConfig = (array) config('app.session', []);
@@ -385,26 +434,49 @@ class SessionService implements SessionInterface
             ? $secureFlag
             : ( $this->request?->isSecure() ?? false ) || $appScheme === 'https';
 
-        $sameSite = $sessionConfig['same_site'] ?? 'Lax';
-        $allowedSameSite = ['Lax', 'Strict', 'None'];
-        $sameSite = in_array($sameSite, $allowedSameSite, true) ? $sameSite : 'Lax';
+        $sameSite = $this->normalizeSameSite($sessionConfig['same_site'] ?? 'Lax');
+        if ($sameSite === 'None') {
+            $secure = true;
+        }
+
+        $name = $sessionConfig['name'] ?? 'flute_session';
+        $name = is_string($name) && preg_match('/^[A-Za-z0-9,-]+$/', $name) ? $name : 'flute_session';
+
+        $path = $sessionConfig['path'] ?? '/';
+        $path = is_string($path) && $path !== '' ? $path : '/';
+
+        $domain = $sessionConfig['domain'] ?? null;
+        $domain = is_string($domain) && $domain !== '' ? $domain : null;
 
         $lifetime = $sessionConfig['lifetime'] ?? 0;
-        if ((int) $lifetime <= 0 && config('auth.remember_me')) {
-            $rememberDuration = config('auth.remember_me_duration');
-            if (is_int($rememberDuration) || is_string($rememberDuration) && ctype_digit($rememberDuration)) {
-                $lifetime = (int) $rememberDuration;
+        $lifetime =
+            ( is_int($lifetime) || is_string($lifetime) && ctype_digit($lifetime) ) && (int) $lifetime > 0
+                ? (int) $lifetime
+                : 0;
+
+        return [
+            'name' => $name,
+            'lifetime' => $lifetime,
+            'path' => $path,
+            'domain' => $domain,
+            'secure' => $secure,
+            'httponly' => is_bool($sessionConfig['http_only'] ?? null) ? $sessionConfig['http_only'] : true,
+            'samesite' => $sameSite,
+        ];
+    }
+
+    private function normalizeSameSite(mixed $sameSite): string
+    {
+        if (!is_string($sameSite)) {
+            return 'Lax';
+        }
+
+        foreach (['Lax', 'Strict', 'None'] as $allowed) {
+            if (strcasecmp($sameSite, $allowed) === 0) {
+                return $allowed;
             }
         }
 
-        return [
-            'name' => $sessionConfig['name'] ?? 'flute_session',
-            'lifetime' => (int) $lifetime,
-            'path' => $sessionConfig['path'] ?? '/',
-            'domain' => $sessionConfig['domain'] ?? null,
-            'secure' => $secure,
-            'httponly' => $sessionConfig['http_only'] ?? true,
-            'samesite' => $sameSite,
-        ];
+        return 'Lax';
     }
 }

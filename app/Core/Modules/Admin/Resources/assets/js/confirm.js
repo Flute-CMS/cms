@@ -1,8 +1,21 @@
+// @ts-check
 /**
  * Confirmation dialog management
  */
+/**
+ * @typedef {'close'|'confirm'|'cancel'} AdminConfirmSlot
+ * @typedef {{
+ *   message?: string|null, title?: string, confirmText?: string, cancelText?: string, type?: string,
+ *   actionKey?: string|null, withoutTrigger?: unknown, onConfirm?: () => void, onCancel?: () => void,
+ * }} AdminConfirmOptions
+ * @typedef {{
+ *   message?: string, title?: string, confirmText?: string, cancelText?: string, type?: string,
+ *   actionKey?: string, action?: string, originalRequestData?: Record<string, any>, withoutTrigger?: unknown,
+ * }} AdminConfirmRequest
+ */
 class ConfirmationManager {
     constructor() {
+        /** @type {Record<string, { buttonClass: string, iconClass: string }>} */
         this.confirmTypes = {
             accent: {
                 buttonClass: 'btn-accent',
@@ -31,33 +44,63 @@ class ConfirmationManager {
         };
 
         this.confirmedActions = new Set();
+        // Replaces jQuery's 'click.confirm' namespace: each slot remembers the
+        // exact nodes/handler we bound, so detaching never touches foreign listeners.
+        /** @type {Record<AdminConfirmSlot, { elements: Element[], handler: () => void }|null>} */
+        this.handlers = { close: null, confirm: null, cancel: null };
         this.initConfirmEvents();
     }
 
+    /**
+     * @param {AdminConfirmSlot} slot
+     * @param {(Element|null)[]} elements
+     * @param {(() => void)|null} handler
+     */
+    setHandler(slot, elements, handler) {
+        const previous = this.handlers[slot];
+        if (previous) {
+            previous.elements.forEach((el) =>
+                el.removeEventListener('click', previous.handler),
+            );
+        }
+
+        const targets = /** @type {Element[]} */ ((elements || []).filter(Boolean));
+        this.handlers[slot] = handler ? { elements: targets, handler } : null;
+
+        if (handler) {
+            targets.forEach((el) => el.addEventListener('click', handler));
+        }
+    }
+
     initConfirmEvents() {
-        $(document).on('click', '[hx-flute-confirm]', (event) => {
+        document.addEventListener('click', (event) => {
+            const triggerElement =
+                event.target instanceof Element
+                    ? event.target.closest('[hx-flute-confirm]')
+                    : null;
+            if (!triggerElement) return;
+
             event.preventDefault();
 
-            const $triggerElement = $(event.currentTarget);
-            let confirmMessage = $triggerElement.attr('hx-flute-confirm');
+            let confirmMessage = triggerElement.getAttribute('hx-flute-confirm');
             const confirmType =
-                $triggerElement.attr('hx-flute-confirm-type') || 'error';
+                triggerElement.getAttribute('hx-flute-confirm-type') || 'error';
 
-            // Replace {count} placeholder with bulk selection count
             if (confirmMessage && confirmMessage.includes('{count}')) {
-                const bulkBar = $triggerElement.closest('[data-bulk-table]');
-                const count = bulkBar.length
-                    ? bulkBar.find('.bulk-selected-count').text() || '0'
-                    : '0';
+                const bulkBar = triggerElement.closest('[data-bulk-table]');
+                const countEl = bulkBar
+                    ? bulkBar.querySelector('.bulk-selected-count')
+                    : null;
+                const count = (countEl ? countEl.textContent : '') || '0';
                 confirmMessage = confirmMessage.replace('{count}', count);
             }
-            const actionKey = $triggerElement.attr('hx-flute-action-key');
-            const withoutTrigger = $triggerElement.attr(
+            const actionKey = triggerElement.getAttribute('hx-flute-action-key');
+            const withoutTrigger = triggerElement.getAttribute(
                 'hx-flute-without-trigger',
             );
 
             if (actionKey && this.confirmedActions.has(actionKey)) {
-                htmx.trigger($triggerElement[0], 'confirmed');
+                htmx?.trigger(triggerElement, 'confirmed');
                 return;
             }
 
@@ -70,7 +113,7 @@ class ConfirmationManager {
                     if (actionKey) {
                         this.confirmedActions.add(actionKey);
                     }
-                    htmx.trigger($triggerElement[0], 'confirmed');
+                    htmx?.trigger(triggerElement, 'confirmed');
                 },
                 onCancel: () => {
                     if (actionKey) {
@@ -80,7 +123,8 @@ class ConfirmationManager {
             });
         });
 
-        document.addEventListener('confirm', (event) => {
+        document.addEventListener('confirm', (evt) => {
+            const event = /** @type {CustomEvent<AdminConfirmRequest[] & { elt?: Element }>} */ (evt);
             const {
                 message,
                 title,
@@ -120,6 +164,7 @@ class ConfirmationManager {
         });
     }
 
+    /** @param {AdminConfirmOptions} options */
     showConfirmDialog(options) {
         const {
             message,
@@ -135,80 +180,105 @@ class ConfirmationManager {
         const currentType =
             this.confirmTypes[type] || this.confirmTypes['error'];
 
-        $('#confirmation-dialog-message').text(message);
+        const messageEl = document.getElementById('confirmation-dialog-message');
+        if (messageEl) messageEl.textContent = message ?? '';
 
-        let $confirmButton = $('#confirmation-dialog-confirm');
-        let $cancelButton = $('#confirmation-dialog-cancel');
-        let $title = $('#confirmation-dialog-title');
-        
-        $('#confirmation-dialog').find('.modal__close').off('click.confirm');
+        const confirmButton = document.getElementById('confirmation-dialog-confirm');
+        const cancelButton = document.getElementById('confirmation-dialog-cancel');
+        const titleEl = document.getElementById('confirmation-dialog-title');
+        const dialog = document.getElementById('confirmation-dialog');
+        const closeButtons = dialog
+            ? Array.from(dialog.querySelectorAll('.modal__close'))
+            : [];
 
-        $confirmButton.removeClass(
-            'btn-accent btn-primary btn-error btn-warning btn-info',
-        );
-        $confirmButton.addClass(currentType.buttonClass);
+        this.setHandler('close', [], null);
 
-        if (confirmText) {
-            $confirmButton.attr('old-text', $confirmButton.text());
-            $confirmButton.text(confirmText);
+        if (confirmButton) {
+            confirmButton.classList.remove(
+                'btn-accent',
+                'btn-primary',
+                'btn-error',
+                'btn-warning',
+                'btn-info',
+            );
+            confirmButton.classList.add(currentType.buttonClass);
+
+            if (confirmText) {
+                confirmButton.setAttribute('old-text', confirmButton.textContent);
+                confirmButton.textContent = confirmText;
+            }
+
+            if (withoutTrigger) {
+                confirmButton.style.display = 'none';
+            }
         }
 
-        if (withoutTrigger) {
-            $confirmButton.hide();
+        const iconContainer = document.getElementById('confirmation-dialog-icon');
+        if (iconContainer) {
+            Array.from(iconContainer.children).forEach((el) => {
+                /** @type {HTMLElement} */ (el).style.display = 'none';
+            });
+            iconContainer
+                .querySelectorAll('.' + currentType.iconClass)
+                .forEach((el) => {
+                    /** @type {HTMLElement} */ (el).style.display = '';
+                });
         }
 
-        let $iconContainer = $('#confirmation-dialog-icon');
-        $iconContainer.children().hide();
-        $iconContainer.find('.' + currentType.iconClass).show();
-
-        if (cancelText) {
-            $cancelButton.attr('old-text', $cancelButton.text());
-            $cancelButton.text(cancelText);
+        if (cancelText && cancelButton) {
+            cancelButton.setAttribute('old-text', cancelButton.textContent);
+            cancelButton.textContent = cancelText;
         }
 
-        if (title) {
-            $title.attr('old-text', $title.text());
-            $title.text(title);
+        if (title && titleEl) {
+            titleEl.setAttribute('old-text', titleEl.textContent);
+            titleEl.textContent = title;
         }
 
-        openModal('confirmation-dialog');
+        callModal('openModal', 'confirmation-dialog');
 
         let confirmHandled = false;
         let cancelHandled = false;
-        
+
         const resetConfirmState = () => {
-            if (confirmText) $confirmButton.text($confirmButton.attr('old-text'));
-            if (cancelText) $cancelButton.text($cancelButton.attr('old-text'));
-            if (title) $title.text($title.attr('old-text'));
-            
-            if (withoutTrigger) {
-                $confirmButton.show();
+            if (confirmText && confirmButton) {
+                confirmButton.textContent = confirmButton.getAttribute('old-text') ?? '';
             }
-            
+            if (cancelText && cancelButton) {
+                cancelButton.textContent = cancelButton.getAttribute('old-text') ?? '';
+            }
+            if (title && titleEl) {
+                titleEl.textContent = titleEl.getAttribute('old-text') ?? '';
+            }
+
+            if (withoutTrigger && confirmButton) {
+                confirmButton.style.display = '';
+            }
+
             confirmHandled = false;
             cancelHandled = false;
-            
-            $confirmButton.off('click');
-            $cancelButton.off('click');
-            $('#confirmation-dialog').find('.modal__close').off('click.confirm');
+
+            this.setHandler('confirm', [], null);
+            this.setHandler('cancel', [], null);
+            this.setHandler('close', [], null);
         };
 
-        $('#confirmation-dialog').find('.modal__close').on('click.confirm', () => {
+        this.setHandler('close', closeButtons, () => {
             if (typeof onCancel === 'function') {
                 onCancel();
             }
-            
+
             setTimeout(resetConfirmState, 300);
         });
 
-        $confirmButton.off('click').on('click', () => {
+        this.setHandler('confirm', [confirmButton], () => {
             if (confirmHandled) return;
             confirmHandled = true;
 
-            $confirmButton.off('click');
-            $cancelButton.off('click');
+            this.setHandler('confirm', [], null);
+            this.setHandler('cancel', [], null);
 
-            closeModal('confirmation-dialog');
+            callModal('closeModal', 'confirmation-dialog');
 
             if (typeof onConfirm === 'function') {
                 onConfirm();
@@ -217,14 +287,14 @@ class ConfirmationManager {
             setTimeout(resetConfirmState, 300);
         });
 
-        $cancelButton.off('click').on('click', () => {
+        this.setHandler('cancel', [cancelButton], () => {
             if (cancelHandled) return;
             cancelHandled = true;
 
-            $confirmButton.off('click');
-            $cancelButton.off('click');
+            this.setHandler('confirm', [], null);
+            this.setHandler('cancel', [], null);
 
-            closeModal('confirmation-dialog');
+            callModal('closeModal', 'confirmation-dialog');
 
             if (typeof onCancel === 'function') {
                 onCancel();
@@ -234,6 +304,12 @@ class ConfirmationManager {
         });
     }
 
+    /**
+     * @param {Element} yoyoComponent
+     * @param {string|undefined} action
+     * @param {string|undefined} actionKey
+     * @param {Record<string, any>|undefined} originalRequestData
+     */
     handleYoyoConfirmation(
         yoyoComponent,
         action,
@@ -258,15 +334,14 @@ class ConfirmationManager {
                 requestData['confirmed_action'] = actionKey;
             }
 
+            /** @type {Record<string, string>} */
             const headers = {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-HX-Request': 'true',
                 'HX-Target': 'screen-container',
                 'HX-Trigger': 'screen-container-1',
-                'X-Csrf-Token': document
-                    .querySelector('meta[name="csrf-token"]')
-                    ?.getAttribute('content') ?? '',
+                'X-Csrf-Token': /** @type {FluteBridge} */ (window.Flute).csrf(),
             };
 
             const componentName = yoyoComponent.getAttribute('yoyo:name');
@@ -285,14 +360,20 @@ class ConfirmationManager {
                 : null;
 
             if (targetSelector) {
+                const yoyo = /** @type {AdminYoyo} */ (window.Yoyo);
+                const engine = /** @type {NonNullable<Window['htmx']>} */ (window.YoyoEngine);
                 const xhr = new XMLHttpRequest();
-                xhr.open('POST', Yoyo.url, true);
-
-                Object.keys(headers).forEach((key) => {
-                    xhr.setRequestHeader(key, headers[key]);
-                });
+                let restarts = 0;
+                const post = () => {
+                    xhr.open('POST', yoyo.url, true);
+                    Object.keys(headers).forEach((key) => {
+                        xhr.setRequestHeader(key, headers[key]);
+                    });
+                    xhr.send(formData);
+                };
 
                 xhr.onload = () => {
+                    if (window.FluteElevation?.restartRetry(xhr, restarts++, 'POST', yoyo.url, post)) return;
                     if (xhr.status >= 200 && xhr.status < 300) {
                         const newCsrfToken = xhr.getResponseHeader('X-CSRF-Token');
                         if (newCsrfToken) {
@@ -302,7 +383,7 @@ class ConfirmationManager {
                             }
                         }
 
-                        htmx.trigger(document.body, 'htmx:afterRequest', {
+                        htmx?.trigger(document.body, 'htmx:afterRequest', {
                             target: yoyoComponent,
                             xhr: xhr,
                         });
@@ -319,7 +400,7 @@ class ConfirmationManager {
                                     const triggers = JSON.parse(triggerHeader);
                                     Object.keys(triggers).forEach(
                                         (eventName) => {
-                                            htmx.trigger(
+                                            htmx?.trigger(
                                                 document.body,
                                                 eventName,
                                                 triggers[eventName],
@@ -327,20 +408,20 @@ class ConfirmationManager {
                                         },
                                     );
                                 } catch (e) {
-                                    htmx.trigger(document.body, triggerHeader);
+                                    htmx?.trigger(document.body, triggerHeader);
                                 }
                             }
                         }
 
                         const emitHeader = xhr.getResponseHeader('yoyo-emit');
                         if (emitHeader) {
-                            Yoyo.processEmitEvents(yoyoComponent, emitHeader);
+                            yoyo.processEmitEvents(yoyoComponent, emitHeader);
                         }
 
                         const browserEventsHeader =
                             xhr.getResponseHeader('yoyo-browser-event');
                         if (browserEventsHeader) {
-                            Yoyo.processBrowserEvents(browserEventsHeader);
+                            yoyo.processBrowserEvents(browserEventsHeader);
                         }
 
                         if (xhr.responseText.trim() !== '') {
@@ -354,20 +435,26 @@ class ConfirmationManager {
                                 // Re-query the new element (outerHTML detaches the old node)
                                 const newComponent = document.querySelector(targetSelector);
                                 if (newComponent) {
-                                    YoyoEngine.trigger(newComponent, action);
-                                    htmx.process(newComponent);
+                                    engine.trigger(newComponent, action);
+                                    htmx?.process(newComponent);
                                 }
                             }
                         } else {
-                            YoyoEngine.trigger(yoyoComponent, action);
-                            htmx.trigger(document.body, 'htmx:afterSwap', {
+                            engine.trigger(yoyoComponent, action);
+                            htmx?.trigger(document.body, 'htmx:afterSwap', {
                                 target: yoyoComponent,
                             });
                         }
+                    } else {
+                        htmx?.trigger(document.body, 'htmx:responseError', {
+                            target: yoyoComponent,
+                            xhr: xhr,
+                            requestConfig: { verb: 'post', path: yoyo.url },
+                        });
                     }
                 };
 
-                xhr.send(formData);
+                post();
             }
         } catch (error) {
             console.error('Error in YoYo confirmation handling:', error);

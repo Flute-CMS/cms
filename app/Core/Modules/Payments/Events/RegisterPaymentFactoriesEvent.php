@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Events;
 
 use Symfony\Contracts\EventDispatcher\Event;

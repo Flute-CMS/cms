@@ -3,7 +3,7 @@
 return [
     'title' => 'Zaxira nusxalari',
     'description' => 'Modullar, mavzular va CMS zaxira nusxalarini boshqarish',
-
+    'summary' => 'Zaxira nusxalar: :total, umumiy hajmi :size. Serverdan tashqarida saqlash uchun birini yuklab oling.',
     'table' => [
         'type' => 'Turi',
         'name' => 'Nomi',
@@ -12,25 +12,24 @@ return [
         'date' => 'Yaratilgan',
         'actions' => 'Amallar',
         'empty' => 'Hali zaxira nusxalari yo\'q',
+        'empty_hint' => 'Flute\'ni yangilash yoki modul o\'rnatishdan oldin zaxira nusxa yarating. Tiklash bir bosishda amalga oshiriladi.',
     ],
-
     'types' => [
         'module' => 'Modul',
         'theme' => 'Mavzu',
         'modules' => 'Barcha modullar',
         'themes' => 'Barcha mavzular',
         'cms' => 'CMS',
-        'full' => 'To\'liq zaxira',
+        'full' => 'Fayllar va ma\'lumotlar bazasi',
         'vendor' => 'Vendor',
         'composer' => 'Composer',
     ],
-
     'metrics' => [
         'total_backups' => 'Jami zaxira nusxalari',
         'total_size' => 'Umumiy hajm',
     ],
-
     'actions' => [
+        'create' => 'Zaxira nusxa yaratish',
         'backup_module' => 'Modulni zaxiralash',
         'backup_theme' => 'Mavzuni zaxiralash',
         'backup_all_modules' => 'Barcha modullarni zaxiralash',
@@ -43,25 +42,51 @@ return [
         'refresh' => 'Yangilash',
         'create_backup' => 'Zaxira nusxasini yaratish',
     ],
-
+    'targets' => [
+        'full' => 'Butun sayt: dvijok, modullar, mavzular, sozlamalar, yopiq yuklamalar va ma\'lumotlar bazasi dumpi',
+        'cms' => 'Faqat dvijok va sozlamalar, modullar va mavzularsiz',
+        'modules' => 'Barcha modullar',
+        'themes' => 'Barcha mavzular',
+        'module' => 'Bitta modul',
+        'theme' => 'Bitta mavzu',
+    ],
+    'fields' => [
+        'target' => [
+            'label' => 'Nimadan nusxa olinadi',
+            'help' => 'To\'liq zaxira nusxada ma\'lumotlar bazasining database.sql dumpi bo\'ladi, uni qo\'lda import qilasiz. Sayt va dvijok nusxalarida shifrlash kaliti va baza paroli bor: arxivni begonalarga bermang.',
+        ],
+        'module' => [
+            'label' => 'Modul',
+        ],
+        'theme' => [
+            'label' => 'Mavzu',
+        ],
+    ],
+    'filters' => [
+        'storage' => 'Saqlash joyi',
+        'storage_zip' => 'ZIP arxivi',
+        'storage_dir' => 'Katalog',
+    ],
     'modal' => [
         'backup_module_title' => 'Modul zaxira nusxasini yaratish',
         'backup_theme_title' => 'Mavzu zaxira nusxasini yaratish',
         'select_module' => 'Modulni tanlang',
         'select_theme' => 'Mavzuni tanlang',
     ],
-
     'confirmations' => [
         'backup_all_modules' => 'Barcha modullarni zaxiralashni xohlaysizmi?',
         'backup_all_themes' => 'Barcha mavzularni zaxiralashni xohlaysizmi?',
         'backup_cms' => 'CMS yadrosini zaxiralashni xohlaysizmi?',
         'backup_full' => 'To\'liq zaxira nusxasini yaratishni xohlaysizmi? Bu biroz vaqt olishi mumkin.',
         'delete' => 'Ushbu zaxira nusxasini o\'chirishni xohlaysizmi?',
+        'download' => 'To\'liq yoki asosiy zaxira nusxa ma\'lumotlar bazasi paroli va sayt kalitlarini o\'z ichiga oladi. Faylni maxfiy saqlang.',
         'restore' => 'Ushbu zaxira nusxasidan tiklashni xohlaysizmi? Joriy fayllar qayta yoziladi.',
     ],
-
     'messages' => [
         'backup_created' => 'Zaxira nusxasi yaratildi: :filename',
+        'backup_queued' => 'Zaxira nusxa yaratish boshlandi. U bir daqiqadan so\'ng ro\'yxatda paydo bo\'ladi.',
+        'backup_done' => 'Zaxira nusxa yaratildi.',
+        'restore_queued' => 'Tiklash navbatga qo\'yildi. U fonda bajariladi.',
         'backup_error' => 'Zaxiralash xatosi: :message',
         'backup_deleted' => 'Zaxira nusxasi o\'chirildi',
         'delete_error' => 'O\'chirish xatosi: :message',
@@ -69,8 +94,9 @@ return [
         'list_refreshed' => 'Ro\'yxat yangilandi',
         'restore_success' => 'Zaxira nusxasi muvaffaqiyatli tiklandi. Kesh tozalandi.',
         'restore_error' => 'Tiklash xatosi: :message',
+        'nothing_selected' => 'Hech narsa tanlanmagan.',
+        'bulk_deleted' => 'O\'chirildi: :done zaxira nusxa, o\'tkazib yuborildi: :skipped.',
     ],
-
     'errors' => [
         'module_not_found' => 'Modul topilmadi',
         'module_path_not_found' => 'Modul katalogi topilmadi',
@@ -82,5 +108,6 @@ return [
         'backup_not_found' => 'Zaxira nusxasi topilmadi',
         'cannot_determine_destination' => 'Tiklash manzilini aniqlab bo\'lmadi',
         'unknown_backup_type' => 'Noma\'lum zaxira nusxasi turi',
+        'restore_swap_failed' => 'Jildni almashtirib bo\'lmadi: joriy versiya o\'z joyida qoldirildi',
     ],
 ];

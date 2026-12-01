@@ -1,0 +1,11 @@
+{
+    "version": 3,
+    "sections": [
+        {"id": "ft-logo", "type": "shell.logo", "variant": "footer", "settings": {"region": "start"}},
+        {"id": "ft-socials", "type": "shell.socials", "variant": "default", "settings": {"region": "start"}},
+        {"id": "ft-links", "type": "shell.links", "variant": "default", "settings": {"region": "center"}},
+        {"id": "ft-copy", "type": "shell.copyright", "variant": "default", "settings": {"region": "end"}},
+        {"id": "ft-lang", "type": "shell.language", "variant": "footer", "settings": {"placement": "top-end", "region": "controls"}},
+        {"id": "ft-theme", "type": "shell.theme", "variant": "default", "settings": {"placement": "top-end", "region": "controls"}}
+    ]
+}

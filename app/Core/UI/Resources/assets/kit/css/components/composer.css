@@ -1,0 +1,154 @@
+@layer components {
+  /* --composer-fill: a host already on a --default tone sets a stronger one, or the field disappears into it */
+  .composer {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    container-type: inline-size;
+    border-radius: calc(var(--radius) * 2);
+    background-color: var(--composer-fill, var(--default));
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 2.5) calc(var(--spacing) * 2);
+    transition: background-color var(--motion-duration-base) var(--ease-out), box-shadow var(--motion-duration-base) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .composer:hover:not(:focus-within) {
+      background-color: var(--composer-fill-hover, var(--default-hover));
+    }
+  }
+
+  .composer:focus-within {
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+
+  .composer:has([aria-invalid="true"]) {
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+
+  .composer .textfield {
+    gap: 0;
+  }
+
+  .composer textarea {
+    --field-background: transparent;
+    --field-hover: transparent;
+    --field-focus: transparent;
+    --field-border: transparent;
+    --field-border-hover: transparent;
+    --field-border-focus: transparent;
+    --field-shadow: 0 0 #0000;
+    --focus: transparent;
+    field-sizing: content;
+    width: 100%;
+    min-height: calc(1lh + var(--spacing) * 2);
+    max-height: 14lh;
+    resize: none;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1.5);
+    overflow-y: auto;
+  }
+
+  @supports not (field-sizing: content) {
+    .composer textarea {
+      min-height: calc(4lh + var(--spacing) * 2);
+    }
+  }
+
+  .composer .textarea[data-invalid="true"],
+  .composer .textarea[data-invalid="true"]:focus {
+    outline: none;
+    box-shadow: none;
+    background-color: transparent;
+  }
+
+  .composer .field-error {
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+
+  .composer .field-error:empty {
+    display: none;
+  }
+
+  .composer__bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+  }
+
+  .composer > .composer__bar {
+    order: 2;
+  }
+
+  .composer .editor__preview {
+    min-height: 0;
+    background: none;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1.5);
+  }
+
+  @container (width < 30rem) {
+    .composer__tool[data-format],
+    .composer .editor__modes {
+      display: none;
+    }
+  }
+
+  .composer__tools {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 0.5);
+    margin-inline-end: auto;
+    min-width: 0;
+  }
+
+  .composer__tool {
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    border: 0;
+    border-radius: calc(var(--radius) * 1.5);
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-base) var(--ease-out), color var(--motion-duration-base) var(--ease-out);
+  }
+
+  .composer__tool svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .composer__tool:hover,
+  .composer__tool[aria-pressed="true"] {
+    background-color: var(--default-hover);
+    color: var(--foreground);
+  }
+
+  .composer__tool:is(:focus-visible, :has(:focus-visible)) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  .composer__counter {
+    flex: none;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .composer__counter[data-over] {
+    color: var(--danger);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .composer__bar > .button {
+    flex: none;
+  }
+}

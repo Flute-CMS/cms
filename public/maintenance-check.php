@@ -98,11 +98,21 @@ function flute_rrmdir(string $dir): void
         }
 
         $path = $dir . DIRECTORY_SEPARATOR . $item;
+
+        // Symlinks first: composer puts them in vendor/bin, and is_dir() follows
+        // them, so recursing would wipe the link target instead of the link.
+        if (is_link($path)) {
+            @unlink($path) || @rmdir($path);
+
+            continue;
+        }
+
         if (is_dir($path)) {
             flute_rrmdir($path);
 
             continue;
         }
+
         @unlink($path);
     }
 
@@ -138,23 +148,53 @@ function flute_try_restore_vendor(string $basePath, array $payload): bool
 
 // --- Main logic ---
 
-$maintenance = is_file($storageFlag) || is_file($publicFlag);
-if (!$maintenance) {
-    http_response_code(204);
-    exit;
-}
-
-// If vendor/autoload.php exists and composer is not running, the update
-// finished but the flag wasn't cleaned up. Clear immediately.
-if (is_file($vendorAutoload) && !flute_is_locked($lockPath)) {
+function flute_clear_flags(string $storageFlag, string $publicFlag): never
+{
     @unlink($storageFlag);
     @unlink($publicFlag);
     http_response_code(204);
     exit;
 }
 
+// An engine update holds the site through its journal, not the composer flags. A waiting page polls here, so the
+// poll is an incoming request like any other: it gets 503 and drives a step, or the update stalls once the admin
+// tab is gone. Same entry as public/index.php: the staged runner, never bootstrap/, which the update renames.
+$journal = json_decode((string) @file_get_contents($basePath . 'storage/app/update/journal.json'), true);
+$holding = ['switch', 'migrate', 'verify', 'finish', 'rollback', 'stuck'];
+if (is_array($journal) && ( $journal['format'] ?? null ) === 1 && in_array($journal['phase'] ?? null, $holding, true)) {
+    $runner = $basePath . 'storage/app/update/' . basename((string) ( $journal['paths']['runner'] ?? '' )) . '/update-runner.php';
+    if (!is_file($runner)) {
+        header('Retry-After: 30');
+        http_response_code(503);
+        exit;
+    }
+    require_once $runner;
+    if (FluteUpdateRunner::enterHttp($basePath)) {
+        exit;
+    }
+}
+
+$maintenance = is_file($storageFlag) || is_file($publicFlag);
+if (!$maintenance) {
+    http_response_code(204);
+    exit;
+}
+
 $payload = flute_payload($storageFlag);
 $age = flute_age($payload, $storageFlag, $publicFlag);
+
+// With vendor/ in place the flag only stands while its holder still works: a live
+// process, a held composer lock, or a forced flag after a failed vendor rollback.
+if (is_file($vendorAutoload)) {
+    $holderAlive = !empty($payload['pid']) && flute_process_alive((int) $payload['pid']);
+    if (empty($payload['force']) && ( $age > 1800 || !$holderAlive && !flute_is_locked($lockPath) )) {
+        flute_clear_flags($storageFlag, $publicFlag);
+    }
+
+    header('Retry-After: 10');
+    http_response_code(503);
+    exit;
+}
 $hardTimeout = 300; // 5 minutes
 
 $isStale = $age >= $hardTimeout;
@@ -168,23 +208,15 @@ if (!$isStale && $age >= 15 && !empty($payload['pid'])) {
 }
 
 if ($isStale && !flute_is_locked($lockPath)) {
-    $restored = flute_try_restore_vendor($basePath, $payload);
+    // Both former branches ended in the same check — a successful restore only
+    // matters because it makes autoload.php exist again.
+    flute_try_restore_vendor($basePath, $payload);
 
-    if ($restored && is_file($vendorAutoload)) {
-        @unlink($storageFlag);
-        @unlink($publicFlag);
-        http_response_code(204);
-        exit;
-    }
-
-    // Even without vendor restore, clear stale flags if autoload exists
     if (is_file($vendorAutoload)) {
-        @unlink($storageFlag);
-        @unlink($publicFlag);
-        http_response_code(204);
-        exit;
+        flute_clear_flags($storageFlag, $publicFlag);
     }
 }
 
+header('Retry-After: 30');
 http_response_code(503);
 exit;

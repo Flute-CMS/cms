@@ -1,0 +1,8 @@
+{
+    "name": "Gamma",
+    "description": "Clean fixture module Gamma: a soft dependency on Beta",
+    "version": "1.0.0",
+    "dependencies": {
+        "suggests": { "Beta": ">=1.0.0" }
+    }
+}

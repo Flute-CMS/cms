@@ -45,8 +45,24 @@
     font-size: var(--p);
     color: var(--text-200);
     margin: 0 auto;
+    overflow-wrap: anywhere;
 
     :root[data-theme=light] & {
         color: var(--text-400);
+    }
+}
+
+@media (max-width: 640px) {
+    #confirmation-dialog-content {
+        margin: 1rem 0;
+    }
+
+    #confirmation-dialog-message {
+        max-width: 100%;
+    }
+
+    .confirmation-dialog__icon > svg {
+        width: 42px;
+        height: 42px;
     }
 }

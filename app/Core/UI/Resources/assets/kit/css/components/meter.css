@@ -1,0 +1,108 @@
+@layer components {
+  .meter {
+    display: grid;
+    width: 100%;
+    gap: var(--spacing);
+    grid-template-areas: "label output" "track track";
+    grid-template-columns: 1fr auto;
+    --meter-fill: var(--accent);
+    [data-slot="label"] {
+      width: fit-content;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      grid-area: label;
+    }
+    .meter__output {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      font-variant-numeric: tabular-nums;
+      grid-area: output;
+    }
+    .meter__track {
+      position: relative;
+      overflow: hidden;
+      border-radius: calc(var(--radius) * 0.5);
+      background-color: var(--default);
+      grid-area: track;
+      height: calc(var(--spacing) * 2);
+    }
+    .meter__fill {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      height: 100%;
+      border-radius: calc(var(--radius) * 0.5);
+      background-color: var(--meter-fill);
+      transition: width var(--motion-duration-slow) var(--ease-out);
+      &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+          transition-property: none;
+          &::before, &::after {
+            transition-property: none;
+          }
+        }
+      }
+    }
+    &:disabled, &[data-disabled="true"], &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+      [data-slot="label"] {
+        opacity: 100%;
+      }
+    }
+  }
+  .meter--sm .meter__track {
+    height: var(--spacing);
+    border-radius: calc(var(--radius) * 0.25);
+  }
+  .meter--sm .meter__fill {
+    border-radius: calc(var(--radius) * 0.25);
+  }
+  .meter--lg .meter__track {
+    height: calc(var(--spacing) * 3);
+    border-radius: calc(var(--radius) * 0.75);
+  }
+  .meter--lg .meter__fill {
+    border-radius: calc(var(--radius) * 0.75);
+  }
+  .meter--default {
+    --meter-fill: var(--default-foreground);
+  }
+  .meter--accent {
+    --meter-fill: var(--accent);
+  }
+  .meter--success {
+    --meter-fill: var(--success);
+  }
+  .meter--warning {
+    --meter-fill: var(--warning);
+  }
+  .meter--danger {
+    --meter-fill: var(--danger);
+  }
+}
+
+/* The fill is a full-width bar cut to its share (`--fill`, set by the component): clip-path
+   moves no layout and keeps the rounded end, where a width or a scaleX would not. It fills in
+   from empty when it first appears and springs to a new value after a swap. */
+.meter__fill[style*="--fill"] {
+  width: 100%;
+  clip-path: inset(0 calc(100% - var(--fill)) 0 0 round calc(var(--radius) * 0.5));
+  transition: clip-path var(--motion-duration-slower) var(--motion-ease-pop);
+  animation: flute-fill-in var(--motion-duration-slower) var(--motion-ease-out) both;
+}
+
+@keyframes flute-fill-in {
+  from {
+    clip-path: inset(0 100% 0 0 round calc(var(--radius) * 0.5));
+  }
+}

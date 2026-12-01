@@ -3,111 +3,123 @@
 return [
     'title' => 'Přesměrování',
     'description' => 'Správa URL přesměrování s podmínkami',
-
     'fields' => [
+        'status_code' => [
+            'label' => 'Na jak dlouho',
+            'temporary' => 'Dočasně',
+            'permanent' => 'Trvale',
+            'help' => 'Trvalé přesměrování sdělí vyhledávačům, že se stránka přesunula natrvalo, a předá jí své hodnocení. Dočasné zvolte, pokud se plánujete vrátit zpět.',
+        ],
+        'conditions_toggle' => 'Jen v některých případech (podmínky)',
         'from_url' => [
             'label' => 'Z URL',
-            'placeholder' => '/stara-stranka',
-            'help' => 'URL cesta pro přesměrování (např. /stara-stranka)',
+            'placeholder' => '/old-page',
+            'help' => 'Cesta URL, ze které se přesměrovává (například /old-page)',
         ],
         'to_url' => [
             'label' => 'Na URL',
-            'placeholder' => '/nova-stranka',
-            'help' => 'Cílová URL pro přesměrování',
+            'placeholder' => '/new-page',
+            'help' => 'Cesta na tomto webu nebo úplná externí adresa',
         ],
         'conditions' => [
             'label' => 'Podmínky',
-            'help' => 'Volitelné podmínky, které musí být splněny pro aktivaci přesměrování',
         ],
         'condition_type' => [
             'label' => 'Typ',
-            'placeholder' => 'Vyberte typ podmínky',
         ],
         'condition_operator' => [
             'label' => 'Operátor',
-            'placeholder' => 'Vyberte operátor',
         ],
         'condition_value' => [
             'label' => 'Hodnota',
-            'placeholder' => 'Zadejte hodnotu',
+            'placeholder' => 'Hodnota k porovnání',
+        ],
+        'condition_name' => [
+            'label' => 'Název',
+            'placeholder' => 'Hlavička / cookie / parametr',
         ],
     ],
-
     'condition_types' => [
         'ip' => 'IP adresa',
         'cookie' => 'Cookie',
-        'referer' => 'Referrer',
+        'referer' => 'Referer',
         'request_method' => 'HTTP metoda',
         'user_agent' => 'User Agent',
         'header' => 'HTTP hlavička',
         'lang' => 'Jazyk',
+        'query' => 'Parametr dotazu',
     ],
-
     'operators' => [
         'equals' => 'Rovná se',
         'not_equals' => 'Nerovná se',
         'contains' => 'Obsahuje',
         'not_contains' => 'Neobsahuje',
     ],
-
+    'conditions' => [
+        'help' => 'Přesměrování se spustí, když odpovídá kterákoli skupina. Každá podmínka potřebuje hodnotu.',
+        'empty' => 'Žádné podmínky — přesměrování se spustí vždy.',
+        'group_title' => 'Musí platit všechny podmínky',
+        'always' => 'Vždy',
+        'and' => 'a',
+        'or' => 'nebo',
+        'groups' => 'skupin: :count',
+    ],
     'buttons' => [
         'add' => 'Přidat přesměrování',
-        'save' => 'Uložit',
         'edit' => 'Upravit',
         'delete' => 'Smazat',
-        'actions' => 'Akce',
         'add_condition_group' => 'Přidat skupinu podmínek',
         'add_condition' => 'Přidat podmínku',
-        'remove_condition' => 'Odstranit',
-        'clear_cache' => 'Vymazat cache',
+        'remove_condition' => 'Odebrat podmínku',
+        'remove_group' => 'Odebrat skupinu',
+        'clear_cache' => 'Vymazat mezipaměť',
     ],
-
     'messages' => [
         'save_success' => 'Přesměrování bylo úspěšně uloženo.',
         'update_success' => 'Přesměrování bylo úspěšně aktualizováno.',
         'delete_success' => 'Přesměrování bylo úspěšně smazáno.',
         'not_found' => 'Přesměrování nebylo nalezeno.',
-        'cache_cleared' => 'Cache přesměrování byla úspěšně vymazána.',
-        'route_conflict' => 'Upozornění: URL ":url" je v konfliktu s existující cestou ":route". Přesměrování nemusí fungovat, protože cesta má přednost.',
-        'from_url_required' => 'Pole «Z URL» je povinné.',
-        'to_url_required' => 'Pole «Na URL» je povinné.',
-        'same_urls' => 'URL «Z» a «Na» nemohou být stejné.',
+        'cache_cleared' => 'Mezipaměť přesměrování byla úspěšně vymazána.',
+        'from_url_required' => 'Pole „Z URL“ je povinné.',
+        'to_url_required' => 'Pole „Na URL“ je povinné.',
+        'same_urls' => 'Adresy „Z URL“ a „Na URL“ nemohou být stejné.',
+        'condition_incomplete' => 'Vyplňte hodnotu u každé podmínky nebo nepoužité řádky odeberte.',
+        'condition_value_invalid' => '„:value“ není platná hodnota pro „:type“.',
+        'condition_contradiction' => '„:type“ nemůže být zároveň „:first“ a „:second“ ve stejné skupině.',
     ],
-
+    'tabs' => [
+        'conditional' => 'S podmínkami',
+        'always' => 'Bez podmínek',
+        'issues' => 'Vyžadují pozornost',
+    ],
+    'status' => [
+        'ok' => 'Funkční',
+        'relative' => 'Cesta bez úvodního lomítka',
+        'relative_help' => 'Adresa se porovnává doslovně, takže cesta bez úvodního lomítka nikdy neodpovídá.',
+        'self' => 'Odkazuje samo na sebe',
+        'self_help' => 'Zdroj a cíl jsou stejná adresa, prohlížeč se zacyklí.',
+        'duplicate' => 'Nikdy se nespustí',
+        'duplicate_help' => 'Dřívější pravidlo na stejné adrese se spouští bez podmínek, takže na toto nedojde.',
+        'loop' => 'Smyčka přesměrování',
+        'loop_help' => 'Řetězec přesměrování vede zpět na tuto adresu.',
+        'shadow' => 'Překrývá stránku',
+        'shadow_help' => 'Na této adrese existuje skutečná stránka; při běžné návštěvě ji přesměrování nahradí.',
+    ],
     'empty' => [
         'title' => 'Zatím žádná přesměrování',
-        'sub' => 'Vytvořte první přesměrování pro správu přeposílání URL',
+        'sub' => 'Vytvořte první přesměrování a začněte spravovat URL adresy',
+        'docs' => 'Jak přesměrování fungují',
     ],
-
     'confirms' => [
         'delete' => 'Opravdu chcete smazat toto přesměrování? Tuto akci nelze vrátit zpět.',
     ],
-
     'table' => [
-        'from' => 'Z',
-        'to' => 'Na',
+        'rule' => 'Pravidlo',
         'conditions' => 'Podmínky',
-        'actions' => 'Akce',
+        'status' => 'Stav',
     ],
-
     'modal' => [
-        'create_title' => 'Vytvořit přesměrování',
-        'edit_title' => 'Upravit přesměrování',
-        'conditions_title' => 'Podmínky přesměrování',
-        'conditions_help' => 'Mezi skupinami podmínek se používá logika NEBO, uvnitř skupiny — A.',
-        'group_label' => 'Skupina :number',
-    ],
-
-    'settings' => [
-        'title' => 'Nastavení',
-        'cache_time' => [
-            'label' => 'Doba cache (sekundy)',
-            'help' => 'Jak dlouho jsou pravidla přesměrování ukládána do cache. Nastavte 0 pro deaktivaci.',
-            'placeholder' => '3600',
-        ],
-    ],
-
-    'alert' => [
-        'route_conflict_title' => 'Zjištěn konflikt cest',
+        'create_title' => 'Vytvoření přesměrování',
+        'edit_title' => 'Úprava přesměrování',
     ],
 ];

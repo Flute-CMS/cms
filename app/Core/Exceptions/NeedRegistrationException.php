@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Exceptions;
 
 use Exception;
@@ -16,6 +18,7 @@ class NeedRegistrationException extends Exception
     {
         $this->profile = $profile;
         $this->socialNetwork = $socialNetwork;
+        parent::__construct('Registration is required to finish the social login.');
     }
 
     public function getProfile(): Profile

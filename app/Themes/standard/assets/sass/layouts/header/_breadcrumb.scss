@@ -1,7 +1,37 @@
 .breadcrumb--navbar {
     display: none;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
     margin: 0 !important;
     border-radius: 0 !important;
+
+    .breadcrumb-back {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        color: var(--muted);
+        border-radius: var(--radius-full);
+        box-shadow: inset 0 0 0 1px var(--separator);
+        transition: color var(--duration-150) var(--motion-ease-standard), background-color var(--duration-150) var(--motion-ease-standard);
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            color: var(--foreground);
+            background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+    }
 
     .breadcrumb-links {
         column-gap: var(--space-xs);
@@ -16,7 +46,27 @@
     }
 
     .breadcrumb-text {
-        font-size: 13px;
+        font-size: 0.875rem;
+        color: var(--muted);
+    }
+
+    a.breadcrumb-text:hover,
+    a.breadcrumb-box:hover .breadcrumb-text {
+        color: var(--foreground);
+    }
+
+    [aria-current='page'] {
+        color: var(--foreground);
+        font-weight: var(--weight-medium);
+    }
+
+    .breadcrumb-title {
+        overflow: hidden;
+        font-size: 0.9375rem;
+        font-weight: var(--weight-semibold);
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 }
 
@@ -28,11 +78,11 @@
     height: 40px;
     padding: 0;
     border: none;
-    border-radius: var(--border05);
+    border-radius: var(--radius-4);
     background: transparent;
     color: var(--text-400);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard), border-color var(--duration-150) var(--motion-ease-standard), opacity var(--duration-150) var(--motion-ease-standard);
 
     &:hover {
         background: var(--transp-1);

@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Pakiety ozdób',
+        'description' => 'Zestawy ramek i efektów z Twojego własnego repozytorium lub archiwum; cenę ustalasz sam. Za prawa do obrazów odpowiada właściciel strony. Naciśnij „Aktualizuj pakiet”, gdy w źródle pojawią się nowe elementy.',
+    ],
+    'types' => [
+        'profile-frames' => 'Ramki profilowe',
+        'frames' => 'Ramki',
+        'effects' => 'Efekty',
+    ],
+    'stats' => [
+        'files' => 'Pliki na dysku',
+        'seeded' => 'W katalogu',
+    ],
+    'status' => [
+        'installed' => 'Zainstalowano',
+        'not_installed' => 'Nie zainstalowano',
+        'summary' => 'Elementy w katalogu: %seeded% (pobrano plików: %files%)',
+        'summary_new' => 'Jeszcze nie zainstalowano',
+    ],
+    'buttons' => [
+        'install' => 'Zainstaluj',
+        'sync' => 'Aktualizuj pakiet',
+        'items' => 'Otwórz elementy',
+    ],
+    'url' => [
+        'title' => 'Własny pakiet z linku do .zip',
+        'submit' => 'Pobierz i zainstaluj',
+        'fields' => [
+            'type' => 'Co jest w środku',
+            'name' => 'Nazwa pakietu',
+            'name_placeholder' => 'Moje ramki',
+            'url' => 'Link do archiwum',
+            'url_help' => 'Publiczny link do archiwum .zip z obrazami.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Ceny elementów',
+        'keep' => 'Zachowaj ceny',
+        'free' => 'Bezpłatne',
+        'set' => 'Ustaw cenę',
+        'amount' => 'Cena za każdy element',
+        'invalid' => 'Wpisz cenę jako liczbę.',
+        'updated' => 'Zaktualizowano cenę dla elementów: %count%.',
+    ],
+    'messages' => [
+        'installed' => 'Pakiet zaktualizowany: dodano %added%, pominięto %skipped%.',
+        'url_required' => 'Nazwa pakietu i adres URL są wymagane.',
+        'synced' => 'Pakiet zaktualizowany: pobrano %downloaded%, dodano %added%, już było %skipped%, nie udało się %failed%.',
+        'source_error' => 'Nie udało się połączyć ze źródłem: %error%',
+    ],
+    'source' => [
+        'repo' => 'Repozytorium Git',
+        'repo_help' => 'Repozytorium https na GitHub, GitLab lub Gitea/Codeberg. Obrazy są pobierane z poniższego folderu; prywatne repozytorium wymaga tokena dostępu.',
+        'branch' => 'Gałąź',
+        'path' => 'Folder w repozytorium',
+        'save' => 'Zapisz',
+        'reset' => 'Przywróć domyślne',
+        'token' => 'Token dostępu (dla prywatnych repozytoriów)',
+        'token_help' => 'Przechowywany zaszyfrowany, nigdy więcej nie jest wyświetlany. Pozostaw puste, aby zachować obecny.',
+        'token_set' => 'Token jest ustawiony',
+        'token_remove' => 'Usuń token',
+        'hint' => 'Skąd pochodzą obrazy',
+        'invalid_token' => 'Token dostępu zawiera niedozwolone znaki.',
+        'saved' => 'Źródło pakietu zapisane.',
+        'invalid_repo' => 'Adres URL repozytorium musi być publicznym linkiem https, np. https://github.com/owner/repo.',
+        'invalid_ref' => 'Gałąź lub folder zawiera niedozwolone znaki.',
+        'unresolvable' => 'Nie można rozpoznać hosta repozytorium.',
+        'private_address' => 'Host repozytorium wskazuje na prywatny adres.',
+        'bad_archive' => 'Pobrane archiwum repozytorium nie jest prawidłowym plikiem zip.',
+        'too_large' => 'Archiwum repozytorium jest zbyt duże.',
+        'download_failed' => 'Pobieranie repozytorium nie powiodło się: %error%',
+    ],
+];

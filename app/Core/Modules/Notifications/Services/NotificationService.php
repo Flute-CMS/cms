@@ -1,159 +1,26 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Notifications\Services;
 
 use Cycle\ORM\RepositoryInterface;
 use DateTimeImmutable;
+use DateTimeZone;
 use Flute\Core\Database\Entities\Notification;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Modules\Notifications\Services\Concerns\HandlesNotificationCache;
+use Flute\Core\Modules\Notifications\Services\Concerns\QueriesNotifications;
 use Throwable;
 
-/**
- * Class NotificationService
- *
- * Provides functionality for managing the current user's notifications.
- */
 class NotificationService
 {
-    /**
-     */
+    use HandlesNotificationCache;
+    use QueriesNotifications;
+
     protected ?RepositoryInterface $noteRepository = null;
 
     /**
-     * @var array
-     * Cache of all notifications.
-     */
-    protected array $cachedItems = [];
-
-    /**
-     * @var bool
-     * Flag indicating whether notifications have been loaded into the cache.
-     */
-    protected bool $cached = false;
-
-    /**
-     * @var array
-     * Cache of unread notifications.
-     */
-    protected array $cachedUnreadItems = [];
-
-    /**
-     * @var bool
-     * Flag indicating whether unread notifications have been loaded into the cache.
-     */
-    protected bool $unreadCached = false;
-
-    /**
-     * @var int|null
-     * Cache of the count of unread notifications.
-     */
-    protected ?int $cachedUnreadCount = null;
-
-    /**
-     * @var int|null
-     * Cache of the count of read notifications.
-     */
-    protected ?int $cachedReadCount = null;
-
-    /**
-     * @var int|null
-     * Cache of the total count of notifications.
-     */
-    protected ?int $cachedTotalCount = null;
-
-    /**
-     * @var array
-     * Cache of read notifications.
-     */
-    protected array $cachedReadItems = [];
-
-    /**
-     * @var bool
-     * Flag indicating whether read notifications have been loaded into the cache.
-     */
-    protected bool $readCached = false;
-
-    /**
-     * Get all notifications for the current user.
-     *
-     * @param bool $byDate - Split notifications by date.
-     *
-     * @return array List of notifications.
-     */
-    public function all(bool $byDate = false): array
-    {
-        if ($this->cached) {
-            return $byDate ? $this->splitByDate($this->cachedItems) : $this->cachedItems;
-        }
-
-        $items = Notification::query()
-            ->where(['user_id' => user()->id])
-            ->orderBy('createdAt', 'DESC')
-            ->fetchAll();
-
-        $this->cached = true;
-        $this->cachedItems = $items;
-
-        return $byDate ? $this->splitByDate($items) : $items;
-    }
-
-    /**
-     * Get all unread notifications for the current user.
-     *
-     * @param bool $byDate - Split notifications by date.
-     *
-     * @return array List of unread notifications.
-     */
-    public function unread(bool $byDate = false): array
-    {
-        if ($this->unreadCached) {
-            return $byDate ? $this->splitByDate($this->cachedUnreadItems) : $this->cachedUnreadItems;
-        }
-
-        $items = Notification::query()
-            ->where([
-                'user_id' => user()->id,
-                'viewed' => false,
-            ])
-            ->orderBy('createdAt', 'DESC')
-            ->fetchAll();
-
-        $this->unreadCached = true;
-        $this->cachedUnreadItems = $items;
-
-        return $byDate ? $this->splitByDate($items) : $items;
-    }
-
-    /**
-     * Get all read notifications for the current user.
-     *
-     * @param bool $byDate - Split notifications by date.
-     *
-     * @return array List of read notifications.
-     */
-    public function read(bool $byDate = false): array
-    {
-        if ($this->readCached) {
-            return $byDate ? $this->splitByDate($this->cachedReadItems) : $this->cachedReadItems;
-        }
-
-        $items = Notification::query()
-            ->where([
-                'user_id' => user()->id,
-                'viewed' => true,
-            ])
-            ->orderBy('createdAt', 'DESC')
-            ->fetchAll();
-
-        $this->readCached = true;
-        $this->cachedReadItems = $items;
-
-        return $byDate ? $this->splitByDate($items) : $items;
-    }
-
-    /**
-     * Create a text notification.
-     *
      * @param User $user The user to whom the notification is intended.
      * @param string $title The title of the notification.
      * @param string $content The content of the notification.
@@ -166,6 +33,7 @@ class NotificationService
         string $content,
         ?string $icon = null,
         ?string $url = null,
+        ?User $actor = null,
     ): void {
         $notification = new Notification();
         $notification->user = $user;
@@ -174,13 +42,41 @@ class NotificationService
         $notification->type = 'text';
         $notification->icon = $icon;
         $notification->url = $url;
+        $notification->setExtraData($this->actorExtra($actor));
         $this->create($notification);
+    }
+
+    /**
+     * The actor a notification is about, copied into extra_data: no per-row user loads, and it survives the actor's deletion.
+     *
+     * @param array<string, mixed> $extra Merged under the actor key.
+     * @return array<string, mixed>|null
+     */
+    private function actorExtra(?User $actor, array $extra = []): ?array
+    {
+        if ($actor === null) {
+            return $extra ?: null;
+        }
+
+        return $extra
+        + [
+            'actor' => [
+                'id' => $actor->id,
+                'name' => $actor->name,
+                'avatar' => $actor->getAvatarUrl(),
+                'frame' => $actor->getAvatarFrame(),
+                // Read by the recipient, not by the actor who is the viewer now.
+                'url' => $actor->hidden ? null : $actor->profileUrlForViewer(),
+                'online' => $actor->isOnline(),
+            ],
+        ];
     }
 
     /**
      * Create the same text notification for many users without hydrating users or notification entities.
      *
-     * @param array<int,int|string> $userIds
+     * @param array<int,mixed> $userIds
+     * @return int Inserted (sync path) or scheduled (queued path) recipients.
      */
     public function createTextNotificationsForUserIds(
         array $userIds,
@@ -194,7 +90,34 @@ class NotificationService
             return 0;
         }
 
-        $createdAt = ( new DateTimeImmutable() )->format('Y-m-d H:i:s');
+        $batchQueue = $this->batchQueue();
+        if ($batchQueue->shouldQueue(count($userIds))) {
+            return $batchQueue->dispatch($userIds, $title, $content, $icon, $url);
+        }
+
+        return $this->insertTextNotificationsForUserIds($userIds, $title, $content, $icon, $url);
+    }
+
+    /**
+     * Synchronous insert for a normalized id list, called per chunk by BatchNotificationJob; must never re-enter the queue decision.
+     *
+     * @param array<int,mixed> $userIds
+     */
+    public function insertTextNotificationsForUserIds(
+        array $userIds,
+        string $title,
+        string $content,
+        ?string $icon = null,
+        ?string $url = null,
+    ): int {
+        $userIds = $this->normalizeUserIds($userIds);
+        if (empty($userIds)) {
+            return 0;
+        }
+
+        // Raw insert bypasses the ORM's timezone handling: stamp UTC like the
+        // driver does, or a broadcast lands in the feed dated in the future.
+        $createdAt = ( new DateTimeImmutable('now', new DateTimeZone('UTC')) )->format('Y-m-d H:i:s');
         $title = strip_tags($title, '<b><i><strong><em>');
         $inserted = 0;
         $database = db();
@@ -238,8 +161,6 @@ class NotificationService
     }
 
     /**
-     * Create a notification with buttons.
-     *
      * @param User $user The user to whom the notification is intended.
      * @param string $title The title of the notification.
      * @param string $content The content of the notification.
@@ -253,20 +174,19 @@ class NotificationService
         string $content,
         array $buttons,
         ?string $icon = null,
+        ?User $actor = null,
     ): void {
         $notification = new Notification();
         $notification->user = $user;
         $notification->title = $title;
         $notification->content = $content;
         $notification->type = 'button';
-        $notification->setExtraData(['buttons' => $buttons]);
+        $notification->setExtraData($this->actorExtra($actor, ['buttons' => $buttons]));
         $notification->icon = $icon;
         $this->create($notification);
     }
 
     /**
-     * Create a notification with a file.
-     *
      * @param User $user The user to whom the notification is intended.
      * @param string $title The title of the notification.
      * @param string $content The content of the notification.
@@ -280,6 +200,7 @@ class NotificationService
         string $content,
         string $fileUrl,
         ?string $icon = null,
+        ?User $actor = null,
     ): void {
         $notification = new Notification();
         $notification->user = $user;
@@ -288,12 +209,11 @@ class NotificationService
         $notification->type = 'file';
         $notification->url = $fileUrl;
         $notification->icon = $icon;
+        $notification->setExtraData($this->actorExtra($actor));
         $this->create($notification);
     }
 
     /**
-     * Mark a notification as viewed.
-     *
      * @param int $id The identifier of the notification.
      * @throws Throwable
      */
@@ -318,29 +238,20 @@ class NotificationService
     }
 
     /**
-     * Mark all notifications as read.
-     *
      * @throws Throwable
      */
     public function markAllAsRead(): void
     {
-        $unread = $this->unread();
-
-        if (empty($unread)) {
-            return;
-        }
-
-        foreach ($unread as $note) {
-            $note->viewed = true;
-        }
-
-        transaction($unread)->run();
+        // One statement, not one UPDATE per notification: a long-unread account has hundreds.
+        db()->update(
+            'notifications',
+            ['viewed' => true, 'updated_at' => new DateTimeImmutable()],
+            ['user_id' => user()->id, 'viewed' => false],
+        )->run();
         $this->invalidateCache();
     }
 
     /**
-     * Delete a notification.
-     *
      * @param int $id The identifier of the notification.
      * @throws Throwable
      */
@@ -362,8 +273,6 @@ class NotificationService
     }
 
     /**
-     * Create a new notification.
-     *
      * @param Notification $note The notification to create.
      * @throws Throwable
      */
@@ -374,170 +283,24 @@ class NotificationService
     }
 
     /**
-     * Refresh the notifications cache.
-     */
-    public function refresh(): void
-    {
-        $this->invalidateCache();
-        $this->all();
-    }
-
-    /**
-     * Clear all notifications.
-     * Note: this method can be optimized.
      * @throws Throwable
      */
     public function clear(): void
     {
-        $items = $this->all();
-
-        if (empty($items)) {
-            return;
-        }
-
-        transaction($items, 'delete')->run();
+        db()->delete('notifications', ['user_id' => user()->id])->run();
         $this->invalidateCache();
     }
 
     /**
-     * Check if the current user has any unread notifications.
-     * No caching - always fresh result.
-     *
-     * @return bool True if there are unread notifications.
+     * Seam for tests: resolve the batch-queue dispatcher from the container.
      */
-    public function hasUnread(): bool
+    protected function batchQueue(): NotificationBatchQueue
     {
-        return Notification::query()
-            ->where([
-                'user_id' => user()->id,
-                'viewed' => false,
-            ])
-            ->limit(1)
-            ->count() > 0;
+        return app(NotificationBatchQueue::class);
     }
 
     /**
-     * Get the ID of the newest unread notification.
-     *
-     * @return int|null The ID of the newest unread notification, or null.
-     */
-    public function getNewestUnreadId(): ?int
-    {
-        $note = Notification::query()
-            ->where([
-                'user_id' => user()->id,
-                'viewed' => false,
-            ])
-            ->orderBy('id', 'DESC')
-            ->limit(1)
-            ->fetchOne();
-
-        return $note?->id;
-    }
-
-    /**
-     * Count the number of unread notifications for the current user.
-     *
-     * @return int The number of unread notifications.
-     */
-    public function countUnread(): int
-    {
-        if ($this->cachedUnreadCount !== null) {
-            return $this->cachedUnreadCount;
-        }
-
-        $this->cachedUnreadCount = Notification::query()
-            ->where([
-                'user_id' => user()->id,
-                'viewed' => false,
-            ])
-            ->count();
-
-        return $this->cachedUnreadCount;
-    }
-
-    /**
-     * Count the number of read notifications for the current user.
-     *
-     * @return int The number of read notifications.
-     */
-    public function countRead(): int
-    {
-        if ($this->cachedReadCount !== null) {
-            return $this->cachedReadCount;
-        }
-
-        $this->cachedReadCount = Notification::query()
-            ->where([
-                'user_id' => user()->id,
-                'viewed' => true,
-            ])
-            ->count();
-
-        return $this->cachedReadCount;
-    }
-
-    /**
-     * Count the total number of notifications for the current user.
-     *
-     * @return int The total number of notifications.
-     */
-    public function countAll(): int
-    {
-        if ($this->cachedTotalCount !== null) {
-            return $this->cachedTotalCount;
-        }
-
-        $this->cachedTotalCount = Notification::query()->where(['user_id' => user()->id])->count();
-
-        return $this->cachedTotalCount;
-    }
-
-    /**
-     * Split a list of notifications by date.
-     *
-     * @param array $list List of notifications.
-     *
-     * @return array Notifications grouped by date.
-     */
-    protected function splitByDate(array $list): array
-    {
-        $result = [];
-
-        foreach ($list as $item) {
-            // for example: 1 week ago, yesterday and etc.
-            $date = \Carbon\Carbon::parse($item->createdAt)->diffForHumans();
-
-            unset($item->user);
-
-            if (!isset($result[$date])) {
-                $result[$date] = [];
-            }
-
-            $result[$date][] = $item;
-        }
-
-        return $result;
-    }
-
-    /**
-     * Invalidate the notifications cache.
-     */
-    protected function invalidateCache(): void
-    {
-        $this->cached = false;
-        $this->cachedItems = [];
-        $this->unreadCached = false;
-        $this->cachedUnreadItems = [];
-        $this->cachedUnreadCount = null;
-        $this->cachedReadCount = null;
-        $this->cachedTotalCount = null;
-        $this->readCached = false;
-        $this->cachedReadItems = [];
-    }
-
-    /**
-     * @param array<int,int|string> $userIds
+     * @param array<int,mixed> $userIds
      * @return array<int,int>
      */
     protected function normalizeUserIds(array $userIds): array
@@ -545,9 +308,16 @@ class NotificationService
         $normalized = [];
 
         foreach ($userIds as $userId) {
-            $userId = (int) $userId;
-            if ($userId > 0) {
-                $normalized[$userId] = $userId;
+            if (is_int($userId)) {
+                $normalizedId = $userId;
+            } elseif (is_string($userId) && ctype_digit(trim($userId))) {
+                $normalizedId = (int) trim($userId);
+            } else {
+                continue;
+            }
+
+            if ($normalizedId > 0) {
+                $normalized[$normalizedId] = $normalizedId;
             }
         }
 

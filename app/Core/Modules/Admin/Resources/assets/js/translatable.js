@@ -1,50 +1,47 @@
+// @ts-check
 /**
- * Translatable Input Component
- *
- * Wraps regular <input> / <textarea> / TipTap editors with language tabs.
- * When only one language is available — does nothing (field stays plain).
- *
- * Usage:
- *   <div class="translatable-wrap"
- *        data-translatable-languages='[{"code":"ru","name":"Русский","flag":"/assets/img/langs/ru.svg"},...]'
- *        data-translatable-default="ru">
- *       <input type="text" name="title" data-translatable-input value='{"ru":"Главная","en":"Home"}'>
- *   </div>
- *
- * The component:
- *   1. Parses the JSON value (or treats a plain string as default-locale value)
- *   2. Creates language tabs with flags + tooltips
- *   3. On tab switch — swaps the visible input value
- *   4. On any input change — updates a hidden field with the full JSON
+ * Translatable input: language tabs over <input>/<textarea>/TipTap; one language leaves the field plain.
+ */
+/**
+ * @typedef {{ code: string, name: string, flag: string }} AdminTranslatableLang
+ * @typedef {{ getHTML(): string, commands: { setContent(html: string): void }, on(event: string, fn: (params: { editor: { getHTML(): string } }) => void): void }} AdminRichtextEditor
+ * @typedef {HTMLElement & {
+ *   _translatable?: { getValues(): Record<string, string>, setValues(v: Record<string, string>): void, getCurrentLang(): string },
+ *   _htmxHandler?: (event: Event) => void,
+ * }} AdminTranslatableWrap
  */
 (function () {
     'use strict';
 
+    /** @param {ParentNode} [root] */
     function initTranslatable(root) {
         var wraps = (root || document).querySelectorAll('.translatable-wrap:not([data-translatable-ready])');
         wraps.forEach(function (wrap) {
-            setupWrap(wrap);
+            setupWrap(/** @type {AdminTranslatableWrap} */ (wrap));
         });
     }
 
+    /** @param {AdminTranslatableWrap} wrap */
     function setupWrap(wrap) {
         wrap.setAttribute('data-translatable-ready', '1');
 
+        /** @type {AdminTranslatableLang[]} */
         var langs;
         try {
-            langs = JSON.parse(wrap.getAttribute('data-translatable-languages'));
+            langs = JSON.parse(/** @type {string} */ (wrap.getAttribute('data-translatable-languages')));
         } catch (e) {
             return;
         }
         if (!langs || langs.length < 2) return;
 
         var defaultLang = wrap.getAttribute('data-translatable-default') || langs[0].code;
-        var input = wrap.querySelector('[data-translatable-input]');
+        var input = /** @type {HTMLInputElement|HTMLTextAreaElement|null} */ (wrap.querySelector('[data-translatable-input]'));
         if (!input) return;
+        var field = input;
 
         var isTextarea = input.tagName === 'TEXTAREA';
         var isRichtext = input.hasAttribute('data-editor');
-        var originalName = input.getAttribute('data-translatable-name') || input.getAttribute('name');
+        var originalName = /** @type {string} */ (input.getAttribute('data-translatable-name') || input.getAttribute('name'));
 
         // Parse initial value — prefer data attribute for inputs (avoids HTML quote escaping issues)
         var rawValue = input.getAttribute('data-translatable-value')
@@ -62,7 +59,6 @@
         // Remove name from visible input so it doesn't submit twice
         input.removeAttribute('name');
 
-        // Build tabs
         var tabsBar = document.createElement('div');
         tabsBar.className = 'translatable-tabs';
 
@@ -84,7 +80,6 @@
             img.loading = 'lazy';
             tab.appendChild(img);
 
-            // Dot indicator for filled languages
             var dot = document.createElement('span');
             dot.className = 'translatable-dot';
             if (values[lang.code]) dot.classList.add('has-value');
@@ -99,44 +94,40 @@
 
         wrap.insertBefore(tabsBar, wrap.firstChild);
 
-        // Set initial value in the visible input
         setInputValue(input, values[activeLang] || '', isRichtext);
 
-        // Listen to input changes
         if (!isRichtext) {
             input.addEventListener('input', function () {
-                values[activeLang] = input.value;
+                values[activeLang] = field.value;
                 syncHidden();
                 updateDots();
             });
         }
 
+        /** @param {string} code */
         function switchLang(code) {
-            // Save current
             if (isRichtext) {
-                var inst = getRichtextInstance(input);
+                var inst = getRichtextInstance(field);
                 if (inst) {
                     values[activeLang] = inst.editor.getHTML();
                 }
             } else {
-                values[activeLang] = input.value;
+                values[activeLang] = field.value;
             }
 
             activeLang = code;
 
-            // Update tabs
             tabsBar.querySelectorAll('.translatable-tab').forEach(function (t) {
                 t.classList.toggle('is-active', t.getAttribute('data-lang') === code);
             });
 
-            // Load new value
-            setInputValue(input, values[activeLang] || '', isRichtext);
+            setInputValue(field, values[activeLang] || '', isRichtext);
             syncHidden();
             updateDots();
         }
 
         function syncHidden() {
-            // Clean empty values
+            /** @type {Record<string, string>} */
             var clean = {};
             Object.keys(values).forEach(function (k) {
                 var v = values[k];
@@ -149,7 +140,7 @@
 
         function updateDots() {
             tabsBar.querySelectorAll('.translatable-tab').forEach(function (tab) {
-                var code = tab.getAttribute('data-lang');
+                var code = /** @type {string} */ (tab.getAttribute('data-lang'));
                 var dot = tab.querySelector('.translatable-dot');
                 if (dot) {
                     var v = values[code];
@@ -158,10 +149,9 @@
             });
         }
 
-        // For richtext: listen to editor updates
         if (isRichtext) {
             var checkEditorInterval = setInterval(function () {
-                var inst = getRichtextInstance(input);
+                var inst = getRichtextInstance(field);
                 if (inst) {
                     clearInterval(checkEditorInterval);
                     // Set the correct language content (not raw JSON)
@@ -183,7 +173,7 @@
             getValues: function () { return values; },
             setValues: function (v) {
                 values = v;
-                setInputValue(input, values[activeLang] || '', isRichtext);
+                setInputValue(field, values[activeLang] || '', isRichtext);
                 syncHidden();
                 updateDots();
             },
@@ -199,18 +189,23 @@
             }
             wrap._htmxHandler = function (event) {
                 if (isRichtext) {
-                    var inst = getRichtextInstance(input);
+                    var inst = getRichtextInstance(field);
                     if (inst) {
                         values[activeLang] = inst.editor.getHTML();
                         syncHidden();
                     }
                 }
-                event.detail.parameters[originalName] = hidden.value;
+                /** @type {CustomEvent<{ parameters: Record<string, string> }>} */ (event).detail.parameters[originalName] = hidden.value;
             };
             form.addEventListener('htmx:configRequest', wrap._htmxHandler);
         }
     }
 
+    /**
+     * @param {string|null} raw
+     * @param {string} defaultLang
+     * @returns {Record<string, string>}
+     */
     function parseValue(raw, defaultLang) {
         if (!raw || !raw.trim()) return {};
 
@@ -224,19 +219,23 @@
             } catch (e) {}
         }
 
-        // Plain string → assign to default lang
+        /** @type {Record<string, string>} */
         var result = {};
         result[defaultLang] = raw;
         return result;
     }
 
+    /**
+     * @param {HTMLInputElement|HTMLTextAreaElement} input
+     * @param {string} value
+     * @param {boolean} isRichtext
+     */
     function setInputValue(input, value, isRichtext) {
         if (isRichtext) {
             var inst = getRichtextInstance(input);
             if (inst) {
                 inst.editor.commands.setContent(value || '');
             } else {
-                // Editor not ready yet, set textarea value
                 input.value = value || '';
             }
         } else {
@@ -244,22 +243,28 @@
         }
     }
 
+    /**
+     * @param {HTMLElement} textarea
+     * @returns {{ editor: AdminRichtextEditor }|null}
+     */
     function getRichtextInstance(textarea) {
         if (!textarea.id || !window.fluteRichTextEditor) return null;
-        return window.fluteRichTextEditor.instances[textarea.id] || null;
+        var registry = /** @type {{ instances: Record<string, { editor: AdminRichtextEditor }|undefined> }} */ (/** @type {unknown} */ (window.fluteRichTextEditor));
+        return registry.instances[textarea.id] || null;
     }
 
-    // Init on page load
     document.addEventListener('DOMContentLoaded', function () {
         initTranslatable();
     });
 
-    // Re-init after HTMX swaps
+    // Re-init after HTMX swaps. history-restore swaps fire with no detail.target,
+    // so guard before passing it on (parity with the public theme).
     document.addEventListener('htmx:afterSwap', function (event) {
-        initTranslatable(event.detail.target);
+        const detail = /** @type {CustomEvent<AdminHtmxDetail>} */ (event).detail;
+        const target = detail && detail.target;
+        if (target) initTranslatable(target);
     });
 
-    // Re-init in modals
     var origModalShow = window.onModalShow;
     window.onModalShow = function (el) {
         if (typeof origModalShow === 'function') origModalShow(el);
@@ -268,12 +273,12 @@
         }, 150);
     };
 
-    // MutationObserver for dynamic content
     new MutationObserver(function (mutations) {
         var hasNew = false;
         mutations.forEach(function (m) {
-            m.addedNodes.forEach(function (node) {
-                if (node.nodeType === Node.ELEMENT_NODE) {
+            m.addedNodes.forEach(function (added) {
+                if (added.nodeType === Node.ELEMENT_NODE) {
+                    var node = /** @type {Element} */ (added);
                     if (node.querySelector && node.querySelector('.translatable-wrap:not([data-translatable-ready])')) {
                         hasNew = true;
                     }

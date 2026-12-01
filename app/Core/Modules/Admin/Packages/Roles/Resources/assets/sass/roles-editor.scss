@@ -1,0 +1,680 @@
+
+.flute-roles-editor {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 480px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+}
+
+.flute-roles-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 8px;
+    box-shadow: inset -1px 0 0 var(--ui-line);
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        border-radius: var(--fui-radius-xs);
+
+        &::before {
+            display: none;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+
+        &:not(.is-active):hover {
+            background: var(--ui-color-fill);
+        }
+
+        &.is-active {
+            background: var(--ui-color-control);
+            box-shadow: var(--ui-shadow-btn);
+        }
+
+        // The slot the dragged role will take.
+        &.sortable-ghost {
+            background: var(--ui-color-fill);
+            box-shadow: none;
+            opacity: 1;
+            transform: none;
+
+            > * {
+                opacity: .35;
+            }
+        }
+    }
+
+    &__list[data-sortable-row] &__item:not(.non-draggable):active &__select {
+        cursor: grabbing;
+    }
+
+    &__select {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        height: var(--ui-control-h);
+        padding: 0 10px;
+        border: 0;
+        border-radius: inherit;
+        background: none;
+        color: var(--fui-text);
+        font: inherit;
+        font-size: var(--ui-control-font);
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+        -webkit-user-drag: none;
+        // A held row is a drag on a phone, not the browser's link menu.
+        -webkit-touch-callout: none;
+    }
+
+    &__item.is-active &__name {
+        font-weight: 550;
+    }
+
+    &__dot {
+        flex: none;
+        width: 10px;
+        height: 10px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--fui-radius-pill);
+        background: var(--role-color, color-mix(in oklab, var(--fui-text) 30%, transparent));
+        // Black or white roles stay visible on both themes.
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-text) 28%, transparent);
+    }
+
+    &__name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__count {
+        flex: none;
+        color: var(--fui-muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__hint {
+        margin: 6px 10px 0;
+        color: var(--fui-muted);
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: var(--ui-control-h);
+        padding: 0 10px;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: none;
+        color: var(--fui-muted);
+        font: inherit;
+        font-size: var(--ui-control-font);
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+
+        svg {
+            width: var(--ui-control-icon);
+            height: var(--ui-control-icon);
+        }
+
+        &:hover,
+        &.is-active {
+            background: var(--ui-color-fill);
+            color: var(--fui-text);
+        }
+    }
+
+    &__row:first-of-type {
+        margin-top: 6px;
+    }
+
+    &__empty {
+        margin: 8px 10px;
+        color: var(--fui-muted);
+        font-size: 12.5px;
+    }
+
+    .flute-roles-search {
+        margin-bottom: 6px;
+    }
+}
+
+.flute-roles-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ui-control-h);
+    padding: 0 var(--ui-control-px);
+    border: 1px solid transparent;
+    border-radius: var(--ui-control-radius);
+    background: var(--ui-color-fill);
+    color: var(--fui-muted);
+
+    &:focus-within {
+        border-color: var(--ui-color-focus-ring);
+        background: var(--ui-color-fill-hover);
+    }
+
+    svg {
+        flex: none;
+        width: var(--ui-control-icon);
+        height: var(--ui-control-icon);
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fui-text);
+        font: inherit;
+        font-size: var(--ui-control-font);
+        outline: none;
+    }
+}
+
+.flute-role-pane {
+    min-width: 0;
+    padding: 18px 28px 28px;
+
+    &__empty {
+        margin: 40px 0;
+        color: var(--fui-muted);
+        text-align: center;
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__back {
+        display: none;
+        align-items: center;
+        gap: 4px;
+        align-self: flex-start;
+        margin: 0 0 6px -6px;
+        padding: 4px 6px;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: none;
+        color: var(--fui-muted);
+        font: inherit;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    // A <button>: restate the dot fill, the global button reset clears it.
+    &__title &__swatch {
+        width: 14px;
+        height: 14px;
+        background: var(--role-color, color-mix(in oklab, var(--fui-text) 30%, transparent));
+        cursor: pointer;
+    }
+
+    &__name {
+        flex: 1;
+        min-width: 0;
+        margin: 0 0 0 -6px;
+        padding: 2px 6px;
+        border: 1px solid transparent;
+        border-radius: var(--fui-radius-xs);
+        background: none;
+        color: var(--fui-text);
+        font: inherit;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        outline: none;
+
+        @media (hover: hover) {
+            &:hover {
+                background: var(--ui-color-fill);
+            }
+        }
+
+        &:focus {
+            border-color: var(--ui-color-focus-ring);
+            background: var(--ui-color-fill-hover);
+        }
+    }
+
+    &__heading {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0 0 0 24px;
+        color: var(--fui-muted);
+        font-size: 13px;
+    }
+
+    &__tabs {
+        margin: 16px 0 18px;
+    }
+
+    &__panel[hidden] {
+        display: none;
+    }
+}
+
+.flute-role-form__set {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+#role-tab-display:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 560px;
+}
+
+.flute-perms {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    &__boss-note {
+        display: none;
+        margin: -6px 0 0;
+        color: var(--fui-muted);
+        font-size: 13px;
+    }
+
+    &.is-boss &__boss-note {
+        display: block;
+    }
+
+    // Full access on: the list stays, dimmed and inert (values still post).
+    &.is-boss &__catalog {
+        opacity: .45;
+        user-select: none;
+    }
+
+    &.is-boss &__count,
+    &.is-boss &__group-actions,
+    &.is-boss &__toolbar {
+        display: none;
+    }
+
+    &__catalog {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        transition: opacity var(--dur-3) var(--ease-out);
+    }
+
+    &__toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    &__search {
+        flex: 1 1 240px;
+    }
+
+    &__presets {
+        position: relative;
+
+        > summary {
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+    }
+
+    &__presets-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        width: 260px;
+        padding: var(--ui-menu-pad);
+        border-radius: var(--ui-menu-radius);
+        background: var(--ui-menu-bg);
+        box-shadow: var(--ui-menu-shadow);
+
+        button {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: var(--ui-menu-item-radius);
+            background: none;
+            color: var(--fui-text);
+            font: inherit;
+            font-size: 13px;
+            text-align: left;
+            cursor: pointer;
+
+            &:hover,
+            &:focus-visible {
+                background: var(--ui-menu-hl);
+            }
+        }
+
+        small {
+            color: var(--fui-muted);
+            font-size: 12px;
+        }
+    }
+
+    &__group[hidden] {
+        display: none;
+    }
+
+    &__group-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 2px;
+
+        h3 {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+    }
+
+    &__count {
+        color: var(--fui-muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__group-actions {
+        display: flex;
+        gap: 12px;
+        margin-left: auto;
+
+        button {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: var(--fui-muted);
+            font: inherit;
+            font-size: 12.5px;
+            cursor: pointer;
+
+            &:hover {
+                color: var(--fui-text);
+            }
+        }
+    }
+
+    &__empty {
+        margin: 0;
+        color: var(--fui-muted);
+        font-size: 13px;
+    }
+}
+
+.flute-perm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+
+    & + & {
+        box-shadow: inset 0 1px 0 var(--ui-line);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__name {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 13.5px;
+        font-weight: 500;
+    }
+
+    &__desc,
+    &__implied {
+        color: var(--fui-muted);
+        font-size: 12.5px;
+        line-height: 1.4;
+    }
+
+    &__implied {
+        color: var(--fui-text);
+        opacity: .75;
+    }
+
+    &__flag {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        color: var(--ui-color-caution);
+        font-size: 12px;
+        font-weight: 450;
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    &__lock {
+        width: 14px;
+        height: 14px;
+        color: var(--fui-muted);
+    }
+
+    &__controls {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 18px;
+    }
+
+    &__control {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+
+    &__control-label {
+        color: var(--fui-muted);
+        font-size: 12.5px;
+    }
+
+    &.is-locked {
+        opacity: .6;
+    }
+
+    &--boss {
+        cursor: pointer;
+    }
+}
+
+.flute-roles-discord__row {
+    margin: 4px 0 8px;
+}
+
+.flute-roles-discord__hint {
+    margin: 0;
+    color: var(--fui-muted);
+    font-size: 13px;
+}
+
+.flute-role-members {
+    &__add {
+        margin-bottom: 16px;
+        padding-bottom: 18px;
+        box-shadow: inset 0 -1px 0 var(--ui-line);
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 560px;
+        }
+    }
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+
+        & + & {
+            box-shadow: inset 0 1px 0 var(--ui-line);
+        }
+    }
+
+    &__avatar {
+        display: inline-grid;
+        flex: none;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--fui-radius-pill);
+        background: var(--ui-color-fill);
+        color: var(--fui-muted);
+        font-size: 12px;
+        object-fit: cover;
+    }
+
+    &__name {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        color: var(--fui-text);
+        font-size: 13.5px;
+        text-decoration: none;
+
+        small {
+            color: var(--fui-muted);
+            font-size: 12px;
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__term {
+        color: var(--fui-muted);
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+
+    &__more {
+        margin: 12px 0 0;
+        color: var(--fui-muted);
+        font-size: 12.5px;
+    }
+}
+
+@container shell-main (max-width: 660px) {
+    .flute-roles-editor {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .flute-roles-rail {
+        box-shadow: none;
+    }
+
+    .flute-roles-editor:not(.is-detail) .flute-role-pane,
+    .flute-roles-editor.is-detail .flute-roles-rail {
+        display: none;
+    }
+
+    .flute-role-pane {
+        padding: 14px 16px 20px;
+
+        &__back {
+            display: inline-flex;
+        }
+
+        &__meta {
+            margin-left: 0;
+        }
+    }
+
+    .flute-perm:not(.flute-perm--boss) {
+        flex-wrap: wrap;
+    }
+
+    .flute-role-members__term {
+        display: none;
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Action;
@@ -21,8 +23,6 @@ class Card extends Content
     protected $commandBar;
 
     /**
-     * Card constructor.
-     *
      * @param string|Cardable $target
      * @param Action[]        $commandBar
      */

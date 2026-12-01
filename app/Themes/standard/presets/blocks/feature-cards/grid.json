@@ -1,0 +1,21 @@
+{
+    "key": "feature-cards.grid",
+    "version": "1.0.0",
+    "type": "feature-cards",
+    "label": "studio.blocks.feature_cards.grid",
+    "layout": {
+        "width": "normal",
+        "rhythm": "l",
+        "align": "start"
+    },
+    "style": {
+        "surface": "none",
+        "radius": "m",
+        "titleScale": "l",
+        "divider": "none",
+        "effect": "none"
+    },
+    "settings": {
+        "columns": "4"
+    }
+}

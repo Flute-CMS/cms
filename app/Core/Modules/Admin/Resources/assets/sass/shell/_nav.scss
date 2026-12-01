@@ -1,0 +1,278 @@
+// Sunken, not bg: the rail reads as behind the content it navigates.
+.flute-shell__nav {
+    width: var(--shell-nav-w); flex: 0 0 var(--shell-nav-w);
+    background: var(--ui-color-surface-sunken);
+    // Visible, not hidden: the site and account menus hang out of the nav, wider than the 56px rail.
+    overflow: visible;
+    padding: 8px;
+    display: flex; flex-direction: column;
+    z-index: var(--ui-z-shell-nav);
+}
+// Width only animates for the rail toggle itself (the JS sets the class for
+// one transition) — never on a viewport resize across the drawer breakpoint.
+.flute-shell.is-nav-animating .flute-shell__nav {
+    transition: width var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                flex-basis var(--ui-motion-duration-base) var(--ui-motion-ease-standard);
+}
+.flute-shell__menu { display: flex; flex-direction: column; gap: 2px; }
+.flute-shell__group { display: flex; flex-direction: column; gap: 1px; }
+
+// Section header carries the rhythm: its top margin is the gap between sections, not the first group's.
+.flute-shell__group-label {
+    display: flex; align-items: center; gap: 6px;
+    min-height: 28px; padding: 0 8px; margin-top: 12px;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-color-text-muted);
+    font-size: 12px; font-weight: 500;
+    list-style: none; user-select: none;
+}
+.flute-shell__group-label::-webkit-details-marker { display: none; }
+details.flute-shell__group > .flute-shell__group-label { cursor: pointer; }
+details.flute-shell__group > .flute-shell__group-label:hover { color: var(--ui-color-text); }
+.flute-shell__group-chev {
+    width: 12px; height: 12px; flex: 0 0 12px; margin-left: auto;
+    opacity: 0.55; transform: rotate(-90deg);
+    transition: transform var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+details.flute-shell__group[open] > .flute-shell__group-label .flute-shell__group-chev { transform: none; }
+
+// Progressive enhancement: engines without ::details-content (or without
+// keyword interpolation) still open the section, just without the slide.
+.flute-shell__nav { interpolate-size: allow-keywords; }
+details.flute-shell__group::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size var(--ui-motion-duration-base) var(--ui-motion-ease-standard),
+                opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                content-visibility var(--ui-motion-duration-base) allow-discrete;
+}
+details.flute-shell__group[open]::details-content { block-size: auto; opacity: 1; }
+// The global reduced-motion reset targets *, ::before and ::after — a pseudo
+// element it cannot reach has to opt out on its own.
+.flute-shell[data-reduced-motion="true"] details.flute-shell__group::details-content { transition: none; }
+
+// Monochrome: the accent is for attention (hot badges), not 'you are here'.
+// Scoped with .flute-shell: .flute-shell button { color: inherit } outweighs a bare class and would brighten button rows.
+.flute-shell .flute-shell__menu-item {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 32px; padding: 0 8px; border-radius: var(--ui-radius-sm);
+    color: var(--ui-color-text-muted); text-decoration: none;
+    font-weight: 450; font-size: 13px;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__menu-item:hover { background: var(--ui-color-fill); color: var(--ui-color-text); }
+.flute-shell__menu-item.is-active {
+    background: var(--ui-color-surface);
+    color: var(--ui-color-text);
+    font-weight: 500;
+}
+// The active plate is moved by shell-product-glide.js; until it parks (data-plate) the row paints its own fill.
+// Becoming active drops the hover fill at once: a fading hover under the arriving plate reads as two shapes.
+.flute-shell__nav[data-plate] .flute-shell__menu-item.is-active {
+    background: none;
+    transition: color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__nav[data-plate] [data-nav-copy] .flute-shell__menu-item.is-active { background: var(--ui-color-surface); }
+.flute-shell__menu { position: relative; }
+.flute-shell__nav-plate {
+    position: absolute; top: 0; left: 0; z-index: -1;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-color-surface);
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+.flute-shell__menu-item.is-active .flute-shell__menu-icon { opacity: 1; }
+.flute-shell__menu-icon { width: 16px; height: 16px; flex: 0 0 16px; opacity: 0.7; }
+.flute-shell__menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flute-shell__count {
+    margin-left: auto; color: var(--ui-color-text-muted);
+    font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.flute-shell__count.is-hot {
+    min-width: 18px; padding: 1px 6px; text-align: center;
+    border-radius: var(--ui-radius-full);
+    background: var(--ui-color-accent); color: var(--ui-color-accent-contrast);
+}
+
+// Nav levels: exactly one pane in flow, the rest [hidden]; absolute positioning would break on pane heights.
+// Edge fades only while there is something to scroll: the timeline stays inactive with nothing past the edge.
+@property --nav-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --nav-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.flute-shell__nav-stack {
+    display: flex; flex-direction: column; flex: 1; min-height: 0;
+    margin: 0 -8px; padding: 12px 8px 8px;
+    overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--nav-fade-top), #000 calc(100% - var(--nav-fade-bottom)), transparent);
+    animation: shell-nav-fade linear both;
+    animation-timeline: scroll(self);
+}
+.flute-shell__nav-stack::-webkit-scrollbar { width: 0; }
+@keyframes shell-nav-fade {
+    0% { --nav-fade-top: 0px; --nav-fade-bottom: 20px; }
+    8% { --nav-fade-top: 20px; }
+    92% { --nav-fade-bottom: 20px; }
+    100% { --nav-fade-top: 20px; --nav-fade-bottom: 0px; }
+}
+.flute-shell__nav-stack > .flute-shell__menu { flex: 1 0 auto; }
+.flute-shell__menu[hidden] { display: none; }
+.flute-shell__menu[data-dir="forward"] { animation: shell-nav-forward var(--ui-motion-duration-base) var(--ui-motion-ease-standard) both; }
+.flute-shell__menu[data-dir="back"] { animation: shell-nav-back var(--ui-motion-duration-base) var(--ui-motion-ease-standard) both; }
+@keyframes shell-nav-forward {
+    from { opacity: 0; transform: translateX(16px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes shell-nav-back {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: none; }
+}
+
+.flute-shell__group--modules { margin-top: auto; padding-top: 12px; }
+// font-family, not the font shorthand: the shorthand would reset the weight set by .flute-shell__menu-item.
+.flute-shell__drill { width: 100%; text-align: left; border: none; background: none; font-family: inherit; }
+.flute-shell__drill-chev {
+    width: 12px; height: 12px; flex: 0 0 12px; margin-left: auto;
+    color: var(--ui-color-text-muted); opacity: 0.55;
+}
+.flute-shell__count + .flute-shell__drill-chev { margin-left: 6px; }
+
+.flute-shell__nav-back {
+    display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
+    border: none; background: none; font: inherit;
+    min-height: 30px; padding: 0 8px; margin-bottom: 6px; border-radius: var(--ui-radius-sm);
+    color: var(--ui-color-text-muted); font-size: 12px; font-weight: 500;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__nav-back:hover { background: var(--ui-color-surface); color: var(--ui-color-text); }
+.flute-shell__back-chev { width: 12px; height: 12px; flex: 0 0 12px; }
+
+.flute-shell__navfoot {
+    display: flex; align-items: center; gap: 2px;
+    margin: 0 -8px -8px; padding: 6px 8px 8px;
+}
+.flute-shell button.flute-shell__navuser { width: 100%; text-align: left; font-family: inherit; }
+.flute-shell__navuser {
+    display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+    height: 32px; padding: 0 6px; border-radius: var(--ui-radius-sm);
+    color: var(--ui-color-text-muted); text-decoration: none; font-size: 13px; font-weight: 500;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__navuser:hover { background: var(--ui-color-fill); color: var(--ui-color-text); }
+.flute-shell__navuser-img {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    border-radius: var(--ui-radius-full); object-fit: cover;
+    box-shadow: var(--ui-shadow-hairline);
+}
+.flute-shell .flute-shell__navbtn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; flex: 0 0 32px;
+    border-radius: var(--ui-radius-sm); color: var(--ui-color-text-muted);
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell .flute-shell__navbtn:hover { background: var(--ui-color-fill); color: var(--ui-color-text); }
+.flute-shell__navbtn-icon { width: 16px; height: 16px; }
+.flute-shell[data-theme="dark"] .flute-shell__navbtn-icon--dark,
+.flute-shell:not([data-theme="dark"]) .flute-shell__navbtn-icon--light { display: none; }
+
+.flute-shell__row { position: relative; }
+.flute-shell .flute-shell__pin {
+    position: absolute; top: 50%; right: 4px; translate: 0 -50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-color-text-muted);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-out),
+                background var(--dur-2) var(--ease-out),
+                color var(--dur-2) var(--ease-out);
+
+    svg { width: 13px; height: 13px; }
+    &:focus-visible { opacity: 1; }
+    &:hover { background: var(--ui-color-fill-hover); color: var(--ui-color-text); }
+    &.is-pinned { color: var(--ui-color-text); }
+}
+@media (hover: hover) {
+    .flute-shell__row:hover .flute-shell__pin { opacity: 1; }
+    .flute-shell__row:hover .flute-shell__count:not(.is-hot) { opacity: 0; }
+    .flute-shell__row:hover .flute-shell__count.is-hot { translate: -26px 0; }
+}
+@media (hover: none) {
+    .flute-shell__row:not(:has(.flute-shell__count)) .flute-shell__pin { opacity: 0.6; }
+}
+.flute-shell__count { transition: opacity var(--dur-2) var(--ease-out), translate var(--dur-2) var(--ease-out); }
+
+.flute-shell__group--pinned[hidden] { display: none; }
+.flute-shell__group--pinned > .flute-shell__group-label { margin-top: 0; }
+.flute-shell__group--pinned:not([hidden]) + .flute-shell__group { margin-top: 10px; }
+.flute-shell__group--pinned.is-entering { animation: flute-content-in var(--dur-2) var(--ease-pop); }
+
+.flute-shell button.flute-shell__navbrand {
+    display: flex; align-items: center; gap: 9px;
+    width: 100%; height: 36px; padding: 0 8px;
+    border-radius: var(--ui-radius-sm);
+    text-align: left;
+    transition: background var(--dur-2) var(--ease-out);
+
+    &:hover, &[aria-expanded="true"] { background: var(--ui-color-fill); }
+}
+.flute-shell__brand-chev {
+    width: 14px; height: 14px; flex: 0 0 14px; margin-left: auto;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-shell__brandwrap,
+.flute-shell__userwrap { flex: 1; min-width: 0; }
+.flute-shell__nav .flute-shell__pop {
+    left: 0; right: auto;
+    width: 248px; padding: var(--ui-menu-pad);
+    border-radius: var(--ui-menu-radius);
+    background: var(--ui-menu-bg);
+    box-shadow: var(--ui-menu-shadow);
+    overflow: hidden;
+
+    .flute-shell__pop-menu { padding: 0; }
+    .flute-shell__pop-footer {
+        margin: var(--ui-menu-pad) calc(var(--ui-menu-pad) * -1) 0;
+        padding: var(--ui-menu-pad) var(--ui-menu-pad) 0;
+    }
+}
+.flute-shell__brandwrap .flute-shell__pop { top: calc(100% + 4px); transform-origin: top left; }
+.flute-shell__userwrap .flute-shell__pop {
+    top: auto; bottom: calc(100% + 6px);
+    transform-origin: bottom left;
+
+    @starting-style { translate: 0 4px; }
+}
+.flute-shell__nav .flute-shell__profile-hero {
+    margin: calc(var(--ui-menu-pad) * -1) calc(var(--ui-menu-pad) * -1) var(--ui-menu-pad);
+    padding: 12px;
+    background: none;
+    border-bottom: 1px solid var(--ui-menu-sep);
+}
+.flute-shell__pop-field {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 34px; padding: 0 8px;
+    font-size: 13px; color: var(--ui-color-text);
+
+    .flute-shell__seg { flex: 0 0 auto; }
+}
+.flute-shell .flute-shell__pop-field button.flute-shell__seg-btn { width: 30px; flex: 0 0 30px; }
+.flute-shell__langs {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px;
+    max-width: 150px;
+}
+.flute-shell__lang {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 24px; padding: 0 5px;
+    border-radius: var(--fui-radius-xs);
+    font-size: 11px; font-weight: 500; color: var(--ui-color-text-muted); text-decoration: none;
+    transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+    &:hover { background: var(--ui-color-fill); color: var(--ui-color-text); }
+    &.is-active { background: var(--ui-color-control); color: var(--ui-color-text); box-shadow: var(--ui-shadow-btn); }
+}

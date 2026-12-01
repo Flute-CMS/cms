@@ -1,9 +1,10 @@
 <form class="profile-admin-modal" hx-post="{{ url('api/profile/' . $user->id . '/add-balance') }}"
-    hx-swap="none" hx-on::after-request="if(event.detail.successful) { closeModal('profile-add-balance-modal'); setTimeout(() => location.reload(), 300); }">
+    hx-swap="none" data-success-close="profile-add-balance-modal" data-success-reload="300">
     @csrf
+    <input type="hidden" name="nonce" value="{{ bin2hex(random_bytes(12)) }}">
     <div class="profile-admin-modal__info">
         <div class="profile-admin-modal__user">
-            <img src="{{ url($user->avatar) }}" alt="{{ $user->name }}" class="profile-admin-modal__avatar" loading="lazy" decoding="async">
+            {!! $user->getAvatar(true, ['class' => 'profile-admin-modal__avatar', 'size' => 48]) !!}
             <div class="profile-admin-modal__user-details">
                 <span class="profile-admin-modal__name">{!! $user->getDisplayName() !!}</span>
                 <span class="profile-admin-modal__balance" data-profile-balance>
@@ -26,7 +27,7 @@
             @t('def.cancel')
         </x-button>
         <x-button type="accent" submit withLoading>
-            <x-icon path="ph.regular.plus" />
+            <x-icon path="tb.outline.plus" />
             @t('profile.admin_actions.add_balance')
         </x-button>
     </div>

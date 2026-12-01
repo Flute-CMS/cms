@@ -1,9 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServerQuery\Drivers;
 
 use Flute\Core\ServerQuery\QueryDriverInterface;
+use Flute\Core\ServerQuery\QueryFailure;
 use Flute\Core\ServerQuery\QueryResult;
+use Flute\Core\ServerQuery\Support\GameText;
+use Flute\Core\ServerQuery\Transport\UdpSocket;
 
 /**
  * Query driver for Xash3D FWGS servers.
@@ -15,28 +20,22 @@ class XashQueryDriver implements QueryDriverInterface
 {
     private const OOB_HEADER = "\xFF\xFF\xFF\xFF";
 
-    // try newest protocol first
     private const PROTOCOLS = [49, 48];
-
-    private int $readTimeout = 3;
 
     public function query(string $ip, int $port, int $timeout = 3, array $settings = []): QueryResult
     {
         $result = new QueryResult();
-        $this->readTimeout = $timeout;
 
         $queryPort = !empty($settings['query_port']) ? (int) $settings['query_port'] : $port;
 
         [$info, $protocol] = $this->queryInfo($ip, $queryPort, $timeout);
 
         if ($info === null) {
-            logs()->debug("XashQuery: no response from {$ip}:{$queryPort}");
-
-            return $result;
+            throw new QueryFailure(QueryResult::ERROR_NO_ANSWER);
         }
 
         $result->online = true;
-        $result->hostname = isset($info['host']) ? $this->stripColorCodes($info['host']) : null;
+        $result->hostname = isset($info['host']) ? GameText::strip($info['host']) : null;
         $result->map = $info['map'] ?? null;
         $result->players = (int) ( $info['numcl'] ?? 0 );
         $result->maxPlayers = (int) ( $info['maxcl'] ?? 0 );
@@ -55,35 +54,20 @@ class XashQueryDriver implements QueryDriverInterface
         return $result;
     }
 
-    public function queryBatch(array $servers, int $timeout = 3): array
-    {
-        $results = [];
-
-        foreach ($servers as $id => $cfg) {
-            $settings = $cfg['settings'] ?? [];
-            $results[$id] = $this->query($cfg['ip'], $cfg['port'], $timeout, $settings);
-        }
-
-        return $results;
-    }
-
-    // tries proto 49 then 48, returns [info array, protocol] or [null, null]
     private function queryInfo(string $ip, int $port, int $timeout): array
     {
         foreach (self::PROTOCOLS as $protocol) {
-            $socket = @stream_socket_client("udp://{$ip}:{$port}", $errno, $errstr, $timeout);
+            try {
+                $raw = UdpSocket::open($ip, $port, $timeout)->request(self::OOB_HEADER . "info {$protocol}", null, 1);
+            } catch (QueryFailure $e) {
+                if ($e->reason === QueryResult::ERROR_CLOSED) {
+                    throw $e;
+                }
 
-            if (!$socket) {
                 continue;
             }
 
-            stream_set_blocking($socket, true);
-            stream_set_timeout($socket, $timeout);
-
-            $raw = $this->sendAndRead($socket, self::OOB_HEADER . "info {$protocol}");
-            fclose($socket);
-
-            if ($raw === '' || $protocol === 48 && strpos($raw, 'wrong version') !== false) {
+            if ($protocol === 48 && str_contains($raw, 'wrong version')) {
                 continue;
             }
 
@@ -101,19 +85,13 @@ class XashQueryDriver implements QueryDriverInterface
     // proto 48: flat groups of 4 (index, name, frags, time)
     private function queryPlayers(string $ip, int $port, int $timeout, int $protocol): array
     {
-        $socket = @stream_socket_client("udp://{$ip}:{$port}", $errno, $errstr, $timeout);
-
-        if (!$socket) {
-            return [];
-        }
-
-        stream_set_blocking($socket, true);
-        stream_set_timeout($socket, $timeout);
-
-        $raw = $this->sendAndRead($socket, self::OOB_HEADER . "netinfo {$protocol} 0 3");
-        fclose($socket);
-
-        if ($raw === '') {
+        try {
+            $raw = UdpSocket::open($ip, $port, $timeout)->request(
+                self::OOB_HEADER . "netinfo {$protocol} 0 3",
+                null,
+                1,
+            );
+        } catch (QueryFailure) {
             return [];
         }
 
@@ -154,7 +132,7 @@ class XashQueryDriver implements QueryDriverInterface
                 $name = $kv["p{$i}name"];
                 if (trim($name) !== '') {
                     $players[] = [
-                        'name' => $this->stripColorCodes($name),
+                        'name' => GameText::strip($name),
                         'score' => (int) ( $kv["p{$i}frags"] ?? 0 ),
                         'time' => (float) ( $kv["p{$i}time"] ?? 0 ),
                     ];
@@ -168,9 +146,9 @@ class XashQueryDriver implements QueryDriverInterface
                     continue;
                 }
                 $players[] = [
-                    'name' => $this->stripColorCodes($name),
-                    'score' => (int) ( $parts[$i + 2] ?? 0 ),
-                    'time' => (float) ( $parts[$i + 3] ?? 0 ),
+                    'name' => GameText::strip($name),
+                    'score' => (int) $parts[$i + 2],
+                    'time' => (float) $parts[$i + 3],
                 ];
             }
         }
@@ -200,39 +178,5 @@ class XashQueryDriver implements QueryDriverInterface
         }
 
         return $info;
-    }
-
-    // strips ^0-^9 color codes from player/server names
-    private function stripColorCodes(string $text): string
-    {
-        return preg_replace('/\^[0-9]/', '', $text);
-    }
-
-    private function sendAndRead($socket, string $payload, int $maxSize = 4096): string
-    {
-        $written = @fwrite($socket, $payload);
-
-        if ($written === false || $written === 0) {
-            return '';
-        }
-
-        return $this->readWithTimeout($socket, $maxSize);
-    }
-
-    private function readWithTimeout($socket, int $maxSize = 4096): string
-    {
-        $read = [$socket];
-        $write = null;
-        $except = null;
-
-        $ready = @stream_select($read, $write, $except, $this->readTimeout);
-
-        if (!$ready) {
-            return '';
-        }
-
-        $data = @fread($socket, $maxSize);
-
-        return $data === false || $data === '' ? '' : $data;
     }
 }

@@ -4,44 +4,75 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,nofollow">
-    <title>Maintenance</title>
+    <title>The site is being updated</title>
     <style>
-        :root { color-scheme: dark; }
-        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0c0c0f; color: #f4f4f5; }
-        .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-        .card { max-width: 520px; width: 100%; background: #141419; border: 1px solid #2a2a35; border-radius: 12px; padding: 20px; }
-        h1 { font-size: 16px; margin: 0 0 8px; }
-        p { margin: 0; color: #a1a1aa; font-size: 13px; line-height: 1.5; }
-        .muted { margin-top: 10px; color: #71717a; font-size: 12px; }
+        @font-face { font-family: Onest; font-weight: 300 800; font-display: swap; src: url(/assets/fonts/onest/Onest-latin.woff2) format('woff2'); }
+        :root { --bg: #f4f4f5; --fill-2: rgba(20, 20, 24, .09); --text: #16171a; --muted: #686b73; --accent: #e04e0b; color-scheme: light; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #0c0c0d; --fill-2: rgba(255, 255, 255, .1); --text: #f1f2f3; --muted: #979aa1; --accent: #fb691e; color-scheme: dark; }
+        }
+        body {
+            margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 64px 20px; box-sizing: border-box;
+            background: var(--bg) linear-gradient(to bottom, color-mix(in oklab, var(--accent) 5%, var(--bg)), var(--bg) 320px) no-repeat;
+            color: var(--text); font: 15px/1.5 Onest, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased;
+        }
+        main { width: 100%; max-width: 520px; text-align: center; }
+        h1 { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+        p { margin: 10px auto 0; max-width: 44ch; color: var(--muted); }
+        .bar { height: 6px; margin-top: 32px; border-radius: 3px; background: var(--fill-2); overflow: hidden; }
+        .bar i { display: block; width: 36%; height: 100%; border-radius: 3px; background: var(--accent); animation: wait 1.4s ease-in-out infinite alternate; }
+        @keyframes wait { from { transform: translateX(-30%); } to { transform: translateX(208%); } }
+        @media (max-width: 599px) { h1 { font-size: 26px; } }
+        @media (prefers-reduced-motion: reduce) { .bar i { animation: none; } }
     </style>
 </head>
 <body>
-<div class="wrap">
-    <div class="card">
-        <h1>Maintenance</h1>
-        <p>Update in progress. Please try again shortly.</p>
-        <p class="muted" id="status">Checking status…</p>
-    </div>
-</div>
+<main>
+    <h1>The site is being updated</h1>
+    <p>This usually takes a few minutes. The page opens by itself when the update is done.</p>
+    <div class="bar"><i></i></div>
+</main>
 <script>
     (function () {
-        const statusEl = document.getElementById('status');
+        var texts = {
+            ru: ['Сайт обновляется', 'Обычно это занимает несколько минут. Страница откроется сама, когда обновление закончится.'],
+            uk: ['Сайт оновлюється', 'Зазвичай це триває кілька хвилин. Сторінка відкриється сама, коли оновлення завершиться.']
+        };
+        var stuck = {
+            en: ['The update is taking longer', 'The site will open once the administrator finishes it. You can close this page and come back later.'],
+            ru: ['Обновление затянулось', 'Сайт откроется, когда администратор его завершит. Страницу можно закрыть и зайти позже.'],
+            uk: ['Оновлення затяглося', 'Сайт відкриється, коли адміністратор його завершить. Сторінку можна закрити й зайти пізніше.']
+        };
+        var lang = (navigator.languages || [navigator.language || '']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); })
+            .filter(function (l) { return l === 'en' || texts[l]; })[0];
+        function show(text) {
+            document.title = text[0];
+            document.querySelector('h1').textContent = text[0];
+            document.querySelector('main p').textContent = text[1];
+        }
+        if (texts[lang]) {
+            document.documentElement.lang = lang;
+            show(texts[lang]);
+        }
+
         async function check() {
+            var wait = 5000;
             try {
                 const res = await fetch('/maintenance-check.php', { cache: 'no-store' });
                 if (res.status === 204) {
                     window.location.reload();
                     return;
                 }
-                statusEl.textContent = 'Still updating…';
-            } catch (e) {
-                statusEl.textContent = 'Still updating…';
-            }
-            setTimeout(check, 5000);
+                if (res.headers.get('X-Flute-Update') === 'stuck') {
+                    show(stuck[lang] || stuck.en);
+                    document.querySelector('.bar').hidden = true;
+                    wait = 60000;
+                }
+            } catch (e) {}
+            setTimeout(check, wait);
         }
         check();
     })();
 </script>
 </body>
 </html>
-

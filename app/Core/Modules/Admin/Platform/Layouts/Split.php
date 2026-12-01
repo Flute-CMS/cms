@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
@@ -8,32 +10,18 @@ use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
 /**
- * Class Split.
- *
  * Represents a layout that divides the available space into two sections with a fixed width ratio.
  */
 abstract class Split extends Layout
 {
-    /**
-     * The name of the template file that will be used to render this layout.
-     *
-     * @var string
-     */
     protected $template = 'admin::partials.layouts.split';
 
-    /**
-     * An array of default variables that will be passed to the template.
-     *
-     * @var string[]
-     */
     protected $variables = [
         'columnClass' => ['col-md-6', 'col-md-6'],
         'reverseOnPhone' => false,
     ];
 
     /**
-     * Split constructor.
-     *
      * @param Layout[] $layouts The layouts that will be contained in this split layout.
      */
     public function __construct(array $layouts = [])
@@ -64,8 +52,6 @@ abstract class Split extends Layout
     }
 
     /**
-     * Builds the HTML representation of this layout.
-     *
      * @param Repository $repository The repository instance.
      *
      * @return mixed The HTML representation of this layout.
@@ -76,13 +62,8 @@ abstract class Split extends Layout
     }
 
     /**
-     * Sets the width ratio of the columns in this split layout.
-     *
-     * @param string $ratio The width ratio in the format 'X/Y'.
-     *
-     * @throws InvalidArgumentException if the specified ratio is not valid.
-     *
-     * @return $this This instance of the Split class.
+     * @param string $ratio Width ratio 'X/Y' (e.g. '30/70')
+     * @throws InvalidArgumentException
      */
     public function ratio(string $ratio): self
     {
@@ -108,8 +89,6 @@ abstract class Split extends Layout
     }
 
     /**
-     * Reverses the order of the columns in this split layout on mobile devices.
-     *
      * @return $this This instance of the Split class.
      */
     public function reverseOnPhone(): self

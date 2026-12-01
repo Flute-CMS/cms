@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Actions;
 
 use Flute\Admin\Platform\Action;
@@ -7,8 +9,6 @@ use Flute\Admin\Platform\Repository;
 use Throwable;
 
 /**
- * Class DropDown.
- *
  * @method DropDown name(string $name = null)
  * @method DropDown modal(string $modalName = null)
  * @method DropDown icon(string $icon = null)
@@ -22,8 +22,6 @@ class DropDown extends Action
     protected $view = 'admin::actions.dropdown';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [

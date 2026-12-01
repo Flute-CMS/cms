@@ -1,5 +1,7 @@
+// @ts-check
+
 document.addEventListener('change', function (e) {
-    if (!e.target.classList.contains('radio-cards__input')) return;
+    if (!(e.target instanceof Element) || !e.target.classList.contains('radio-cards__input')) return;
 
     var group = e.target.closest('.radio-cards');
     if (!group) return;
@@ -13,5 +15,3 @@ document.addEventListener('change', function (e) {
         label.classList.add('radio-cards__item--active');
     }
 });
-
-function initRadioCards() {}

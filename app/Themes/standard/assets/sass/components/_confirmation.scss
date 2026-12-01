@@ -1,44 +1,19 @@
 #confirmation-dialog {
-    z-index: 9998;
-
-    .modal__container {
-        max-width: 400px;
-        padding: 0;
+    .alert-dialog__header {
+        align-items: center;
+        text-align: center;
     }
 
-    .modal__header {
-        padding: var(--space-md) var(--space-md) 0;
-        border: none;
-
-        .modal__title {
-            font-size: var(--p);
-            font-weight: 600;
-        }
+    .alert-dialog__footer .button {
+        min-height: 38px;
+        font-weight: var(--weight-medium);
     }
+}
 
-    .modal__footer {
-        padding: var(--space-sm) var(--space-md) var(--space-md);
-        border: none;
-
-        .btn {
-            border-radius: var(--border05);
-            font-size: var(--p-small);
-            font-weight: 600;
-            min-height: 42px;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .modal__container {
-            max-width: none;
-            min-width: unset;
-        }
-
-        .modal__footer {
-            padding: var(--space-sm) var(--space-md)
-                calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
-        }
-    }
+.confirmation-dialog__actions {
+    display: flex;
+    gap: var(--space-3);
+    width: 100%;
 }
 
 #confirmation-dialog-content {
@@ -46,17 +21,20 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-sm);
-    padding: var(--space-lg) var(--space-lg);
     text-align: center;
 }
 
 #confirmation-dialog-message {
     max-width: 340px;
-    line-height: 1.5;
+    line-height: var(--leading-normal);
     font-size: var(--p-small);
     color: var(--text-300);
     margin: 0;
     white-space: pre-line;
+
+    &:empty {
+        display: none;
+    }
 }
 
 .confirmation-dialog {
@@ -96,25 +74,21 @@
         .icon-error svg,
         svg.icon-error {
             color: var(--error);
-            background: var(--error-light);
         }
 
         .icon-success svg,
         svg.icon-success {
             color: var(--success);
-            background: var(--success-light);
         }
 
         .icon-warning svg,
         svg.icon-warning {
             color: var(--warning);
-            background: var(--warning-light);
         }
 
         .icon-info svg,
         svg.icon-info {
             color: var(--info);
-            background: var(--info-light);
         }
     }
 }

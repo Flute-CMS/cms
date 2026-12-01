@@ -1,29 +1,50 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
+use Closure;
+use Cycle\Database\DatabaseInterface;
 use Flute\Core\Database\Entities\Bucket;
 use Flute\Core\Database\Repositories\BucketRepository;
 use Flute\Core\Exceptions\TooManyRequestsException;
+use InvalidArgumentException;
+use RuntimeException;
 
 class ThrottlerService
 {
+    private const MAX_UNITS = 2_147_483_647;
+
     private bool $throttling;
 
     /**
      * @var BucketRepository
      */
-    private $bucketRepository;
+    private BucketRepository $bucketRepository;
 
-    public function __construct(bool $throttling = true)
-    {
+    private ?DatabaseInterface $database;
+
+    private ?Closure $clock;
+
+    public function __construct(
+        bool $throttling = true,
+        ?BucketRepository $bucketRepository = null,
+        ?DatabaseInterface $database = null,
+        ?callable $clock = null,
+    ) {
         $this->throttling = $throttling;
-        $this->bucketRepository = rep(Bucket::class);
+        $repository = $bucketRepository ?? rep(Bucket::class);
+        if (!$repository instanceof BucketRepository) {
+            throw new RuntimeException('Bucket repository is not available.');
+        }
+
+        $this->bucketRepository = $repository;
+        $this->database = $database;
+        $this->clock = $clock === null ? null : Closure::fromCallable($clock);
     }
 
     /**
-     * Throttle the given request based on the provided criteria.
-     *
      * @param array     $criteria     The criteria to identify the request.
      * @param int       $supply       The maximum number of requests allowed in the interval.
      * @param int       $interval     The time interval (in seconds) for which the requests are counted.
@@ -44,69 +65,193 @@ class ThrottlerService
         ?int $cost = null,
         ?bool $force = null,
     ): float {
+        $this->assertValidInput($criteria, $supply, $interval, $rustiness, $cost);
+
         $force = $force !== null && (bool) $force;
 
         if (!$this->throttling && !$force) {
             return $supply;
         }
 
-        $key = $this->generateKey($criteria);
         $rustiness = $rustiness !== null ? (int) $rustiness : 1;
         $simulated = $simulated !== null && (bool) $simulated;
         $cost = $cost !== null ? (int) $cost : 1;
-        $now = time();
-
         $capacity = $this->calculateCapacity($supply, $rustiness);
-        $bandwidthPerSecond = $this->calculateBandwidthPerSecond($supply, $interval);
+        [$unitsPerToken, $unitsPerStep, $secondsPerStep] = $this->scale($supply, $interval, $capacity);
+        // The scale is part of what a stored count means, so a changed limit starts a bucket of its own.
+        $key = $this->generateKey($criteria, $unitsPerToken);
 
-        $database = db();
+        $attempt = fn(bool $lock): ?array => $this->attempt(
+            $key,
+            $cost * $unitsPerToken,
+            $capacity * $unitsPerToken,
+            $unitsPerStep,
+            $secondsPerStep,
+            2 * $rustiness * $interval,
+            $simulated,
+            $lock,
+        );
+
+        $result = $attempt(!$simulated);
+
+        if ($result === null) {
+            // First request on this key. Several of them inserting the row inside the
+            // transaction that found it missing end with that transaction rolled back
+            // by the database, so the row is created after it has ended and read again
+            // — under a lock, which sees it whatever snapshot an outer transaction holds.
+            $this->bucketRepository->create($key, $capacity * $unitsPerToken, $this->now());
+            $result = $attempt(true) ?? throw new RuntimeException('Throttle bucket is not available.');
+        }
+
+        [$accepted, $units, $sinceStep] = $result;
+        $tokens = intdiv($units, $unitsPerToken);
+
+        if ($accepted) {
+            return $tokens;
+        }
+        $unitsMissing = max(0, ( $cost * $unitsPerToken ) - $units);
+        $steps = intdiv($unitsMissing + $unitsPerStep - 1, $unitsPerStep);
+
+        throw new TooManyRequestsException('', max(1, ( $steps * $secondsPerStep ) - $sinceStep));
+    }
+
+    /**
+     * Whole units a token is counted in, and the units every step of whole seconds adds, so that refill
+     * is exact however often the key is polled. A token is interval/gcd units and a second adds
+     * supply/gcd of them; when a full bucket would not fit a signed 32-bit column, a token is cut to
+     * the largest divisor of that which fits, and the same units arrive once per that many seconds.
+     *
+     * @return array{0: int, 1: int, 2: int} units per token, units per step, seconds per step
+     */
+    private function scale(int $supply, int $interval, int $capacity): array
+    {
+        $g = $this->gcd($supply, $interval);
+        $exact = intdiv($interval, $g);
+        $fits = intdiv(self::MAX_UNITS, $capacity);
+        if ($fits < 1) {
+            throw new InvalidArgumentException('Throttle supply and rustiness are too large.');
+        }
+
+        $secondsPerStep = intdiv($exact + $fits - 1, $fits);
+        while (( $exact % $secondsPerStep ) !== 0) {
+            $secondsPerStep++;
+        }
+
+        return [intdiv($exact, $secondsPerStep), intdiv($supply, $g), $secondsPerStep];
+    }
+
+    /**
+     * One pass over the bucket in its own transaction; null when the key has no row yet.
+     * The clock is read once the row is held and never runs behind the stored refill time.
+     *
+     * @return array{0: bool, 1: int, 2: int}|null whether the request was accepted, the units left
+     *                                             and the seconds already counted towards the next step
+     */
+    private function attempt(
+        string $key,
+        int $cost,
+        int $capacity,
+        int $unitsPerStep,
+        int $secondsPerStep,
+        int $lifetime,
+        bool $simulated,
+        bool $lock,
+    ): ?array {
+        $database = $this->database ?? db();
         $database->begin();
 
         try {
-            $bucket = $this->getBucket($key, $now, $capacity);
+            // Lock the row for the real (non-simulated) path so two concurrent
+            // requests on the same key can't both read the same token count and
+            // lose one decrement (lost update).
+            $bucket = $lock
+                ? $this->bucketRepository->findByIdForUpdate($key)
+                : $this->bucketRepository->findById($key);
+            $units = 0;
+            $sinceStep = 0;
+            $accepted = false;
 
-            $accepted = $bucket->getTokens() >= $cost;
+            if ($bucket !== null) {
+                $now = max($this->now(), $bucket->getReplenishedAt());
+                $steps = intdiv($now - $bucket->getReplenishedAt(), $secondsPerStep);
+                $replenishedAt = $bucket->getReplenishedAt() + ( $steps * $secondsPerStep );
+                $sinceStep = $now - $replenishedAt;
+                $units = min($capacity, $bucket->getTokens() + ( $steps * $unitsPerStep ));
+                $accepted = $units >= $cost;
 
-            if (!$simulated) {
-                $this->updateBucket($bucket, $accepted, $cost, $now, $capacity, $bandwidthPerSecond);
-                $this->storeBucket($bucket);
+                if (!$simulated) {
+                    $units = $accepted ? $units - $cost : $units;
+                    $bucket->setTokens($units);
+                    $bucket->setReplenishedAt($replenishedAt);
+                    $bucket->setExpiresAt($now + $lifetime);
+                    $this->storeBucket($bucket);
+                }
             }
 
             $database->commit();
-        } catch (TooManyRequestsException $e) {
-            $database->rollback();
-
-            throw $e;
         } catch (\Throwable $e) {
             $database->rollback();
 
             throw $e;
         }
 
-        if ($accepted) {
-            return $bucket->getTokens();
-        }
-        $tokensMissing = $cost - $bucket->getTokens();
-        $estimatedWaitingTimeSeconds = $this->calculateEstimatedWaitingTime($tokensMissing, $bandwidthPerSecond);
-
-        throw new TooManyRequestsException('', $estimatedWaitingTimeSeconds);
+        return $bucket === null ? null : [$accepted, $units, $sinceStep];
     }
 
     /**
-     * Generate a unique key for the request based on the provided criteria.
-     *
      * @param array $criteria  The criteria to identify the request.
      *
      * @return string  The generated unique key.
      */
-    private function generateKey(array $criteria): string
+    private function generateKey(array $criteria, int $unitsPerToken): string
     {
-        return base64_encode(hash('sha256', implode("\n", $criteria), true));
+        return base64_encode(hash('sha256', "units\n{$unitsPerToken}\n" . implode("\n", $criteria), true));
+    }
+
+    private function assertValidInput(
+        array $criteria,
+        int $supply,
+        int $interval,
+        ?int $rustiness,
+        ?int $cost,
+    ): void {
+        if ($criteria === []) {
+            throw new InvalidArgumentException('Throttle criteria must not be empty.');
+        }
+
+        foreach ($criteria as $criterion) {
+            if (!is_scalar($criterion) && $criterion !== null) {
+                throw new InvalidArgumentException('Throttle criteria must contain only scalar values.');
+            }
+        }
+
+        if ($supply <= 0) {
+            throw new InvalidArgumentException('Throttle supply must be greater than zero.');
+        }
+
+        if ($interval <= 0) {
+            throw new InvalidArgumentException('Throttle interval must be greater than zero.');
+        }
+
+        if ($rustiness !== null && $rustiness <= 0) {
+            throw new InvalidArgumentException('Throttle rustiness must be greater than zero.');
+        }
+
+        if ($cost !== null && $cost <= 0) {
+            throw new InvalidArgumentException('Throttle cost must be greater than zero.');
+        }
+    }
+
+    private function now(): int
+    {
+        if ($this->clock !== null) {
+            return (int) call_user_func($this->clock);
+        }
+
+        return time();
     }
 
     /**
-     * Calculate the capacity of the bucket based on the supply and rustiness.
-     *
      * @param int $supply      The maximum number of requests allowed in the interval.
      * @param int $rustiness  The maximum number of requests allowed to exceed the supply within the interval.
      *
@@ -117,77 +262,13 @@ class ThrottlerService
         return $rustiness * $supply;
     }
 
-    /**
-     * Calculate the bandwidth per second based on the supply and interval.
-     *
-     * @param int $supply    The maximum number of requests allowed in the interval.
-     * @param int $interval  The time interval (in seconds) for which the requests are counted.
-     *
-     * @return float  The calculated bandwidth per second.
-     */
-    private function calculateBandwidthPerSecond(int $supply, int $interval): float
+    private function gcd(int $a, int $b): int
     {
-        return $supply / $interval;
-    }
-
-    /**
-     * Retrieve the bucket from the cache or create a new one if not found.
-     *
-     * @param string $key The unique key for the bucket.
-     * @param int $now The current timestamp.
-     * @param int $capacity The capacity of the bucket.
-     * @return Bucket  The bucket.
-     */
-    private function getBucket(string $key, int $now, int $capacity): Bucket
-    {
-        $bucket = $this->bucketRepository->findById($key);
-
-        if ($bucket === null) {
-            $bucket = new Bucket();
-            $bucket->setId($key);
-            $bucket->setTokens($capacity);
-            $bucket->setReplenishedAt($now);
-            $this->bucketRepository->save($bucket);
+        while ($b !== 0) {
+            [$a, $b] = [$b, $a % $b];
         }
 
-        return $bucket;
-    }
-
-    /**
-     * Update the bucket based on the request acceptance and other parameters.
-     *
-     * @param Bucket $bucket                The bucket to update.
-     * @param bool   $accepted              Flag indicating if the request is accepted.
-     * @param int    $cost                  The number of tokens required for the request.
-     * @param int    $now                   The current timestamp.
-     * @param int    $capacity              The capacity of the bucket.
-     * @param float  $bandwidthPerSecond    The bandwidth per second of the bucket.
-     */
-    private function updateBucket(
-        Bucket $bucket,
-        bool $accepted,
-        int $cost,
-        int $now,
-        int $capacity,
-        float $bandwidthPerSecond,
-    ): void {
-        // Calculate the time passed since the last replenishment
-        $timePassed = $now - $bucket->getReplenishedAt();
-
-        // Calculate the number of tokens to be regenerated based on the bandwidth per second
-        $tokensToBeAdded = $timePassed * $bandwidthPerSecond;
-
-        // Make sure the number of tokens does not exceed the capacity
-        $bucket->setTokens(min($bucket->getTokens() + $tokensToBeAdded, $capacity));
-
-        if ($accepted) {
-            $bucket->setTokens(max(0, $bucket->getTokens() - $cost));
-        }
-
-        // Update the last replenishment time
-        $bucket->setReplenishedAt($now);
-
-        $bucket->setExpiresAt($now + floor(( $capacity / $bandwidthPerSecond ) * 2));
+        return $a;
     }
 
     /**
@@ -198,20 +279,5 @@ class ThrottlerService
     private function storeBucket(Bucket $bucket): void
     {
         $this->bucketRepository->save($bucket);
-    }
-
-    /**
-     * Calculate the estimated remaining waiting time in seconds for the request.
-     *
-     * @param int   $tokensMissing         The number of tokens missing for the request.
-     * @param float $bandwidthPerSecond    The bandwidth per second of the bucket.
-     *
-     * @return int  The estimated remaining waiting time in seconds.
-     */
-    private function calculateEstimatedWaitingTime(int $tokensMissing, float $bandwidthPerSecond): int
-    {
-        $remainingTokens = max(0, $tokensMissing);
-
-        return ceil($remainingTokens / $bandwidthPerSecond);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator;
 
 use Flute\Core\Validator\Rules\RulesArray;
@@ -26,7 +28,7 @@ class FluteValidate
     use RulesRequired;
     use RulesString;
 
-    public static function addRuleSet(FluteValidator $validator)
+    public static function addRuleSet(FluteValidator $validator): void
     {
         $validator
             ->addRule('present', [static::class, 'present'])
@@ -50,6 +52,20 @@ class FluteValidate
             ->addRule('max', [static::class, 'max'])
             ->addRule('greater-than', [static::class, 'greaterThan'])
             ->addRule('less-than', [static::class, 'lessThan'])
+            ->addRule('gt', static fn(
+                FluteValidator $v,
+                mixed $data,
+                string $pattern,
+                string $rule,
+                array $parameters,
+            ) => static::greaterThan($v, $data, $pattern, 'greater-than', $parameters))
+            ->addRule('lt', static fn(
+                FluteValidator $v,
+                mixed $data,
+                string $pattern,
+                string $rule,
+                array $parameters,
+            ) => static::lessThan($v, $data, $pattern, 'less-than', $parameters))
             ->addRule('alpha', [static::class, 'alpha'])
             ->addRule('alpha-numeric', [static::class, 'alphaNumeric'])
             ->addRule('min-str-len', [static::class, 'minStrLen'])
@@ -68,6 +84,8 @@ class FluteValidate
             ->addRule('confirmed', [static::class, 'confirmed'])
             ->addRule('unique', [static::class, 'unique'])
             ->addRule('nullable', [static::class, 'nullable'])
+            // A marker read by the settings form (stored as a list, shown as text), not a check.
+            ->addRule('array-implode', [static::class, 'nullable'])
             ->addRule('image', [static::class, 'image'])
             ->addRule('mimes', [static::class, 'mimes'])
             ->addRule('max-file-size', [static::class, 'maxFileSize'])

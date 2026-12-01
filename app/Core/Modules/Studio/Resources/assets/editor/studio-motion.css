@@ -1,0 +1,145 @@
+.studio-popover {
+    opacity: 0;
+    translate: 0 calc(var(--studio-rise) * -1);
+    scale: var(--studio-pop-scale);
+    transition:
+        opacity var(--studio-dur-press) var(--studio-ease-exit),
+        translate var(--studio-dur-press) var(--studio-ease-exit),
+        scale var(--studio-dur-press) var(--studio-ease-exit),
+        overlay var(--studio-dur-press) allow-discrete,
+        display var(--studio-dur-press) allow-discrete;
+}
+
+.studio-popover:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+        opacity var(--studio-dur-swap) var(--studio-ease-enter),
+        translate var(--studio-dur-pop) var(--studio-ease-pop),
+        scale var(--studio-dur-pop) var(--studio-ease-pop),
+        overlay var(--studio-dur-pop) allow-discrete,
+        display var(--studio-dur-pop) allow-discrete;
+}
+
+@starting-style {
+    .studio-popover:popover-open {
+        opacity: 0;
+        translate: 0 calc(var(--studio-rise) * -1);
+        scale: var(--studio-pop-scale);
+    }
+}
+
+.studio-dialog {
+    opacity: 0;
+    scale: var(--studio-pop-scale);
+    transition:
+        opacity var(--studio-dur-press) var(--studio-ease-exit),
+        scale var(--studio-dur-press) var(--studio-ease-exit),
+        overlay var(--studio-dur-press) allow-discrete,
+        display var(--studio-dur-press) allow-discrete;
+}
+
+.studio-dialog[open] {
+    opacity: 1;
+    scale: 1;
+    transition:
+        opacity var(--studio-dur-swap) var(--studio-ease-enter),
+        scale var(--studio-dur-pop) var(--studio-ease-pop),
+        overlay var(--studio-dur-pop) allow-discrete,
+        display var(--studio-dur-pop) allow-discrete;
+}
+
+@starting-style {
+    .studio-dialog[open] {
+        opacity: 0;
+        scale: var(--studio-pop-scale);
+    }
+}
+
+.studio-dialog::backdrop {
+    opacity: 0;
+    transition:
+        opacity var(--studio-dur-pop) var(--studio-ease-enter),
+        overlay var(--studio-dur-pop) allow-discrete,
+        display var(--studio-dur-pop) allow-discrete;
+}
+
+.studio-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    .studio-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.studio-seg {
+    position: relative;
+    isolation: isolate;
+}
+
+.studio-seg__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    border-radius: var(--studio-radius);
+    background: var(--segment);
+    box-shadow: var(--studio-thumb-shadow);
+    pointer-events: none;
+}
+
+.studio-seg[data-thumb-ready] > .studio-seg__thumb,
+.tabs__list[data-thumb-ready] > .tabs__indicator {
+    transition:
+        translate var(--studio-dur-move) var(--studio-ease-move),
+        width var(--studio-dur-move) var(--studio-ease-move),
+        height var(--studio-dur-move) var(--studio-ease-move);
+}
+
+/* The group is the track and the thumb the selection: opaque button fills would hide the thumb in travel. */
+.studio-seg {
+    border-radius: var(--studio-radius);
+    background: var(--default);
+}
+
+.studio-seg .toggle-button {
+    --toggle-button-bg: transparent;
+    --toggle-button-bg-hover: transparent;
+    --toggle-button-bg-pressed: transparent;
+    --toggle-button-bg-selected: transparent;
+    --toggle-button-bg-selected-hover: transparent;
+    --toggle-button-bg-selected-pressed: transparent;
+    --toggle-button-fg: var(--ui-color-text-muted);
+    --toggle-button-fg-selected: var(--ui-color-text);
+    transition: color var(--studio-dur-press) var(--studio-ease-enter);
+}
+
+.studio-seg .toggle-button:hover {
+    color: var(--ui-color-text);
+}
+
+.studio-fade {
+    transition: opacity var(--studio-dur-press) var(--studio-ease-enter);
+}
+
+.studio-fade[data-off] {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.studio-preset,
+.studio-starter {
+    transition:
+        scale var(--studio-dur-move) var(--studio-ease-pop),
+        background-color var(--studio-dur-swap) var(--studio-ease-enter);
+}
+
+.studio-preset:active,
+.studio-starter:active {
+    scale: var(--studio-press-scale);
+    transition-duration: var(--studio-dur-press);
+    transition-timing-function: var(--studio-ease-enter);
+}

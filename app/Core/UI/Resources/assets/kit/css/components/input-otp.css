@@ -1,0 +1,136 @@
+@layer components {
+  .input-otp {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    &[data-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 50%;
+    }
+  }
+  .input-otp__group {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .input-otp__slot {
+    position: relative;
+    display: flex;
+    height: calc(var(--spacing) * 10);
+    width: calc(var(--spacing) * 9.5);
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--field-background, var(--default));
+    color: var(--field-foreground, var(--foreground));
+    box-shadow: var(--field-shadow);
+    border-radius: var(--field-radius, calc(var(--radius) * 1.5));
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    outline-style: none;
+    border-width: var(--border-width-field);
+    border-color: var(--field-border);
+    transition: background-color var(--motion-duration-base) var(--ease-smooth), border-color var(--motion-duration-base) var(--ease-smooth), box-shadow var(--motion-duration-base) var(--ease-out);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    @media (hover: hover) {
+      &:hover, &[data-hovered="true"] {
+        background-color: var(--field-hover);
+        border-color: var(--field-border-hover);
+      }
+    }
+    &[data-active="true"] {
+      z-index: 10;
+      background-color: var(--field-focus);
+      box-shadow: 0 0 0 calc(2px + 0px) var(--focus), var(--field-shadow);
+      outline-style: none;
+    }
+    &[data-filled="true"] {
+      background-color: var(--field-focus);
+    }
+    &[data-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+    &[data-invalid="true"] {
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--danger);
+      outline-style: solid;
+      &:focus, &:focus-visible, &[data-focused="true"], &[data-focus-visible="true"], &:focus-within, &[data-focus-within="true"] {
+        box-shadow: 0 0 0 calc(2px + 0px) var(--danger), var(--field-shadow);
+      }
+      background-color: var(--field-focus);
+    }
+  }
+  .input-otp__slot-value {
+    font-size: var(--text-lg);
+    line-height: calc(var(--spacing) * 6);
+    line-height: calc(var(--spacing) * 6);
+    letter-spacing: -0.27px;
+    animation: slot-value-in var(--motion-duration-slow) var(--ease-smooth) both;
+    transform-origin: bottom center;
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      animation: none;
+      &::before, &::after {
+        animation: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        animation: none;
+        &::before, &::after {
+          animation: none;
+        }
+      }
+    }
+  }
+  .input-otp__caret {
+    position: absolute;
+    height: calc(var(--spacing) * 4);
+    width: 2px;
+    animation: caret-blink 1.2s ease-out infinite;
+    border-radius: calc(var(--radius) * 0.5);
+    background-color: var(--field-placeholder, var(--muted));
+  }
+  .input-otp__separator {
+    height: 2px;
+    width: 6px;
+    flex-shrink: 0;
+    border-radius: calc(var(--radius) * 0.5);
+    background-color: var(--separator);
+  }
+  .input-otp--secondary .input-otp__slot {
+    box-shadow: none;
+    background-color: var(--input-otp-slot-bg);
+    --input-otp-slot-bg: var(--default);
+    --input-otp-slot-bg-hover: var(--default-hover);
+    --input-otp-slot-bg-focus: var(--default);
+    @media (hover: hover) {
+      &:hover, &[data-hovered="true"] {
+        background-color: var(--input-otp-slot-bg-hover);
+      }
+    }
+    &[data-active="true"], &[data-filled="true"] {
+      background-color: var(--input-otp-slot-bg-focus);
+    }
+  }
+  
+}

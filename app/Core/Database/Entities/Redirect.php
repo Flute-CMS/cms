@@ -8,25 +8,34 @@ use Cycle\Annotated\Annotation\Entity;
 use Cycle\Annotated\Annotation\Relation\HasMany;
 use Cycle\Annotated\Annotation\Table;
 use Cycle\Annotated\Annotation\Table\Index;
+use Cycle\ORM\Entity\Behavior;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["from_url"])
-    ]
-)]
+#[Table(indexes: [
+    new Index(columns: ['from_url']),
+])]
+// Every write through the ORM (admin, REST API, import) drops the cached rule set.
+#[Behavior\Hook(callable: [\Flute\Core\Listeners\RedirectsListener::class, 'forgetRules'], events: [
+    Behavior\Event\Mapper\Command\OnCreate::class,
+    Behavior\Event\Mapper\Command\OnUpdate::class,
+    Behavior\Event\Mapper\Command\OnDelete::class,
+])]
 class Redirect extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $fromUrl;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $toUrl;
 
-    #[HasMany(target: "ConditionGroup", cascade: true)]
+    /** 301 permanent or 302 temporary. */
+    #[Column(type: 'integer', default: 302)]
+    public int $statusCode = 302;
+
+    #[HasMany(target: 'ConditionGroup', cascade: true)]
     public array $conditionGroups = [];
 
     public function __construct(string $fromUrl, string $toUrl)
@@ -35,7 +44,7 @@ class Redirect extends ActiveRecord
         $this->toUrl = $toUrl;
     }
 
-    public function addConditionGroup(ConditionGroup $conditionGroup) : void
+    public function addConditionGroup(ConditionGroup $conditionGroup): void
     {
         if (!in_array($conditionGroup, $this->conditionGroups, true)) {
             $this->conditionGroups[] = $conditionGroup;
@@ -43,7 +52,7 @@ class Redirect extends ActiveRecord
         }
     }
 
-    public function removeConditions() : void
+    public function removeConditions(): void
     {
         $this->conditionGroups = [];
     }

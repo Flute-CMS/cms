@@ -1,0 +1,361 @@
+@layer components {
+  .table-root {
+    position: relative;
+    display: grid;
+    width: 100%;
+    overflow: clip;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .table__scroll-container {
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--scrollbar-color);
+    scrollbar-gutter: var(--scrollbar-gutter);
+    overflow-x: auto;
+    scrollbar-gutter: auto;
+  }
+  .table-root--primary {
+    background-color: var(--surface-secondary);
+    padding-inline: var(--spacing);
+    padding-bottom: var(--spacing);
+    border-radius: min(32px, calc(var(--radius) * 2.5));
+  }
+  .table-root--secondary .table__header {
+    border-bottom-style: solid;
+    border-bottom-width: 0px;
+    background-color: transparent;
+  }
+  .table-root--secondary .table__column {
+    background-color: var(--surface-secondary);
+  }
+  .table-root--secondary :is( th.table__column:first-child, [role="row"] > [role="presentation"]:first-of-type > .table__column ) {
+    border-start-start-radius: min(32px, var(--radius-2xl));
+    border-end-start-radius: min(32px, var(--radius-2xl));
+  }
+  .table-root--secondary :is( th.table__column:last-child, [role="row"] > [role="presentation"]:last-of-type > .table__column ) {
+    border-start-end-radius: min(32px, var(--radius-2xl));
+    border-end-end-radius: min(32px, var(--radius-2xl));
+  }
+  .table-root--secondary .table__body {
+    box-shadow: none;
+    & tr:first-child td:first-child, & tr:first-child td:last-child, & tr:last-child td:first-child, & tr:last-child td:last-child {
+      border-radius: 0;
+    }
+    &:not(tbody) {
+      overflow: visible;
+      border-radius: 0;
+    }
+  }
+  .table-root--secondary .table__row .table__cell {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--separator-tertiary);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--separator-tertiary) 50%, transparent);
+    }
+    background-color: transparent;
+  }
+  @media (hover: hover) {
+    .table-root--secondary .table__row:hover .table__cell, .table-root--secondary .table__row[data-hovered="true"] .table__cell {
+      background-color: var(--default);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--default) 50%, transparent);
+      }
+    }
+  }
+  .table__content {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0px 0px;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .table-root--primary .table__content {
+    overflow: clip;
+  }
+  .table__header {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--separator);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--separator) 50%, transparent);
+    }
+    background-color: var(--surface-secondary);
+  }
+  .table__column {
+    position: relative;
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 2.5);
+    text-align: left;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted);
+    &::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset-inline-end: calc(var(--spacing) * 0);
+      top: calc(1 / 2 * 100%);
+      height: calc(var(--spacing) * 4);
+      width: 1px;
+      translate: 0 calc(calc(1 / 2 * 100%) * -1);
+      border-radius: calc(var(--radius) * 0.5);
+      background-color: var(--separator);
+    }
+    &:last-child:not(:only-child)::after {
+      content: none;
+    }
+    &[data-allows-sorting="true"] {
+      cursor: var(--cursor-interactive);
+    }
+    @media (hover: hover) {
+      &[data-allows-sorting="true"]:hover, &[data-allows-sorting="true"][data-hovered="true"] {
+        color: var(--foreground);
+      }
+    }
+    &:focus-visible, &[data-focus-visible="true"] {
+      border-radius: calc(var(--radius) * 1);
+      outline-style: none;
+      box-shadow: inset 0 0 0 2px var(--focus);
+    }
+  }
+  [role="row"] > [role="presentation"]:last-of-type:not(:only-of-type) > .table__column::after {
+    content: none;
+  }
+  .table__sortable-column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .table__sortable-column-indicator {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    transform: ;
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--ease-out);
+    transition-duration: var(--motion-duration-fast);
+    transition-duration: var(--motion-duration-fast);
+    transition-timing-function: var(--ease-out);
+    &[data-direction="descending"] {
+      rotate: 180deg;
+    }
+  }
+  .table__body tr:first-child td:first-child {
+    border-start-start-radius: min(32px, var(--radius-2xl));
+  }
+  .table__body tr:first-child td:last-child {
+    border-start-end-radius: min(32px, var(--radius-2xl));
+  }
+  .table__body tr:last-child td:first-child {
+    border-end-start-radius: min(32px, var(--radius-2xl));
+  }
+  .table__body tr:last-child td:last-child {
+    border-end-end-radius: min(32px, var(--radius-2xl));
+  }
+  .table__body:not(tbody) {
+    position: relative;
+    height: 100%;
+    overflow: clip;
+    border-radius: min(32px, var(--radius-2xl));
+  }
+  .table__row {
+    position: relative;
+    height: 100%;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--separator);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--separator) 50%, transparent);
+    }
+    &:last-child {
+      border-bottom-style: solid;
+      border-bottom-width: 0px;
+    }
+    @media (hover: hover) {
+      &:hover .table__cell, &[data-hovered="true"] .table__cell {
+        background-color: var(--surface);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--surface) 40%, transparent);
+        }
+      }
+    }
+    &[data-selected="true"] .table__cell {
+      background-color: var(--surface);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--surface) 10%, transparent);
+      }
+    }
+    &[aria-disabled="true"], &[data-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+    &:focus-visible, &[data-focus-visible="true"] {
+      outline-style: none;
+    }
+    &[data-dragging="true"] {
+      opacity: 50%;
+    }
+    &[data-drop-target="true"] .table__cell {
+      background-color: var(--accent-soft);
+    }
+  }
+  .table__cell {
+    height: 100%;
+    background-color: var(--surface);
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 3);
+    vertical-align: middle;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--foreground);
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--separator-tertiary);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--separator-tertiary) 50%, transparent);
+    }
+    &:focus-visible, &[data-focus-visible="true"] {
+      border-radius: calc(var(--radius) * 1);
+      outline-style: none;
+      box-shadow: inset 0 0 0 2px var(--focus);
+    }
+  }
+  .table__row:is(:focus-visible, [data-focus-visible="true"]) :is(.table__cell, .table__column) {
+    box-shadow: none;
+  }
+  .table__row:is(:focus-visible, [data-focus-visible="true"]) > :is(.table__cell, .table__column):only-child, .table__row:is(:focus-visible, [data-focus-visible="true"]) > *:only-child :is(.table__cell, .table__column) {
+    border-radius: calc(var(--radius) * 1);
+    box-shadow: inset 0 0 0 2px var(--focus);
+    outline-style: none;
+  }
+  .table__row:is(:focus-visible, [data-focus-visible="true"]) > :is(.table__cell, .table__column):first-child:not(:only-child), .table__row:is(:focus-visible, [data-focus-visible="true"]) > *:first-child:not(:only-child) :is(.table__cell, .table__column) {
+    border-top-left-radius: calc(var(--radius) * 1);
+    border-bottom-left-radius: calc(var(--radius) * 1);
+    box-shadow: inset 2px 0 0 0 var(--focus), inset 0 2px 0 0 var(--focus), inset 0 -2px 0 0 var(--focus);
+    outline-style: none;
+  }
+  .table__row:is(:focus-visible, [data-focus-visible="true"]) > :is(.table__cell, .table__column):last-child:not(:only-child), .table__row:is(:focus-visible, [data-focus-visible="true"]) > *:last-child:not(:only-child) :is(.table__cell, .table__column) {
+    border-top-right-radius: calc(var(--radius) * 1);
+    border-bottom-right-radius: calc(var(--radius) * 1);
+    box-shadow: inset -2px 0 0 0 var(--focus), inset 0 2px 0 0 var(--focus), inset 0 -2px 0 0 var(--focus);
+    outline-style: none;
+  }
+  .table__row:is(:focus-visible, [data-focus-visible="true"]) > :is(.table__cell, .table__column):not(:first-child):not(:last-child):not(:only-child), .table__row:is(:focus-visible, [data-focus-visible="true"]) > *:not(:first-child):not(:last-child):not(:only-child) :is(.table__cell, .table__column) {
+    box-shadow: inset 0 2px 0 0 var(--focus), inset 0 -2px 0 0 var(--focus);
+    outline-style: none;
+  }
+  .table__cell[data-tree-column] {
+    padding-inline-start: calc(1rem * var(--table-row-level, 1));
+  }
+  .table__footer {
+    display: flex;
+    align-items: center;
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 2.5);
+  }
+  .table__resizable-container {
+    position: relative;
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--scrollbar-color);
+    scrollbar-gutter: var(--scrollbar-gutter);
+    overflow: auto;
+    scrollbar-gutter: auto;
+  }
+  .table__column-resizer {
+    position: absolute;
+    inset-inline-end: calc(var(--spacing) * 0);
+    top: calc(1 / 2 * 100%);
+    height: calc(var(--spacing) * 4);
+    width: 1px;
+    border-radius: calc(var(--radius) * 0.5);
+    background-color: var(--separator);
+    box-sizing: content-box;
+    translate: calc(1 / 2 * 100%) calc(calc(1 / 2 * 100%) * -1);
+    cursor: col-resize;
+    touch-action: none;
+    padding-inline: calc(var(--spacing) * 2);
+    border-style: none;
+    background-clip: content-box;
+    outline-style: none;
+    &[data-hovered="true"], &:hover {
+      height: 100%;
+      width: calc(var(--spacing) * 0.5);
+      background-color: var(--accent);
+    }
+    &[data-resizing="true"] {
+      height: 100%;
+      width: calc(var(--spacing) * 0.5);
+      background-color: var(--accent);
+    }
+    &[data-focus-visible="true"], &:focus-visible {
+      height: 100%;
+      width: calc(var(--spacing) * 0.5);
+      background-color: var(--focus);
+    }
+  }
+  .table__column:has(.table__column-resizer)::after {
+    content: none;
+  }
+  .table__load-more td, .table__load-more [role="rowheader"] {
+    padding-block: calc(var(--spacing) * 3);
+    text-align: center;
+    & > * {
+      margin-inline: auto;
+    }
+  }
+  .table__load-more-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 2);
+  }
+  @media (max-width: 40rem) {
+    .table-root--stack {
+      .table__scroll-container {
+        overflow-x: visible;
+      }
+      .table__content, .table__body, .table__row, .table__cell {
+        display: block;
+        width: 100%;
+      }
+      .table__header {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .table__row {
+        padding-block: calc(var(--spacing) * 2);
+        border-bottom: 1px solid var(--separator-tertiary);
+        &:last-child {
+          border-bottom-width: 0;
+        }
+      }
+      .table__body .table__row .table__cell {
+        background-color: transparent;
+        display: grid;
+        grid-template-columns: minmax(5.5rem, 34%) minmax(0, 1fr);
+        gap: calc(var(--spacing) * 3);
+        align-items: baseline;
+        height: auto;
+        padding-block: calc(var(--spacing) * 1.5);
+        border-bottom-width: 0;
+        border-radius: 0;
+        overflow-wrap: anywhere;
+        &::before {
+          content: attr(data-label);
+          color: var(--muted);
+        }
+        &:not([data-label]), &[data-label=""], &[colspan] {
+          grid-template-columns: minmax(0, 1fr);
+          &::before {
+            content: none;
+          }
+        }
+      }
+    }
+  }
+}

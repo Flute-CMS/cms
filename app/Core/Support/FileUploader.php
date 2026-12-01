@@ -1,35 +1,57 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Exception;
+use Flute\Core\Storage\PublicFiles;
+use Flute\Core\Storage\StorageManager;
+use Flute\Core\Support\Concerns\Uploads\HandlesImageUploads;
+use Flute\Core\Support\Concerns\Uploads\HandlesZipUploads;
+use Flute\Core\Support\Media\ImageVariants;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Throwable;
-use WebPConvert\WebPConvert;
-use ZipArchive;
 
 class FileUploader
 {
+    use HandlesImageUploads;
+    use HandlesZipUploads;
+
     private const DEFAULT_ZIP_MAX_ENTRIES = 5000;
 
     private const DEFAULT_ZIP_MAX_TOTAL_SIZE = 250 * 1024 * 1024;
 
     private const DEFAULT_ZIP_MIN_COMPRESSION_RATIO = 0.001;
 
-    private $targetDirectory;
+    private const TARGET_DIRECTORY = 'public/assets/uploads';
 
-    private $filesystem;
+    public const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
-    private $logger;
+    private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
+    private string $targetDirectory;
+
+    private Filesystem $filesystem;
+
+    private LoggerInterface $logger;
+
+    private ?StorageManager $storage;
+
+    private ?PublicFiles $publicFiles = null;
+
+    /** Regex fragments matched against a basename as `\.(frag)(\.|$)`. */
     private const DANGEROUS_EXTENSIONS = [
         'php',
         'phtml',
         'php3',
         'php4',
         'php5',
+        'php7',
+        'php8',
+        'pht',
+        'phpt',
         'phps',
         'phar',
         'exe',
@@ -49,251 +71,34 @@ class FileUploader
         'svg',
         'htaccess',
         'htpasswd',
+        'user\\.ini',
     ];
 
     public function __construct(
         Filesystem $filesystem,
         LoggerInterface $logger,
+        ?StorageManager $storage = null,
     ) {
         $this->filesystem = $filesystem;
         $this->logger = $logger;
-        $this->targetDirectory = 'public/assets/uploads';
+        $this->storage = $storage;
+        $this->targetDirectory = self::TARGET_DIRECTORY;
     }
 
-    /**
-     * Uploads an image with security checks and optional conversion to WebP.
-     *
-     * @param int $maxSize Maximum file size in megabytes
-     * @return string|null Path to the uploaded file or null in case of an error
-     */
-    public function uploadImage(UploadedFile $file, int $maxSize): ?string
+    public function publicFiles(): ?PublicFiles
     {
-        $safeFilename = bin2hex(random_bytes(16));
-        $extension = $file->guessExtension();
-
-        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
-        $this->validateOriginalName($file->getClientOriginalName());
-        $this->validateFileSize($file, $maxSize);
-
-        $mimeType = $file->getMimeType();
-
-        if (
-            $extension === null
-            || !in_array($mimeType, $allowedMimeTypes, true)
-            || !in_array($extension, $allowedExtensions, true)
-        ) {
-            throw new Exception('Invalid image file type.');
+        if ($this->storage === null) {
+            return null;
         }
 
-        $imageInfo = getimagesize($file->getPathname());
-        if ($imageInfo === false) {
-            throw new Exception('Uploaded file is not a valid image.');
-        }
-
-        // Re-encode the image to strip any injected payloads (polyglot files)
-        $this->reencodeImage($file->getPathname(), $mimeType);
-
-        $fileName = $safeFilename . '.' . $extension;
-        $file->move($this->getTargetDirectory(), $fileName);
-
-        $filePath = $this->getTargetDirectory() . '/' . $fileName;
-
-        if (in_array($mimeType, ['image/jpeg', 'image/png'], true) && config('app.convert_to_webp')) {
-            $webpFileName = $safeFilename . '.webp';
-            $webpFilePath = $this->getTargetDirectory() . '/' . $webpFileName;
-
-            try {
-                WebPConvert::convert($filePath, $webpFilePath, []);
-
-                $this->filesystem->remove($filePath);
-
-                return 'assets/uploads/' . $webpFileName;
-            } catch (Throwable $e) {
-                $this->logger->error('WebP conversion failed: ' . $e->getMessage());
-
-                // Clean up partial webp file if it was created
-                if (file_exists($webpFilePath)) {
-                    $this->filesystem->remove($webpFilePath);
-                }
-
-                // Keep the original file on conversion failure instead of losing both
-                return 'assets/uploads/' . $fileName;
-            }
-        }
-
-        return 'assets/uploads/' . $fileName;
+        return $this->publicFiles ??= new PublicFiles($this->storage, $this->basePath() . 'public/');
     }
 
-    /**
-     * Uploads a ZIP file with security checks.
-     *
-     * @param int $maxSize Maximum file size in megabytes
-     * @return string|null Path to the uploaded file or null in case of an error
-     */
-    public function uploadZip(UploadedFile $file, int $maxSize): ?string
+    private function persistToDisk(string $relativePath, string $localPath): void
     {
-        $safeFilename = bin2hex(random_bytes(16));
-        $extension = $file->guessExtension();
-
-        $allowedMimeTypes = ['application/zip', 'application/x-zip-compressed', 'multipart/x-zip'];
-        $allowedExtensions = ['zip'];
-
-        $this->validateOriginalName($file->getClientOriginalName());
-
-        if (
-            $extension === null
-            || !in_array($file->getMimeType(), $allowedMimeTypes, true)
-            || !in_array($extension, $allowedExtensions, true)
-        ) {
-            throw new Exception('Invalid ZIP file type.');
-        }
-
-        $this->validateFileSize($file, $maxSize);
-
-        $fileName = $safeFilename . '.' . $extension;
-        $file->move($this->getTargetDirectory(), $fileName);
-
-        $filePath = $this->getTargetDirectory() . '/' . $fileName;
-
-        $zip = new ZipArchive();
-        if ($zip->open($filePath) !== true) {
-            $this->filesystem->remove($filePath);
-
-            throw new Exception('Invalid ZIP file.');
-        }
-
-        $zip->close();
-
-        try {
-            $this->inspectZipArchive($filePath, [
-                'max_total_size' => $this->convertMegabytesToBytes($maxSize),
-                'reject_dangerous_extensions' => true,
-            ]);
-        } catch (Throwable $e) {
-            $this->filesystem->remove($filePath);
-
-            throw $e;
-        }
-
-        return 'assets/uploads/' . $fileName;
+        $this->publicFiles()?->publish($relativePath, $localPath);
     }
 
-    /**
-     * Safely extracts a ZIP archive with Zip Slip protection.
-     *
-     * @param string $zipPath Path to the ZIP file
-     * @param string $destination Directory to extract into
-     * @return bool True on success
-     */
-    public function safeExtractZip(string $zipPath, string $destination, array $options = []): bool
-    {
-        $this->inspectZipArchive($zipPath, $options);
-
-        $zip = new ZipArchive();
-
-        if ($zip->open($zipPath) !== true) {
-            throw new Exception('Cannot open ZIP file.');
-        }
-
-        $realDestination = realpath($destination);
-        if ($realDestination === false) {
-            $zip->close();
-
-            throw new Exception('Extraction destination does not exist.');
-        }
-
-        $zip->extractTo($destination);
-        $zip->close();
-
-        return true;
-    }
-
-    /**
-     * Inspect a ZIP archive before extraction or public storage.
-     */
-    public function inspectZipArchive(string $zipPath, array $options = []): void
-    {
-        $zip = new ZipArchive();
-
-        if ($zip->open($zipPath) !== true) {
-            throw new Exception('Cannot open ZIP file.');
-        }
-
-        $maxEntries = (int) ( $options['max_entries'] ?? self::DEFAULT_ZIP_MAX_ENTRIES );
-        $maxTotalSize = (int) ( $options['max_total_size'] ?? self::DEFAULT_ZIP_MAX_TOTAL_SIZE );
-        $minCompressionRatio = (float) ( $options['min_compression_ratio'] ?? self::DEFAULT_ZIP_MIN_COMPRESSION_RATIO );
-        $rejectDangerousExtensions = (bool) ( $options['reject_dangerous_extensions'] ?? false );
-        $allowedExtensions = $options['allowed_extensions'] ?? null;
-        if (is_array($allowedExtensions)) {
-            $allowedExtensions = array_map(static fn($ext) => strtolower((string) $ext), $allowedExtensions);
-        }
-
-        if ($zip->numFiles > $maxEntries) {
-            $zip->close();
-
-            throw new Exception('ZIP contains too many files.');
-        }
-
-        $totalSize = 0;
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $entryName = $zip->getNameIndex($i);
-            if ($entryName === false) {
-                $zip->close();
-
-                throw new Exception('Invalid ZIP entry.');
-            }
-
-            $normalized = str_replace('\\', '/', $entryName);
-            $this->assertSafeZipEntryPath($normalized);
-
-            $isDirectory = str_ends_with($normalized, '/');
-            $extension = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
-
-            if (!$isDirectory && $allowedExtensions !== null && !in_array($extension, $allowedExtensions, true)) {
-                $zip->close();
-
-                throw new Exception('ZIP contains unsupported file type.');
-            }
-
-            if (!$isDirectory && $rejectDangerousExtensions && $this->hasDangerousExtension($normalized)) {
-                $zip->close();
-
-                throw new Exception('ZIP contains dangerous file type.');
-            }
-
-            $stats = $zip->statIndex($i);
-            if (!is_array($stats)) {
-                $zip->close();
-
-                throw new Exception('Invalid ZIP entry metadata.');
-            }
-
-            $size = (int) ( $stats['size'] ?? 0 );
-            $compressedSize = (int) ( $stats['comp_size'] ?? 0 );
-            $totalSize += $size;
-
-            if ($totalSize > $maxTotalSize) {
-                $zip->close();
-
-                throw new Exception('ZIP extracted size exceeds the maximum limit.');
-            }
-
-            if ($size > 0 && ( $compressedSize <= 0 || ( $compressedSize / $size ) < $minCompressionRatio )) {
-                $zip->close();
-
-                throw new Exception('ZIP compression ratio is suspicious.');
-            }
-        }
-
-        $zip->close();
-    }
-
-    /**
-     * Remove an old uploaded file if it exists in the uploads directory.
-     * Prevents path traversal by verifying the file is within the uploads dir.
-     */
     public function removeUploadedFile(?string $relativePath): void
     {
         if ($relativePath === null || $relativePath === '') {
@@ -304,7 +109,10 @@ class FileUploader
             return;
         }
 
-        $fullPath = BASE_PATH . '/public/' . $relativePath;
+        ImageVariants::delete($relativePath);
+        $this->publicFiles()?->delete(ltrim($relativePath, '/'));
+
+        $fullPath = $this->basePath() . 'public/' . $relativePath;
         $uploadsDir = realpath($this->getTargetDirectory());
 
         if ($uploadsDir === false) {
@@ -312,123 +120,96 @@ class FileUploader
         }
 
         $realPath = realpath($fullPath);
+        $uploadsDir = rtrim(str_replace('\\', '/', $uploadsDir), '/') . '/';
+        $realPath = $realPath === false ? false : str_replace('\\', '/', $realPath);
+
         if ($realPath !== false && str_starts_with($realPath, $uploadsDir) && is_file($realPath)) {
             $this->filesystem->remove($realPath);
         }
     }
 
     /**
-     * Returns the target directory for file uploads.
+     * Writes bytes the caller already validated (a sanitized SVG, a cleaned sticker) as a new upload; nothing is checked here.
+     * The name is ours (random hex + extension), never the client's.
      *
-     * @return string
+     * @mago-ignore analysis:mixed-method-access,mixed-operand — legacy untyped properties
      */
-    public function getTargetDirectory()
+    public function putUpload(string $fileName, string $contents): string
     {
-        return BASE_PATH . $this->targetDirectory;
-    }
-
-    /**
-     * Reject paths that escape the extraction root (works before subdirs exist; handles mixed slashes).
-     */
-    private function zipArchiveEntryPathStaysInsideRoot(string $normalizedEntryPath): bool
-    {
-        $parts = array_values(array_filter(
-            explode('/', $normalizedEntryPath),
-            static fn(string $p): bool => $p !== '',
-        ));
-
-        $depth = 0;
-        foreach ($parts as $part) {
-            if ($part === '.') {
-                continue;
-            }
-            if ($part === '..') {
-                $depth--;
-                if ($depth < 0) {
-                    return false;
-                }
-
-                continue;
-            }
-            $depth++;
+        if (preg_match('/^[a-f0-9]{32}\.(svg|png|jpg|gif|webp|webm|json)$/', $fileName) !== 1) {
+            throw new Exception('Invalid upload name.');
         }
 
-        return true;
+        $this->filesystem->mkdir($this->getTargetDirectory());
+        $this->filesystem->dumpFile($this->getTargetDirectory() . '/' . $fileName, $contents);
+        $this->persistToDisk('assets/uploads/' . $fileName, $this->getTargetDirectory() . '/' . $fileName);
+
+        return 'assets/uploads/' . $fileName;
     }
 
-    private function assertSafeZipEntryPath(string $normalizedEntryPath): void
+    public function replaceUpload(string $freshName, string $targetName): void
     {
-        if (
-            $normalizedEntryPath === ''
-            || str_starts_with($normalizedEntryPath, '/')
-            || str_contains($normalizedEntryPath, "\0")
-            || !$this->zipArchiveEntryPathStaysInsideRoot($normalizedEntryPath)
-        ) {
-            throw new Exception('ZIP Slip detected.');
+        $dir = $this->getTargetDirectory();
+        $files = $this->publicFiles();
+
+        foreach ([$freshName, $targetName] as $name) {
+            if (
+                $name !== basename($name)
+                || !is_file($dir . '/' . $name) && !( $files?->exists('assets/uploads/' . $name) ?? false )
+            ) {
+                throw new Exception('Upload not found.');
+            }
         }
-    }
+        ImageVariants::delete('assets/uploads/' . $targetName);
 
-    private function hasDangerousExtension(string $path): bool
-    {
-        $pattern = '/\.(' . implode('|', self::DANGEROUS_EXTENSIONS) . ')(\.|$)/i';
+        if (!is_file($dir . '/' . $freshName)) {
+            if ($files === null || !$files->move('assets/uploads/' . $freshName, 'assets/uploads/' . $targetName)) {
+                throw new Exception('Upload not found.');
+            }
+            $this->filesystem->remove($dir . '/' . $targetName);
 
-        return preg_match($pattern, basename($path)) === 1;
-    }
-
-    /**
-     * Re-encodes an image to strip any injected payloads (EXIF, comments, polyglot data).
-     */
-    private function reencodeImage(string $path, string $mimeType): void
-    {
-        $image = @imagecreatefromstring(file_get_contents($path));
-
-        if ($image === false) {
             return;
         }
 
-        try {
-            switch ($mimeType) {
-                case 'image/jpeg':
-                    imagejpeg($image, $path, 90);
+        $this->filesystem->rename($dir . '/' . $freshName, $dir . '/' . $targetName, true);
+        $files?->forget('assets/uploads/' . $targetName);
+        $this->persistToDisk('assets/uploads/' . $targetName, $dir . '/' . $targetName);
+    }
 
-                    break;
-                case 'image/png':
-                    imagesavealpha($image, true);
-                    imagepng($image, $path, 9);
+    public function getTargetDirectory(): string
+    {
+        return $this->basePath() . $this->targetDirectory;
+    }
 
-                    break;
-                case 'image/gif':
-                    imagegif($image, $path);
+    protected function basePath(): string
+    {
+        $basePath = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 3) . DIRECTORY_SEPARATOR;
 
-                    break;
-                case 'image/webp':
-                    imagewebp($image, $path, 90);
-
-                    break;
-            }
-        } finally {
-            imagedestroy($image);
-        }
+        return rtrim((string) $basePath, DIRECTORY_SEPARATOR . '/') . DIRECTORY_SEPARATOR;
     }
 
     /**
-     * Validates the original filename for suspicious extensions.
+     * The checks every stored upload passes, whatever its kind: no executable or
+     * server-config name, not empty, not above the limit.
+     *
+     * @throws Exception
      */
+    public function assertStorable(UploadedFile $file, int $maxSizeMb): void
+    {
+        $this->validateOriginalName($file->getClientOriginalName());
+        $this->validateFileSize($file, $maxSizeMb);
+    }
+
     private function validateOriginalName(string $originalName): void
     {
-        // Strip null bytes
         $originalName = str_replace("\0", '', $originalName);
 
-        // Check for any dangerous extension anywhere in the filename
         $pattern = '/\.(' . implode('|', self::DANGEROUS_EXTENSIONS) . ')(\.|$)/i';
         if (preg_match($pattern, $originalName)) {
             throw new Exception('Suspicious file extension detected.');
         }
     }
 
-    /**
-     * Validates file size with safe false-check.
-     */
     private function validateFileSize(UploadedFile $file, int $maxSize): void
     {
         $fileSize = $file->getSize();
@@ -440,8 +221,6 @@ class FileUploader
     }
 
     /**
-     * Converts megabytes to bytes.
-     *
      * @param float $megabytes Size in megabytes
      * @return int Size in bytes
      */

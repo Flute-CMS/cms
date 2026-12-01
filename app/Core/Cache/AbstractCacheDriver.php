@@ -1,24 +1,41 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Cache;
 
+use Flute\Core\Cache\Concerns\BundlesBootReads;
+use Flute\Core\Cache\Concerns\HandlesCacheTags;
+use Flute\Core\Cache\Concerns\ManagesMemoryCache;
+use Flute\Core\Cache\Concerns\ManagesStaleCache;
+use Flute\Core\Cache\Concerns\PrunesCacheStorage;
+use Flute\Core\Cache\Concerns\ResolvesAdapterKeys;
+use Flute\Core\Cache\Concerns\RunsCacheCallbacks;
 use Flute\Core\Cache\Contracts\CacheInterface;
-use Flute\Core\Services\FileLockService;
+use Flute\Core\Debug\RuntimeMetrics;
 use Psr\Cache\InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
+use Symfony\Component\Cache\Adapter\TagAwareAdapter;
+use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
 use Throwable;
 
 /**
- * Abstract class that describes the basic functionality for cache drivers.
- *
- * Includes built-in SWR (stale-while-revalidate) support when $staleCache
- * is configured by a concrete driver. Stale data is served immediately
- * while fresh data is recomputed in the background after the response is sent.
+ * Base cache driver: tag awareness, an in-process memory layer, and stale-while-revalidate when `$staleCache` is set.
  */
 abstract class AbstractCacheDriver implements CacheInterface
 {
+    use BundlesBootReads;
+    use HandlesCacheTags;
+    use ManagesMemoryCache;
+    use ManagesStaleCache;
+    use PrunesCacheStorage;
+    use ResolvesAdapterKeys;
+    use RunsCacheCallbacks;
+
+    /** How long a callback() miss waits for another process computing the same key. */
+    protected const STAMPEDE_WAIT_SECONDS = 2.0;
+
     protected array $config;
 
     protected AdapterInterface $cache;
@@ -30,20 +47,62 @@ abstract class AbstractCacheDriver implements CacheInterface
     protected ?AdapterInterface $staleCache = null;
 
     /**
+     * The raw (pre-TagAwareAdapter) adapters. Key enumeration
+     * ({@see Concerns\ResolvesAdapterKeys}) needs the concrete adapter type.
+     */
+    protected ?AdapterInterface $innerCache = null;
+
+    protected ?AdapterInterface $innerStaleCache = null;
+
+    /**
      * TTL for stale cache entries (default 24 hours).
      */
     protected int $staleTtl = 86400;
 
     protected LoggerInterface $logger;
 
-    protected array $memoryCache = [];
-
-    protected int $memoryCacheMaxSize = 512;
-
     public function __construct(array $config, LoggerInterface $logger)
     {
         $this->config = $config;
         $this->logger = $logger;
+        self::loadEntityProxiesOnDemand();
+    }
+
+    /**
+     * Declares the ORM's entity proxy classes on demand, so a cache read before any entity query still restores the value.
+     */
+    private static function loadEntityProxiesOnDemand(): void
+    {
+        static $registered = false;
+
+        if ($registered) {
+            return;
+        }
+
+        $registered = true;
+        $suffix = "\u{a0}Cycle\u{a0}ORM\u{a0}Proxy";
+
+        spl_autoload_register(static function (string $class) use ($suffix): void {
+            if (!str_ends_with($class, $suffix)) {
+                return;
+            }
+
+            $entity = substr($class, 0, -strlen($suffix));
+            $cut = strrpos($class, '\\');
+
+            if (!class_exists($entity) || ( new \ReflectionClass($entity) )->isFinal()) {
+                return;
+            }
+
+            // Only the name of a class that exists reaches the code below.
+            // @mago-expect lint:no-eval
+            eval(( $cut === false ? '' : 'namespace ' . substr($class, 0, $cut) . ';' )
+                . '#[\\AllowDynamicProperties] class '
+                . ( $cut === false ? $class : substr($class, $cut + 1) )
+                . ' extends \\'
+                . $entity
+                . ' implements \\Cycle\\ORM\\EntityProxyInterface { use \\Cycle\\ORM\\Mapper\\Proxy\\EntityProxyTrait; }');
+        });
     }
 
     public function getAdapter(): AdapterInterface
@@ -52,35 +111,100 @@ abstract class AbstractCacheDriver implements CacheInterface
     }
 
     /**
+     * Wraps the adapters in TagAwareAdapter; concrete drivers call this at the end of their constructors.
+     */
+    protected function enableTagAwareness(): void
+    {
+        if (!$this->cache instanceof TagAwareAdapterInterface) {
+            $this->innerCache = $this->cache;
+            $this->cache = new TagAwareAdapter($this->cache);
+        }
+
+        if ($this->staleCache !== null && !$this->staleCache instanceof TagAwareAdapterInterface) {
+            $this->innerStaleCache = $this->staleCache;
+            $this->staleCache = new TagAwareAdapter($this->staleCache);
+        }
+    }
+
+    /**
      * @param mixed $default
      * @throws InvalidArgumentException
      * @return mixed
      */
-    public function get(string $key, $default = null)
+    public function get(string $key, mixed $default = null): mixed
     {
-        if (array_key_exists($key, $this->memoryCache)) {
-            return $this->memoryCache[$key];
+        $this->noteBootRead($key);
+
+        if ($this->memoryCacheHit($key, $value)) {
+            RuntimeMetrics::cacheHit();
+
+            return $value;
         }
 
         $item = $this->cache->getItem($key);
 
         if ($item->isHit()) {
+            RuntimeMetrics::cacheHit();
             $value = $item->get();
             $this->memoryCacheStore($key, $value);
 
             return $value;
         }
 
+        RuntimeMetrics::cacheMiss();
+
         return $default;
     }
 
     /**
+     * Several keys in one read of the store (one round trip for Redis or Memcached): what a list asks for each
+     * of its rows. Only the hits come back.
+     *
+     * @param list<string> $keys
+     * @return array<string, mixed>
+     */
+    public function many(array $keys): array
+    {
+        $found = [];
+        $asked = [];
+        foreach (array_unique($keys) as $key) {
+            if ($this->memoryCacheHit($key, $value)) {
+                RuntimeMetrics::cacheHit();
+                $found[$key] = $value;
+            } else {
+                $asked[] = $key;
+            }
+        }
+        if ($asked === []) {
+            return $found;
+        }
+        try {
+            foreach ($this->cache->getItems($asked) as $key => $item) {
+                if ($item->isHit()) {
+                    RuntimeMetrics::cacheHit();
+                    $found[(string) $key] = $item->get();
+                    $this->memoryCacheStore((string) $key, $found[(string) $key]);
+                } else {
+                    RuntimeMetrics::cacheMiss();
+                }
+            }
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — an unreadable store: everything asked is a miss.
+        }
+
+        return $found;
+    }
+
+    /**
      * @param mixed $value
+     * @param array<int,string> $tags tags for grouped invalidation via deleteByTag()
      * @throws InvalidArgumentException
      */
-    public function set(string $key, $value, int $ttl = 0): bool
+    public function set(string $key, mixed $value, int $ttl = 0, array $tags = []): bool
     {
-        $this->memoryCacheStore($key, $value);
+        RuntimeMetrics::cacheWrite();
+        $this->dropBundle($key);
+        $this->memoryCacheStore($key, $value, $ttl);
 
         $item = $this->cache->getItem($key);
 
@@ -88,15 +212,16 @@ abstract class AbstractCacheDriver implements CacheInterface
         if ($ttl > 0) {
             $item->expiresAfter($ttl);
         }
+        $this->tagItem($item, $tags, $key);
 
         $result = $this->cache->save($item);
 
         if (!$result) {
             static $reportedFailures = [];
 
-            $adapter = is_object($this->cache) ? get_class($this->cache) : gettype($this->cache);
+            $adapter = $this->cache::class;
             if (isset($reportedFailures[$adapter])) {
-                $this->saveToStale($key, $value, $ttl);
+                $this->saveToStale($key, $value, $ttl, $tags);
 
                 return $result;
             }
@@ -119,68 +244,75 @@ abstract class AbstractCacheDriver implements CacheInterface
             ]);
         }
 
-        $this->saveToStale($key, $value, $ttl);
+        $this->saveToStale($key, $value, $ttl, $tags);
 
         return $result;
     }
 
     /**
-     * Delete value from main cache. If stale cache is configured, the current
-     * value is preserved in stale for SWR revalidation.
+     * Delete value from both main and stale cache.
      *
      * @throws InvalidArgumentException
      */
     public function delete(string $key): bool
     {
         unset($this->memoryCache[$key]);
+        unset($this->memoryCacheExpiresAt[$key]);
+        $this->dropBundle($key);
+
+        $result = $this->cache->deleteItem($key);
 
         if ($this->staleCache) {
             try {
-                $item = $this->cache->getItem($key);
-                if ($item->isHit()) {
-                    $this->saveToStale($key, $item->get(), 0);
-                }
-            } catch (Throwable) {
+                $result = $this->staleCache->deleteItem($key) && $result;
+            } catch (Throwable $e) {
+                $this->logger->debug('Failed to delete stale cache item', [
+                    'key_hash' => hash('sha256', $key),
+                    'exception' => $e,
+                ]);
             }
         }
 
-        return $this->cache->deleteItem($key);
+        return $result;
     }
 
     /**
-     * Delete a cache key from both main and stale caches immediately.
-     * Unlike delete(), this does NOT preserve the value in stale cache.
-     * Use this when admin explicitly changes data and must see fresh results.
+     * Alias of delete(), which already removes the key from main and stale caches.
      *
      * @throws InvalidArgumentException
      */
     public function deleteImmediately(string $key): bool
     {
-        unset($this->memoryCache[$key]);
-
-        if ($this->staleCache) {
-            try {
-                $this->staleCache->deleteItem($key);
-            } catch (Throwable) {
-            }
-        }
-
-        return $this->cache->deleteItem($key);
+        return $this->delete($key);
     }
 
     /**
-     * Clear all cache. Flushes SWR queue and clears stale cache too.
+     * Drops the in-process L1 state only. A resident worker calls this between
+     * requests: without it a value another process deleted or re-tagged stays
+     * served from this process's memory for the worker's whole lifetime.
      */
+    public function flushMemory(): void
+    {
+        $this->memoryCache = [];
+        $this->memoryCacheExpiresAt = [];
+        $this->tagMemory = [];
+    }
+
     public function clear(): bool
     {
         $this->memoryCache = [];
+        $this->memoryCacheExpiresAt = [];
+        $this->tagMemory = [];
 
         SWRQueue::flush();
 
         if ($this->staleCache) {
             try {
                 $this->staleCache->clear();
-            } catch (Throwable) {
+            } catch (Throwable $e) {
+                $this->logger->debug('Failed to clear stale cache', [
+                    'exception' => $e,
+                ]);
             }
         }
 
@@ -197,375 +329,12 @@ abstract class AbstractCacheDriver implements CacheInterface
      */
     public function has(string $key): bool
     {
-        if (array_key_exists($key, $this->memoryCache)) {
+        if ($this->memoryCacheHit($key)) {
             return true;
         }
 
         $item = $this->cache->getItem($key);
 
         return $item->isHit();
-    }
-
-    /**
-     * Execute callback and save result in cache if key doesn't exist.
-     * Uses file locking to prevent cache stampede (thundering herd).
-     * When stale cache is available and app is in production mode,
-     * serves stale data immediately and queues background revalidation.
-     *
-     * @throws InvalidArgumentException
-     * @return mixed
-     */
-    public function callback(string $key, callable $callback, int $ttl = 0)
-    {
-        if (array_key_exists($key, $this->memoryCache)) {
-            return $this->memoryCache[$key];
-        }
-
-        $item = $this->cache->getItem($key);
-        if ($item->isHit()) {
-            $value = $item->get();
-            $this->memoryCacheStore($key, $value);
-
-            return $value;
-        }
-
-        if ($this->staleCache) {
-            $staleItem = $this->staleCache->getItem($key);
-            if ($staleItem->isHit() && function_exists('is_debug') && !is_debug()) {
-                $value = $staleItem->get();
-                $this->memoryCacheStore($key, $value);
-
-                SWRQueue::queue('cache.revalidate.' . md5($key), function () use ($key, $callback, $ttl): void {
-                    $this->revalidate($key, $callback, $ttl);
-                });
-
-                return $value;
-            }
-        }
-
-        $lockDir = function_exists('path') ? path('storage/app/cache/locks') : 'storage/app/cache/locks';
-        $lockFile = $lockDir . '/' . md5($key) . '.lock';
-
-        $lockHandle = FileLockService::acquireLock($lockFile);
-
-        if ($lockHandle !== false) {
-            try {
-                $item = $this->cache->getItem($key);
-                if ($item->isHit()) {
-                    $value = $item->get();
-                    $this->memoryCacheStore($key, $value);
-
-                    return $value;
-                }
-
-                try {
-                    $value = $callback();
-                } catch (\Throwable $e) {
-                    if ($this->staleCache) {
-                        $staleItem = $this->staleCache->getItem($key);
-                        if ($staleItem->isHit()) {
-                            $value = $staleItem->get();
-                            $this->memoryCacheStore($key, $value);
-
-                            return $value;
-                        }
-                    }
-
-                    throw $e;
-                }
-
-                $item->set($value);
-                if ($ttl > 0) {
-                    $item->expiresAfter($ttl);
-                }
-
-                $this->cache->save($item);
-                $this->saveToStale($key, $value, $ttl);
-                $this->memoryCacheStore($key, $value);
-
-                return $value;
-            } finally {
-                FileLockService::releaseLock($lockHandle);
-            }
-        }
-
-        $item = $this->cache->getItem($key);
-        if ($item->isHit()) {
-            $value = $item->get();
-            $this->memoryCacheStore($key, $value);
-
-            return $value;
-        }
-
-        try {
-            $value = $callback();
-        } catch (\Throwable $e) {
-            if ($this->staleCache) {
-                $staleItem = $this->staleCache->getItem($key);
-                if ($staleItem->isHit()) {
-                    $value = $staleItem->get();
-                    $this->memoryCacheStore($key, $value);
-
-                    return $value;
-                }
-            }
-
-            throw $e;
-        }
-
-        $this->memoryCacheStore($key, $value);
-
-        return $value;
-    }
-
-    protected array $tagMemory = [];
-
-    /**
-     * Register a cache key under a tag for grouped invalidation.
-     * Uses file locking for atomic read-modify-write.
-     * Tag registry has a 7-day TTL to prevent unbounded growth.
-     */
-    public function tagKey(string $tag, string $key): void
-    {
-        $memKey = $tag . '|' . $key;
-        if (isset($this->tagMemory[$memKey])) {
-            return;
-        }
-        $this->tagMemory[$memKey] = true;
-
-        $registryKey = '_tag_registry.' . $tag;
-
-        $doRegister = function () use ($registryKey, $key): void {
-            $item = $this->cache->getItem($registryKey);
-            $keys = $item->isHit() ? (array) $item->get() : [];
-
-            if (!in_array($key, $keys, true)) {
-                $keys[] = $key;
-                $item->set($keys);
-                $item->expiresAfter(604800);
-                $this->cache->save($item);
-            }
-        };
-
-        $lockDir = function_exists('path') ? path('storage/app/cache/locks') : 'storage/app/cache/locks';
-        $lockFile = $lockDir . '/tag_' . md5($tag) . '.lock';
-
-        try {
-            FileLockService::withLockOrFallback($lockFile, $doRegister, $doRegister, 2.0);
-        } catch (Throwable $e) {
-            $this->logger->warning("Failed to register cache key '{$key}' under tag '{$tag}': " . $e->getMessage());
-        }
-    }
-
-    /**
-     * Delete all cache keys registered under the given tag and the registry itself.
-     * Uses deleteImmediately() so stale cache is also cleared.
-     */
-    public function deleteByTag(string $tag): void
-    {
-        $registryKey = '_tag_registry.' . $tag;
-
-        try {
-            $item = $this->cache->getItem($registryKey);
-
-            if ($item->isHit()) {
-                $keys = (array) $item->get();
-
-                foreach ($keys as $cachedKey) {
-                    $this->deleteImmediately($cachedKey);
-                }
-            }
-
-            // Delete registry from both main and stale.
-            $this->cache->deleteItem($registryKey);
-            if ($this->staleCache) {
-                $this->staleCache->deleteItem($registryKey);
-            }
-        } catch (Throwable $e) {
-            $this->logger->warning("Failed to delete cache by tag '{$tag}': " . $e->getMessage());
-        }
-    }
-
-    /**
-     * @return array Array of matching keys
-     */
-    public function getKeys(string $pattern): array
-    {
-        try {
-            $this->logger->debug("Getting cache keys matching pattern: {$pattern}");
-
-            if ($this->cache instanceof \Symfony\Component\Cache\Adapter\FilesystemAdapter) {
-                return $this->getKeysFromFilesystem($pattern);
-            }
-
-            if ($this->cache instanceof \Symfony\Component\Cache\Adapter\RedisAdapter) {
-                return $this->getKeysFromRedis($pattern);
-            }
-
-            return $this->getKeysGeneric($pattern);
-        } catch (Throwable $e) {
-            $this->logger->error('Error getting cache keys: ' . $e->getMessage());
-
-            return [];
-        }
-    }
-
-    /**
-     * Revalidate a cache key in the background (called by SWR queue).
-     */
-    protected function revalidate(string $key, callable $callback, int $ttl = 0): void
-    {
-        try {
-            $item = $this->cache->getItem($key);
-            if ($item->isHit()) {
-                return;
-            }
-
-            $value = $callback();
-
-            $item->set($value);
-            if ($ttl > 0) {
-                $item->expiresAfter($ttl);
-            }
-
-            $this->cache->save($item);
-            $this->saveToStale($key, $value, $ttl);
-        } catch (Throwable $e) {
-            if (function_exists('logs')) {
-                logs()->warning($e);
-            }
-        }
-    }
-
-    /**
-     * Save a value to the stale cache (if configured).
-     */
-    protected function saveToStale(string $key, $value, int $ttl = 0): void
-    {
-        if (!$this->staleCache) {
-            return;
-        }
-
-        try {
-            $item = $this->staleCache->getItem($key);
-            $item->set($value);
-            $item->expiresAfter($this->resolveStaleTtl($ttl));
-            $this->staleCache->save($item);
-        } catch (Throwable) {
-        }
-    }
-
-    protected function memoryCacheStore(string $key, $value): void
-    {
-        if (count($this->memoryCache) >= $this->memoryCacheMaxSize) {
-            array_shift($this->memoryCache);
-        }
-        $this->memoryCache[$key] = $value;
-    }
-
-    protected function resolveStaleTtl(int $ttl): int
-    {
-        if ($ttl <= 0) {
-            return $this->staleTtl;
-        }
-
-        return max($ttl, $this->staleTtl);
-    }
-
-    /**
-     * @return array Always returns empty array for filesystem adapter
-     */
-    protected function getKeysFromFilesystem(string $pattern): array
-    {
-        $this->logger->debug(
-            'getKeys() is not supported for FilesystemAdapter (keys are hashed). '
-            . "Pattern '{$pattern}' ignored. Use tagKey()/deleteByTag() for grouped cache invalidation.",
-        );
-
-        return [];
-    }
-
-    /**
-     * Get keys from Redis adapter using SCAN (non-blocking).
-     *
-     * @return array Array of matching keys
-     */
-    protected function getKeysFromRedis(string $pattern): array
-    {
-        try {
-            $reflectionClass = new ReflectionClass($this->cache);
-            $redisProperty = $reflectionClass->getProperty('redis');
-            $redisProperty->setAccessible(true);
-            $redis = $redisProperty->getValue($this->cache);
-
-            if (!is_object($redis)) {
-                $this->logger->warning('Redis instance not found: ' . gettype($redis));
-
-                return [];
-            }
-
-            // Prefer SCAN over KEYS to avoid blocking Redis.
-            if (method_exists($redis, 'scan')) {
-                $keys = [];
-                $iterator = null;
-
-                // phpredis: scan(&$iterator, $pattern, $count) returns array|false
-                // Loop until iterator becomes 0 (scan complete).
-                do {
-                    $result = $redis->scan($iterator, $pattern, 100);
-                    if (is_array($result)) {
-                        $keys = array_merge($keys, $result);
-                    }
-                } while ($iterator !== 0 && $iterator !== null && $iterator !== false);
-
-                $this->logger->debug('Found ' . count($keys) . " keys matching pattern: {$pattern} (via SCAN)");
-
-                return $keys;
-            }
-
-            // Fallback to KEYS only if SCAN is unavailable (e.g., Predis without scan).
-            if (method_exists($redis, 'keys')) {
-                $keys = $redis->keys($pattern);
-                $this->logger->debug('Found ' . count($keys) . " keys matching pattern: {$pattern} (via KEYS)");
-
-                return is_array($keys) ? $keys : [];
-            }
-
-            $this->logger->warning('Redis instance does not support scan or keys method: ' . $redis::class);
-
-            return [];
-        } catch (Throwable $e) {
-            $this->logger->error('Error accessing Redis instance: ' . $e->getMessage());
-
-            return [];
-        }
-    }
-
-    /**
-     * @return array Array of matching keys
-     */
-    protected function getKeysGeneric(string $pattern): array
-    {
-        $this->logger->warning('Using generic key matching for adapter: ' . get_class($this->cache));
-
-        if (strpos($pattern, 'module.') === 0 && strpos($pattern, '.files.') !== false) {
-            $parts = explode('.', $pattern);
-            if (count($parts) >= 3) {
-                $moduleName = $parts[1];
-                $this->logger->debug("Extracted module name from pattern: {$moduleName}");
-
-                $this->logger->warning(
-                    'Cannot get keys for adapter: '
-                    . get_class($this->cache)
-                    . '. Module cache clearing may be incomplete.',
-                );
-
-                return [];
-            }
-        }
-
-        $this->logger->warning('Cannot get keys for adapter: ' . get_class($this->cache) . " with pattern: {$pattern}");
-
-        return [];
     }
 }

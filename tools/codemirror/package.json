@@ -1,0 +1,23 @@
+{
+  "name": "flute-codemirror",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Dev-only one-shot bundler: CodeMirror 6 -> one classic IIFE (window.FluteCodeMirror) committed under Admin/UI vendor. Node runs only on a dev machine to regenerate; prod/CI never run it.",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --target=es2020 --legal-comments=none \"--banner:js=/*! CodeMirror 6 + Lezer, MIT, (c) 2018-2021 Marijn Haverbeke and others. Built from tools/codemirror; license: LICENSES/THIRD_PARTY.md */\" --outfile=../../app/Core/Modules/Admin/UI/Resources/assets/third-party/codemirror.min.js"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6",
+    "@codemirror/commands": "^6",
+    "@codemirror/lang-css": "^6",
+    "@codemirror/lang-html": "^6",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/language": "^6",
+    "@codemirror/lint": "^6",
+    "@codemirror/search": "^6",
+    "@codemirror/state": "^6",
+    "@codemirror/view": "^6",
+    "@lezer/highlight": "^1",
+    "esbuild": "^0.25"
+  }
+}

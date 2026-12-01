@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Exception;
@@ -10,25 +12,16 @@ use RuntimeException;
 use function openssl_decrypt;
 use function openssl_encrypt;
 
-/**
- * From Laravel Encrypted.
- */
-
 class EncryptService
 {
-    /**
-     * The encryption key.
-     */
     protected string $key;
 
-    /**
-     * The algorithm used for encryption.
-     */
     protected string $cipher;
 
-    /**
-     * The supported cipher algorithms and their properties.
-     */
+    /** @var list<string> keys the site used before; read-only, so data written under them survives a key change */
+    private array $previousKeys = [];
+
+    /** @var array<string, array{size: int<1, max>, aead: bool}> */
     private static array $supportedCiphers = [
         'aes-128-cbc' => ['size' => 16, 'aead' => false],
         'aes-256-cbc' => ['size' => 32, 'aead' => false],
@@ -37,12 +30,10 @@ class EncryptService
     ];
 
     /**
-     * Create a new encrypted instance.
-     *
+     * @param list<string> $previousKeys raw keys tried, in order, when the current one cannot decrypt a payload
      * @throws RuntimeException
-     * @return void
      */
-    public function __construct(string $key, string $cipher = 'aes-256-cbc')
+    public function __construct(string $key, string $cipher = 'aes-256-cbc', array $previousKeys = [])
     {
         if (!static::supported($key, $cipher)) {
             $ciphers = implode(', ', array_keys(self::$supportedCiphers));
@@ -54,11 +45,12 @@ class EncryptService
 
         $this->key = $key;
         $this->cipher = $cipher;
+        $this->previousKeys = array_values(array_filter(
+            $previousKeys,
+            static fn(string $old): bool => $old !== $key && static::supported($old, $cipher),
+        ));
     }
 
-    /**
-     * Determine if the given key and cipher combination is valid.
-     */
     public static function supported(string $key, string $cipher): bool
     {
         if (!isset(self::$supportedCiphers[strtolower($cipher)])) {
@@ -69,8 +61,6 @@ class EncryptService
     }
 
     /**
-     * Create a new encryption key for the given cipher.
-     *
      * @throws Exception
      */
     public static function generateKey(string $cipher): string
@@ -79,16 +69,16 @@ class EncryptService
     }
 
     /**
-     * Encrypt the given value.
-     *
-     * @param mixed $value
-     *
      * @throws EncryptException
      * @throws Exception
      */
-    public function encrypt($value, bool $serialize = true): string
+    public function encrypt(#[\SensitiveParameter] mixed $value, bool $serialize = true): string
     {
-        $iv = random_bytes(openssl_cipher_iv_length(strtolower($this->cipher)));
+        $ivLength = openssl_cipher_iv_length(strtolower($this->cipher));
+        if ($ivLength === false || $ivLength < 1) {
+            throw new EncryptException('Could not encrypt the data.');
+        }
+        $iv = random_bytes($ivLength);
 
         $value = openssl_encrypt(
             $serialize ? serialize($value) : $value,
@@ -106,11 +96,12 @@ class EncryptService
         $iv = base64_encode($iv);
         $tag = base64_encode($tag ?? '');
 
-        $mac = self::$supportedCiphers[strtolower($this->cipher)]['aead'] ? '' : $this->hash($iv, $value); // For AEAD-algorithms, the tag / MAC is returned by openssl_encrypt...
+        // AEAD ciphers return the tag from openssl_encrypt; CBC needs a separate HMAC.
+        $mac = self::$supportedCiphers[strtolower($this->cipher)]['aead'] ? '' : $this->hash($iv, $value);
 
         $json = json_encode(compact('iv', 'value', 'mac', 'tag'), JSON_UNESCAPED_SLASHES);
 
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if ($json === false) {
             throw new EncryptException('Could not encrypt the data.');
         }
 
@@ -118,33 +109,59 @@ class EncryptService
     }
 
     /**
-     * Encrypt a string without serialization.
-     *
      * @throws EncryptException
      */
-    public function encryptString(string $value): string
+    public function encryptString(#[\SensitiveParameter] string $value): string
     {
         return $this->encrypt($value, false);
     }
 
     /**
-     * Decrypt the given value.
-     *
      * @throws DecryptException
-     * @return mixed
      */
-    public function decrypt(string $payload, bool $serialize = true)
+    public function decrypt(string $payload, bool $serialize = true): mixed
     {
-        $payload = $this->getJsonPayload($payload);
+        try {
+            return $this->decryptWith($this->key, $payload, $serialize);
+        } catch (DecryptException $e) {
+            foreach ($this->previousKeys as $old) {
+                try {
+                    return $this->decryptWith($old, $payload, $serialize);
+                } catch (DecryptException) {
+                    continue;
+                }
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * For a secret the site stored itself: an unreadable one, or no usable key at all, is logged and read as unset.
+     */
+    public static function decryptStored(string $payload, string $what): ?string
+    {
+        try {
+            return encrypt()->decryptString($payload);
+        } catch (\Throwable $e) {
+            logs('security')->error('Stored ' . $what . ' cannot be decrypted: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * @throws DecryptException
+     */
+    private function decryptWith(string $key, string $payload, bool $serialize): mixed
+    {
+        $payload = $this->getJsonPayload($payload, $key);
 
         $iv = base64_decode($payload['iv']);
 
         $this->ensureTagIsValid($tag = empty($payload['tag']) ? '' : base64_decode($payload['tag']));
 
-        // Here we will decrypt the value. If we are able to successfully decrypt it
-        // we will then serialize it and return it out to the caller. If we are
-        // unable to decrypt this value we will throw out an exception message.
-        $decrypted = openssl_decrypt($payload['value'], strtolower($this->cipher), $this->key, 0, $iv, $tag);
+        $decrypted = openssl_decrypt($payload['value'], strtolower($this->cipher), $key, 0, $iv, $tag);
 
         if ($decrypted === false) {
             throw new DecryptException('Could not decrypt the data.');
@@ -154,8 +171,6 @@ class EncryptService
     }
 
     /**
-     * Decrypt the given string without serialization.
-     *
      * @throws DecryptException
      */
     public function decryptString(string $payload): string
@@ -163,53 +178,35 @@ class EncryptService
         return $this->decrypt($payload, false);
     }
 
-    /**
-     * Get the encryption key that the encrypted is currently using.
-     */
     public function getKey(): string
     {
         return $this->key;
     }
 
-    /**
-     * Create a MAC for the given value.
-     *
-     * @param  mixed  $value
-     */
-    protected function hash(string $iv, $value): string
+    protected function hash(string $iv, string $value, ?string $key = null): string
     {
-        return hash_hmac('sha256', $iv . $value, $this->key);
+        return hash_hmac('sha256', $iv . $value, $key ?? $this->key);
     }
 
     /**
-     * Get the JSON array from the given payload.
-     *
      * @throws DecryptException
      */
-    protected function getJsonPayload(string $payload): array
+    protected function getJsonPayload(string $payload, ?string $key = null): array
     {
         $payload = json_decode(base64_decode($payload), true);
 
-        // If the payload is not valid JSON or does not have the proper keys set we will
-        // assume it is invalid and bail out of the routine since we will not be able
-        // to decrypt the given value. We'll also check the MAC for this encryption.
         if (!$this->validPayload($payload)) {
             throw new DecryptException('The payload is invalid.');
         }
 
-        if (!self::$supportedCiphers[strtolower($this->cipher)]['aead'] && !$this->validMac($payload)) {
+        if (!self::$supportedCiphers[strtolower($this->cipher)]['aead'] && !$this->validMac($payload, $key)) {
             throw new DecryptException('The MAC is invalid.');
         }
 
         return $payload;
     }
 
-    /**
-     * Verify that the encryption payload is valid.
-     *
-     * @param  mixed  $payload
-     */
-    protected function validPayload($payload): bool
+    protected function validPayload(mixed $payload): bool
     {
         if (!is_array($payload)) {
             return false;
@@ -225,24 +222,20 @@ class EncryptService
             return false;
         }
 
-        return strlen(base64_decode($payload['iv'], true)) === openssl_cipher_iv_length(strtolower($this->cipher));
+        return (
+            strlen((string) base64_decode($payload['iv'], true)) === openssl_cipher_iv_length(strtolower($this->cipher))
+        );
     }
 
-    /**
-     * Determine if the MAC for the given payload is valid.
-     */
-    protected function validMac(array $payload): bool
+    protected function validMac(array $payload, ?string $key = null): bool
     {
-        return hash_equals($this->hash($payload['iv'], $payload['value']), $payload['mac']);
+        return hash_equals($this->hash($payload['iv'], $payload['value'], $key), $payload['mac']);
     }
 
     /**
-     * Ensure the given tag is a valid tag given the selected cipher.
-     *
      * @throws DecryptException
-     * @return void
      */
-    protected function ensureTagIsValid(string $tag)
+    protected function ensureTagIsValid(string $tag): void
     {
         if (self::$supportedCiphers[strtolower($this->cipher)]['aead']) {
             if (strlen($tag) !== 16) {

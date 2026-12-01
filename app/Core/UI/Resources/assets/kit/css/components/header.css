@@ -1,0 +1,13 @@
+@layer components {
+  .header {
+    width: 100%;
+    padding-inline: calc(var(--spacing) * 2);
+    padding-top: calc(var(--spacing) * 1.5);
+    padding-bottom: var(--spacing);
+    text-align: left;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    color: var(--muted);
+  }
+}

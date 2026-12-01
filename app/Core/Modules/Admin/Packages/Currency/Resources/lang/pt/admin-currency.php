@@ -10,7 +10,16 @@ return [
         'actions' => 'Ações',
         'actions_description' => 'Ações na moeda',
     ],
-
+    'stats' => [
+        'total' => 'Total de moedas',
+        'auto' => 'Taxa automática',
+        'manual' => 'Taxa manual',
+    ],
+    'tabs' => [
+        'all' => 'Todas',
+        'auto' => 'Automática',
+        'manual' => 'Manual',
+    ],
     'fields' => [
         'name' => [
             'label' => 'Nome',
@@ -20,21 +29,56 @@ return [
             'label' => 'Código',
             'placeholder' => 'Insira o código da moeda',
             'help' => 'Código único da moeda (ex.: USD, EUR, RUB)',
+            'invalid' => 'O código de uma moeda tem três letras latinas, por exemplo USD.',
+            'popover' => 'Código de três letras segundo a ISO 4217. Usado para a integração com gateways de pagamento e para a obtenção automática de taxas.',
+        ],
+        'gateways' => [
+            'label' => 'Métodos de pagamento',
+            'help' => 'Onde os jogadores podem pagar nesta moeda. Se estiver vazio, a moeda não aparece na página de carregamento.',
         ],
         'minimum_value' => [
             'label' => 'Valor Mínimo',
             'placeholder' => 'Insira o valor mínimo',
             'help' => 'Valor mínimo de recarga para esta moeda',
+            'popover' => 'Os utilizadores não poderão carregar menos do que este valor. Define 0 se não for necessário limite.',
         ],
         'rate' => [
             'label' => 'Taxa',
+            'column' => 'Taxa para :unit',
             'placeholder' => 'Insira taxa de câmbio',
             'help' => 'Taxa relativa à moeda base',
+            'current' => 'Agora 1 :code = :rate :unit · um artigo de 100 :unit custa :price :code. Alterar a taxa não afeta os saldos já creditados.',
+            'pair' => '1 :code = :rate :unit',
+            'no_code' => 'unidade',
+            'help_auto' => 'A taxa é atualizada automaticamente. O valor manual será substituído na próxima atualização.',
+            'popover' => 'Quantas unidades de saldo do site compra 1 unidade desta moeda.',
+        ],
+        'rate_mode' => [
+            'label' => 'Taxa',
+            'popover' => 'A tua taxa mantém-se até a alterares. A taxa de mercado atualiza-se a cada hora.',
+            'manual' => 'Defini-a',
+            'auto' => 'Taxa de mercado',
+        ],
+        'auto_rate' => [
+            'badge' => 'auto',
+        ],
+        'anchor' => [
+            'badge' => 'âncora',
+            'hint' => 'As taxas automáticas são calculadas a partir desta moeda: tem uma taxa manual e a mais baixa.',
+            'help' => 'Moeda âncora: :code (1 :code = :rate :unit).',
+            'help_none' => 'Adiciona pelo menos uma moeda com taxa manual. As taxas automáticas são calculadas a partir dela.',
+        ],
+        'rate_markup' => [
+            'label' => 'Margem sobre a taxa',
+            'placeholder' => '0',
+            'help' => 'O jogador recebe esta percentagem a menos de :unit do que à taxa de mercado. 0 = sem margem.',
+            'popover' => 'Por exemplo, com 1 USD = 90 :unit no mercado; com uma margem de 5% o jogador recebe 85,71 :unit.',
         ],
         'preset_amounts' => [
             'label' => 'Valores rápidos',
             'placeholder' => '100, 500, 1000, 5000',
             'help' => 'Valores predefinidos para seleção rápida na página de recarga (separados por vírgula)',
+            'popover' => 'Estes valores aparecem como botões de seleção rápida na página de carregamento. Deixa vazio se não for necessário.',
         ],
         'enabled' => [
             'label' => 'Ativado',
@@ -43,13 +87,11 @@ return [
         'created_at' => 'Criado em',
         'updated_at' => 'Atualizado em',
     ],
-
     'status' => [
         'active' => 'Ativo',
         'inactive' => 'Inativo',
         'default' => 'Padrão',
     ],
-
     'buttons' => [
         'add' => 'Adicionar Moeda',
         'save' => 'Salvar',
@@ -58,20 +100,46 @@ return [
         'edit' => 'Editar',
         'actions' => 'Ações',
         'update_rates' => 'Atualizar Taxas',
+        'update_rates_hint' => 'As moedas à taxa de mercado recebem uma nova do open.er-api.com. As taxas que definires mantêm-se como estão.',
     ],
-
     'messages' => [
         'currency_not_found' => 'Moeda não encontrada.',
+        'currency_in_use' => 'Esta moeda tem faturas e não pode ser excluída. Desvincule os gateways de pagamento.',
         'save_success' => 'Moeda salva com sucesso.',
+        'code_exists' => 'Esta moeda já existe.',
         'delete_success' => 'Moeda excluída com sucesso.',
         'update_rates_success' => 'Taxas de câmbio atualizadas com sucesso.',
         'default_currency_delete' => 'Não é possível excluir a moeda padrão.',
+        'no_permission' => [
+            'manage' => 'Não tens permissão para gerir moedas.',
+            'delete' => 'Não tens permissão para eliminar moedas.',
+        ],
+        'invalid_payment_gateways' => 'Um ou mais gateways de pagamento selecionados são inválidos.',
+        'no_auto_currencies' => 'Não há moedas com taxa automática ativada.',
+        'rates_fetch_error' => 'Falha ao obter as taxas de câmbio. Verifica a disponibilidade da API.',
+        'code_invoiced' => 'As faturas já usam esta moeda, por isso o código não pode ser alterado.',
+        'anchor_changed' => 'As taxas de mercado passam a ser contadas a partir de :code.',
+        'rates_updated' => 'Taxas atualizadas para :count moeda(s).',
         'no_permission.manage' => 'Você não tem permissão para gerenciar moedas.',
         'no_permission.delete' => 'Você não tem permissão para excluir moedas.',
     ],
-
+    'empty' => [
+        'title' => 'Ainda não há moedas',
+        'sub' => 'Adiciona a moeda em que os jogadores pagam (por exemplo, USD) e define quantos :unit compra 1 unidade.',
+    ],
+    'setup' => [
+        'unbound_title' => 'Os jogadores não podem carregar neste momento',
+        'unbound_text' => 'Nenhuma moeda está associada a um método de pagamento ativado. Abre o método e escolhe as suas moedas.',
+        'bind' => 'Associar moedas',
+        'first_title' => 'A janela de carregamento não tem métodos de pagamento',
+        'first_text' => 'A escolha de moeda está desativada, por isso a janela mostra apenas :code, e :code não tem métodos de pagamento. Ativa a escolha ou associa um método a :code.',
+        'first_button' => 'Ativar escolha',
+        'no_anchor_title' => 'As taxas de mercado não têm de onde contar',
+        'no_anchor' => 'Todas as taxas seguem o mercado. Dá a uma moeda uma taxa fixa e as outras são contadas a partir dela.',
+    ],
     'confirms' => [
         'delete_currency' => 'Tem certeza de que deseja excluir esta moeda? Esta ação não pode ser desfeita.',
         'set_default' => 'Tem certeza de que deseja definir esta moeda como padrão? Todas as taxas serão recalculadas.',
+        'update_rates' => 'Atualizar as taxas de todas as moedas com taxa automática ativada?',
     ],
 ];

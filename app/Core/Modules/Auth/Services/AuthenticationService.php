@@ -1,40 +1,34 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services;
 
-use Carbon\Carbon;
-use DateTime;
-use DateTimeImmutable;
 use Exception;
-use Flute\Core\Database\Entities\PasswordResetToken;
+use Flute\Core\Authorization\ElevationService;
 use Flute\Core\Database\Entities\RememberToken;
 use Flute\Core\Database\Entities\User;
-use Flute\Core\Database\Entities\UserDevice;
-use Flute\Core\Database\Entities\VerificationToken;
 use Flute\Core\Database\Repositories\UserRepository;
 use Flute\Core\Exceptions\AccountNotVerifiedException;
-use Flute\Core\Exceptions\DuplicateEmailException;
-use Flute\Core\Exceptions\DuplicateLoginException;
+use Flute\Core\Exceptions\ConsentRequiredException;
 use Flute\Core\Exceptions\IncorrectPasswordException;
-use Flute\Core\Exceptions\PasswordResetTokenExpiredException;
-use Flute\Core\Exceptions\PasswordResetTokenNotFoundException;
 use Flute\Core\Exceptions\TemporaryUserException;
 use Flute\Core\Exceptions\TooManyRequestsException;
 use Flute\Core\Exceptions\TwoFactorRequiredException;
 use Flute\Core\Exceptions\UserNotFoundException;
-use Flute\Core\Modules\Auth\Events\PasswordResetRequestedEvent;
 use Flute\Core\Modules\Auth\Events\UserAuthenticatingEvent;
 use Flute\Core\Modules\Auth\Events\UserLoggedInEvent;
 use Flute\Core\Modules\Auth\Events\UserLoggedOutEvent;
-use Flute\Core\Modules\Auth\Events\UserRegisteredEvent;
-use Flute\Core\Modules\Auth\Events\UserRegisteringEvent;
-use Flute\Core\Modules\Auth\Events\UserVerifiedEvent;
+use Flute\Core\Modules\Auth\Services\Concerns\ManagesPasswordResets;
+use Flute\Core\Modules\Auth\Services\Concerns\ManagesRememberTokens;
+use Flute\Core\Modules\Auth\Services\Concerns\ManagesVerificationTokens;
+use Flute\Core\Modules\Auth\Services\Concerns\RegistersUsers;
+use Flute\Core\Modules\Auth\Services\Concerns\RequiresConsent;
+use Flute\Core\Modules\Auth\Services\Support\AuthValidator;
+use Flute\Core\Modules\Auth\Services\Support\PasswordGuessBudget;
 use Flute\Core\Services\ConfigurationService;
 use Flute\Core\Services\CookieService;
 use Flute\Core\Support\FluteRequest;
-use Nette\Schema\Expect;
-use Nette\Schema\Processor;
-use Nette\Schema\Schema;
 use Nette\Schema\ValidationException;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Throwable;
@@ -43,13 +37,22 @@ use function random_bytes;
 
 class AuthenticationService
 {
+    use ManagesPasswordResets;
+    use ManagesRememberTokens;
+    use ManagesVerificationTokens;
+    use RegistersUsers;
+    use RequiresConsent;
+
+    /**
+     * Static bcrypt hash (cost 12, matching User::setPassword) verified when
+     * the login does not exist, so the response time of the not-found path
+     * matches the wrong-password path.
+     */
+    private const DUMMY_PASSWORD_HASH = '$2y$12$2irzSFx..sJPWMH0oZNCnevgvgcAxwC4iZ5l/6n0YZcaoZlkFOrsm';
+
     private ?UserRepository $userRepository = null;
 
-    private $rememberTokenRepository = null;
-
-    private $userDeviceRepository = null;
-
-    private Processor $validationProcessor;
+    private AuthValidator $validator;
 
     private ConfigurationService $config;
 
@@ -65,7 +68,7 @@ class AuthenticationService
         SessionInterface $session,
         CookieService $cookie,
     ) {
-        $this->validationProcessor = new Processor();
+        $this->validator = new AuthValidator($config);
         $this->config = $config;
         $this->request = $request;
         $this->session = $session;
@@ -73,39 +76,6 @@ class AuthenticationService
     }
 
     /**
-     * Register a new user.
-     *
-     * @param array $credentials The user data.
-     * @throws DuplicateEmailException
-     * @throws DuplicateLoginException
-     * @throws ValidationException
-     * @throws TooManyRequestsException
-     * @return User The registered user.
-     */
-    public function register(array $credentials): User
-    {
-        $this->throttle('register');
-
-        $validationResult = $this->validateRegistrationData($credentials);
-
-        $this->checkUserDuplicity($validationResult->email, $validationResult->login);
-
-        $user = $this->createNewUser($validationResult);
-
-        events()->dispatch(new UserRegisteringEvent($user, $credentials), UserRegisteringEvent::NAME);
-
-        if (!$this->config->get('auth.registration.confirm_email')) {
-            $this->setCurrentUser($user);
-        }
-
-        events()->dispatch(new UserRegisteredEvent($user), UserRegisteredEvent::NAME);
-
-        return $user;
-    }
-
-    /**
-     * Authenticate a user.
-     *
      * @param array $credentials The user credentials.
      * @param bool $fromSocial Indicates if authentication is from social network.
      * @throws ValidationException
@@ -114,28 +84,91 @@ class AuthenticationService
      * @throws AccountNotVerifiedException
      * @throws TooManyRequestsException
      * @throws TwoFactorRequiredException
+     * @throws ConsentRequiredException
      * @return User The authenticated user.
      */
-    public function authenticate(array $credentials, bool $fromSocial = false): User
+    public function authenticate(#[\SensitiveParameter] array $credentials, bool $fromSocial = false): User
+    {
+        $user = $this->resolveVerifiedUser($credentials, $fromSocial);
+
+        $this->requireConsent($user);
+
+        $this->setCurrentUser($user);
+        app(ElevationService::class)->grantAfterSignIn(password: true);
+
+        logs()->info('auth.login.success', [
+            'user_id' => $user->id,
+            'ip' => $this->request->getClientIp(),
+        ]);
+
+        events()->dispatch(new UserLoggedInEvent($user, FirstLogin::mark($user)), UserLoggedInEvent::NAME);
+
+        return $user;
+    }
+
+    /**
+     * Verify credentials and run every gate (throttle, timing-safe password check,
+     * verified/temporary/2FA guards) WITHOUT touching the web session — the
+     * stateless entry point the REST API uses before issuing its own bearer token.
+     *
+     * @param array $credentials
+     * @throws ValidationException
+     * @throws UserNotFoundException
+     * @throws IncorrectPasswordException
+     * @throws AccountNotVerifiedException
+     * @throws TemporaryUserException
+     * @throws TooManyRequestsException
+     * @throws TwoFactorRequiredException
+     */
+    public function verifyCredentials(#[\SensitiveParameter] array $credentials, bool $fromSocial = false): User
+    {
+        return $this->resolveVerifiedUser($credentials, $fromSocial);
+    }
+
+    /**
+     * The shared credential-verification core: everything up to (but not
+     * including) establishing a login. Both the session login and the stateless
+     * API path run this so their security posture is identical.
+     */
+    protected function resolveVerifiedUser(#[\SensitiveParameter] array $credentials, bool $fromSocial = false): User
     {
         $this->throttle('login');
 
-        $validationResult = $this->validationProcessor->process($this->getAuthValidator(), $credentials);
+        $validationResult = $this->validator->validateAuth($credentials);
         $this->throttle('login_account', 5, 60, 5, (string) $validationResult->login);
 
         events()->dispatch(new UserAuthenticatingEvent($credentials), UserAuthenticatingEvent::NAME);
 
         $user = $this->getUserRepository()->getByEmailOrLogin($validationResult->login);
+        $login = (string) $validationResult->login;
+        $ip = (string) $this->request->getClientIp();
+        $guesses = app(PasswordGuessBudget::class);
+        $networkSpent = $guesses->check($login, $user, $ip);
+        $strangerPastSpray =
+            $user !== null
+            && $networkSpent !== null
+            && !PasswordGuessBudget::signedInFrom($user->id, PasswordGuessBudget::network($ip));
 
-        if ($user === null) {
-            throw new UserNotFoundException();
+        if ($user === null || $strangerPastSpray) {
+            $this->verifyPassword($validationResult->password, self::DUMMY_PASSWORD_HASH);
+            $this->logLoginFailure($user === null ? 'user_not_found' : 'incorrect_password', $login);
+            $guesses->spend($login, $user, $ip);
+
+            throw $networkSpent ?? new UserNotFoundException();
         }
 
-        if (!$this->verifyPassword($validationResult->password, $user->password)) {
-            throw new IncorrectPasswordException();
+        if (empty($user->password) || !$this->verifyPassword($validationResult->password, $user->password)) {
+            $this->logLoginFailure('incorrect_password', $login);
+            $guesses->spend($login, $user, $ip);
+
+            throw $networkSpent ?? new IncorrectPasswordException();
         }
+
+        $this->rehashPasswordIfNeeded($user, $validationResult->password);
 
         if (!$fromSocial && !$user->verified && $this->config->get('auth.registration.confirm_email')) {
+            email()->sendConfirmation($user);
+
             throw new AccountNotVerifiedException();
         }
 
@@ -147,25 +180,36 @@ class AuthenticationService
             throw new TwoFactorRequiredException($user);
         }
 
-        $this->setCurrentUser($user);
-
-        events()->dispatch(new UserLoggedInEvent($user), UserLoggedInEvent::NAME);
-
         return $user;
     }
 
     /**
      * Authenticate a user by user ID.
      *
+     * Identity is already established by the caller (social provider, verification
+     * token, completed 2FA step), so no password is checked here. Every other guard
+     * from the password path still applies: an id-based login must not be a way to
+     * skip the second factor or to resurrect a temporary user.
+     *
      * @param int $userId The user ID.
      * @param bool $fromSocial Indicates if authentication is from social network.
+     * @param bool $mfaPassed The caller already verified the second factor.
+     * @param bool $passwordProven This sign-in verified the account's password (a step parked after it, a
+     *     registration); it opens the confirmed login, so never pass it for a link, a token or a remembered device.
      * @throws UserNotFoundException
      * @throws AccountNotVerifiedException
+     * @throws TemporaryUserException
+     * @throws TwoFactorRequiredException
+     * @throws ConsentRequiredException
      * @throws TooManyRequestsException
      * @return User The authenticated user.
      */
-    public function authenticateByUserId(int $userId, bool $fromSocial = false): User
-    {
+    public function authenticateByUserId(
+        int $userId,
+        bool $fromSocial = false,
+        bool $mfaPassed = false,
+        bool $passwordProven = false,
+    ): User {
         $this->throttle('login');
 
         $user = $this->getUserRepository()->findByPK($userId);
@@ -178,167 +222,36 @@ class AuthenticationService
             throw new AccountNotVerifiedException();
         }
 
+        if ($user->isTemporary()) {
+            throw new TemporaryUserException();
+        }
+
+        if (!$mfaPassed && $user->hasTwoFactorEnabled() && $this->config->get('auth.two_factor.enabled', false)) {
+            throw new TwoFactorRequiredException($user);
+        }
+
+        if (!$user instanceof User) {
+            throw new UserNotFoundException();
+        }
+
+        $this->requireConsent($user);
+
         $this->setCurrentUser($user);
 
-        events()->dispatch(new UserLoggedInEvent($user), UserLoggedInEvent::NAME);
+        $elevation = app(ElevationService::class);
+        $elevation->grantAfterSignIn(password: $passwordProven, code: $mfaPassed);
+        if ($fromSocial) {
+            $elevation->grantAfterSocialSignIn();
+        }
+
+        events()->dispatch(new UserLoggedInEvent($user, FirstLogin::mark($user)), UserLoggedInEvent::NAME);
 
         return $user;
     }
 
-    /**
-     * Remember the authenticated user by creating and storing a token.
-     *
-     * @param User $user The authenticated user.
-     * @param UserDevice $device The user's device.
-     * @throws Throwable
-     * @return string|null The remember token.
-     */
-    public function rememberUser(User $user, UserDevice $device): ?string
-    {
-        if (!$this->config->get('auth.remember_me')) {
-            return null;
-        }
-
-        $existingTokens = RememberToken::findAll([
-            'user_id' => $user->id,
-            'userDevice_id' => $device->id,
-            'userDevice.ip' => $this->request->getClientIp(),
-        ]);
-
-        foreach ($existingTokens as $token) {
-            transaction($token, 'delete')->run();
-        }
-
-        $rememberToken = $this->generateRandomToken();
-
-        $tokenEntity = new RememberToken();
-        $tokenEntity->user = $user;
-        $tokenEntity->userDevice = $device;
-        $tokenEntity->token = hash('sha256', $rememberToken);
-        $tokenEntity->lastUsedAt = new DateTimeImmutable();
-
-        transaction($tokenEntity)->run();
-
-        $this->cookie->set(
-            name: 'remember_token',
-            value: $rememberToken,
-            expire: $this->config->get('auth.remember_me_duration'),
-            httpOnly: true,
-            sameSite: 'Strict',
-        );
-
-        return $rememberToken;
-    }
-
-    /**
-     * Create the remember token for authentication.
-     *
-     * @param User $user The user to remember.
-     * @throws Throwable
-     * @return string|null The remember token.
-     */
-    public function createRememberToken(User $user): ?string
-    {
-        $deviceDetails = $this->request->headers->get('User-Agent');
-        $ip = $this->request->getClientIp();
-
-        $userDevice = UserDevice::findOne(['deviceDetails' => $deviceDetails, 'ip' => $ip]);
-
-        if (!$userDevice) {
-            $userDevice = new UserDevice();
-            $userDevice->user = $user;
-            $userDevice->deviceDetails = $deviceDetails;
-            $userDevice->ip = $ip;
-        } else {
-            $userDevice->touch();
-        }
-
-        transaction($userDevice)->run();
-
-        return $this->rememberUser($user, $userDevice);
-    }
-
-    /**
-     * Verify the specified user.
-     *
-     * @param string $token The verification token.
-     * @throws AccountNotVerifiedException
-     * @throws ValidationException
-     * @throws PasswordResetTokenNotFoundException
-     * @throws Throwable
-     * @return User The verified user.
-     */
-    public function verifyUser(string $token): User
-    {
-        if (!$this->config->get('auth.registration.confirm_email')) {
-            throw new AccountNotVerifiedException('Email confirmation is not required.');
-        }
-
-        $verificationToken = VerificationToken::query()
-            ->where(['token' => hash('sha256', $token)])
-            ->load(['user', 'user.roles'])
-            ->fetchOne();
-
-        if ($verificationToken === null || $verificationToken->expiresAt < new DateTime()) {
-            throw new AccountNotVerifiedException('Invalid or expired verification token.');
-        }
-
-        $user = $verificationToken->user;
-        $user->verified = true;
-
-        transaction($user)->run();
-        transaction($verificationToken, 'delete')->run();
-
-        events()->dispatch(new UserVerifiedEvent($user), UserVerifiedEvent::NAME);
-
-        return $user;
-    }
-
-    /**
-     * Create a verification token for the given user.
-     *
-     * @param User $user The user to verify.
-     * @throws Throwable
-     * @return VerificationToken The created verification token.
-     */
-    public function createVerificationToken(User $user): VerificationToken
-    {
-        $existingVerificationToken = VerificationToken::query()
-            ->where(['user_id' => $user->id])
-            ->orderBy(['expiresAt' => 'DESC'])
-            ->fetchOne();
-
-        if ($existingVerificationToken && $existingVerificationToken->expiresAt->modify('+24 hours') > new DateTime()) {
-            throw new AccountNotVerifiedException('Verification token already exists and is not expired.');
-        }
-
-        $verificationTokenValue = $this->generateRandomToken();
-
-        $expiresAt = Carbon::now()->addHours(24);
-
-        $verificationToken = new VerificationToken();
-        $verificationToken->user = $user;
-        $verificationToken->token = hash('sha256', $verificationTokenValue);
-        $verificationToken->expiresAt = $expiresAt->toDateTimeImmutable();
-
-        try {
-            transaction($verificationToken)->run();
-        } catch (Throwable $e) {
-            throw $e;
-        }
-
-        // Store raw token for URL (entity->token contains hash for DB)
-        $verificationToken->rawToken = $verificationTokenValue;
-
-        return $verificationToken;
-    }
-
-    /**
-     * Logout the user by clearing the remember token and the session.
-     */
     public function logout(): void
     {
-        if ($this->config->get('auth.remember_me') && ( $token = $this->cookie->get('remember_token') )) {
+        if ($token = $this->cookie->get('remember_token')) {
             $rememberToken = RememberToken::findOne(['token' => hash('sha256', $token)]);
 
             if ($rememberToken) {
@@ -356,117 +269,6 @@ class AuthenticationService
     }
 
     /**
-     * Create a password reset token.
-     *
-     * @param string $loginOrEmail The user's login or email.
-     * @throws UserNotFoundException
-     * @throws TooManyRequestsException
-     * @throws Throwable
-     * @return PasswordResetToken The created password reset token.
-     */
-    public function createPasswordResetToken(string $loginOrEmail): PasswordResetToken
-    {
-        $this->throttle('reset_password', 3, 60, 1);
-
-        $expiresAt = Carbon::now()->addHours(24);
-
-        $user = $this->getUserRepository()->getByEmailOrLogin($loginOrEmail);
-
-        if ($user === null) {
-            throw new UserNotFoundException();
-        }
-
-        $passwordResetToken = new PasswordResetToken();
-        $passwordResetToken->user = $user;
-        $passwordResetToken->token = $this->generateRandomToken();
-        $passwordResetToken->expiry = $expiresAt->toDateTimeImmutable();
-
-        try {
-            transaction($passwordResetToken)->run();
-        } catch (Throwable $e) {
-            throw $e;
-        }
-
-        events()->dispatch(
-            new PasswordResetRequestedEvent($user, $passwordResetToken),
-            PasswordResetRequestedEvent::NAME,
-        );
-
-        return $passwordResetToken;
-    }
-
-    /**
-     * Check if a password reset token is valid.
-     *
-     * @param string $token The password reset token.
-     * @throws PasswordResetTokenNotFoundException
-     * @return PasswordResetToken The password reset token.
-     */
-    public function checkPasswordResetToken(string $token): PasswordResetToken
-    {
-        // Eager load user and related data to prevent N+1 queries
-        $passwordResetToken = PasswordResetToken::query()
-            ->where(['token' => $token])
-            ->load(['user', 'user.roles'])
-            ->fetchOne();
-
-        if ($passwordResetToken === null) {
-            throw new PasswordResetTokenNotFoundException();
-        }
-
-        return $passwordResetToken;
-    }
-
-    /**
-     * Reset the user's password.
-     *
-     * @param string $token The password reset token.
-     * @param string $newPassword The new password.
-     * @throws PasswordResetTokenNotFoundException
-     * @throws PasswordResetTokenExpiredException
-     * @throws Throwable
-     */
-    public function resetPassword(string $token, string $newPassword): void
-    {
-        $passwordResetToken = $this->checkPasswordResetToken($token);
-
-        if ($passwordResetToken->expiry < new DateTime()) {
-            throw new PasswordResetTokenExpiredException();
-        }
-
-        $user = $passwordResetToken->user;
-        $user->setPassword($newPassword);
-
-        $database = db();
-        $database->begin();
-
-        try {
-            transaction($passwordResetToken, 'delete')->run();
-            transaction($user)->run();
-
-            $existingTokens = RememberToken::findAll(['user_id' => $user->id]);
-            foreach ($existingTokens as $existingToken) {
-                transaction($existingToken, 'delete')->run();
-            }
-
-            $database->commit();
-
-            // Notifications outside transaction
-            if (function_exists('notify')) {
-                notify('core.password_changed', $user, [
-                    'time' => date('d.m.Y H:i'),
-                ]);
-            }
-        } catch (Throwable $e) {
-            $database->rollback();
-
-            throw $e;
-        }
-    }
-
-    /**
-     * Throttle the requests to limit the number of attempts per minute.
-     *
      * @param string $key The action key.
      * @param int $maxRequest The maximum number of requests allowed.
      * @param int $perMinute The time period in minutes.
@@ -485,16 +287,50 @@ class AuthenticationService
             $scope['subject'] = hash('sha256', mb_strtolower(trim($subject)));
         }
 
+        throttler()->throttle($scope, $maxRequest, $perMinute, $burstiness);
+    }
+
+    /** Keyed by account name, not address, so rotating IPs buys nothing. */
+    protected function throttleSubject(string $key, string $subject, int $max, int $interval): void
+    {
+        throttler()->throttle(
+            ['action' => $key, 'subject' => hash('sha256', mb_strtolower(trim($subject)))],
+            $max,
+            $interval,
+            1,
+        );
+    }
+
+    /**
+     * Failed attempts must leave a brute-force trail beyond throttle buckets.
+     */
+    protected function logLoginFailure(string $reason, string $login): void
+    {
+        logs()->warning('auth.login.failed', [
+            'reason' => $reason,
+            'login' => mb_substr($login, 0, 64),
+            'ip' => $this->request->getClientIp(),
+        ]);
+    }
+
+    /**
+     * Transparently migrate stored hashes when the cost/algorithm changes.
+     */
+    protected function rehashPasswordIfNeeded(User $user, #[\SensitiveParameter] string $plainPassword): void
+    {
+        if (!password_needs_rehash($user->password, PASSWORD_BCRYPT, ['cost' => 12])) {
+            return;
+        }
+
         try {
-            throttler()->throttle($scope, $maxRequest, $perMinute, $burstiness);
-        } catch (TooManyRequestsException $e) {
-            throw $e;
+            $user->setPassword($plainPassword);
+            transaction($user)->run();
+        } catch (Throwable $e) {
+            logs()->warning('auth.password_rehash_failed: ' . $e->getMessage());
         }
     }
 
     /**
-     * Generate a random token.
-     *
      * @throws Exception
      * @return string The generated token.
      */
@@ -503,9 +339,6 @@ class AuthenticationService
         return bin2hex(random_bytes(32));
     }
 
-    /**
-     * Get the user repository.
-     */
     protected function getUserRepository(): UserRepository
     {
         if ($this->userRepository === null) {
@@ -518,63 +351,52 @@ class AuthenticationService
     }
 
     /**
-     * Get the registration validator schema.
-     */
-    protected function getRegisterValidator(): Schema
-    {
-        return Expect::structure([
-            'email' => Expect::email()->required(),
-            'login' => Expect::string()
-                ->min($this->config->get('auth.validation.login.min_length'))
-                ->max($this->config->get('auth.validation.login.max_length'))
-                ->required(),
-            'name' => Expect::string()
-                ->min($this->config->get('auth.validation.name.min_length'))
-                ->max($this->config->get('auth.validation.name.max_length'))
-                ->required(),
-            'password' => Expect::string()
-                ->min($this->config->get('auth.validation.password.min_length'))
-                ->max($this->config->get('auth.validation.password.max_length'))
-                ->required(),
-            'remember_me' => Expect::bool()->required(),
-        ])->otherItems();
-    }
-
-    /**
-     * Get the authentication validator schema.
-     */
-    protected function getAuthValidator(): Schema
-    {
-        return Expect::structure([
-            'login' => Expect::string()->required(),
-            'password' => Expect::string()->required(),
-            'remember_me' => Expect::bool()->required(),
-        ])->otherItems();
-    }
-
-    /**
-     * Verify the provided password against the stored hash.
-     *
      * @param string $password The provided password.
      * @param string $hashedPassword The stored hashed password.
      */
-    protected function verifyPassword(string $password, string $hashedPassword): bool
+    protected function verifyPassword(#[\SensitiveParameter] string $password, string $hashedPassword): bool
     {
         return password_verify($password, $hashedPassword);
     }
 
     /**
-     * Set the current user in the session.
-     *
-     * @param User $user The user to set.
+     * HMAC fingerprint of a password hash, kept in the session so a password change also ends live cookie sessions.
      */
+    public static function passwordFingerprint(string $passwordHash): string
+    {
+        return substr(hash_hmac('sha256', $passwordHash, self::hmacKey()), 0, 16);
+    }
+
+    /** The site key, or a per-install stand-in while none is configured. */
+    public static function hmacKey(): string
+    {
+        $key = (string) config('app.key');
+
+        if ($key === '' && !self::$keyFallbackWarned) {
+            self::$keyFallbackWarned = true;
+            logs('security')->warning(
+                'app.key is empty: HMAC secrets fall back to a path-derived value that is not secret. Set the site key.',
+            );
+        }
+
+        return $key !== '' ? $key : hash('sha256', BASE_PATH);
+    }
+
+    private static bool $keyFallbackWarned = false;
+
     protected function setCurrentUser(User $user): void
     {
         $this->session->migrate(true);
         $this->session->remove('auth_token');
+        // Whatever an earlier identity of this session confirmed is not this sign-in's.
+        app(ElevationService::class)->clear();
+
+        // Bound before the session holds the user: a bind refused by a revocation leaves no signed-in session behind.
+        app(SessionDeviceService::class)->bindCurrentSession($user);
 
         $this->session->set('user_id', $user->id);
         $this->session->set('just_logged_in_at', time());
+        $this->session->set('pwd_fp', self::passwordFingerprint((string) $user->password));
 
         user()->setCurrentUser($user);
 
@@ -592,60 +414,5 @@ class AuthenticationService
                 logs()->warning($e);
             }
         }
-    }
-
-    /**
-     * Validate registration data.
-     *
-     * @param array $data The data to validate.
-     * @throws ValidationException
-     * @return object The validated data.
-     */
-    private function validateRegistrationData(array $data): object
-    {
-        return $this->validationProcessor->process($this->getRegisterValidator(), $data);
-    }
-
-    /**
-     * Check for user duplicity based on email and login.
-     *
-     * @param string $email The user's email.
-     * @param string $login The user's login.
-     * @throws DuplicateEmailException
-     * @throws DuplicateLoginException
-     */
-    private function checkUserDuplicity(string $email, string $login): void
-    {
-        if ($this->getUserRepository()->findByEmail($email)) {
-            throw new DuplicateEmailException();
-        }
-
-        if ($this->getUserRepository()->findByLogin($login)) {
-            throw new DuplicateLoginException();
-        }
-    }
-
-    /**
-     * Create a new user entity and save it to the database.
-     *
-     * @param object $userData The validated user data.
-     * @throws Throwable
-     * @return User The created user entity.
-     */
-    private function createNewUser(object $userData): User
-    {
-        $user = new User();
-        $user->email = $userData->email;
-        $user->login = $userData->login;
-        $user->name = $userData->name;
-        $user->avatar = $this->config->get('profile.default_avatar');
-        $user->banner = $this->config->get('profile.default_banner');
-        $user->verified = !$this->config->get('auth.registration.confirm_email');
-
-        $user->setPassword($userData->password);
-
-        transaction($user)->run();
-
-        return $user;
     }
 }

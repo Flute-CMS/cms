@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
+use Cycle\ORM\Select\JoinableLoader;
 use Flute\Core\Database\Entities\FooterItem;
-use Nette\Utils\Validators;
+use Flute\Core\Support\UrlSupport;
 
 class FooterService
 {
@@ -18,7 +21,6 @@ class FooterService
     protected bool $performance;
 
     /**
-     * Constructor method
      * Initializes the format class; DB/cache loading is deferred to first access.
      */
     public function __construct()
@@ -36,8 +38,12 @@ class FooterService
         }
 
         try {
-            cache()->tagKey(self::CACHE_TAG, self::CACHE_KEY);
-            $this->cachedItems = cache()->callback(self::CACHE_KEY, fn() => $this->getDefaultItems(), self::CACHE_TIME);
+            $this->cachedItems = cache()->callback(
+                self::CACHE_KEY,
+                fn() => $this->getDefaultItems(),
+                self::CACHE_TIME,
+                [self::CACHE_TAG],
+            );
         } catch (\Throwable $e) {
             logs('database')->warning('Footer items lookup failed: ' . $e->getMessage());
             $this->cachedItems = [];
@@ -67,9 +73,6 @@ class FooterService
         return app(FooterSocialService::class);
     }
 
-    /**
-     * Returns all cached footer items
-     */
     public function all(): array
     {
         return $this->loadItems();
@@ -99,20 +102,19 @@ class FooterService
         return $result;
     }
 
-    /**
-     * Sets the default footer items by fetching them from the database
-     */
     protected function getDefaultItems(): array
     {
         $footerItems = FooterItem::query()
-            ->load(['children', 'children.children'])
-            ->orderBy('position', 'asc')
-            ->where(['parent_id' => null])
+            ->load('parent', ['method' => JoinableLoader::LEFT_JOIN])
+            ->load('children')
+            ->orderBy('position', 'ASC')
             ->fetchAll();
 
         $formattedItems = [];
         foreach ($footerItems as $item) {
-            $formattedItems[] = $this->format($item);
+            if ($item->parent === null) {
+                $formattedItems[] = $this->format($item);
+            }
         }
 
         return $formattedItems;
@@ -126,6 +128,6 @@ class FooterService
      */
     protected function formatUrl(string $url): string
     {
-        return Validators::isUrl($url) ? $url : url($url);
+        return UrlSupport::external($url) ?? (string) url($url);
     }
 }

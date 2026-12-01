@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services;
 
 class WidgetRenderTiming
@@ -36,5 +38,11 @@ class WidgetRenderTiming
     public static function getTotalCount(): int
     {
         return array_sum(self::$counts);
+    }
+
+    public static function reset(): void
+    {
+        self::$times = [];
+        self::$counts = [];
     }
 }

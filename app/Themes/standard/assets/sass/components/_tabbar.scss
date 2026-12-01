@@ -1,6 +1,6 @@
-$tabbar-height: 68px;
-$tabbar-ease: cubic-bezier(0.32, 0.72, 0, 1);
-$tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+// Mobile bottom navigation. Its sheets reuse the kit modal, which brings Esc, backdrop close, focus and scroll lock.
+$tabbar-height: 60px;
+$tabbar-ease: var(--ease-out);
 
 .tabbar {
     position: fixed;
@@ -9,26 +9,20 @@ $tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     left: 0;
     right: 0;
     width: 100%;
-    min-height: $tabbar-height;
-    background: var(--blurred-background);
-    border-top: 1px solid var(--transp-1);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: 0 -8px 32px -8px rgba(0, 0, 0, 0.16);
-    transition: transform 0.36s $tabbar-ease;
-    will-change: transform;
+    background-color: color-mix(in oklab, var(--background) 62%, transparent);
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    border-top: 1px solid var(--separator);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transition: transform var(--duration-300) $tabbar-ease;
     contain: layout paint;
-
-    @supports (padding-bottom: env(safe-area-inset-bottom)) {
-        padding-bottom: env(safe-area-inset-bottom);
-    }
 
     @media (min-width: 769px) {
         display: none;
     }
 
     &.is-hidden {
-        transform: translate3d(0, 120%, 0);
+        transform: translate3d(0, 110%, 0);
     }
 
     &__indicator {
@@ -36,118 +30,77 @@ $tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     &__content {
-        position: relative;
         display: flex;
         align-items: stretch;
         justify-content: space-around;
         width: 100%;
+        max-width: 560px;
         height: $tabbar-height;
-        padding: 8px 6px 6px;
+        margin: 0 auto;
+        padding: 0 4px;
     }
 
     &__item {
         flex: 1 1 0;
         min-width: 0;
-        max-width: 84px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        padding: 0;
-        color: var(--text-400);
+        gap: 4px;
+        padding: 0 2px;
+        color: var(--muted);
         background: transparent;
         border: none;
+        border-radius: 12px;
         text-decoration: none;
         cursor: pointer;
-        position: relative;
         -webkit-tap-highlight-color: transparent;
-        transition: color 0.18s ease;
-        outline: none;
+        transition: color var(--duration-180) var(--motion-ease-standard);
 
         &:focus-visible {
-            color: var(--text);
-        }
-
-        &:focus-visible &-icon::before {
-            opacity: 0.4;
-        }
-
-        &.active,
-        &[aria-current="page"] {
-            color: var(--accent);
+            outline: 2px solid var(--focus);
+            outline-offset: -4px;
         }
 
         &-icon {
-            position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 30px;
-            width: 56px;
-            border-radius: 999px;
-            isolation: isolate;
-
-            &::before {
-                content: '';
-                position: absolute;
-                inset: 0;
-                border-radius: inherit;
-                background-color: var(--accent);
-                opacity: 0;
-                transform: scale(0.6);
-                transition: opacity 0.22s ease, transform 0.32s $tabbar-spring;
-                z-index: -1;
-            }
+            height: 24px;
+            transition: transform var(--duration-150) var(--motion-ease-standard);
 
             svg {
                 width: 22px;
                 height: 22px;
-                transition: transform 0.28s $tabbar-spring;
             }
         }
 
-        &.active &-icon::before,
-        &[aria-current="page"] &-icon::before {
-            opacity: 0.18;
-            transform: scale(1);
+        &:active &-icon {
+            transform: scale(0.9);
         }
 
-        &.active &-icon svg,
-        &[aria-current="page"] &-icon svg {
-            transform: translateY(-1px);
-        }
-
-        &:not(.active):not([aria-current="page"]):active &-icon {
-            svg {
-                transform: scale(0.88);
-            }
-
-            &::before {
-                opacity: 1;
-                transform: scale(0.9);
-                background-color: var(--transp-2);
-            }
-        }
-
+        // Two lines fit under the icon: a two-word label of five tabs on a phone stays whole.
         &-label {
-            font-size: 10.5px;
-            line-height: 1.1;
-            font-weight: 500;
-            letter-spacing: 0.01em;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
             max-width: 100%;
             overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            opacity: 0.78;
-            transition: opacity 0.18s ease, font-weight 0.18s ease, transform 0.28s $tabbar-spring;
-            transform: translateY(0);
+            overflow-wrap: anywhere;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.1;
+            font-weight: var(--weight-medium);
         }
+        &.active,
+        &[aria-current="page"] {
+            color: var(--foreground);
 
-        &.active &-label,
-        &[aria-current="page"] &-label {
-            opacity: 1;
-            font-weight: 600;
+            .tabbar__item-icon {
+                color: var(--accent-text, var(--accent));
+            }
         }
     }
 }
@@ -155,229 +108,211 @@ $tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 .tabbar-sheet {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
-    padding-bottom: var(--space-md);
+    gap: var(--space-lg);
+    padding-bottom: var(--space-xs);
 
     &__section {
         display: flex;
         flex-direction: column;
-        gap: var(--space-2xs);
-
-        &--utility {
-            gap: var(--space-xs);
-        }
+        gap: var(--space-xs);
     }
 
-    &__section-title {
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-500);
-        margin: 0 0 4px;
-        padding: 0 4px;
+    &__section-title,
+    &__group-title {
+        margin: 0;
+        padding: 0 var(--space-xs);
+        font-size: 13px;
+        line-height: 1.4;
+        font-weight: var(--weight-medium);
+        color: var(--muted);
     }
 
     &__items {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 2px;
+    }
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xs);
+
+        & + & {
+            margin-top: var(--space-md);
+        }
+    }
+
+    &__group[data-level]:not([data-level="0"]) {
+        padding-left: var(--space-xs);
     }
 
     &__item {
         display: flex;
         align-items: center;
         gap: var(--space-sm);
-        padding: 12px var(--space-sm);
-        border-radius: 14px;
-        color: var(--text);
-        background: var(--transp-1);
-        border: 1px solid transparent;
+        min-height: 52px;
+        width: 100%;
+        padding: 8px var(--space-xs);
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        color: var(--foreground);
+        font: inherit;
+        text-align: start;
         text-decoration: none;
         cursor: pointer;
-        font-size: var(--p);
-        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--duration-150) var(--motion-ease-standard);
 
         &:hover,
-        &:focus-visible {
-            background: var(--transp-2);
-        }
-
         &:active {
-            transform: scale(0.985);
+            background: var(--transp-1);
         }
 
-        &.is-active {
-            background: color-mix(in srgb, var(--accent) 12%, transparent);
-            border-color: color-mix(in srgb, var(--accent) 25%, transparent);
-            color: var(--accent);
+        &:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: -2px;
         }
 
         &-icon {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: var(--transp-1);
+            width: 24px;
+            height: 24px;
             flex-shrink: 0;
-            color: var(--text-400);
+            color: var(--muted);
 
             svg {
-                width: 18px;
-                height: 18px;
+                width: 20px;
+                height: 20px;
             }
-        }
-
-        &.is-active &-icon {
-            background: color-mix(in srgb, var(--accent) 18%, transparent);
-            color: var(--accent);
         }
 
         &-text {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 1px;
             min-width: 0;
             flex: 1;
         }
 
         &-title {
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.3;
+            font-size: 15px;
+            line-height: 1.35;
+            font-weight: var(--weight-medium);
         }
 
         &-desc {
-            font-size: 12px;
-            opacity: 0.7;
-            line-height: 1.3;
+            font-size: 13px;
+            line-height: 1.35;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &-external {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            color: var(--muted);
+        }
+
+        &.is-active {
+            background: var(--transp-1);
+
+            .tabbar-sheet__item-icon {
+                color: var(--accent-text, var(--accent));
+            }
         }
     }
 
-    &__group {
+    &__card {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-
-        &-trigger {
-            text-align: left;
-            border: 1px solid transparent;
-        }
-
-        &-chevron {
-            margin-left: auto;
-            display: flex;
-            color: var(--text-500);
-            transition: transform 0.2s ease;
-
-            svg {
-                width: 14px;
-                height: 14px;
-            }
-        }
-
-        &-children {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            padding-left: 12px;
-            margin-left: 18px;
-            border-left: 2px solid var(--transp-2);
-        }
-
-        &.is-open {
-            > .tabbar-sheet__group-children {
-                display: flex;
-            }
-
-            > .tabbar-sheet__group-trigger {
-                background: var(--transp-2);
-
-                .tabbar-sheet__group-chevron {
-                    transform: rotate(180deg);
-                }
-            }
-        }
+        padding: 4px;
+        border-radius: 14px;
+        background: var(--default);
     }
 
     &__row {
         display: flex;
         align-items: center;
         gap: var(--space-sm);
-        padding: 10px var(--space-sm);
-        border-radius: 14px;
-        background: var(--transp-1);
-        border: 1px solid transparent;
-        font-size: 14px;
-        color: var(--text);
+        width: 100%;
+        min-height: 52px;
+        padding: 6px var(--space-xs);
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        font: inherit;
+        font-size: 15px;
+        color: var(--foreground);
+        text-align: left;
         cursor: pointer;
-        transition: background-color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--duration-150) var(--motion-ease-standard);
 
-        &:hover,
         &:focus-visible {
-            background: var(--transp-2);
+            outline: 2px solid var(--focus);
+            outline-offset: -2px;
         }
 
         &-icon {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            background: var(--transp-2);
-            color: var(--text-400);
+            width: 20px;
             flex-shrink: 0;
+            color: var(--muted);
 
             svg {
-                width: 16px;
-                height: 16px;
+                width: 20px;
+                height: 20px;
             }
         }
 
         &-text {
             flex: 1;
             min-width: 0;
-            text-align: left;
-            font-weight: 500;
-        }
-
-        &-value {
-            font-size: 12px;
-            color: var(--text-500);
-            text-transform: capitalize;
+            font-weight: var(--weight-medium);
         }
 
         &-toggle {
             position: relative;
-            width: 38px;
-            height: 22px;
-            border-radius: 999px;
-            background: var(--transp-2);
+            width: 40px;
+            height: 24px;
             flex-shrink: 0;
-            transition: background-color 0.22s ease;
+            border-radius: 999px;
+            background: color-mix(in oklab, var(--foreground) 16%, transparent);
+            transition: background-color var(--duration-180) var(--motion-ease-standard);
 
             &-thumb {
                 position: absolute;
                 top: 2px;
                 left: 2px;
-                width: 18px;
-                height: 18px;
+                width: 20px;
+                height: 20px;
                 border-radius: 50%;
-                background: var(--text);
-                transition: transform 0.26s $tabbar-spring, background-color 0.2s ease;
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+                background: #fff;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+                transition: transform var(--duration-180) var(--ease-out);
             }
         }
 
         &--theme {
             .sun-icon { display: flex; }
             .moon-icon { display: none; }
+
+            &:active {
+                background: var(--transp-1);
+            }
         }
 
         &--langs {
+            cursor: default;
             flex-wrap: wrap;
             row-gap: 8px;
         }
@@ -386,100 +321,97 @@ $tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     &__langs {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px;
+        gap: 2px;
         margin-left: auto;
+        padding: 2px;
+        border-radius: 10px;
+        background: var(--transp-1);
     }
 
     &__lang {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 6px 10px;
+        min-height: 32px;
+        padding: 0 10px;
         border-radius: 8px;
-        background: var(--transp-2);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: var(--weight-medium);
         text-decoration: none;
-        color: var(--text-400);
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        transition: background-color 0.15s ease, color 0.15s ease;
+        transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard);
 
         img {
             width: 16px;
             height: 16px;
-            border-radius: 4px;
+            border-radius: 50%;
             object-fit: cover;
         }
 
         &.is-active {
-            background: color-mix(in srgb, var(--accent) 18%, transparent);
-            color: var(--accent);
+            background: var(--surface);
+            color: var(--foreground);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
         }
     }
 
     &__auth {
-        display: flex;
-        gap: 8px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-xs);
+
+        > :only-child {
+            grid-column: 1 / -1;
+        }
     }
 
-    &__auth-primary {
-        flex: 1;
+    &__auth-primary,
+    &__auth-secondary {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 12px var(--space-sm);
-        border-radius: 14px;
-        background: var(--accent);
-        color: var(--background);
-        font-size: 14px;
-        font-weight: 600;
-        text-decoration: none;
+        min-height: 48px;
+        padding: 0 var(--space-md);
         border: none;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: var(--weight-medium);
+        text-decoration: none;
         cursor: pointer;
-        transition: filter 0.15s ease, transform 0.1s ease;
-        box-shadow: 0 2px 12px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--duration-150) var(--motion-ease-standard), transform var(--duration-100) var(--motion-ease-standard);
 
         svg {
             width: 18px;
             height: 18px;
         }
 
-        &:hover,
-        &:focus-visible {
-            filter: brightness(1.05);
+        &:active {
+            transform: scale(0.98);
         }
 
-        &:active {
-            transform: scale(0.985);
+        &:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
         }
     }
 
-    &__auth-secondary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 12px var(--space-md);
-        border-radius: 14px;
-        background: var(--transp-1);
-        color: var(--text);
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        border: 1px solid var(--transp-2);
-        cursor: pointer;
-        transition: background-color 0.15s ease;
+    &__auth-primary {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
 
-        &:hover,
-        &:focus-visible {
-            background: var(--transp-2);
-        }
+    &__auth-secondary {
+        background: var(--default);
+        color: var(--foreground);
     }
 
     &__socials {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--space-2xs);
+        gap: var(--space-xs);
     }
 
     &__social {
@@ -489,19 +421,18 @@ $tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        background: var(--transp-1);
-        color: var(--text-400);
+        background: var(--default);
+        color: var(--muted);
         text-decoration: none;
-        transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+        transition: color var(--duration-150) var(--motion-ease-standard), transform var(--duration-100) var(--motion-ease-standard);
 
         &:hover,
         &:focus-visible {
-            background: var(--transp-2);
-            color: var(--text);
+            color: var(--foreground);
         }
 
         &:active {
-            transform: scale(0.94);
+            transform: scale(0.95);
         }
 
         svg {
@@ -513,11 +444,10 @@ $tabbar-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
 html[data-theme="dark"] {
     .tabbar-sheet__row-toggle {
-        background: color-mix(in srgb, var(--accent) 40%, var(--transp-3));
+        background: var(--accent);
 
         &-thumb {
             transform: translateX(16px);
-            background: var(--background);
         }
     }
 
@@ -530,6 +460,11 @@ html[data-theme="dark"] {
 @media (max-width: 768px) {
     html[data-mobile-nav-mode]:not([data-mobile-nav-mode="empty"]) body {
         padding-bottom: calc(#{$tabbar-height} + env(safe-area-inset-bottom, 0px));
+    }
+
+    // Kit toasts (bottom placements) sit above the bar.
+    html[data-mobile-nav-mode]:not([data-mobile-nav-mode="empty"]) {
+        --toast-inset-bottom: calc(#{$tabbar-height} + 12px);
     }
 
     html[data-mobile-nav-mode="tabbar"],
@@ -547,4 +482,52 @@ html[data-theme="dark"] {
     html[data-mobile-nav-mode="empty"] .tabbar {
         display: none;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tabbar,
+    .tabbar__item-icon,
+    .tabbar-sheet__row-toggle-thumb {
+        transition: none;
+    }
+}
+
+.tabbar-sheet__wallet {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-5);
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+
+.tabbar-sheet__wallet-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tabbar-sheet__wallet-label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.tabbar-sheet__wallet-amount {
+    font-size: 20px;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    small {
+        font-size: 13px;
+        color: var(--muted);
+    }
+}
+
+.tabbar-sheet__wallet-topup {
+    flex-shrink: 0;
+    gap: 4px;
 }

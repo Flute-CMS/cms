@@ -1,0 +1,121 @@
+.theme-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+
+    @media (max-width: 480px) {
+        gap: var(--space-2);
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        cursor: pointer;
+    }
+
+    // Visually hidden but focusable, so the group keeps native keyboard behaviour.
+    &__input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    &__preview {
+        position: relative;
+        display: block;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: var(--radius-4);
+        box-shadow: 0 0 0 1px var(--separator);
+        transition: box-shadow var(--duration-fast) var(--ease-out);
+    }
+
+    &__card:hover &__preview {
+        box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 30%, transparent);
+    }
+
+    &__card:has(:checked) &__preview {
+        box-shadow: 0 0 0 2px var(--foreground);
+    }
+
+    &__card:has(:focus-visible) &__preview {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+    }
+
+    &__mockup {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        background: var(--background);
+
+        & + & {
+            clip-path: inset(0 0 0 50%);
+        }
+    }
+
+    &__side {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 30%;
+        padding: 8px 6px;
+        background: var(--surface-secondary);
+    }
+
+    &__dot {
+        width: 8px;
+        height: 8px;
+        margin-bottom: 2px;
+        border-radius: 50%;
+        background: var(--accent);
+    }
+
+    &__line {
+        height: 4px;
+        width: 80%;
+        border-radius: 2px;
+        background: var(--separator);
+
+        &--short {
+            width: 55%;
+        }
+    }
+
+    &__body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-content: start;
+        gap: 5px;
+        flex: 1;
+        padding: 8px;
+    }
+
+    &__block {
+        height: 16px;
+        border-radius: 3px;
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--separator);
+
+        &--wide {
+            grid-column: 1 / -1;
+            height: 22px;
+        }
+    }
+
+    &__label {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-medium);
+        color: var(--muted);
+        text-align: center;
+    }
+
+    &__card:has(:checked) &__label {
+        color: var(--foreground);
+    }
+}

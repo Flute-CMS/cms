@@ -7,8 +7,8 @@
     gap: 2px;
     margin-bottom: 6px;
     padding: 2px;
-    border-radius: 6px;
-    background: var(--transp-1, rgba(0, 0, 0, 0.05));
+    border-radius: var(--fui-radius-xs);
+    background: var(--transp-1);
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -25,10 +25,10 @@
     gap: 3px;
     padding: 3px 5px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--fui-radius-2xs);
     background: transparent;
     cursor: pointer;
-    transition: background 0.15s, box-shadow 0.15s;
+    transition: background var(--dur-2), box-shadow var(--dur-2);
     position: relative;
     flex-shrink: 0;
 
@@ -41,11 +41,19 @@
     }
 
     &:hover {
-        background: var(--transp-2, rgba(0, 0, 0, 0.08));
+        background: var(--transp-2);
     }
 
     &.is-active {
         background: var(--primary);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 1px 3px rgba(var(--shadow-ink-rgb), 0.1);
+    }
+}
+
+@media (hover: none) {
+    .translatable-tab {
+        min-height: 40px;
+        padding-left: 8px;
+        padding-right: 8px;
     }
 }

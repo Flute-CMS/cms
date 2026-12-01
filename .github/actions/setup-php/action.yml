@@ -1,0 +1,41 @@
+name: Set up PHP and dependencies
+description: PHP with the extensions the engine uses, the Composer download cache and the packages of composer.lock.
+
+inputs:
+  php-version:
+    description: PHP version to install.
+    default: '8.3'
+  coverage:
+    description: Coverage driver (none, pcov, xdebug).
+    default: none
+  ini-values:
+    description: Comma-separated php.ini values.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Setup PHP
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      with:
+        php-version: ${{ inputs.php-version }}
+        extensions: mbstring, intl, gd, xml, dom, json, fileinfo, curl, zip, iconv, bcmath, gmp, bz2, imagick, pdo_mysql, pdo_pgsql, pdo_sqlite, sqlite3
+        tools: composer:v2
+        coverage: ${{ inputs.coverage }}
+        ini-values: ${{ inputs.ini-values }}
+
+    - name: Get composer cache directory
+      id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache composer packages
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: composer-${{ runner.os }}-${{ inputs.php-version }}-${{ hashFiles('composer.lock') }}
+        restore-keys: composer-${{ runner.os }}-${{ inputs.php-version }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: composer install --prefer-dist --no-progress --no-interaction

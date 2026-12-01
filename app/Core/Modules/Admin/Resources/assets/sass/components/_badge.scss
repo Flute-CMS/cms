@@ -2,15 +2,49 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-1);
+    height: var(--control-height-1);
     font-size: 0.6875rem;
-    font-weight: 600;
-    padding: 0.25rem 0.5rem;
-    line-height: 1;
+    font-weight: var(--weight-semibold);
+    padding: 0 var(--space-2);
+    line-height: var(--leading-none);
     margin: 0;
-    border-radius: 0.375rem;
+    border-radius: var(--radius-3);
+    border: 1px solid transparent;
     text-decoration: none;
-    transition: all 0.15s ease;
     white-space: nowrap;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
+
+    &[href]:hover,
+    &[type="button"]:hover {
+        transform: translateY(-1px);
+    }
+
+    &[href]:active,
+    &[type="button"]:active {
+        transform: translateY(0);
+    }
+
+    svg {
+        width: 0.875rem;
+        height: 0.875rem;
+        flex-shrink: 0;
+    }
+
+    &.pill,
+    &.rounded {
+        border-radius: var(--radius-full);
+    }
+
+    &.lg {
+        height: var(--control-height-2);
+        padding: 0 var(--space-2_5);
+        font-size: 0.75rem;
+    }
 
     &.accent {
         background-color: var(--accent);
@@ -25,41 +59,57 @@
     &.info {
         background-color: var(--info-light);
         color: var(--info);
-
-        :root[data-theme=light] & {
-            background-color: rgba(0, 122, 255, 0.1);
-            color: #007aff;
-        }
     }
 
     &.error {
         background-color: var(--error-light);
         color: var(--error);
-
-        :root[data-theme=light] & {
-            background-color: rgba(255, 59, 48, 0.1);
-            color: #e53935;
-        }
     }
 
     &.warning {
         background-color: var(--warning-light);
         color: var(--warning);
-
-        :root[data-theme=light] & {
-            background-color: rgba(255, 149, 0, 0.1);
-            color: #e68a00;
-        }
     }
 
     &.success {
         background-color: var(--success-light);
         color: var(--success);
+    }
 
-        :root[data-theme=light] & {
-            background-color: rgba(48, 209, 88, 0.1);
-            color: #28a745;
-        }
+    &.solid-accent {
+        background-color: var(--accent);
+        color: var(--accent-950);
+    }
+
+    &.solid-primary {
+        background-color: var(--primary);
+        color: var(--background);
+    }
+
+    &.solid-info {
+        background-color: var(--info);
+        color: var(--background);
+    }
+
+    &.solid-error {
+        background-color: var(--error);
+        color: var(--background);
+    }
+
+    &.solid-warning {
+        background-color: var(--warning);
+        color: var(--background);
+    }
+
+    &.solid-success {
+        background-color: var(--success);
+        color: var(--background);
+    }
+
+    &.outline {
+        background-color: transparent;
+        border-color: var(--border-default);
+        color: var(--text-300);
     }
 
     &.ghost-accent {

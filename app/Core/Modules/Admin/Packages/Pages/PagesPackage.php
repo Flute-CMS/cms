@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Pages;
 
 use Flute\Admin\Packages\Pages\Listeners\PageSearchListener;
+use Flute\Admin\Packages\Pages\Surfaces\PageFormSurface;
 use Flute\Admin\Packages\Search\Services\SlashCommandsRegistry;
 use Flute\Admin\Support\AbstractAdminPackage;
-use Flute\Core\Database\Entities\Page;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class PagesPackage extends AbstractAdminPackage
 {
@@ -22,11 +25,11 @@ class PagesPackage extends AbstractAdminPackage
 
         $this->loadTranslations('Resources/lang');
 
-        $this->registerScss('Resources/assets/sass/pages.scss');
-
-        SlashCommandsRegistry::register('page', __('admin-pages.search_pages'), 'ph.regular.file-text');
+        SlashCommandsRegistry::register('page', __('admin-pages.search_pages'), 'sl.linear.file-text');
 
         events()->addSubscriber(new PageSearchListener());
+
+        app(AdminSurfaceRegistry::class)->register(new PageFormSurface());
     }
 
     /**
@@ -37,29 +40,8 @@ class PagesPackage extends AbstractAdminPackage
         return ['admin', 'admin.pages'];
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'pages',
-                'title' => __('admin-pages.title.list'),
-                'icon' => 'ph.regular.file-text',
-                'url' => url('/admin/pages'),
-                'badge' => $this->getPagesCount(),
-            ],
-        ];
-    }
-
     public function getPriority(): int
     {
         return 12;
-    }
-
-    protected function getPagesCount(): int
-    {
-        return Page::query()->count();
     }
 }

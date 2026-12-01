@@ -82,11 +82,11 @@ To register routes from controllers with attributes, you need to use the `router
 ```php
 router()->registerRoutesFromDirectories([
     __DIR__ . '/Controllers'
-], 'Flute\\Modules\\Home\\Controllers');
+], 'Flute\\Modules\\Example\\Controllers');
 ```
 
 Or register routes from a specific controller class:
 
 ```php
-router()->registerRoutesFromClass('Flute\\Modules\\Home\\Controllers\\UserController');
+router()->registerRoutesFromClass('Flute\\Modules\\Example\\Controllers\\UserController');
 ```

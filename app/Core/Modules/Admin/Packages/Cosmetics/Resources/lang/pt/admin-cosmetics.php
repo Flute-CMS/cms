@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Pacotes de cosméticos',
+        'description' => 'Conjuntos de molduras e efeitos do seu próprio repositório ou arquivo; é você quem define o preço. O proprietário do site é responsável pelos direitos das imagens. Prima “Atualizar pacote” quando a fonte receber novos itens.',
+    ],
+    'types' => [
+        'profile-frames' => 'Molduras de perfil',
+        'frames' => 'Molduras',
+        'effects' => 'Efeitos',
+    ],
+    'stats' => [
+        'files' => 'Ficheiros no disco',
+        'seeded' => 'No catálogo',
+    ],
+    'status' => [
+        'installed' => 'Instalado',
+        'not_installed' => 'Não instalado',
+        'summary' => '%seeded% itens no catálogo (%files% ficheiros transferidos)',
+        'summary_new' => 'Ainda não instalado',
+    ],
+    'buttons' => [
+        'install' => 'Instalar',
+        'sync' => 'Atualizar pacote',
+        'items' => 'Abrir itens',
+    ],
+    'url' => [
+        'title' => 'O teu próprio pacote a partir de um link .zip',
+        'submit' => 'Transferir e instalar',
+        'fields' => [
+            'type' => 'O que está incluído',
+            'name' => 'Nome do pacote',
+            'name_placeholder' => 'As minhas molduras',
+            'url' => 'Link para o arquivo',
+            'url_help' => 'Um link público para um arquivo .zip de imagens.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Preços dos itens',
+        'keep' => 'Manter preços',
+        'free' => 'Grátis',
+        'set' => 'Definir um preço',
+        'amount' => 'Preço de cada item',
+        'invalid' => 'Introduz o preço como um número.',
+        'updated' => 'Preço atualizado em %count% itens.',
+    ],
+    'messages' => [
+        'installed' => 'Pacote atualizado: %added% adicionados, %skipped% ignorados.',
+        'url_required' => 'É necessário um nome de pacote e um URL.',
+        'synced' => 'Pacote atualizado: %downloaded% transferidos, %added% adicionados, %skipped% já existentes, %failed% falhados.',
+        'source_error' => 'Não foi possível contactar a origem: %error%',
+    ],
+    'source' => [
+        'repo' => 'Repositório Git',
+        'repo_help' => 'repositório https no GitHub, GitLab ou Gitea/Codeberg. As imagens são obtidas da pasta abaixo; um repositório privado requer um token de acesso.',
+        'branch' => 'Ramo',
+        'path' => 'Pasta no repositório',
+        'save' => 'Guardar',
+        'reset' => 'Repor predefinição',
+        'token' => 'Token de acesso (para repositórios privados)',
+        'token_help' => 'Guardado encriptado, nunca mais é mostrado. Deixa em branco para manter o atual.',
+        'token_set' => 'Token definido',
+        'token_remove' => 'Remover token',
+        'hint' => 'De onde vêm as imagens',
+        'invalid_token' => 'O token de acesso contém caracteres inválidos.',
+        'saved' => 'Origem do pacote guardada.',
+        'invalid_repo' => 'O URL do repositório tem de ser um link https público como https://github.com/owner/repo.',
+        'invalid_ref' => 'O ramo ou a pasta contém caracteres proibidos.',
+        'unresolvable' => 'Não foi possível resolver o anfitrião do repositório.',
+        'private_address' => 'O anfitrião do repositório resolve para um endereço privado.',
+        'bad_archive' => 'O arquivo do repositório transferido não é um zip válido.',
+        'too_large' => 'O arquivo do repositório é demasiado grande.',
+        'download_failed' => 'Falha na transferência do repositório: %error%',
+    ],
+];

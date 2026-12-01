@@ -1,0 +1,78 @@
+.flute-shell__main {
+    flex: 1; min-width: 0; overflow: hidden auto; background: var(--ui-color-bg); position: relative;
+    // A short page next to a long one must not move the content by the scrollbar's width.
+    // The pane never scrolls sideways: Firefox counts a classic scrollbar into cqi, so the full-bleed page header is that much wider than the pane.
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--fui-text) 18%, transparent) transparent;
+    display: flex; flex-direction: column;
+    // Measured against the main pane, not the narrower wrap, so cqi units follow the pane.
+    container-type: inline-size;
+    container-name: shell-main;
+}
+
+// Wrap padding is only ever changed through these three vars, never a shorthand.
+.flute-shell__wrap {
+    --shell-wrap-pad-x: 20px;
+    --shell-wrap-pad-y: 20px;
+    --shell-wrap-pad-b: 40px;
+    max-width: var(--shell-wrap-max, 1120px);
+    width: 100%;
+    flex: 1 0 auto;
+    margin: 0 auto;
+    padding: var(--shell-wrap-pad-y) var(--shell-wrap-pad-x) var(--shell-wrap-pad-b);
+    position: relative;
+    z-index: 1;
+}
+.flute-shell__page { display: contents; }
+@media (max-width: 1100px) {
+    .flute-shell__wrap {
+        --shell-wrap-pad-y: 24px;
+        --shell-wrap-pad-b: 56px;
+    }
+}
+
+// The action strip is pinned to the top of this scroller, so anything a page
+// sticks to the top of it has to clear the strip instead of sliding under.
+.flute-shell__main {
+    --shell-sticky-top: var(--shell-top-h);
+
+    .flute-ui-page .flute-tabs--side .flute-tabs__rail { top: calc(var(--shell-sticky-top) + 12px); }
+    .flute-settings__side,
+    .flute-settings__rail { top: calc(var(--shell-sticky-top) + 24px); }
+}
+
+// Slow Paper shader behind the page top, painted by shell-aura.js from --aura-*. The flat tint below shows without WebGL2.
+.flute-shell__aura {
+    --aura-neutral: color-mix(in oklab, var(--ui-color-text) 10%, var(--ui-color-bg));
+    --aura-back: var(--ui-color-bg);
+    --aura-accent: var(--ui-color-accent);
+    --aura-warm: oklch(from var(--ui-color-accent) calc(l + .1) c calc(h + 30));
+    --aura-deep: oklch(from var(--ui-color-accent) calc(l - .2) c calc(h - 8));
+    --aura-ink: color-mix(in oklab, var(--ui-color-accent) 70%, black);
+    --aura-soft: color-mix(in oklab, var(--ui-color-accent) 22%, var(--ui-color-bg));
+    --aura-opacity: .8;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 460px;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--aura-soft), var(--aura-back));
+    mask-image: linear-gradient(to bottom, black 35%, transparent), linear-gradient(192deg, black, rgb(0 0 0 / .45) 38%, transparent 74%);
+    mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent), linear-gradient(192deg, black, rgb(0 0 0 / .45) 38%, transparent 74%);
+    -webkit-mask-composite: source-in;
+
+    canvas {
+        opacity: 0;
+        transition: opacity var(--dur-5) var(--ease-out);
+    }
+
+    &.is-live canvas { opacity: var(--aura-opacity); }
+}
+[data-theme="light"] .flute-shell__aura {
+    --aura-accent: oklch(from var(--ui-color-accent) .86 .1 h);
+    --aura-warm: oklch(from var(--ui-color-accent) .95 .06 calc(h + 34));
+    --aura-deep: oklch(from var(--ui-color-accent) .9 .07 calc(h - 14));
+    --aura-opacity: 1;
+}

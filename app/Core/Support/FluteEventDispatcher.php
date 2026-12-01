@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Closure;
@@ -7,18 +9,30 @@ use Laravel\SerializableClosure\SerializableClosure;
 use ReflectionFunction;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Throwable;
+use WeakMap;
 
 class FluteEventDispatcher extends EventDispatcher
 {
-    public $deferredListeners = [];
+    public array $deferredListeners = [];
 
-    private $deferredListenersKey = 'flute.deferred_listeners';
+    private string $deferredListenersKey = 'flute.deferred_listeners';
 
     private bool $isDirty = false;
 
-    private static array $closureIdCache = [];
+    /** @var WeakMap<object, string>|null keyed by the closure itself: a freed closure's object id is reused by the next one */
+    private static ?WeakMap $closureIds = null;
 
     private array $registeredInDispatcher = [];
+
+    /**
+     * Listeners added after {@see forgetRequestListeners()} was first called; null until then.
+     *
+     * @var list<array{string, callable|array}>|null
+     */
+    private ?array $addedInRequest = null;
+
+    /** @var array<string, true>|null */
+    private ?array $registeredAtBoot = null;
 
     public function __construct()
     {
@@ -26,16 +40,29 @@ class FluteEventDispatcher extends EventDispatcher
         $this->initializeDeferredListeners();
     }
 
-    public function addDeferredSubscriber($subscriber)
+    public function addListener(string $eventName, callable|array $listener, int $priority = 0): void
     {
-        $events = $subscriber->getSubscribedEvents();
-
-        foreach ($events as $eventName => $listener) {
-            $this->addDeferredListener($eventName, [$subscriber, $listener]);
+        if ($this->addedInRequest !== null) {
+            $this->addedInRequest[] = [$eventName, $listener];
         }
+
+        parent::addListener($eventName, $listener, $priority);
     }
 
-    public function addDeferredListener($eventName, $listener, $priority = 0)
+    /**
+     * Resident workers: drop what subscribed during the last request, as a process end would. The first call only starts recording.
+     */
+    public function forgetRequestListeners(): void
+    {
+        foreach ($this->addedInRequest ?? [] as [$eventName, $listener]) {
+            $this->removeListener($eventName, $listener);
+        }
+
+        $this->addedInRequest = [];
+        $this->registeredInDispatcher = $this->registeredAtBoot ??= $this->registeredInDispatcher;
+    }
+
+    public function addDeferredListener(string $eventName, callable|array $listener, int $priority = 0): void
     {
         $listenerId = $this->getListenerId($listener);
 
@@ -60,7 +87,7 @@ class FluteEventDispatcher extends EventDispatcher
         }
     }
 
-    public function removeDeferredListener($eventName, $listener)
+    public function removeDeferredListener(string $eventName, callable|array $listener): void
     {
         $listenerId = $this->getListenerId($listener);
 
@@ -80,7 +107,7 @@ class FluteEventDispatcher extends EventDispatcher
         $this->removeListener($eventName, $listener);
     }
 
-    public function saveDeferredListenersToCache()
+    public function saveDeferredListenersToCache(): void
     {
         if (!$this->isDirty) {
             return;
@@ -96,7 +123,7 @@ class FluteEventDispatcher extends EventDispatcher
         }
     }
 
-    private function initializeDeferredListeners()
+    private function initializeDeferredListeners(): void
     {
         try {
             $deferredListeners = function_exists('cache') ? cache()->get($this->deferredListenersKey, []) : [];
@@ -124,7 +151,7 @@ class FluteEventDispatcher extends EventDispatcher
                 }
 
                 if (isset($listenerData['id']) && is_object($listener)) {
-                    self::$closureIdCache[spl_object_id($listener)] = $listenerData['id'];
+                    self::closureIds()[$listener] = $listenerData['id'];
                 }
             }
         }
@@ -132,7 +159,7 @@ class FluteEventDispatcher extends EventDispatcher
         $this->deferredListeners = $deferredListeners;
     }
 
-    private function getListenerId($listener)
+    private function getListenerId(callable|array $listener): string
     {
         if ($listener instanceof Closure) {
             return $this->getClosureId($listener);
@@ -150,26 +177,25 @@ class FluteEventDispatcher extends EventDispatcher
             return $listener[0] . '::' . $listener[1];
         }
 
-        if (is_object($listener)) {
-            return $listener::class;
-        }
-
-        return $listener;
+        return is_string($listener) ? $listener : get_debug_type($listener);
     }
 
-    private function getClosureId($closure)
+    private function getClosureId(Closure $closure): string
     {
-        $objectId = spl_object_id($closure);
+        $ids = self::closureIds();
 
-        if (isset(self::$closureIdCache[$objectId])) {
-            return self::$closureIdCache[$objectId];
+        if (isset($ids[$closure])) {
+            return $ids[$closure];
         }
 
         $ref = new ReflectionFunction($closure);
-        $id = md5($ref->getFileName() . ':' . $ref->getStartLine() . ':' . $ref->getEndLine());
 
-        self::$closureIdCache[$objectId] = $id;
+        return $ids[$closure] = md5($ref->getFileName() . ':' . $ref->getStartLine() . ':' . $ref->getEndLine());
+    }
 
-        return $id;
+    /** @return WeakMap<object, string> */
+    private static function closureIds(): WeakMap
+    {
+        return self::$closureIds ??= new WeakMap();
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Flute\Core\Toast\Toast;
@@ -16,17 +18,11 @@ class ToastService
         $this->session = $session;
     }
 
-    /**
-     * Возвращает экземпляр ToastBuilder для создания тоста.
-     */
     public function toast(): ToastBuilder
     {
         return new ToastBuilder($this);
     }
 
-    /**
-     * Добавляет тост в сессию.
-     */
     public function addToast(Toast $toast): void
     {
         $toasts = $this->session->get(self::TOASTS_KEY, []);
@@ -35,8 +31,6 @@ class ToastService
     }
 
     /**
-     * Получает и очищает все тосты из сессии.
-     *
      * @return Toast[]
      */
     public function getToasts(): array

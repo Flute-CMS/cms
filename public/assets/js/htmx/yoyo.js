@@ -769,7 +769,19 @@
     })();
 });
 
-YoyoEngine.defineExtension('morph', {});
+// `hx-swap="morph:…"` anywhere under `hx-ext="morph"` (the site body), not only inside a component.
+YoyoEngine.defineExtension('morph', {
+    isInlineSwap: function (swapStyle) {
+        let config = createMorphConfig(swapStyle);
+        return !!config && (config.morphStyle === 'outerHTML' || config.morphStyle == null);
+    },
+    handleSwap: function (swapStyle, target, fragment) {
+        let config = createMorphConfig(swapStyle);
+        if (config) {
+            return Idiomorph.morph(target, fragment.children, config);
+        }
+    },
+});
 
 YoyoEngine.defineExtension('yoyo', {
     onEvent: function (name, evt) {

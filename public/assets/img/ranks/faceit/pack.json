@@ -1,0 +1,77 @@
+{
+  "name": "FACEIT",
+  "style": "images",
+  "format": "webp",
+  "ranks": [
+    {
+      "key": "1",
+      "title": {
+        "ru": "FACEIT, уровень 1",
+        "en": "FACEIT level 1"
+      }
+    },
+    {
+      "key": "2",
+      "title": {
+        "ru": "FACEIT, уровень 2",
+        "en": "FACEIT level 2"
+      }
+    },
+    {
+      "key": "3",
+      "title": {
+        "ru": "FACEIT, уровень 3",
+        "en": "FACEIT level 3"
+      }
+    },
+    {
+      "key": "4",
+      "title": {
+        "ru": "FACEIT, уровень 4",
+        "en": "FACEIT level 4"
+      }
+    },
+    {
+      "key": "5",
+      "title": {
+        "ru": "FACEIT, уровень 5",
+        "en": "FACEIT level 5"
+      }
+    },
+    {
+      "key": "6",
+      "title": {
+        "ru": "FACEIT, уровень 6",
+        "en": "FACEIT level 6"
+      }
+    },
+    {
+      "key": "7",
+      "title": {
+        "ru": "FACEIT, уровень 7",
+        "en": "FACEIT level 7"
+      }
+    },
+    {
+      "key": "8",
+      "title": {
+        "ru": "FACEIT, уровень 8",
+        "en": "FACEIT level 8"
+      }
+    },
+    {
+      "key": "9",
+      "title": {
+        "ru": "FACEIT, уровень 9",
+        "en": "FACEIT level 9"
+      }
+    },
+    {
+      "key": "10",
+      "title": {
+        "ru": "FACEIT, уровень 10",
+        "en": "FACEIT level 10"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+    "key": "cta-banner.strip",
+    "version": "1.0.0",
+    "type": "cta-banner",
+    "label": "studio.blocks.cta_banner.strip",
+    "layout": {
+        "width": "normal",
+        "rhythm": "s",
+        "align": "center"
+    },
+    "style": {
+        "surface": "accent",
+        "radius": "s",
+        "titleScale": "m",
+        "divider": "none",
+        "effect": "none"
+    },
+    "settings": {
+        "accent": "1"
+    }
+}

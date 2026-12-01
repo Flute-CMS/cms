@@ -1,0 +1,93 @@
+@layer components {
+  .toggle-button-group {
+    display: inline-flex;
+    height: auto;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+    gap: 0px;
+  }
+  .toggle-button-group--horizontal {
+    flex-direction: row;
+  }
+  .toggle-button-group--vertical {
+    flex-direction: column;
+  }
+  .toggle-button-group--full-width {
+    width: 100%;
+  }
+  .toggle-button-group .toggle-button {
+    border-radius: 0;
+  }
+  .toggle-button-group--horizontal .toggle-button:first-child {
+    border-start-start-radius: calc(var(--radius) * 3);
+    border-end-start-radius: calc(var(--radius) * 3);
+  }
+  .toggle-button-group--horizontal .toggle-button:last-child {
+    border-start-end-radius: calc(var(--radius) * 3);
+    border-end-end-radius: calc(var(--radius) * 3);
+  }
+  .toggle-button-group--horizontal .toggle-button:first-child:last-child {
+    border-radius: calc(var(--radius) * 3);
+  }
+  .toggle-button-group--vertical .toggle-button:first-child {
+    border-top-left-radius: calc(var(--radius) * 1.5);
+    border-top-right-radius: calc(var(--radius) * 1.5);
+  }
+  .toggle-button-group--vertical .toggle-button:last-child {
+    border-bottom-right-radius: calc(var(--radius) * 1.5);
+    border-bottom-left-radius: calc(var(--radius) * 1.5);
+  }
+  .toggle-button-group--vertical .toggle-button:first-child:last-child {
+    border-radius: calc(var(--radius) * 1.5);
+  }
+  .toggle-button-group .toggle-button:active, .toggle-button-group .toggle-button[data-pressed="true"] {
+    transform: none;
+  }
+  .toggle-button-group--full-width .toggle-button {
+    flex: 1;
+  }
+  .toggle-button-group__separator {
+    border-radius: calc(var(--radius) * 0.5);
+    background-color: currentcolor;
+    opacity: 15%;
+    position: absolute;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-base) var(--ease-smooth);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    .toggle-button-group--horizontal & {
+      left: -1px;
+      top: 25%;
+      width: 1px;
+      height: 50%;
+    }
+    .toggle-button-group--vertical & {
+      left: 25%;
+      top: -1px;
+      width: 50%;
+      height: 1px;
+    }
+  }
+  .toggle-button-group--detached {
+    gap: var(--spacing);
+  }
+  .toggle-button-group--detached .toggle-button {
+    border-radius: calc(var(--radius) * 3);
+  }
+  .toggle-button-group--detached .toggle-button-group__separator {
+    display: none;
+  }
+}

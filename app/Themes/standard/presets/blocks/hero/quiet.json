@@ -1,0 +1,19 @@
+{
+    "key": "hero.quiet",
+    "version": "1.0.0",
+    "type": "hero",
+    "label": "studio.blocks.hero.quiet",
+    "layout": {
+        "width": "narrow",
+        "rhythm": "m",
+        "media": "none",
+        "align": "center"
+    },
+    "style": {
+        "surface": "none",
+        "radius": "s",
+        "titleScale": "m",
+        "divider": "line",
+        "effect": "none"
+    }
+}

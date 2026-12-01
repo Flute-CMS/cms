@@ -1,4 +1,8 @@
-﻿.md-content {
+.content-editor .card-body {
+	padding: 1rem;
+}
+
+.md-content {
 	line-height: 1.55;
 	color: var(--text-100);
 	font-size: var(--p-small);
@@ -87,15 +91,15 @@ li input[type="checkbox"] {
 		background: var(--transp-05);
 		color: var(--text-200);
 		padding: 0.08rem 0.32rem;
-		border: 1px solid var(--transp-1);
-		border-radius: var(--border05);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-2);
 		font-family: var(--font-mono);
 	}
 	pre {
 		background: var(--transp-05);
-		border: 1px solid var(--transp-1);
+		border: 1px solid var(--border-subtle);
 		padding: var(--space-sm) var(--space-md);
-		border-radius: var(--border05);
+		border-radius: var(--radius-4);
 		overflow: auto;
 		font-size: 90%;
 		line-height: 1.6;
@@ -109,7 +113,7 @@ li input[type="checkbox"] {
 		font-family: var(--font-mono);
 	}
 	a {
-		color: var(--accent);
+		color: var(--accent-text, var(--accent));
 		text-underline-offset: 2px;
 		transition: color var(--transition),
 			text-decoration-color var(--transition);
@@ -118,10 +122,10 @@ li input[type="checkbox"] {
 		text-decoration: underline;
 	}
 	blockquote {
-		border-left: 1px solid var(--transp-2);
 		margin: var(--space-sm) 0;
-		padding: var(--space-2xs) var(--space-sm);
-		padding-left: var(--space-sm);
+		padding: var(--space-xs) var(--space-sm);
+		border-radius: var(--radius-4);
+		background: var(--transp-1);
 		color: var(--text-300);
 	}
 
@@ -133,7 +137,7 @@ li input[type="checkbox"] {
 	}
 
 	strong {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text);
 	}
 	em {
@@ -145,17 +149,17 @@ li input[type="checkbox"] {
 	mark {
 		background: var(--warning-light);
 		color: var(--text);
-		border-radius: var(--border05);
+		border-radius: var(--radius-3);
 		padding: 0.05rem 0.2rem;
 	}
 	kbd {
 		font-family: var(--font-mono);
 		font-size: 0.9em;
-		background: var(--transp-1);
-		border: 1px solid var(--transp-2);
+		background: var(--surface-2);
+		border: 1px solid var(--border-default);
 		border-bottom-width: 2px;
 		padding: 0.1rem 0.35rem;
-		border-radius: var(--border05);
+		border-radius: var(--radius-2);
 	}
 	sub,
 	sup {
@@ -179,7 +183,7 @@ li input[type="checkbox"] {
 	}
 	thead th {
 		color: var(--text-300);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		border-bottom: 1px solid var(--transp-2);
 	}
 	th,
@@ -215,7 +219,7 @@ li input[type="checkbox"] {
 img {
 		max-width: 100%;
 		height: auto;
-		border-radius: var(--border05);
+		border-radius: var(--radius-3);
 	}
 	figure {
 		margin: var(--space-sm) 0;
@@ -235,7 +239,7 @@ dl {
 		margin: var(--space-xs) 0;
 	}
 	dt {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-200);
 	}
 	dd {
@@ -245,14 +249,14 @@ dl {
 details {
 		background: var(--transp-05);
 		border: 1px solid var(--transp-1);
-		border-radius: var(--border05);
+		border-radius: var(--radius-3);
 		padding: var(--space-xs) var(--space-sm);
 		margin: var(--space-xs) 0;
 	}
 	details > summary {
 		cursor: pointer;
 		list-style: none;
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-200);
 	}
 	details > summary::-webkit-details-marker {
@@ -261,4 +265,9 @@ details {
 	details[open] {
 		background: var(--transp-1);
 	}
+}
+
+// The rich-text editor's content reads like rendered markdown; its own sheet loads only with the editor.
+.tiptap-editor .ProseMirror {
+    @extend .md-content;
 }

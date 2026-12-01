@@ -1,7 +1,9 @@
 @extends('flute::layouts.app')
 
+@section('robots', 'noindex, follow')
+
 @section('title')
-    {{ !empty(page()->title) ? page()->title : t('auth.supplement.header') }}
+    {{ !empty(page()->title) ? transValue(page()->title) : t('auth.supplement.header') }}
 @endsection
 
 @push('content')
@@ -14,7 +16,11 @@
                 </header>
 
                 <article>
-                    @yoyo('social-supplement')
+                    @php
+                        $ssSurface = new \Flute\Core\Modules\Auth\Wire\SocialSupplementSurface();
+                        $ssData = $ssSurface->viewData(\Flute\Core\Wire\WireContext::fromRequest());
+                    @endphp
+                    @include('flute::components.auth.social-supplement-native', array_merge($ssData, ['native' => true]))
                 </article>
 
                 <footer class="auth-footer">

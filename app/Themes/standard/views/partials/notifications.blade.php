@@ -18,29 +18,11 @@
 
             <x-tab-body>
                 <x-tab-content name="unread" active="true">
-                    @for ($i = 0; $i < 3; $i++)
-                        <div class="notifications__skeleton">
-                            <div class="skeleton notifications__skeleton-icon"></div>
-                            <div class="notifications__skeleton-content">
-                                <div class="skeleton notifications__skeleton-title"></div>
-                                <div class="skeleton notifications__skeleton-text"></div>
-                                <div class="skeleton notifications__skeleton-date"></div>
-                            </div>
-                        </div>
-                    @endfor
+                    @include('flute::partials.notifications.skeleton')
                 </x-tab-content>
 
                 <x-tab-content name="all">
-                    @for ($i = 0; $i < 3; $i++)
-                        <div class="notifications__skeleton">
-                            <div class="skeleton notifications__skeleton-icon"></div>
-                            <div class="notifications__skeleton-content">
-                                <div class="skeleton notifications__skeleton-title"></div>
-                                <div class="skeleton notifications__skeleton-text"></div>
-                                <div class="skeleton notifications__skeleton-date"></div>
-                            </div>
-                        </div>
-                    @endfor
+                    @include('flute::partials.notifications.skeleton')
                 </x-tab-content>
             </x-tab-body>
         </x-tabs>

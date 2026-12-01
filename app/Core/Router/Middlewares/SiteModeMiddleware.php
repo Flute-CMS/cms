@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Middlewares;
 
 use Closure;
@@ -11,11 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 class SiteModeMiddleware extends BaseMiddleware
 {
     /**
-     * Handle an incoming request.
-     *
      * @param mixed ...$args
      */
-    public function handle(FluteRequest $request, Closure $next, ...$args): Response
+    public function handle(FluteRequest $request, Closure $next, mixed ...$args): Response
     {
         $feature = $args[0] ?? null;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Search\Providers;
 
 use Flute\Core\Database\Entities\User;
@@ -28,7 +30,7 @@ class SearchServiceProvider extends AbstractServiceProvider
             $container
                 ->get(Router::class)
                 ->post('api/search/{value}', [SearchController::class, 'search'])
-                ->middleware('csrf');
+                ->middleware(['csrf', 'throttle']);
             $container->get(EventDispatcher::class)->addListener(SearchEvent::NAME, [$this, 'searchById']);
         }
     }
@@ -45,7 +47,9 @@ class SearchServiceProvider extends AbstractServiceProvider
         }
 
         $foundUsers = User::query()
-            ->where('name', 'like', '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value) . '%')
+            ->where('hidden', false)
+            ->where('deletedAt', null)
+            ->where('name', 'like', str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value) . '%')
             ->limit(20)
             ->fetchAll();
 
@@ -58,8 +62,8 @@ class SearchServiceProvider extends AbstractServiceProvider
                 $searchResult = new SearchResult();
                 $searchResult->setType('name');
                 $searchResult->setId($foundUser->id);
-                $searchResult->setImage(url($foundUser->avatar));
-                $searchResult->setUrl(url("profile/{$foundUser->id}"));
+                $searchResult->setImage((string) url($foundUser->avatar));
+                $searchResult->setUrl((string) url("profile/{$foundUser->id}"));
                 $searchResult->setTitle($foundUser->name);
                 $searchResult->setDescription(__('def.profile'));
 
@@ -73,12 +77,12 @@ class SearchServiceProvider extends AbstractServiceProvider
                 $searchResult->setType('steam');
                 $searchResult->setId(0);
                 $searchResult->setImage('');
-                $searchResult->setUrl(url('profile/search/' . $steamId));
+                $searchResult->setUrl((string) url('profile/search/' . $steamId));
                 $searchResult->setTitle($steamId);
                 $searchResult->setDescription(__('def.profile'));
                 $searchEvent->add($searchResult);
             } catch (Throwable $e) {
-                // ignore
+                logs()->warning($e);
             }
         }
     }

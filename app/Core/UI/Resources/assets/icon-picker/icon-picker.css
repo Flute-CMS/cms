@@ -1,0 +1,865 @@
+/*
+ * Plain CSS, not admin SCSS: the same dialog runs in the admin shell and Studio. Rules read the --ip-* locals.
+ */
+.flute-ip {
+    --ip-bg: var(--ui-color-surface-raised);
+    --ip-sunken: var(--ui-color-surface-sunken);
+    --ip-fill: var(--ui-color-fill);
+    --ip-fill-hover: var(--ui-color-fill-hover);
+    --ip-control: var(--ui-color-control);
+    --ip-text: var(--ui-color-text);
+    --ip-muted: var(--ui-color-text-muted);
+    --ip-accent: var(--ui-color-accent);
+    --ip-accent-hover: var(--ui-color-accent-hover);
+    --ip-on-accent: var(--ui-color-accent-contrast);
+    --ip-press: var(--press-scale);
+    --ip-focus: var(--ui-color-focus-ring);
+    --ip-overlay: var(--ui-color-overlay);
+    --ip-shadow: var(--ui-elev-modal);
+    --ip-radius: var(--fui-radius);
+    --ip-radius-sm: var(--fui-radius-xs);
+    --ip-h: var(--ui-control-h);
+    --ip-font: var(--ui-font-sans);
+    --ip-mono: var(--ui-font-mono);
+    --ip-in: var(--dur-3);
+    --ip-fast: var(--dur-2);
+    --ip-ease: var(--ease-out);
+    --ip-busy: var(--delay-busy);
+    --ip-btn-shadow: var(--ui-shadow-btn);
+    --ip-light: var(--ui-color-neutral-50);
+    --ip-light-ink: var(--ui-color-neutral-900);
+    --ip-dark: var(--ui-color-neutral-950);
+    --ip-dark-ink: var(--ui-color-neutral-50);
+}
+
+/* The site (<x-icon-field>): the dialog carries .site-chrome and reads the theme's kit tokens. */
+.site-chrome.flute-ip {
+    --ip-bg: var(--overlay);
+    --ip-sunken: var(--background);
+    --ip-fill: var(--default);
+    --ip-fill-hover: var(--default-hover, color-mix(in oklab, var(--default) 88%, var(--foreground)));
+    --ip-control: var(--overlay);
+    --ip-text: var(--foreground);
+    --ip-muted: var(--muted);
+    --ip-accent: var(--accent);
+    --ip-accent-hover: var(--accent-hover, color-mix(in oklab, var(--accent) 88%, black));
+    --ip-on-accent: var(--accent-foreground);
+    --ip-press: 0.97;
+    --ip-focus: var(--focus);
+    --ip-overlay: var(--backdrop, rgb(0 0 0 / 0.5));
+    --ip-shadow: var(--overlay-shadow, 0 24px 64px rgb(0 0 0 / 0.24));
+    --ip-radius: var(--radius-3xl);
+    --ip-radius-sm: calc(var(--radius) * 2);
+    --ip-h: calc(var(--spacing) * 9);
+    --ip-font: var(--font, system-ui, sans-serif);
+    --ip-mono: var(--font-mono);
+    --ip-in: var(--motion-duration-base);
+    --ip-fast: var(--motion-duration-fast);
+    --ip-ease: var(--ease-out);
+    --ip-busy: 300ms;
+    --ip-btn-shadow: none;
+    --ip-light: #fafafb;
+    --ip-light-ink: #1f2124;
+    --ip-dark: #17181a;
+    --ip-dark-ink: #fafafb;
+}
+
+/* Studio shell: the dialog also carries .studio-chrome, which declares --studio-*. */
+.studio-chrome.flute-ip {
+    --ip-bg: var(--studio-bg);
+    --ip-sunken: var(--studio-sunken);
+    --ip-fill: var(--studio-field);
+    --ip-fill-hover: var(--studio-field-hover);
+    --ip-control: var(--studio-raised);
+    --ip-text: var(--studio-text);
+    --ip-muted: var(--studio-muted);
+    --ip-accent: var(--studio-accent);
+    --ip-accent-hover: color-mix(in oklab, var(--studio-accent) 88%, black);
+    --ip-on-accent: var(--studio-on-accent);
+    --ip-press: 0.97;
+    --ip-focus: var(--studio-focus);
+    --ip-overlay: rgb(0 0 0 / 0.5);
+    --ip-shadow: var(--studio-shadow-modal);
+    --ip-radius: var(--studio-radius-lg);
+    --ip-radius-sm: var(--studio-radius-sm);
+    --ip-h: var(--studio-h);
+    --ip-font: var(--font, system-ui, sans-serif);
+    --ip-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ip-in: 200ms;
+    --ip-fast: var(--studio-motion);
+    --ip-ease: var(--studio-ease);
+    --ip-busy: 300ms;
+    --ip-btn-shadow: var(--studio-shadow-thumb);
+    --ip-light: #fafafb;
+    --ip-light-ink: #1f2124;
+    --ip-dark: #17181a;
+    --ip-dark-ink: #fafafb;
+}
+
+.flute-ip {
+    width: min(1040px, calc(100vw - 48px));
+    height: min(720px, calc(100dvh - 48px));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ip-radius);
+    background: var(--ip-bg);
+    color: var(--ip-text);
+    font-family: var(--ip-font);
+    font-size: 13px;
+    box-shadow: var(--ip-shadow);
+    overflow: hidden;
+}
+
+.flute-ip[open] {
+    animation: flute-ip-in var(--ip-in) var(--ip-ease);
+}
+
+.flute-ip::backdrop {
+    background: var(--ip-overlay);
+}
+
+@keyframes flute-ip-in {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+}
+
+.flute-ip__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    height: 100%;
+}
+
+.flute-ip__glyph {
+    display: inline-flex;
+    flex: none;
+    font-size: 16px;
+    color: var(--ip-muted);
+}
+
+.flute-ip__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 16px 20px 12px;
+}
+
+.flute-ip__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.flute-ip__count {
+    color: var(--ip-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-ip__x {
+    margin-left: auto;
+    align-self: center;
+}
+
+.flute-ip__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 20px 12px;
+}
+
+.flute-ip__search {
+    display: flex;
+    flex: 1 1 320px;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    height: var(--ip-h);
+    padding: 0 12px;
+    border-radius: var(--ip-radius-sm);
+    background: var(--ip-fill);
+    transition: background-color var(--ip-fast) var(--ip-ease);
+}
+
+.flute-ip__search:hover,
+.flute-ip__search:focus-within {
+    background: var(--ip-fill-hover);
+}
+
+.flute-ip__search:focus-within {
+    box-shadow: 0 0 0 1px var(--ip-focus);
+}
+
+.flute-ip__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+}
+
+.flute-ip__input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.flute-ip__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.flute-ip__filters[hidden],
+.flute-ip__bar .flute-ip__filters-btn {
+    display: none;
+}
+
+.flute-ip__select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.flute-ip__select[hidden] {
+    display: none;
+}
+
+.flute-ip__select-input {
+    height: var(--ip-h);
+    padding: 0 32px 0 12px;
+    border: 0;
+    border-radius: var(--ip-radius-sm);
+    background: var(--ip-fill);
+    color: var(--ip-text);
+    font: inherit;
+    appearance: none;
+    cursor: pointer;
+}
+
+.flute-ip__select-input:hover {
+    background: var(--ip-fill-hover);
+}
+
+.flute-ip__select-input:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 1px var(--ip-focus);
+}
+
+.flute-ip__select .flute-ip__glyph {
+    position: absolute;
+    right: 10px;
+    pointer-events: none;
+}
+
+.flute-ip__seg {
+    display: inline-flex;
+    gap: 2px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 2px;
+    overflow-x: auto;
+    border-radius: var(--ip-radius-sm);
+    background: var(--ip-fill);
+    scrollbar-width: none;
+}
+
+.flute-ip__seg[hidden] {
+    display: none;
+}
+
+.flute-ip__seg-btn {
+    flex: none;
+    height: calc(var(--ip-h) - 4px);
+    padding: 0 12px;
+    border: 0;
+    border-radius: calc(var(--ip-radius-sm) - 2px);
+    background: none;
+    color: var(--ip-muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--ip-fast) var(--ip-ease), background-color var(--ip-fast) var(--ip-ease);
+}
+
+.flute-ip__seg-btn:hover {
+    color: var(--ip-text);
+}
+
+.flute-ip__seg-btn[aria-checked='true'] {
+    background: var(--ip-control);
+    color: var(--ip-text);
+    box-shadow: var(--ip-btn-shadow);
+}
+
+.flute-ip__seg-btn:focus-visible {
+    outline: 2px solid var(--ip-focus);
+    outline-offset: -2px;
+}
+
+.flute-ip__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 272px;
+    gap: 16px;
+    min-height: 0;
+    padding: 0 20px;
+}
+
+.flute-ip__gridbox {
+    position: relative;
+    min-height: 0;
+}
+
+.flute-ip__grid {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--ip-radius-sm);
+    outline: 0;
+}
+
+.flute-ip__grid[hidden] {
+    display: none;
+}
+
+.flute-ip__canvas {
+    position: relative;
+}
+
+.flute-ip__row,
+.flute-ip__section {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    left: 4px;
+    display: flex;
+    contain: layout style;
+}
+
+.flute-ip__section {
+    align-items: flex-end;
+    gap: 8px;
+    height: 36px;
+    padding: 0 4px 8px;
+}
+
+.flute-ip__section-title {
+    font-weight: 600;
+}
+
+.flute-ip__section-note {
+    color: var(--ip-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-ip__cell {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 68px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--ip-radius-sm);
+    background: none;
+    color: var(--ip-text);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color var(--ip-fast) var(--ip-ease);
+}
+
+.flute-ip__cell:hover {
+    background: var(--ip-fill-hover);
+}
+
+.flute-ip__cell[aria-selected='true'] {
+    background: var(--ip-fill);
+    box-shadow: inset 0 0 0 2px var(--ip-accent);
+}
+
+.flute-ip__art {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+}
+
+.flute-ip__art svg,
+.flute-ip__big svg,
+.flute-ip__size-art svg,
+.flute-ip__sample-art svg {
+    width: 1em;
+    height: 1em;
+}
+
+.flute-ip__art.is-pending::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--ip-fill);
+}
+
+.flute-ip__art.is-missing::before {
+    content: '?';
+    color: var(--ip-muted);
+    font-size: 13px;
+}
+
+.flute-ip__name {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ip-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transition: opacity var(--ip-fast) var(--ip-ease);
+}
+
+.flute-ip__cell:hover .flute-ip__name,
+.flute-ip__cell[aria-selected='true'] .flute-ip__name {
+    opacity: 1;
+}
+
+.flute-ip__cell[aria-selected='true'] .flute-ip__name {
+    color: var(--ip-text);
+}
+
+.flute-ip__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100%;
+    padding: 24px;
+    text-align: center;
+}
+
+.flute-ip__state[hidden] {
+    display: none;
+}
+
+/* Loading waits out --ip-busy: a fast index load never flashes skeletons. */
+.flute-ip__state.is-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    grid-auto-rows: 68px;
+    align-content: start;
+    gap: 4px;
+    padding: 4px;
+    background: var(--ip-bg);
+    opacity: 0;
+    animation: flute-ip-busy var(--ip-fast) var(--ip-ease) var(--ip-busy) forwards;
+}
+
+@keyframes flute-ip-busy {
+    to {
+        opacity: 1;
+    }
+}
+
+.flute-ip__skeleton {
+    align-self: center;
+    justify-self: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--ip-fill);
+}
+
+.flute-ip__state-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.flute-ip__state-text {
+    max-width: 380px;
+    margin: 0;
+    color: var(--ip-muted);
+}
+
+.flute-ip__state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.flute-ip__preview {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    border-radius: var(--ip-radius);
+    background: var(--ip-sunken);
+}
+
+.flute-ip__preview-empty {
+    display: none;
+    margin: auto 0;
+    color: var(--ip-muted);
+    text-align: center;
+}
+
+.flute-ip__preview.is-empty .flute-ip__preview-empty {
+    display: block;
+}
+
+.flute-ip__preview.is-empty .flute-ip__preview-body {
+    display: none;
+}
+
+.flute-ip__preview-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.flute-ip__stage {
+    display: grid;
+    place-items: center;
+    height: 112px;
+    margin-bottom: 8px;
+    border-radius: var(--ip-radius-sm);
+    background: var(--ip-bg);
+}
+
+.flute-ip__big {
+    display: inline-flex;
+    font-size: 48px;
+}
+
+.flute-ip__pname {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.flute-ip__ppack {
+    margin: 0;
+    color: var(--ip-muted);
+}
+
+.flute-ip__pkey {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+}
+
+.flute-ip__code {
+    color: var(--ip-muted);
+    font-family: var(--ip-mono);
+    font-size: 11.5px;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.flute-ip__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ip-text);
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.flute-ip__link:hover {
+    text-decoration-color: currentColor;
+}
+
+.flute-ip__sizes {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    margin-top: 12px;
+}
+
+.flute-ip__size {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.flute-ip__size-art {
+    display: inline-flex;
+    font-size: var(--ip-size, 20px);
+}
+
+.flute-ip__size-label {
+    color: var(--ip-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-ip__samples {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.flute-ip__sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ip-radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.flute-ip__sample--light {
+    background: var(--ip-light);
+    color: var(--ip-light-ink);
+}
+
+.flute-ip__sample--dark {
+    background: var(--ip-dark);
+    color: var(--ip-dark-ink);
+}
+
+.flute-ip__sample-art {
+    display: inline-flex;
+    font-size: 16px;
+}
+
+.flute-ip__foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px 16px;
+}
+
+.flute-ip__keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    color: var(--ip-muted);
+    font-size: 12px;
+}
+
+.flute-ip__kbd {
+    min-width: 20px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--ip-fill);
+    color: var(--ip-text);
+    font: inherit;
+    text-align: center;
+}
+
+.flute-ip__kbd:not(:first-child) {
+    margin-left: 8px;
+}
+
+.flute-ip__actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.flute-ip__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ip-h);
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ip-radius-sm);
+    background: var(--ip-fill);
+    color: var(--ip-text);
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ip-fast) var(--ip-ease), transform var(--ip-fast) var(--ip-ease);
+}
+
+.flute-ip__btn[hidden] {
+    display: none;
+}
+
+.flute-ip__btn:hover {
+    background: var(--ip-fill-hover);
+}
+
+.flute-ip__btn:active:not(:disabled) {
+    transform: scale(var(--ip-press));
+}
+
+.flute-ip__btn:focus-visible {
+    outline: 2px solid var(--ip-focus);
+    outline-offset: 2px;
+}
+
+.flute-ip__btn--ghost {
+    background: none;
+}
+
+.flute-ip__btn--primary {
+    background: var(--ip-accent);
+    color: var(--ip-on-accent);
+}
+
+.flute-ip__btn--primary:hover:not(:disabled) {
+    background: var(--ip-accent-hover);
+}
+
+.flute-ip__btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.flute-ip__x {
+    width: var(--ip-h);
+    padding: 0;
+}
+
+@media (max-width: 640px) {
+    .flute-ip {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+    }
+
+    .flute-ip__head {
+        padding: 12px 16px 8px;
+    }
+
+    .flute-ip__bar {
+        padding: 0 16px 10px;
+    }
+
+    .flute-ip__search {
+        flex: 1 1 0;
+    }
+
+    .flute-ip__input {
+        /* iOS Safari zooms the page when a focused control is under 16px. */
+        font-size: 16px;
+    }
+
+    .flute-ip__bar .flute-ip__filters-btn {
+        display: inline-flex;
+    }
+
+    .flute-ip__bar .flute-ip__filters-btn[hidden],
+    .flute-ip__filters {
+        display: none;
+    }
+
+    .flute-ip__bar.is-filters-open .flute-ip__filters:not([hidden]) {
+        display: flex;
+        width: 100%;
+    }
+
+    .flute-ip__filters .flute-ip__select,
+    .flute-ip__filters .flute-ip__seg,
+    .flute-ip__select-input {
+        width: 100%;
+    }
+
+    .flute-ip__main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 0 8px;
+    }
+
+    .flute-ip__preview {
+        padding: 10px 12px;
+    }
+
+    .flute-ip__preview.is-empty {
+        display: none;
+    }
+
+    .flute-ip__preview-body {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: 12px;
+        row-gap: 0;
+        align-items: center;
+    }
+
+    .flute-ip__stage {
+        grid-row: span 2;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+    }
+
+    .flute-ip__big {
+        font-size: 24px;
+    }
+
+    .flute-ip__pname {
+        font-size: 14px;
+    }
+
+    .flute-ip__pkey,
+    .flute-ip__sizes,
+    .flute-ip__samples,
+    .flute-ip__keys {
+        display: none;
+    }
+
+    .flute-ip__foot {
+        padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .flute-ip__actions {
+        flex: 1;
+        margin: 0;
+    }
+
+    .flute-ip__actions .flute-ip__btn {
+        flex: 1;
+        padding: 0 8px;
+    }
+}
+
+@media (hover: none) {
+    .flute-ip__name {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-ip[open],
+    .flute-ip__state.is-loading {
+        animation-duration: 0s;
+    }
+}

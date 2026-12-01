@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Theme;
 
 use Flute\Core\Database\Entities\Theme;
-use Flute\Core\Database\Entities\ThemeSettings;
+use Flute\Core\Theme\Concerns\ManagesThemeColors;
+use Flute\Core\Theme\Concerns\SyncsThemesWithDatabase;
 use Flute\Core\Theme\Events\ThemeChangedEvent;
 use Flute\Core\Theme\Events\ThemesInitialized;
 use Illuminate\Support\Collection;
@@ -12,7 +15,9 @@ use Throwable;
 
 class ThemeManager
 {
-    // Constants for theme statuses
+    use ManagesThemeColors;
+    use SyncsThemesWithDatabase;
+
     public const ACTIVE = 'active';
 
     public const DISABLED = 'disabled';
@@ -21,9 +26,18 @@ class ThemeManager
 
     public const DEFAULT_THEME = 'standard';
 
-    protected const CACHE_TIME = 60 * 60; // Cache duration in seconds (1 hour)
+    /**
+     * Theme-API version the core provides; a theme without "api_version" in theme.json is assumed v1.
+     */
+    public const THEME_API_VERSION = 1;
 
-    protected const C_KEY_GET = 'flute.themes.get';
+    protected const CACHE_TIME = 60 * 60;
+
+    protected const FALLBACK_WARNING_CACHE_KEY = 'flute.themes.fallback_warning_logged';
+
+    protected const FALLBACK_WARNING_TTL = 3600;
+
+    protected static bool $fallbackWarningLogged = false;
 
     public bool $isSafeLoading = false;
 
@@ -45,19 +59,12 @@ class ThemeManager
 
     protected array $allThemesKeys = [];
 
-    protected array $colors = [];
-
     protected ?string $currentTheme = null;
 
     protected bool $initialized = false;
 
     protected bool $isInitializing = false;
 
-    protected bool $colorsInitialized = false;
-
-    /**
-     * Constructor for ThemeManager.
-     */
     public function __construct()
     {
         $this->themesPath = path('app/Themes');
@@ -69,9 +76,6 @@ class ThemeManager
         $this->installedThemes = collect();
     }
 
-    /**
-     * Initialize the ThemeManager.
-     */
     public function initialize(): void
     {
         if ($this->initialized) {
@@ -82,6 +86,17 @@ class ThemeManager
 
         $this->syncThemesWithDatabase();
 
+        $preview = ThemePreview::resolve(
+            (string) $this->currentTheme,
+            fn(string $key): bool => isset($this->themesData[$key]),
+        );
+
+        if ($preview !== null) {
+            $this->currentTheme = $preview;
+        }
+
+        $this->checkThemeApiCompatibility();
+
         events()->dispatch(new ThemesInitialized($this), ThemesInitialized::NAME);
 
         $this->initialized = true;
@@ -90,8 +105,6 @@ class ThemeManager
     }
 
     /**
-     * Get the settings for a specific theme.
-     *
      * @throws RuntimeException
      */
     public function getThemeSettings(string $themeName): array
@@ -102,8 +115,6 @@ class ThemeManager
     }
 
     /**
-     * Get the theme information for the current theme.
-     *
      * @throws RuntimeException
      */
     public function getThemeInfo(): Theme
@@ -113,9 +124,6 @@ class ThemeManager
         return $this->getTheme($this->getCurrentTheme());
     }
 
-    /**
-     * Get the current active theme.
-     */
     public function getCurrentTheme(): string
     {
         $this->initialize();
@@ -127,9 +135,6 @@ class ThemeManager
         return $this->currentTheme;
     }
 
-    /**
-     * Get a list of installed themes.
-     */
     public function getInstalledThemes(): Collection
     {
         $this->initialize();
@@ -138,24 +143,20 @@ class ThemeManager
     }
 
     /**
-     * Get all themes from the database.
+     * Reuses the array-hydrated rows snapshot from getAssocThemes() — raw ORM
+     * entities must never be serialized into the cache (schema changes would
+     * break unserialize).
      */
     public function getAllThemes(): array
     {
         if (empty($this->allThemes)) {
-            $this->allThemes = cache()->callback(
-                'flute.themes.all',
-                static fn() => (array) Theme::query()->load('settings')->fetchAll(),
-                self::CACHE_TIME,
-            );
+            $this->allThemes = array_values($this->getAssocThemes());
         }
 
         return $this->allThemes;
     }
 
     /**
-     * Check if a theme is active and installed.
-     *
      * @throws RuntimeException
      */
     public function checkTheme(string $themeName): void
@@ -166,21 +167,15 @@ class ThemeManager
         }
     }
 
-    /**
-     * Set the current theme.
-     */
     public function setTheme(string $themeKey): void
     {
         $this->currentTheme = $themeKey;
 
         if (!$this->isInitializing) {
-            events()->dispatch(new ThemeChangedEvent($themeKey));
+            events()->dispatch(new ThemeChangedEvent($themeKey), ThemeChangedEvent::NAME);
         }
     }
 
-    /**
-     * Get theme data from theme.json for a given theme.
-     */
     public function getThemeData(string $themeName): ?array
     {
         if (isset($this->themesData[$themeName])) {
@@ -190,44 +185,103 @@ class ThemeManager
         return $this->themesData[$themeName] = $this->loadThemeJson($themeName);
     }
 
-    /**
-     * Load all theme.json files for all themes.
-     */
-    public function loadAllThemesJson(): void
+    /** The only colour scheme the current theme paints (`scheme` in its manifest or a parent's); null = both. */
+    public function scheme(): ?string
     {
-        $cacheKey = 'flute.themes.json_data';
-        $cached = cache()->get($cacheKey);
+        $theme = $this->getCurrentTheme();
+        $seen = [];
 
-        if ($cached !== null && is_array($cached)) {
-            $this->themesData = $cached;
+        while ($theme !== '' && !isset($seen[$theme])) {
+            $seen[$theme] = true;
+            $data = $this->getThemeData($theme) ?? [];
+            $scheme = $data['scheme'] ?? null;
 
-            return;
+            if (in_array($scheme, ['light', 'dark'], true)) {
+                return $scheme;
+            }
+
+            $parent = $data['extends'] ?? $data['parent'] ?? '';
+            $theme = is_string($parent) ? $parent : '';
         }
 
-        $themeDirs = array_filter(
-            glob("{$this->themesPath}/*", GLOB_ONLYDIR),
-            static fn($dir) => basename($dir) !== '.disabled',
-        );
-
-        foreach ($themeDirs as $dir) {
-            $themeName = basename($dir);
-            $this->getThemeData($themeName);
-        }
-
-        cache()->set($cacheKey, $this->themesData, self::CACHE_TIME);
+        return null;
     }
 
     /**
-     * Load theme.json for a specific theme.
+     * A theme.json without "api_version" targets v1 for back-compatibility.
      */
+    public function getThemeApiVersion(string $themeName): int
+    {
+        $data = $this->getThemeData($themeName);
+        $declared = $data['api_version'] ?? null;
+
+        if (is_int($declared)) {
+            return $declared;
+        }
+
+        if (is_string($declared) && is_numeric($declared)) {
+            return (int) $declared;
+        }
+
+        return 1;
+    }
+
+    public function isThemeApiCompatible(string $themeName): bool
+    {
+        return $this->getThemeApiVersion($themeName) <= self::THEME_API_VERSION;
+    }
+
+    /**
+     * Logs a warning for a theme that targets a newer API than the core; the theme still loads.
+     */
+    protected function checkThemeApiCompatibility(): void
+    {
+        foreach (array_keys($this->themesData) as $themeName) {
+            if ($this->isThemeApiCompatible($themeName)) {
+                continue;
+            }
+
+            logs('templates')->warning(sprintf(
+                'Theme "%s" targets theme-API v%d but this core provides v%d. '
+                . 'Update Flute or the theme; some theme features may not work.',
+                $themeName,
+                $this->getThemeApiVersion($themeName),
+                self::THEME_API_VERSION,
+            ));
+        }
+    }
+
+    public function loadAllThemesJson(): void
+    {
+        $this->themesData = (array) cache()->callback(
+            ThemeCacheKeys::JSON_DATA,
+            function () {
+                $themeDirs = array_filter(
+                    glob("{$this->themesPath}/*", GLOB_ONLYDIR) ?: [],
+                    static fn($dir) => basename($dir) !== '.disabled',
+                );
+
+                foreach ($themeDirs as $dir) {
+                    $themeName = basename($dir);
+                    $this->getThemeData($themeName);
+                }
+
+                return $this->themesData;
+            },
+            self::CACHE_TIME,
+        );
+    }
+
     public function loadThemeJson(string $themeName): ?array
     {
         $themeJsonPath = "{$this->themesPath}/{$themeName}/theme.json";
 
-        if (file_exists($themeJsonPath) && is_readable($themeJsonPath)) {
-            $themeData = json_decode(file_get_contents($themeJsonPath), true);
+        $json = is_readable($themeJsonPath) ? file_get_contents($themeJsonPath) : false;
 
-            if (json_last_error() === JSON_ERROR_NONE) {
+        if ($json !== false) {
+            $themeData = json_decode($json, true);
+
+            if (is_array($themeData)) {
                 $this->themesData[$themeName] = $themeData;
 
                 return $themeData;
@@ -241,8 +295,6 @@ class ThemeManager
     }
 
     /**
-     * Get a theme by its name.
-     *
      * @throws RuntimeException
      */
     public function getTheme(string $themeName): Theme
@@ -251,10 +303,7 @@ class ThemeManager
             return $this->allThemesKeys[$themeName];
         }
 
-        $theme = Theme::query()
-            ->load('settings')
-            ->where(['key' => $themeName])
-            ->fetchOne();
+        $theme = Theme::query()->load('settings')->where(['key' => $themeName])->fetchOne();
 
         if (!$theme) {
             throw new RuntimeException("The theme '{$themeName}' does not exist.");
@@ -265,32 +314,21 @@ class ThemeManager
         return $theme;
     }
 
-    /**
-     * Re-initialize themes data.
-     */
     public function reInitThemes(): void
     {
         $this->themesData = [];
         $this->loadAllThemesJson();
     }
 
-    /**
-     * Get the current theme key.
-     */
     public function getThemeAttr(string $attr): string
     {
         return $this->getThemeData($this->getCurrentTheme())[$attr] ?? '';
     }
 
-    /**
-     * Fallback to the default theme if the current theme is not set or invalid.
-     */
     public function fallbackToDefaultTheme(): void
     {
         if (!isset($this->currentTheme) || $this->currentTheme !== self::DEFAULT_THEME) {
-            logs('templates')->warning(
-                'The theme was switched to "standard" to prevent interface errors. You need to change the theme manually!',
-            );
+            $this->logFallbackWarningOnce();
 
             if (isset($this->themesData[self::DEFAULT_THEME])) {
                 $this->setTheme(self::DEFAULT_THEME);
@@ -301,240 +339,26 @@ class ThemeManager
         }
     }
 
-    public function loadColors(bool $force = false): void
+    protected function logFallbackWarningOnce(): void
     {
-        if ($this->colorsInitialized && !$force) {
+        if (self::$fallbackWarningLogged) {
             return;
         }
 
-        $this->initialize();
-
-        $colorsPath = "{$this->themesPath}/{$this->currentTheme}/colors.json";
-
-        if (file_exists($colorsPath) && is_readable($colorsPath)) {
-            $colorsData = json_decode(file_get_contents($colorsPath), true);
-            if (json_last_error() === JSON_ERROR_NONE) {
-                $this->colors = $colorsData;
-            }
-        }
-
-        $this->colorsInitialized = true;
-    }
-
-    public function getColors(?string $mode = null): array
-    {
-        $this->loadColors();
-
-        return $mode ? $this->colors[$mode] ?? [] : $this->colors;
-    }
-
-    /**
-     * Sync themes with the database.
-     */
-    protected function syncThemesWithDatabase(): void
-    {
-        $this->loadAllThemesJson();
-
-        // Initialize theme collections
-        $this->installedThemes = collect();
-        $this->disabledThemes = collect();
-        $this->notInstalledThemes = collect();
-
-        $ormAvailable = true;
+        self::$fallbackWarningLogged = true;
 
         try {
-            $themesInDB = is_installed() ? $this->getAssocThemes() : [];
+            if (cache()->get(self::FALLBACK_WARNING_CACHE_KEY)) {
+                return;
+            }
+
+            cache()->set(self::FALLBACK_WARNING_CACHE_KEY, time(), self::FALLBACK_WARNING_TTL);
         } catch (Throwable $e) {
-            logs('templates')->warning(
-                'Could not load themes from database, using filesystem only: ' . $e->getMessage(),
-            );
-            $themesInDB = [];
-            $ormAvailable = false;
+            logs('templates')->debug('Theme fallback warning throttle failed: ' . $e->getMessage());
         }
 
-        foreach ($this->themesData as $themeName => $themeData) {
-            // Prevent installer cycle bugs.
-            if (!is_installed()) {
-                $this->setTheme($themeName);
-
-                break;
-            }
-
-            // When ORM is unavailable, skip database operations and use default theme from filesystem
-            if (!$ormAvailable) {
-                if ($themeName === self::DEFAULT_THEME) {
-                    $this->setTheme($themeName);
-                    $this->isSafeLoading = true;
-                }
-
-                continue;
-            }
-
-            if (!array_key_exists($themeName, $themesInDB)) {
-                $existing = Theme::query()
-                    ->load('settings')
-                    ->where(['key' => $themeName])
-                    ->fetchOne();
-
-                if ($existing !== null) {
-                    $themesInDB[$themeName] = $existing;
-                    $this->forgetThemeListCaches();
-                }
-            }
-
-            if (!array_key_exists($themeName, $themesInDB)) {
-                // Create a new Theme entity
-                $newTheme = new Theme();
-                $newTheme->name = $themeData['name'] ?? $themeName;
-                $newTheme->key = $themeName;
-                $newTheme->version = $themeData['version'] ?? '1.0';
-                $newTheme->author = $themeData['author'] ?? '';
-                $newTheme->description = htmlspecialchars($themeData['description'] ?? '');
-
-                // Set the theme status
-                $newTheme->status = $newTheme->key === self::DEFAULT_THEME ? self::ACTIVE : self::NOTINSTALLED;
-
-                // Add settings from theme.json
-                if (isset($themeData['settings']) && is_array($themeData['settings'])) {
-                    foreach ($themeData['settings'] as $key => $value) {
-                        $setting = new ThemeSettings();
-                        $setting->key = $key;
-                        $setting->name = $value['name'] ?? '';
-                        $setting->description = $value['description'] ?? '';
-                        $setting->value = $value['value'] ?? '';
-
-                        $newTheme->addSetting($setting);
-                    }
-                }
-
-                try {
-                    transaction($newTheme)->run();
-                    $themesInDB[$themeName] = $newTheme;
-                } catch (Throwable $e) {
-                    if ($this->isDuplicateKeyException($e)) {
-                        $this->forgetThemeListCaches();
-                        $recovered = Theme::query()
-                            ->load('settings')
-                            ->where(['key' => $themeName])
-                            ->fetchOne();
-                        if ($recovered !== null) {
-                            $themesInDB[$themeName] = $recovered;
-                        } else {
-                            throw $e;
-                        }
-                    } else {
-                        throw $e;
-                    }
-                }
-            }
-
-            $themeInDB = $themesInDB[$themeName];
-
-            // Add theme to collections based on status
-            switch ($themeInDB->status) {
-                case self::ACTIVE:
-                    $this->installedThemes->put($themeName, $themeInDB);
-                    if (!isset($this->currentTheme)) {
-                        $this->setTheme($themeInDB->key);
-                    }
-
-                    break;
-                case self::DISABLED:
-                    $this->disabledThemes->put($themeName, $themeInDB);
-
-                    break;
-                case self::NOTINSTALLED:
-                    $this->notInstalledThemes->put($themeName, $themeInDB);
-
-                    break;
-            }
-
-            $this->themes->put($themeName, $themeInDB);
-        }
-
-        // Set current theme if not already set
-        if (!isset($this->currentTheme)) {
-            $this->fallbackToDefaultTheme();
-        }
-    }
-
-    /**
-     * Get an associative array of themes from the database.
-     * Uses cache to avoid a DB query on every request.
-     */
-    protected function getAssocThemes(): array
-    {
-        $cachedRows = cache()->callback(
-            'flute.themes.db_rows',
-            static function () {
-                $themes = Theme::query()->load('settings')->fetchAll();
-
-                return array_map(static fn(Theme $t) => [
-                    'key' => $t->key,
-                    'name' => $t->name,
-                    'version' => $t->version,
-                    'author' => $t->author,
-                    'description' => $t->description,
-                    'status' => $t->status,
-                    'settings' => array_map(
-                        static fn(ThemeSettings $s) => [
-                            'id' => $s->id,
-                            'key' => $s->key,
-                            'name' => $s->name,
-                            'description' => $s->description,
-                            'value' => $s->value,
-                        ],
-                        is_array($t->settings) ? $t->settings : iterator_to_array($t->settings),
-                    ),
-                ], $themes);
-            },
-            self::CACHE_TIME,
+        logs('templates')->warning(
+            'The theme was switched to "standard" to prevent interface errors. You need to change the theme manually!',
         );
-
-        $result = [];
-        foreach ($cachedRows as $row) {
-            $theme = new Theme();
-            $theme->key = $row['key'];
-            $theme->name = $row['name'];
-            $theme->version = $row['version'];
-            $theme->author = $row['author'];
-            $theme->description = $row['description'];
-            $theme->status = $row['status'];
-
-            foreach ($row['settings'] as $settingRow) {
-                $setting = new ThemeSettings();
-                $setting->key = $settingRow['key'];
-                $setting->name = $settingRow['name'];
-                $setting->description = $settingRow['description'];
-                $setting->value = $settingRow['value'];
-                $theme->addSetting($setting);
-            }
-
-            $result[$row['key']] = $theme;
-        }
-
-        return $result;
-    }
-
-    /**
-     * Drop cached theme lists so the next read matches the database (fixes stale db_rows vs. real rows).
-     */
-    protected function forgetThemeListCaches(): void
-    {
-        cache()->delete('flute.themes.db_rows');
-        cache()->delete('flute.themes.all');
-        $this->allThemes = [];
-    }
-
-    protected function isDuplicateKeyException(Throwable $e): bool
-    {
-        for ($current = $e; $current !== null; $current = $current->getPrevious()) {
-            $msg = $current->getMessage();
-            if (str_contains($msg, '1062') || str_contains($msg, 'Duplicate entry')) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

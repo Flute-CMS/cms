@@ -1,0 +1,21 @@
+// Part 3 of the admin stylesheet: the Product Shell chrome, loaded after admin-ui.scss.
+@import 'shell/base';
+@import 'shell/topbar';
+@import 'shell/search';
+@import 'shell/nav';
+@import 'shell/main';
+@import 'shell/footer';
+@import 'shell/ai';
+@import 'shell/ai-chat';
+@import 'shell/ai-refs';
+@import 'shell/popovers';
+// After popovers: the workspace re-anchors .flute-shell__pop at equal specificity.
+@import 'shell/ai-page';
+@import 'shell/ai-memory';
+@import 'shell/ai-dock';
+// Command palette: loaded last so it keeps the last word over the shell chrome above.
+@import 'shell/palette';
+@import 'shell/onboarding';
+@import 'shell/onboarding-scenes';
+// Last: breakpoints must override the desktop rules above.
+@import 'shell/responsive';

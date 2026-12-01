@@ -2,6 +2,8 @@
 
 return [
     'labels' => [
+        'ioncube_loaded' => '読み込み済み',
+        'ioncube_not_loaded' => '未読み込み',
         'home' => 'について',
         'other' => 'その他',
         'main' => 'Flute CMS情報',
@@ -20,6 +22,7 @@ return [
         'operating_system' => 'オペレーティングシステム',
         'server_software' => 'サーバーソフトウェア',
         'database' => 'データベース',
+        'session_storage' => 'セッションストレージ',
         'server_protocol' => 'サーバープロトコル',
         'server_name' => 'サーバー名',
         'server_port' => 'サーバーポート',
@@ -62,6 +65,55 @@ return [
         'performance' => [
             'title' => 'パフォーマンス',
         ],
+        'optimization' => [
+            'title' => '修正が必要な項目',
+        ],
+        'permissions' => [
+            'title' => 'ディレクトリのパーミッション',
+        ],
+    ],
+    'pulse' => [
+        'disk_free' => ':free 空き',
+        'cpu_cores' => '5分間の平均、:cores コア',
+        'of_limit' => ':limit 中',
+        'no_limit' => '制限なし',
+        'seconds' => ':count秒',
+        'load_window' => '5分 :five · 15分 :fifteen',
+        'unavailable' => 'このホストでは公開されていません',
+    ],
+    'advice' => [
+        'directory' => [
+            'title' => 'ディレクトリ :path に書き込みできません',
+        ],
+    ],
+    'extensions' => [
+        'installed' => ':total 個中 :loaded 個がインストール済み。',
+        'missing' => '必須のものがないとサイトは正しく動作しません。ホスティング事業者に有効化を依頼してください。',
+        'optional_missing' => '以下がなくてもサイトは動作しますが、一部の機能が遅くなったり無効になったりします。',
+        'group' => [
+            'required' => '必須',
+            'optional' => '任意',
+        ],
+        'items' => [
+            'pdo' => 'データベースアクセス',
+            'pdo_mysql' => 'MySQL 用 PDO ドライバー',
+            'mbstring' => 'UTF-8 文字列処理',
+            'json' => 'JSON のエンコードとパース',
+            'openssl' => '暗号化、HTTPS、署名',
+            'curl' => '外部サービスへの HTTP 呼び出し',
+            'fileinfo' => 'アップロードファイルの種類判定',
+            'ctype' => '文字種のチェック',
+            'tokenizer' => 'PHP コードのパース（テンプレート、キャッシュ）',
+            'zip' => 'アーカイブ：モジュール、テーマ、バックアップ',
+            'gd' => '画像処理とサムネイル',
+            'intl' => 'ロケール、日付と数値の書式',
+            'simplexml' => 'XML のパース',
+            'xml' => 'コア XML サポート',
+            'session' => 'ユーザーセッション',
+            'bcmath' => '正確な演算（残高、支払い）',
+            'gmp' => '大きな整数の演算',
+            'opcache' => 'PHP バイトコードキャッシュ、主な高速化要因',
+        ],
     ],
     'support' => [
         'github_sponsors' => 'スポンサーになる',
@@ -70,6 +122,55 @@ return [
     ],
     'requirements' => [
         'required_extension' => 'この拡張機能はシステムが正常に動作するために必要です。',
+    ],
+    'permissions' => [
+        'fix_hint' => '修正: chown -R www-data:www-data /path/to/flute/storage && chmod -R g+w /path/to/flute/storage',
+    ],
+    'dirs' => [
+        'hint' => [
+            'storage' => 'キャッシュ、ログ、アップロード。Web サーバーがここに書き込める必要があります。',
+            'logs' => 'アプリケーションログ',
+            'cache' => 'コンパイル済み設定、ヘルパー、ORM スキーマロック',
+            'views' => 'コンパイル済み Blade テンプレート',
+            'app' => 'ORM スキーマ、ファイルキャッシュ、一時ファイル',
+            'config' => '設定ファイル、セットアップと設定保存時に書き込み',
+        ],
+        'missing' => 'フォルダーが存在しません',
+        'not_writable' => '現在のプロセス（:user）はここに書き込めません',
+        'not_group_writable' => 'グループがここに書き込めません：:owner が作成したファイルを :user が変更できません',
+        'world_writable' => 'サーバー上のすべてのユーザーがここに書き込めます。:user を所有者にしてからモードを 775 に設定してください',
+    ],
+    'hero' => [
+        'copy_version' => 'コピー',
+        'state' => [
+            'ok' => 'すべて正常です',
+            'warning' => '要確認',
+            'danger' => '対応が必要',
+        ],
+    ],
+    'storage' => [
+        'title' => 'キャッシュストレージ',
+        'summary' => ':size · :files ファイル · ディスク空き :free',
+        'free_disk' => 'ディスクの空き容量',
+        'prune' => 'キャッシュを削除',
+        'prune_success' => ':files 個のファイルを削除し、:freed MB を解放しました',
+        'files' => ':count ファイル',
+        'empty_item' => '空',
+        'auto_gc' => '毎日自動でクリーンアップ',
+        'items' => [
+            'serve-opcache' => 'FrankenPHP のバイトコード',
+            'app-cache' => 'アプリキャッシュ',
+            'app-cache-stale' => 'アプリキャッシュ（古いコピー）',
+            'css-cache' => 'CSS キャッシュ',
+            'css-cache-stale' => 'CSSキャッシュ（古いコピー）',
+            'js-cache' => 'JSキャッシュ',
+            'js-cache-stale' => 'JSキャッシュ（古いコピー）',
+            'blade-views' => 'コンパイル済みビュー',
+            'js-bundle' => 'JSバンドル',
+            'css-bundle' => 'CSSバンドル',
+            'img-cache' => '画像キャッシュ',
+            'logs' => 'ログ',
+        ],
     ],
     'report' => [
         'title' => 'システムレポート',
@@ -93,5 +194,32 @@ return [
         'slowest_providers' => '最も遅いプロバイダー',
         'no_data' => 'パフォーマンスデータがまだ収集されていません',
         'no_data_hint' => '統計はページが訪問されると自動的に収集されます。後でご確認ください。',
+    ],
+    'next' => [
+        'cpu_hint' => '1分間の平均負荷',
+        'table' => [
+            'description' => '説明',
+            'requirement' => '要件',
+            'status' => 'ステータス',
+            'empty' => 'フィルターに一致する拡張機能はありません。',
+        ],
+        'status' => [
+            'loaded' => '読み込み済み',
+            'missing' => '未インストール',
+        ],
+        'requirement' => [
+            'required' => '必須',
+            'optional' => '任意',
+        ],
+        'alert' => [
+            'php_outdated_title' => 'PHPバージョンが古いです',
+            'php_outdated_text' => 'FluteにはPHP 8.2以降が必要です。完全な互換性とセキュリティサポートを確保するため、PHPランタイムをアップグレードしてください。',
+            'warnings_title' => 'PHP設定の警告',
+        ],
+    ],
+    'session_drivers' => [
+        'file' => 'ファイル、ロックなし',
+        'redis' => 'Redis',
+        'memcached' => 'Memcached',
     ],
 ];

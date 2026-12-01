@@ -7,7 +7,6 @@
     $fieldType = $type ?? 'text';
     $plainValue = transValue($value);
 
-    // For multilang: extract default language content for initial display
     $initialDisplay = $plainValue;
     if ($isMultilang && $value && is_string($value)) {
         $decoded = json_decode($value, true);
@@ -55,7 +54,6 @@
         @enderror
     </div>
 @else
-    {{-- Single language — plain input --}}
     @if ($fieldType === 'textarea')
         <div class="textarea__field-container @if($hasError) has-error @endif">
             <textarea

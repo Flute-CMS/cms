@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Console\Command;
 
 use Flute\Core\Services\CacheWarmupService;
@@ -10,10 +12,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 class CacheWarmupCommand extends Command
 {
-    protected static $defaultName = 'cache:warmup';
-
-    protected static $defaultDescription = 'Warms up caches (modules, routes, ORM schema) for CRON mode';
-
     public function __construct(
         private CacheWarmupService $warmupService,
     ) {
@@ -22,7 +20,7 @@ class CacheWarmupCommand extends Command
 
     protected function configure(): void
     {
-        $this->setName(self::$defaultName)->setDescription(self::$defaultDescription);
+        $this->setName('cache:warmup')->setDescription('Warms up caches (modules, routes, ORM schema) for CRON mode');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int

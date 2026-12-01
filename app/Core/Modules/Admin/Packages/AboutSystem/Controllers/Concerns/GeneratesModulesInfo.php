@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use Flute\Core\App;
@@ -134,7 +136,7 @@ trait GeneratesModulesInfo
             if (!empty($modulesData)) {
                 $moduleStats = [];
                 foreach ($modulesData as $module => $times) {
-                    if (empty($times)) {
+                    if (!is_array($times) || $times === []) {
                         continue;
                     }
                     $moduleStats[$module] = [
@@ -239,7 +241,7 @@ trait GeneratesModulesInfo
                 $lines[] = str_repeat('-', 58);
 
                 foreach ($currentBootTimes as $provider => $time) {
-                    $shortName = substr(strrchr($provider, '\\') ?: $provider, 1);
+                    $shortName = substr(strrchr($provider, '\\') ?: '\\' . $provider, 1);
                     $lines[] = sprintf('%-45s %9.3fs', substr($shortName, 0, 43), $time);
                 }
                 $lines[] = str_repeat('-', 58);
@@ -287,7 +289,7 @@ trait GeneratesModulesInfo
             if (!empty($providersData)) {
                 $providerStats = [];
                 foreach ($providersData as $provider => $times) {
-                    if (empty($times)) {
+                    if (!is_array($times) || $times === []) {
                         continue;
                     }
                     $providerStats[$provider] = [

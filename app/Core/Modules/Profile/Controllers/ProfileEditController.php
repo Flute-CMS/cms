@@ -1,54 +1,93 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Controllers;
 
 use Flute\Core\Modules\Profile\Services\ProfileEditTabService;
+use Flute\Core\Modules\Profile\Wire\UserSettingsSurface;
+use Flute\Core\Router\Annotations\Get;
+use Flute\Core\Router\Annotations\Middleware;
+use Flute\Core\Router\Annotations\Route;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
+use Flute\Core\Support\LocalReturn;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
+#[Route('/profile/')]
+#[Middleware(['auth', 'site_mode:profile'])]
 class ProfileEditController extends BaseController
 {
-    protected ?string $path;
-
     public function __construct()
     {
-        $this->path = request()->input('tab', 'full');
-
         page()->disablePageEditor();
     }
 
-    public function index(FluteRequest $request, ProfileEditTabService $profileTabService)
-    {
+    /**
+     * User settings live in a modal ("user-settings-modal"), not a standalone page.
+     */
+    #[Get('settings', name: 'profile.settings')]
+    public function index(
+        FluteRequest $request,
+        ProfileEditTabService $profileTabService,
+        UserSettingsSurface $sections,
+    ): Response|View {
         $user = user()->getCurrentUser();
+        // `return`: a page of this site to go back to once a social account is linked from here.
+        LocalReturn::remember(request()->input('return'));
 
-        breadcrumb()->add(__('def.home'), url('/'))->add(
-            __('def.profile') . " - {$user->name}",
-            url("profile/{$user->getUrl()}"),
-        )->add(__('def.settings'), url('profile/settings'));
+        $tab = request()->input('tab');
+        $path = is_string($tab) && $tab !== '' ? $tab : null;
 
-        $tabs = $profileTabService->getTabs($user);
+        $isModalRequest = $request->isOnlyHtmx() && !request()->htmx()->isBoosted();
 
-        if ($this->path === 'full') {
-            return view('flute::pages.profile.edit-full', [
-                'id' => $user->id,
+        if (!$isModalRequest) {
+            $target = url(route('profile.show', ['id' => $user->getUrl()]))->addParams([
+                'openSettings' => $path ?? 'full',
+            ]);
+
+            return redirect((string) $target);
+        }
+
+        if ($path !== null) {
+            abort_unless($profileTabService->getTabsByPath($path)->count() !== 0, 404);
+
+            return view('flute::partials.profile-tabs.settings-card', [
                 'user' => $user,
-                'activePath' => $this->path,
-                'tabs' => $tabs,
+                'activePath' => $path,
+                'activeTab' => $profileTabService->getTabsByPath($path),
+                'activeTabContent' =>
+                    $profileTabService->renderTabsByPath($path, $user) . $sections->render($path, $user),
             ]);
         }
 
-        abort_unless($profileTabService->getTabsByPath($this->path)->count() !== 0, 404);
+        $tabs = $profileTabService->getTabs($user);
+        $firstPath = $tabs->first()['path'] ?? 'main';
 
-        $activeTab = $profileTabService->getTabsByPath($this->path);
-        $activeTabContent = $profileTabService->renderTabsByPath($this->path, $user);
-
-        return view('flute::pages.profile.edit-main', [
-            'id' => $user->id,
+        return view('flute::pages.profile.settings-modal', [
             'user' => $user,
-            'activePath' => $this->path,
             'tabs' => $tabs,
-            'activeTab' => $activeTab,
-            'activeTabContent' => $activeTabContent,
-        ])->fragmentIf($request->isOnlyHtmx(), 'profile-edit-card');
+            'activePath' => $firstPath,
+            'activeTab' => $profileTabService->getTabsByPath($firstPath),
+            'activeTabContent' =>
+                $profileTabService->renderTabsByPath($firstPath, $user) . $sections->render($firstPath, $user),
+        ]);
+    }
+
+    /**
+     * Lazy-loaded inner panels of the "Finance" tab (balance history / payments).
+     * Returns just the yoyo island so each sub-tab fetches on demand with a skeleton.
+     */
+    #[Get('settings/finance/{panel}', middleware: 'htmx')]
+    public function financePanel(FluteRequest $request, string $panel): View
+    {
+        abort_unless($request->isOnlyHtmx(), 404);
+        abort_unless(in_array($panel, ['balance', 'payments'], true), 404);
+
+        return view('flute::partials.profile-tabs.edit.finance-panel', [
+            'user' => user()->getCurrentUser(),
+            'panel' => $panel,
+        ]);
     }
 }

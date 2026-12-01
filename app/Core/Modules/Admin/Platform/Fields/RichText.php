@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
 
 /**
- * Class RichText.
- *
  * @method RichText accesskey($value = true)
  * @method RichText autofocus($value = true)
  * @method RichText disabled($value = true)
@@ -25,19 +25,16 @@ use Flute\Admin\Platform\Field;
  * @method RichText spellcheck(bool $value = null)
  * @method RichText enableImageUpload(bool $value = true)
  * @method RichText imageUploadEndpoint(string $value = null)
+ * @method RichText aiAssist(bool $value = true)
  */
 class RichText extends Field
 {
     /**
-     * Field view name
-     *
      * @var string
      */
     protected $view = 'admin::partials.fields.richtext';
 
     /**
-     * Attributes that should be treated as boolean.
-     *
      * @var array
      */
     protected $booleanAttributes = [
@@ -50,36 +47,33 @@ class RichText extends Field
     ];
 
     /**
-     * Editor height
+     * Null follows the global AI default (on when the AI backend exists); true/false forces it.
      *
+     * @var bool|null
+     */
+    protected $aiAssist = null;
+
+    /**
      * @var int
      */
     protected $height = 300;
 
     /**
-     * Editor toolbar configuration
-     *
      * @var array|null
      */
     protected $toolbar = null;
 
     /**
-     * Enable image upload
-     *
      * @var bool
      */
     protected $enableImageUpload = false;
 
     /**
-     * Image upload endpoint
-     *
      * @var string
      */
     protected $imageUploadEndpoint = '/admin/api/upload-image';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -90,8 +84,6 @@ class RichText extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -113,13 +105,10 @@ class RichText extends Field
         'data-upload',
         'data-upload-url',
         'data-spellcheck',
+        'data-ai',
     ];
 
-    /**
-     * Sets the text label for the rich text editor.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function label(string $value)
     {
         $this->set('label', $value);
@@ -127,11 +116,7 @@ class RichText extends Field
         return $this;
     }
 
-    /**
-     * Sets the height of the rich text editor.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function height(int $value)
     {
         $this->height = $value;
@@ -140,11 +125,7 @@ class RichText extends Field
         return $this;
     }
 
-    /**
-     * Sets custom toolbar configuration for the editor.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function toolbar(array $value)
     {
         $this->toolbar = $value;
@@ -152,11 +133,7 @@ class RichText extends Field
         return $this;
     }
 
-    /**
-     * Enables or disables spellcheck in the editor.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function spellcheck(bool $value = true)
     {
         $this->set('spellcheck', $value);
@@ -164,11 +141,7 @@ class RichText extends Field
         return $this;
     }
 
-    /**
-     * Enables image upload functionality.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function enableImageUpload(bool $value = true)
     {
         $this->enableImageUpload = $value;
@@ -176,11 +149,15 @@ class RichText extends Field
         return $this;
     }
 
-    /**
-     * Sets the image upload endpoint URL.
-     *
-     * @return $this
-     */
+    /** @return $this */
+    public function aiAssist(bool $value = true)
+    {
+        $this->aiAssist = $value;
+
+        return $this;
+    }
+
+    /** @return $this */
     public function imageUploadEndpoint(string $value)
     {
         $this->imageUploadEndpoint = $value;
@@ -189,8 +166,7 @@ class RichText extends Field
     }
 
     /**
-     * Customize toolbar with specific options.
-     * Provides shortcuts for common toolbar configurations.
+     * Shortcuts for common toolbar configurations.
      *
      * @param string $preset - One of 'basic', 'standard', 'full', 'minimal'
      * @return $this
@@ -284,9 +260,6 @@ class RichText extends Field
         return $this;
     }
 
-    /**
-     * Get the field's attributes
-     */
     public function getAttributes(): array
     {
         $attributes = parent::getAttributes();
@@ -300,6 +273,12 @@ class RichText extends Field
         if ($this->enableImageUpload) {
             $attributes['data-upload'] = 'true';
             $attributes['data-upload-url'] = $this->imageUploadEndpoint;
+        }
+
+        if ($this->aiAssist === true) {
+            $attributes['data-ai'] = 'true';
+        } elseif ($this->aiAssist === false) {
+            $attributes['data-ai'] = 'false';
         }
 
         return $attributes;

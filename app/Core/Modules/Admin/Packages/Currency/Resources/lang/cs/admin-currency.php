@@ -10,7 +10,16 @@ return [
         'actions' => 'Akce',
         'actions_description' => 'Akce s měnou',
     ],
-
+    'stats' => [
+        'total' => 'Celkem měn',
+        'auto' => 'Automatický kurz',
+        'manual' => 'Ruční kurz',
+    ],
+    'tabs' => [
+        'all' => 'Vše',
+        'auto' => 'Automaticky',
+        'manual' => 'Ručně',
+    ],
     'fields' => [
         'name' => [
             'label' => 'Název',
@@ -20,21 +29,56 @@ return [
             'label' => 'Kód',
             'placeholder' => 'Zadejte kód měny',
             'help' => 'Unikátní kód měny (např.: USD, EUR, CZK)',
+            'invalid' => 'Kód měny se skládá ze tří latinských písmen, například USD.',
+            'popover' => 'Třípísmenný kód podle ISO 4217. Používá se pro integraci platebních bran a automatické načítání kurzů.',
+        ],
+        'gateways' => [
+            'label' => 'Platební metody',
+            'help' => 'Kde mohou hráči platit v této měně. Pokud je prázdné, měna se na stránce dobití nezobrazí.',
         ],
         'minimum_value' => [
             'label' => 'Minimální částka',
             'placeholder' => 'Zadejte minimální částku',
             'help' => 'Minimální částka dobití pro tuto měnu',
+            'popover' => 'Uživatelé nebudou moci dobít méně než tuto částku. Pokud limit není potřeba, nastavte 0.',
         ],
         'rate' => [
             'label' => 'Kurz',
+            'column' => 'Kurz k :unit',
             'placeholder' => 'Zadejte kurz měny',
             'help' => 'Kurz vzhledem k základní měně',
+            'current' => 'Nyní 1 :code = :rate :unit · položka za 100 :unit stojí :price :code. Změna kurzu neovlivní již připsané zůstatky.',
+            'pair' => '1 :code = :rate :unit',
+            'no_code' => 'jednotka',
+            'help_auto' => 'Kurz se aktualizuje automaticky. Ruční hodnota bude při příští aktualizaci přepsána.',
+            'popover' => 'Kolik jednotek zůstatku na webu koupí 1 jednotka této měny.',
+        ],
+        'rate_mode' => [
+            'label' => 'Kurz',
+            'popover' => 'Váš vlastní kurz zůstane, dokud jej nezměníte. Tržní kurz se aktualizuje každou hodinu.',
+            'manual' => 'Nastavil jsem ho',
+            'auto' => 'Tržní kurz',
+        ],
+        'auto_rate' => [
+            'badge' => 'auto',
+        ],
+        'anchor' => [
+            'badge' => 'kotva',
+            'hint' => 'Automatické kurzy se počítají z této měny: má ruční kurz a nejnižší.',
+            'help' => 'Kotvová měna: :code (1 :code = :rate :unit).',
+            'help_none' => 'Přidejte alespoň jednu měnu s ručním kurzem. Automatické kurzy se z ní počítají.',
+        ],
+        'rate_markup' => [
+            'label' => 'Přirážka ke kurzu',
+            'placeholder' => '0',
+            'help' => 'Hráč dostane o tolik procent méně :unit než při tržním kurzu. 0 = bez přirážky.',
+            'popover' => 'Například při tržním kurzu 1 USD = 90 :unit; s 5% přirážkou hráč dostane 85,71 :unit.',
         ],
         'preset_amounts' => [
             'label' => 'Rychlé částky',
             'placeholder' => '100, 500, 1000, 5000',
             'help' => 'Částky pro rychlý výběr na stránce dobití (oddělené čárkou)',
+            'popover' => 'Tyto částky se na stránce dobití zobrazují jako tlačítka rychlé volby. Pokud je nepotřebujete, nechte prázdné.',
         ],
         'enabled' => [
             'label' => 'Povoleno',
@@ -43,13 +87,11 @@ return [
         'created_at' => 'Vytvořeno',
         'updated_at' => 'Aktualizováno',
     ],
-
     'status' => [
         'active' => 'Aktivní',
         'inactive' => 'Neaktivní',
         'default' => 'Výchozí',
     ],
-
     'buttons' => [
         'add' => 'Přidat měnu',
         'save' => 'Uložit',
@@ -58,20 +100,46 @@ return [
         'edit' => 'Upravit',
         'actions' => 'Akce',
         'update_rates' => 'Aktualizovat kurzy',
+        'update_rates_hint' => 'Měny s tržním kurzem získají nový z open.er-api.com. Kurzy, které nastavíte sami, zůstanou beze změny.',
     ],
-
     'messages' => [
         'currency_not_found' => 'Měna nenalezena.',
+        'currency_in_use' => 'K této měně existují faktury, nelze ji smazat. Odpojte od ní platební brány.',
         'save_success' => 'Měna úspěšně uložena.',
+        'code_exists' => 'Tato měna již existuje.',
         'delete_success' => 'Měna úspěšně smazána.',
         'update_rates_success' => 'Kurzy měn úspěšně aktualizovány.',
         'default_currency_delete' => 'Nelze smazat výchozí měnu.',
+        'no_permission' => [
+            'manage' => 'Nemáte oprávnění spravovat měny.',
+            'delete' => 'Nemáte oprávnění mazat měny.',
+        ],
+        'invalid_payment_gateways' => 'Jedna nebo více vybraných platebních bran je neplatných.',
+        'no_auto_currencies' => 'Žádné měny s povoleným automatickým kurzem.',
+        'rates_fetch_error' => 'Nepodařilo se načíst směnné kurzy. Zkontrolujte dostupnost API.',
+        'code_invoiced' => 'Faktury již tuto měnu používají, proto nelze změnit její kód.',
+        'anchor_changed' => 'Tržní kurzy se nyní počítají z :code.',
+        'rates_updated' => 'Kurzy aktualizovány pro :count měn.',
         'no_permission.manage' => 'Nemáte oprávnění spravovat měny.',
         'no_permission.delete' => 'Nemáte oprávnění mazat měny.',
     ],
-
+    'empty' => [
+        'title' => 'Zatím žádné měny',
+        'sub' => 'Přidejte měnu, ve které hráči platí (například USD), a nastavte, kolik :unit koupí 1 jednotka.',
+    ],
+    'setup' => [
+        'unbound_title' => 'Hráči momentálně nemohou dobíjet',
+        'unbound_text' => 'Žádná měna není propojena s povolenou platební metodou. Otevřete metodu a vyberte její měny.',
+        'bind' => 'Propojit měny',
+        'first_title' => 'Okno dobití nemá žádné platební metody',
+        'first_text' => 'Volba měny je vypnutá, takže okno zobrazuje pouze :code, a :code nemá žádné platební metody. Zapněte volbu nebo propojte metodu s :code.',
+        'first_button' => 'Zapnout volbu',
+        'no_anchor_title' => 'Tržní kurzy nemají z čeho počítat',
+        'no_anchor' => 'Všechny kurzy se řídí trhem. Dejte jedné měně pevný kurz a ostatní se z ní budou počítat.',
+    ],
     'confirms' => [
         'delete_currency' => 'Opravdu chcete tuto měnu smazat? Tuto akci nelze vrátit zpět.',
         'set_default' => 'Opravdu chcete nastavit tuto měnu jako výchozí? Všechny kurzy budou přepočítány.',
+        'update_rates' => 'Aktualizovat kurzy pro všechny měny s povoleným automatickým kurzem?',
     ],
 ];

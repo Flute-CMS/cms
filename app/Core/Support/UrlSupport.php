@@ -1,8 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
-class UrlSupport
+use Flute\Core\Storage\PublicFiles;
+use Nette\Utils\Validators;
+
+class UrlSupport implements \JsonSerializable
 {
     protected array $getParams;
 
@@ -22,8 +27,10 @@ class UrlSupport
 
         $this->originalPath = $path;
 
-        if (!empty($path) && is_url($path)) {
+        if (!empty($path) && Validators::isUrl($path)) {
             $this->baseUrl = $path;
+        } elseif (!empty($path) && ( $remote = PublicFiles::address($path) ) !== null) {
+            $this->baseUrl = $remote;
         } elseif (!empty($path) && $path[0] === '/') {
             $this->baseUrl = config('app.url') . $path;
         } elseif (!empty($path)) {
@@ -33,19 +40,50 @@ class UrlSupport
         }
     }
 
-    /**
-     * Return the base URL without any parameters.
-     *
-     * @return string The base URL.
-     */
+    private const HREF = '~^(?:https?://|mailto:|tel:|steam://|//|#.)~i';
+
+    private const DOMAIN = '~^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:/|$)~i';
+
+    /** A link an admin may save: a path, `#anchor`, `?query`, bare domain or an http(s)/mailto/tel/steam address — never script. */
+    public static function isLink(string $url): bool
+    {
+        $bare = self::bare($url);
+
+        return (
+            mb_strlen($url) <= 255
+            && ( preg_match('~^[/#?]~', $bare) === 1 || self::isHref($url) || preg_match(self::DOMAIN, $bare) === 1 )
+        );
+    }
+
+    /** A link printed as typed: http(s), mailto:, tel:, steam://, `//host` or `#anchor`; anything else goes through url(). */
+    public static function isHref(string $url): bool
+    {
+        return preg_match(self::HREF, self::bare($url)) === 1;
+    }
+
+    /** A saved link that leaves the site: as typed when isHref(), `https://` before a bare domain; null for a path on this site. */
+    public static function external(string $url): ?string
+    {
+        $url = trim($url);
+
+        if (self::isHref($url)) {
+            return $url;
+        }
+
+        return preg_match(self::DOMAIN, $url) === 1 ? 'https://' . $url : null;
+    }
+
+    /** Browsers drop tabs, newlines and leading controls before reading the scheme, so `java\tscript:` is script. */
+    private static function bare(string $url): string
+    {
+        return preg_replace('~[\x00-\x20\x7f]+~', '', $url) ?? '';
+    }
+
     public function force(): string
     {
         return $this->baseUrl;
     }
 
-    /**
-     * Merge the current GET parameters with the instance's parameters.
-     */
     public function withGet(): self
     {
         $this->getParams = array_merge($_GET, $this->getParams);
@@ -53,11 +91,6 @@ class UrlSupport
         return $this;
     }
 
-    /**
-     * Add parameters to the URL.
-     *
-     * @param array $params The parameters to add.
-     */
     public function addParams(array $params): self
     {
         $this->getParams = array_merge($this->getParams, $params);
@@ -65,11 +98,6 @@ class UrlSupport
         return $this;
     }
 
-    /**
-     * Remove specific parameters from the URL.
-     *
-     * @param array $keys The keys of the parameters to remove.
-     */
     public function removeParams(array $keys): self
     {
         foreach ($keys as $key) {
@@ -79,21 +107,11 @@ class UrlSupport
         return $this;
     }
 
-    /**
-     * Get the base URL without any parameters.
-     *
-     * @return string The base URL.
-     */
     public function getBaseUrl(): string
     {
         return $this->baseUrl;
     }
 
-    /**
-     * Set a new base URL.
-     *
-     * @param string $baseUrl The new base URL.
-     */
     public function setBaseUrl(string $baseUrl): self
     {
         $this->baseUrl = $baseUrl;
@@ -101,21 +119,11 @@ class UrlSupport
         return $this;
     }
 
-    /**
-     * Get the current parameters of the URL.
-     *
-     * @return array The current parameters.
-     */
     public function getParams(): array
     {
         return $this->getParams;
     }
 
-    /**
-     * Set new parameters for the URL, replacing all existing ones.
-     *
-     * @param array $params The new parameters.
-     */
     public function setParams(array $params): self
     {
         $this->getParams = $params;
@@ -123,59 +131,50 @@ class UrlSupport
         return $this;
     }
 
-    /**
-     * Get the original url path
-     */
     public function getOriginalPath(): ?string
     {
         return $this->originalPath;
     }
 
-    /**
-     * Get the current URL
-     *
-     * @param bool $withGet Whether to include GET parameters
-     * @return string The current URL
-     */
     public function current(bool $withGet = false): string
     {
-        return $withGet ? request()->getUri() : strtok(request()->getUri(), '?');
+        return $withGet ? request()->getUri() : $this->currentWithoutGet();
     }
 
-    /**
-     * Get the current URL without GET parameters
-     *
-     * @return string The current URL without GET parameters
-     */
     public function currentWithoutGet(): string
     {
-        return strtok(request()->getUri(), '?');
+        return explode('?', request()->getUri(), 2)[0];
     }
 
-    /**
-     * Get the previous URL
-     *
-     * @return string|null The previous URL
-     */
     public function previous(): ?string
     {
         return request()->headers->get('referer');
     }
 
-    /**
-     * Get result
-     */
     public function get(): string
     {
-        return $this->getParams ? sprintf('%s?%s', $this->baseUrl, http_build_query($this->getParams)) : $this->baseUrl;
+        if (!$this->getParams) {
+            return $this->baseUrl;
+        }
+
+        $separator = str_contains($this->baseUrl, '?') ? '&' : '?';
+        if (str_ends_with($this->baseUrl, '?') || str_ends_with($this->baseUrl, '&')) {
+            $separator = '';
+        }
+
+        return $this->baseUrl . $separator . http_build_query($this->getParams);
     }
 
     /**
-     * Convert the UrlSupport instance to a string.
-     *
      * @return string The URL as a string, including parameters if they exist.
      */
     public function __toString()
+    {
+        return $this->get();
+    }
+
+    /** A URL put into JSON (an event payload, an API answer) is its text, not `{}`. */
+    public function jsonSerialize(): string
     {
         return $this->get();
     }

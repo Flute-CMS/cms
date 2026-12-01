@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Listeners;
 
 use Flute\Core\Database\Entities\Role;
@@ -7,7 +9,7 @@ use Flute\Core\Modules\Auth\Events\UserRegisteredEvent;
 
 class DefaultRoleListener
 {
-    public static function handle(UserRegisteredEvent $event)
+    public static function handle(UserRegisteredEvent $event): void
     {
         $user = $event->getUser();
 

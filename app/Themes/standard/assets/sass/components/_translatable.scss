@@ -3,12 +3,13 @@
 }
 
 .translatable-tabs {
-    display: flex;
-    gap: 2px;
-    margin-bottom: 6px;
-    padding: 2px;
-    border-radius: 6px;
-    background: var(--transp-1, rgba(0, 0, 0, 0.05));
+    display: inline-flex;
+    gap: 1px;
+    margin-bottom: 0.5rem;
+    padding: 3px;
+    border-radius: var(--radius-4);
+    background-color: var(--transp-05);
+    border: 1px solid var(--border-subtle);
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -22,18 +23,20 @@
 .translatable-tab {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 3px 5px;
+    gap: 4px;
+    padding: 3px 6px;
     border: none;
-    border-radius: 4px;
-    background: transparent;
+    border-radius: var(--radius-2);
+    background-color: transparent;
     cursor: pointer;
-    transition: background 0.15s, box-shadow 0.15s;
     position: relative;
     flex-shrink: 0;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-base) var(--ease-out);
 
     img {
-        border-radius: 3px;
+        border-radius: 2px;
         display: block;
         width: 20px;
         height: 15px;
@@ -41,11 +44,21 @@
     }
 
     &:hover {
-        background: var(--transp-2, rgba(0, 0, 0, 0.08));
+        background-color: var(--transp-1);
+    }
+
+    &:focus-visible {
+        @include focus-ring;
     }
 
     &.is-active {
-        background: var(--primary);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        background-color: var(--surface-1);
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.06),
+            0 0 0 0.5px var(--border-default);
+    }
+
+    [data-theme=dark] &.is-active {
+        background-color: var(--surface-3);
     }
 }

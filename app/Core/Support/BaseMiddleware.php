@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use BadMethodCallException;
@@ -10,8 +12,6 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 abstract class BaseMiddleware implements MiddlewareInterface
 {
     /**
-     * Common method for generating an error response
-     *
      * @param string|null $message Error message
      * @param int $status HTTP status code
      */
@@ -23,12 +23,7 @@ abstract class BaseMiddleware implements MiddlewareInterface
             ], $status);
         }
 
-        // Устанавливаем флаг ошибки в сессии
-        session()->set('error_page', true);
-        session()->set('error_code', $status);
-        session()->set('error_message', $message);
-
-        throw new HttpException($status, $message);
+        throw new HttpException($status, $message ?? '');
     }
 
     /**
@@ -36,7 +31,7 @@ abstract class BaseMiddleware implements MiddlewareInterface
      *
      * @return Response|ErrorHandler
      */
-    public function __call($name, $arguments)
+    public function __call(string $name, array $arguments): mixed
     {
         if ($name === 'error') {
             $message = $arguments[0] ?? null;
@@ -48,22 +43,11 @@ abstract class BaseMiddleware implements MiddlewareInterface
         throw new BadMethodCallException("Method {$name} does not exist.");
     }
 
-    /**
-     * Returns an instance of ErrorHandler for error handling
-     */
     protected function error(): ErrorHandler
     {
         return new ErrorHandler($this);
     }
 
-    /**
-     * Returns an error for API or a regular response
-     *
-     * Supports the current functionality for calling through $this->error($message, $status)
-     *
-     * @param string|null $message Error message
-     * @param int $status HTTP status code
-     */
     protected function errorResponse(?string $message = null, int $status = 403): Response
     {
         return $this->respondWithError($message, $status);

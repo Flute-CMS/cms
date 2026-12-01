@@ -17,8 +17,11 @@
     $label = $label ?? $slot;
 @endphp
 
-<li class='tab-item {{ $active ? 'active' : '' }} {{ $disabled ? ' is-disabled' : '' }}'>
-    <a data-tab-id="tab__{{ $name }}" @if ($withoutHtmx && $url) href="{{ $url }}" @endif
+<li class='tab-item {{ $active ? 'active' : '' }} {{ $disabled ? ' is-disabled' : '' }}' role="presentation">
+    <a data-tab-id="tab__{{ $name }}" role="tab" tabindex="{{ $active ? 0 : -1 }}"
+        aria-selected="{{ $active ? 'true' : 'false' }}" aria-controls="tab__{{ $name }}"
+        @if ($disabled) aria-disabled="true" @endif
+        @if ($withoutHtmx && $url) href="{{ $url }}" @endif
         @if (!empty($url) && !$withoutHtmx) hx-get="{{ $url }}"
            hx-target="#tab__{{ $name }}"
            @if ($active && $shouldTrigger) hx-trigger="load" @endif

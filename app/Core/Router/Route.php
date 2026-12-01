@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router;
 
 use Closure;
@@ -8,6 +10,7 @@ use Exception;
 use Flute\Core\Router\Contracts\RouteInterface;
 use Flute\Core\Support\FluteRequest;
 use Illuminate\View\View;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -59,70 +62,60 @@ class Route implements RouteInterface
         );
     }
 
-    /**
-     * Execute the route action.
-     */
     public function run(FluteRequest $request, array $parameters, Container $container): Response
     {
         $action = $this->action;
 
         if ($action instanceof Closure) {
-            return $container->call($action, $parameters);
+            return $this->normalizeControllerResponse($container->call($action, $parameters), $request);
         }
 
         if (is_string($action)) {
-            $action = explode('@', $action);
+            if (!str_contains($action, '@') && is_callable($action)) {
+                return $this->normalizeControllerResponse($container->call($action, $parameters), $request);
+            }
+
+            // An invokable controller given by its class name: `->match([...], '/metrics', MetricsController::class)`.
+            $action = !str_contains($action, '@') && method_exists($action, '__invoke')
+                ? [$action, '__invoke']
+                : explode('@', $action, 2);
         }
 
         if (is_array($action)) {
+            if (!isset($action[0], $action[1]) || !is_string($action[1])) {
+                throw new InvalidArgumentException('Invalid route action');
+            }
+
             [$controller, $method] = $action;
 
-            $controllerInstance = $container->get($controller);
+            if (is_object($controller)) {
+                $controllerInstance = $controller;
+            } elseif (is_string($controller)) {
+                if (!class_exists($controller) && !$container->has($controller)) {
+                    throw new Exception("Controller {$controller} not found.");
+                }
+
+                $controllerInstance = $container->get($controller);
+            } else {
+                throw new InvalidArgumentException('Invalid route action');
+            }
 
             if (method_exists($controllerInstance, $method)) {
                 $response = $container->call([$controllerInstance, $method], $parameters);
 
-                // Support laravel blade view.
-                if ($response instanceof View) {
-                    try {
-                        return response()->make($response->render());
-                    } catch (Throwable $e) {
-                        $root = $e;
-                        while ($root->getPrevious() !== null) {
-                            $root = $root->getPrevious();
-                        }
-
-                        if ($root !== $e) {
-                            throw $root;
-                        }
-
-                        throw $e;
-                    }
-                }
-
-                // Support rendered fragments or other...
-                if (is_string($response)) {
-                    return response()->make($response);
-                }
-
-                return $response;
+                return $this->normalizeControllerResponse($response, $request);
             }
 
             throw new Exception("Method {$method} not found in controller " . $controllerInstance::class);
         }
 
         if (is_object($action) && method_exists($action, '__invoke')) {
-            return $container->call([$action, '__invoke'], $parameters);
+            return $this->normalizeControllerResponse($container->call([$action, '__invoke'], $parameters), $request);
         }
 
         throw new Exception('Invalid route action');
     }
 
-    /**
-     * Set a callback to be executed after the route is modified
-     *
-     * @param Closure $callback Callback function with the route as parameter
-     */
     public function setAfterModifyCallback(Closure $callback): self
     {
         $this->afterModifyCallback = $callback;
@@ -130,9 +123,6 @@ class Route implements RouteInterface
         return $this;
     }
 
-    /**
-     * Add middleware to the route.
-     */
     public function middleware(array|string|null $middleware): self
     {
         if (is_null($middleware)) {
@@ -141,7 +131,6 @@ class Route implements RouteInterface
 
         $this->middleware = array_merge($this->middleware, (array) $middleware);
 
-        // Обновляем defaults в Symfony Route
         $defaults = $this->symfonyRoute->getDefaults();
         $defaults['_middleware'] = $this->middleware;
         $this->symfonyRoute->setDefaults($defaults);
@@ -151,9 +140,6 @@ class Route implements RouteInterface
         return $this;
     }
 
-    /**
-     * Assign a name to the route.
-     */
     public function name(string $name): self
     {
         $this->name = $name;
@@ -168,9 +154,6 @@ class Route implements RouteInterface
         return $this;
     }
 
-    /**
-     * Add constraints to route parameters.
-     */
     public function where(string|array $parameter, ?string $pattern = null): self
     {
         if (is_array($parameter)) {
@@ -186,33 +169,26 @@ class Route implements RouteInterface
         return $this;
     }
 
-    /**
-     * Get the route name.
-     */
     public function getName(): ?string
     {
         return $this->name;
     }
 
-    /**
-     * Get the route URI.
-     */
     public function getUri(): string
     {
         return $this->uri;
     }
 
-    /**
-     * Set route parameters.
-     */
+    public function getMethods(): array
+    {
+        return $this->methods;
+    }
+
     public function setParameters(array $parameters): void
     {
         $this->parameters = $parameters;
     }
 
-    /**
-     * Get middleware assigned to the route.
-     */
     public function getMiddleware(): array
     {
         $middleware = $this->middleware;
@@ -222,36 +198,39 @@ class Route implements RouteInterface
             $middleware = array_merge($groupMiddleware, $middleware);
         }
 
-        return array_unique($middleware);
+        $unique = [];
+        $seen = [];
+
+        foreach ($middleware as $item) {
+            if (is_string($item)) {
+                if (isset($seen[$item])) {
+                    continue;
+                }
+
+                $seen[$item] = true;
+            }
+
+            $unique[] = $item;
+        }
+
+        return $unique;
     }
 
-    /**
-     * Get excluded middleware for the route.
-     */
     public function getExcludedMiddleware(): array
     {
         return $this->groupAttributes['excluded_middleware'] ?? [];
     }
 
-    /**
-     * Get parameter constraints.
-     */
     public function getRequirements(): array
     {
         return $this->requirements;
     }
 
-    /**
-     * Get the route action.
-     */
     public function getAction(): mixed
     {
         return $this->action;
     }
 
-    /**
-     * Set group attributes for the route.
-     */
     public function setGroupAttributes(array $attributes): void
     {
         $this->groupAttributes = $attributes;
@@ -271,9 +250,6 @@ class Route implements RouteInterface
         $this->executeAfterModifyCallback();
     }
 
-    /**
-     * Set default values for route parameters.
-     */
     public function defaults(string $key, mixed $value): self
     {
         $this->defaults[$key] = $value;
@@ -287,9 +263,6 @@ class Route implements RouteInterface
         return $this;
     }
 
-    /**
-     * Get default parameter values.
-     */
     public function getDefaults(): array
     {
         return $this->defaults;
@@ -303,11 +276,11 @@ class Route implements RouteInterface
     public function setSymfonyRoute(\Symfony\Component\Routing\Route $symfonyRoute): void
     {
         $this->symfonyRoute = $symfonyRoute;
+        $this->methods = $symfonyRoute->getMethods();
+        $this->uri = $symfonyRoute->getPath();
     }
 
     /**
-     * Exclude middleware from the route.
-     *
      * @param array|string $middleware Middleware to exclude
      */
     public function withoutMiddleware(array|string $middleware): self
@@ -316,6 +289,11 @@ class Route implements RouteInterface
         $newExcluded = is_array($middleware) ? $middleware : [$middleware];
 
         $this->groupAttributes['excluded_middleware'] = array_merge($excludedMiddleware, $newExcluded);
+
+        // Mirror into the Symfony defaults: dispatch rebuilds the Route from them, so exclusions would be lost.
+        $defaults = $this->symfonyRoute->getDefaults();
+        $defaults['_excluded_middleware'] = $this->groupAttributes['excluded_middleware'];
+        $this->symfonyRoute->setDefaults($defaults);
 
         $this->executeAfterModifyCallback();
 
@@ -334,13 +312,44 @@ class Route implements RouteInterface
         return $this->isAdmin;
     }
 
-    /**
-     * Execute the after modify callback if set
-     */
     protected function executeAfterModifyCallback(): void
     {
         if ($this->afterModifyCallback !== null) {
             call_user_func($this->afterModifyCallback, $this);
         }
+    }
+
+    private function normalizeControllerResponse(mixed $response, FluteRequest $request): Response
+    {
+        if ($response instanceof View) {
+            try {
+                $content = $response->render();
+
+                return new Response($request->getMethod() === 'HEAD' ? '' : $content, 200, [
+                    'Content-Type' => 'text/html; charset=UTF-8',
+                ]);
+            } catch (Throwable $e) {
+                $root = $e;
+                while ($root->getPrevious() !== null) {
+                    $root = $root->getPrevious();
+                }
+
+                if ($root !== $e) {
+                    throw $root;
+                }
+
+                throw $e;
+            }
+        }
+
+        if (is_string($response)) {
+            return new Response($request->getMethod() === 'HEAD' ? '' : $response);
+        }
+
+        if ($response instanceof Response) {
+            return $response;
+        }
+
+        throw new InvalidArgumentException('Controller action must return a response or string.');
     }
 }

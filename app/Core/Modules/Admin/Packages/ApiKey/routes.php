@@ -1,6 +1,8 @@
 <?php
 
-use Flute\Admin\Packages\ApiKey\Screens\ApiKeyScreen;
+declare(strict_types = 1);
+
+use Flute\Admin\Packages\ApiKey\Pages\ApiKeyListPage;
 use Flute\Core\Router\Router;
 
-Router::screen('/admin/api-keys', ApiKeyScreen::class);
+Router::page('/admin/api-keys', ApiKeyListPage::class);

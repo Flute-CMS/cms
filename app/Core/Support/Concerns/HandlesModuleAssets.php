@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Concerns;
 
+use Flute\Core\Cache\CacheKeys;
+use Flute\Core\Modules\Notifications\Contracts\NotificationTemplateProviderInterface;
 use Flute\Core\Modules\Page\Services\WidgetManager;
 use Flute\Core\Modules\Page\Widgets\Contracts\WidgetInterface;
-use Flute\Core\Template\TemplateAssets;
+use Flute\Core\Template\ScopedStyles;
 use InvalidArgumentException;
 use Throwable;
 
@@ -15,15 +19,46 @@ trait HandlesModuleAssets
      */
     public function loadScss(string $assetsFile): void
     {
-        $fullPath = $this->getModulePath($assetsFile);
-
-        if (!file_exists($fullPath)) {
-            throw new InvalidArgumentException("Assets file does not exist: {$fullPath}");
+        if ($this->shouldSkipScssAsset()) {
+            return;
         }
 
-        $templateAssets = app(TemplateAssets::class);
-        $templateAssets->addScssFile($fullPath, 'main');
-        $templateAssets->addImportPath(dirname($fullPath), 'main');
+        $sheet = $this->layout()->sheet($assetsFile);
+
+        if ($sheet === null) {
+            throw new InvalidArgumentException("Assets file does not exist: {$this->getModulePath($assetsFile)}");
+        }
+
+        // Sent only where the module renders a view, not in the site's master stylesheet.
+        ScopedStyles::register($this->layout()->realRoot(), $sheet);
+    }
+
+    protected function shouldSkipScssAsset(): bool
+    {
+        return $this->skipsScss ??= $this->isScsslessRequest();
+    }
+
+    private function isScsslessRequest(): bool
+    {
+        if (is_cli()) {
+            // Not ArgvInput: it warns on a bare "-" argument, and a script that boots the app prints that warning.
+            $command = current(array_filter(
+                array_slice($_SERVER['argv'] ?? [], 1),
+                static fn(mixed $arg): bool => !str_starts_with((string) $arg, '-'),
+            ));
+
+            return !in_array($command, ['optimize', 'cache:warmup'], true);
+        }
+
+        try {
+            $request = request();
+            $path = '/' . ltrim($request->getPathInfo(), '/');
+
+            // A prefetch is the page the visitor will see: without the module's sheet it would paint unstyled.
+            return $path === '/api' || str_starts_with($path, '/api/');
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     public function loadWidgets(): void
@@ -63,7 +98,7 @@ trait HandlesModuleAssets
         }
     }
 
-    public function loadWidget(string $name, string $class)
+    public function loadWidget(string $name, string $class): void
     {
         try {
             if (!class_exists($class) && class_exists($name)) {
@@ -116,7 +151,8 @@ trait HandlesModuleAssets
         }
     }
 
-    public function registerNotificationTemplates(\Flute\Core\Modules\Notifications\Contracts\NotificationTemplateProviderInterface $provider): void
+    /** @param NotificationTemplateProviderInterface|class-string<NotificationTemplateProviderInterface> $provider */
+    public function registerNotificationTemplates(NotificationTemplateProviderInterface|string $provider): void
     {
         if (!function_exists('notification_templates')) {
             logs('modules')->warning(
@@ -140,58 +176,54 @@ trait HandlesModuleAssets
         $moduleName = $this->getModuleName();
         $cacheKey = "module.{$moduleName}.widgets." . md5($directory . $namespace);
 
-        cache()->tagKey("module.{$moduleName}", $cacheKey);
+        $foundWidgets = cache()->callback(
+            $cacheKey,
+            function () use ($directory, $namespace) {
+                $foundWidgets = [];
+                foreach ($this->getFilesFromDirectory($directory) as $file) {
+                    if ($file->getExtension() !== 'php') {
+                        continue;
+                    }
 
-        $cachedWidgets = cache()->get($cacheKey);
-        if ($cachedWidgets !== null) {
-            $widgets = array_merge($widgets, $cachedWidgets);
+                    $className = pathinfo($file->getBasename(), PATHINFO_FILENAME);
+                    $fullyQualifiedClassName = $namespace . '\\' . $className;
 
-            return;
-        }
+                    $fullPath = $file->getPathname();
+                    if (is_file($fullPath)) {
+                        @require_once $fullPath;
+                    }
 
-        $foundWidgets = [];
-        foreach ($this->getFilesFromDirectory($directory) as $file) {
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
+                    if (!is_subclass_of($fullyQualifiedClassName, WidgetInterface::class, true)) {
+                        continue;
+                    }
 
-            $className = pathinfo($file->getBasename(), PATHINFO_FILENAME);
-            $fullyQualifiedClassName = $namespace . '\\' . $className;
+                    if (!isset($foundWidgets[$className])) {
+                        $foundWidgets[$className] = $fullyQualifiedClassName;
+                    }
 
-            $fullPath = $file->getPathname();
-            if (is_file($fullPath)) {
-                @require_once $fullPath;
-            }
+                    $base = preg_replace('/Widget$/', '', $className);
+                    if ($base !== '') {
+                        if (!isset($foundWidgets[$base])) {
+                            $foundWidgets[$base] = $fullyQualifiedClassName;
+                        }
 
-            if (!is_subclass_of($fullyQualifiedClassName, WidgetInterface::class, true)) {
-                continue;
-            }
+                        $kebab = strtolower(preg_replace('/([a-z])([A-Z])/', '$1-$2', $base));
+                        if ($kebab && !isset($foundWidgets[$kebab])) {
+                            $foundWidgets[$kebab] = $fullyQualifiedClassName;
+                        }
 
-            if (!isset($foundWidgets[$className])) {
-                $foundWidgets[$className] = $fullyQualifiedClassName;
-            }
-
-            $base = preg_replace('/Widget$/', '', $className);
-            if ($base !== '') {
-                if (!isset($foundWidgets[$base])) {
-                    $foundWidgets[$base] = $fullyQualifiedClassName;
+                        $kebabUcFirst = ucfirst($kebab);
+                        if ($kebabUcFirst && !isset($foundWidgets[$kebabUcFirst])) {
+                            $foundWidgets[$kebabUcFirst] = $fullyQualifiedClassName;
+                        }
+                    }
                 }
 
-                $kebab = strtolower(preg_replace('/([a-z])([A-Z])/', '$1-$2', $base));
-                if ($kebab && !isset($foundWidgets[$kebab])) {
-                    $foundWidgets[$kebab] = $fullyQualifiedClassName;
-                }
-
-                $kebabUcFirst = ucfirst($kebab);
-                if ($kebabUcFirst && !isset($foundWidgets[$kebabUcFirst])) {
-                    $foundWidgets[$kebabUcFirst] = $fullyQualifiedClassName;
-                }
-            }
-        }
-
-        if (!empty($foundWidgets)) {
-            cache()->set($cacheKey, $foundWidgets, $this->defaultCacheDuration);
-        }
+                return $foundWidgets;
+            },
+            $this->defaultCacheDuration,
+            [CacheKeys::moduleTag($moduleName)],
+        );
 
         $widgets = array_merge($widgets, $foundWidgets);
     }
@@ -201,45 +233,41 @@ trait HandlesModuleAssets
         $moduleName = $this->getModuleName();
         $cacheKey = "module.{$moduleName}.components." . md5($directory . $namespace);
 
-        cache()->tagKey("module.{$moduleName}", $cacheKey);
+        $foundComponents = cache()->callback(
+            $cacheKey,
+            function () use ($directory, $namespace) {
+                $foundComponents = [];
+                foreach ($this->getFilesFromDirectory($directory) as $file) {
+                    if ($file->isDir()) {
+                        $this->scanForComponents(
+                            $file->getPathname(),
+                            $namespace . '\\' . $file->getBasename(),
+                            $foundComponents,
+                        );
 
-        $cachedComponents = cache()->get($cacheKey);
-        if ($cachedComponents !== null) {
-            $components = array_merge($components, $cachedComponents);
+                        continue;
+                    }
 
-            return;
-        }
+                    if ($file->getExtension() !== 'php') {
+                        continue;
+                    }
 
-        $foundComponents = [];
-        foreach ($this->getFilesFromDirectory($directory) as $file) {
-            if ($file->isDir()) {
-                $this->scanForComponents(
-                    $file->getPathname(),
-                    $namespace . '\\' . $file->getBasename(),
-                    $foundComponents,
-                );
+                    $className = pathinfo($file->getBasename(), PATHINFO_FILENAME);
+                    $fullyQualifiedClassName = $namespace . '\\' . $className;
 
-                continue;
-            }
+                    if (!class_exists($fullyQualifiedClassName)) {
+                        continue;
+                    }
 
-            if ($file->getExtension() !== 'php') {
-                continue;
-            }
+                    $componentName = $this->kebabCase($className);
+                    $foundComponents[$componentName] = $fullyQualifiedClassName;
+                }
 
-            $className = pathinfo($file->getBasename(), PATHINFO_FILENAME);
-            $fullyQualifiedClassName = $namespace . '\\' . $className;
-
-            if (!class_exists($fullyQualifiedClassName)) {
-                continue;
-            }
-
-            $componentName = $this->kebabCase($className);
-            $foundComponents[$componentName] = $fullyQualifiedClassName;
-        }
-
-        if (!empty($foundComponents)) {
-            cache()->set($cacheKey, $foundComponents, $this->defaultCacheDuration);
-        }
+                return $foundComponents;
+            },
+            $this->defaultCacheDuration,
+            [CacheKeys::moduleTag($moduleName)],
+        );
 
         $components = array_merge($components, $foundComponents);
     }

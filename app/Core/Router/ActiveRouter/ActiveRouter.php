@@ -1,45 +1,25 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\ActiveRouter;
 
 use Flute\Core\Router\Contracts\RouterInterface;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Support\FluteStr;
+use Illuminate\Support\Str;
 
 class ActiveRouter
 {
-    /**
-     * Current HTTP request.
-     *
-     * @var \Flute\Core\Support\FluteRequest
-     */
-    protected $request;
-
-    /**
-     * Router instance.
-     *
-     * @var \Flute\Core\Router\Contracts\RouterInterface
-     */
-    protected $router;
-
     protected string $activeClass = 'active';
 
-    /**
-     * Constructor of the class.
-     */
-    public function __construct(FluteRequest $request, RouterInterface $router)
-    {
-        $this->request = $request;
-        $this->router = $router;
+    public function __construct(
+        protected FluteRequest $request,
+        protected RouterInterface $router,
+    ) {
     }
 
-    /**
-     * Determines if the current route is active.
-     *
-     * @param mixed $routes
-     * @return bool
-     */
-    public function isActive($routes)
+    public function isActive(string|array $routes): bool
     {
         $routes = is_array($routes) ? $routes : func_get_args();
 
@@ -64,62 +44,48 @@ class ActiveRouter
         return $this->router;
     }
 
-    /**
-     * Gets the active class if the route is active.
-     *
-     * @param mixed  $routes
-     * @param string $class
-     * @param string|null $fallbackClass
-     * @return string|null
-     */
-    public function active($routes, $class = null, $fallbackClass = null)
+    public function active(string|array $routes, ?string $class = null, ?string $fallbackClass = null): ?string
     {
-        $routes = (array) $routes;
-
-        if ($this->isActive($routes)) {
+        if ($this->isActive((array) $routes)) {
             return $this->getActiveClass($class);
         }
 
-        if ($fallbackClass) {
-            return $fallbackClass;
-        }
-
-        return null;
+        return $fallbackClass ?: null;
     }
 
     /**
-     * Determines if the current path matches the provided.
-     *
-     * @param mixed $routes
-     * @return bool
+     * @return array{0: string, 1: ?string}|null
      */
-    public function isPath($routes)
+    public function currentCallback(): ?array
+    {
+        $action = $this->router->getCurrentRoute()?->getAction();
+
+        if (is_string($action)) {
+            $action = Str::parseCallback($action);
+        }
+
+        if (!is_array($action) || !isset($action[0]) || !is_string($action[0])) {
+            return null;
+        }
+
+        return [$action[0], isset($action[1]) && is_string($action[1]) ? $action[1] : null];
+    }
+
+    public function isPath(string|array $routes): bool
     {
         $routes = is_array($routes) ? $routes : func_get_args();
 
         return in_array($this->request->getPathInfo(), $routes);
     }
 
-    /**
-     * Determines if the full URL matches the provided.
-     *
-     * @param mixed $routes
-     * @return bool
-     */
-    public function isFullPath($routes)
+    public function isFullPath(string|array $routes): bool
     {
         $routes = is_array($routes) ? $routes : func_get_args();
 
         return in_array($this->request->getUri(), $routes);
     }
 
-    /**
-     * Determines if the current route matches the provided.
-     *
-     * @param mixed $routes
-     * @return bool
-     */
-    public function isRoute($routes)
+    public function isRoute(string|array $routes): bool
     {
         $currentRoute = $this->router->getCurrentRoute();
 
@@ -138,28 +104,17 @@ class ActiveRouter
         return in_array($currentRouteName, $routes);
     }
 
-    /**
-     * Returns the active class or value from the configuration.
-     *
-     * @param string|null $class
-     * @return string
-     */
-    protected function getActiveClass($class = null)
+    protected function getActiveClass(?string $class = null): string
     {
         return $class ?: $this->activeClass;
     }
 
     /**
-     * Separates ignored routes from the provided.
-     *
-     * @param mixed $routes
-     * @return array
+     * @return array{0: array, 1: list<string>}
      */
-    private function parseIgnoredRoutes($routes)
+    private function parseIgnoredRoutes(array $routes): array
     {
         $ignoredRoutes = [];
-
-        $routes = is_array($routes) ? $routes : func_get_args();
 
         foreach ($routes as $index => $route) {
             if (FluteStr::startsWith($route, 'not:')) {

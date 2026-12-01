@@ -1,0 +1,194 @@
+/* Block tokens and axes. Loaded first: block files only consume these tokens.
+   `.fs` is also FluteSelect's root class: the base rule keys on data-fs-block. */
+.fs[data-fs-block] {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    padding: 0 var(--fs-gutter);
+    container-type: inline-size;
+
+    --fs-density: 1;
+    --fs-type: 1;
+    /* Gap between two plain sections; a section pads half of it on each side. */
+    --fs-rhythm: clamp(2.5rem, 5vw, 4.5rem);
+    --fs-rhythm-scale: 1;
+    /* Same content edges as the theme's .container, which pads itself by the gutter. */
+    --fs-gutter: 0.75rem;
+    --fs-width: calc(var(--max-content-width, 76rem) - 2 * var(--fs-gutter));
+    --fs-measure: 62ch;
+    --fs-head-gap: clamp(1.25rem, 2.4vw, 2rem);
+    --fs-grid-gap: clamp(0.625rem, 1.2vw, 1rem);
+    --fs-card-pad: clamp(1rem, 1.6vw, 1.375rem);
+    --fs-radius: var(--radius-5, 12px);
+    --fs-radius-inner: calc(var(--fs-radius) * 0.66);
+    --fs-font-display: var(--font-display, var(--font-header, inherit));
+    /* cqi: these resolve where they are used, inside the block, so a block in a narrow column gets a smaller heading. */
+    --fs-title: calc(clamp(1.375rem, 3cqi, 1.75rem) * var(--fs-type));
+    --fs-hero-title: calc(clamp(1.875rem, 6.2cqi, 3.75rem) * var(--fs-type));
+    --fs-lead: calc(clamp(1rem, 1.3vw, 1.125rem) * var(--fs-type));
+    --fs-line: color-mix(in srgb, currentColor 12%, transparent);
+    --fs-card-bg: var(--surface, color-mix(in srgb, var(--foreground) 5%, transparent));
+    --fs-card-hover: var(--surface-hover, color-mix(in srgb, var(--foreground) 8%, transparent));
+    --fs-muted: var(--muted);
+    --fs-btn-bg: var(--accent);
+    --fs-btn-fg: var(--accent-foreground, #fff);
+    --fs-btn-soft: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+@container style(--density: compact) {
+    .fs[data-fs-block] {
+        --fs-density: 0.66;
+        --fs-grid-gap: clamp(0.5rem, 0.9vw, 0.75rem);
+        --fs-card-pad: clamp(0.75rem, 1.2vw, 1rem);
+        --fs-head-gap: clamp(1rem, 1.8vw, 1.5rem);
+    }
+}
+@container style(--density: airy) {
+    .fs[data-fs-block] {
+        --fs-density: 1.35;
+        --fs-grid-gap: clamp(0.875rem, 1.7vw, 1.5rem);
+        --fs-card-pad: clamp(1.25rem, 2.1vw, 1.875rem);
+        --fs-head-gap: clamp(1.5rem, 3vw, 2.75rem);
+    }
+}
+
+/* Skin `shape`: cut or stepped corners on buttons and cards; a focus ring is never clipped. */
+:is(.fs-button, .fs-hero__cta, .fs-cta-banner__cta, .fs [data-fs-slot="card"], .fs [data-fs-slot="panel"]):not(:focus-visible) {
+    clip-path: var(--shape-clip, none);
+}
+
+/* Skin `motion`: «lively» lifts buttons under the pointer and brings sections in on scroll; «none» stops transitions. */
+@container style(--motion: lively) {
+    @media (hover: hover) and (pointer: fine) {
+        :is(.fs-button, .fs-hero__cta, .fs-cta-banner__cta):hover { transform: translateY(-3px); }
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    @container style(--motion: lively) {
+        :root:not(.fs-static):not(.fs-still) main .fs[data-fs-block]:not(.fs .fs, [data-effect]) {
+            animation: fs-reveal 420ms ease-out both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 18%;
+        }
+    }
+}
+@container style(--motion: none) {
+    .fs[data-fs-block], .fs[data-fs-block] *, .button { transition: none !important; }
+}
+@container style(--type-scale: compact) { .fs[data-fs-block] { --fs-type: 0.9; } }
+@container style(--type-scale: large) { .fs[data-fs-block] { --fs-type: 1.12; } }
+
+.fs[data-fs-block] > * {
+    max-width: var(--fs-width);
+    margin-inline: auto;
+}
+
+/* A block inside a container is placed by that container: no page padding, no column, no own rhythm. */
+.fs .fs[data-fs-block] {
+    padding: 0;
+    --fs-width: none;
+    container-type: inline-size;
+}
+
+.fs .fs[data-fs-block] > * { margin-inline: 0; }
+
+.fs[data-width="narrow"] { --fs-width: 48rem; }
+.fs[data-width="wide"] { --fs-width: 100rem; }
+.fs[data-width="full"] { --fs-width: 100%; padding-inline: 0; }
+/* A component lays out its own column and paints edge to edge. */
+.fs[data-fs-block="studio.component"][data-width="wide"] { --fs-width: 100%; }
+
+.fs[data-rhythm="s"] { --fs-rhythm: clamp(1.5rem, 3vw, 2.5rem); }
+.fs[data-rhythm="m"] { --fs-rhythm: clamp(2.5rem, 5vw, 4.5rem); }
+.fs[data-rhythm="l"] { --fs-rhythm: clamp(3.5rem, 7vw, 6rem); }
+.fs[data-rhythm="xl"] { --fs-rhythm: clamp(4rem, 9vw, 8rem); }
+
+.fs[data-fs-block^="ui."] { --fs-rhythm-scale: 0.3; }
+
+.fs[data-rhythm] {
+    padding-block: calc(var(--fs-rhythm) * var(--fs-rhythm-scale) * var(--fs-density) / 2);
+}
+
+/* A painted band (soft/accent surface, background image) pads the full step
+   inside, so its content never touches its edge. */
+.fs[data-rhythm]:is([data-surface="soft"], [data-surface="accent"], [data-media="background"]) {
+    padding-block: calc(var(--fs-rhythm) * var(--fs-rhythm-scale) * var(--fs-density));
+}
+
+/* Painted blocks pad inside their edge, so the half step to a plain neighbour is added outside. */
+.fs[data-rhythm]:is([data-surface="soft"], [data-surface="accent"], [data-media="background"]):not(.fs .fs):has(+ .fs:not([data-surface="soft"], [data-surface="accent"], [data-media="background"])) {
+    margin-block-end: calc(clamp(1.25rem, 2.5vw, 2.25rem) * var(--fs-density));
+}
+.fs[data-rhythm]:not([data-surface="soft"], [data-surface="accent"], [data-media="background"], .fs .fs) + .fs:is([data-surface="soft"], [data-surface="accent"], [data-media="background"]) {
+    margin-block-start: calc(clamp(1.25rem, 2.5vw, 2.25rem) * var(--fs-density));
+}
+
+.fs[data-fs-block]:not(:has(> *)) { padding-block: 0; }
+
+.fs .fs[data-rhythm],
+.fs .fs[data-rhythm]:is([data-surface], [data-media]) { padding-block: 0; }
+
+.fs[data-align="start"] { text-align: start; }
+.fs[data-align="center"] { text-align: center; }
+
+.fs [data-fs-slot="text"] { max-width: var(--fs-measure); }
+.fs[data-align="center"] [data-fs-slot="text"] { margin-inline: auto; }
+
+.fs [data-fs-slot="actions"] { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.fs[data-align="center"] [data-fs-slot="actions"] { justify-content: center; }
+
+.fs[data-surface="soft"] {
+    background: var(--surface-secondary, color-mix(in srgb, var(--foreground) 4%, transparent));
+    --fs-card-bg: var(--surface-tertiary, color-mix(in srgb, var(--foreground) 7%, transparent));
+    --fs-card-hover: color-mix(in srgb, var(--fs-card-bg), var(--foreground) 4%);
+}
+
+.fs[data-surface="accent"] {
+    background: var(--accent);
+    color: var(--accent-foreground, #fff);
+    --fs-muted: color-mix(in srgb, var(--accent-foreground, #fff) 78%, transparent);
+    --fs-card-bg: color-mix(in srgb, var(--accent-foreground, #fff) 12%, transparent);
+    --fs-card-hover: color-mix(in srgb, var(--accent-foreground, #fff) 18%, transparent);
+    --fs-btn-bg: var(--accent-foreground, #fff);
+    --fs-btn-fg: var(--accent);
+    --fs-line: color-mix(in srgb, var(--accent-foreground, #fff) 22%, transparent);
+    --separator: var(--fs-line);
+    --success: var(--accent-foreground, #fff);
+}
+
+.fs[data-surface="accent"] a:not([class]) { color: inherit; }
+
+.fs .fs[data-surface]:is([data-surface="soft"], [data-surface="accent"]) {
+    padding: var(--fs-card-pad);
+    border-radius: var(--decor-radius, var(--fs-radius));
+}
+
+.fs[data-radius="s"] { --fs-radius: var(--radius-3, 6px); }
+.fs[data-radius="m"] { --fs-radius: var(--radius-5, 12px); }
+.fs[data-radius="l"] { --fs-radius: calc(var(--radius-6, 16px) + 4px); }
+
+.fs[data-title="m"] { --fs-title: calc(clamp(1.1875rem, 2.4cqi, 1.5rem) * var(--fs-type)); --fs-hero-title: calc(clamp(1.625rem, 4.4cqi, 2.75rem) * var(--fs-type)); }
+.fs[data-title="xl"] { --fs-title: calc(clamp(1.625rem, 5cqi, 3rem) * var(--fs-type)); --fs-hero-title: calc(clamp(2.125rem, 7.6cqi, 5rem) * var(--fs-type)); }
+
+.fs[data-divider="line"] { border-block-end: 1px solid var(--separator, var(--fs-line)); }
+.fs[data-divider="slope"] { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - min(2.5vw, 28px))); }
+.fs[data-divider="slope"][data-rhythm] { padding-bottom: calc(var(--fs-rhythm) * var(--fs-density) / 2 + min(2.5vw, 28px)); }
+
+/* Effects never hide content in the editor or in captures. */
+@media (prefers-reduced-motion: no-preference) {
+    :root:not(.fs-static):not(.fs-still) .fs[data-effect="reveal"] {
+        animation: fs-reveal 320ms ease-out both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 18%;
+    }
+}
+
+@keyframes fs-reveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+}

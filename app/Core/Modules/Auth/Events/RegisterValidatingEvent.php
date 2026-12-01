@@ -1,18 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Events;
 
 /**
- * Event dispatched before registration validation.
- * Modules can add custom validation rules or validate custom fields.
+ * Dispatched before registration validation; listeners may add rules or validate custom fields.
  */
 class RegisterValidatingEvent
 {
     public const NAME = 'auth.register.validating';
 
-    /**
-     * Form data being validated.
-     */
     public array $data;
 
     /**
@@ -20,14 +18,8 @@ class RegisterValidatingEvent
      */
     public array $errors = [];
 
-    /**
-     * Additional validation rules to merge.
-     */
     public array $rules = [];
 
-    /**
-     * Whether to stop validation and reject the form.
-     */
     public bool $stopValidation = false;
 
     public function __construct(array $data)
@@ -35,9 +27,6 @@ class RegisterValidatingEvent
         $this->data = $data;
     }
 
-    /**
-     * Add a validation error.
-     */
     public function addError(string $field, string $message): self
     {
         $this->errors[$field] = $message;
@@ -45,9 +34,6 @@ class RegisterValidatingEvent
         return $this;
     }
 
-    /**
-     * Add validation rules for a field.
-     */
     public function addRules(string $field, array $rules): self
     {
         $this->rules[$field] = $rules;
@@ -55,25 +41,16 @@ class RegisterValidatingEvent
         return $this;
     }
 
-    /**
-     * Check if validation has errors.
-     */
     public function hasErrors(): bool
     {
         return !empty($this->errors);
     }
 
-    /**
-     * Get a value from form data.
-     */
     public function get(string $key, mixed $default = null): mixed
     {
         return $this->data[$key] ?? $default;
     }
 
-    /**
-     * Stop validation and reject the form.
-     */
     public function reject(string $message): self
     {
         $this->stopValidation = true;

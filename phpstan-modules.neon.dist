@@ -1,0 +1,22 @@
+# Opt-in analysis of git-ignored modules (not a CI gate, no baseline):
+#   vendor/bin/phpstan analyse -c phpstan-modules.neon.dist app/Modules/<Name>
+parameters:
+    level: 5
+    phpVersion: 80200
+    paths:
+        - app/Modules
+    excludePaths:
+        analyseAndScan:
+            - app/Modules/.disabled (?)
+            - app/Modules/*/Tests/*
+            - app/Modules/*/tests/*
+            - */Resources/views/*
+            - *.blade.php
+    scanDirectories:
+        - app/Helpers
+    bootstrapFiles:
+        - tests/PHPStan/bootstrap.php
+    tmpDir: storage/framework/phpstan-modules
+    treatPhpDocTypesAsCertain: false
+    strictRules:
+        allRules: false

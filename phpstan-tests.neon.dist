@@ -1,0 +1,39 @@
+# Tests are analysed separately and at a lower level: mocks and eval'd shims are dynamic.
+# Part of `composer analyse`; same baseline policy as phpstan.neon.dist.
+includes:
+    - phpstan-tests-baseline.neon
+
+parameters:
+    level: 2
+    phpVersion: 80200
+    paths:
+        - tests
+    excludePaths:
+        analyseAndScan:
+            - tests/PHPStan/Fixtures
+            - tests/Architecture/Fixtures
+            - tests/e2e (?)
+            - tests/e2e-sections (?)
+            - tests/js (?)
+            # git-ignored: resolving them locally but not in CI would split the baseline.
+            - app/Modules (?)
+            - app/Themes (?)
+    scanDirectories:
+        - app/Helpers
+        - app/Core/Database/Migrations
+    scanFiles:
+        - bootstrap/maintenance-gate.php
+        - bootstrap/update-runner.php
+        - bootstrap/update-switch.php
+        - bootstrap/service-page.php
+        - bootstrap/vendor-installer.php
+        - bootstrap/vendor-archive.php
+        - bootstrap/vendor-phases.php
+        - tools/i18n/markup.php
+    bootstrapFiles:
+        - tests/PHPStan/bootstrap.php
+    tmpDir: storage/framework/phpstan-tests
+    reportUnmatchedIgnoredErrors: true
+    treatPhpDocTypesAsCertain: false
+    strictRules:
+        allRules: false

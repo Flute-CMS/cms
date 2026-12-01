@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Traits;
 
 trait IsVisible
 {
     /**
-     * Serves as a presentation indicator.
      * If the value is false, the template will not be output.
      *
      * @var bool

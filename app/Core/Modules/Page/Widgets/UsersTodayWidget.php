@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use DateTimeImmutable;
@@ -16,7 +18,7 @@ class UsersTodayWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.users-four';
+        return 'sl.linear.users-group-two-rounded';
     }
 
     public function render(array $settings): string
@@ -84,9 +86,6 @@ class UsersTodayWidget extends AbstractWidget
         return 3;
     }
 
-    /**
-     * Save settings
-     */
     public function saveSettings(array $input): array
     {
         return [

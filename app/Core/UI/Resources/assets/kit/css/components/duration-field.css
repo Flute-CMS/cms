@@ -1,0 +1,44 @@
+@layer components {
+  .duration-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+    &[data-invalid="true"] [data-slot="description"] {
+      display: none;
+    }
+    [data-slot="label"] {
+      width: fit-content;
+    }
+  }
+  .duration-field__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 1.5);
+    &[hidden] {
+      display: none;
+    }
+  }
+  .duration-field__group {
+    display: flex;
+    align-items: stretch;
+    gap: calc(var(--spacing) * 2);
+    transition: opacity 0.2s ease-out;
+    @starting-style {
+      opacity: 0;
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
+  .duration-field__amount {
+    width: calc(var(--spacing) * 24);
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .duration-field__group:has([data-duration-unit] option[value="forever"]:checked) .duration-field__amount {
+    display: none;
+  }
+  .duration-field__unit {
+    min-width: calc(var(--spacing) * 32);
+  }
+}

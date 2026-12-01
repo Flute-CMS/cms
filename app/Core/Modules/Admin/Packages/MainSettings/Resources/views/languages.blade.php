@@ -13,7 +13,7 @@
                 <img src="{{ asset('assets/img/langs/' . $lang . '.svg') }}" 
                      alt="{{ $lang }}" 
                      class="language-card__flag"
-                     onerror="this.style.display='none'">
+                     data-img-error="hide">
                 <span class="language-card__name">{{ __('langs.' . $lang) }}</span>
             </div>
             <div class="language-card__indicator"></div>

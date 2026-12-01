@@ -1,0 +1,120 @@
+.flute-providers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.flute-provider {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-bg);
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    &__logo {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--ui-radius-md);
+        background: var(--ui-color-panel);
+        color: var(--ui-color-text);
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    &__name {
+        flex: 1;
+        min-width: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ui-color-text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .flute-badge {
+        white-space: nowrap;
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    &__more {
+        margin-left: auto;
+    }
+
+    &--none &__logo {
+        color: var(--ui-color-text-muted);
+    }
+
+    // `button.` outranks the shell's `button { border: none }` reset.
+    @at-root button#{&}#{&}--add {
+        border: 1px dashed var(--ui-color-border-strong);
+    }
+
+    &--add {
+        align-self: stretch;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 140px;
+        background: transparent;
+        font: inherit;
+        text-align: center;
+        cursor: pointer;
+
+        .flute-provider__name { flex: 0 0 auto; }
+        transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+
+        .flute-provider__logo { color: var(--ui-color-text-muted); }
+
+        &:hover { background: var(--ui-color-fill); border-color: var(--ui-color-border-strong); }
+        &:active { scale: var(--press-scale); }
+    }
+}
+
+.flute-provider-guide {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    &__steps {
+        margin: 0;
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--ui-color-text-muted);
+    }
+}

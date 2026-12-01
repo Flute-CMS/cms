@@ -1,4 +1,4 @@
-﻿html[data-nav-style="pill"] {
+html[data-nav-style="pill"] {
     .flute_header {
         position: fixed;
         top: 0;
@@ -16,8 +16,8 @@
         max-width: fit-content;
         margin: var(--space-sm) auto 0;
         padding: var(--space-xs) var(--space-sm);
-        border-radius: 9999px;
-        background: var(--blurred-background);
+        border-radius: var(--radius-full);
+        background: var(--surface-overlay);
         backdrop-filter: blur(calc(var(--blur-amount, 10px) * 2)) saturate(180%);
         -webkit-backdrop-filter: blur(calc(var(--blur-amount, 10px) * 2)) saturate(180%);
         border: 1px solid var(--transp-1);
@@ -25,7 +25,7 @@
             0 4px 12px rgba(0, 0, 0, 0.1),
             0 1px 3px rgba(0, 0, 0, 0.08),
             inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        transition: background 0.3s $nav-ease, border-color 0.3s $nav-ease, box-shadow 0.3s $nav-ease, backdrop-filter 0.3s $nav-ease;
+        transition: background var(--duration-300) $nav-ease, border-color var(--duration-300) $nav-ease, box-shadow var(--duration-300) $nav-ease, backdrop-filter var(--duration-300) $nav-ease;
         margin-bottom: 20px;
 
         &__content {
@@ -43,7 +43,7 @@
             max-width: 100px;
 
             img {
-                max-height: 32px;
+                height: 32px;
             }
         }
 
@@ -95,42 +95,42 @@ html[data-nav-style="pill-transparent"] {
         max-width: fit-content;
         margin: 0 auto;
         padding: var(--space-sm) var(--space-lg);
-        border-radius: 9999px;
+        border-radius: var(--radius-full);
         background: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border: 1px solid transparent;
         box-shadow: none;
         transition:
-            margin 0.5s $nav-ease,
-            padding 0.5s $nav-ease,
-            background 0.5s $nav-ease,
-            backdrop-filter 0.5s $nav-ease,
-            border-color 0.5s $nav-ease,
-            box-shadow 0.5s $nav-ease;
+            margin var(--motion-duration-scene) $nav-ease,
+            padding var(--motion-duration-scene) $nav-ease,
+            background var(--motion-duration-scene) $nav-ease,
+            backdrop-filter var(--motion-duration-scene) $nav-ease,
+            border-color var(--motion-duration-scene) $nav-ease,
+            box-shadow var(--motion-duration-scene) $nav-ease;
         margin-bottom: 20px;
 
         &__content {
             gap: var(--space-sm);
             justify-content: center;
-            transition: gap 0.5s $nav-ease;
+            transition: gap var(--motion-duration-scene) $nav-ease;
         }
 
         &__left {
             gap: var(--space-sm);
             width: auto;
-            transition: gap 0.5s $nav-ease;
+            transition: gap var(--motion-duration-scene) $nav-ease;
         }
 
         &__logo {
             min-width: 32px;
             max-width: 100px;
             transition:
-                opacity 0.5s $nav-ease,
-                transform 0.5s $nav-ease;
+                opacity var(--motion-duration-scene) $nav-ease,
+                transform var(--motion-duration-scene) $nav-ease;
 
             img {
-                max-height: 32px;
+                height: 32px;
             }
         }
 
@@ -141,8 +141,8 @@ html[data-nav-style="pill-transparent"] {
             opacity: 0;
             transform: scaleY(0);
             transition:
-                opacity 0.4s $nav-ease,
-                transform 0.4s $nav-ease;
+                opacity var(--duration-400) $nav-ease,
+                transform var(--duration-400) $nav-ease;
         }
 
         .navbar-dropdown {
@@ -153,9 +153,9 @@ html[data-nav-style="pill-transparent"] {
                 color: var(--text-200);
                 background: transparent;
                 transition:
-                    color 0.3s $nav-ease,
-                    background-color 0.3s $nav-ease,
-                    padding 0.5s $nav-ease;
+                    color var(--duration-300) $nav-ease,
+                    background-color var(--duration-300) $nav-ease,
+                    padding var(--motion-duration-scene) $nav-ease;
 
                 &:hover {
                     color: var(--text);
@@ -165,7 +165,7 @@ html[data-nav-style="pill-transparent"] {
 
         &__actions {
             gap: var(--space-xs);
-            transition: gap 0.5s $nav-ease;
+            transition: gap var(--motion-duration-scene) $nav-ease;
         }
 
 &__theme-switcher,
@@ -174,7 +174,7 @@ html[data-nav-style="pill-transparent"] {
         &__lang,
         &__socials {
             opacity: 0.8;
-            transition: opacity 0.4s $nav-ease;
+            transition: opacity var(--duration-400) $nav-ease;
         }
     }
 
@@ -187,7 +187,7 @@ html[data-nav-style="pill-transparent"][data-nav-scrolled="true"] {
     .navbar {
         margin: var(--space-sm) auto 0;
         padding: var(--space-xs) 0;
-        background: var(--blurred-background, rgba(20, 20, 23, 0.8)) !important;
+        background: var(--surface-overlay, rgba(20, 20, 23, 0.92)) !important;
         backdrop-filter: blur(calc(var(--blur-amount, 10px) * 2)) saturate(180%) !important;
         -webkit-backdrop-filter: blur(calc(var(--blur-amount, 10px) * 2)) saturate(180%) !important;
         border-color: var(--transp-1);
@@ -258,8 +258,8 @@ html[data-nav-style="pill-full"] {
         max-width: var(--max-content-width, 1200px);
         margin: 0 auto;
         padding: var(--space-xs) var(--space-md);
-        border-radius: var(--border1);
-        background: var(--blurred-background);
+        border-radius: var(--radius-5);
+        background: var(--surface-overlay);
         backdrop-filter: blur(calc(var(--blur-amount, 10px) * 2)) saturate(180%);
         -webkit-backdrop-filter: blur(calc(var(--blur-amount, 10px) * 2)) saturate(180%);
         border: 1px solid var(--transp-1);
@@ -267,7 +267,7 @@ html[data-nav-style="pill-full"] {
             0 4px 12px rgba(0, 0, 0, 0.1),
             0 1px 3px rgba(0, 0, 0, 0.08),
             inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        transition: background 0.3s $nav-ease, border-color 0.3s $nav-ease, box-shadow 0.3s $nav-ease, backdrop-filter 0.3s $nav-ease;
+        transition: background var(--duration-300) $nav-ease, border-color var(--duration-300) $nav-ease, box-shadow var(--duration-300) $nav-ease, backdrop-filter var(--duration-300) $nav-ease;
 
         &__content {
             gap: var(--space-sm);

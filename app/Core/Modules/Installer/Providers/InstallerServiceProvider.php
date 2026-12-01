@@ -1,35 +1,45 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Installer\Providers;
 
+use Flute\Core\Contracts\RequestBootableInterface;
 use Flute\Core\Modules\Installer\Services\InstallerConfig;
-use Flute\Core\Modules\Installer\Services\InstallerView;
+use Flute\Core\Modules\Installer\Services\InstallerPage;
 use Flute\Core\Modules\Installer\Services\SystemConfiguration;
 use Flute\Core\Modules\Installer\Services\SystemRequirements;
 use Flute\Core\Support\AbstractServiceProvider;
-use Flute\Core\Template\Template;
+use Flute\Core\UI\Providers\UIKitServiceProvider;
 use Throwable;
 
-class InstallerServiceProvider extends AbstractServiceProvider
+class InstallerServiceProvider extends AbstractServiceProvider implements RequestBootableInterface
 {
     public function register(\DI\ContainerBuilder $containerBuilder): void
     {
         $containerBuilder->addDefinitions([
             InstallerConfig::class => \DI\autowire(),
-            InstallerView::class => \DI\autowire(),
             SystemRequirements::class => \DI\autowire(),
         ]);
     }
 
-    public function boot(\DI\Container $container): void
+    /**
+     * Entirely request-scoped: it inspects the path and may redirect, so it cannot be
+     * decided once for a process that goes on to serve unrelated requests.
+     */
+    public function bootRequest(\DI\Container $container): void
     {
         if (!is_installed() && !is_cli()) {
-            $currentUrl = (string) url()->current();
-            if (!str_contains($currentUrl, '/install') && !str_contains($currentUrl, '/live')) {
-                die(response()->redirect('/install'));
+            $currentPath = request()->getPathInfo();
+            if (
+                !str_starts_with($currentPath, '/install')
+                && !str_starts_with($currentPath, '/live')
+                // A container is alive before the wizard has run; a redirect would read as a failed probe.
+                && $currentPath !== '/health/live'
+            ) {
+                response()->redirect('/install')->send();
+                exit();
             }
-
-            app()->setLang(config('lang.locale'));
 
             try {
                 $container->get(\Flute\Core\Database\DatabaseConnection::class);
@@ -39,39 +49,24 @@ class InstallerServiceProvider extends AbstractServiceProvider
 
             $template = template();
 
-            $this->registerViewComponents($template);
             $this->registerRoutes();
 
             $template->addNamespace('installer', path('app/Core/Modules/Installer/Resources/views'));
-            $template
-                ->getTemplateAssets()
-                ->getCompiler()
-                ->setImportPaths(path('app/Core/Modules/Installer/Resources/assets/sass'));
+
+            // The kit boots only on an installed site; the wizard borrows its animated logo.
+            $template->addNamespace(UIKitServiceProvider::VIEW_NAMESPACE, path('app/Core/UI/Resources/views'));
+            UIKitServiceProvider::registerCoreComponents($template->getBlade(), [
+                'flute-logo' => 'ui::components.flute-logo',
+            ]);
+            $template->getTemplateAssets()->addImportPath(path('app/Core/Modules/Installer/Resources/assets/sass'));
 
             ( new SystemConfiguration() )->initSystem();
+
+            // The wizard's own language, so an error inside it speaks the same one.
+            app()->setLang($container->get(InstallerPage::class)->language());
         }
     }
 
-    protected function registerViewComponents(Template $template): void
-    {
-        $componentsDir = path('app/Core/Modules/Installer/Resources/views/components');
-
-        if (is_dir($componentsDir)) {
-            $componentFiles = $template->getBladeFiles($componentsDir);
-
-            foreach ($componentFiles as $componentFile) {
-                $relativePath = str_replace([$componentsDir . DIRECTORY_SEPARATOR, '.blade.php'], '', $componentFile);
-                $alias = str_replace(DIRECTORY_SEPARATOR, '.', $relativePath);
-
-                $componentView = 'Core.Modules.Installer.Resources.views.components.' . $alias;
-                $template->getBlade()->compiler()->component($componentView, $alias);
-            }
-        }
-    }
-
-    /**
-     * Register installer routes
-     */
     protected function registerRoutes(): void
     {
         router()->registerAttributeRoutes(

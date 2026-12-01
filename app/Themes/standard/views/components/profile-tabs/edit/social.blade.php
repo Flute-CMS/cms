@@ -1,103 +1,73 @@
 @if (sizeof($socials) > 0)
-    <div class="social-cards">
-        @foreach ($socials as $network)
-            @php
-                $userNetwork = $user->hasSocialNetwork($network->key)
-                    ? $user->getSocialNetwork($network->key)
-                    : null;
-                $isLinked = $userNetwork !== null;
+    <section class="us-group us-connections">
+        <header class="us-group__head">
+            <h3 class="us-group__title">{{ __('profile.edit.social.login_title') }}</h3>
+            <p class="us-group__desc">{{ __('profile.edit.social.login_description') }}</p>
+        </header>
 
-                $socialUrl = null;
-                $photoUrl = null;
-
-                if ($isLinked) {
-                    $socialUrl = $userNetwork->url;
-                    if ($network->key === 'Discord' && !empty($userNetwork->value)) {
+        <ul class="us-conn-list" role="list">
+            @foreach ($socials as $network)
+                @php
+                    $userNetwork = $user->hasSocialNetwork($network->key) ? $user->getSocialNetwork($network->key) : null;
+                    $socialUrl = \Flute\Core\Support\UrlSupport::isHref((string) $userNetwork?->url) ? $userNetwork->url : null;
+                    if ($userNetwork && $network->key === 'Discord' && !empty($userNetwork->value)) {
                         $socialUrl = 'https://discord.com/users/' . $userNetwork->value;
                     }
+                    $photoUrl = $userNetwork?->getAdditional()['photoUrl'] ?? null;
+                    $networkName = __($network->key);
+                @endphp
 
-                    $additional = $userNetwork->getAdditional();
-                    if (!empty($additional['photoUrl'])) {
-                        $photoUrl = $additional['photoUrl'];
-                    }
-                }
-            @endphp
+                <li class="us-conn {{ $userNetwork ? 'is-linked' : '' }}">
+                    <span class="us-conn__mark" aria-hidden="true"><x-icon path="{{ $network->icon }}" /></span>
 
-            <div class="social-card {{ $isLinked ? 'social-card--linked' : '' }}">
-                <div class="social-card__header">
-                    <div class="social-card__identity">
-                        <div class="social-card__avatar">
-                            @if ($photoUrl)
-                                <img src="{{ $photoUrl }}" alt="{{ $userNetwork->name }}" loading="lazy"
-                                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-                                <span class="social-card__avatar-fallback" style="display:none;">
-                                    <x-icon path="{{ $network->icon }}" />
+                    <div class="us-conn__body">
+                        <span class="us-conn__name">{{ $networkName }}</span>
+                        @if ($userNetwork)
+                            <div class="us-conn__meta">
+                                <span class="us-conn__who">
+                                    @if ($photoUrl)
+                                        <img src="{{ $photoUrl }}" alt="" loading="lazy" data-img-error="remove">
+                                    @endif
+                                    {{ __('profile.edit.social.linked_as') }}
+                                    @if ($socialUrl)
+                                        <a href="{{ $socialUrl }}" target="_blank" rel="noopener noreferrer"
+                                            aria-label="{{ __('profile.visit_social', ['network' => $networkName]) }}">{{ $userNetwork->name ?: $networkName }}</a>
+                                    @else
+                                        <b>{{ $userNetwork->name ?: $networkName }}</b>
+                                    @endif
                                 </span>
-                            @else
-                                <span class="social-card__avatar-fallback">
-                                    <x-icon path="{{ $network->icon }}" />
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="social-card__info">
-                            <div class="social-card__name-row">
-                                <span class="social-card__name">{{ __($network->key) }}</span>
-                                <span class="social-card__badge {{ $isLinked ? 'social-card__badge--linked' : '' }}">
-                                    {{ __($isLinked ? 'profile.edit.social.linked' : 'profile.edit.social.not_linked') }}
-                                </span>
+                                <x-wire.form surface="profile.edit" action="changeVisibility" class="us-conn__visibility">
+                                    <input type="hidden" name="socialKey" value="{{ $network->key }}">
+                                    <span>{{ __($userNetwork->hidden ? 'profile.edit.social.hidden' : 'profile.edit.social.visible') }}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <button type="submit" class="us-conn__textbtn">
+                                        {{ __($userNetwork->hidden ? 'profile.edit.social.show' : 'profile.edit.social.hide') }}
+                                    </button>
+                                </x-wire.form>
                             </div>
-
-                            @if ($isLinked)
-                                <div class="social-card__details">
-                                    @if ($userNetwork->name)
-                                        <span class="social-card__display-name">{{ $userNetwork->name }}</span>
-                                    @endif
-                                    @if ($userNetwork->linkedAt)
-                                        <span class="social-card__linked-at">
-                                            {{ __('profile.edit.social.linked_at', ['date' => $userNetwork->linkedAt->format('d.m.Y')]) }}
-                                        </span>
-                                    @endif
-                                </div>
-                            @endif
-                        </div>
+                        @else
+                            <span class="us-conn__meta">{{ __('profile.edit.social.not_linked') }}</span>
+                        @endif
                     </div>
 
-                    @if ($isLinked && $socialUrl)
-                        <a href="{{ $socialUrl }}" target="_blank" rel="noopener noreferrer"
-                            class="social-card__external" data-tooltip="{{ __('profile.visit_social', ['network' => __($network->key)]) }}">
-                            <x-icon path="ph.regular.arrow-square-out" />
-                        </a>
-                    @endif
-                </div>
-
-                <div class="social-card__footer">
-                    @if ($isLinked)
-                        <div class="social-card__visibility">
-                            <x-fields.toggle name="change-visibility-{{ $network->key }}" yoyo:post="changeVisibility"
-                                yoyo:val.social-key="{{ $network->key }}" yoyo:on="change delay:200ms"
-                                checked="{{ !$userNetwork->hidden }}"
-                                label="{{ __($userNetwork->hidden ? 'profile.edit.social.hidden' : 'profile.edit.social.visible') }}" />
-                        </div>
-
-                        <button class="social-card__unlink" yoyo:post="removeSocial"
-                            hx-flute-confirm="{{ __('profile.edit.social.unlink_description') }}"
-                            hx-flute-confirm-type="error" hx-trigger="confirmed"
-                            yoyo:val.social-key="{{ $network->key }}">
-                            <x-icon path="ph.regular.link-break" />
-                            {{ __('profile.edit.social.unlink') }}
-                        </button>
-                    @else
-                        <x-button type="outline-primary" size="small"
-                            data-connect="{{ url('profile/social/bind/' . $network->key) }}?popup=1">
-                            <x-icon path="ph.regular.plug" />
-                            {{ __('profile.edit.social.connect') }}
-                        </x-button>
-                    @endif
-                </div>
-            </div>
-        @endforeach
-    </div>
-@else
-    <h5 class="text-muted mt-4">{{ __('profile.edit.social.no_socials') }}</h5>
+                    <div class="us-conn__action">
+                        @if ($userNetwork)
+                            <x-wire.form surface="profile.edit" action="removeSocial"
+                                confirm="{{ __('profile.edit.social.unlink_confirm', ['network' => $networkName]) }}">
+                                <input type="hidden" name="socialKey" value="{{ $network->key }}">
+                                <x-button type="ghost" size="small" class="w-auto us-conn__unlink" submit>
+                                    {{ __('profile.edit.social.unlink') }}
+                                </x-button>
+                            </x-wire.form>
+                        @else
+                            <x-button type="tertiary" size="small" class="w-auto"
+                                data-connect="{{ url('profile/social/bind/' . $network->key) }}?popup=1">
+                                {{ __('profile.edit.social.connect') }}
+                            </x-button>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    </section>
 @endif

@@ -1,4 +1,3 @@
-// Margin and padding
 $spacing-values: 0, 0.25rem, 0.5rem, 1rem, 1.5rem;
 $directions: l, r, t, b, x, y;
 $properties: margin, padding;
@@ -10,26 +9,162 @@ $gap-properties: gap, row-gap, column-gap;
 
 @mixin media($breakpoint) {
     @if $breakpoint ==mobile {
-        @media (max-width: 767px) {
-            @content;
-        }
+        @media (max-width: 767px) { @content; }
     }
-
     @else if $breakpoint ==tablet {
-        @media (min-width: 768px) and (max-width: 1023px) {
-            @content;
-        }
+        @media (min-width: 768px) and (max-width: 1023px) { @content; }
     }
-
     @else if $breakpoint ==pc {
-        @media (min-width: 1024px) {
-            @content;
-        }
+        @media (min-width: 1024px) { @content; }
+    }
+    @else if $breakpoint ==sm {
+        @media (min-width: 640px) { @content; }
+    }
+    @else if $breakpoint ==md {
+        @media (min-width: 768px) { @content; }
+    }
+    @else if $breakpoint ==lg {
+        @media (min-width: 1024px) { @content; }
+    }
+    @else if $breakpoint ==xl {
+        @media (min-width: 1280px) { @content; }
+    }
+    @else if $breakpoint ==2xl {
+        @media (min-width: 1536px) { @content; }
+    }
+    @else if $breakpoint ==max-sm {
+        @media (max-width: 639px) { @content; }
+    }
+    @else if $breakpoint ==max-md {
+        @media (max-width: 767px) { @content; }
+    }
+    @else if $breakpoint ==max-lg {
+        @media (max-width: 1023px) { @content; }
     }
 }
 
-@mixin transition($properties: all, $duration: var(--transition), $timing: ease-out) {
-    transition: $properties $duration $timing;
+// transition(color, background-color) — each named property on the motion tokens. No argument
+// (or the old `all`) means the paint-and-transform set, never `all`.
+@mixin transition($properties...) {
+    @if length($properties) == 0 or nth($properties, 1) == all {
+        $properties: (color, background-color, border-color, opacity, box-shadow, transform);
+    }
+    $list: ();
+    @each $property in $properties {
+        $list: append($list, $property var(--motion-duration-moderate) var(--motion-ease-standard), comma);
+    }
+    transition: $list;
+}
+
+@mixin text($size: null, $weight: null, $leading: null, $tracking: null) {
+    @if $size    { font-size: $size; }
+    @if $weight  { font-weight: $weight; }
+    @if $leading { line-height: $leading; }
+    @if $tracking { letter-spacing: $tracking; }
+}
+
+@mixin surface($level: 1) {
+    @if $level == 1 {
+        background-color: var(--surface-1);
+        border: 1px solid var(--border-subtle);
+    }
+    @else if $level == 2 {
+        background-color: var(--surface-2);
+        border: 1px solid var(--border-subtle);
+    }
+    @else if $level == 3 {
+        background-color: var(--surface-3);
+        border: 1px solid var(--border-default);
+    }
+    @else if $level == overlay {
+        background-color: var(--surface-overlay);
+        backdrop-filter: saturate(150%) blur(var(--blur-amount));
+        -webkit-backdrop-filter: saturate(150%) blur(var(--blur-amount));
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-popover);
+    }
+}
+
+@mixin focus-ring($variant: default) {
+    outline: none;
+    // Focus is neutral; `accent` stays accepted for old callers and maps to the default ring.
+    @if $variant == error {
+        box-shadow: var(--shadow-focus-error);
+    }
+    @else {
+        box-shadow: var(--shadow-focus);
+    }
+}
+
+@mixin safe-area($sides: all, $extra: 0px) {
+    @if $sides == all or index($sides, top) {
+        padding-top: calc(var(--safe-top) + #{$extra});
+    }
+    @if $sides == all or index($sides, bottom) {
+        padding-bottom: calc(var(--safe-bottom) + #{$extra});
+    }
+    @if $sides == all or index($sides, left) {
+        padding-left: calc(var(--safe-left) + #{$extra});
+    }
+    @if $sides == all or index($sides, right) {
+        padding-right: calc(var(--safe-right) + #{$extra});
+    }
+}
+
+@mixin flow($space: var(--space-4)) {
+    > * + * {
+        margin-block-start: $space;
+    }
+}
+
+@mixin clamp-lines($lines: 2) {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+// Readable pill from any user-picked colour: hue and capped chroma survive, lightness is pinned per theme so the label clears 4.5:1.
+// $var is the custom property holding the colour. Browsers without relative
+// colour syntax keep the color-mix line.
+@mixin tint-pill($var) {
+    color: color-mix(in oklab, var(#{$var}) 45%, var(--text));
+    color: #{'oklch(from var(' + $var + ') 0.44 min(c, 0.13) h)'};
+    background: color-mix(in srgb, var(#{$var}) 16%, transparent);
+
+    :root[data-theme='dark'] &,
+    [data-theme='dark'] & {
+        color: #{'oklch(from var(' + $var + ') 0.86 min(c, 0.12) h)'};
+    }
+}
+
+@mixin motion-safe {
+    @media (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+@mixin motion-reduce {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
+    }
+}
+
+@mixin sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+@function z($key) {
+    @return var(--z-#{$key});
 }
 
 @each $align in $text-alignments {
@@ -38,7 +173,6 @@ $gap-properties: gap, row-gap, column-gap;
     }
 }
 
-// Margin and padding. e.g. mt-2, pb-2, px-2, py-2
 @each $property in $properties {
     @each $direction in $directions {
         @for $i from 0 through length($spacing-values) - 1 {

@@ -1,24 +1,32 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Controllers;
 
-use DateTime;
-use Flute\Core\Database\Entities\SocialNetwork;
-use Flute\Core\Database\Entities\UserSocialNetwork;
+use Flute\Core\Exceptions\SocialBindException;
 use Flute\Core\Exceptions\SocialNotFoundException;
 use Flute\Core\Exceptions\UserNotFoundException;
+use Flute\Core\Http\CspNonce;
+use Flute\Core\Router\Annotations\Get;
+use Flute\Core\Router\Annotations\Middleware;
+use Flute\Core\Router\Annotations\Route;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
+use Flute\Core\Support\LocalReturn;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
+#[Route('/profile/social/')]
+#[Middleware(['auth', 'site_mode:profile'])]
 class ProfileSocialBindController extends BaseController
 {
-    /**
-     * Shows the social network binding page.
-     */
+    #[Get('bind/{provider}', name: 'profile.social.bind')]
     public function bindSocial(FluteRequest $fluteRequest, string $provider): Response
     {
+        // A page that links straight here (to grant a scope again) is returned to, as from the settings.
+        LocalReturn::remember($fluteRequest->input('return'));
+
         try {
             social()->bindSocialNetwork(user()->getCurrentUser(), ucfirst($provider));
 
@@ -27,6 +35,8 @@ class ProfileSocialBindController extends BaseController
             return $this->socialError(__('auth.errors.user_not_found'));
         } catch (SocialNotFoundException $e) {
             return $this->socialError(__('auth.errors.social_not_found'));
+        } catch (SocialBindException $e) {
+            return $this->socialError($e->getMessage());
         } catch (Throwable $e) {
             logs()->error($e);
 
@@ -38,94 +48,6 @@ class ProfileSocialBindController extends BaseController
         }
     }
 
-    /**
-     * Unbinds the social network from the user's profile.
-     */
-    public function unbindSocial(FluteRequest $fluteRequest, string $provider): Response
-    {
-        $socialNetworkEntity = SocialNetwork::findOne(['key' => $provider]);
-
-        if (!$socialNetworkEntity) {
-            return redirect()->back()->withErrors(t('profile.errors.social_not_connected'));
-        }
-
-        $socialNetwork = UserSocialNetwork::findOne([
-            'user_id' => user()->id,
-            'socialNetwork_id' => $socialNetworkEntity->id,
-        ]);
-
-        $countSocialNetworks = UserSocialNetwork::query()->where(['user_id' => user()->id])->count();
-
-        if (!$socialNetwork) {
-            return redirect()->back()->withErrors(t('profile.errors.social_not_connected'));
-        }
-
-        if ($socialNetwork->socialNetwork === null) {
-            return redirect()->back()->withErrors(t('profile.errors.social_not_connected'));
-        }
-
-        if ($countSocialNetworks === 1 && !$socialNetwork->user->password) {
-            return redirect()->back()->withErrors(t('profile.errors.social_only_one'));
-        }
-
-        $lastLinked = $socialNetwork->linkedAt;
-        $now = new DateTime();
-
-        if (
-            $socialNetwork->socialNetwork?->cooldownTime > 0 && (
-                $lastLinked
-                && ( $now->getTimestamp() - $lastLinked->getTimestamp() )
-                < $socialNetwork->socialNetwork?->cooldownTime
-            )
-        ) {
-            return redirect()->back()->withErrors(t('profile.errors.social_delay'));
-        }
-
-        transaction($socialNetwork, 'delete')->run();
-
-        if ($provider === 'Discord') {
-            app()->get(DiscordService::class)->clearRoles(user()->getCurrentUser());
-        }
-
-        return redirect()->back()->with('success', t('profile.s_social.social_disconnected'));
-    }
-
-    /**
-     * Hides the social network in the user's profile.
-     */
-    public function hideSocial(FluteRequest $fluteRequest, string $provider): Response
-    {
-        try {
-            $this->throttle('profile_change_hide_social');
-        } catch (Throwable $e) {
-            return $this->error(__('auth.too_many_requests'));
-        }
-
-        $socialNetworkEntity = SocialNetwork::findOne(['key' => $provider]);
-
-        if (!$socialNetworkEntity) {
-            return redirect()->back()->withErrors(t('profile.errors.social_not_connected'));
-        }
-
-        $socialNetwork = UserSocialNetwork::findOne([
-            'user_id' => user()->id,
-            'socialNetwork_id' => $socialNetworkEntity->id,
-        ]);
-
-        if ($socialNetwork === null) {
-            return redirect()->back()->withErrors(t('profile.errors.social_not_connected'));
-        }
-
-        $socialNetwork->hidden = !$socialNetwork->hidden;
-
-        transaction($socialNetwork)->run();
-
-        return $this->success();
-    }
-
-    /**
-     * Returns an error response for social network authorization.
-     */
     protected function socialError(string $error): Response
     {
         $redirectUrl = redirect('/profile/settings?tab=social')->getTargetUrl();
@@ -134,7 +56,9 @@ class ProfileSocialBindController extends BaseController
         $origin = json_encode(request()->getSchemeAndHttpHost());
 
         return response()->make(
-            "<script>if (window.opener) { window.opener.postMessage('authorization_error:' + "
+            '<script'
+            . CspNonce::attribute()
+            . ">if (window.opener) { window.opener.postMessage('authorization_error:' + "
             . $errorJs
             . ', '
             . $origin
@@ -143,24 +67,43 @@ class ProfileSocialBindController extends BaseController
             . '); window.location = '
             . $redirectUrlJs
             . '; }</script>',
+            200,
+            ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
         );
     }
 
-    /**
-     * Returns a successful response for social network authorization.
-     */
     protected function socialSuccess(): Response
     {
-        $redirectUrl = redirect('/profile/settings?tab=social')->getTargetUrl();
-        $redirectUrlJs = json_encode($redirectUrl, JSON_UNESCAPED_SLASHES);
+        $back = LocalReturn::pull();
+        $redirectUrl = redirect($back ?? '/profile/settings?tab=social')->getTargetUrl();
+        $redirectUrlJs = json_encode($redirectUrl, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
         $origin = json_encode(request()->getSchemeAndHttpHost());
 
+        if ($back !== null) {
+            // The page that sent the visitor here asked to be returned to: the opener goes there too.
+            return response()->make(
+                '<script'
+                . CspNonce::attribute()
+                . '>if (window.opener) { window.opener.location = '
+                . $redirectUrlJs
+                . '; window.close(); } else { window.location = '
+                . $redirectUrlJs
+                . '; }</script>',
+                200,
+                ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
+            );
+        }
+
         return response()->make(
-            "<script>if (window.opener) { window.opener.postMessage('authorization_success', "
+            '<script'
+            . CspNonce::attribute()
+            . ">if (window.opener) { window.opener.postMessage('authorization_success', "
             . $origin
             . '); window.close(); } else { window.location = '
             . $redirectUrlJs
             . '; }</script>',
+            200,
+            ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
         );
     }
 }

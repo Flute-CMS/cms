@@ -1,19 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ModulesManager;
 
 use Symfony\Component\Finder\Exception\DirectoryNotFoundException;
+use Symfony\Component\Finder\Finder;
 
-/**
- * Класс ModuleFinder отвечает за поиск всех модулей и их JSON файлов.
- */
 class ModuleFinder
 {
     /**
-     * Получает module.json файл из каждого модуля в указанном пути модулей.
-     *
-     * @param string $modulesPath Путь к директории с модулями.
-     * @return array Массив, где ключ - это имя модуля, а значение - путь к JSON файлу модуля.
+     * @return array<string, string> module name => path to module.json
      */
     public static function getAllJson(string $modulesPath): array
     {
@@ -31,7 +28,8 @@ class ModuleFinder
         }
 
         foreach ($items as $item) {
-            if ($item === '.' || $item === '..' || $item === '.disabled') {
+            // Hidden names are never module keys: `.disabled`, and an update being swapped in.
+            if (str_starts_with($item, '.')) {
                 continue;
             }
 
@@ -40,7 +38,6 @@ class ModuleFinder
                 continue;
             }
 
-            // Fast path: module.json is expected in module root.
             $jsonPath = $moduleDir . DIRECTORY_SEPARATOR . 'module.json';
             if (is_file($jsonPath)) {
                 $real = realpath($jsonPath);
@@ -49,15 +46,19 @@ class ModuleFinder
                 continue;
             }
 
-            // Fallback: handle rare cases where archive/unpack adds an extra wrapper directory.
-            // Keep it shallow to avoid expensive recursive scans on every subdirectory.
+            // Archives may add a wrapper directory; depth 1 only, since a recursive scan per module is too slow.
             try {
-                $jsonFinder = finder();
-                $jsonFinder->files()->name('module.json')->in($moduleDir)->depth('== 1');
+                $found = (new Finder())
+                    ->files()
+                    ->name('module.json')
+                    ->in($moduleDir)
+                    ->depth('== 1')
+                    ->getIterator();
+                // A Finder iterator applies its filters on rewind(): valid() before it reports nothing.
+                $found->rewind();
 
-                $iterator = $jsonFinder->getIterator();
-                if ($iterator->valid()) {
-                    $allModules[$item] = $iterator->current()->getRealPath();
+                if ($found->valid()) {
+                    $allModules[$item] = $found->current()->getRealPath();
                 }
             } catch (DirectoryNotFoundException) {
                 continue;
@@ -67,9 +68,6 @@ class ModuleFinder
         return $allModules;
     }
 
-    /**
-     * Get module json file
-     */
     public static function getModuleJson(string $jsonPath): string
     {
         if (!is_file($jsonPath)) {

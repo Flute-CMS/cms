@@ -1,0 +1,13 @@
+# -----------------------------------------------------------------------------
+# Flute CMS — overlay that publishes HTTPS on a standalone host.
+#
+# docker/scripts/ssl-issue.sh adds it to COMPOSE_FILE in .env after the first
+# certificate is issued: nginx listens on :443 only while a certificate is
+# there (docker/nginx/listen.sh), so the base file publishes :80 alone and a host
+# whose :443 is taken still starts the site.
+# -----------------------------------------------------------------------------
+
+services:
+  php:
+    ports:
+      - "${HTTPS_PORT:-443}:443"

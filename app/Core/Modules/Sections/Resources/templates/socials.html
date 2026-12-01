@@ -1,0 +1,11 @@
+<div class="fs-socials__inner">
+  {{#has_head}}<header class="fs-head fs-socials__head">
+    {{#eyebrow}}<p class="fs-head__eyebrow" data-fs-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+    {{#title}}<h2 class="fs-head__title fs-socials__title" data-fs-slot="title">{{title}}</h2>{{/title}}
+    {{#subtitle}}<p class="fs-head__subtitle fs-socials__subtitle" data-fs-slot="text">{{subtitle}}</p>{{/subtitle}}
+  </header>{{/has_head}}
+  {{#has_socials}}<div class="fs-socials__list" data-fs-slot="items">
+    {{#socials}}<a class="fs-socials__link {{brand}} {{icon_class}}" href="{{url}}" target="_blank" rel="noopener" aria-label="{{name}}">{{#icon}}<i data-icon="{{icon}}" aria-hidden="true"></i>{{/icon}}{{#show_labels}}<span class="fs-socials__text"><span class="fs-socials__name">{{name}}</span> <span class="fs-socials__handle">{{handle}}</span></span>{{/show_labels}}</a>
+    {{/socials}}
+  </div>{{/has_socials}}
+</div>

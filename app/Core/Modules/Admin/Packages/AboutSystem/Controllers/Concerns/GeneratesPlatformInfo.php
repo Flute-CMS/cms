@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use Flute\Admin\Packages\AboutSystem\Helpers\AboutSystemHelper;
@@ -55,23 +57,6 @@ trait GeneratesPlatformInfo
             $driverName = str_replace(['Driver', 'Cycle\\Database\\Driver\\'], '', $driver);
 
             $lines[] = $this->formatKeyValue('Driver', $driverName);
-
-            $connInfo = $dbConfig->connection ?? null;
-            $host = 'N/A';
-            $dbName = $dbConfig->database ?? 'N/A';
-
-            if (is_string($connInfo)) {
-                $host = $connInfo;
-            } elseif (is_object($connInfo)) {
-                $host = $connInfo->host ?? 'N/A';
-
-                if (isset($connInfo->port)) {
-                    $host .= ':' . $connInfo->port;
-                }
-
-                $dbName = $connInfo->database ?? $dbName;
-            }
-
             $lines[] = $this->formatKeyValue('Host', '***');
             $lines[] = $this->formatKeyValue('Database', '***');
 
@@ -123,7 +108,7 @@ trait GeneratesPlatformInfo
         try {
             $composerLock = path('composer.lock');
             if (file_exists($composerLock)) {
-                $lockData = json_decode(file_get_contents($composerLock), true);
+                $lockData = json_decode(file_get_contents($composerLock) ?: '{}', true);
 
                 if (!empty($lockData['packages'])) {
                     $lines[] = '';
@@ -208,7 +193,7 @@ trait GeneratesPlatformInfo
             'app.steam_api',
             'app.mode',
             'app.tips',
-            'cache.default',
+            'cache.driver',
             'database.default',
             'logging.default',
             'logging.level',

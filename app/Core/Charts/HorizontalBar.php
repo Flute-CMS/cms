@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Charts;
 
 use Flute\Core\Charts\Contracts\MustAddComplexData;
@@ -13,7 +15,7 @@ class HorizontalBar extends FluteChart implements MustAddComplexData
     {
         parent::__construct();
         $this->type = 'bar';
-        $this->horizontal = json_encode(['horizontal' => true]);
+        $this->horizontal = json_encode(['horizontal' => true], JSON_THROW_ON_ERROR);
     }
 
     public function addBar(string $name, array $data): HorizontalBar

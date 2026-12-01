@@ -1,96 +1,333 @@
-﻿.dropzone-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: var(--blurred-background);
-    z-index: 2000;
+// Upload modal styles. Motion is transform and opacity only.
+.flute-archive-upload {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.4s ease, visibility 0.4s ease;
-    backdrop-filter: blur(10px);
-    pointer-events: none;
+    flex-direction: column;
+    gap: 12px;
 
-    &.active {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: all;
-
-        .dropzone-overlay__content {
-            transform: translateY(0);
-            opacity: 1;
-        }
+    &__input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
     }
 
-    &__content {
-        padding: var(--space-xl);
-        text-align: center;
-        max-width: 31.25rem;
-        width: 100%;
-        transform: translateY(-20px);
-        opacity: 0;
-        transition:
-            transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-            opacity 0.4s ease,
-            background-color 0.3s ease,
-            border-color 0.3s ease,
-            box-shadow 0.3s ease;
+    &__drop {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        pointer-events: none;
+        gap: 6px;
+        width: 100%;
+        min-height: 168px;
+        padding: 28px 20px;
+        border: 0;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-fill);
+        color: var(--fui-text);
+        font: inherit;
+        text-align: center;
+        cursor: pointer;
 
-        .dropzone-icon {
-            font-size: calc(var(--h1) * 1.8);
-            color: var(--accent);
-            animation: float 3s ease-in-out infinite;
+        > svg {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 4px;
+            color: var(--fui-muted);
+        }
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &.is-dragover &__drop,
+    &.is-dragover &__file {
+        background: var(--ui-color-fill-hover);
+        box-shadow: inset 0 0 0 1px var(--fui-accent);
+    }
+
+    &__drop-title {
+        font-size: .9375rem;
+        font-weight: 550;
+    }
+
+    &__hint {
+        font-size: .8125rem;
+        color: var(--fui-muted);
+    }
+
+    &__file {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 6px 6px 6px 14px;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-fill);
+
+        > svg {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            color: var(--fui-muted);
+        }
+    }
+
+    &__file-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        font-size: .875rem;
+        font-weight: 550;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__file-size {
+        flex: none;
+        font-size: .8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--fui-muted);
+    }
+
+    &__remove {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: transparent;
+        color: var(--fui-muted);
+        cursor: pointer;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+            color: var(--fui-text);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &__field-error {
+        margin: -4px 0 0;
+        font-size: .8125rem;
+        color: var(--fui-danger);
+    }
+
+    &__steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: .875rem;
+        color: var(--fui-muted);
+
+        &[data-step-state="current"] {
+            font-weight: 550;
+            color: var(--fui-text);
+        }
+
+        &[data-step-state="done"] {
+            color: var(--fui-text);
+        }
+
+        &[data-step-state="failed"] {
+            color: var(--fui-danger);
+        }
+    }
+
+    &__mark {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 16px;
+        height: 16px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 2px;
+            border: 1.5px solid var(--ui-line-strong);
+            border-radius: 50%;
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &__mark-done,
+    &__mark-failed {
+        display: none;
+    }
+
+    [data-step-state="current"] &__mark::before {
+        border-color: var(--ui-line-strong);
+        border-top-color: var(--fui-accent);
+        animation: flute-archive-spin 0.8s linear infinite;
+    }
+
+    [data-step-state="done"] &__mark,
+    [data-step-state="failed"] &__mark {
+        &::before {
+            content: none;
+        }
+    }
+
+    [data-step-state="done"] &__mark-done {
+        display: contents;
+        color: var(--fui-success);
+    }
+
+    [data-step-state="failed"] &__mark-failed {
+        display: contents;
+        color: var(--fui-danger);
+    }
+
+    &__track {
+        flex: 1 1 auto;
+        height: 4px;
+        min-width: 40px;
+        overflow: hidden;
+        border-radius: var(--fui-radius-pill);
+        background: var(--ui-color-fill);
+
+        > span {
             display: block;
-            margin: 0 auto;
-            transition: color 0.3s ease, transform 0.3s ease;
+            height: 100%;
+            background: var(--fui-accent);
+            transform: scaleX(0);
+            transform-origin: left center;
+            transition: transform var(--dur-2) var(--ease-out);
         }
+    }
 
-        h3 {
-            font-size: var(--h3);
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-md);
-            color: var(--text);
-            font-weight: 600;
-            transition: color 0.3s ease;
-            line-height: 1.4;
+    [data-step-state="done"] &__track,
+    [data-step-state="failed"] &__track,
+    [data-step-state="done"] &__percent,
+    [data-step-state="failed"] &__percent {
+        visibility: hidden;
+    }
+
+    &__percent {
+        flex: none;
+        min-width: 3.5ch;
+        font-size: .8125rem;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        color: var(--fui-muted);
+    }
+
+    &__done {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 4px 0;
+
+        > svg {
+            flex: none;
+            width: 20px;
+            height: 20px;
+            margin-top: 1px;
+            color: var(--fui-success);
         }
+    }
 
-        p {
-            margin-bottom: var(--space-md);
-            color: var(--text-500);
-            font-size: var(--p);
-            transition: color 0.3s ease;
-            text-align: center;
+    &__done-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--fui-text);
+    }
+
+    &__done-text {
+        margin: 2px 0 0;
+        font-size: .875rem;
+        color: var(--fui-muted);
+
+        &:empty {
+            display: none;
         }
     }
 }
 
-@keyframes progress-animation {
-    0% {
-        background-position: 0 0;
+.flute-archive-upload__footer {
+    justify-content: flex-end;
+}
+
+// State toggles use [hidden]; the overlay styles by id, so these rules need the same anchor to win.
+#flute-admin-overlay :is(.flute-archive-upload, .flute-archive-upload__footer) [hidden] {
+    display: none;
+}
+
+.flute-archive-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: color-mix(in srgb, var(--ui-tone-0) 72%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out);
+
+    &.is-on {
+        opacity: 1;
     }
-    100% {
-        background-position: 1rem 0;
+
+    &__text {
+        margin: 0;
+        padding: 14px 20px;
+        border-radius: var(--fui-radius);
+        background: var(--ui-tone-3);
+        box-shadow: var(--ui-elev-float), inset 0 0 0 1px var(--fui-accent);
+        font-size: .9375rem;
+        font-weight: 550;
+        color: var(--fui-text);
+        transform: scale(var(--pop-scale));
+        transition: transform var(--dur-2) var(--ease-out);
+    }
+
+    &.is-on &__text {
+        transform: none;
     }
 }
 
-@keyframes float {
-    0% {
-        transform: translateY(0);
+@keyframes flute-archive-spin {
+    to {
+        transform: rotate(1turn);
     }
-    50% {
-        transform: translateY(-10px);
-    }
-    100% {
-        transform: translateY(0);
-    }
+}
+
+.mp-lines__row dd.mp-lines__stack {
+    flex-direction: column;
+    gap: 4px;
 }

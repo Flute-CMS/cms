@@ -1,0 +1,125 @@
+<?php
+
+return [
+    'title' => 'Weiterleitungen',
+    'description' => 'Eine Seite wurde verschoben oder umbenannt? Leite Besucher und Suchmaschinen von der alten Adresse auf die neue weiter.',
+    'fields' => [
+        'status_code' => [
+            'label' => 'Wie lange',
+            'temporary' => 'Temporär',
+            'permanent' => 'Dauerhaft',
+            'help' => 'Dauerhaft signalisiert Suchmaschinen, dass die Seite endgültig umgezogen ist, und überträgt ihr Ranking. Temporär, wenn du später zurückwechseln willst.',
+        ],
+        'conditions_toggle' => 'Nur in bestimmten Fällen (Bedingungen)',
+        'from_url' => [
+            'label' => 'Alte Adresse',
+            'placeholder' => '/alte-seite',
+            'help' => 'Der Pfad, von dem weitergeleitet wird, z. B. /alte-seite. Nach ? steht ein + für ein Leerzeichen; schreibe ein Pluszeichen als %2B.',
+        ],
+        'to_url' => [
+            'label' => 'Neue Adresse',
+            'placeholder' => '/neue-seite',
+            'help' => 'Ein Pfad auf dieser Website oder eine vollständige externe Adresse',
+        ],
+        'conditions' => [
+            'label' => 'Bedingungen',
+        ],
+        'condition_type' => [
+            'label' => 'Typ',
+        ],
+        'condition_operator' => [
+            'label' => 'Operator',
+        ],
+        'condition_value' => [
+            'label' => 'Wert',
+            'placeholder' => 'Zu vergleichender Wert',
+        ],
+        'condition_name' => [
+            'label' => 'Name',
+            'placeholder' => 'Header / Cookie / Parameter',
+        ],
+    ],
+    'condition_types' => [
+        'ip' => 'IP-Adresse',
+        'cookie' => 'Cookie',
+        'referer' => 'Referer',
+        'request_method' => 'HTTP-Methode',
+        'user_agent' => 'User-Agent',
+        'header' => 'HTTP-Header',
+        'lang' => 'Sprache',
+        'query' => 'Query-Parameter',
+    ],
+    'operators' => [
+        'equals' => 'Gleich',
+        'not_equals' => 'Nicht gleich',
+        'contains' => 'Enthält',
+        'not_contains' => 'Enthält nicht',
+    ],
+    'conditions' => [
+        'help' => 'Die Weiterleitung greift, wenn eine beliebige Gruppe zutrifft. Jede Bedingung braucht einen Wert.',
+        'empty' => 'Keine Bedingungen, daher greift die Weiterleitung immer.',
+        'group_title' => 'Alle diese müssen zutreffen',
+        'always' => 'Immer',
+        'and' => 'und',
+        'or' => 'oder',
+        'groups' => ':count Gruppen',
+    ],
+    'buttons' => [
+        'add' => 'Weiterleitung hinzufügen',
+        'edit' => 'Bearbeiten',
+        'delete' => 'Löschen',
+        'add_condition_group' => 'Bedingungsgruppe hinzufügen',
+        'add_condition' => 'Bedingung hinzufügen',
+        'remove_condition' => 'Bedingung entfernen',
+        'remove_group' => 'Gruppe entfernen',
+        'clear_cache' => 'Cache leeren',
+    ],
+    'messages' => [
+        'save_success' => 'Weiterleitung gespeichert.',
+        'update_success' => 'Weiterleitung aktualisiert.',
+        'delete_success' => 'Weiterleitung gelöscht.',
+        'not_found' => 'Weiterleitung nicht gefunden.',
+        'cache_cleared' => 'Cache der Weiterleitungen geleert.',
+        'from_url_required' => 'Gib die alte Adresse ein.',
+        'to_url_required' => 'Gib die neue Adresse ein.',
+        'same_urls' => 'Die alte und die neue Adresse dürfen nicht identisch sein.',
+        'condition_incomplete' => 'Fülle den Wert für jede Bedingung aus oder entferne die ungenutzten Zeilen.',
+        'condition_value_invalid' => '«:value» ist kein gültiger Wert für „:type“.',
+        'condition_contradiction' => '„:type“ kann in derselben Gruppe nicht gleichzeitig «:first» und «:second» sein.',
+    ],
+    'tabs' => [
+        'conditional' => 'Mit Bedingungen',
+        'always' => 'Bedingungslos',
+        'issues' => 'Prüfen',
+    ],
+    'status' => [
+        'ok' => 'Aktiv',
+        'relative' => 'Pfad ist nicht absolut',
+        'relative_help' => 'Die Adresse wird wörtlich verglichen, daher trifft ein Pfad ohne führenden Schrägstrich nie zu.',
+        'self' => 'Verweist auf sich selbst',
+        'self_help' => 'Quelle und Ziel sind dieselbe Adresse, was den Browser in eine Schleife schickt.',
+        'duplicate' => 'Wird nie ausgeführt',
+        'duplicate_help' => 'Eine frühere Regel auf derselben Adresse greift bedingungslos, daher wird diese nie erreicht.',
+        'loop' => 'Weiterleitungsschleife',
+        'loop_help' => 'Das Ziel führt zurück zu dieser Adresse.',
+        'shadow' => 'Überschreibt eine Seite',
+        'shadow_help' => 'An dieser Adresse existiert eine echte Seite; die Weiterleitung ersetzt sie bei regulären Besuchen.',
+    ],
+    'empty' => [
+        'title' => 'Noch keine Weiterleitungen',
+        'sub' => 'Seite verschoben oder umbenannt? Eine Weiterleitung leitet Besucher und Suchmaschinen von der alten zur neuen Adresse.',
+        'docs' => 'So funktionieren Weiterleitungen',
+    ],
+    'confirms' => [
+        'delete' => 'Möchtest du diese Weiterleitung wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
+    ],
+    'table' => [
+        'rule' => 'Regel',
+        'conditions' => 'Bedingungen',
+        'status' => 'Status',
+    ],
+    'modal' => [
+        'create_title' => 'Weiterleitung erstellen',
+        'edit_title' => 'Weiterleitung bearbeiten',
+    ],
+];

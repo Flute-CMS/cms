@@ -1,0 +1,183 @@
+{
+    "key": "minecraft",
+    "order": 4,
+    "mods": ["minecraft"],
+    "label": {"ru": "Minecraft", "en": "Minecraft"},
+    "hint": {"ru": "Дружелюбная зелёная тема с пиксельными углами", "en": "Friendly green theme with pixel corners"},
+    "theme": {
+        "preset": "flute.emerald",
+        "fonts": {"body": "onest", "display": "unbounded"},
+        "delta": {
+            "accent": "#5cb338",
+            "accent.foreground": "#0c1a08",
+            "background": {"light": "#f1f5ea", "dark": "#0f1410"},
+            "foreground": {"light": "#17201a", "dark": "#eef3ea"},
+            "surface": {"light": "#ffffff", "dark": "#171f18"},
+            "surface.secondary": {"light": "#e5ecdc", "dark": "#1f2a20"},
+            "muted": {"light": "#5b6a5a", "dark": "#98a796"},
+            "border": {"light": "#d0dac5", "dark": "#2a362b"},
+            "radius.scale": "s",
+            "shape": "stepped",
+            "surface.style": "elevated",
+            "elevation": "soft",
+            "density": "normal",
+            "type.scale": "normal"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": ["home"],
+            "title": {"ru": "Главная", "en": "Home"},
+            "description": {
+                "ru": "Minecraft-сервер для выживания с друзьями: приваты, экономика и ивенты. Копируй адрес и заходи.",
+                "en": "A Minecraft survival server to play with friends: claims, an economy and events. Copy the address and join."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.split",
+                    "settings": {
+                        "title": {"ru": "Строй вместе с друзьями", "en": "Build it with your friends"},
+                        "subtitle": {
+                            "ru": "Выживание с приватами, экономикой и сезонными ивентами. Скопируй адрес и заходи с Java Edition.",
+                            "en": "Survival with land claims, an economy and seasonal events. Copy the address and join from Java Edition."
+                        },
+                        "cta_label": {"ru": "Все миры", "en": "All worlds"},
+                        "cta_url": "@servers",
+                        "image": "assets/img/games/covers/minecraft-600.webp",
+                        "server": "@server"
+                    }
+                },
+                {
+                    "type": "feature-cards",
+                    "settings": {
+                        "title": {"ru": "Зайти за минуту", "en": "Join in a minute"},
+                        "columns": "3",
+                        "cards": [
+                            {
+                                "icon": "sl.linear.download-minimalistic",
+                                "title": {"ru": "Запусти Minecraft", "en": "Launch Minecraft"},
+                                "text": {
+                                    "ru": "Открой Minecraft: Java Edition той версии, что у сервера.",
+                                    "en": "Open Minecraft: Java Edition, the same version as the server."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.add-circle",
+                                "title": {"ru": "Добавь сервер", "en": "Add the server"},
+                                "text": {
+                                    "ru": "Сетевая игра, потом «Добавить сервер». Вставь скопированный адрес.",
+                                    "en": "Multiplayer, then Add Server. Paste the address you copied."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.key",
+                                "title": {"ru": "Заходи в мир", "en": "Enter the world"},
+                                "text": {
+                                    "ru": "Если сервер попросит пароль, зарегистрируйся командой /register.",
+                                    "en": "If the server asks for a password, register with /register."
+                                }
+                            }
+                        ]
+                    },
+                    "variant": "steps"
+                },
+                {
+                    "type": "@servers",
+                    "settings": {
+                        "title": {"ru": "Наши миры", "en": "Our worlds"},
+                        "subtitle": {
+                            "ru": "Онлайн обновляется сам. Нажми на адрес, чтобы скопировать.",
+                            "en": "Player counts update on their own. Click an address to copy it."
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {"ru": "Частые вопросы", "en": "FAQ"},
+                        "open_first": "1",
+                        "items": [
+                            {
+                                "question": {"ru": "Какая версия нужна?", "en": "Which version do I need?"},
+                                "answer": {
+                                    "ru": "Та, что у сервера. Minecraft сам покажет её в списке серверов, если версии не совпадают.",
+                                    "en": "The server's version. Minecraft shows it in the server list when the versions don't match."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Как защитить постройки?", "en": "How do I protect my builds?"},
+                                "answer": {
+                                    "ru": "Поставь приват на участок. Как это сделать, подскажет /help в игре или админы в чате.",
+                                    "en": "Claim your plot. /help in game or the staff in chat will show you how."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Зачем голосовать за сервер?", "en": "Why vote for the server?"},
+                                "answer": {
+                                    "ru": "За каждый голос на мониторинге даём награду в игре, а сервер поднимается в рейтинге.",
+                                    "en": "Every vote on a listing site earns an in-game reward and pushes the server up the rankings."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Есть Bedrock?", "en": "Is there Bedrock?"},
+                                "answer": {
+                                    "ru": "Уточни в сообществе: зависит от того, включён ли вход с Bedrock на сервере.",
+                                    "en": "Ask in the community: it depends on whether Bedrock access is turned on for the server."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": ["rules", "server-rules"],
+            "title": {"ru": "Правила", "en": "Rules"},
+            "description": {
+                "ru": "Правила серверов Minecraft: что можно, что нельзя и какие бывают наказания.",
+                "en": "Minecraft server rules: what's allowed, what isn't, and how we punish."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.quiet",
+                    "settings": {
+                        "title": {"ru": "Правила серверов", "en": "Server rules"},
+                        "subtitle": {
+                            "ru": "Коротко и по делу. Незнание правил от бана не спасает.",
+                            "en": "Short and to the point. Not knowing them won't save you from a ban."
+                        }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Игра</h2><ul><li>Читы, X-ray и моды на преимущество: бан.</li><li>Гриф, воровство из приватов и ловушки у спавна запрещены.</li><li>Дюп и использование багов: бан и откат ресурсов.</li></ul><h2>Общение</h2><ul><li>Без оскорблений, расизма и угроз.</li><li>Не спамь и не флуди капсом.</li><li>Реклама других серверов: бан.</li></ul><h2>Постройки</h2><ul><li>Строй не ближе 50 блоков от чужого привата без согласия соседа.</li><li>Лагающие фермы и машины администрация может отключить.</li></ul>",
+                            "en": "<h2>Gameplay</h2><ul><li>Cheats, X-ray and advantage mods: ban.</li><li>Griefing, stealing from claims and traps at spawn are not allowed.</li><li>Duping and bug abuse: ban and a resource rollback.</li></ul><h2>Communication</h2><ul><li>No insults, racism or threats.</li><li>No spam and no shouting in caps.</li><li>Advertising other servers: ban.</li></ul><h2>Building</h2><ul><li>Don't build within 50 blocks of someone's claim without their okay.</li><li>Staff may switch off farms and machines that cause lag.</li></ul>"
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {"ru": "Вопросы о наказаниях", "en": "Questions about punishments"},
+                        "open_first": "",
+                        "items": [
+                            {
+                                "question": {"ru": "Мою постройку загриферили", "en": "My build got griefed"},
+                                "answer": {
+                                    "ru": "Напиши нам координаты и примерное время. Откатим постройку по логам.",
+                                    "en": "Send us the coordinates and roughly when. We'll roll it back from the logs."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

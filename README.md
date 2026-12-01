@@ -1,172 +1,152 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/f14b1c21-b3b0-470e-b0df-f1cc05b3cab7" alt="Flute CMS" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/header-dark.png">
+    <img src=".github/readme/header-light.png" alt="Flute" width="100%">
+  </picture>
 </p>
 
-<h3 align="center">Open-source CMS for game server communities</h3>
+<h3 align="center">Self-hosted CMS for game server communities</h3>
 
 <p align="center">
-  <a href="https://github.com/flute-cms/cms/releases"><img src="https://img.shields.io/github/v/release/flute-cms/cms?style=flat-square&color=blue" alt="Release"></a>
-  <a href="https://github.com/flute-cms/cms/blob/early/LICENSE"><img src="https://img.shields.io/github/license/flute-cms/cms?style=flat-square" alt="License"></a>
-  <a href="https://github.com/flute-cms/cms/stargazers"><img src="https://img.shields.io/github/stars/flute-cms/cms?style=flat-square" alt="Stars"></a>
-  <a href="https://discord.gg/BcBMeVJJsd"><img src="https://img.shields.io/discord/869991184968323103?style=flat-square&label=discord&color=5865F2" alt="Discord"></a>
-  <img src="https://img.shields.io/badge/php-≥8.2-8892BF?style=flat-square" alt="PHP 8.2+">
+  <img src="https://img.shields.io/badge/version-2.0-fb691e?style=flat-square" alt="Version 2.0">
+  <img src="https://img.shields.io/badge/php-8.2%2B-777bb4?style=flat-square" alt="PHP 8.2+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Shield%201.0-555?style=flat-square" alt="License: PolyForm Shield 1.0"></a>
+  <a href="https://docs.flute-cms.com/en/start/install"><img src="https://img.shields.io/badge/docs-docs.flute--cms.com-fb691e?style=flat-square" alt="Documentation"></a>
+  <a href="https://community.flute-cms.com"><img src="https://img.shields.io/badge/community-forum-555?style=flat-square" alt="Community"></a>
+  <a href="https://flute-cms.com/market"><img src="https://img.shields.io/badge/marketplace-modules%20%26%20themes-555?style=flat-square" alt="Marketplace"></a>
 </p>
 
 <p align="center">
-  <a href="https://docs.flute-cms.com">Documentation</a> · <a href="https://flute-cms.com">Website</a> · <a href="https://discord.gg/BcBMeVJJsd">Discord</a> · <a href="https://flute-cms.com/marketplace">Marketplace</a> · <a href="README.ru.md">Русский</a>
+  <a href="https://flute-cms.com">Website</a> · <a href="https://flute-cms.com/market">Marketplace</a> · <a href="README.ru.md">Русский</a>
 </p>
 
----
+Flute is a free CMS for game server communities, and it runs on your own hosting. One engine gives you a site with live server status, a shop, a forum and the admin panel behind all of it. You put pages together in a visual editor, and modules and themes from the marketplace add what is missing.
 
-**Flute** is a free, self-hosted CMS designed for game server communities — CS2, CS:GO, TF2, Minecraft, and others. It ships with a modular plugin system, a built-in marketplace, an admin panel, payment integrations, and social auth out of the box. Install it, extend it, make it yours.
+<p align="center">
+  <a href="https://docs.flute-cms.com/en/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-docs-en-dark.png"><img src=".github/readme/btn-docs-en-light.png" alt="Documentation" width="300"></picture></a>
+  <a href="https://community.flute-cms.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-community-en-dark.png"><img src=".github/readme/btn-community-en-light.png" alt="Community" width="300"></picture></a>
+  <a href="https://community.flute-cms.com/forum"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-forum-en-dark.png"><img src=".github/readme/btn-forum-en-light.png" alt="Forum" width="300"></picture></a>
+  <a href="https://community.flute-cms.com/translate"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-translate-en-dark.png"><img src=".github/readme/btn-translate-en-light.png" alt="Translations" width="300"></picture></a>
+  <a href="https://community.flute-cms.com/issues"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-bugs-en-dark.png"><img src=".github/readme/btn-bugs-en-light.png" alt="Bug reports" width="300"></picture></a>
+  <a href="https://discord.gg/BcBMeVJJsd"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/btn-discord-en-dark.png"><img src=".github/readme/btn-discord-en-light.png" alt="Discord" width="300"></picture></a>
+</p>
 
 > [!NOTE]
-> Flute is under active development on the `early` branch. The `main` branch contains stable releases.
-> If you'd like to contribute, please see the [Contributing](#contributing) section.
+> Development happens on the `early` branch. The `main` branch holds stable releases.
 
-## Features
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/home-dark.webp">
+  <img src=".github/readme/home-light.webp" alt="Home page of a multi-game community in the standard theme">
+</picture>
 
-- **Modular architecture** — install modules and themes from the built-in marketplace or develop your own
-- **Game server integration** — native support for Source (CS2, CS:GO, TF2), GoldSrc (CS 1.6), and Minecraft servers via query protocols
-- **Payment system** — built-in shop with 15+ payment gateways through Omnipay (Stripe, PayPal, FreeKassa, and more)
-- **Admin panel** — full management interface with role-based access control, analytics, and one-click updates
-- **Social authentication** — OAuth2 login via Steam, Discord, VK, Google, GitHub, and others through HybridAuth
-- **REST API** — first-class API for external integrations and custom frontends
-- **Theme engine** — Blade templating with SCSS compilation (native dart-sass), theme inheritance, and live preview
-- **Multilingual** — complete i18n system with runtime language switching
-- **Player stats & bans** — integrations with Levels Ranks, IKS Admin, Admin System, and more
-- **Caching** — multi-driver cache layer (Redis, Memcached, APCu, filesystem) with stale-while-revalidate support
+<p align="center"><sub>Northside, a made-up community with CS2 and Minecraft servers, on the standard theme.</sub></p>
 
-## Getting Started
+## What's inside
 
-### Requirements
+### Each project looks like itself
 
-- PHP 8.2+ (with `ext-json`, `ext-mbstring`, `ext-pdo`)
-- MySQL 5.7+ / MariaDB 10.3+ / PostgreSQL 12+
-- Composer 2.x
+Six themes ship with the engine, the standard one and five made for games. The animation shows three made-up communities: a Minecraft server, a CS2 project and a hub for several games.
 
-### Installation
+<img src=".github/readme/studio-themes.gif" alt="Three sites built on Flute" width="100%">
+
+### Pages are edited on the page
+
+Click a block and change it in the panel on the left, and the preview follows as you type. Colours, fonts and the light and dark scheme live in the same editor.
+
+<img src=".github/readme/studio-edit.gif" alt="Editing a slide in Studio" width="100%">
+
+### Servers with live online
+
+Source (CS2, CS:GO, TF2), GoldSrc and Minecraft servers show the map, the players and a connect button. Players filter by mode and copy the address in one click.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/servers-dark.webp">
+  <img src=".github/readme/servers-light.webp" alt="Server monitoring page" width="100%">
+</picture>
+
+### A shop with a site balance
+
+Players top up through payment gateways built on Omnipay and spend the balance on ranks, kits and cases.
+
+<img src=".github/readme/theme-classic.webp" alt="A CS2 community with cases on the home page" width="100%">
+
+### One admin panel
+
+The dashboard shows what needs attention, and ⌘K finds any player, role, setting or section. Roles and permissions, analytics and one-click updates are here too.
+
+<img src=".github/readme/admin-tour.gif" alt="A pass through the admin panel" width="100%">
+
+### Installs from the browser
+
+The web installer walks you through FASTPANEL, ispmanager, HestiaCP, cPanel, Plesk or a plain server over SSH.
+
+<img src=".github/readme/installer.webp" alt="Install wizard" width="100%">
+
+## Quick start
 
 ```bash
-git clone https://github.com/flute-cms/cms.git
-cd cms
+git clone https://github.com/flute-cms/cms.git && cd cms
 composer install
+php flute serve
 ```
 
-Open your browser and follow the web installer. That's it.
+Then open `http://127.0.0.1:8088` and the installer takes it from there.
 
-> [!TIP]
-> Docker Compose and Nginx presets are included in the repository. See the [deployment guide](https://docs.flute-cms.com/en/guides/install) for details.
+## Documentation
 
-## Tech Stack
+Getting started: [requirements](https://docs.flute-cms.com/en/start/requirements) · [installation](https://docs.flute-cms.com/en/start/install) · [Docker](https://docs.flute-cms.com/en/start/docker) · [first steps](https://docs.flute-cms.com/en/start/first-steps)
 
-Flute is built on PHP 8.2+ with a component-based architecture:
+Development: [architecture](https://docs.flute-cms.com/en/dev/architecture) · [modules](https://docs.flute-cms.com/en/dev/modules) · [CLI](https://docs.flute-cms.com/en/reference/cli) · [adapting a 1.x module to 2.0](https://docs.flute-cms.com/en/modules/adapting-to-2-0) · [community](https://docs.flute-cms.com/en/community)
 
-- **Routing & HTTP** — Symfony Routing, HttpFoundation, HttpKernel
-- **Database** — [Cycle ORM](https://cycle-orm.dev) with Active Record and auto-migrations
-- **Templates** — [Blade](https://github.com/jenssegers/blade) (Illuminate View) with SCSS via dart-sass / scssphp
-- **Authentication** — [HybridAuth](https://hybridauth.github.io/) for OAuth2 providers
-- **Payments** — [Omnipay](https://omnipay.thephpleague.com/) for payment gateway abstraction
-- **Caching** — Symfony Cache (Redis, Memcached, APCu, filesystem adapters)
-- **Logging** — Monolog
-- **DI Container** — PHP-DI
-- **HTTP Client** — Guzzle
+## Community and feedback
 
-## Project Structure
+Bug reports, ideas and translations go to [community.flute-cms.com](https://community.flute-cms.com). GitHub issues and pull requests are not read, so a report filed there gets no answer.
 
-```
-app/
-├── Core/                   # Kernel: DI container, router, services, console
-│   ├── Database/Entities/  # Cycle ORM entities
-│   ├── Modules/            # Built-in modules (Admin, Auth, Payments, …)
-│   ├── Services/           # Core services (Cache, Email, Encrypt, …)
-│   └── ServiceProviders/   # DI service providers
-├── Modules/                # Community / custom modules
-├── Themes/                 # Installable themes
-└── Helpers/                # Global helpers
+| You have | Post it here |
+|---|---|
+| A bug | [Bugs](https://community.flute-cms.com/issues). Include the steps, your Flute and PHP versions and what you expected |
+| An idea or a question | [Forum](https://community.flute-cms.com/forum) |
+| A wrong string or a missing language | [Translations](https://community.flute-cms.com/translate) |
+| A module or a theme to share or sell | [Marketplace](https://flute-cms.com/market) |
+| A question for a quick answer | [Discord](https://discord.gg/BcBMeVJJsd) |
 
-config/                     # Default configuration
-config-dev/                 # Local overrides (git-ignored)
-public/                     # Web root — the only exposed directory
-storage/                    # Cache, logs, uploads (writable)
-i18n/                       # Localizations
-```
+Found a fix in the code? Put the patch into the bug report.
 
-## Module Development
-
-Every module lives in `app/Modules/<Name>/` with a consistent structure:
-
-```
-MyModule/
-├── module.json             # Metadata, version, dependencies
-├── Providers/              # Service providers
-├── Controllers/            # Route-attributed controllers
-├── Services/               # Business logic
-├── Resources/
-│   ├── views/              # Blade templates
-│   └── lang/               # Translations
-└── database/migrations/    # Auto-generated migrations
-```
-
-Routes use PHP attributes — no separate route files:
-
-```php
-#[Route('/my-module/example', name: 'my-module.example')]
-public function example(): Response
-{
-    return view('MyModule::pages.example');
-}
-```
-
-Full guide → [docs.flute-cms.com/en/modules](https://docs.flute-cms.com/en/modules)
-
-## CLI
-
-```bash
-php flute cache:clear              # Clear application cache
-php flute cache:warmup             # Warm up cache
-php flute template:cache:clear     # Clear compiled templates
-php flute generate:migration       # Generate DB migration from entities
-php flute generate:module          # Scaffold a new module
-php flute routes:list              # Print all registered routes
-php flute cron:run                 # Execute scheduled tasks
-```
-
-## Contributing
-
-We welcome contributions — bug reports, features, code, docs, and translations.
-
-1. Fork the repo and create a branch from `early`
-2. Make your changes and ensure `composer test` passes
-3. Submit a pull request
-
-**Branches:**
-- `main` — stable releases
-- `early` — active development (target your PRs here)
-
-**Commit convention:** imperative, scoped messages:
-```
-feat(auth): add OAuth2 authentication
-fix(database): resolve connection timeout
-core: fix router cache invalidation
-module:Shop: add refund hook
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide.
+Writing a module or a theme? The coding rules live in nested `AGENTS.md` files: start with [`AGENTS.md`](AGENTS.md) and the [module guide](https://docs.flute-cms.com/en/dev/modules).
 
 ## Security
 
-If you discover a security vulnerability, please email [flamesworkk@gmail.com](mailto:flamesworkk@gmail.com) instead of using the issue tracker. All security issues will be addressed promptly.
+If you discover a security vulnerability, please email [flamesworkk@gmail.com](mailto:flamesworkk@gmail.com). Do not post it in bug reports or on the forum: those are public. All security issues will be addressed promptly.
 
-## Community
+## Games
 
-- [Discord](https://discord.gg/BcBMeVJJsd) — live chat and support
-- [GitHub Issues](https://github.com/flute-cms/cms/issues) — bug reports and feature requests
-- [Documentation](https://docs.flute-cms.com) — guides and API reference
+A plugin on the game server connects it to the site through GameLink: it sends online players, stats and sanctions, runs site commands such as bans and granting privileges, and lets players link their account and open the site menu in game.
+
+<p align="center">
+  <a href="https://github.com/Flute-CMS/flute-cs2"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-cs2-en-dark.png"><img src=".github/readme/game-cs2-en-light.png" alt="Counter-Strike 2" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-source"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-source-en-dark.png"><img src=".github/readme/game-source-en-light.png" alt="Source games" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-cs16"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-cs16-en-dark.png"><img src=".github/readme/game-cs16-en-light.png" alt="Counter-Strike 1.6" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-gmod"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-gmod-en-dark.png"><img src=".github/readme/game-gmod-en-light.png" alt="Garry's Mod" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-rust"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-rust-en-dark.png"><img src=".github/readme/game-rust-en-light.png" alt="Rust" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-samp"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-samp-en-dark.png"><img src=".github/readme/game-samp-en-light.png" alt="SA-MP" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-fivem"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-fivem-en-dark.png"><img src=".github/readme/game-fivem-en-light.png" alt="FiveM" width="300"></picture></a>
+  <a href="https://github.com/Flute-CMS/flute-minecraft"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/game-minecraft-en-dark.png"><img src=".github/readme/game-minecraft-en-light.png" alt="Minecraft" width="300"></picture></a>
+</p>
 
 ## License
 
-Flute is open-source software licensed under the [GNU General Public License v3.0 or later](LICENSE).
+Flute is licensed under the [PolyForm Shield License 1.0.0](LICENSE). You may use, change and run it for your own projects, including commercial ones. You may not use it to build a product or service that competes with Flute.
+
+### Bundled icon sets
+
+| Set | License |
+| --- | --- |
+| [Solar](https://www.figma.com/community/file/1166831539721848736) by 480 Design | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [Phosphor Icons](https://phosphoricons.com) | MIT |
+| [Lucide](https://lucide.dev) | ISC |
+| [Tabler Icons](https://tabler.io/icons) | MIT |
+| [Font Awesome Free](https://fontawesome.com) | CC BY 4.0 (icons) |
+| [Simple Icons](https://simpleicons.org) | CC0 1.0 |
 
 ---
 

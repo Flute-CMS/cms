@@ -1,4 +1,4 @@
-﻿
+
 
 $step-dot-size: 2.25rem;
 $step-dot-size-sm: 1.75rem;
@@ -50,7 +50,7 @@ $step-connector-thickness: 2px;
         }
 
         &:focus-visible .step-item__dot {
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
+            box-shadow: var(--shadow-focus);
         }
 
         &[disabled] {
@@ -66,19 +66,23 @@ $step-connector-thickness: 2px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.8125rem;
-        font-weight: 600;
+        font-size: var(--p-small);
+        font-weight: var(--weight-semibold);
         font-family: var(--font);
-        border: 2px solid var(--transp-3);
-        background: var(--background);
+        border: 1.5px solid var(--border-strong);
+        background-color: var(--surface-1);
         color: var(--text-500);
         position: relative;
         flex-shrink: 0;
-        @include transition(all);
+        transition:
+            border-color var(--duration-fast) var(--ease-out),
+            background-color var(--duration-fast) var(--ease-out),
+            color var(--duration-fast) var(--ease-out),
+            box-shadow var(--duration-base) var(--ease-out);
 
         &::after {
             content: counter(step);
-            line-height: 1;
+            line-height: var(--leading-none);
         }
     }
 
@@ -108,17 +112,17 @@ $step-connector-thickness: 2px;
 
     &__subtitle {
         font-size: 0.625rem;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: var(--tracking-wider);
         color: var(--text-600);
-        line-height: 1;
+        line-height: var(--leading-none);
         @include transition(color);
     }
 
     &__label {
         font-size: var(--p);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         font-family: var(--font);
         color: var(--text-500);
         white-space: nowrap;
@@ -132,8 +136,8 @@ $step-connector-thickness: 2px;
         left: 50%;
         right: calc(-50%);
         height: $step-connector-thickness;
-        background: var(--transp-2);
-        border-radius: 1px;
+        background: var(--border-default);
+        border-radius: var(--radius-full);
         overflow: hidden;
         z-index: 0;
     }
@@ -144,9 +148,9 @@ $step-connector-thickness: 2px;
         left: 0;
         height: 100%;
         width: 0;
-        background: var(--primary);
-        border-radius: 1px;
-        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        background: var(--accent);
+        border-radius: var(--radius-full);
+        transition: width var(--duration-slow) var(--ease-out);
     }
 
     &:last-child .step-item__connector {
@@ -155,16 +159,16 @@ $step-connector-thickness: 2px;
 
 &.active {
         .step-item__dot {
-            border-color: var(--primary);
-            background: var(--primary);
-            color: var(--primary-950);
+            border-color: var(--accent);
+            background-color: var(--accent);
+            color: var(--accent-950);
             box-shadow:
                 0 0 0 4px var(--background),
-                0 0 0 6px color-mix(in srgb, var(--primary) 40%, transparent);
+                0 0 0 6px var(--ring-accent);
         }
 
         .step-item__icon {
-            color: var(--primary-950);
+            color: var(--accent-950);
         }
 
         .step-item__subtitle {
@@ -178,9 +182,9 @@ $step-connector-thickness: 2px;
 
     &.completed {
         .step-item__dot {
-            border-color: var(--primary);
-            background: var(--primary);
-            color: var(--primary-950);
+            border-color: var(--accent);
+            background-color: var(--accent);
+            color: var(--accent-950);
 
             &::after {
                 display: none;
@@ -189,7 +193,7 @@ $step-connector-thickness: 2px;
 
         .step-item__check {
             display: block;
-            color: var(--primary-950);
+            color: var(--accent-950);
         }
 
         .step-item__subtitle {
@@ -207,8 +211,8 @@ $step-connector-thickness: 2px;
 
     &.is-locked {
         .step-item__dot {
-            border-color: var(--transp-1);
-            background: var(--background);
+            border-color: var(--border-subtle);
+            background-color: var(--surface-1);
             color: var(--text-700);
         }
 
@@ -223,8 +227,8 @@ $step-connector-thickness: 2px;
 
     &.is-disabled {
         .step-item__dot {
-            border-color: var(--transp-1);
-            background: var(--background);
+            border-color: var(--border-subtle);
+            background-color: var(--surface-1);
             color: var(--text-800);
         }
 
@@ -239,8 +243,7 @@ $step-connector-thickness: 2px;
 
     &:not(.active):not(.is-disabled):not(.is-locked) .step-item__trigger:hover {
         .step-item__dot {
-            border-color: var(--primary-600);
-            transform: scale(1.05);
+            border-color: var(--accent);
         }
 
         .step-item__label {
@@ -259,7 +262,7 @@ $step-connector-thickness: 2px;
             display: flex;
             flex-direction: column;
             gap: var(--space-md);
-            animation: stepFadeIn 0.2s ease;
+            animation: stepFadeIn var(--transition) var(--motion-ease-out);
         }
     }
 }
@@ -320,7 +323,7 @@ $step-connector-thickness: 2px;
     .step-item__connector-fill {
         width: 100%;
         height: 0;
-        transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: height var(--duration-400) var(--ease-in-out);
     }
 
     .step-item.completed .step-item__connector-fill {
@@ -361,7 +364,7 @@ $step-connector-thickness: 2px;
         border-radius: 1px;
         z-index: 0;
         transform: translateY(-50%);
-        transition: clip-path 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: clip-path var(--duration-400) var(--ease-in-out);
         clip-path: inset(0 calc(100% - var(--steps-progress, 0%)) 0 0);
     }
 
@@ -422,7 +425,7 @@ $step-connector-thickness: 2px;
     .step-item__trigger {
         flex-direction: row;
         padding: var(--space-xs) var(--space-md);
-        border-radius: var(--border05);
+        border-radius: var(--radius-4);
         @include transition(all);
     }
 
@@ -452,7 +455,7 @@ $step-connector-thickness: 2px;
 }
 
 .steps-field--error {
-    animation: stepShake 0.3s ease;
+    animation: stepShake var(--duration-300) var(--motion-ease-out);
 
     .input__field-container,
     .input__field,

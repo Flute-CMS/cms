@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Toast;
 
 use JsonSerializable;
@@ -19,6 +21,10 @@ class Toast implements JsonSerializable
     private ?bool $ripple = null;
 
     private string|array|null $icon = null;
+
+    private ?string $title = null;
+
+    private ?array $action = null;
 
     private ?string $className = null;
 
@@ -70,6 +76,23 @@ class Toast implements JsonSerializable
         return $this;
     }
 
+    public function withTitle(string $title): self
+    {
+        $this->title = $title;
+
+        return $this;
+    }
+
+    /**
+     * Attach one action button: the label is text, the URL a link; unsafe schemes are dropped client-side.
+     */
+    public function withAction(string $label, string $url, bool $dismiss = true): self
+    {
+        $this->action = ['label' => $label, 'href' => $url, 'dismiss' => $dismiss];
+
+        return $this;
+    }
+
     public function withClassName(string $className): self
     {
         $this->className = $className;
@@ -77,12 +100,6 @@ class Toast implements JsonSerializable
         return $this;
     }
 
-    /**
-     * Добавляет обработчик события для тоста.
-     *
-     * @param string $eventName Название события ('click', 'dismiss' и т.д.)
-     * @param string $callback JavaScript функция-обработчик события.
-     */
     public function on(string $eventName, string $callback): self
     {
         $this->events[$eventName] = $callback;
@@ -115,6 +132,14 @@ class Toast implements JsonSerializable
 
         if ($this->icon !== null) {
             $data['icon'] = $this->icon;
+        }
+
+        if ($this->title !== null) {
+            $data['title'] = $this->title;
+        }
+
+        if ($this->action !== null) {
+            $data['action'] = $this->action;
         }
 
         if ($this->className !== null) {

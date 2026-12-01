@@ -1,14 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
+use Flute\Core\Resilience\OutboundHttp;
 use Throwable;
 
 class CaptchaService
 {
-    /**
-     * Check captcha depending on type
-     */
     public function verify(string $response, string $type): bool
     {
         if (empty($response)) {
@@ -36,25 +36,16 @@ class CaptchaService
         }
     }
 
-    /**
-     * Check if captcha is enabled for a specific action
-     */
     public function isEnabled(string $action): bool
     {
         return config("auth.captcha.enabled.{$action}", false);
     }
 
-    /**
-     * Get captcha type
-     */
     public function getType(): string
     {
         return config('auth.captcha.type', 'recaptcha_v2');
     }
 
-    /**
-     * Get site key for current captcha type
-     */
     public function getSiteKey(): string
     {
         $type = $this->getType();
@@ -75,9 +66,6 @@ class CaptchaService
         }
     }
 
-    /**
-     * Get script URL for current captcha type
-     */
     public function getScriptUrl(): string
     {
         $type = $this->getType();
@@ -104,8 +92,34 @@ class CaptchaService
     }
 
     /**
-     * Check reCAPTCHA v2
+     * Timeouts come from OutboundHttp: a 3 s budget keeps login and register responsive when the provider is slow.
+     *
+     * @return array<string, mixed>|null null on any transport/decode failure
      */
+    private function verifyRequest(string $label, string $url, array $data): ?array
+    {
+        try {
+            $response = OutboundHttp::client('captcha', ['timeout' => 3, 'connect_timeout' => 3])->post($url, [
+                'form_params' => $data,
+                'headers' => ['User-Agent' => 'Flute-CMS/1.0'],
+            ]);
+
+            $json = json_decode((string) $response->getBody(), true);
+
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($json)) {
+                logs()->error($label . ' verification failed: Invalid JSON response');
+
+                return null;
+            }
+
+            return $json;
+        } catch (Throwable $e) {
+            logs()->error($label . ' verification failed: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
     protected function verifyRecaptcha(string $response): bool
     {
         $secretKey = config('auth.captcha.recaptcha.secret_key');
@@ -114,53 +128,15 @@ class CaptchaService
             return false;
         }
 
-        $url = 'https://www.google.com/recaptcha/api/siteverify';
-        $data = [
+        $json = $this->verifyRequest('reCAPTCHA', 'https://www.google.com/recaptcha/api/siteverify', [
             'secret' => $secretKey,
             'response' => $response,
             'remoteip' => request()->ip(),
-        ];
+        ]);
 
-        try {
-            $context = stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'header' => [
-                        'Content-Type: application/x-www-form-urlencoded',
-                        'User-Agent: Flute-CMS/1.0',
-                    ],
-                    'content' => http_build_query($data),
-                    'timeout' => 5,
-                ],
-            ]);
-
-            $result = file_get_contents($url, false, $context);
-
-            if ($result === false) {
-                logs()->error('reCAPTCHA verification failed: Unable to reach verification service');
-
-                return false;
-            }
-
-            $json = json_decode($result, true);
-
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                logs()->error('reCAPTCHA verification failed: Invalid JSON response');
-
-                return false;
-            }
-
-            return isset($json['success']) && $json['success'] === true;
-        } catch (Throwable $e) {
-            logs()->error('reCAPTCHA verification failed: ' . $e->getMessage());
-
-            return false;
-        }
+        return $json !== null && isset($json['success']) && $json['success'] === true;
     }
 
-    /**
-     * Check reCAPTCHA v3
-     */
     protected function verifyRecaptchaV3(string $response, string $expectedAction): bool
     {
         $secretKey = config('auth.captcha.recaptcha_v3.secret_key');
@@ -172,65 +148,23 @@ class CaptchaService
         $threshold = (float) config('auth.captcha.recaptcha_v3.score_threshold', 0.5);
         $threshold = max(0.0, min(1.0, $threshold));
 
-        $url = 'https://www.google.com/recaptcha/api/siteverify';
-        $data = [
+        $json = $this->verifyRequest('reCAPTCHA v3', 'https://www.google.com/recaptcha/api/siteverify', [
             'secret' => $secretKey,
             'response' => $response,
             'remoteip' => request()->ip(),
-        ];
+        ]);
 
-        try {
-            $context = stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'header' => [
-                        'Content-Type: application/x-www-form-urlencoded',
-                        'User-Agent: Flute-CMS/1.0',
-                    ],
-                    'content' => http_build_query($data),
-                    'timeout' => 5,
-                ],
-            ]);
-
-            $result = file_get_contents($url, false, $context);
-
-            if ($result === false) {
-                logs()->error('reCAPTCHA v3 verification failed: Unable to reach verification service');
-
-                return false;
-            }
-
-            $json = json_decode($result, true);
-
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                logs()->error('reCAPTCHA v3 verification failed: Invalid JSON response');
-
-                return false;
-            }
-
-            if (!isset($json['success']) || $json['success'] !== true) {
-                return false;
-            }
-
-            if (isset($json['score']) && (float) $json['score'] < $threshold) {
-                return false;
-            }
-
-            return !(
-                !empty($expectedAction)
-                && isset($json['action'])
-                && (string) $json['action'] !== $expectedAction
-            );
-        } catch (Throwable $e) {
-            logs()->error('reCAPTCHA v3 verification failed: ' . $e->getMessage());
-
+        if ($json === null || !isset($json['success']) || $json['success'] !== true) {
             return false;
         }
+
+        if (isset($json['score']) && (float) $json['score'] < $threshold) {
+            return false;
+        }
+
+        return !( !empty($expectedAction) && isset($json['action']) && (string) $json['action'] !== $expectedAction );
     }
 
-    /**
-     * Check hCaptcha
-     */
     protected function verifyHcaptcha(string $response): bool
     {
         $secretKey = config('auth.captcha.hcaptcha.secret_key');
@@ -239,53 +173,15 @@ class CaptchaService
             return false;
         }
 
-        $url = 'https://hcaptcha.com/siteverify';
-        $data = [
+        $json = $this->verifyRequest('hCaptcha', 'https://hcaptcha.com/siteverify', [
             'secret' => $secretKey,
             'response' => $response,
             'remoteip' => request()->ip(),
-        ];
+        ]);
 
-        try {
-            $context = stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'header' => [
-                        'Content-Type: application/x-www-form-urlencoded',
-                        'User-Agent: Flute-CMS/1.0',
-                    ],
-                    'content' => http_build_query($data),
-                    'timeout' => 5,
-                ],
-            ]);
-
-            $result = file_get_contents($url, false, $context);
-
-            if ($result === false) {
-                logs()->error('hCaptcha verification failed: Unable to reach verification service');
-
-                return false;
-            }
-
-            $json = json_decode($result, true);
-
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                logs()->error('hCaptcha verification failed: Invalid JSON response');
-
-                return false;
-            }
-
-            return isset($json['success']) && $json['success'] === true;
-        } catch (Throwable $e) {
-            logs()->error('hCaptcha verification failed: ' . $e->getMessage());
-
-            return false;
-        }
+        return $json !== null && isset($json['success']) && $json['success'] === true;
     }
 
-    /**
-     * Check Cloudflare Turnstile
-     */
     protected function verifyTurnstile(string $response): bool
     {
         $secretKey = config('auth.captcha.turnstile.secret_key');
@@ -294,53 +190,15 @@ class CaptchaService
             return false;
         }
 
-        $url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-        $data = [
+        $json = $this->verifyRequest('Turnstile', 'https://challenges.cloudflare.com/turnstile/v0/siteverify', [
             'secret' => $secretKey,
             'response' => $response,
             'remoteip' => request()->ip(),
-        ];
+        ]);
 
-        try {
-            $context = stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'header' => [
-                        'Content-Type: application/x-www-form-urlencoded',
-                        'User-Agent: Flute-CMS/1.0',
-                    ],
-                    'content' => http_build_query($data),
-                    'timeout' => 5,
-                ],
-            ]);
-
-            $result = file_get_contents($url, false, $context);
-
-            if ($result === false) {
-                logs()->error('Turnstile verification failed: Unable to reach verification service');
-
-                return false;
-            }
-
-            $json = json_decode($result, true);
-
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                logs()->error('Turnstile verification failed: Invalid JSON response');
-
-                return false;
-            }
-
-            return isset($json['success']) && $json['success'] === true;
-        } catch (Throwable $e) {
-            logs()->error('Turnstile verification failed: ' . $e->getMessage());
-
-            return false;
-        }
+        return $json !== null && isset($json['success']) && $json['success'] === true;
     }
 
-    /**
-     * Check Yandex SmartCaptcha
-     */
     protected function verifyYandex(string $response): bool
     {
         $secretKey = config('auth.captcha.yandex.server_key');
@@ -349,47 +207,12 @@ class CaptchaService
             return false;
         }
 
-        $url = 'https://smartcaptcha.cloud.yandex.ru/validate';
-        $data = [
+        $json = $this->verifyRequest('Yandex SmartCaptcha', 'https://smartcaptcha.cloud.yandex.ru/validate', [
             'secret' => $secretKey,
             'token' => $response,
             'ip' => request()->ip(),
-        ];
+        ]);
 
-        try {
-            $context = stream_context_create([
-                'http' => [
-                    'method' => 'POST',
-                    'header' => [
-                        'Content-Type: application/x-www-form-urlencoded',
-                        'User-Agent: Flute-CMS/1.0',
-                    ],
-                    'content' => http_build_query($data),
-                    'timeout' => 5,
-                ],
-            ]);
-
-            $result = file_get_contents($url, false, $context);
-
-            if ($result === false) {
-                logs()->error('Yandex SmartCaptcha verification failed: Unable to reach verification service');
-
-                return false;
-            }
-
-            $json = json_decode($result, true);
-
-            if (json_last_error() !== JSON_ERROR_NONE) {
-                logs()->error('Yandex SmartCaptcha verification failed: Invalid JSON response');
-
-                return false;
-            }
-
-            return isset($json['status']) && $json['status'] === 'ok';
-        } catch (Throwable $e) {
-            logs()->error('Yandex SmartCaptcha verification failed: ' . $e->getMessage());
-
-            return false;
-        }
+        return $json !== null && isset($json['status']) && $json['status'] === 'ok';
     }
 }

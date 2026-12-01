@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Kosmetik to‘plamlar',
+        'description' => 'O\'z repozitoriyaringiz yoki arxivdan ramka va effekt to\'plamlari; narxni o\'zingiz belgilaysiz. Rasmlar huquqi uchun sayt egasi javob beradi. Manbada yangi elementlar paydo bo\'lganda “To\'plamni yangilash” tugmasini bosing.',
+    ],
+    'types' => [
+        'profile-frames' => 'Profil ramkalari',
+        'frames' => 'Ramkalar',
+        'effects' => 'Effektlar',
+    ],
+    'stats' => [
+        'files' => 'Diskdagi fayllar',
+        'seeded' => 'Katalogda',
+    ],
+    'status' => [
+        'installed' => 'O‘rnatilgan',
+        'not_installed' => 'O‘rnatilmagan',
+        'summary' => 'Katalogda %seeded% ta element (%files% ta fayl yuklab olindi)',
+        'summary_new' => 'Hali o‘rnatilmagan',
+    ],
+    'buttons' => [
+        'install' => 'O‘rnatish',
+        'sync' => 'To‘plamni yangilash',
+        'items' => 'Elementlarni ochish',
+    ],
+    'url' => [
+        'title' => 'O‘z to‘plamingiz .zip havolasidan',
+        'submit' => 'Yuklab olish va o‘rnatish',
+        'fields' => [
+            'type' => 'Ichida nima bor',
+            'name' => 'To‘plam nomi',
+            'name_placeholder' => 'Mening ramkalarim',
+            'url' => 'Arxivga havola',
+            'url_help' => 'Rasmlar .zip arxiviga ochiq havola.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Element narxlari',
+        'keep' => 'Narxlarni saqlash',
+        'free' => 'Bepul',
+        'set' => 'Narx belgilash',
+        'amount' => 'Har bir element uchun narx',
+        'invalid' => 'Narxni raqam sifatida kiriting.',
+        'updated' => '%count% ta elementning narxi yangilandi.',
+    ],
+    'messages' => [
+        'installed' => 'To‘plam yangilandi: %added% ta qo‘shildi, %skipped% ta o‘tkazib yuborildi.',
+        'url_required' => 'To‘plam nomi va URL talab qilinadi.',
+        'synced' => 'To‘plam yangilandi: %downloaded% ta yuklab olindi, %added% ta qo‘shildi, %skipped% ta allaqachon mavjud, %failed% ta muvaffaqiyatsiz.',
+        'source_error' => 'Manbaga ulanib bo‘lmadi: %error%',
+    ],
+    'source' => [
+        'repo' => 'Git repozitoriysi',
+        'repo_help' => 'GitHub, GitLab yoki Gitea/Codeberg’dagi https repozitoriy. Rasmlar quyidagi papkadan olinadi; xususiy repozitoriy uchun kirish tokeni kerak.',
+        'branch' => 'Tarmoq',
+        'path' => 'Repozitoriydagi papka',
+        'save' => 'Saqlash',
+        'reset' => 'Standart holatga qaytarish',
+        'token' => 'Kirish tokeni (xususiy repozitoriylar uchun)',
+        'token_help' => 'Shifrlangan holda saqlanadi, boshqa ko‘rsatilmaydi. Joriy tokenni saqlab qolish uchun bo‘sh qoldiring.',
+        'token_set' => 'Token o‘rnatilgan',
+        'token_remove' => 'Tokenni o‘chirish',
+        'hint' => 'Rasmlar qayerdan olinadi',
+        'invalid_token' => 'Kirish tokenida noto‘g‘ri belgilar bor.',
+        'saved' => 'To‘plam manbasi saqlandi.',
+        'invalid_repo' => 'Repozitoriy URL manzili https://github.com/owner/repo kabi ochiq https havola bo‘lishi kerak.',
+        'invalid_ref' => 'Tarmoq yoki papkada taqiqlangan belgilar bor.',
+        'unresolvable' => 'Repozitoriy hostini aniqlab bo‘lmadi.',
+        'private_address' => 'Repozitoriy hosti xususiy manzilga yo‘naltiriladi.',
+        'bad_archive' => 'Yuklab olingan repozitoriy arxivi haqiqiy zip emas.',
+        'too_large' => 'Repozitoriy arxivi juda katta.',
+        'download_failed' => 'Repozitoriyni yuklab olish muvaffaqiyatsiz: %error%',
+    ],
+];

@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Packs cosmétiques',
+        'description' => 'Ensembles de cadres et d\'effets issus de votre propre dépôt ou archive ; vous fixez le prix. Le propriétaire du site est responsable des droits sur les images. Appuyez sur « Mettre à jour le pack » lorsque la source reçoit de nouveaux éléments.',
+    ],
+    'types' => [
+        'profile-frames' => 'Cadres de profil',
+        'frames' => 'Cadres',
+        'effects' => 'Effets',
+    ],
+    'stats' => [
+        'files' => 'Fichiers sur le disque',
+        'seeded' => 'Dans le catalogue',
+    ],
+    'status' => [
+        'installed' => 'Installé',
+        'not_installed' => 'Non installé',
+        'summary' => '%seeded% éléments dans le catalogue (%files% fichiers téléchargés)',
+        'summary_new' => 'Pas encore installé',
+    ],
+    'buttons' => [
+        'install' => 'Installer',
+        'sync' => 'Mettre à jour le pack',
+        'items' => 'Ouvrir les éléments',
+    ],
+    'url' => [
+        'title' => 'Votre propre pack depuis un lien .zip',
+        'submit' => 'Télécharger et installer',
+        'fields' => [
+            'type' => 'Contenu du pack',
+            'name' => 'Nom du pack',
+            'name_placeholder' => 'Mes cadres',
+            'url' => 'Lien vers l\'archive',
+            'url_help' => 'Un lien public vers une archive .zip d\'images.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Prix des éléments',
+        'keep' => 'Conserver les prix',
+        'free' => 'Gratuit',
+        'set' => 'Définir un prix',
+        'amount' => 'Prix pour chaque élément',
+        'invalid' => 'Saisissez le prix sous forme de nombre.',
+        'updated' => 'Prix mis à jour sur %count% éléments.',
+    ],
+    'messages' => [
+        'installed' => 'Pack mis à jour : %added% ajoutés, %skipped% ignorés.',
+        'url_required' => 'Le nom du pack et l\'URL sont obligatoires.',
+        'synced' => 'Pack mis à jour : %downloaded% téléchargés, %added% ajoutés, %skipped% déjà présents, %failed% en échec.',
+        'source_error' => 'Source inaccessible : %error%',
+    ],
+    'source' => [
+        'repo' => 'Dépôt Git',
+        'repo_help' => 'Dépôt https sur GitHub, GitLab ou Gitea/Codeberg. Les images sont prises dans le dossier ci-dessous ; un dépôt privé nécessite un jeton d\'accès.',
+        'branch' => 'Branche',
+        'path' => 'Dossier dans le dépôt',
+        'save' => 'Enregistrer',
+        'reset' => 'Rétablir par défaut',
+        'token' => 'Jeton d\'accès (pour les dépôts privés)',
+        'token_help' => 'Stocké chiffré, jamais réaffiché. Laissez vide pour conserver le jeton actuel.',
+        'token_set' => 'Jeton défini',
+        'token_remove' => 'Supprimer le jeton',
+        'hint' => 'Provenance des images',
+        'invalid_token' => 'Le jeton d\'accès contient des caractères invalides.',
+        'saved' => 'Source du pack enregistrée.',
+        'invalid_repo' => 'L\'URL du dépôt doit être un lien https public du type https://github.com/owner/repo.',
+        'invalid_ref' => 'La branche ou le dossier contient des caractères interdits.',
+        'unresolvable' => 'Impossible de résoudre l\'hôte du dépôt.',
+        'private_address' => 'L\'hôte du dépôt pointe vers une adresse privée.',
+        'bad_archive' => 'L\'archive du dépôt téléchargée n\'est pas un zip valide.',
+        'too_large' => 'L\'archive du dépôt est trop volumineuse.',
+        'download_failed' => 'Échec du téléchargement du dépôt : %error%',
+    ],
+];

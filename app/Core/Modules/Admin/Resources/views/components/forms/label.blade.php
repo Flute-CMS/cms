@@ -4,6 +4,6 @@
     {{ $attributes->class(['form__label', 'form__label-required' => $required]) }}>
     {{ $slot }}
     @if ($popover)
-        <x-popover :content="$popover" />
+        <x-help-tip :content="$popover" />
     @endif
 </label>

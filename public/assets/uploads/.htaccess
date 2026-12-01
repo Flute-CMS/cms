@@ -1,0 +1,34 @@
+# User-uploaded content (FileUploader writes here) — never execute code from
+# this tree. Mirrors public/storage/.htaccess: the uploader already rejects
+# executable extensions, but a misbehaving writer must not be able to drop one
+# here and have Apache run it.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+<FilesMatch "\.(php|php3|php4|php5|php7|php8|phtml|phps|phar|pl|py|cgi|asp|aspx|jsp|sh|bat|com|exe|htaccess|htpasswd)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Neutralise SVG/HTML/XML so a stored file can't run script in the origin.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(svg|svgz|html?|xml|xht|xhtml)$">
+        Header set Content-Disposition "attachment"
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>
+
+Options -ExecCGI -Indexes

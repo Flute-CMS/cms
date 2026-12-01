@@ -1,0 +1,174 @@
+{
+  "v": 1,
+  "name": {
+    "ru": "Шевроны",
+    "en": "Chevrons"
+  },
+  "author": "Flute",
+  "format": "svg",
+  "style": "images",
+  "ranks": [
+    {
+      "key": "1",
+      "file": "1.svg",
+      "title": {
+        "ru": "Новобранец I",
+        "en": "Recruit I"
+      },
+      "min_points": 0
+    },
+    {
+      "key": "2",
+      "file": "2.svg",
+      "title": {
+        "ru": "Новобранец II",
+        "en": "Recruit II"
+      },
+      "min_points": 150
+    },
+    {
+      "key": "3",
+      "file": "3.svg",
+      "title": {
+        "ru": "Новобранец III",
+        "en": "Recruit III"
+      },
+      "min_points": 350
+    },
+    {
+      "key": "4",
+      "file": "4.svg",
+      "title": {
+        "ru": "Рядовой I",
+        "en": "Private I"
+      },
+      "min_points": 600
+    },
+    {
+      "key": "5",
+      "file": "5.svg",
+      "title": {
+        "ru": "Рядовой II",
+        "en": "Private II"
+      },
+      "min_points": 900
+    },
+    {
+      "key": "6",
+      "file": "6.svg",
+      "title": {
+        "ru": "Рядовой III",
+        "en": "Private III"
+      },
+      "min_points": 1250
+    },
+    {
+      "key": "7",
+      "file": "7.svg",
+      "title": {
+        "ru": "Сержант I",
+        "en": "Sergeant I"
+      },
+      "min_points": 1650
+    },
+    {
+      "key": "8",
+      "file": "8.svg",
+      "title": {
+        "ru": "Сержант II",
+        "en": "Sergeant II"
+      },
+      "min_points": 2100
+    },
+    {
+      "key": "9",
+      "file": "9.svg",
+      "title": {
+        "ru": "Сержант III",
+        "en": "Sergeant III"
+      },
+      "min_points": 2600
+    },
+    {
+      "key": "10",
+      "file": "10.svg",
+      "title": {
+        "ru": "Лейтенант I",
+        "en": "Lieutenant I"
+      },
+      "min_points": 3150
+    },
+    {
+      "key": "11",
+      "file": "11.svg",
+      "title": {
+        "ru": "Лейтенант II",
+        "en": "Lieutenant II"
+      },
+      "min_points": 3750
+    },
+    {
+      "key": "12",
+      "file": "12.svg",
+      "title": {
+        "ru": "Лейтенант III",
+        "en": "Lieutenant III"
+      },
+      "min_points": 4400
+    },
+    {
+      "key": "13",
+      "file": "13.svg",
+      "title": {
+        "ru": "Капитан I",
+        "en": "Captain I"
+      },
+      "min_points": 5100
+    },
+    {
+      "key": "14",
+      "file": "14.svg",
+      "title": {
+        "ru": "Капитан II",
+        "en": "Captain II"
+      },
+      "min_points": 5850
+    },
+    {
+      "key": "15",
+      "file": "15.svg",
+      "title": {
+        "ru": "Капитан III",
+        "en": "Captain III"
+      },
+      "min_points": 6650
+    },
+    {
+      "key": "16",
+      "file": "16.svg",
+      "title": {
+        "ru": "Командир I",
+        "en": "Commander I"
+      },
+      "min_points": 7500
+    },
+    {
+      "key": "17",
+      "file": "17.svg",
+      "title": {
+        "ru": "Командир II",
+        "en": "Commander II"
+      },
+      "min_points": 8400
+    },
+    {
+      "key": "18",
+      "file": "18.svg",
+      "title": {
+        "ru": "Командир III",
+        "en": "Commander III"
+      },
+      "min_points": 9350
+    }
+  ]
+}

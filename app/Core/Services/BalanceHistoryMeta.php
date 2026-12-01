@@ -1,13 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 /**
  * Typed metadata for balance history entries.
- *
- * Usage:
- *   $meta = BalanceHistoryMeta::make()->itemId(42)->itemName('VIP')->url('/shop/vip');
- *   userService->unbalance(100, $user, 'shop', 'VIP purchase', $meta);
  */
 final class BalanceHistoryMeta
 {
@@ -94,7 +92,6 @@ final class BalanceHistoryMeta
         return $this;
     }
 
-    /** Set an arbitrary metadata field. */
     public function set(string $key, mixed $value): self
     {
         $this->data[$key] = $value;
@@ -102,10 +99,9 @@ final class BalanceHistoryMeta
         return $this;
     }
 
-    /** Get a metadata field value. */
     public function get(string $key, mixed $default = null): mixed
     {
-        return $this->data[$key] ?? $default;
+        return array_key_exists($key, $this->data) ? $this->data[$key] : $default;
     }
 
     public function has(string $key): bool

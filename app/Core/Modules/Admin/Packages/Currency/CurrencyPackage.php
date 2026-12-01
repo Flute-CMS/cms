@@ -1,9 +1,15 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Currency;
 
 use Flute\Admin\Packages\Currency\Services\CurrencyRateService;
+use Flute\Admin\Packages\Currency\Surfaces\CurrencyFormSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
+use Flute\Core\Cache\SWRQueue;
+use Flute\Core\Scheduler\TaskScheduler;
 
 class CurrencyPackage extends AbstractAdminPackage
 {
@@ -18,7 +24,7 @@ class CurrencyPackage extends AbstractAdminPackage
 
         $this->loadTranslations('Resources/lang');
 
-        $this->registerScss('Resources/assets/sass/currency.scss');
+        app(AdminSurfaceRegistry::class)->register(new CurrencyFormSurface());
     }
 
     /**
@@ -27,19 +33,16 @@ class CurrencyPackage extends AbstractAdminPackage
     public function boot(): void
     {
         if (config('app.cron_mode')) {
-            scheduler()->call(static function (): void {
+            app(TaskScheduler::class)
+                ->add('core.currency-rates', static fn() => ( new CurrencyRateService() )->updateAutoRates())
+                ->hourly()
+                ->label('admin-diagnostics.scheduler.tasks.currency_rates');
+        } elseif (!cache()->has('flute.currency_rates.cron')) {
+            // Without cron the hourly refresh runs after the response: no visitor waits for the rates API.
+            SWRQueue::queue('core.currency-rates', static function (): void {
+                cache()->set('flute.currency_rates.cron', true, 3600);
                 ( new CurrencyRateService() )->updateAutoRates();
-            })->hourly();
-        } else {
-            cache()->callback(
-                'flute.currency_rates.cron',
-                static function () {
-                    ( new CurrencyRateService() )->updateAutoRates();
-
-                    return true;
-                },
-                3600,
-            );
+            });
         }
     }
 
@@ -49,21 +52,6 @@ class CurrencyPackage extends AbstractAdminPackage
     public function getPermissions(): array
     {
         return ['admin', 'admin.currency'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'currencies',
-                'title' => __('admin-currency.title.list'),
-                'icon' => 'ph.regular.money',
-                'url' => url('/admin/currency'),
-            ],
-        ];
     }
 
     public function getPriority(): int

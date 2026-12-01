@@ -8,195 +8,202 @@ use Cycle\Annotated\Annotation\Entity;
 use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\ORM\Entity\Behavior;
 use DateTimeImmutable;
+use Flute\Core\Modules\Notifications\NotificationChannels;
 
 #[Entity]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 #[Index(columns: ['key'], unique: true)]
 #[Index(columns: ['module'])]
 #[Index(columns: ['is_enabled'])]
 class NotificationTemplate extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    /**
-     * Unique template key, e.g. 'shop.purchase_success', 'battlepass.level_up'
-     */
-    #[Column(type: "string", nullable: false)]
+    #[Column(type: 'string', nullable: false)]
     public string $key;
 
     /**
      * Module that registered this template (null = core)
      */
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $module = null;
 
-    /**
-     * Notification title with variable placeholders, e.g. "Order #{order_id} confirmed"
-     */
-    #[Column(type: "string", nullable: false)]
+    #[Column(type: 'text', nullable: false)]
     public string $title;
 
-    /**
-     * Notification content with variable placeholders
-     */
-    #[Column(type: "text", nullable: false)]
+    #[Column(type: 'text', nullable: false)]
     public string $content;
 
-    /**
-     * Icon class (Phosphor icons), e.g. "ph.bold.shopping-cart-bold"
-     */
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $icon = null;
 
-    /**
-     * Notification layout type: standard, card, hero, compact
-     */
-    #[Column(type: "string", default: "standard")]
+    #[Column(type: 'string', default: 'standard')]
     public string $layout = 'standard';
 
     /**
-     * Available template variables for substitution
-     * Format: ['variable_name' => 'description', ...]
+     * Variables available for substitution, as ['name' => 'description'].
+     * @var array<string, mixed>|null Decoded transparently by the JSON typecast.
      */
-    #[Column(type: "text", nullable: true)]
-    public ?string $variables = null;
+    #[Column(type: 'text', nullable: true, typecast: 'json')]
+    public ?array $variables = null;
 
     /**
-     * Rich notification components (buttons, progress bars, etc.)
-     * Format: array of component definitions
+     * Rich components (buttons, progress bars) as a list of definitions.
+     * @var array<int|string, mixed>|null Decoded transparently by the JSON typecast.
      */
-    #[Column(type: "text", nullable: true)]
-    public ?string $components = null;
+    #[Column(type: 'text', nullable: true, typecast: 'json')]
+    public ?array $components = null;
 
     /**
      * Delivery channels: ['inapp', 'email', 'telegram', 'push']
+     *
+     * @var array<int|string, mixed>|null Decoded transparently by the JSON typecast.
      */
-    #[Column(type: "text", nullable: true)]
-    public ?string $channels = null;
+    #[Column(type: 'text', nullable: true, typecast: 'json')]
+    public ?array $channels = null;
 
-    /**
-     * Whether this template is active
-     */
-    #[Column(type: "boolean", default: true)]
+    #[Column(type: 'boolean', default: true)]
     public bool $is_enabled = true;
 
-    /**
-     * Whether this template was customized by admin (not using module defaults)
-     */
-    #[Column(type: "boolean", default: false)]
+    #[Column(type: 'boolean', default: false)]
     public bool $is_customized = false;
 
     /**
      * Original template data from module (for reset functionality)
+     *
+     * @var array<string, mixed>|null Decoded transparently by the JSON typecast.
      */
-    #[Column(type: "text", nullable: true)]
-    public ?string $original_data = null;
+    #[Column(type: 'text', nullable: true, typecast: 'json')]
+    public ?array $original_data = null;
 
     /**
      * Template priority for ordering (lower = higher priority)
      */
-    #[Column(type: "integer", default: 100)]
+    #[Column(type: 'integer', default: 100)]
     public int $priority = 100;
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?DateTimeImmutable $updatedAt = null;
 
+    /**
+     * Name => description, or a plain list of names.
+     *
+     * @return array<int|string, mixed>
+     */
     public function getVariables(): array
     {
-        return $this->variables ? json_decode($this->variables, true) : [];
+        return $this->variables ?? [];
     }
 
+    /**
+     * @param array<string, mixed>|null $data
+     */
     public function setVariables(?array $data): void
     {
-        $this->variables = $data ? json_encode($data, JSON_UNESCAPED_UNICODE) : null;
+        $this->variables = $data ?: null;
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     public function getComponents(): array
     {
-        return $this->components ? json_decode($this->components, true) : [];
+        return $this->components ?? [];
     }
 
+    /**
+     * @param array<int|string, mixed>|null $data
+     */
     public function setComponents(?array $data): void
     {
-        $this->components = $data ? json_encode($data, JSON_UNESCAPED_UNICODE) : null;
+        $this->components = $data ?: null;
     }
 
+    /**
+     * The stored channels plus a module's channel that joins this template by default: NotificationChannels::of().
+     *
+     * @return list<string>
+     */
     public function getChannels(): array
     {
-        return $this->channels ? json_decode($this->channels, true) : [];
+        try {
+            return app(NotificationChannels::class)->of($this);
+        } catch (\Throwable) {
+            // No container (a migration, a bare script): the stored channels only.
+            return $this->storedChannels();
+        }
     }
 
+    /**
+     * @return list<string> the channels the admin (or the template's defaults) saved, without any a module adds
+     */
+    public function storedChannels(): array
+    {
+        return $this->normalizeChannels($this->channels ?? []);
+    }
+
+    /**
+     * @param array<int|string, mixed>|null $data
+     */
     public function setChannels(?array $data): void
     {
-        $this->channels = $data ? json_encode($data, JSON_UNESCAPED_UNICODE) : null;
+        $channels = $this->normalizeChannels($data ?? []);
+
+        $this->channels = $channels ?: null;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getOriginalData(): array
     {
-        return $this->original_data ? json_decode($this->original_data, true) : [];
+        return $this->original_data ?? [];
     }
 
+    /**
+     * @param array<string, mixed>|null $data
+     */
     public function setOriginalData(?array $data): void
     {
-        $this->original_data = $data ? json_encode($data, JSON_UNESCAPED_UNICODE) : null;
+        $this->original_data = $data ?: null;
     }
 
-    /**
-     * Get parsed title with variables substituted
-     */
-    public function getParsedTitle(array $data = []): string
+    /** @param string|null $locale recipient language; null = the current request's */
+    public function getParsedTitle(array $data = [], ?string $locale = null): string
     {
-        return $this->parseTemplate($this->title, $data);
+        return $this->parseTemplate($this->title, $data, $locale);
     }
 
-    /**
-     * Get parsed content with variables substituted
-     */
-    public function getParsedContent(array $data = []): string
+    public function getParsedContent(array $data = [], ?string $locale = null): string
     {
-        return $this->parseTemplate($this->content, $data);
+        return $this->parseTemplate($this->content, $data, $locale);
     }
 
-    /**
-     * Get parsed components with variables substituted
-     */
-    public function getParsedComponents(array $data = []): array
+    public function getParsedComponents(array $data = [], ?string $locale = null): array
     {
         $components = $this->getComponents();
         if (empty($components)) {
             return [];
         }
 
-        return $this->parseComponentsRecursive($components, $data);
+        return $this->parseComponentsRecursive($components, $data, $locale);
     }
 
-    /**
-     * Check if template has specific channel enabled
-     */
     public function hasChannel(string $channel): bool
     {
         $channels = $this->getChannels();
         if (empty($channels)) {
-            return $channel === 'inapp'; // Default to inapp only
+            return $channel === 'inapp';
         }
 
         return in_array($channel, $channels, true);
     }
 
-    /**
-     * Reset template to original module defaults
-     */
     public function resetToDefaults(): void
     {
         $original = $this->getOriginalData();
@@ -204,62 +211,90 @@ class NotificationTemplate extends ActiveRecord
             return;
         }
 
-        $this->title = $original['title'] ?? $this->title;
-        $this->content = $original['content'] ?? $this->content;
-        $this->icon = $original['icon'] ?? $this->icon;
-        $this->layout = $original['layout'] ?? 'standard';
-        $this->setComponents($original['components'] ?? null);
-        $this->setChannels($original['channels'] ?? null);
+        if (isset($original['title']) && is_string($original['title'])) {
+            $this->title = $original['title'];
+        }
+
+        if (isset($original['content']) && is_string($original['content'])) {
+            $this->content = $original['content'];
+        }
+
+        if (array_key_exists('icon', $original)) {
+            $this->icon = is_string($original['icon']) ? $original['icon'] : null;
+        }
+
+        $this->layout = isset($original['layout']) && is_string($original['layout']) ? $original['layout'] : 'standard';
+        $this->setComponents(
+            isset($original['components']) && is_array($original['components']) ? $original['components'] : null,
+        );
+        $this->setChannels(
+            isset($original['channels']) && is_array($original['channels']) ? $original['channels'] : null,
+        );
         $this->is_customized = false;
     }
 
-    /**
-     * Parse template string with variable substitution.
-     * If the template string is an i18n key, it will be translated first.
-     */
-    protected function parseTemplate(string $template, array $data): string
+    protected function parseTemplate(string $template, array $data, ?string $locale = null): string
     {
-        if (function_exists('__') && !str_contains($template, ' ') && str_contains($template, '.')) {
-            $translated = __($template);
-            if ($translated !== $template) {
-                $template = $translated;
-            }
+        // A translation key, a {"en":…,"ru":…} map written in the admin, or plain text.
+        if (function_exists('transValue')) {
+            $template = transValue($template, $locale);
         }
 
-        return preg_replace_callback('/\{(\w+)\}/u', static function ($matches) use ($data) {
-            $key = $matches[1];
-            if (!array_key_exists($key, $data)) {
-                return $matches[0];
-            }
+        $parsed = preg_replace_callback(
+            '/\{(\w+)\}|:([a-z_]+)/u',
+            static function ($matches) use ($data) {
+                $key = $matches[2] ?? $matches[1];
+                if (!array_key_exists($key, $data)) {
+                    return $matches[0];
+                }
 
-            return (string) $data[$key];
-        }, $template);
+                return (string) $data[$key];
+            },
+            $template,
+        );
+
+        return is_string($parsed) ? $parsed : $template;
     }
 
-    /**
-     * Recursively parse components with variable substitution and i18n translation
-     */
-    protected function parseComponentsRecursive(array $components, array $data): array
+    protected function parseComponentsRecursive(array $components, array $data, ?string $locale = null): array
     {
         $result = [];
 
         foreach ($components as $key => $value) {
             if (is_array($value)) {
-                $result[$key] = $this->parseComponentsRecursive($value, $data);
+                $result[$key] = $this->parseComponentsRecursive($value, $data, $locale);
             } elseif (is_string($value)) {
                 $translated = $value;
                 if (function_exists('__') && !str_contains($value, ' ') && str_contains($value, '.')) {
-                    $t = __($value);
+                    $t = __($value, [], $locale);
                     if ($t !== $value) {
                         $translated = $t;
                     }
                 }
-                $result[$key] = $this->parseTemplate($translated, $data);
+                $result[$key] = $this->parseTemplate($translated, $data, $locale);
             } else {
                 $result[$key] = $value;
             }
         }
 
         return $result;
+    }
+
+    /**
+     * @param array<int|string, mixed> $channels
+     * @return list<string>
+     */
+    private function normalizeChannels(array $channels): array
+    {
+        $normalized = [];
+        foreach ($channels as $channel) {
+            if (!is_string($channel) || $channel === '') {
+                continue;
+            }
+
+            $normalized[$channel] = true;
+        }
+
+        return array_keys($normalized);
     }
 }

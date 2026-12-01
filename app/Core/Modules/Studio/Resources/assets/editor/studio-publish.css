@@ -1,0 +1,267 @@
+[data-studio-versions-menu] {
+    inset: auto;
+    max-height: calc(100vh - var(--studio-topbar-h) - var(--ui-space-8));
+    overflow: auto;
+    padding: var(--ui-space-2);
+}
+
+.studio-versions__save {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    margin-bottom: var(--ui-space-2);
+}
+
+.studio-versions__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2);
+    padding-inline-start: var(--ui-space-1);
+}
+
+.studio-versions__heading {
+    margin: 0;
+    font-size: var(--ui-font-size-sm);
+    font-weight: var(--ui-font-weight-semibold);
+}
+
+.studio-versions__head .button svg {
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+}
+
+.studio-versions__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.studio-versions__row,
+.studio-versions__now {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-height: var(--ui-control-h);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border-radius: var(--ui-menu-item-radius);
+}
+
+.studio-versions__now svg {
+    flex: none;
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+    margin-inline-start: auto;
+}
+
+.studio-versions__row:hover,
+.studio-versions__row:focus-within {
+    background: var(--ui-color-fill-hover);
+}
+
+.studio-versions__actions {
+    display: flex;
+    flex: none;
+    gap: var(--ui-space-0-5);
+    opacity: 0;
+    transition: opacity var(--studio-dur-press) var(--studio-ease-enter);
+}
+
+.studio-versions__row:hover .studio-versions__actions,
+.studio-versions__row:focus-within .studio-versions__actions {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .studio-versions__actions {
+        opacity: 1;
+    }
+}
+
+.studio-versions__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-1) var(--ui-space-2);
+    min-width: 0;
+}
+
+.studio-versions__line .chip {
+    flex: none;
+}
+
+.studio-versions__brief {
+    overflow: hidden;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-versions__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--ui-space-0-5);
+    min-width: 0;
+}
+
+.studio-versions__title {
+    min-width: 0;
+    font-size: var(--ui-font-size-sm);
+    font-weight: var(--ui-font-weight-medium);
+    overflow-wrap: anywhere;
+}
+
+.studio-versions__meta,
+.studio-versions__empty,
+.studio-publish__empty {
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-xs);
+}
+
+.studio-versions__lead {
+    margin: 0 0 var(--ui-space-2);
+}
+
+.studio-versions__notes {
+    margin: 0;
+    padding-inline-start: var(--ui-space-5);
+    color: var(--ui-color-text-muted);
+}
+
+.studio-versions__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ui-space-1);
+    padding: var(--ui-space-2);
+}
+
+.studio-versions__empty .studio-versions__title {
+    color: var(--ui-color-text);
+}
+
+[data-studio-versions-menu] {
+    width: var(--studio-island-card-w);
+}
+
+.studio-publish__group + .studio-publish__group,
+.studio-publish__depends + .studio-publish__group {
+    margin-top: var(--ui-space-4);
+}
+
+.studio-publish__heading {
+    margin: 0 0 var(--ui-space-1);
+    padding-inline: var(--ui-space-2);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-xs);
+    font-weight: var(--ui-font-weight-medium);
+}
+
+.studio-publish__group > .studio-publish__empty {
+    padding: var(--ui-space-2);
+}
+
+.studio-publish__depends {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--ui-space-1) var(--ui-space-2);
+    margin: var(--ui-space-2) 0 0;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border-radius: var(--ui-menu-item-radius);
+    background: var(--ui-color-fill);
+    font-size: var(--ui-font-size-xs);
+}
+
+.studio-publish__depends[hidden] {
+    display: none;
+}
+
+.studio-publish__add {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-color-accent);
+    font: inherit;
+    font-weight: var(--ui-font-weight-medium);
+    cursor: pointer;
+}
+
+.studio-publish__add:hover {
+    text-decoration: underline;
+}
+
+.studio-publish__add:focus-visible {
+    border-radius: var(--ui-radius-sm);
+    outline: var(--ui-space-0-5) solid var(--ui-color-focus-ring);
+    outline-offset: var(--ui-space-0-5);
+}
+
+.studio-publish__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-0-5);
+}
+
+.studio-publish__row {
+    padding: var(--ui-space-2);
+    border-radius: var(--ui-menu-item-radius);
+}
+
+.studio-publish__row:hover {
+    background: var(--ui-color-fill-hover);
+}
+
+.studio-publish__row .checkbox__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-2);
+    min-width: 0;
+}
+
+.studio-publish__row .label {
+    color: var(--ui-color-text);
+}
+
+.studio-publish__empty {
+    margin: 0;
+}
+
+/* Under its row, starting where the row's label does: row padding + the box + the kit's box-to-label gap. */
+.studio-publish__notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+    margin: 0;
+    padding: 0 var(--ui-space-2) var(--ui-space-2) calc(var(--ui-space-2) + var(--ui-space-4) + var(--ui-space-3));
+    list-style: none;
+    color: var(--warning);
+    font-size: var(--ui-font-size-xs);
+}
+
+[data-studio-dialog-submit][data-pending] {
+    pointer-events: none;
+}
+
+.studio-publish__ring {
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: studio-island-spin var(--studio-island-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-publish__ring {
+        animation: none;
+    }
+}
+
+:root[data-reduced-motion='true'] .studio-publish__ring {
+    animation: none;
+}

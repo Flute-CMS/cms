@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Exceptions;
 
 use Exception;
@@ -27,11 +29,6 @@ class TooManyRequestsException extends Exception
         parent::__construct($message, $code, $previous);
     }
 
-    /**
-     * Get the estimated waiting time in seconds.
-     *
-     * @return int The estimated waiting time in seconds.
-     */
     public function getEstimatedWaitingTime(): int
     {
         return $this->estimatedWaitingTime;

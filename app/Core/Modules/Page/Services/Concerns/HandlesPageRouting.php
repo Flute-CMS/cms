@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services\Concerns;
 
 use Flute\Core\Database\Entities\Page;
+use Flute\Core\Database\Entities\Permission;
+use Flute\Core\Database\Entities\SectionPage;
 use Flute\Core\Modules\Page\Controllers\PageController;
 use Throwable;
 
@@ -23,6 +27,19 @@ trait HandlesPageRouting
                 self::PAGES_CACHE_KEY,
                 static function () {
                     $pages = Page::query()->load('permissions')->fetchAll();
+
+                    // Pages replaced by a SectionPage stay out of the route map; a published home takes "/".
+                    $cutover = SectionPage::cutoverLegacyPageIds();
+                    $homeAdopted = SectionPage::hasPublishedHome();
+
+                    if ($cutover !== [] || $homeAdopted) {
+                        $pages = array_values(array_filter(
+                            $pages,
+                            static fn($page) => (
+                                !in_array($page->id, $cutover, true) && !( $homeAdopted && $page->route === '/' )
+                            ),
+                        ));
+                    }
 
                     return self::mapPagesToRoutes($pages);
                 },
@@ -57,39 +74,18 @@ trait HandlesPageRouting
         }
     }
 
-    protected function registerPageRoutes(array $pages): void
-    {
-        foreach ($pages as $page) {
-            if (!$page->route) {
-                continue;
-            }
-
-            $this->registerSinglePageRoute($page);
-        }
-    }
-
-    protected function renderHomePage(string $routePath)
-    {
-        $tempPage = new Page();
-        $tempPage->setRoute($routePath);
-        $tempPage->setTitle(config('app.name'));
-        $tempPage->setDescription(config('app.description'));
-        $tempPage->setKeywords(config('app.keywords'));
-        $tempPage->setRobots(config('app.robots'));
-        $tempPage->setOgImage(config('app.og_image'));
-
-        $this->currentPage = $tempPage;
-
-        if (!is_cli()) {
-            template()->addGlobal('page', $this->currentPage);
-        }
-
-        return view('flute::pages.home');
-    }
-
     protected function registerSinglePageRoute(Page $page): void
     {
         if (!$page->route) {
+            return;
+        }
+
+        // A page replaced by a SectionPage gets no route.
+        if (in_array($page->id, SectionPage::cutoverLegacyPageIds(), true)) {
+            return;
+        }
+
+        if ($page->route === '/' && SectionPage::hasPublishedHome()) {
             return;
         }
 
@@ -97,42 +93,35 @@ trait HandlesPageRouting
             return;
         }
 
-        $permissions = array_filter($page->getPermissions() ?? []);
+        $permissions = self::permissionNames($page);
 
         $this->router->get($page->route, [PageController::class, 'index'])->middleware(
             'page.permissions:' . implode(',', $permissions),
         );
     }
 
+    /**
+     * @param list<Page> $pages
+     * @return list<array{id: int, route: string, permissions: list<string>}>
+     */
     protected static function mapPagesToRoutes(array $pages): array
     {
-        return array_map(static function ($page) {
-            $perms = $page->permissions ?? [];
+        return array_map(static fn(Page $page): array => [
+            'id' => $page->id,
+            'route' => $page->route,
+            'permissions' => self::permissionNames($page),
+        ], $pages);
+    }
 
-            if (is_object($perms) && method_exists($perms, 'toArray')) {
-                $perms = $perms->toArray();
-            } elseif (!is_array($perms)) {
-                $perms = [];
-            }
-
-            $permissions = array_map(static function ($p) {
-                if (is_object($p)) {
-                    return $p->permission?->name ?? $p->name ?? null;
-                }
-
-                if (is_array($p)) {
-                    return $p['permission']['name'] ?? $p['name'] ?? null;
-                }
-
-                return null;
-            }, $perms);
-
-            return [
-                'id' => $page->id,
-                'route' => $page->route,
-                'permissions' => array_filter($permissions),
-            ];
-        }, $pages);
+    /**
+     * @return list<string>
+     */
+    protected static function permissionNames(Page $page): array
+    {
+        return array_values(array_map(
+            static fn(Permission $permission): string => $permission->name,
+            $page->getPermissions(),
+        ));
     }
 
     protected function useCachedPageRoutes(Throwable $e, string $context): array

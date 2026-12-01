@@ -1,552 +1,155 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Modules\Controllers;
 
-use Flute\Core\ModulesManager\ModuleActions;
-use Flute\Core\ModulesManager\ModuleInformation;
-use Flute\Core\ModulesManager\ModuleManager;
+use Flute\Admin\Packages\Modules\Services\ArchiveInstallException;
+use Flute\Admin\Packages\Modules\Services\ModuleArchiveInstaller;
+use Flute\Admin\Packages\Modules\Services\ModuleUploadInstaller;
+use Flute\Admin\Packages\Modules\Services\ThemeArchiveInstaller;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
+use Flute\Core\Theme\ThemeManager;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
-use ZipArchive;
 
+/**
+ * Target of the upload modal (surface `modules.upload`): one ZIP, a module or a
+ * theme, told apart by its manifest. Answers JSON:
+ *  - success: {success: true, message, kind, key, name, url, …}
+ *  - failure: {error: message, code, stage} — `error` keeps the old shape,
+ *    `code` is one of `admin-modules.upload.errors.*`.
+ */
 class ModulesController extends BaseController
 {
-    /**
-     * Maximum allowed module archive size (50MB)
-     */
+    /** Upper bound for an archive; the effective one may be lower ({@see maxUploadBytes()}). */
     public const MAX_FILE_SIZE = 52428800;
 
-    /**
-     * Allowed mime types for module archives
-     */
     public const ALLOWED_MIME_TYPES = [
         'application/zip',
         'application/x-zip-compressed',
         'application/octet-stream', // Some systems may use this for zip files
     ];
 
-    /**
-     * Required files in a valid module
-     */
-    public const REQUIRED_MODULE_FILES = [
-        'module.json',
-    ];
+    protected ModuleArchiveInstaller $archive;
 
-    /**
-     * Required fields in module.json
-     */
-    public const REQUIRED_MODULE_JSON_FIELDS = [
-        'name',
-        'version',
-    ];
+    public function __construct()
+    {
+        $this->archive = new ModuleArchiveInstaller();
+    }
 
-    /**
-     * Handler for module installation via file upload
-     */
-    public function installModule(FluteRequest $request)
+    /** What PHP will actually accept: the 50 MB cap or a lower upload/post limit. */
+    public static function maxUploadBytes(): int
+    {
+        return (int) min(self::MAX_FILE_SIZE, UploadedFile::getMaxFilesize());
+    }
+
+    public function installModule(FluteRequest $request): Response
     {
         if (!user()->can('admin.boss')) {
-            return $this->error(__('def.permission_denied'), 403);
+            return $this->fail(ArchiveInstallException::of('forbidden', [], 'verify', 403));
         }
+
+        $filePath = null;
 
         try {
-            $uploadedFile = $request->files->get('module_archive');
-            if (!$uploadedFile || !$uploadedFile->isValid()) {
-                return $this->error(__('admin-modules.dropzone.errors.no_file'), 400);
+            $filePath = $this->receive($request->files->get('module_archive'));
+            $replace = (string) $request->request->get('replace', '') === '1';
+
+            if (ModuleArchiveInstaller::detectZipKind($filePath) === 'theme') {
+                $key = ( new ThemeArchiveInstaller($this->archive) )->install($filePath, $replace);
+                $name = (string) ( app(ThemeManager::class)->getThemeData($key)['name'] ?? $key );
+
+                return $this->json([
+                    'success' => true,
+                    'kind' => 'theme',
+                    'key' => $key,
+                    'name' => $name,
+                    'message' => __('admin-modules.upload.done.theme', ['name' => $name]),
+                    'url' => (string) url('/admin/themes'),
+                ]);
             }
 
-            // Security: Check file size
-            if ($uploadedFile->getSize() > self::MAX_FILE_SIZE) {
-                return $this->error(__('admin-modules.dropzone.errors.file_too_large'), 400);
-            }
+            $module = ( new ModuleUploadInstaller($this->archive) )->install($filePath, $replace);
 
-            // Security: Validate file type
-            $fileExt = strtolower($uploadedFile->getClientOriginalExtension());
-            if ($fileExt !== 'zip') {
-                return $this->error(__('admin-modules.dropzone.errors.invalid_file'), 400);
-            }
-
-            // Security: Check mime type
-            $fileMimeType = $uploadedFile->getMimeType() ?: $this->getFileMimeType($uploadedFile->getPathname());
-            if (!in_array($fileMimeType, self::ALLOWED_MIME_TYPES)) {
-                logs()->warning("Invalid module mime type attempted: {$fileMimeType}");
-
-                return $this->error(__('admin-modules.dropzone.errors.invalid_file'), 400);
-            }
-
-            $tempPath = $this->prepareTemporaryDirectory('app/temp/modules');
-            $extractPath = $this->prepareTemporaryDirectory('app/temp/modules/extract_' . time());
-
-            // Generate unique filename and move uploaded file
-            $fileName = time() . '_' . preg_replace('/[^a-zA-Z0-9\.\-\_]/', '', $uploadedFile->getClientOriginalName());
-            $filePath = $tempPath . '/' . $fileName;
-
-            $uploadedFile->move($tempPath, $fileName);
-
-            // Security: Verify zip file integrity
-            if (!$this->isValidZipArchive($filePath)) {
-                $this->cleanupTempFiles($extractPath, $filePath);
-
-                return $this->error(__('admin-modules.dropzone.errors.invalid_zip'), 400);
-            }
-
-            // Extract the archive
-            if (!$this->extractArchive($filePath, $extractPath)) {
-                return $this->error(__('admin-modules.dropzone.errors.extract_failed'), 500);
-            }
-
-            // Find module directory
-            $moduleDir = $this->findModuleDirectory($extractPath);
-            if (!$moduleDir) {
-                $this->cleanupTempFiles($extractPath, $filePath);
-
-                return $this->error(__('admin-modules.dropzone.errors.invalid_structure'), 400);
-            }
-
-            // Validate module structure
-            if (!$this->validateModuleStructure($moduleDir)) {
-                $this->cleanupTempFiles($extractPath, $filePath);
-
-                return $this->error(__('admin-modules.dropzone.errors.invalid_structure'), 400);
-            }
-
-            // Read and validate module.json
-            $moduleJsonPath = $moduleDir . '/module.json';
-            $moduleInfo = $this->validateModuleJson($moduleJsonPath);
-            if (!$moduleInfo) {
-                $this->cleanupTempFiles($extractPath, $filePath);
-
-                return $this->error(__('admin-modules.dropzone.errors.invalid_module_json'), 400);
-            }
-
-            // Security: Make sure module key contains only valid characters
-            $moduleKey = $moduleInfo['name'];
-            if (!preg_match('/^[a-zA-Z0-9\-\_]+$/', $moduleKey)) {
-                $this->cleanupTempFiles($extractPath, $filePath);
-
-                return $this->error(__('admin-modules.dropzone.errors.invalid_module_key'), 400);
-            }
-
-            // Prepare for installation
-            $modulesPath = path('app/Modules');
-
-            // Create a backup if module already exists
-            if (file_exists($modulesPath . '/' . $moduleKey)) {
-                $this->backupExistingModule($moduleKey);
-            }
-
-            // Copy module to modules directory
-            $targetDir = $modulesPath . '/' . $moduleKey;
-            if (!file_exists($targetDir)) {
-                mkdir($targetDir, 0o755, true);
-            }
-            $this->recursiveCopy($moduleDir, $targetDir);
-
-            // Install the module
-            $moduleManager = app(ModuleManager::class);
-            $moduleManager->refreshModules();
-
-            // Check if module is now registered
-            if (!$moduleManager->issetModule($moduleKey)) {
-                // Create a temporary module information object if not registered
-                $moduleObj = $this->createTempModuleInfo($moduleInfo);
-            } else {
-                $moduleObj = $moduleManager->getModule($moduleKey);
-            }
-
-            // Install the module
-            app(ModuleActions::class)->installModule($moduleObj, $moduleManager);
-
-            // Clean up temporary files
-            $this->cleanupTempFiles($extractPath, $filePath);
-
-            // Success!
-            $moduleName = $moduleInfo['name'] ?? $moduleKey;
-
-            return response()->json([
+            return $this->json([
                 'success' => true,
-                'message' => __('admin-modules.messages.installed', ['name' => __($moduleName)]),
-            ]);
+                'kind' => 'module',
+                'message' => __(
+                    $module['updated']
+                        ? 'admin-modules.upload.done.module_updated'
+                        : 'admin-modules.upload.done.module',
+                    ['name' => $module['name']],
+                ),
+                'url' => (string) url('/admin/modules/' . $module['key']),
+                'settings' => $module['settings'] !== '' ? (string) url($module['settings']) : '',
+            ] + $module);
+        } catch (ArchiveInstallException $e) {
+            return $this->fail($e);
         } catch (Throwable $e) {
-            logs('modules')->error('Module installation error: ' . $e->getMessage());
+            logs('modules')->error('Archive upload error: ' . $e->getMessage(), ['exception' => $e]);
 
-            return $this->error(__('admin-modules.dropzone.errors.installation_failed', ['error' => __(
-                'def.internal_server_error',
-            )]), 500);
+            return $this->fail(ArchiveInstallException::of('install_failed', [], 'install', 500));
+        } finally {
+            if ($filePath !== null && is_file($filePath)) {
+                unlink($filePath);
+            }
         }
     }
 
     /**
-     * Check if the file is a valid ZIP archive
+     * Check the upload and move it to storage. Returns the stored path.
      *
-     * @param string $filePath
-     * @return bool
+     * @throws ArchiveInstallException
      */
-    protected function isValidZipArchive($filePath)
+    protected function receive(mixed $file): string
     {
-        $zip = new ZipArchive();
-        $result = $zip->open($filePath);
-
-        if ($result === true) {
-            // Check for potential zip bombs
-            $totalSize = 0;
-            $maxSize = 100 * 1024 * 1024; // 100MB max extracted size
-
-            for ($i = 0; $i < $zip->numFiles; $i++) {
-                $stats = $zip->statIndex($i);
-                $totalSize += $stats['size'];
-
-                // Check for suspiciously large compression ratio
-                if (
-                    $stats['size'] > 0
-                    && ( (int) $stats['comp_size'] <= 0 || ( $stats['comp_size'] / $stats['size'] ) < 0.001 )
-                ) {
-                    logs('security')->warning('Potential zip bomb detected with high compression ratio');
-                    $zip->close();
-
-                    return false;
-                }
-
-                // Check if total extracted size would exceed limit
-                if ($totalSize > $maxSize) {
-                    logs('security')->warning('Potential zip bomb detected with large total size');
-                    $zip->close();
-
-                    return false;
-                }
-            }
-
-            $zip->close();
-
-            return true;
+        if (!$file instanceof UploadedFile || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            throw ArchiveInstallException::of('no_file');
         }
 
-        return false;
+        $limit = ['size' => (int) round(self::maxUploadBytes() / 1048576) . ' MB'];
+        if (in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            throw ArchiveInstallException::of('file_too_large', $limit, 'upload', 413);
+        }
+        if (!$file->isValid()) {
+            throw ArchiveInstallException::of('upload_failed', [], 'upload', 500);
+        }
+        if ($file->getSize() > self::maxUploadBytes()) {
+            throw ArchiveInstallException::of('file_too_large', $limit, 'upload', 413);
+        }
+
+        $mime = $file->getMimeType() ?: $this->archive->getFileMimeType($file->getPathname());
+        if (
+            strtolower((string) $file->getClientOriginalExtension()) !== 'zip'
+            || !in_array($mime, self::ALLOWED_MIME_TYPES, true)
+        ) {
+            logs()->warning("Rejected archive upload, mime type: {$mime}");
+
+            throw ArchiveInstallException::of('not_zip');
+        }
+
+        $dir = $this->archive->prepareTemporaryDirectory('app/temp/modules');
+        $name = bin2hex(random_bytes(8)) . '.zip';
+        $file->move($dir, $name);
+
+        return $dir . '/' . $name;
     }
 
-    /**
-     * Extract the archive
-     *
-     * @param string $filePath
-     * @param string $extractPath
-     * @return bool
-     */
-    protected function extractArchive($filePath, $extractPath)
+    protected function fail(ArchiveInstallException $e): Response
     {
-        $zip = new ZipArchive();
-        if ($zip->open($filePath) !== true) {
-            return false;
+        $request = app(FluteRequest::class);
+        if (!$request->expectsJson() && !$request->isAjax()) {
+            return $this->error($e->getMessage(), $e->status);
         }
 
-        $success = true;
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $entryName = $zip->getNameIndex($i);
-            if ($entryName === false) {
-                $success = false;
-
-                break;
-            }
-
-            // Normalize and reject path traversal patterns before any filesystem operations
-            $normalizedEntry = str_replace('\\', '/', $entryName);
-            if (
-                str_contains($normalizedEntry, '../')
-                || str_starts_with($normalizedEntry, '/')
-                || str_starts_with($normalizedEntry, '..')
-            ) {
-                logs('security')->warning('Zip slip attempt detected (path traversal): ' . $entryName);
-                $success = false;
-
-                break;
-            }
-
-            $targetPath = $extractPath . '/' . $normalizedEntry;
-
-            $dirToCreate = dirname($targetPath);
-            if (!is_dir($dirToCreate)) {
-                mkdir($dirToCreate, 0o755, true);
-            }
-
-            $realTarget = realpath(dirname($targetPath));
-            $realExtract = realpath($extractPath);
-
-            if (
-                $realTarget === false
-                || $realExtract === false
-                || !$this->pathStaysInsideRoot($realTarget, $realExtract)
-            ) {
-                logs('security')->warning('Zip slip attempt detected: ' . $entryName);
-                $success = false;
-
-                break;
-            }
-
-            if (str_ends_with($entryName, '/')) {
-                // Directory entry
-                if (!is_dir($targetPath) && !mkdir($targetPath, 0o755, true) && !is_dir($targetPath)) {
-                    $success = false;
-
-                    break;
-                }
-
-                continue;
-            }
-
-            $stream = $zip->getStream($entryName);
-            if (!$stream) {
-                $success = false;
-
-                break;
-            }
-            $out = fopen($targetPath, 'wb');
-            if (!$out) {
-                fclose($stream);
-                $success = false;
-
-                break;
-            }
-            while (!feof($stream)) {
-                fwrite($out, fread($stream, 8192));
-            }
-            fclose($stream);
-            fclose($out);
-        }
-        $zip->close();
-
-        return $success;
-    }
-
-    /**
-     * Check if module structure is valid
-     *
-     * @param string $moduleDir
-     * @return bool
-     */
-    protected function validateModuleStructure($moduleDir)
-    {
-        foreach (self::REQUIRED_MODULE_FILES as $requiredFile) {
-            if (!file_exists($moduleDir . '/' . $requiredFile)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * Validate module.json contents
-     *
-     * @param string $moduleJsonPath
-     * @return array|false
-     */
-    protected function validateModuleJson($moduleJsonPath)
-    {
-        if (!file_exists($moduleJsonPath)) {
-            return false;
-        }
-
-        $content = file_get_contents($moduleJsonPath);
-        $moduleInfo = json_decode($content, true);
-
-        if (!$moduleInfo || !is_array($moduleInfo)) {
-            return false;
-        }
-
-        // Check for required fields
-        foreach (self::REQUIRED_MODULE_JSON_FIELDS as $field) {
-            if (!isset($moduleInfo[$field]) || empty($moduleInfo[$field])) {
-                return false;
-            }
-        }
-
-        return $moduleInfo;
-    }
-
-    /**
-     * Create a backup of existing module
-     *
-     * @param string $moduleKey
-     * @return void
-     */
-    protected function backupExistingModule($moduleKey)
-    {
-        if (!config('app.create_backup')) {
-            return;
-        }
-
-        $modulesPath = path('app/Modules');
-        $backupDir = storage_path('backup/modules/' . $moduleKey . '_' . date('Y-m-d_H-i-s'));
-
-        if (!file_exists(dirname($backupDir))) {
-            mkdir(dirname($backupDir), 0o755, true);
-        }
-
-        $this->recursiveCopy($modulesPath . '/' . $moduleKey, $backupDir);
-    }
-
-    /**
-     * Prepare a temporary directory
-     *
-     * @param string $relativePath
-     * @return string
-     */
-    protected function prepareTemporaryDirectory($relativePath)
-    {
-        $path = storage_path($relativePath);
-        if (!file_exists($path)) {
-            mkdir($path, 0o755, true);
-        }
-
-        return $path;
-    }
-
-    /**
-     * Get mime type of the file
-     *
-     * @param string $filePath
-     * @return string
-     */
-    protected function getFileMimeType($filePath)
-    {
-        // Use finfo for more reliable mime detection
-        if (function_exists('finfo_open')) {
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mime = finfo_file($finfo, $filePath);
-            finfo_close($finfo);
-
-            return $mime;
-        }
-
-        // Fallback to mime_content_type
-        if (function_exists('mime_content_type')) {
-            return mime_content_type($filePath);
-        }
-
-        // Last resort fallback based on extension
-        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-        if ($ext === 'zip') {
-            return 'application/zip';
-        }
-
-        return 'application/octet-stream';
-    }
-
-    /**
-     * Find the module directory in extracted files
-     *
-     * @param string $extractPath
-     * @return string|null
-     */
-    protected function findModuleDirectory($extractPath)
-    {
-        if (file_exists($extractPath . '/module.json')) {
-            return $extractPath;
-        }
-
-        $directories = glob($extractPath . '/*', GLOB_ONLYDIR);
-        foreach ($directories as $dir) {
-            if (file_exists($dir . '/module.json')) {
-                return $dir;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Create a temporary ModuleInformation object from module info array
-     *
-     * @param array $moduleInfo
-     * @return ModuleInformation
-     */
-    protected function createTempModuleInfo($moduleInfo)
-    {
-        $moduleKey = $moduleInfo['key'] ?? $moduleInfo['name'];
-        $module = new ModuleInformation($moduleKey, $moduleInfo['name'] ?? $moduleKey);
-
-        return $module;
-    }
-
-    protected function pathStaysInsideRoot(string $path, string $root): bool
-    {
-        return $path === $root || str_starts_with($path, $root . DIRECTORY_SEPARATOR);
-    }
-
-    /**
-     * Clean up temporary files
-     *
-     * @param string $extractPath
-     * @param string $filePath
-     */
-    protected function cleanupTempFiles($extractPath, $filePath)
-    {
-        if (is_dir($extractPath)) {
-            $this->recursiveDelete($extractPath);
-        }
-
-        if (file_exists($filePath)) {
-            unlink($filePath);
-        }
-    }
-
-    /**
-     * Recursively copy files from one directory to another
-     *
-     * @param string $src
-     * @param string $dst
-     */
-    protected function recursiveCopy($src, $dst)
-    {
-        $dir = opendir($src);
-        if (!file_exists($dst)) {
-            mkdir($dst, 0o755, true);
-        }
-
-        while (( $file = readdir($dir) ) !== false) {
-            if ($file === '.' || $file === '..') {
-                continue;
-            }
-
-            $srcFile = $src . '/' . $file;
-            $dstFile = $dst . '/' . $file;
-
-            if (is_dir($srcFile)) {
-                $this->recursiveCopy($srcFile, $dstFile);
-            } else {
-                copy($srcFile, $dstFile);
-            }
-        }
-
-        closedir($dir);
-    }
-
-    /**
-     * Recursively delete directory and its contents
-     *
-     * @param string $dir
-     */
-    protected function recursiveDelete($dir)
-    {
-        if (!is_dir($dir)) {
-            return;
-        }
-
-        $objects = scandir($dir);
-        foreach ($objects as $object) {
-            if ($object === '.' || $object === '..') {
-                continue;
-            }
-
-            $path = $dir . '/' . $object;
-
-            if (is_dir($path)) {
-                $this->recursiveDelete($path);
-            } else {
-                unlink($path);
-            }
-        }
-
-        rmdir($dir);
+        return $this->json([
+            'success' => false,
+            'error' => $e->getMessage(),
+            'code' => $e->errorCode,
+            'stage' => $e->stage,
+        ], $e->status);
     }
 }

@@ -3,7 +3,7 @@
     padding: var(--space-md) 0;
 
     .icon {
-        color: var(--accent);
+        color: var(--accent-text, var(--accent));
         font-size: var(--h1);
     }
 
@@ -13,5 +13,9 @@
         text-align: center;
         font-size: var(--p-small);
         margin-bottom: var(--space-xl);
+    }
+
+    .description:not(:last-child) {
+        margin-bottom: var(--space-md);
     }
 }

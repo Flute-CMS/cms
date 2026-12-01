@@ -1,43 +1,145 @@
-﻿$color-spinner: var(--text);
+// Buttons/links have their OWN spinner (.btn / .flute-ui-button / progress.scss).
+// Do not inject ::before there or you get two loaders on every submit.
+// Selector lists are real Sass lists, expanded below. scssphp crashes while
+// gluing a functional pseudo that holds an interpolated comma list
+// (`:is(a, b)` / `:not(a, b)`), so every pseudo here takes a single argument and
+// the "any of these" cases are expanded into an explicit selector list.
+
+$color-spinner: var(--text);
 $spinner-opacity: 0.75;
 $spinner-speed: 0.75s;
 $spacing-unit: 8px;
 
-[aria-busy="true"] {
+// Elements that already render a dedicated busy spinner (must stay in sync with
+// _buttons.scss / _progress.scss / kit button[data-pending]).
+// .flute-table: a fragment reload marks the card busy; an inline ::before would add a second loader and reflow it.
+$busy-control-hosts: button, a, unquote('[role="button"]'), unquote('.btn'), unquote('.button'), unquote('.flute-ui-button'), unquote('[data-flute-action]'), unquote('[data-flute-bulk-action]'), unquote('[data-pending="true"]'), unquote('.flute-table'), unquote('input[type="button"]'), unquote('input[type="submit"]'), unquote('input[type="reset"]');
+
+// Inline text hosts keep the flow spinner: it reads as part of the sentence and
+// an absolute overlay over a single word looks broken.
+$busy-inline-hosts: span, small, em, strong, b, i, u, s, code, kbd, samp, var, abbr, cite, q, mark, time, output, sub, sup, label, legend, dt, dd, figcaption;
+
+// Table parts get no spinner: a ::before on a tr becomes an anonymous cell and adds phantom columns.
+$busy-table-hosts: table, thead, tbody, tfoot, tr, td, th, caption, colgroup, col;
+
+$busy-generic: '[aria-busy="true"]:not(input):not(select):not(textarea):not(html)';
+
+// Host first: a type selector after a pseudo-class (`[aria-busy]:not(x)tr`) is
+// invalid and the whole rule is dropped.
+@function busy-any($hosts, $suffix: '') {
+    $out: ();
+
+    @each $host in $hosts {
+        $out: append($out, unquote('#{$host}#{$busy-generic}#{$suffix}'), comma);
+    }
+
+    @return $out;
+}
+
+@function busy-none($hosts) {
+    $sel: $busy-generic;
+
+    @each $host in $hosts {
+        $sel: '#{$sel}:not(#{$host})';
+    }
+
+    @return $sel;
+}
+
+// Other blocks get an overlay so the spinner never shifts their content.
+$busy-block: busy-none(join(join($busy-inline-hosts, $busy-control-hosts, comma), $busy-table-hosts, comma));
+
+[aria-busy='true'] {
     cursor: progress;
 }
 
-[aria-busy="true"]:not(input, select, textarea, html)::before {
+#{busy-any($busy-inline-hosts, '::before')} {
     display: inline-block;
-    width: .8em;
-    height: .8em;
+    width: 0.8em;
+    height: 0.8em;
     border: 0.1875em solid currentColor;
     border-radius: 1em;
     border-right-color: transparent;
-    content: "";
-    vertical-align: text-bottom;
+    content: '';
     vertical-align: -0.125em;
     animation: spinner $spinner-speed linear infinite;
     opacity: $spinner-opacity;
     order: 2;
 }
 
-[aria-busy="true"]:not(input, select, textarea, html):not(:empty)::before {
+#{busy-any($busy-inline-hosts, ':not(:empty)::before')} {
     margin-right: $spacing-unit * 0.5;
     margin-left: 0;
     margin-inline-start: 0;
     margin-inline-end: $spacing-unit * 0.5;
 }
 
-[aria-busy="true"]:not(input, select, textarea, html):empty {
+#{busy-any($busy-inline-hosts, ':empty')} {
     text-align: center;
 }
 
-a[aria-busy="true"],
-button[aria-busy="true"],
-input[type="button"][aria-busy="true"],
-input[type="reset"][aria-busy="true"],
-input[type="submit"][aria-busy="true"] {
+// Table parts: dim only, no pseudo elements.
+#{busy-any($busy-table-hosts)} {
+    opacity: .55;
+}
+
+// A cascade layer (not :where()) drops this below every unlayered rule, so an
+// already positioned host (absolute/fixed/sticky panels) keeps its own position
+// and still anchors the overlay. :where() around this selector makes scssphp's
+// @extend matcher walk a nested pseudo list and fatal in glueFunctionSelectors.
+@layer flute-busy {
+    #{$busy-block} {
+        position: relative;
+    }
+}
+
+#{$busy-block}::before,
+#{$busy-block}::after {
+    position: absolute;
+    z-index: 4;
+    content: '';
+    pointer-events: none;
+}
+
+#{$busy-block}::before {
+    inset: 0;
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--fui-surface) 72%, transparent);
+    animation: busy-in var(--dur-2) var(--ease-pop) var(--delay-busy) both;
+}
+
+#{$busy-block}::after {
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    border-right-color: transparent;
+    animation: spinner $spinner-speed linear infinite, busy-in var(--dur-2) var(--ease-out) var(--delay-busy) both;
+    opacity: $spinner-opacity;
+}
+
+// Tight blocks (chips, badges, one-line rows) can't host a 20px ring — scale it.
+#{$busy-block}:where([data-busy-size='sm'])::after {
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+}
+
+#{busy-any($busy-control-hosts, '::before')} {
+    content: none !important;
+    display: none !important;
+}
+
+a[aria-busy='true'],
+button[aria-busy='true'],
+input[type='button'][aria-busy='true'],
+input[type='reset'][aria-busy='true'],
+input[type='submit'][aria-busy='true'] {
     pointer-events: none;
 }
 
@@ -47,17 +149,23 @@ input[type="submit"][aria-busy="true"] {
     }
 }
 
-@media (prefers-reduced-motion:reduce) {
+// Veil and ring wait out --delay-busy: a fast request never flashes them.
+@keyframes busy-in {
+    from {
+        opacity: 0;
+    }
+}
 
-    :not([aria-busy=true]),
-    :not([aria-busy=true])::after,
-    :not([aria-busy=true])::before {
+@media (prefers-reduced-motion: reduce) {
+    :not([aria-busy='true']),
+    :not([aria-busy='true'])::after,
+    :not([aria-busy='true'])::before {
         background-attachment: initial !important;
-        animation-duration: 1ms !important;
+        animation-duration: var(--dur-1) !important;
         animation-delay: -1ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
         transition-delay: 0s !important;
-        transition-duration: 0s !important
+        transition-duration: 0s !important;
     }
 }

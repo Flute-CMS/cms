@@ -1,0 +1,116 @@
+.studio-island[data-form='expanded'] .studio-island__shape {
+    max-width: none;
+    align-items: flex-start;
+    border-radius: var(--studio-island-card-radius);
+}
+
+.studio-island[data-form='expanded'] .studio-island__bubble {
+    visibility: hidden;
+}
+
+.studio-island__card:not([hidden]) {
+    --ui-color-text: var(--studio-island-fg);
+    --ui-color-text-muted: var(--studio-island-muted);
+    --foreground: var(--studio-island-fg);
+    --muted: var(--studio-island-muted);
+    --default: var(--studio-island-fill);
+    --field-background: var(--studio-island-fill);
+    --field-hover: var(--studio-island-fill-hover);
+    --field-focus: var(--studio-island-fill-hover);
+    --field-foreground: var(--studio-island-fg);
+    --field-placeholder: var(--studio-island-muted);
+    --field-border: transparent;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    box-sizing: border-box;
+    width: var(--studio-island-card-w);
+    max-height: var(--studio-island-card-max);
+    padding: var(--ui-space-4) var(--ui-space-3) var(--ui-space-3);
+}
+
+.studio-island__head,
+.studio-island__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ui-space-2);
+}
+
+.studio-island__head,
+.studio-island__note {
+    padding-inline: var(--ui-space-1);
+}
+
+.studio-island__title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-0-5);
+    min-width: 0;
+}
+
+.studio-island__heading {
+    overflow: hidden;
+    font-size: var(--ui-font-size-base);
+    font-weight: var(--ui-font-weight-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-island__path,
+.studio-island__note {
+    margin: 0;
+    color: var(--studio-island-muted);
+}
+
+.studio-island__path,
+.studio-island__note,
+.studio-island__chip {
+    font-size: var(--ui-font-size-xs);
+}
+
+.studio-island__chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ui-space-2);
+    height: var(--studio-island-action-h);
+    padding-inline: var(--ui-space-2);
+    border-radius: 999px;
+    background: var(--studio-island-fill);
+}
+
+.studio-island__btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: var(--studio-island-h);
+}
+
+.studio-island__pages {
+    max-height: var(--studio-island-list-max);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--ui-space-4);
+    mask-image: var(--studio-island-list-fade);
+}
+
+.studio-island__pages .menu-item:has(.menu-item__indicator) {
+    padding-inline: var(--ui-space-2) var(--ui-space-8);
+}
+
+.studio-island__pages .menu-item__indicator {
+    inset-inline: auto var(--ui-space-2);
+}
+
+/* The kit's checkmark pop ignores reduced motion; under it nothing in the island animates. */
+@media (prefers-reduced-motion: reduce) {
+    .studio-island [data-slot='menu-item-indicator--checkmark'] {
+        animation: none;
+    }
+}
+
+:root[data-reduced-motion='true'] .studio-island [data-slot='menu-item-indicator--checkmark'] {
+    animation: none;
+}
+

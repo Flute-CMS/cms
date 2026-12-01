@@ -1,55 +1,31 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Middlewares;
 
 use Closure;
-use Flute\Core\Database\Entities\User;
 use Flute\Core\Support\BaseMiddleware;
 use Flute\Core\Support\FluteRequest;
 
 class UserExistsMiddleware extends BaseMiddleware
 {
-    public function handle(FluteRequest $request, Closure $next, ...$args): \Symfony\Component\HttpFoundation\Response
-    {
-        $profileId = $request->input('id');
-
-        $isNumeric = is_numeric($profileId);
-        $cacheKey = $isNumeric
-            ? 'profile.exists.id.' . (int) $profileId
-            : 'profile.exists.uri.' . sha1((string) $profileId);
-
-        $cached = cache()->get($cacheKey);
-        if (is_array($cached)) {
-            if (
-                $cached['hidden'] === true
-                && (
-                    !user()->isLoggedIn()
-                    || !user()->can('admin.users')
-                    && !user()->can('admin.users.view')
-                    && user()->id !== $cached['id']
-                )
-            ) {
-                return $this->error()->custom(__('profile.profile_hidden'), 404);
-            }
-
-            return $next($request);
+    public function handle(
+        FluteRequest $request,
+        Closure $next,
+        mixed ...$args,
+    ): \Symfony\Component\HttpFoundation\Response {
+        $profileId = $this->normalizeProfileIdentifier($request->input('id'));
+        if ($profileId === null) {
+            return $this->error()->notFound();
         }
 
-        if ($isNumeric) {
-            $found = User::query()
-                ->where(['id' => (int) $profileId])
-                ->fetchOne();
-        } else {
-            $found = User::query()
-                ->where(['uri' => (string) $profileId])
-                ->fetchOne();
-        }
+        // The same read the profile controller makes next: it takes the account from the request's cache.
+        $found = is_int($profileId) ? user()->get($profileId) : user()->getByRoute($profileId);
 
         if (empty($found)) {
             return $this->error()->notFound();
         }
-
-        cache()->set($cacheKey, ['id' => $found->id, 'hidden' => (bool) $found->hidden], 600);
 
         if (
             $found->hidden === true
@@ -64,5 +40,29 @@ class UserExistsMiddleware extends BaseMiddleware
         }
 
         return $next($request);
+    }
+
+    protected function normalizeProfileIdentifier(mixed $profileId): int|string|null
+    {
+        if (is_int($profileId)) {
+            return $profileId > 0 ? $profileId : null;
+        }
+
+        if (!is_string($profileId)) {
+            return null;
+        }
+
+        $profileId = trim($profileId);
+        if ($profileId === '') {
+            return null;
+        }
+
+        if (ctype_digit($profileId)) {
+            $id = (int) $profileId;
+
+            return $id > 0 ? $id : null;
+        }
+
+        return $profileId;
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Closure;
@@ -9,41 +11,25 @@ use Throwable;
 
 class Builder
 {
-    /**
-     * Fields to be reflected, in the form Field.
-     */
+    /** @var array<Fieldable> */
     public $fields;
 
-    /**
-     * Transmitted values for display in a form.
-     */
+    /** @var Repository */
     public $data;
 
-    /**
-     * The form language.
-     *
-     * @var string|null
-     */
+    /** @var string|null */
     public $language;
 
-    /**
-     * The form prefix.
-     *
-     * @var string|null
-     */
+    /** @var string|null */
     public $prefix;
 
     /**
-     * HTML form string.
-     *
      * @var string
      */
     private $form = '';
 
     /**
-     * Builder constructor.
-     *
-     * @param \Flute\Admin\Platform\Contracts\Fieldable[] $fields
+     * @param iterable<Fieldable> $fields
      */
     public function __construct(iterable $fields, ?Repository $data = null)
     {
@@ -72,8 +58,6 @@ class Builder
     }
 
     /**
-     * Generate a ready-made html form for display to the user.
-     *
      * @throws Throwable
      */
     public function generateForm(): string
@@ -115,8 +99,6 @@ class Builder
     }
 
     /**
-     * Render field for forms.
-     *
      * @throws Throwable
      *
      * @return mixed
@@ -149,7 +131,6 @@ class Builder
         $bindValueName = rtrim($name, '.');
         $attributes['value'] = $this->getValue($bindValueName, $attributes['value'] ?? null);
 
-        //set prefix
         if ($attributes['prefix'] !== null) {
             $name = '.' . $name;
         }
@@ -159,14 +140,7 @@ class Builder
         return $attributes;
     }
 
-    /**
-     * Gets value of Repository.
-     *
-     * @param mixed|null $value
-     *
-     * @return mixed
-     */
-    private function getValue(string $key, $value = null)
+    private function getValue(string $key, mixed $value = null): mixed
     {
         if ($this->language !== null) {
             $key = $this->language . '.' . $key;
@@ -178,7 +152,6 @@ class Builder
 
         $data = $this->data->getContent($key);
 
-        // default value
         if ($data === null) {
             return $value;
         }

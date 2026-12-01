@@ -21,7 +21,7 @@
                 @if ($label)
                     {{ $label }}
                     @if (isset($popover) && !empty($popover))
-                        <x-popover :content="$popover" />
+                        <x-help-tip :content="$popover" />
                     @endif
                 @endif
             </label>

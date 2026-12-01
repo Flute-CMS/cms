@@ -1,0 +1,208 @@
+.flute-ui-page .flute-table__group-head > th {
+    padding: 0;
+    text-align: left;
+    font-weight: inherit;
+    background: color-mix(in oklab, var(--fui-text) 4%, var(--fui-surface-2));
+    border-bottom: 1px solid var(--ui-line);
+}
+
+.flute-ui-page .flute-table__group + .flute-table__group > .flute-table__group-head > th {
+    border-top: 1px solid var(--ui-line);
+}
+
+.flute-ui-page .flute-table--grouped .flute-table__group:first-of-type > .flute-table__group-head > th {
+    border-start-start-radius: min(20px, var(--fui-radius));
+    border-start-end-radius: min(20px, var(--fui-radius));
+}
+
+.flute-ui-page .flute-table--grouped .flute-table__group:not(:last-child) > tr:last-child > .flute-table__td {
+    border-radius: 0;
+}
+
+.flute-ui-page .flute-table__group-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px 6px 10px;
+    transition: background var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+@media (min-width: 641px) {
+    .flute-ui-page .flute-table__group > .flute-table__row > td:first-child,
+    .flute-ui-page .flute-table__group-empty > td {
+        position: relative;
+        padding-left: 44px;
+    }
+
+    .flute-ui-page .flute-table__group > .flute-table__row > td:first-child::before,
+    .flute-ui-page .flute-table__group > .flute-table__row:not(:last-child) > td:first-child::after {
+        content: '';
+        position: absolute;
+        left: 23px;
+        pointer-events: none;
+        border-left: 1.5px solid var(--ui-line-strong);
+    }
+
+    .flute-ui-page .flute-table__group > .flute-table__row > td:first-child::before {
+        top: 0;
+        width: 16px;
+        height: 50%;
+        border-bottom: 1.5px solid var(--ui-line-strong);
+        border-bottom-left-radius: 8px;
+    }
+
+    .flute-ui-page .flute-table__group > .flute-table__row:not(:last-child) > td:first-child::after {
+        top: 50%;
+        bottom: -1px;
+    }
+}
+
+.flute-ui-page .flute-cardgroup .flute-table__group-bar {
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+}
+
+.flute-ui-page .flute-table__group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--fui-radius-xs);
+    background: transparent;
+    color: var(--fui-text);
+    font: inherit;
+    font-weight: var(--ui-font-weight-semibold);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--ui-color-fill-hover);
+    }
+}
+
+.flute-ui-page .flute-table__group-chevron {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: var(--fui-muted);
+    transition: transform var(--dur-3) var(--ease-in-out);
+}
+
+.flute-ui-page [data-collapsed] .flute-table__group-chevron {
+    transform: rotate(-90deg);
+}
+
+.flute-ui-page .flute-table__group-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--group-color, var(--fui-muted));
+}
+
+.flute-ui-page .flute-table__group-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-ui-page .flute-table__group-count {
+    color: var(--fui-muted);
+    font-weight: var(--ui-font-weight-normal);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-ui-page .flute-table__group-meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--fui-muted);
+    font-size: var(--ui-font-size-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-ui-page .flute-table__group-actions {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.flute-ui-page [data-collapsed] > .flute-table__row,
+.flute-ui-page [data-collapsed] > .flute-table__expansion,
+.flute-ui-page [data-collapsed] > .flute-table__group-empty,
+.flute-ui-page [data-collapsed] > .flute-cardlist {
+    display: none;
+}
+
+.flute-ui-page .flute-table__group-empty,
+.flute-ui-page .flute-table__group-empty > td {
+    padding: 14px 16px 14px 44px;
+    color: var(--fui-muted);
+    font-size: var(--ui-font-size-sm);
+}
+
+.flute-ui-page .flute-cardgroup {
+    + .flute-cardgroup {
+        margin-top: var(--ui-space-2);
+    }
+
+    .flute-cardlist {
+        margin-top: var(--ui-space-2);
+    }
+
+    .flute-cardlist > .flute-table__group-empty {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 14px 16px;
+    }
+}
+
+.flute-ui-page [data-flute-drag] {
+    cursor: grab;
+}
+
+.flute-ui-page .is-dragging {
+    opacity: .45;
+}
+
+.flute-ui-page .is-drop-target .flute-table__group-bar {
+    background: var(--ui-color-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--fui-accent);
+}
+
+@media (max-width: 640px) {
+    .flute-ui-page .flute-table__group-head > th {
+        border: 0;
+        border-radius: min(16px, var(--fui-radius));
+    }
+
+    .flute-ui-page .flute-table__group-head,
+    .flute-ui-page .flute-table__group-head > th,
+    .flute-ui-page .flute-table__group-empty,
+    .flute-ui-page .flute-table__group-empty > td {
+        display: block;
+    }
+
+    .flute-ui-page .flute-table__group-head {
+        margin: 10px 0 6px;
+    }
+
+    .flute-ui-page .flute-table__group-empty > td {
+        padding: 10px 16px;
+    }
+
+    .flute-ui-page .flute-table__group-bar {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .flute-ui-page .flute-table__group-meta {
+        order: 3;
+        flex: 1 1 100%;
+        padding: 0 0 4px 34px;
+    }
+}

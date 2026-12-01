@@ -1,5 +1,10 @@
 name: Promote to Main - Stable Release
 
+# One run makes the whole release: the gate of an ordinary push at full width,
+# the version commits and the tag, then release.yml for the archives, the
+# GitHub release and the Docker image. It is called, not left to the pushed
+# tag: a push made with GITHUB_TOKEN starts no workflow.
+
 on:
   workflow_dispatch:
     inputs:
@@ -13,272 +18,159 @@ on:
           - minor
           - major
       release_notes:
-        description: 'Release notes (optional - will auto-generate if empty)'
+        description: 'Release notes; the changelog entry of the version when empty'
         required: false
         type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  promote-to-stable:
-    name: Promote Early to Main
-    runs-on: ubuntu-latest
-    
+  guard:
+    name: Release starts from early
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 2
     steps:
-      - name: Checkout early branch
-        uses: actions/checkout@v4
+      - name: Refuse any other branch
+        if: github.ref != 'refs/heads/early'
+        run: |
+          echo "::error::Run this workflow from the early branch."
+          exit 1
+
+  gate:
+    name: Gate
+    needs: guard
+    uses: ./.github/workflows/ci.yml
+
+  tag:
+    name: Version commits and tag
+    needs: gate
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+
+    steps:
+      - name: Checkout early
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: early
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          extensions: mbstring, intl, gd, xml, dom, json, fileinfo, curl, zip, iconv
-          tools: composer:v2
-          
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress
 
-      - name: Security audit
-        run: composer audit
-        continue-on-error: true
-
-      - name: Lint & format check
-        run: composer test
+      - name: Refuse a commit the gates did not see
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            echo "::error::early moved after this run started. Start the release again."
+            exit 1
+          fi
 
       - name: Calculate new version
         id: version
+        env:
+          VERSION_TYPE: ${{ inputs.version_type }}
         run: |
-          # Get current version from App.php
-          CURRENT_VERSION=$(grep 'VERSION = ' app/Core/App.php | sed "s/.*VERSION = '\(.*\)';/\1/" | sed 's/-dev//')
-          
-          # Parse version components
-          IFS='.' read -r major minor patch <<< "$CURRENT_VERSION"
-          
-          # Bump version based on input
-          case "${{ inputs.version_type }}" in
-            "major")
-              major=$((major + 1))
-              minor=0
-              patch=0
-              ;;
-            "minor")
-              minor=$((minor + 1))
-              patch=0
-              ;;
-            "patch")
-              patch=$((patch + 1))
-              ;;
+          current=$(sed -n "s/.*const VERSION = '\([^']*\)';.*/\1/p" app/Core/App.php)
+          current=${current%-dev}
+          if ! [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Cannot read the version from app/Core/App.php: '$current'"
+            exit 1
+          fi
+
+          IFS=. read -r major minor patch <<< "$current"
+          case "$VERSION_TYPE" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+            *) echo "::error::Unknown version bump: $VERSION_TYPE"; exit 1 ;;
           esac
-          
-          NEW_VERSION="${major}.${minor}.${patch}"
-          
-          echo "current_version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "version_tag=v$NEW_VERSION" >> $GITHUB_OUTPUT
-          
-          echo "📦 Version bump: $CURRENT_VERSION → $NEW_VERSION"
-          
-      - name: Update version files
-        run: |
-          NEW_VERSION="${{ steps.version.outputs.new_version }}"
-          BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
-          COMMIT_HASH=$(git rev-parse --short HEAD)
-          
-          # Update App.php version
-          sed -i "s/VERSION = '.*';/VERSION = '$NEW_VERSION';/" app/Core/App.php
-          
-          # Update meta.json
-          cat > public/meta.json << EOF
+          version="$major.$minor.$patch"
+
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "::error::Tag v$version already exists."
+            exit 1
+          fi
+
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
           {
-              "name": "Flute CMS",
-              "version": "$NEW_VERSION",
-              "build_date": "$BUILD_DATE",
-              "commit_hash": "$COMMIT_HASH",
-              "branch": "main",
-              "environment": "production"
-          }
-          EOF
-          
-      - name: Generate changelog
-        id: changelog
+            echo "VERSION=$version"
+            echo "TAG=v$version"
+            echo "NEXT_DEV=$major.$((minor + 1)).0-dev"
+          } >> "$GITHUB_ENV"
+          echo "Version bump: $current -> $version"
+
+      # The notes are written by hand under [Unreleased]; the release only dates them.
+      # release.yml reads this entry back as the release notes.
+      - name: Date the changelog entry
         run: |
-          NEW_VERSION="${{ steps.version.outputs.new_version }}"
-          
-          # Get commits since last tag
-          LAST_TAG=$(git tag --sort=-version:refname | head -n 1)
-          if [ -z "$LAST_TAG" ]; then
-            COMMIT_RANGE="HEAD"
-          else
-            COMMIT_RANGE="${LAST_TAG}..HEAD"
+          notes=$(awk '/^## \[Unreleased\]/ { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md)
+          if ! grep -q '[^[:space:]]' <<< "$notes"; then
+            echo "::error::CHANGELOG.md has nothing under [Unreleased]."
+            exit 1
           fi
-          
-          # Generate changelog entry
-          CHANGELOG_ENTRY="## [$NEW_VERSION] - $(date +%Y-%m-%d)
-          
-          ### Added
-          $(git log $COMMIT_RANGE --oneline --grep="feat" --pretty="- %s" | head -10)
-          
-          ### Changed
-          $(git log $COMMIT_RANGE --oneline --grep="fix\|refactor\|update" --pretty="- %s" | head -10)
-          
-          ### Infrastructure
-          $(git log $COMMIT_RANGE --oneline --grep="ci\|build\|chore" --pretty="- %s" | head -5)
-          "
-          
-          # Prepend to CHANGELOG.md
-          if [ -f CHANGELOG.md ]; then
-            # Insert after "## [Unreleased]" section
-            awk -v entry="$CHANGELOG_ENTRY" '
-              /^## \[Unreleased\]/ {
-                print $0
-                print ""
-                print entry
-                next
-              }
-              { print }
-            ' CHANGELOG.md > CHANGELOG.tmp && mv CHANGELOG.tmp CHANGELOG.md
-          fi
-          
-          # Set output for release notes
-          if [ -n "${{ inputs.release_notes }}" ]; then
-            echo "release_notes=${{ inputs.release_notes }}" >> $GITHUB_OUTPUT
-          else
-            echo "release_notes<<EOF" >> $GITHUB_OUTPUT
-            echo "$CHANGELOG_ENTRY" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
-          fi
-          
-      - name: Commit version changes
+
+          TITLE="## [$VERSION] - $(date -u +%Y-%m-%d)" awk '
+            { print }
+            /^## \[Unreleased\]/ { print ""; print ENVIRON["TITLE"] }
+          ' CHANGELOG.md > "$RUNNER_TEMP/CHANGELOG.md"
+          mv "$RUNNER_TEMP/CHANGELOG.md" CHANGELOG.md
+
+      # Everything up to the push is local: a failure before it leaves the
+      # repository as it was.
+      - name: Prepare the release and next-dev commits
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          
+
+          set_version() {
+            sed -i "s/const VERSION = '[^']*';/const VERSION = '$1';/" app/Core/App.php
+            grep -q "const VERSION = '$1';" app/Core/App.php
+          }
+          # version, build date, commit, branch, environment
+          write_meta() {
+            printf '{\n    "name": "Flute CMS",\n    "version": "%s",\n    "build_date": "%s",\n    "commit_hash": "%s",\n    "branch": "%s",\n    "environment": "%s"\n}\n' \
+              "$@" > public/meta.json
+          }
+
+          set_version "$VERSION"
+          write_meta "$VERSION" "$(date -u +'%Y-%m-%d %H:%M:%S UTC')" "$(git rev-parse --short HEAD)" main production
           git add app/Core/App.php public/meta.json CHANGELOG.md
-          git commit -m "chore: bump version to ${{ steps.version.outputs.new_version }}"
-          
-      - name: Merge to main
-        run: |
-          # Switch to main and merge early
-          git fetch origin main:main
-          git checkout main
-          git merge early --no-ff -m "Release ${{ steps.version.outputs.new_version }}"
-          
-      - name: Create and push tag
-        run: |
-          git tag -a "${{ steps.version.outputs.version_tag }}" -m "Release ${{ steps.version.outputs.new_version }}"
-          git push origin main
-          git push origin "${{ steps.version.outputs.version_tag }}"
-          
-      - name: Build production archive
-        run: |
-          # Clean install for production
-          rm -rf vendor
-          composer install --prefer-dist --no-dev --no-progress --optimize-autoloader
-          
-          VERSION_TAG="${{ steps.version.outputs.version_tag }}"
-          ARCHIVE_NAME="flute-cms-${VERSION_TAG}.zip"
-          
-          zip -r "$ARCHIVE_NAME" . \
-            -x "*.git*" \
-            -x "*.github*" \
-            -x "tests/*" \
-            -x "*.md" \
-            -x "phpstan.neon" \
-            -x ".php-cs-fixer.*" \
-            -x "config-dev/*" \
-            -x "storage/logs/*" \
-            -x "storage/backup/*" \
-            -x "mago-baseline.toml"
-            
-          echo "ARCHIVE_NAME=$ARCHIVE_NAME" >> $GITHUB_ENV
-          
-      - name: Create GitHub Release
-        run: |
-          VERSION_TAG="${{ steps.version.outputs.version_tag }}"
-          NEW_VERSION="${{ steps.version.outputs.new_version }}"
-          
-          RELEASE_NOTES="## 🎉 Flute CMS $NEW_VERSION
-          
-          ${{ steps.changelog.outputs.release_notes }}
-          
-          ### 📥 Installation
-          
-          1. **New Installation:**
-             - Download \`$ARCHIVE_NAME\`
-             - Extract to your web server directory
-             - Run installation wizard
-          
-          2. **Upgrade from previous version:**
-             - Backup your current installation
-             - Download and extract \`$ARCHIVE_NAME\`
-             - Run \`php flute migrate\` to update database
-             - Clear application cache
-          
-          ### 📖 Documentation
-          - [Installation Guide](https://docs.flute-cms.com/installation)
-          - [Upgrade Guide](https://docs.flute-cms.com/upgrade)
-          - [Full Documentation](https://docs.flute-cms.com)
-          
-          ### 🆘 Support
-          - [GitHub Issues](https://github.com/Flute-CMS/cms/issues)
-          - [Discord Community](https://discord.gg/BcBMeVJJsd)
-          - [Official Website](https://flute-cms.com)
-          
-          ### ⚠️ Requirements
-          - PHP 8.2 or higher
-          - MySQL 5.7+ or PostgreSQL 10+
-          - Web server (Apache/Nginx)
-          
-          ---
-          **Full Changelog**: https://github.com/Flute-CMS/cms/compare/${{ github.sha }}...$VERSION_TAG"
-          
-          gh release create "$VERSION_TAG" \
-            --title "Flute CMS $NEW_VERSION" \
-            --notes "$RELEASE_NOTES" \
-            --latest \
-            "$ARCHIVE_NAME"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          
-      - name: Fast-forward merge back to early
-        run: |
-          # Merge main back to early to keep branches in sync
+          git commit -m "chore: bump version to $VERSION"
+
+          if git rev-parse -q --verify origin/main > /dev/null; then
+            git checkout -B main origin/main
+            git merge early --no-ff -m "Release $VERSION"
+          else
+            # The first release of a repository: main starts at the release commit.
+            git checkout -b main
+          fi
+          git tag -a "$TAG" -m "Release $VERSION"
+
           git checkout early
           git merge main --ff-only
-          git push origin early
-          
-      - name: Update early version to next dev
-        run: |
-          # Bump version to next dev version
-          CURRENT_VERSION="${{ steps.version.outputs.new_version }}"
-          IFS='.' read -r major minor patch <<< "$CURRENT_VERSION"
-          
-          # Next minor dev version
-          minor=$((minor + 1))
-          NEXT_DEV_VERSION="${major}.${minor}.0-dev"
-          
-          # Update version in App.php
-          sed -i "s/VERSION = '.*';/VERSION = '$NEXT_DEV_VERSION';/" app/Core/App.php
-          
-          # Update meta.json for dev
-          cat > public/meta.json << EOF
-          {
-              "name": "Flute CMS",
-              "version": "$NEXT_DEV_VERSION",
-              "build_date": "",
-              "commit_hash": "",
-              "branch": "early",
-              "environment": "development"
-          }
-          EOF
-          
-          # Commit and push
+          set_version "$NEXT_DEV"
+          write_meta "$NEXT_DEV" "" "" early development
           git add app/Core/App.php public/meta.json
-          git commit -m "chore: bump to next dev version $NEXT_DEV_VERSION"
-          git push origin early
+          git commit -m "chore: bump to next dev version $NEXT_DEV"
+
+      - name: Push main, early and the tag together
+        run: git push --atomic origin main early "refs/tags/$TAG"
+
+  publish:
+    name: Release
+    needs: tag
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+      notes: ${{ inputs.release_notes }}

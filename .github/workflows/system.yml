@@ -1,0 +1,109 @@
+name: System
+
+# The shipped artefacts as a user gets them: the production image answers,
+# carries no fixable critical vulnerability, and ./install.sh brings the compose stack up on a clean host.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    name: Image, scan, install.sh
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 40
+
+    env:
+      GRYPE_VERSION: 0.121.3
+      GRYPE_SHA256: e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec85
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The daemon's own builder and the tag compose.yaml builds: install.sh
+      # below runs `docker compose build` and finds every layer already there.
+      - name: Build the production image
+        run: docker build --file docker/Dockerfile --target runtime --tag flute-cms:local .
+
+      # /health/live needs no database: this container has none, and the site
+      # in it is not installed yet.
+      - name: Container answers /health/live
+        run: |
+          docker run -d --name flute-smoke -e SSL_MODE=off -e APP_ENV=production -p 18080:80 flute-cms:local
+          status=$(curl -fsS -o /dev/null -w '%{http_code}' \
+            --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:18080/health/live) || status=failed
+          if [ "$status" != 200 ]; then
+            echo "::error::/health/live answered $status"
+            docker logs flute-smoke --tail=100
+            exit 1
+          fi
+          docker rm -f flute-smoke
+          docker image ls flute-cms:local
+
+      - name: Install grype
+        run: |
+          bash .github/scripts/fetch.sh \
+            "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_linux_amd64.tar.gz" \
+            "$GRYPE_SHA256" "$RUNNER_TEMP/grype.tar.gz"
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/grype.tar.gz" -C "$RUNNER_TEMP/bin" grype
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # Red only for a critical vulnerability that has a fixed version: the
+      # rest is listed, since a base image always carries unfixed findings.
+      - name: Vulnerabilities in the image
+        run: |
+          code=0
+          grype docker:flute-cms:local --only-fixed --fail-on critical --output table \
+            > "$RUNNER_TEMP/grype.txt" || code=$?
+          {
+            echo '### Image vulnerabilities with a fixed version'
+            echo '<details><summary>grype report</summary>'
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/grype.txt"
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: install.sh end to end
+        run: |
+          ./install.sh --yes --no-redis --standalone --port 18080
+          status=$(curl -fsS -o /dev/null -w '%{http_code}' \
+            --retry 20 --retry-delay 3 --retry-all-errors http://127.0.0.1:18080/health/live) || status=failed
+          if [ "$status" != 200 ]; then
+            echo "::error::/health/live answered $status"
+            exit 1
+          fi
+
+      - name: Stack state
+        if: ${{ always() }}
+        run: |
+          docker compose ps || true
+          docker compose logs --tail=200 > "$RUNNER_TEMP/compose.log" 2>&1 || true
+          tail -n 80 "$RUNNER_TEMP/compose.log"
+
+      - name: Upload stack logs
+        # Storage for artifacts is an account quota: a full one must not turn a passed job red.
+        continue-on-error: true
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: system-logs
+          path: ${{ runner.temp }}/compose.log
+          retention-days: 5
+          if-no-files-found: ignore
+
+      - name: Tear down
+        if: ${{ always() }}
+        run: docker compose down -v --remove-orphans || true

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Home\Providers;
 
 use Flute\Core\Support\AbstractServiceProvider;
@@ -12,6 +14,11 @@ class HomeServiceProvider extends AbstractServiceProvider
 
     public function boot(\DI\Container $container): void
     {
-        is_installed() && $this->loadRoutesFrom(cms_path('Home/Routes/home.php'));
+        if (is_installed()) {
+            router()->registerAttributeRoutes([cms_path(
+                'Home/Controllers',
+                true,
+            )], 'Flute\\Core\\Modules\\Home\\Controllers');
+        }
     }
 }

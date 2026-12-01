@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Toast;
 
 use Flute\Core\Services\ToastService;
@@ -91,6 +93,22 @@ class ToastBuilder
         return $this;
     }
 
+    public function withTitle(string $title): self
+    {
+        $this->ensureToast();
+        $this->toast->withTitle($title);
+
+        return $this;
+    }
+
+    public function withAction(string $label, string $url, bool $dismiss = true): self
+    {
+        $this->ensureToast();
+        $this->toast->withAction($label, $url, $dismiss);
+
+        return $this;
+    }
+
     public function withClassName(string $className): self
     {
         $this->ensureToast();
@@ -107,19 +125,14 @@ class ToastBuilder
         return $this;
     }
 
-    /**
-     * Добавляет настроенный тост в ToastService.
-     */
     public function push(): void
     {
         $this->ensureToast();
         $this->toastService->addToast($this->toast);
-        $this->toast = null; // Reset after pushing
+        $this->toast = null;
     }
 
     /**
-     * Проверяет, инициализирован ли тост.
-     *
      * @throws LogicException
      */
     private function ensureToast(): void

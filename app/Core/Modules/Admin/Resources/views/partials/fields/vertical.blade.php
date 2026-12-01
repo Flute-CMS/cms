@@ -5,7 +5,7 @@
                 <sup class="text-danger">*</sup>
             @endif
 
-            <x-popover :content="$popover ?? ''" />
+            <x-help-tip :content="$popover ?? ''" />
         </label>
     @endisset
 

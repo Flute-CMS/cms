@@ -1,0 +1,15 @@
+@layer components {
+  .list-box {
+    position: relative;
+    width: 100%;
+    overflow: clip;
+    padding: var(--spacing);
+    & > * + * {
+      margin-top: var(--spacing);
+    }
+    [data-slot="separator"][data-orientation="horizontal"] {
+      margin-left: 3%;
+      width: 94%;
+    }
+  }
+}

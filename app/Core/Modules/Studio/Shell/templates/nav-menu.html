@@ -1,0 +1,18 @@
+<div class="navbar-dropdown" data-navbar-morph data-more-label="{{more_label}}">
+  <div class="navbar-dropdown__items">
+    {{#items}}
+    {{^has_children}}<a class="navbar-dropdown__item {{active_class}}" href="{{url}}" target="{{target}}" data-nav-link="top">{{#icon}}<i class="navbar-dropdown__item-icon" data-icon="{{icon}}"></i>{{/icon}}<span>{{title}}</span></a>{{/has_children}}
+    {{#has_children}}<div class="navbar-dropdown__group" data-nav-group>
+      <button class="navbar-dropdown__item navbar-dropdown__trigger" data-morph-trigger="{{id}}" aria-expanded="false" aria-controls="navbar-panel-{{id}}">{{#icon}}<i class="navbar-dropdown__item-icon" data-icon="{{icon}}"></i>{{/icon}}<span>{{title}}</span><i class="navbar-dropdown__chevron" data-icon="sl.linear.alt-arrow-down"></i></button>
+      <div class="navbar-dropdown__panel" id="navbar-panel-{{id}}" data-morph-content="{{id}}">
+        <div class="navbar-dropdown__grid {{grid_class}}">
+          {{#children}}
+          {{#has_links}}<div class="navbar-dropdown__section"><div class="navbar-dropdown__section-title">{{title}}</div>{{#links}} <a class="navbar-dropdown__menu-link {{icon_class}}" href="{{url}}" target="{{target}}">{{#icon}}<i class="navbar-dropdown__menu-icon" data-icon="{{icon}}"></i>{{/icon}}<span class="navbar-dropdown__menu-title">{{title}}</span> {{#description}}<span class="navbar-dropdown__menu-desc">{{description}}</span>{{/description}}</a>{{/links}}</div>{{/has_links}}
+          {{^has_links}}<a class="navbar-dropdown__menu-link {{icon_class}}" href="{{url}}" target="{{target}}">{{#icon}}<i class="navbar-dropdown__menu-icon" data-icon="{{icon}}"></i>{{/icon}}<span class="navbar-dropdown__menu-title">{{title}}</span> {{#description}}<span class="navbar-dropdown__menu-desc">{{description}}</span>{{/description}}</a>{{/has_links}}
+          {{/children}}
+        </div>
+      </div>
+    </div>{{/has_children}}
+    {{/items}}
+  </div>
+</div>

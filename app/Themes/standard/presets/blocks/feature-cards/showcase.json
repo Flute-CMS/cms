@@ -1,0 +1,21 @@
+{
+    "key": "feature-cards.showcase",
+    "version": "1.0.0",
+    "type": "feature-cards",
+    "label": "studio.blocks.feature_cards.showcase",
+    "layout": {
+        "width": "normal",
+        "rhythm": "xl",
+        "align": "center"
+    },
+    "style": {
+        "surface": "accent",
+        "radius": "l",
+        "titleScale": "xl",
+        "divider": "slope",
+        "effect": "none"
+    },
+    "settings": {
+        "columns": "3"
+    }
+}

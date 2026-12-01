@@ -1,0 +1,13 @@
+Animated Noto Emoji
+
+"Animated Noto Emoji is licensed under CC BY 4.0. See the full license for all details."
+  - https://googlefonts.github.io/noto-emoji-animation/ (FAQ), retrieved 2026-11-27
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/legalcode
+
+Source files: https://fonts.gstatic.com/s/e/notoemoji/latest/<codepoint>/512.webp
+  (index: https://googlefonts.github.io/noto-emoji-animation/data/api.json), retrieved 2026-11-27
+
+Changes: resized from 512x512 to 64x64, every third frame kept with the dropped
+frames' durations added to it (loop length unchanged), re-encoded as lossy WebP.

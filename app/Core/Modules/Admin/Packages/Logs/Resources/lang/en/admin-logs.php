@@ -1,8 +1,15 @@
 <?php
 
 return [
-    'title' => 'Event Log',
-    'description' => 'View and manage system logs',
+    'title' => 'Log files',
+    'description' => 'What the server itself wrote: raw files from storage/logs, their size and clearing',
+    'back_to_errors' => 'Back to errors',
+
+    'stats' => [
+        'files' => 'Files',
+        'entries' => 'Entries',
+        'errors' => 'Errors',
+    ],
 
     'labels' => [
         'select_file' => 'Select log file',
@@ -45,7 +52,7 @@ return [
 
     'clear_log' => 'Clear Log',
     'clear_confirm' => 'Are you sure you want to clear this log file?',
-    'cleared_success' => 'Log file cleared successfully',
+    'cleared_success' => 'Log file cleared',
     'cleared_error' => 'Error clearing log file',
 
     'export_error' => 'Error exporting log file',
@@ -59,4 +66,8 @@ return [
     'page' => 'Page',
     'previous' => 'Previous',
     'next' => 'Next',
+
+    'file_view' => [
+        'empty' => 'The file has no entries',
+    ],
 ];

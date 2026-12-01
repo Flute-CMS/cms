@@ -1,13 +1,20 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
 use Flute\Core\Validator\FluteValidator;
 
 trait RulesPattern
 {
-    public static function regex(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function regex(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $regexPattern = join(',', $parameters);
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
@@ -22,8 +29,13 @@ trait RulesPattern
         }
     }
 
-    public static function notRegex(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function notRegex(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $regexPattern = join(',', $parameters);
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
@@ -38,7 +50,7 @@ trait RulesPattern
         }
     }
 
-    public static function email(FluteValidator $validator, $data, $pattern, $rule)
+    public static function email(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (null === $value || empty($value)) {
@@ -52,13 +64,17 @@ trait RulesPattern
         }
     }
 
-    public static function url(FluteValidator $validator, $data, $pattern, $rule)
+    public static function url(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (null === $value || empty($value)) {
                 continue;
             }
-            if (false !== filter_var($value, FILTER_VALIDATE_URL)) {
+            // Links end up in href: `javascript://%0Aalert(1)` passes FILTER_VALIDATE_URL.
+            if (
+                false !== filter_var($value, FILTER_VALIDATE_URL)
+                && in_array(strtolower((string) parse_url((string) $value, PHP_URL_SCHEME)), ['http', 'https'], true)
+            ) {
                 continue;
             }
 
@@ -66,7 +82,7 @@ trait RulesPattern
         }
     }
 
-    public static function uuid(FluteValidator $validator, $data, $pattern, $rule)
+    public static function uuid(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         $uuidPattern = '/^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/';
 
@@ -82,21 +98,21 @@ trait RulesPattern
         }
     }
 
-    public static function cardNumber(FluteValidator $validator, $data, $pattern, $rule)
+    public static function cardNumber(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (null === $value || empty($value)) {
                 continue;
             }
 
-            $number = preg_replace('/\D/', '', $value);
+            $number = preg_replace('/\D/', '', is_scalar($value) ? (string) $value : '');
 
             $numberLength = strlen($number);
             $parity = $numberLength % 2;
 
             $total = 0;
             for ($i = 0; $i < $numberLength; $i++) {
-                $digit = $number[$i];
+                $digit = (int) $number[$i];
                 if (( $i % 2 ) == $parity) {
                     $digit *= 2;
                     if ($digit > 9) {

@@ -1,0 +1,9 @@
+@layer components {
+  .description {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    text-wrap: wrap;
+    overflow-wrap: break-word;
+    color: var(--muted);
+  }
+}

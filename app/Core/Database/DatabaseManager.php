@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Database;
 
 use Cycle\Database\Config\DatabaseConfig as CycleDatabaseConfig;
 use Cycle\Database\DatabaseManager as CycleDatabaseManager;
 use Exception;
 use Flute\Core\App;
+use Flute\Core\Database\Config\TcpConnectionConfigWithTimeout;
 
 class DatabaseManager
 {
@@ -13,7 +16,6 @@ class DatabaseManager
 
     protected CycleDatabaseManager $dbal;
 
-    // Static instance for singleton pattern
     protected static ?self $instance = null;
 
     /**
@@ -31,8 +33,6 @@ class DatabaseManager
     }
 
     /**
-     * Get the singleton instance of DatabaseManager
-     *
      * @throws Exception
      */
     public static function getInstance(?App $app = null): self
@@ -47,19 +47,11 @@ class DatabaseManager
         return self::$instance;
     }
 
-    /**
-     * Get the Cycle Database Manager instance.
-     */
     public function getDbal(): CycleDatabaseManager
     {
         return $this->dbal;
     }
 
-    /**
-     * Get a specific database connection.
-     *
-     * @param string $name The name of the database connection.
-     */
     public function database(string $name = 'default'): \Cycle\Database\DatabaseInterface
     {
         return $this->dbal->database($name);
@@ -70,24 +62,50 @@ class DatabaseManager
      */
     protected function configure(): void
     {
-        $databaseConfig = config('database');
-        $this->disablePersistentPrimaryConnection($databaseConfig);
+        $this->dbal = new CycleDatabaseManager($this->currentConfig());
 
-        $config = new CycleDatabaseConfig($databaseConfig);
-
-        if (!$config) {
-            throw new Exception('Database configuration not found.');
+        if ((bool) config('app.db_persistent', false)) {
+            $this->resetReusedSession();
         }
-
-        $this->dbal = new CycleDatabaseManager($config);
     }
 
     /**
-     * Persistent PDO connections are unsafe for the primary CMS database under
-     * PHP-FPM/shared hosting: idle workers can keep MySQL slots open until the
-     * server starts returning "SQLSTATE[HY000] [1040] Too many connections".
+     * @throws Exception
      */
-    protected function disablePersistentPrimaryConnection(array &$config): void
+    private function currentConfig(): CycleDatabaseConfig
+    {
+        $databaseConfig = config('database');
+        $this->applyPersistence($databaseConfig, (bool) config('app.db_persistent', false));
+        $this->applyConnectTimeouts($databaseConfig);
+
+        return new CycleDatabaseConfig($databaseConfig);
+    }
+
+    /**
+     * A persistent connection carries the previous request's named locks and session variables; release them here.
+     */
+    protected function resetReusedSession(): void
+    {
+        try {
+            $database = $this->dbal->database();
+            // Both statements are MySQL and MariaDB only.
+            if (!$database->getDriver() instanceof \Cycle\Database\Driver\MySQL\MySQLDriver) {
+                return;
+            }
+
+            $database->execute('SET SESSION innodb_lock_wait_timeout = DEFAULT');
+            $database->execute('DO RELEASE_ALL_LOCKS()');
+        } catch (\Throwable $e) {
+            if (function_exists('logs')) {
+                logs('database')->warning('Persistent connection was not reset: ' . $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * app.db_persistent (off by default): persistent connections hold MySQL slots on shared FPM hosting; they save the connect on a VPS.
+     */
+    protected function applyPersistence(array &$config, bool $persistent): void
     {
         $defaultDatabase = $config['default'] ?? 'default';
         $databaseConfig = $config['databases'][$defaultDatabase] ?? null;
@@ -104,34 +122,69 @@ class DatabaseManager
         }
 
         $driverConfig = $config['connections'][$connectionName];
-        $connection = is_object($driverConfig) && isset($driverConfig->connection) ? $driverConfig->connection : null;
+        $connection =
+            $driverConfig instanceof \Cycle\Database\Config\DriverConfig
+            && $driverConfig->connection instanceof \Cycle\Database\Config\PDOConnectionConfig
+                ? $driverConfig->connection
+                : null;
 
         if (is_array($driverConfig)) {
             $connection = &$driverConfig;
         }
 
-        if (!is_array($connection) && !is_object($connection)) {
+        if ($connection === null) {
             return;
         }
 
-        $options = is_array($connection) ? $connection['options'] ?? null : $connection->options ?? null;
+        $options = is_array($connection) ? $connection['options'] ?? null : $connection->options;
 
-        if (!is_array($options) || ( $options[\PDO::ATTR_PERSISTENT] ?? false ) !== true) {
+        $was = is_array($options) && ( $options[\PDO::ATTR_PERSISTENT] ?? false ) === true;
+        if ($was === $persistent) {
             return;
         }
 
         if (is_array($connection)) {
-            $connection['options'][\PDO::ATTR_PERSISTENT] = false;
+            $connection['options'][\PDO::ATTR_PERSISTENT] = $persistent;
             $config['connections'][$connectionName] = $connection;
         } else {
-            $connection->options[\PDO::ATTR_PERSISTENT] = false;
+            $connection->options[\PDO::ATTR_PERSISTENT] = $persistent;
         }
 
-        if (function_exists('logs') && !self::$persistentWarningLogged) {
+        if (!$persistent && function_exists('logs') && !self::$persistentWarningLogged) {
             logs('database')->warning(
                 "Disabled persistent PDO for primary database connection '{$connectionName}' to avoid MySQL 1040.",
             );
             self::$persistentWarningLogged = true;
         }
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    protected function applyConnectTimeouts(array &$config): void
+    {
+        $timeout = max(1, (int) ( $config['connect_timeout'] ?? 5 ));
+        $fromEnv = getenv('DB_CONNECT_TIMEOUT');
+
+        if ($fromEnv !== false && $fromEnv !== '') {
+            $timeout = max(1, (int) $fromEnv);
+        }
+
+        foreach ($config['connections'] ?? [] as &$driverConfig) {
+            if (!is_object($driverConfig) || !isset($driverConfig->connection)) {
+                continue;
+            }
+
+            $connection = $driverConfig->connection;
+
+            if (
+                $connection instanceof \Cycle\Database\Config\MySQL\TcpConnectionConfig
+                && !$connection instanceof TcpConnectionConfigWithTimeout
+            ) {
+                $driverConfig->connection = new TcpConnectionConfigWithTimeout($connection, $timeout);
+            }
+        }
+
+        unset($driverConfig);
     }
 }

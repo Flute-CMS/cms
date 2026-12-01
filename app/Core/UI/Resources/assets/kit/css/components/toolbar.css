@@ -1,0 +1,32 @@
+@layer components {
+  .toolbar {
+    display: grid;
+    width: fit-content;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    .separator--vertical {
+      height: calc(1 / 2 * 100%);
+      align-self: center;
+    }
+    .separator--horizontal {
+      width: calc(1 / 2 * 100%);
+      justify-content: center;
+      justify-self: center;
+    }
+  }
+  .toolbar--vertical {
+    grid-auto-flow: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    .button-group {
+      justify-content: flex-start;
+    }
+  }
+  .toolbar--attached {
+    border-radius: calc(var(--radius) * 3);
+    background-color: var(--surface);
+    padding: var(--spacing);
+    box-shadow: var(--overlay-shadow);
+  }
+}

@@ -1,0 +1,95 @@
+@layer components {
+  .textarea {
+    border-radius: min(var(--field-radius, calc(var(--radius) * 1.5)), calc(var(--radius) * 1.5));
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--field-background, var(--default));
+    padding-inline: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 2);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    color: var(--field-foreground, var(--foreground));
+    box-shadow: var(--field-shadow);
+    outline-style: none;
+    &::placeholder {
+      color: var(--field-placeholder, var(--muted));
+    }
+    @media (width >= 40rem) {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+    min-height: 38px;
+    border-width: var(--border-width-field);
+    border-color: var(--field-border);
+    transition: background-color var(--motion-duration-base) var(--ease-smooth), border-color var(--motion-duration-base) var(--ease-smooth), box-shadow var(--motion-duration-base) var(--ease-out);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    @media (hover: hover) {
+      &:hover:not(:focus):not(:focus-visible), &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
+        background-color: var(--field-hover);
+        border-color: var(--field-border-hover);
+      }
+    }
+    &:focus, &[data-focused="true"] {
+      box-shadow: 0 0 0 calc(2px + 0px) var(--focus), var(--field-shadow);
+      outline-style: none;
+      border-color: var(--field-border-focus);
+      background-color: var(--field-focus);
+    }
+    &[data-invalid="true"] {
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--danger);
+      outline-style: solid;
+      &:focus, &:focus-visible, &[data-focused="true"], &[data-focus-visible="true"], &:focus-within, &[data-focus-within="true"] {
+        box-shadow: 0 0 0 calc(2px + 0px) var(--danger), var(--field-shadow);
+      }
+      background-color: var(--field-focus);
+    }
+    &:disabled, &[data-disabled="true"], &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+  }
+  .textarea--secondary {
+    box-shadow: none;
+    background-color: var(--textarea-bg);
+    --textarea-bg: var(--default);
+    --textarea-bg-hover: var(--default-hover);
+    --textarea-bg-focus: var(--default);
+    @media (hover: hover) {
+      &:hover:not(:focus):not(:focus-visible), &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
+        background-color: var(--textarea-bg-hover);
+      }
+    }
+    &:focus, &[data-focused="true"] {
+      background-color: var(--textarea-bg-focus);
+    }
+    &[data-invalid="true"] {
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--danger);
+      outline-style: solid;
+      &:focus, &:focus-visible, &[data-focused="true"], &[data-focus-visible="true"], &:focus-within, &[data-focus-within="true"] {
+        box-shadow: 0 0 0 calc(2px + 0px) var(--danger);
+      }
+      background-color: var(--textarea-bg-focus);
+    }
+  }
+  .textarea--full-width {
+    width: 100%;
+  }
+}

@@ -4,16 +4,11 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Platform\Fields;
 
-use Illuminate\Contracts\View\Factory;
 use Illuminate\View\View;
 
 class Sight extends Cell
 {
-    /**
-     * Builds a column heading.
-     *
-     * @return Factory|View
-     */
+    /** @return \Illuminate\Contracts\View\View */
     public function buildDt()
     {
         return view('admin::partials.layouts.dt', [
@@ -23,14 +18,8 @@ class Sight extends Cell
         ]);
     }
 
-    /**
-     * Builds content for the column.
-     *
-     * @param \Flute\Admin\Platform\Repository $repository
-     *
-     * @return string|\Illuminate\Contracts\Support\Htmlable|null
-     */
-    public function buildDd($repository)
+    /** @return mixed */
+    public function buildDd(mixed $repository)
     {
         $value = $this->render ? $this->handler($repository) : $repository->getContent($this->name);
 

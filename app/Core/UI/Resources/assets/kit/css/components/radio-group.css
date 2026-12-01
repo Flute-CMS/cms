@@ -1,0 +1,33 @@
+@layer components {
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    &[data-orientation="vertical"] {
+      [data-slot="radio"] {
+        margin-top: calc(var(--spacing) * 4);
+      }
+    }
+    &[data-orientation="horizontal"] {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: calc(var(--spacing) * 4);
+    }
+  }
+  .radio-group--secondary .radio__control {
+    box-shadow: none;
+    background-color: var(--radio-control-bg);
+    --radio-control-bg: var(--default);
+    --radio-control-bg-hover: var(--default-hover);
+    .radio:has([data-slot="radio-content"][data-hovered="true"]) &, .radio [data-slot="radio-content"][data-hovered="true"] & {
+      border-color: var(--field-border-hover);
+    }
+    .radio:not([data-selected]):not(:has(input:checked)) & .radio__indicator:empty::before {
+      background-color: var(--radio-control-bg);
+    }
+    .radio:has([data-slot="radio-content"][data-hovered="true"]):not([data-selected]):not( :has(input:checked) ) & {
+      .radio__indicator:empty::before {
+        background-color: var(--radio-control-bg-hover);
+      }
+    }
+  }
+}

@@ -1,0 +1,722 @@
+// Game menu preview: each renderer mimics its plugin's own menu, so colours and fonts are the games', not the kit's.
+
+.flute-gm {
+    display: grid;
+    gap: 10px;
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    &__hint,
+    &__empty {
+        margin: 0;
+        font-size: .8rem;
+        color: var(--fui-muted);
+    }
+
+    &__screen {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        min-height: 360px;
+        aspect-ratio: 4 / 3;
+        border-radius: var(--fui-radius-sm);
+        background: #0b0d10;
+        isolation: isolate;
+        outline: none;
+        user-select: none;
+        container-type: inline-size;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: var(--gm-art) center / cover no-repeat;
+            filter: saturate(1.05) brightness(.8);
+        }
+
+        // The game darkens its own screen behind a chest; text menus get only a soft scrim for legibility.
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(0, 0, 0, .45));
+        }
+
+        &[data-renderer='chest']::after {
+            background: linear-gradient(rgba(16, 16, 16, .75), rgba(16, 16, 16, .82));
+        }
+
+        &:focus-visible {
+            box-shadow: 0 0 0 2px var(--ui-color-focus-ring);
+        }
+    }
+}
+
+.gm-line {
+    white-space: pre-wrap;
+}
+
+.gm-closed {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    translate: -50% 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .55);
+    color: rgba(255, 255, 255, .75);
+    font-size: .75rem;
+}
+
+// CS2: the centre-screen menu with a cursor (CounterStrikeSharp, SwiftlyS2).
+.gm-cs {
+    position: absolute;
+    inset: 0;
+    color: #fff;
+    font-family: Stratum2, 'Arial Narrow', Arial, sans-serif;
+    font-variant-ligatures: none;
+
+    &__center {
+        position: absolute;
+        left: 50%;
+        top: 60%;
+        translate: -50% -50%;
+        display: grid;
+        justify-items: center;
+        min-width: 46%;
+        max-width: 92%;
+        padding: 8px 18px 6px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, .5);
+        font-size: clamp(11px, 3.6cqi, 17px);
+        line-height: 1.4;
+        text-align: center;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px #000;
+    }
+
+    &__title {
+        font-size: 1.18em;
+        font-weight: 700;
+    }
+
+    &__small {
+        font-size: .82em;
+    }
+
+    &__on {
+        font-weight: 700;
+    }
+
+    &__row {
+        white-space: pre;
+        cursor: pointer;
+    }
+
+    &__legend {
+        margin-top: 4px;
+        font-size: .75em;
+    }
+}
+
+// Menus picked with number keys: CS 1.6, Source radio menus, CS:GO, and the CS2 chat menu.
+.gm-num {
+    position: absolute;
+    inset: 0;
+    color: #fff;
+
+    &__menu {
+        position: absolute;
+        left: 20px;
+        top: 48%;
+        translate: 0 -50%;
+        display: grid;
+        min-width: min(300px, 70%);
+        max-width: 80%;
+    }
+
+    &__row {
+        display: flex;
+        gap: 8px;
+        white-space: nowrap;
+
+        &:not(.is-off, .gm-num__title) {
+            cursor: pointer;
+        }
+
+        &:not(.is-off, .gm-num__title):hover {
+            background: rgba(255, 255, 255, .07);
+        }
+
+        &.is-empty::before {
+            content: '\00a0';
+        }
+    }
+
+    &__right {
+        margin-left: auto;
+        padding-left: 24px;
+    }
+
+    &__gap {
+        height: .7em;
+    }
+}
+
+.gm-hl .gm-num__menu {
+    min-width: 0;
+    width: max-content;
+    font: 600 clamp(11px, 3.7cqi, 17px) / 1.25 'Trebuchet MS', 'Segoe UI', sans-serif;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, .7);
+}
+
+.gm-src .gm-num__menu {
+    top: 50%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .5);
+    font: 700 clamp(10px, 3.3cqi, 15px) / 1.35 Verdana, Tahoma, sans-serif;
+
+    .gm-num__item {
+        color: #ffb32a;
+    }
+}
+
+.gm-go .gm-num__menu {
+    left: 0;
+    padding: 14px 40px 14px 22px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .72) 60%, transparent);
+    font: 600 clamp(11px, 3.7cqi, 17px) / 1.45 Stratum2, 'Arial Narrow', Arial, sans-serif;
+
+    .gm-num__title {
+        margin-bottom: 2px;
+        font-size: 1.12em;
+    }
+
+    .gm-num__item {
+        color: #f0a832;
+    }
+}
+
+.gm-cs__chat,
+.gm-num__chat {
+    position: absolute;
+    left: 2%;
+    bottom: 5%;
+    width: min(70%, 440px);
+    color: #fff;
+    font: 600 clamp(10px, 3cqi, 13px) / 1.45 Stratum2, Arial, sans-serif;
+    text-shadow: 0 1px 1px #000, 0 0 3px #000;
+}
+
+.gm-hl .gm-num__chat,
+.gm-src .gm-num__chat {
+    font-family: Verdana, Tahoma, sans-serif;
+}
+
+// Minecraft: vanilla 6-row chest container at GUI scale 1.5.
+.gm-mc {
+    --u: 1.5px;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: Minecraft, Monocraft, ui-monospace, monospace;
+    font-size: calc(8 * var(--u));
+    line-height: 1;
+
+    &__gui {
+        padding: calc(6 * var(--u)) calc(7 * var(--u)) calc(7 * var(--u));
+        background: #c6c6c6;
+        border-radius: calc(2 * var(--u));
+        box-shadow:
+            inset calc(2 * var(--u)) calc(2 * var(--u)) 0 #fff,
+            inset calc(-2 * var(--u)) calc(-2 * var(--u)) 0 #555,
+            0 0 0 var(--u) #000;
+    }
+
+    &__label {
+        margin: 0 0 calc(3 * var(--u)) var(--u);
+        color: #404040;
+        white-space: nowrap;
+
+        &--inv {
+            margin-top: calc(4 * var(--u));
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(9, calc(18 * var(--u)));
+
+        &--inv > :nth-child(n + 28) {
+            margin-top: calc(4 * var(--u));
+        }
+    }
+
+    &__slot {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: calc(18 * var(--u));
+        height: calc(18 * var(--u));
+        padding: 0;
+        border: 0;
+        background: #8b8b8b;
+        box-shadow: inset var(--u) var(--u) 0 #373737, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #fff;
+        cursor: default;
+
+        &:is(button):hover::after,
+        &:is(button):focus-visible::after {
+            content: '';
+            position: absolute;
+            inset: var(--u);
+            background: rgba(255, 255, 255, .5);
+        }
+
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    &__item {
+        display: grid;
+        color: #e8e8e8;
+        filter: drop-shadow(var(--u) var(--u) 0 rgba(0, 0, 0, .35));
+
+        svg {
+            width: calc(13 * var(--u));
+            height: calc(13 * var(--u));
+        }
+
+        &[data-material='PLAYER_HEAD'] { color: #6b4b32; }
+        &[data-material='GOLD_NUGGET'],
+        &[data-material='GOLDEN_HELMET'],
+        &[data-material='CLOCK'] { color: #f5d433; }
+        &[data-material='NETHER_STAR'] { color: #fdfde0; }
+        &[data-material='CHEST'],
+        &[data-material='OAK_SIGN'] { color: #a8742e; }
+        &[data-material='TRIPWIRE_HOOK'],
+        &[data-material='CHAIN'] { color: #9aa0a8; }
+        &[data-material='COMPARATOR'],
+        &[data-material='REDSTONE_TORCH'],
+        &[data-material='BARRIER'],
+        &[data-material='RED_CONCRETE'] { color: #d02c2c; }
+        &[data-material='EMERALD'],
+        &[data-material='LIME_DYE'],
+        &[data-material='LIME_CONCRETE'] { color: #5ed34a; }
+        &[data-material='GRAY_DYE'] { color: #6e6e6e; }
+        &[data-material='MAP'],
+        &[data-material='PAPER'] { color: #f2f2ea; }
+        &[data-material='BOOK'] { color: #7a4a2a; }
+        &[data-material='SHIELD'] { color: #8a6a43; }
+        &[data-material='ARROW'],
+        &[data-material='SPECTRAL_ARROW'] { color: #d9d2b8; }
+    }
+
+    &__pane {
+        position: absolute;
+        inset: var(--u);
+        background: rgba(98, 98, 98, .92);
+        box-shadow: inset var(--u) var(--u) 0 rgba(255, 255, 255, .18), inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 rgba(0, 0, 0, .25);
+
+        &--black {
+            background: rgba(30, 30, 30, .95);
+        }
+    }
+
+    &__tip {
+        position: absolute;
+        z-index: 5;
+        max-width: 60%;
+        padding: calc(3 * var(--u)) calc(4 * var(--u));
+        border: var(--u) solid transparent;
+        border-image: linear-gradient(rgba(80, 0, 255, .6), rgba(40, 0, 127, .6)) 1;
+        background: rgba(16, 0, 16, .94);
+        box-shadow: 0 0 0 var(--u) rgba(16, 0, 16, .94);
+        font-family: Minecraft, Monocraft, ui-monospace, monospace;
+        font-size: calc(8 * var(--u));
+        line-height: calc(10 * var(--u));
+        pointer-events: none;
+
+        .gm-line {
+            text-shadow: var(--u) var(--u) 0 rgba(0, 0, 0, .55);
+            white-space: nowrap;
+        }
+
+        .gm-line:first-child {
+            margin-bottom: calc(2 * var(--u));
+        }
+    }
+
+    &__chat {
+        position: absolute;
+        left: calc(2 * var(--u));
+        bottom: calc(24 * var(--u));
+        display: grid;
+        max-width: 80%;
+        color: #fff;
+
+        .gm-line {
+            padding: var(--u) calc(2 * var(--u));
+            background: rgba(0, 0, 0, .5);
+            line-height: calc(9 * var(--u));
+            text-shadow: var(--u) var(--u) 0 rgba(0, 0, 0, .6);
+        }
+    }
+}
+
+// FiveM / RedM: the plugin's NUI page.
+.gm-nui {
+    --accent: #fb691e;
+    position: absolute;
+    inset: 0;
+    color: #f2f3f5;
+    font-family: Geist, 'Segoe UI', system-ui, sans-serif;
+    container-type: inline-size;
+
+    button {
+        font: inherit;
+        color: inherit;
+    }
+
+    &__panel {
+        position: absolute;
+        right: 5%;
+        top: 50%;
+        translate: 0 -50%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: min(380px, 64%);
+        max-height: 92%;
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(14, 15, 18, .8);
+        backdrop-filter: blur(18px) saturate(1.2);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 20px 50px rgba(0, 0, 0, .45);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__titles {
+        flex: 1;
+        min-width: 0;
+
+        small {
+            display: block;
+            overflow: hidden;
+            color: rgba(255, 255, 255, .5);
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        h1 {
+            overflow: hidden;
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, .07);
+        font-size: 15px;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background: rgba(255, 255, 255, .14);
+        }
+
+        &:disabled {
+            opacity: .35;
+            cursor: default;
+        }
+    }
+
+    &__image {
+        width: 100%;
+        aspect-ratio: 16 / 7;
+        border-radius: 10px;
+        object-fit: cover;
+    }
+
+    &__about {
+        color: rgba(255, 255, 255, .62);
+        font-size: 13px;
+        line-height: 1.45;
+
+        p {
+            margin: 0 0 6px;
+        }
+    }
+
+    &__list {
+        position: relative;
+        display: grid;
+        gap: 4px;
+        overflow: auto;
+        scrollbar-width: none;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, .045);
+        cursor: pointer;
+        transition: background-color .12s ease-out;
+
+        &.is-focus {
+            background: rgba(255, 255, 255, .1);
+            box-shadow: inset 0 0 0 1px rgba(251, 105, 30, .55);
+        }
+
+        &.is-info .gm-nui__text b {
+            font-weight: 400;
+            white-space: normal;
+        }
+
+        &.is-info {
+            min-height: 0;
+            padding: 2px 12px;
+            background: none;
+            box-shadow: none;
+            color: rgba(255, 255, 255, .62);
+            font-size: 13px;
+            cursor: default;
+        }
+
+        &.is-off {
+            cursor: not-allowed;
+
+            b {
+                color: rgba(255, 255, 255, .42);
+            }
+        }
+    }
+
+    &__text {
+        display: grid;
+        flex: 1;
+        gap: 2px;
+        min-width: 0;
+
+        b {
+            overflow: hidden;
+            font-size: 14px;
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        small {
+            color: rgba(255, 255, 255, .5);
+            font-size: 12px;
+            line-height: 1.35;
+        }
+    }
+
+    small.gm-nui__reason {
+        color: #ff8a80;
+    }
+
+    &__chev {
+        color: rgba(255, 255, 255, .45);
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    &__price {
+        flex: none;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(251, 105, 30, .16);
+        color: #ff9a5c;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    &__switch {
+        position: relative;
+        flex: none;
+        width: 34px;
+        height: 20px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .18);
+        transition: background-color .15s ease-out;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            transition: translate .15s ease-out;
+        }
+
+        &.is-on {
+            background: var(--accent);
+
+            &::after {
+                translate: 14px 0;
+            }
+        }
+    }
+
+    &__foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 12px;
+        color: rgba(255, 255, 255, .5);
+        font-size: 11px;
+    }
+
+    &__hint {
+        text-transform: lowercase;
+    }
+
+    &__hint kbd {
+        text-transform: none;
+        margin-right: 5px;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, .1);
+        color: #fff;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    &__pager {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+
+        .gm-nui__icon {
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    &__shade {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, .45);
+    }
+
+    &__dialog {
+        display: grid;
+        gap: 10px;
+        width: min(340px, 84%);
+        padding: 18px;
+        border-radius: 16px;
+        background: rgba(18, 19, 23, .92);
+        backdrop-filter: blur(18px);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 20px 50px rgba(0, 0, 0, .5);
+
+        h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0;
+            color: rgba(255, 255, 255, .65);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .gm-nui__price {
+            justify-self: start;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    &__btn {
+        height: 34px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, .08);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &.is-primary {
+            background: var(--accent);
+        }
+    }
+
+    &__toasts {
+        position: absolute;
+        top: 4%;
+        left: 50%;
+        translate: -50% 0;
+        display: grid;
+        gap: 6px;
+        width: min(320px, 76%);
+    }
+
+    &__toast {
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(14, 15, 18, .86);
+        backdrop-filter: blur(14px);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+        font-size: 13px;
+    }
+
+    @container (max-width: 560px) {
+        .gm-nui__panel {
+            right: 12px;
+            left: 12px;
+            width: auto;
+        }
+    }
+}

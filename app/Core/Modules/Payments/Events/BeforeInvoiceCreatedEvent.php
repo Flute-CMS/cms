@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Events;
 
 use Symfony\Contracts\EventDispatcher\Event;
@@ -8,19 +10,19 @@ class BeforeInvoiceCreatedEvent extends Event
 {
     public const NAME = 'payment.before_invoice_created';
 
-    protected $gatewayName;
+    protected string $gatewayName;
 
-    protected $amount;
+    protected int|float|string $amount;
 
-    protected $promo;
+    protected ?string $promo;
 
-    protected $currencyCode;
+    protected ?string $currencyCode;
 
-    protected $additionalData = [];
+    protected array $additionalData = [];
 
     public function __construct(
         string $gatewayName,
-        $amount,
+        int|float|string $amount,
         ?string $promo = null,
         ?string $currencyCode = null,
         array $additionalData = [],
@@ -37,12 +39,12 @@ class BeforeInvoiceCreatedEvent extends Event
         return $this->gatewayName;
     }
 
-    public function getAmount()
+    public function getAmount(): int|float|string
     {
         return $this->amount;
     }
 
-    public function setAmount($amount): void
+    public function setAmount(int|float|string $amount): void
     {
         $this->amount = $amount;
     }

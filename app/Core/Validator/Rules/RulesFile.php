@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
 use Flute\Core\Validator\FluteValidator;
 
 trait RulesFile
 {
-    public static function boolean(FluteValidator $validator, $data, $pattern, $rule)
+    public static function boolean(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (is_bool($value)) {
@@ -28,7 +30,7 @@ trait RulesFile
         }
     }
 
-    public static function image(FluteValidator $validator, $data, $pattern, $rule)
+    public static function image(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         $allowedExtensions = ['jpeg', 'jpg', 'png', 'gif', 'webp'];
@@ -57,7 +59,7 @@ trait RulesFile
                 && method_exists($value, 'getMimeType')
                 && method_exists($value, 'getClientOriginalExtension')
             ) {
-                $mimeType = strtolower($value->getMimeType());
+                $mimeType = strtolower((string) $value->getMimeType());
                 $extension = strtolower($value->getClientOriginalExtension());
 
                 if (in_array($mimeType, $allowedMimeTypes) && in_array($extension, $allowedExtensions)) {
@@ -67,7 +69,7 @@ trait RulesFile
                 $imageInfo = @getimagesize($value);
 
                 if ($imageInfo !== false) {
-                    $mimeType = $imageInfo['mime'] ?? '';
+                    $mimeType = $imageInfo['mime'];
 
                     if (in_array($mimeType, $allowedMimeTypes)) {
                         $isValidImage = true;
@@ -98,8 +100,13 @@ trait RulesFile
         }
     }
 
-    public static function mimes(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function mimes(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $allowedExtensions = array_map('strtolower', $parameters);
 
         $mimeMap = [
@@ -157,7 +164,7 @@ trait RulesFile
             $fileExtension = null;
 
             if (is_object($value) && method_exists($value, 'getMimeType')) {
-                $fileMime = strtolower($value->getMimeType());
+                $fileMime = strtolower((string) $value->getMimeType());
 
                 if (method_exists($value, 'getClientOriginalName')) {
                     $fileExtension = strtolower(pathinfo($value->getClientOriginalName(), PATHINFO_EXTENSION));
@@ -166,12 +173,20 @@ trait RulesFile
                 $fileExtension = strtolower(pathinfo($value, PATHINFO_EXTENSION));
 
                 if (file_exists($value)) {
-                    $fileMime = strtolower(mime_content_type($value));
+                    $fileMime = strtolower((string) mime_content_type($value));
                 }
             }
 
-            if ($fileExtension && in_array($fileExtension, $allowedExtensions)) {
-                $isValid = true;
+            // The stored name keeps the extension, so a sniffed type never excuses a wrong one (`shell.php` that starts with GIF89a).
+            if ($fileExtension) {
+                $isValid = in_array($fileExtension, $allowedExtensions, true);
+                foreach ($isValid ? [] : $allowedExtensions as $extension) {
+                    if (array_intersect($mimeMap[$fileExtension] ?? [], $mimeMap[$extension] ?? []) !== []) {
+                        $isValid = true;
+
+                        break;
+                    }
+                }
             } elseif ($fileMime) {
                 foreach ($allowedExtensions as $extension) {
                     if (isset($mimeMap[$extension])) {
@@ -192,8 +207,13 @@ trait RulesFile
         }
     }
 
-    public static function maxFileSize(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function maxFileSize(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $maxSizeKB = (int) $parameters[0];
         $maxSizeBytes = $maxSizeKB * 1024;
 

@@ -1,20 +1,46 @@
+@props(['placement' => 'bottom-start', 'menuId' => 'langs'])
 @if (count(config('lang.available')) > 1)
+    @php($currentLang = app()->getLang())
     <li hx-boost="false">
-        <div class="navbar__lang" data-dropdown-open="langs" data-tooltip="{{ __('def.language') }}" aria-label="{{ __('def.language') }}" role="button" aria-haspopup="true" aria-expanded="false">
-            <span>
-                <img src="{{ asset('assets/img/langs/' . app()->getLang() . '.svg') }}" alt="{{ __('langs.' . app()->getLang()) }}"
-                    loading="lazy" width="20" height="20">
+        <button type="button"
+            class="navbar__lang"
+            data-dropdown-open="{{ $menuId }}"
+            aria-label="{{ __('def.language') }}: {{ __('langs.' . $currentLang) }}"
+            data-tooltip="{{ __('def.language') }}"
+            aria-haspopup="true"
+            aria-expanded="false">
+            <span class="navbar__lang-flag" aria-hidden="true">
+                <img src="{{ \Flute\Core\Localization\LocaleText::flag($currentLang) }}"
+                    alt=""
+                    loading="lazy"
+                    width="20"
+                    height="20">
             </span>
-        </div>
-        <div class="navbar__langs" data-dropdown="langs" aria-label="{{ __('def.language_select') }}" role="menu">
+            <span class="navbar__lang-name">{{ __('langs.' . $currentLang) }}</span>
+        </button>
+        <div class="popover menu navbar__langs"
+            data-dropdown="{{ $menuId }}"
+            data-dropdown-placement="{{ $placement }}"
+            aria-label="{{ __('def.language_select') }}"
+            role="menu">
             @foreach (config('lang.available') as $lang)
-                <a href="{{ url()->addParams(['lang' => $lang]) }}" @class(['active' => $lang === app()->getLang()]) 
-                   hreflang="{{ $lang }}" lang="{{ $lang }}" role="menuitem" aria-current="{{ $lang === app()->getLang() ? 'page' : 'false' }}">
-                    <span>
-                        <img src="{{ asset('assets/img/langs/' . $lang . '.svg') }}" alt="{{ __('langs.' . $lang) }}"
-                            loading="lazy" width="20" height="20">
+                <a href="{{ url()->addParams(['lang' => $lang]) }}"
+                    @class(['active' => $lang === $currentLang])
+                    hreflang="{{ $lang }}"
+                    lang="{{ $lang }}"
+                    role="menuitem"
+                    aria-current="{{ $lang === $currentLang ? 'page' : 'false' }}">
+                    <span class="navbar__lang-flag" aria-hidden="true">
+                        <img src="{{ \Flute\Core\Localization\LocaleText::flag($lang) }}"
+                            alt=""
+                            loading="lazy"
+                            width="20"
+                            height="20">
                     </span>
-                    <small>{{ __('langs.' . $lang) }}</small>
+                    <span class="navbar__langs-name">{{ __('langs.' . $lang) }}</span>
+                    @if ($lang === $currentLang)
+                        <x-icon path="sl.linear.unread" class="navbar__langs-check" aria-hidden="true" />
+                    @endif
                 </a>
             @endforeach
         </div>

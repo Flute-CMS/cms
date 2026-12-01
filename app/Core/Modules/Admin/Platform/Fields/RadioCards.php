@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
@@ -7,8 +9,7 @@ use Flute\Admin\Platform\Field;
 /**
  * Class RadioCards.
  *
- * A minimalist grid-based radio selector with icon cards.
- * Perfect for visual choices like layout type, visibility, position, etc.
+ * Grid of radio options rendered as icon cards.
  *
  * @method RadioCards accesskey($value = true)
  * @method RadioCards autofocus($value = true)
@@ -28,8 +29,6 @@ class RadioCards extends Field
     protected $view = 'admin::partials.fields.radiocards';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -42,8 +41,6 @@ class RadioCards extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -57,15 +54,11 @@ class RadioCards extends Field
     ];
 
     /**
-     * Set the options for the radio cards.
-     *
-     * Each option can be:
+     * Option shapes:
      * - Simple: ['value' => 'Label']
-     * - With icon: ['value' => ['label' => 'Label', 'icon' => 'ph.bold.icon-name']]
+     * - With icon: ['value' => ['label' => 'Label', 'icon' => 'sl.linear.icon-name']]
      * - With description: ['value' => ['label' => 'Label', 'desc' => 'Description']]
-     * - Full: ['value' => ['label' => 'Label', 'icon' => 'ph.bold.icon-name', 'desc' => 'Desc']]
-     *
-     * @return $this
+     * - Full: ['value' => ['label' => 'Label', 'icon' => 'sl.linear.icon-name', 'desc' => 'Desc']]
      */
     public function options(array $options): self
     {
@@ -90,21 +83,11 @@ class RadioCards extends Field
         return $this->set('options', $normalizedOptions);
     }
 
-    /**
-     * Set the number of grid columns.
-     *
-     * @return $this
-     */
     public function columns(int $columns): self
     {
         return $this->set('columns', max(1, min(6, $columns)));
     }
 
-    /**
-     * Set size: 'small', 'medium', 'large'
-     *
-     * @return $this
-     */
     public function size(string $size): self
     {
         return $this->set('size', $size);
@@ -123,8 +106,6 @@ class RadioCards extends Field
     }
 
     /**
-     * Enable yoyo/htmx integration.
-     *
      * @return $this
      */
     public function yoyo(): self

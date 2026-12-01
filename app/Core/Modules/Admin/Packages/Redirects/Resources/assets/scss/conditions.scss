@@ -1,90 +1,285 @@
-#conditions-editor {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
+.flute-ui-page,
+#flute-admin-overlay,
+.flute-shell {
+    .redirect-rule {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .3rem .45rem;
+        min-width: 0;
 
-.ce-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
+        &__from {
+            font-weight: 550;
+            color: var(--fui-text);
+            overflow-wrap: anywhere;
+        }
 
-.ce-row {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-}
+        &__arrow {
+            display: inline-flex;
+            color: var(--fui-muted);
+            font-size: .85em;
+        }
 
-.ce-fields {
-    display: flex;
-    flex: 1;
-    gap: 8px;
-    min-width: 0;
-}
+        &__to {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            color: var(--fui-muted);
+            overflow-wrap: anywhere;
+        }
 
-.ce-field-type {
-    flex: 0 0 160px;
-}
+        &__ext {
+            font-size: .8em;
+        }
+    }
 
-.ce-field-op {
-    flex: 0 0 140px;
-}
+    .redirect-conditions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .3rem;
 
-.ce-field-val {
-    flex: 1;
-    min-width: 0;
-}
+        &__always {
+            color: var(--fui-muted);
+            font-size: .8125rem;
+        }
 
-.ce-actions {
-    display: flex;
-    gap: 4px;
-    flex-shrink: 0;
-    padding-bottom: 4px;
-}
+        &__groups {
+            color: var(--fui-muted);
+            font-size: .75rem;
+        }
+    }
 
-.ce-actions .btn-tiny {
-    padding: 0.35rem 0.6rem;
-    font-size: 0.75rem;
-    min-width: unset;
-}
+    .redirect-status {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: .3rem;
+        font-size: .8125rem;
 
-.ce-connector,
-.ce-separator {
-    padding: 6px 0 6px 4px;
-}
+        &--ok {
+            color: var(--fui-muted);
+        }
 
-.ce-badge {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    padding: 1px 8px;
-    border-radius: 3px;
-    text-transform: uppercase;
-    user-select: none;
-}
+        &__dot {
+            width: 6px;
+            height: 6px;
+            border-radius: var(--fui-radius-pill);
+            background: var(--fui-success);
+        }
+    }
 
-.ce-and {
-    background: rgba(var(--primary-rgb, 99, 102, 241), 0.12);
-    color: var(--primary, #6366f1);
-}
+    .cond {
+        gap: .65rem;
 
-.ce-or {
-    background: rgba(var(--warning-rgb, 255, 183, 77), 0.15);
-    color: var(--warning, #ffb74d);
-}
+        &__head {
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+        }
 
-.ce-empty {
-    padding: 8px 0;
-}
+        &__groups {
+            display: flex;
+            flex-direction: column;
 
-.ce-row .form-label {
-    font-size: 0.8rem;
-    margin-bottom: 4px;
-}
+            &[hidden] {
+                display: none;
+            }
+        }
 
-.ce-field .select-wrapper,
-.ce-field .input-wrapper {
-    margin: 0;
+        &__empty {
+            margin: 0;
+            font-size: .8125rem;
+            color: var(--fui-muted);
+
+            &[hidden] {
+                display: none;
+            }
+        }
+    }
+
+    .cond-group {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: .45rem;
+        padding: .6rem .65rem .5rem;
+        border: 1px solid var(--fui-border);
+        border-radius: var(--fui-radius-md);
+        // --ui-color-surface-sunken reads as a hole on the dark theme drawer, so this lifts instead.
+        background: color-mix(in srgb, var(--fui-text) 4%, transparent);
+
+        // Caption only once a group has a second row; a lone condition needs no "and" explanation.
+        &:not(:has(.cond-row + .cond-row)) .cond-group__title {
+            display: none;
+        }
+
+        &__title {
+            font-size: .75rem;
+            font-weight: 550;
+            color: var(--fui-muted);
+        }
+
+        &__foot {
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+        }
+
+        &__drop {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 0;
+            border-radius: var(--fui-radius-sm);
+            background: transparent;
+            color: var(--fui-muted);
+            cursor: pointer;
+            opacity: .7;
+            transition: opacity var(--dur-2) var(--fui-ease), background var(--dur-2) var(--fui-ease), color var(--dur-2) var(--fui-ease);
+
+            &:hover {
+                opacity: 1;
+                background: color-mix(in srgb, var(--fui-danger) 12%, transparent);
+                color: var(--fui-danger);
+            }
+        }
+
+        &__rows {
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    // Write sibling selectors out in full: `& + &` inside this multi-parent block expands to a cross product that never matches.
+    // Gap and connector offset are a pair: the label is centred in the gap.
+    .cond-group + .cond-group {
+        margin-top: 2.6rem;
+    }
+
+    .cond-group + .cond-group::before {
+        content: attr(data-or);
+        position: absolute;
+        top: -1.78rem;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: .1rem .6rem;
+        border-radius: var(--fui-radius-pill);
+        background: var(--fui-accent-soft);
+        color: var(--fui-accent);
+        font-size: .7rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .cond-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .35rem;
+
+        &__cell {
+            min-width: 0;
+
+            &[hidden] {
+                display: none;
+            }
+
+            // Name cell exists only for header/cookie/query; it must not push the value past the group edge.
+            &--kind {
+                flex: 0 1 136px;
+            }
+
+            &--name {
+                flex: 0 1 116px;
+            }
+
+            &--operator {
+                flex: 0 1 120px;
+            }
+
+            &--value {
+                flex: 1 1 120px;
+            }
+        }
+
+        &__remove {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 0;
+            border-radius: var(--fui-radius-sm);
+            background: transparent;
+            color: var(--fui-muted);
+            cursor: pointer;
+            opacity: .7;
+            transition: opacity var(--dur-2) var(--fui-ease), background var(--dur-2) var(--fui-ease), color var(--dur-2) var(--fui-ease);
+
+            &:hover {
+                opacity: 1;
+                background: color-mix(in srgb, var(--fui-danger) 12%, transparent);
+                color: var(--fui-danger);
+            }
+        }
+    }
+
+    // Connector sits above the row: a leading column would push every control off the group edge.
+    .cond-row + .cond-row {
+        margin-top: 1.55rem;
+    }
+
+    .cond-row + .cond-row::before {
+        content: attr(data-and);
+        position: absolute;
+        left: 0;
+        top: -1.15rem;
+        color: var(--fui-muted);
+        font-size: .7rem;
+        font-weight: 500;
+    }
+
+    .cond-btn {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .25rem .45rem;
+        border: 0;
+        border-radius: var(--fui-radius-sm);
+        background: transparent;
+        color: var(--fui-muted);
+        font-size: .78rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color var(--dur-2) var(--fui-ease), background var(--dur-2) var(--fui-ease);
+
+        &:hover {
+            background: var(--fui-accent-soft);
+            color: var(--fui-accent-ink);
+        }
+
+        &--add-group {
+            align-self: stretch;
+            justify-content: center;
+            margin-top: .55rem;
+            padding: .4rem;
+            border: 1px dashed var(--fui-border);
+
+            &:hover {
+                border-color: var(--fui-accent);
+                background: var(--fui-accent-soft);
+                color: var(--fui-accent-ink);
+            }
+        }
+    }
 }

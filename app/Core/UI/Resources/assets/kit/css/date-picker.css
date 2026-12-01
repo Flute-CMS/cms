@@ -1,0 +1,35 @@
+.date-input-group {
+    width: fit-content;
+    max-width: 100%;
+}
+.date-input-group__input {
+    flex: 0 1 auto;
+}
+.date-picker,
+.date-range-picker {
+    position: relative;
+}
+.date-picker__popover,
+.date-range-picker__popover {
+    position: absolute;
+    z-index: var(--z-popover, 10650);
+    top: calc(100% + 0.375rem);
+    left: 0;
+}
+.date-picker__popover[hidden],
+.date-range-picker__popover[hidden],
+.calendar-year-picker__year-grid[hidden] {
+    display: none;
+}
+@media (scripting: none) {
+    .date-input-group__input[data-date-input],
+    .date-picker__trigger,
+    .date-range-picker__trigger {
+        display: none;
+    }
+}
+
+.range-calendar__cell {
+    display: block;
+    width: 100%;
+}

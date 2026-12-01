@@ -2,11 +2,11 @@
 
 use Flute\Core\App;
 
-if (!function_exists("app")) {
+if (!function_exists('app')) {
     /**
-     * @param  string|null  $abstract
-     * @param  array  $parameters
-     * @return App|mixed
+     * @template T of object
+     * @param  class-string<T>|string|null  $name
+     * @return ($name is class-string<T> ? T : ($name is null ? App : mixed))
      */
     function app($name = null)
     {

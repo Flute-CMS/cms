@@ -1,14 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Contracts;
 
 interface Fieldable
 {
-    /**
-     * The process of creating.
-     *
-     * @return mixed
-     */
+    /** @return mixed */
     public function render();
 
     /**

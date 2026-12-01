@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'Журнал подій',
-    'description' => 'Перегляд та керування логами системи',
-
+    'title' => 'Файли логів',
+    'description' => 'Сирі лог-файли зі storage/logs: перегляд, розмір та очищення',
+    'back_to_errors' => 'До помилок',
+    'stats' => [
+        'files' => 'Файлів',
+        'entries' => 'Записів',
+        'errors' => 'Помилок',
+    ],
     'labels' => [
         'select_file' => 'Виберіть файл логів',
         'log_file' => 'Файл',
@@ -24,7 +29,6 @@ return [
         'search_placeholder' => 'Пошук у логах...',
         'of' => 'з',
     ],
-
     'level_labels' => [
         'debug' => 'Відладка',
         'info' => 'Інформація',
@@ -35,22 +39,18 @@ return [
         'alert' => 'Тривога',
         'emergency' => 'Екстрена',
     ],
-
     'refresh' => 'Оновити',
     'download' => 'Завантажити з інформацією',
     'all_levels' => 'Всі рівні',
     'show_context' => 'Контекст',
     'show_more' => 'Ще',
     'show_less' => 'Приховати',
-
     'clear_log' => 'Очистити лог',
     'clear_confirm' => 'Ви впевнені, що хочете очистити даний лог файл?',
-    'cleared_success' => 'Лог файл успішно очищено',
+    'cleared_success' => 'Лог файл очищено',
     'cleared_error' => 'Помилка при очищенні лог файлу',
-
     'export_error' => 'Помилка при експорті лог файлу',
     'export_success' => 'Файл логів підготовлено до завантаження',
-
     'no_log_selected' => 'Не обрано файл логів',
     'auto_refresh_enabled' => 'Автооновлення увімкнено',
     'auto_refresh_disabled' => 'Автооновлення вимкнено',
@@ -59,4 +59,8 @@ return [
     'page' => 'Сторінка',
     'previous' => 'Назад',
     'next' => 'Далі',
+
+    'file_view' => [
+        'empty' => 'У файлі немає записів',
+    ],
 ];

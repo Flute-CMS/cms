@@ -60,9 +60,6 @@
         }
     }
 
-    .navbar-dropdown__item-icon {
-        display: none;
-    }
 }
 
 @include media(tablet) {
@@ -83,7 +80,7 @@
             margin: 0;
             border-radius: 0;
             padding: var(--space-md) 0;
-            background: var(--blurred-background);
+            background: var(--surface-overlay);
             backdrop-filter: blur(var(--blur-amount, 10px)) saturate(180%);
             -webkit-backdrop-filter: blur(var(--blur-amount, 10px)) saturate(180%);
             border-color: var(--transp-1);
@@ -124,7 +121,7 @@
             margin: 0 !important;
             border-radius: 0;
             padding: var(--space-md) 0;
-            background: var(--blurred-background);
+            background: var(--surface-overlay);
             backdrop-filter: blur(var(--blur-amount, 10px)) saturate(180%);
             -webkit-backdrop-filter: blur(var(--blur-amount, 10px)) saturate(180%);
             border-color: var(--transp-1);
@@ -173,5 +170,69 @@ html[data-nav-style="centered"] {
                 display: block !important;
             }
         }
+    }
+}
+
+// Phones: the centre zone is empty (the menu lives in the tab bar / drawer),
+// so the three-zone grid would split the bar in half and push the brand under
+// the actions. Brand takes what is left, actions hug the right edge.
+@media (max-width: 768px) {
+    // The brand zone is a size container with no min-content of its own, so the logo mark gets its track explicitly.
+    html:not([data-nav-style="pill"]):not([data-nav-style="pill-transparent"]):not([data-nav-style="sidebar"]) .navbar__content {
+        grid-template-columns: minmax(26px, 1fr) auto;
+        column-gap: var(--space-xs);
+
+        > .navbar__actions {
+            gap: 2px;
+        }
+
+        > .navbar__center {
+            display: none;
+        }
+
+        // Content-sized, the brand ran past its track and under the actions.
+        > .navbar__left {
+            justify-self: stretch;
+            container-type: inline-size;
+        }
+    }
+
+    // The logo keeps its box, the name gives way; a broken logo's alt text is clipped, not painted over the actions.
+    .navbar__content-logo {
+        justify-content: flex-start;
+        overflow: hidden;
+
+        .navbar__logo {
+            flex-shrink: 0;
+        }
+
+        .navbar__logo-name {
+            max-width: none;
+            min-width: 0;
+        }
+    }
+
+    @container (max-width: 10rem) {
+        .navbar__content-logo .navbar__logo-name {
+            display: none;
+        }
+    }
+
+    // Guests: the tab bar's "More" sheet carries both auth actions, so the
+    // bar keeps one compact sign-in and the brand keeps its name.
+    html[data-mobile-nav-mode="tabbar"],
+    html[data-mobile-nav-mode="hybrid"] {
+        .navbar__actions.login li:has(> .button[data-auth-tab="register"]),
+        .navbar__actions.login li:has(> a.button[href$="/register"]) {
+            display: none;
+        }
+    }
+
+    .navbar__mobile-toggle {
+        width: 44px;
+        height: 44px;
+        margin-left: calc(var(--space-xs) * -1);
+        border-radius: 12px;
+        color: var(--foreground);
     }
 }

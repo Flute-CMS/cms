@@ -10,27 +10,25 @@ use Cycle\Annotated\Annotation\Table;
 use Cycle\Annotated\Annotation\Table\Index;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["promoCode_id"]),
-        new Index(columns: ["promoCode_id", "user_id"]),
-        new Index(columns: ["user_id"]),
-    ]
-)]
+#[Table(indexes: [
+    new Index(columns: ['promoCode_id']),
+    new Index(columns: ['promoCode_id', 'user_id']),
+    new Index(columns: ['user_id']),
+])]
 class PromoCodeUsage extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $used_at;
 
-    #[BelongsTo(target: "User", cascade: true)]
+    #[BelongsTo(target: 'User', cascade: true)]
     public User $user;
 
-    #[BelongsTo(target: "PromoCode", cascade: true)]
+    #[BelongsTo(target: 'PromoCode', cascade: true)]
     public PromoCode $promoCode;
 
-    #[BelongsTo(target: "PaymentInvoice", cascade: true)]
+    #[BelongsTo(target: 'PaymentInvoice', cascade: true)]
     public PaymentInvoice $invoice;
 }

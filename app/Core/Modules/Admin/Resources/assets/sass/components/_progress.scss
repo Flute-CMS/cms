@@ -1,0 +1,50 @@
+@keyframes flute-btn-spin {
+    to {
+        rotate: 360deg;
+    }
+}
+
+// Single centered spinner. Global _busy.scss must NOT inject ::before on buttons.
+.flute-ui-button[aria-busy='true'],
+button[data-flute-action][aria-busy='true'],
+button[data-flute-bulk-action][aria-busy='true'] {
+    position: relative;
+    pointer-events: none;
+    cursor: progress;
+
+    & > * {
+        opacity: 0;
+        transition: opacity var(--dur-1) var(--ease-out);
+    }
+
+    &::before {
+        content: none !important;
+        display: none !important;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 15px;
+        height: 15px;
+        margin: -8px 0 0 -8px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        opacity: 0.95;
+        animation: flute-btn-spin 0.6s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation-duration: 1.4s;
+        }
+    }
+}
+
+[data-flute-surface-open][aria-busy='true']:not(.flute-ui-button):not(button) {
+    cursor: progress;
+    opacity: 0.72;
+    transition: opacity var(--dur-2) var(--ease-out);
+}
+

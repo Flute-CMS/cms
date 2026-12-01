@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Search\Events;
 
 use Flute\Core\Modules\Search\Contracts\SearchResultInterface;
@@ -30,7 +32,7 @@ class SearchEvent
         return $this->isAdmin;
     }
 
-    public function isExists($id, $type)
+    public function isExists(int|string|null $id, string $type): bool
     {
         foreach ($this->results as $result) {
             if ($result->getId() === $id && $result->getType() === $type) {
@@ -46,7 +48,7 @@ class SearchEvent
         $return = [];
 
         for ($i = 0; $i < count($this->results); $i++) {
-            if ($i > 20) {
+            if ($i >= 20) {
                 break;
             }
 
@@ -56,7 +58,7 @@ class SearchEvent
         return $return;
     }
 
-    public function add(SearchResultInterface $searchResult)
+    public function add(SearchResultInterface $searchResult): void
     {
         $this->results[] = $searchResult;
     }

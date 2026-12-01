@@ -1,0 +1,95 @@
+[data-fs-enter],
+[data-fs-hover] {
+    --fs-motion-dur: 600ms;
+    --fs-motion-delay: 0ms;
+    --fs-motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --fs-motion-step: 80ms;
+}
+
+[data-fs-duration="fast"] { --fs-motion-dur: 350ms; }
+[data-fs-duration="slow"] { --fs-motion-dur: 950ms; }
+[data-fs-delay="short"] { --fs-motion-delay: 150ms; }
+[data-fs-delay="long"] { --fs-motion-delay: 350ms; }
+
+@keyframes fs-motion-fade-up { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+@keyframes fs-motion-fade { from { opacity: 0; } }
+@keyframes fs-motion-scale-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes fs-motion-slide-left { from { opacity: 0; transform: translate3d(40px, 0, 0); } }
+@keyframes fs-motion-slide-right { from { opacity: 0; transform: translate3d(-40px, 0, 0); } }
+@keyframes fs-motion-failsafe { to { opacity: 1; } }
+
+/* Hidden until the runtime sees the block. Only with scripting on and motion allowed; if the runtime
+   never runs, the fail-safe shows everything after 2.5 s. `fs-still` = no motion at all, `fs-static` = no scroll entrances (the Studio canvas). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    html:not(.fs-still):not(.fs-static) [data-fs-enter]:not([data-fs-enter="stagger"]):not(.is-in),
+    html:not(.fs-still):not(.fs-static) [data-fs-enter="stagger"]:not(.is-in) :is([data-fs-slot="items"], [data-fs-drop]) > * {
+        opacity: 0;
+        animation: fs-motion-failsafe 0s 2.5s forwards;
+    }
+
+    html:not(.fs-still):not(.fs-static) [data-fs-enter].is-in {
+        animation: var(--fs-motion-name) var(--fs-motion-dur) var(--fs-motion-ease) var(--fs-motion-delay) both;
+    }
+
+    html:not(.fs-still):not(.fs-static) [data-fs-enter="stagger"].is-in {
+        animation: none;
+    }
+
+    html:not(.fs-still):not(.fs-static) [data-fs-enter="stagger"].is-in :is([data-fs-slot="items"], [data-fs-drop]) > * {
+        animation: fs-motion-fade-up var(--fs-motion-dur) var(--fs-motion-ease)
+            calc(var(--fs-motion-delay) + var(--fs-i, 0) * var(--fs-motion-step)) both;
+    }
+
+    html:not(.fs-still):not(.fs-static) [data-fs-parallax] > [data-fs-slot="media"] {
+        transform: translate3d(0, var(--fs-parallax, 0px), 0) scale(1.12);
+        will-change: transform;
+    }
+}
+
+[data-fs-enter="fade-up"] { --fs-motion-name: fs-motion-fade-up; }
+[data-fs-enter="fade"] { --fs-motion-name: fs-motion-fade; }
+[data-fs-enter="scale-in"] { --fs-motion-name: fs-motion-scale-in; }
+[data-fs-enter="slide-left"] { --fs-motion-name: fs-motion-slide-left; }
+[data-fs-enter="slide-right"] { --fs-motion-name: fs-motion-slide-right; }
+
+.fs-play[data-fs-enter]:not([data-fs-enter="stagger"]) {
+    animation: var(--fs-motion-name) var(--fs-motion-dur) var(--fs-motion-ease) var(--fs-motion-delay) both;
+}
+
+.fs-play[data-fs-enter="stagger"] :is([data-fs-slot="items"], [data-fs-drop]) > * {
+    animation: fs-motion-fade-up var(--fs-motion-dur) var(--fs-motion-ease)
+        calc(var(--fs-motion-delay) + var(--fs-i, 0) * var(--fs-motion-step)) both;
+}
+
+/* Pointer presets: transform / opacity only, so nothing around the block moves. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    html:not(.fs-still) [data-fs-hover="lift"]:not(:has(:is([data-fs-slot="items"], [data-fs-drop]) > *)),
+    html:not(.fs-still) [data-fs-hover="lift"] :is([data-fs-slot="items"], [data-fs-drop]) > * {
+        transition: transform 220ms var(--fs-motion-ease);
+    }
+
+    html:not(.fs-still) [data-fs-hover="lift"]:not(:has(:is([data-fs-slot="items"], [data-fs-drop]) > *)):hover,
+    html:not(.fs-still) [data-fs-hover="lift"] :is([data-fs-slot="items"], [data-fs-drop]) > :hover {
+        transform: translate3d(0, -4px, 0);
+    }
+
+    html:not(.fs-still) [data-fs-hover="highlight"] :is([data-fs-slot="items"], [data-fs-drop]) > * {
+        transition: opacity 200ms var(--fs-motion-ease);
+    }
+
+    html:not(.fs-still) [data-fs-hover="highlight"] :is([data-fs-slot="items"], [data-fs-drop]):has(> :hover) > :not(:hover) {
+        opacity: 0.55;
+    }
+
+    html:not(.fs-still) [data-fs-hover="zoom"] :has(> img) {
+        overflow: hidden;
+    }
+
+    html:not(.fs-still) [data-fs-hover="zoom"] img {
+        transition: transform 400ms var(--fs-motion-ease);
+    }
+
+    html:not(.fs-still) [data-fs-hover="zoom"] :hover > img {
+        transform: scale(1.05);
+    }
+}

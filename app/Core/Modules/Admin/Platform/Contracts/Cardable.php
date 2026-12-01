@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Contracts;
 
 use Flute\Admin\Platform\Support\Color;
@@ -10,11 +12,7 @@ interface Cardable
 
     public function description(): string;
 
-    /**
-     */
     public function image(): ?string;
 
-    /**
-     */
     public function color(): ?Color;
 }

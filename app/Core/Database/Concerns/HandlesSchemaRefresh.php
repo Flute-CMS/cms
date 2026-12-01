@@ -1,50 +1,35 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Database\Concerns;
 
+use Flute\Core\Cache\CacheKeys;
 use Flute\Core\Cache\SWRQueue;
 use Flute\Core\Database\Entities\Module;
 use Throwable;
 
 trait HandlesSchemaRefresh
 {
+    /**
+     * True only during an explicit refresh (cache:warmup, module install/uninstall); it bypasses the role-loss guard in CLI.
+     * Web (FPM) refreshes keep the guard and may only drop roles whose entity class is gone.
+     */
+    protected bool $schemaForceRefreshing = false;
+
     public function forceRefreshSchema(array $extraModules = []): void
     {
         logs()->info('Force refreshing ORM schema');
 
-        if (file_exists(self::SCHEMA_FILE)) {
-            $stale = self::SCHEMA_FILE . '.stale';
-            @unlink($stale);
-            if (!@rename(self::SCHEMA_FILE, $stale)) {
-                @unlink(self::SCHEMA_FILE);
-            }
-        }
-
-        if (file_exists(self::SCHEMA_META_FILE)) {
-            $stale = self::SCHEMA_META_FILE . '.stale';
-            @unlink($stale);
-            if (!@rename(self::SCHEMA_META_FILE, $stale)) {
-                @unlink(self::SCHEMA_META_FILE);
-            }
-        }
-
-        $schemaFpCache =
-            BASE_PATH
-            . 'storage'
-            . DIRECTORY_SEPARATOR
-            . 'app'
-            . DIRECTORY_SEPARATOR
-            . 'cache'
-            . DIRECTORY_SEPARATOR
-            . 'schema_fp_cache.php';
-        @unlink($schemaFpCache);
+        // Keep the live schema in place while recompiling: workers keep serving it and the regression guard compares against it.
+        @unlink(self::schemaFpCacheFile());
 
         $this->entitiesDirs = [self::ENTITIES_DIR];
 
         $moduleKeys = [];
 
         try {
-            $cached = cache()->get('flute.modules.alldb', []);
+            $cached = cache()->get(CacheKeys::modulesAllDb(), []);
             if (is_array($cached)) {
                 foreach ($cached as $row) {
                     $key = $row['key'] ?? null;
@@ -54,7 +39,8 @@ trait HandlesSchemaRefresh
                     }
                 }
             }
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            logs('database')->debug('Cached module list unavailable during schema refresh: ' . $e->getMessage());
         }
 
         if (empty($moduleKeys)) {
@@ -65,7 +51,8 @@ trait HandlesSchemaRefresh
                         $moduleKeys[$module->key] = true;
                     }
                 }
-            } catch (Throwable) {
+            } catch (Throwable $e) {
+                logs('database')->debug('Database module list unavailable during schema refresh: ' . $e->getMessage());
             }
         }
 
@@ -90,7 +77,15 @@ trait HandlesSchemaRefresh
             }
         }
 
-        $this->recompileOrmSchema(false);
+        $this->schemaForceRefreshing = true;
+        try {
+            $this->recompileOrmSchema(false);
+        } finally {
+            $this->schemaForceRefreshing = false;
+        }
+
+        @unlink(self::schemaFile() . '.stale');
+        @unlink(self::schemaMetaFile() . '.stale');
 
         logs()->info('ORM schema refreshed successfully');
     }
@@ -113,10 +108,8 @@ trait HandlesSchemaRefresh
             }
         }
 
-        if (self::$schemaRefreshQueued) {
-            return;
-        }
-
+        // Queued again even when flagged: a later cache flush in the same request (a second module action) empties
+        // the queue, and the queue itself drops a duplicate.
         self::$schemaRefreshQueued = true;
 
         SWRQueue::queue('database.force_refresh_schema', function (): void {

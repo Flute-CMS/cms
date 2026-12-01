@@ -1,0 +1,228 @@
+@layer components {
+  .input-group {
+    display: inline-flex;
+    min-height: calc(var(--spacing) * 9);
+    align-items: center;
+    border-radius: var(--field-radius, calc(var(--radius) * 1.5));
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--field-background, var(--default));
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--field-foreground, var(--foreground));
+    box-shadow: var(--field-shadow);
+    outline-style: none;
+    border-width: var(--border-width-field);
+    border-color: var(--field-border);
+    &:has([data-slot="input-group-textarea"]) {
+      align-items: flex-start;
+      height: auto;
+      border-radius: min(var(--field-radius, calc(var(--radius) * 1.5)), calc(var(--radius) * 1.5));
+    }
+    transition: background-color var(--motion-duration-base) var(--ease-smooth), border-color var(--motion-duration-base) var(--ease-smooth), box-shadow var(--motion-duration-base) var(--ease-out);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    @media (hover: hover) {
+      &:hover:not(:focus-within), &[data-hovered="true"]:not([data-focus-within="true"]) {
+        background-color: var(--field-hover);
+        border-color: var(--field-border-hover);
+      }
+    }
+    &:has([data-slot="input-group-input"]:focus), &:has([data-slot="input-group-textarea"]:focus) {
+      box-shadow: 0 0 0 calc(2px + 0px) var(--focus), var(--field-shadow);
+      outline-style: none;
+      border-color: var(--field-border-focus);
+      background-color: var(--field-focus);
+    }
+    &[data-invalid="true"] {
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--danger);
+      outline-style: solid;
+      &:focus, &:focus-visible, &[data-focused="true"], &[data-focus-visible="true"], &:focus-within, &[data-focus-within="true"] {
+        box-shadow: 0 0 0 calc(2px + 0px) var(--danger), var(--field-shadow);
+      }
+      background-color: var(--field-focus);
+      border-color: var(--color-field-border-invalid);
+    }
+    &[data-disabled="true"], &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+  }
+  .input-group__input {
+    flex: 1;
+    min-width: 0;
+    border-radius: 0;
+    border-style: solid;
+    border-width: 0px;
+    background-color: transparent;
+    padding-inline: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 2);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    box-shadow: none;
+    outline-style: none;
+    &::placeholder {
+      color: var(--field-placeholder, var(--muted));
+    }
+    @media (width >= 40rem) {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+    .input-group:has([data-slot="input-group-prefix"]) & {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      padding-left: 0px;
+    }
+    .input-group:has([data-slot="input-group-suffix"]) & {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      padding-right: 0px;
+    }
+    &:focus, &:focus-visible {
+      outline-style: none;
+    }
+    &:-webkit-autofill, &:-webkit-autofill:hover, &:-webkit-autofill:focus, &:-webkit-autofill:active, &:autofill {
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: var(--field-foreground);
+      caret-color: var(--field-foreground);
+      transition: background-color 9999s ease-in-out 0s;
+    }
+  }
+  .input-group__input[type="number"] {
+    appearance: textfield;
+    &::-webkit-inner-spin-button, &::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+  .input-group__input[data-slot="input-group-textarea"] {
+    min-height: 38px;
+    resize: vertical;
+  }
+  .input-group__prefix {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-top-left-radius: var(--field-radius, calc(var(--radius) * 1.5));
+    border-bottom-left-radius: var(--field-radius, calc(var(--radius) * 1.5));
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    background-color: transparent;
+    padding-inline: calc(var(--spacing) * 3);
+    color: var(--field-placeholder, var(--muted));
+    border-width: var(--border-width-field);
+    border-color: var(--field-border);
+    border-style: solid;
+    border-right-color: var(--field-border);
+    border-left: none;
+    border-top: none;
+    border-bottom: none;
+    .input-group:has([data-slot="input-group-textarea"]) & {
+      align-items: flex-start;
+      padding-top: 0.5rem;
+    }
+    transition: background-color var(--motion-duration-base) var(--ease-smooth), border-color var(--motion-duration-base) var(--ease-smooth);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .input-group__suffix {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-top-right-radius: var(--field-radius, calc(var(--radius) * 1.5));
+    border-bottom-right-radius: var(--field-radius, calc(var(--radius) * 1.5));
+    background-color: transparent;
+    padding-inline: calc(var(--spacing) * 3);
+    color: var(--field-placeholder, var(--muted));
+    border-width: var(--border-width-field);
+    border-color: var(--field-border);
+    border-style: solid;
+    border-left-color: var(--field-border);
+    border-right: none;
+    border-top: none;
+    border-bottom: none;
+    .input-group:has([data-slot="input-group-textarea"]) & {
+      align-items: flex-start;
+      padding-top: 0.5rem;
+    }
+    transition: background-color var(--motion-duration-base) var(--ease-smooth), border-color var(--motion-duration-base) var(--ease-smooth);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .input-group--secondary {
+    box-shadow: none;
+    background-color: var(--input-group-bg);
+    --input-group-bg: var(--default);
+    --input-group-bg-hover: var(--default-hover);
+    --input-group-bg-focus: var(--default);
+    @media (hover: hover) {
+      &:hover:not(:focus-within), &[data-hovered="true"]:not([data-focus-within="true"]) {
+        background-color: var(--input-group-bg-hover);
+      }
+    }
+    &:has([data-slot="input-group-input"]:focus), &:has([data-slot="input-group-textarea"]:focus) {
+      background-color: var(--input-group-bg-focus);
+    }
+    &[data-invalid="true"] {
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--danger);
+      outline-style: solid;
+      &:focus, &:focus-visible, &[data-focused="true"], &[data-focus-visible="true"], &:focus-within, &[data-focus-within="true"] {
+        box-shadow: 0 0 0 calc(2px + 0px) var(--danger);
+      }
+      border-color: var(--color-field-border-invalid);
+      background-color: var(--input-group-bg-focus);
+    }
+    [data-slot="input-group-input"], [data-slot="input-group-textarea"] {
+      background-color: transparent;
+    }
+  }
+  .input-group--full-width {
+    width: 100%;
+  }
+}

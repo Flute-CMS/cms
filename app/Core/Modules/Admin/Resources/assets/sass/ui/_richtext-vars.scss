@@ -1,0 +1,361 @@
+// Rich-text variables: token chips and the variable menu for the plain-text editor (js/richtext/variables.js).
+
+.rt-var {
+    display: inline-flex;
+    align-items: baseline;
+    margin: 0 1px;
+    padding: 0 5px;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill-hover);
+    color: var(--ui-color-text);
+    font-size: 0.92em;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+
+    &.is-unknown {
+        background: color-mix(in srgb, var(--ui-color-caution) 16%, transparent);
+        color: var(--ui-color-caution);
+        text-decoration: underline wavy color-mix(in srgb, var(--ui-color-caution) 60%, transparent);
+        text-underline-offset: 3px;
+    }
+
+    &.ProseMirror-selectednode {
+        outline: 1px solid var(--ui-color-text-muted);
+        outline-offset: 1px;
+    }
+}
+
+.rt-var__sample {
+    display: none;
+}
+
+.is-var-preview .rt-var:has(.rt-var__sample) {
+    font-weight: 400;
+
+    .rt-var__name {
+        display: none;
+    }
+
+    .rt-var__sample {
+        display: inline;
+    }
+}
+
+.tiptap-statusbar__warn {
+    margin-right: auto;
+    order: -1;
+    color: var(--ui-color-caution);
+}
+
+.flute-ui-page,
+#flute-admin-overlay,
+.flute-shell {
+    .tiptap-toolbar .rt-vars-toggle {
+        gap: 5px;
+        width: auto;
+        padding: 0 6px 0 7px;
+        font-size: 12.5px;
+        font-weight: 500;
+    }
+
+    .tiptap-toolbar .rt-vars-toggle[aria-expanded='true'] {
+        background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+        color: var(--ui-color-text);
+    }
+}
+
+// The menu (portalled to <body>).
+.rt-vars {
+    position: fixed;
+    z-index: 100020;
+    display: flex;
+    flex-direction: column;
+    width: min(340px, calc(100vw - 16px));
+    max-height: min(340px, 60vh);
+    padding: var(--ui-menu-pad);
+    border-radius: var(--ui-menu-radius);
+    background: var(--ui-menu-bg);
+    box-shadow: var(--ui-menu-shadow);
+    color: var(--ui-color-text);
+    font-size: 13px;
+    transform-origin: top left;
+    animation: rt-vars-in var(--dur-2) var(--ease-pop);
+
+    &.is-instant {
+        animation: none;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+@keyframes rt-vars-in {
+    from {
+        opacity: 0;
+        transform: scale(var(--pop-scale));
+    }
+}
+
+.rt-vars__search {
+    flex: 0 0 auto;
+    height: var(--ui-menu-item-h);
+    margin: 0 0 4px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-menu-item-radius);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text);
+    font: inherit;
+    outline: none;
+
+    &:focus-visible {
+        background: var(--ui-color-fill-hover);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.rt-vars__list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.rt-vars__item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 8px;
+    border-radius: var(--ui-menu-item-radius);
+    cursor: pointer;
+
+    &.is-active {
+        background: var(--ui-menu-hl);
+    }
+}
+
+.rt-vars__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.rt-vars__name {
+    font-weight: 500;
+}
+
+.rt-vars__label {
+    overflow: hidden;
+    color: var(--ui-color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rt-vars__sub {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    min-width: 0;
+    color: var(--ui-color-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.rt-vars__sample {
+    flex: 0 1 auto;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.rt-vars__empty {
+    margin: 0;
+    padding: 8px;
+    color: var(--ui-color-text-muted);
+    font-size: 12.5px;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// The shared control rule in _forms.scss, imported after it; a modal sits outside the shell.
+:is(.flute-ui-page, #flute-admin-overlay, .flute-shell) .flute-field .flute-field__control.rt-plain {
+    display: block;
+    height: auto;
+    padding: calc((var(--ui-control-h) - var(--ui-control-lh)) / 2) var(--ui-control-px);
+    line-height: 1.55;
+    cursor: text;
+
+    &:focus-within {
+        background: var(--field-bg-focus);
+        border-color: var(--field-border-focus);
+    }
+
+    .ProseMirror {
+        min-height: calc(var(--rt-rows, 1) * 1.55em);
+        margin: 0;
+        padding: 0;
+        outline: none;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .ProseMirror p {
+        margin: 0;
+    }
+
+    .ProseMirror p.is-editor-empty:first-child::before {
+        content: attr(data-placeholder);
+        float: left;
+        height: 0;
+        color: var(--fui-muted);
+        pointer-events: none;
+    }
+}
+
+:is(.flute-ui-page, #flute-admin-overlay, .flute-shell) .flute-field .flute-field__control.rt-plain--line {
+    display: flex;
+    align-items: center;
+    min-height: var(--ui-control-h);
+    padding-top: 0;
+    padding-bottom: 0;
+
+    .ProseMirror {
+        flex: 1 1 auto;
+        min-height: 0;
+        white-space: pre;
+        overflow: hidden;
+    }
+}
+
+.rt-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    max-width: 100%;
+    margin: 2px 0;
+    padding: 5px 12px;
+    border-radius: var(--fui-radius-sm);
+    background: var(--ui-color-control);
+    color: var(--ui-color-text);
+    font-size: 0.92em;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+        background: var(--ui-color-fill-hover);
+    }
+
+    &.ProseMirror-selectednode {
+        outline: 1px solid var(--ui-color-text-muted);
+        outline-offset: 2px;
+    }
+}
+
+.rt-btn__label {
+    font-weight: 600;
+}
+
+.rt-btn__url {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ui-color-text-muted);
+    font-size: 0.9em;
+}
+
+.rt-btn-pop {
+    position: fixed;
+    z-index: 100020;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(300px, calc(100vw - 16px));
+    padding: 10px;
+    border-radius: var(--ui-menu-radius);
+    background: var(--ui-menu-bg);
+    box-shadow: var(--ui-menu-shadow);
+    color: var(--ui-color-text);
+    font-size: 13px;
+    transform-origin: top left;
+    animation: rt-vars-in var(--dur-2) var(--ease-pop);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.rt-btn-pop__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    > span {
+        color: var(--ui-color-text-muted);
+        font-size: 12px;
+    }
+
+    input {
+        height: var(--ui-control-h);
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: var(--ui-control-radius);
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text);
+        font: inherit;
+        outline: none;
+
+        &:focus {
+            background: var(--ui-color-fill-hover);
+            border-color: var(--border-strong);
+        }
+    }
+}
+
+.rt-btn-pop__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.rt-btn-pop__actions button {
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-control-radius);
+    background: none;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-1) var(--ease-out);
+
+    &:hover {
+        background: var(--ui-color-fill);
+    }
+}
+
+.rt-btn-pop__actions .rt-btn-pop__done {
+    background: var(--ui-color-accent);
+    color: var(--ui-color-accent-contrast);
+
+    &:hover {
+        background: var(--ui-color-accent);
+        filter: brightness(1.06);
+    }
+}
+
+.rt-btn-pop__actions .rt-btn-pop__remove:hover {
+    color: var(--ui-color-negative);
+}

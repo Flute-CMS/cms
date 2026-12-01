@@ -1,15 +1,17 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Concerns;
 
+use Flute\Core\Cache\CacheKeys;
 use InvalidArgumentException;
 
 trait HandlesModuleRoutes
 {
     public function loadViewPages(): void
     {
-        $pagesDir = $this->getModulePath('Resources/pages');
-        if (!is_dir($pagesDir)) {
+        if (!$this->layout()->hasDir('Resources/pages')) {
             return;
         }
 
@@ -21,7 +23,7 @@ trait HandlesModuleRoutes
         $namespace = $this->kebabCase($this->getModuleName());
         $this->loadViews('Resources/pages', $namespace);
 
-        $this->recursivelyRegisterViewPages($pagesDir, '');
+        $this->recursivelyRegisterViewPages($this->getModulePath('Resources/pages'), '');
         $this->loadedStatus[$viewPagesCacheKey] = true;
     }
 
@@ -32,8 +34,8 @@ trait HandlesModuleRoutes
             return;
         }
 
-        $moduleRoot = $this->getModulePath();
-        if (!is_dir($moduleRoot)) {
+        $layout = $this->layout();
+        if (!$layout->exists()) {
             logs('modules')->warning(
                 "Module {$this->getModuleName()} is registered but its directory is missing; skipping attribute routes.",
             );
@@ -41,65 +43,30 @@ trait HandlesModuleRoutes
             return;
         }
 
-        $httpControllersPath = $this->getModulePath('Http/Controllers');
-        $controllersPath = $this->getModulePath('Controllers');
+        $hasHttpControllers = $layout->hasDir('Http/Controllers');
+        $hasControllers = $layout->hasDir('Controllers');
 
-        if (!is_dir($httpControllersPath) && !is_dir($controllersPath)) {
+        if (!$hasHttpControllers && !$hasControllers) {
             return;
         }
 
         try {
-            if (is_dir($httpControllersPath)) {
-                $moduleNamespace = "Flute\\Modules\\{$this->getModuleName()}\\Http\\Controllers";
-                router()->registerAttributeRoutes([$httpControllersPath], $moduleNamespace);
+            if ($hasHttpControllers) {
+                router()->registerAttributeRoutes([$this->getModulePath(
+                    'Http/Controllers',
+                )], "Flute\\Modules\\{$this->getModuleName()}\\Http\\Controllers");
             }
 
-            if (is_dir($controllersPath)) {
-                $moduleNamespace = "Flute\\Modules\\{$this->getModuleName()}\\Controllers";
-                router()->registerAttributeRoutes([$controllersPath], $moduleNamespace);
+            if ($hasControllers) {
+                router()->registerAttributeRoutes([$this->getModulePath(
+                    'Controllers',
+                )], "Flute\\Modules\\{$this->getModuleName()}\\Controllers");
             }
 
-            $submodulesPath = $this->getModulePath('Submodules');
-
-            if (is_dir($submodulesPath)) {
-                $cacheKey = "module.{$this->getModuleName()}.submodules.v2." . md5($submodulesPath);
-                cache()->tagKey("module.{$this->getModuleName()}", $cacheKey);
-                $submodules = cache()->callback(
-                    $cacheKey,
-                    function () use ($submodulesPath) {
-                        $result = [];
-                        foreach ($this->getFilesFromDirectory($submodulesPath) as $submodule) {
-                            if (!$submodule->isDir()) {
-                                continue;
-                            }
-
-                            $controllersRelativePath = $submodule->getBasename() . '/Controllers';
-                            $controllersPath = $submodulesPath . '/' . $controllersRelativePath;
-                            if (!is_dir($controllersPath)) {
-                                continue;
-                            }
-
-                            $result[] = [
-                                'name' => $submodule->getBasename(),
-                                'controllers_relative_path' => $controllersRelativePath,
-                            ];
-                        }
-
-                        return $result;
-                    },
-                    $this->defaultCacheDuration,
-                );
-
-                foreach ($submodules as $submodule) {
-                    $subControllersPath = $submodulesPath . '/' . $submodule['controllers_relative_path'];
-                    if (!is_dir($subControllersPath)) {
-                        continue;
-                    }
-
-                    $submoduleNamespace =
-                        "Flute\\Modules\\{$this->getModuleName()}\\Submodules\\" . $submodule['name'] . "\\Controllers";
-                    router()->registerAttributeRoutes([$subControllersPath], $submoduleNamespace);
-                }
+            foreach ($layout->submodules() as $submodule) {
+                router()->registerAttributeRoutes([$this->getModulePath(
+                    "Submodules/{$submodule}/Controllers",
+                )], "Flute\\Modules\\{$this->getModuleName()}\\Submodules\\{$submodule}\\Controllers");
             }
 
             $this->loadedStatus[$attributesCacheKey] = true;
@@ -113,14 +80,15 @@ trait HandlesModuleRoutes
      */
     public function loadViews(string $viewDirectory, string $namespace): void
     {
-        $viewsCacheKey = "module.{$this->getModuleName()}.views_{$namespace}_loaded";
+        // Keyed by directory too: Resources/pages and Resources/views share the module's namespace.
+        $viewsCacheKey = "module.{$this->getModuleName()}.views_{$namespace}_{$viewDirectory}_loaded";
         if (isset($this->loadedStatus[$viewsCacheKey])) {
             return;
         }
 
         $fullPath = $this->getModulePath($viewDirectory);
 
-        if (!is_dir($fullPath)) {
+        if (!$this->layout()->hasDir($viewDirectory)) {
             if (function_exists('logs')) {
                 logs()->warning("View directory does not exist: {$fullPath}");
             }
@@ -130,70 +98,47 @@ trait HandlesModuleRoutes
 
         $this->namespace = $namespace;
         template()->addNamespace($namespace, $fullPath);
+        \Flute\Core\Template\ScopedStyles::alias($namespace, $this->layout()->realRoot());
         $this->loadedStatus[$viewsCacheKey] = true;
     }
 
+    /** The finder walks subdirectories itself, so `sub/page.blade.php` answers `/sub/page` and `sub/index` answers `/sub`. */
     protected function recursivelyRegisterViewPages(string $directory, string $prefix): void
     {
-        $cacheKey = "module.{$this->getModuleName()}.view_pages." . md5($directory . $prefix);
+        $cacheKey = "module.{$this->getModuleName()}.view_pages." . md5($directory . $prefix) . '.v2';
 
-        cache()->tagKey("module.{$this->getModuleName()}", $cacheKey);
-
-        $viewPageData = cache()->callback(
+        $routes = cache()->callback(
             $cacheKey,
             function () use ($directory, $prefix) {
                 $namespace = $this->kebabCase($this->getModuleName());
                 $routes = [];
 
                 foreach ($this->getFilesFromDirectory($directory) as $file) {
-                    $relativePath = ltrim(
-                        str_replace($this->getModulePath('Resources/pages'), '', $file->getPathname()),
-                        DIRECTORY_SEPARATOR,
+                    if ($file->isDir() || $file->getExtension() !== 'php') {
+                        continue;
+                    }
+
+                    $relativePath = str_replace(
+                        '\\',
+                        '/',
+                        ltrim(str_replace($directory, '', $file->getPathname()), DIRECTORY_SEPARATOR),
                     );
-
-                    if ($file->isDir()) {
-                        continue;
-                    }
-
-                    if ($file->getExtension() !== 'php') {
-                        continue;
-                    }
-
-                    $filename = str_replace('.blade', '', pathinfo($file->getBasename(), PATHINFO_FILENAME));
-                    $routeUri = ltrim($prefix . ( $filename === 'index' ? '' : '/' . $filename ), '/');
-                    $viewPath = str_replace('.blade.php', '', $relativePath);
+                    $page = (string) preg_replace('~(\.blade)?\.php$~', '', $relativePath);
 
                     $routes[] = [
-                        'uri' => $routeUri,
-                        'view' => $namespace . '::' . $viewPath,
+                        'uri' => trim($prefix . '/' . (string) preg_replace('~(^|/)index$~', '', $page), '/'),
+                        'view' => $namespace . '::' . $page,
                     ];
                 }
 
-                $subDirs = [];
-                foreach ($this->getFilesFromDirectory($directory) as $file) {
-                    if ($file->isDir()) {
-                        $newPrefix = trim($prefix . '/' . $file->getBasename(), '/');
-                        $subDirs[] = [
-                            'path' => $file->getPathname(),
-                            'prefix' => $newPrefix,
-                        ];
-                    }
-                }
-
-                return [
-                    'routes' => $routes,
-                    'subDirs' => $subDirs,
-                ];
+                return $routes;
             },
             $this->defaultCacheDuration,
+            [CacheKeys::moduleTag($this->getModuleName())],
         );
 
-        foreach ($viewPageData['routes'] as $route) {
+        foreach ($routes as $route) {
             router()->view($route['uri'], $route['view']);
-        }
-
-        foreach ($viewPageData['subDirs'] as $subDir) {
-            $this->recursivelyRegisterViewPages($subDir['path'], $subDir['prefix']);
         }
     }
 }

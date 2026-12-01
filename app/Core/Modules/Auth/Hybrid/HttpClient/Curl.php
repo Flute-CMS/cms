@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 /*!
  * Hybridauth
  * https://hybridauth.github.io | https://github.com/hybridauth/hybridauth
@@ -33,6 +35,7 @@ class Curl implements HttpClientInterface
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_MAXREDIRS => 5,
+        CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
         CURLINFO_HEADER_OUT => true,
         CURLOPT_ENCODING => 'identity',
         // phpcs:ignore
@@ -99,7 +102,7 @@ class Curl implements HttpClientInterface
     /**
      * Hybridauth logger instance
      *
-     * @var object
+     * @var \Hybridauth\Logger\LoggerInterface|null
      */
     protected $logger = null;
 
@@ -108,6 +111,10 @@ class Curl implements HttpClientInterface
      */
     public function request($uri, $method = 'GET', $parameters = [], $headers = [], $multipart = false)
     {
+        // One instance serves every call of a provider: nothing of the previous request may carry over.
+        unset($this->curlOptions[CURLOPT_CUSTOMREQUEST]);
+        $this->responseHeader = [];
+
         $this->requestHeader = array_replace($this->requestHeader, (array) $headers);
 
         $this->requestArguments = [
@@ -165,7 +172,7 @@ class Curl implements HttpClientInterface
 
         $response = curl_exec($curl);
 
-        $this->responseBody = $response;
+        $this->responseBody = is_string($response) ? $response : '';
         $this->responseHttpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $this->responseClientError = curl_error($curl);
         $this->responseClientInfo = curl_getinfo($curl);
@@ -185,17 +192,10 @@ class Curl implements HttpClientInterface
             }
         }
 
-        curl_close($curl);
-
         return $this->responseBody;
     }
 
-    /**
-     * Get response details
-     *
-     * @return array Map structure of details
-     */
-    public function getResponse()
+    public function getResponse(): array
     {
         $curlOptions = $this->curlOptions;
 
@@ -216,12 +216,7 @@ class Curl implements HttpClientInterface
         ];
     }
 
-    /**
-     * Reset curl options
-     *
-     * @param array $curlOptions
-     */
-    public function setCurlOptions($curlOptions)
+    public function setCurlOptions(array $curlOptions): void
     {
         foreach ($curlOptions as $opt => $value) {
             if ($this->isInsecureSslCurlOption((int) $opt, $value)) {
@@ -249,11 +244,9 @@ class Curl implements HttpClientInterface
     }
 
     /**
-     * Set logger instance
-     *
-     * @param object $logger
+     * @param \Hybridauth\Logger\LoggerInterface|null $logger
      */
-    public function setLogger($logger)
+    public function setLogger($logger): void
     {
         $this->logger = $logger;
     }
@@ -298,27 +291,13 @@ class Curl implements HttpClientInterface
         return $this->responseClientInfo;
     }
 
-    /**
-     * Returns method request() arguments
-     *
-     * This is used for debugging.
-     *
-     * @return array
-     */
-    protected function getRequestArguments()
+    /** Debug helper: last request() arguments. */
+    protected function getRequestArguments(): array
     {
         return $this->requestArguments;
     }
 
-    /**
-     * Fetch server response headers
-     *
-     * @param mixed $curl
-     * @param string $header
-     *
-     * @return int
-     */
-    protected function fetchResponseHeader($curl, $header)
+    protected function fetchResponseHeader(\CurlHandle $curl, string $header): int
     {
         $pos = strpos($header, ':');
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Symfony\Component\Security\Csrf\CsrfToken;
@@ -20,9 +22,6 @@ class CsrfTokenService
         $this->csrfTokenManager = $csrfTokenManager;
     }
 
-    /**
-     * Генерирует или получает существующий CSRF-токен.
-     */
     public function getToken(?string $tokenId = null): string
     {
         if ($this->canUseStatelessToken()) {
@@ -40,9 +39,6 @@ class CsrfTokenService
         $this->csrfTokenManager->removeToken($tokenId ?: $this->defaultTokenId);
     }
 
-    /**
-     * Проверяет валидность переданного CSRF-токена.
-     */
     public function validateToken(string $token, bool $allowStateless = true): bool
     {
         if ($allowStateless && str_starts_with($token, self::STATELESS_PREFIX)) {

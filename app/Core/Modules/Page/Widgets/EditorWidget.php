@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use Flute\Core\Markdown\Parser;
@@ -13,7 +15,7 @@ class EditorWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.pencil';
+        return 'sl.linear.pen';
     }
 
     public function getSettings(): array
@@ -48,7 +50,7 @@ class EditorWidget extends AbstractWidget
     public function render(array $settings): ?string
     {
         $content = transValue($settings['content'] ?? '');
-        $html = ( new Parser() )->parse($content, false, false);
+        $html = ( new Parser() )->parse($content, true, false);
 
         return view('flute::widgets.editor', [
             'html' => $html,

@@ -1,45 +1,66 @@
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
+// Element resets stay in `@layer base`: unlayered resets strip kit controls.
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
 
-* {
-    margin: 0;
-}
+    * {
+        margin: 0;
+    }
 
-body {
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-}
+    body {
+        line-height: var(--leading-normal);
+        -webkit-font-smoothing: antialiased;
+    }
 
-img,
-picture,
-video,
-canvas {
-    display: block;
-    max-width: 100%;
-}
+    img,
+    picture,
+    video,
+    canvas {
+        display: block;
+        max-width: 100%;
+    }
 
-input,
-button,
-textarea,
-select {
-    font: inherit;
-    outline: none;
-    border: none;
-}
+    input,
+    button,
+    textarea,
+    select {
+        font: inherit;
+        outline: none;
+        border: none;
+    }
 
-button {
-    padding: 0;
-}
+    button {
+        padding: 0;
+        background: none;
+        cursor: pointer;
+    }
 
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    overflow-wrap: break-word;
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        overflow-wrap: break-word;
+    }
+
+    // Vendor preflight sets `ol,ul,menu{list-style:none}` in this layer — restore defaults for class-less lists.
+    ul:not([class]) {
+        list-style-type: disc;
+    }
+
+    ol:not([class]) {
+        list-style-type: decimal;
+    }
+
+    // Vendor preflight sets `img,svg,video{display:block}`; icons are inline glyphs — block breaks line after each.
+    // -0.125em = standard glyph baseline shift.
+    svg {
+        display: inline-block;
+        vertical-align: -0.125em;
+    }
 }

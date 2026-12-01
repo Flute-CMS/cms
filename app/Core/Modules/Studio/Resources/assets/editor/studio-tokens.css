@@ -1,0 +1,238 @@
+/*
+ * Editor chrome palette: the shell never loads the admin SCSS that defines the base palette, so it is declared here.
+ * The site skin never reaches the shell; it lives only in the canvas.
+ */
+:root.studio[data-theme] {
+    --studio-brand: #fb691e;
+    --studio-brand-rgb: 251, 105, 30;
+    --studio-topbar-h: 48px;
+    --studio-panel-w: 420px;
+    --studio-rail-w: 36px;
+    --studio-panel-code-w: 600px;
+    --studio-gap: 8px;
+    --field-border-width: var(--ui-border-hairline);
+    --studio-radius: var(--ui-control-radius);
+    --studio-dialog-w: 440px;
+    --studio-popover-w: 320px;
+    --studio-palette-card-w: 560px;
+    --studio-device-tablet: 834px;
+    --studio-device-phone: 390px;
+
+    --text: #1f2124;
+    --text-400: #62656b;
+    --background: #f3f4f5;
+    --secondary: #eaecee;
+    --surface-1: #ffffff;
+    --surface-2: #f7f8f9;
+    --surface-3: #f1f2f3;
+    --border-subtle: rgba(23, 24, 26, 0.055);
+    --border-default: rgba(23, 24, 26, 0.085);
+    --border-strong: rgba(23, 24, 26, 0.16);
+    --transp-1: rgba(31, 33, 36, 0.06);
+    --transp-2: rgba(31, 33, 36, 0.1);
+    --success: #147f3a;
+    --success-light: rgba(25, 154, 77, 0.1);
+    --warning: #c2600b;
+    --error: #cf2f35;
+    --accent: var(--studio-brand);
+    --accent-rgb: var(--studio-brand-rgb);
+    --accent-300: #fdac74;
+    --accent-600: #ec4f0a;
+    --accent-700: #c43c0b;
+    --font: 'Geist', 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-header: var(--font);
+    --font-sans: var(--font);
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+    /* Kit components read these names; the skin sets them too, so every one is rebound. */
+    --foreground: var(--ui-color-text);
+    --muted: var(--ui-color-text-muted);
+    --border: var(--ui-color-border);
+    --separator: var(--ui-color-hairline);
+    --surface: var(--ui-color-surface);
+    --surface-foreground: var(--ui-color-text);
+    --overlay: var(--ui-color-panel);
+    --overlay-foreground: var(--ui-color-text);
+    --overlay-shadow: var(--ui-elev-float);
+    --backdrop: var(--ui-color-overlay);
+    --focus: var(--ui-color-focus-ring);
+    --radius: var(--studio-radius);
+    --accent-foreground: var(--ui-color-accent-contrast);
+    --accent-hover: var(--ui-color-accent-hover);
+    --accent-soft: var(--ui-color-accent-soft);
+    --accent-soft-foreground: var(--ui-color-accent-ink);
+    --accent-soft-hover: var(--ui-color-accent-soft);
+    --default: var(--ui-color-fill);
+    --default-hover: var(--ui-color-fill-hover);
+    --default-foreground: var(--ui-color-text);
+    --default-soft: var(--ui-color-fill);
+    --default-soft-foreground: var(--ui-color-text);
+    --default-soft-hover: var(--ui-color-fill-hover);
+    --danger: var(--ui-color-danger-600);
+    --danger-foreground: #ffffff;
+    --danger-hover: var(--ui-color-danger-700);
+    --danger-soft: var(--ui-color-danger-50);
+    --danger-soft-foreground: var(--ui-color-danger-700);
+    --danger-soft-hover: var(--ui-color-danger-100);
+    --field-background: var(--ui-color-fill);
+    --field-foreground: var(--ui-color-text);
+    --field-placeholder: var(--ui-color-text-muted);
+    --field-border: var(--ui-color-border);
+    --field-hover: var(--ui-color-fill-hover);
+    --field-focus: var(--ui-color-fill);
+    --field-border-hover: var(--ui-color-border-strong);
+    --field-border-focus: var(--ui-color-focus-ring);
+    --field-shadow: none;
+    --segment: var(--ui-color-control);
+    --segment-foreground: var(--ui-color-text);
+    --scrollbar-thumb: var(--ui-color-border-strong);
+    --scrollbar-track: transparent;
+    --scrollbar-width: thin;
+    --scrollbar-gutter: auto;
+    --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    --disabled-opacity: 0.5;
+    --cursor-interactive: pointer;
+    --cursor-disabled: not-allowed;
+    --ring-offset-width: 0px;
+    --text-base: var(--ui-font-size-sm);
+    --text-sm: var(--ui-font-size-sm);
+    --text-xs: var(--ui-font-size-xs);
+
+    /* Motion: aliases of the kit scale (`--motion-*`, zeroed under reduced motion by the kit and the admin host). */
+    --studio-dur-press: var(--motion-duration-fast);
+    --studio-dur-swap: var(--motion-duration-base);
+    --studio-dur-pop: var(--motion-duration-slow);
+    --studio-dur-move: var(--motion-duration-slow);
+    --studio-ease-enter: var(--motion-ease-out);
+    --studio-ease-exit: var(--motion-ease-in);
+    --studio-ease-move: var(--motion-ease-spring);
+    --studio-ease-pop: var(--motion-ease-bounce);
+    --studio-ease-drawer: var(--motion-ease-drawer);
+    --studio-ease-sway: var(--motion-ease-in-out);
+    /* A loading placeholder breathes slowly: a quick pulse reads as flicker. */
+    --studio-dur-pulse: calc(var(--motion-duration-slower) * 2.25);
+    --studio-rise: var(--motion-shift);
+    --studio-push: 12px;
+    --studio-rise-from: 0.6;
+    --studio-pop-scale: var(--motion-pop-scale);
+    --studio-press-scale: var(--motion-press-scale);
+    /* One list row after another on open, capped by S.motion.stagger. */
+    --studio-stagger: 24ms;
+    --studio-delay-busy: var(--delay-busy, 300ms);
+    /* A hint demo: one loop of the ghost cursor (played twice, under 5 s in all). */
+    --studio-demo-dur: 3200ms;
+    --studio-demo-ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --studio-demo-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --studio-hint-w: 280px;
+    --studio-card-w: 340px;
+
+    --studio-row-label-w: 112px;
+    --studio-glyph: 16px;
+    --studio-swatch: 14px;
+    --studio-preset-h: 72px;
+    --studio-thumb-shadow: var(--ui-shadow-btn);
+
+    --studio-inset: var(--ui-space-2);
+    --studio-shell-radius: 12px;
+    --studio-island-h: 32px;
+    --studio-island-h-open: 44px;
+    --studio-island-max: 420px;
+    --studio-island-card-w: min(420px, 90vw);
+    --studio-island-card-radius: 22px;
+    --studio-island-card-max: 60vh;
+    --studio-island-list-max: min(336px, 40vh);
+    /* Alpha mask, not a visible gradient: rows fade out at the list's scroll edge. */
+    --studio-island-list-fade: linear-gradient(to bottom, #000 calc(100% - var(--ui-space-8)), transparent);
+    --studio-island-gap: 8px;
+    --studio-island-hover: 3px;
+    --studio-island-press: var(--motion-pop-scale);
+    --studio-ease-spring: var(--motion-ease-drawer);
+    --studio-dur-island: var(--motion-duration-slower);
+    --studio-island-out: var(--motion-duration-fast);
+    --studio-island-in-delay: var(--motion-duration-fast);
+    --studio-island-tick-out: var(--motion-duration-fast);
+    --studio-island-tick-in: var(--motion-duration-base);
+    --studio-island-breath: var(--motion-duration-slower);
+    --studio-island-spin: 800ms;
+    --studio-island-ring: 14px;
+    --studio-island-action-h: 24px;
+    /* Pure black in both schemes: it mirrors the hardware cut-out, so it is the one literal colour here. */
+    --studio-island-bg: #000;
+    --studio-island-fg: color-mix(in srgb, white 94%, var(--studio-island-bg));
+    --studio-island-ring-edge: transparent;
+    --studio-island-muted: color-mix(in srgb, var(--studio-island-fg) 62%, transparent);
+    --studio-island-fill: color-mix(in srgb, var(--studio-island-fg) 14%, transparent);
+    --studio-island-fill-hover: color-mix(in srgb, var(--studio-island-fg) 22%, transparent);
+    --studio-island-success: var(--ui-color-success-300);
+    --studio-island-danger: var(--ui-color-danger-300);
+}
+
+:root.studio[data-theme='dark'] {
+    --text: #f2f3f4;
+    --text-400: #a5a8ad;
+    --background: #0e0f10;
+    --secondary: #0a0a0b;
+    --surface-1: #151618;
+    --surface-2: #1a1b1d;
+    --surface-3: #212225;
+    --border-subtle: rgba(255, 255, 255, 0.045);
+    --border-default: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --transp-1: rgba(255, 255, 255, 0.06);
+    --transp-2: rgba(255, 255, 255, 0.1);
+    --success: #3cbb72;
+    --success-light: rgba(60, 187, 114, 0.14);
+    --warning: #f68f3c;
+    --error: #ee5c61;
+    --danger-soft: rgba(238, 92, 97, 0.14);
+    --danger-soft-foreground: var(--ui-color-danger-300);
+    --danger-soft-hover: rgba(238, 92, 97, 0.2);
+    --studio-island-ring-edge: color-mix(in srgb, white 10%, transparent);
+}
+
+/* Canvas overlay + palette preview page: the only place their literals live. System colours do the rest. */
+.studio-ov,
+.studio-spp {
+    --studio-ov-accent: #fb691e; /* = --studio-brand */
+    --studio-ov-accent-soft: color-mix(in srgb, var(--studio-ov-accent) 50%, transparent);
+    --studio-ov-gap: 2px;
+    --studio-ov-pad: 2px;
+    --studio-ov-btn: 28px;
+    --studio-ov-glyph: 16px;
+    --studio-ov-label-glyph: 14px;
+    --studio-ov-radius: 8px;
+    --studio-ov-font: 12px;
+    /* The site page under the canvas carries the kit scale; the fallbacks cover a theme without the kit. */
+    --studio-ov-dur: var(--motion-duration-fast, 100ms);
+    --studio-ov-dur-line: var(--motion-duration-base, 160ms);
+    --studio-ov-dur-settle: var(--motion-duration-slow, 280ms);
+    --studio-ov-ease: var(--motion-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+    --studio-ov-ease-in: var(--motion-ease-in, cubic-bezier(0.4, 0, 1, 1));
+    --studio-ov-ease-pop: var(--motion-ease-bounce, cubic-bezier(0.34, 1.36, 0.64, 1));
+    --studio-ov-ease-move: var(--motion-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+    --studio-ov-stagger: 24ms;
+    --studio-ov-label-max: 50vw;
+    --studio-ov-add: 24px;
+    /* The hairline in the site's own Canvas tone keeps the inverted chrome visible on a page of the same tone. */
+    --studio-ov-shadow: 0 0 0 1px color-mix(in srgb, Canvas 28%, transparent), 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 12px rgb(0 0 0 / 0.16);
+}
+
+:root {
+    --studio-reveal-block: color-mix(in srgb, #fb691e 55%, transparent); /* = --studio-brand */
+    --studio-reveal-text: #fb691e;
+    --studio-reveal-dur: var(--motion-duration-base, 160ms);
+    --studio-reveal-ease: var(--motion-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --studio-reveal-dur: 0ms;
+    }
+
+    .studio-ov,
+    .studio-spp {
+        --studio-ov-dur: 0ms;
+        --studio-ov-dur-line: 0ms;
+        --studio-ov-dur-settle: 0ms;
+    }
+}

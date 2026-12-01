@@ -1,8 +1,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope Regular'), local('Manrope-Regular'),
-        url('Manrope-Regular.woff2') format('woff2'),
-        url('Manrope-Regular.woff') format('woff');
+        url('Manrope-Regular.woff2') format('woff2');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -11,8 +10,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope Medium'), local('Manrope-Medium'),
-        url('Manrope-Medium.woff2') format('woff2'),
-        url('Manrope-Medium.woff') format('woff');
+        url('Manrope-Medium.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
     font-display: swap;
@@ -21,8 +19,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope Semibold'), local('Manrope-Semibold'),
-        url('Manrope-Semibold.woff2') format('woff2'),
-        url('Manrope-Semibold.woff') format('woff');
+        url('Manrope-Semibold.woff2') format('woff2');
     font-weight: 600;
     font-style: normal;
     font-display: swap;
@@ -31,8 +28,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope Bold'), local('Manrope-Bold'),
-        url('Manrope-Bold.woff2') format('woff2'),
-        url('Manrope-Bold.woff') format('woff');
+        url('Manrope-Bold.woff2') format('woff2');
     font-weight: bold;
     font-style: normal;
     font-display: swap;
@@ -41,8 +37,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope Light'), local('Manrope-Light'),
-        url('Manrope-Light.woff2') format('woff2'),
-        url('Manrope-Light.woff') format('woff');
+        url('Manrope-Light.woff2') format('woff2');
     font-weight: 300;
     font-style: normal;
     font-display: optional;
@@ -51,8 +46,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope Thin'), local('Manrope-Thin'),
-        url('Manrope-Thin.woff2') format('woff2'),
-        url('Manrope-Thin.woff') format('woff');
+        url('Manrope-Thin.woff2') format('woff2');
     font-weight: 100;
     font-style: normal;
     font-display: optional;
@@ -61,8 +55,7 @@
 @font-face {
     font-family: 'Manrope';
     src: local('Manrope ExtraBold'), local('Manrope-ExtraBold'),
-        url('Manrope-ExtraBold.woff2') format('woff2'),
-        url('Manrope-ExtraBold.woff') format('woff');
+        url('Manrope-ExtraBold.woff2') format('woff2');
     font-weight: 800;
     font-style: normal;
     font-display: optional;

@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'Registo de Log',
-    'description' => 'Visualizar e gerenciar logs do sistema',
-
+    'title' => 'Ficheiros de log',
+    'description' => 'Ficheiros de log em bruto de storage/logs: visualização, tamanho e limpeza',
+    'back_to_errors' => 'Voltar aos erros',
+    'stats' => [
+        'files' => 'Ficheiros',
+        'entries' => 'Entradas',
+        'errors' => 'Erros',
+    ],
     'labels' => [
         'select_file' => 'Selecione arquivo de log',
         'log_file' => 'Arquivo',
@@ -16,9 +21,14 @@ return [
         'details' => 'Detalhes',
         'filter_by_level' => 'Todos os níveis',
         'no_logs' => 'Nenhum log encontrado',
+        'no_logs_description' => 'Nenhuma entrada de registo encontrada para os filtros selecionados',
         'main' => 'Principal',
+        'entries' => 'entradas',
+        'entries_loaded' => 'entradas carregadas',
+        'context_data' => 'Dados de Contexto',
+        'search_placeholder' => 'Pesquisar registos...',
+        'of' => 'de',
     ],
-
     'level_labels' => [
         'debug' => 'Debug',
         'info' => 'Informação',
@@ -29,19 +39,27 @@ return [
         'alert' => 'Alerta',
         'emergency' => 'Emergência',
     ],
-
     'refresh' => 'Atualizar',
     'download' => 'Download com detalhes',
     'all_levels' => 'Todos os níveis',
     'show_context' => 'Contexto',
     'show_more' => 'Mostre mais',
     'show_less' => 'Mostrar menos',
-
     'clear_log' => 'Limpar Log',
     'clear_confirm' => 'Tem certeza de que deseja limpar este arquivo de log?',
     'cleared_success' => 'Arquivo de log limpo com sucesso',
     'cleared_error' => 'Erro ao limpar arquivo de log',
-
     'export_error' => 'Erro ao exportar arquivo de log',
     'export_success' => 'Arquivo de log preparado para download',
+    'no_log_selected' => 'Nenhum ficheiro de registo selecionado',
+    'auto_refresh_enabled' => 'Atualização automática ativada',
+    'auto_refresh_disabled' => 'Atualização automática desativada',
+    'load_more' => 'Carregar mais entradas',
+    'search_logs' => 'Pesquisar registos',
+    'page' => 'Página',
+    'previous' => 'Anterior',
+    'next' => 'Seguinte',
+    'file_view' => [
+        'empty' => 'O ficheiro não tem entradas',
+    ],
 ];

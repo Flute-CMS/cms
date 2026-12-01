@@ -1,7 +1,7 @@
 @props(['item'])
 
 @php
-    $_active = collect($item['children'])->contains(fn($c) => trim(active($c['url'])) !== '');
+    $_active = collect($item['children'])->contains(fn($c) => trim((string) active($c['url'])) !== '');
 @endphp
 
 <button type="button" class="tabbar__item tabbar__item--dropdown {{ $_active ? 'active' : '' }}"
@@ -13,20 +13,18 @@
         @if ($item['icon'])
             <x-icon path="{{ $item['icon'] }}" />
         @else
-            <x-icon path="ph.regular.dots-three" />
+            <x-icon path="sl.linear.menu-dots" />
         @endif
     </span>
     <span class="tabbar__item-label">{{ transValue($item['title']) }}</span>
 </button>
 
-@push('footer')
-    <x-modal id="tabbar-{{ $item['id'] }}" title="{{ transValue($item['title']) }}">
-        <div class="tabbar-sheet" hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true">
-            <section class="tabbar-sheet__section">
-                <div class="tabbar-sheet__items">
-                    <x-header.tabbar.dropdown-children :children="$item['children']" :level="0" />
-                </div>
-            </section>
-        </div>
-    </x-modal>
-@endpush
+<x-modal id="tabbar-{{ $item['id'] }}" title="{{ transValue($item['title']) }}" :inline="true">
+    <div class="tabbar-sheet" hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true">
+        <section class="tabbar-sheet__section">
+            <div class="tabbar-sheet__items">
+                <x-header.tabbar.dropdown-children :children="$item['children']" :level="0" />
+            </div>
+        </section>
+    </div>
+</x-modal>

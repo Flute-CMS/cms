@@ -1,0 +1,204 @@
+@layer components {
+  .color-swatch-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+  .color-swatch-picker__item {
+    position: relative;
+    display: flex;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(var(--radius) * 2);
+    border-style: solid;
+    border-width: 2px;
+    border-color: transparent;
+    outline-style: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: var(--cursor-interactive);
+    transition: border-color var(--motion-duration-fast) var(--ease-out), box-shadow var(--motion-duration-fast) var(--ease-out);
+    transform: translateZ(0);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    &:focus-visible, &[data-focus-visible="true"] {
+      box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
+      outline-style: none;
+    }
+    &[data-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+    &[data-selected="true"] {
+      border-color: var(--color-swatch-current);
+      box-shadow: var(--field-shadow);
+      .color-swatch-picker__swatch {
+        transform: scale(0.77);
+      }
+    }
+  }
+  .color-swatch-picker__swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    transition: transform var(--motion-duration-fast) var(--ease-out);
+    transform: translateZ(0);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    @media (hover: hover) {
+      &:hover {
+        transform: scale(1.1);
+      }
+    }
+  }
+  .color-swatch-picker__indicator {
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    & > * {
+      width: calc(1 / 3 * 100%);
+      height: calc(1 / 3 * 100%);
+      color: var(--color-white);
+      transform: scale(0) translateZ(0);
+      transition: transform var(--motion-duration-base) var(--ease-out);
+      &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+          transition-property: none;
+          &::before, &::after {
+            transition-property: none;
+          }
+        }
+      }
+    }
+    &[data-light-color="true"] & > * {
+      color: var(--color-black);
+    }
+    .color-swatch-picker__item[data-selected="true"] & > * {
+      transform: scale(1) translateZ(0);
+    }
+  }
+  .color-swatch-picker--stack {
+    flex-direction: column;
+  }
+  .color-swatch-picker--xs .color-swatch-picker__item {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    border-radius: calc(var(--radius) * 1);
+    border-style: solid;
+    border-width: 1px;
+  }
+  .color-swatch-picker--sm .color-swatch-picker__item {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    border-radius: calc(var(--radius) * 1.5);
+    border-style: solid;
+    border-width: 2px;
+  }
+  .color-swatch-picker--lg .color-swatch-picker__item {
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+    border-radius: calc(var(--radius) * 3);
+    border-style: solid;
+    border-width: 3px;
+  }
+  .color-swatch-picker--xl .color-swatch-picker__item {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+    border-radius: calc(var(--radius) * 3);
+    border-style: solid;
+    border-width: 3px;
+  }
+  .color-swatch-picker--square .color-swatch-picker__item {
+    border-radius: calc(var(--radius) * 1.5);
+    .color-swatch-picker__swatch {
+      border-radius: calc(var(--radius) * 1);
+    }
+    &[data-selected="true"] {
+      .color-swatch-picker__swatch {
+        border-radius: calc(var(--radius) * 1);
+      }
+    }
+  }
+  .color-swatch-picker--square.color-swatch-picker--xs .color-swatch-picker__item {
+    border-radius: calc(var(--radius) * 0.75);
+    .color-swatch-picker__swatch {
+      border-radius: calc(var(--radius) * 0.75);
+    }
+    &[data-selected="true"] {
+      .color-swatch-picker__swatch {
+        border-radius: calc(var(--radius) * 0.75);
+      }
+    }
+  }
+  .color-swatch-picker--square.color-swatch-picker--sm .color-swatch-picker__item {
+    border-radius: calc(var(--radius) * 1);
+    .color-swatch-picker__swatch {
+      border-radius: calc(var(--radius) * 1);
+    }
+    &[data-selected="true"] {
+      .color-swatch-picker__swatch {
+        border-radius: calc(var(--radius) * 0.75);
+      }
+    }
+  }
+  .color-swatch-picker--square.color-swatch-picker--lg .color-swatch-picker__item {
+    border-radius: calc(var(--radius) * 1.5);
+    .color-swatch-picker__swatch {
+      border-radius: calc(var(--radius) * 1);
+    }
+    &[data-selected="true"] {
+      .color-swatch-picker__swatch {
+        border-radius: calc(var(--radius) * 1);
+      }
+    }
+  }
+  .color-swatch-picker--square.color-swatch-picker--xl .color-swatch-picker__item {
+    border-radius: calc(var(--radius) * 1.5);
+    .color-swatch-picker__swatch {
+      border-radius: calc(var(--radius) * 1);
+    }
+    &[data-selected="true"] {
+      .color-swatch-picker__swatch {
+        border-radius: calc(var(--radius) * 1);
+      }
+    }
+  }
+}

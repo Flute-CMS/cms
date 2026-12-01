@@ -3,7 +3,7 @@
         <label for="{{ $id }}" class="col-sm-3 text-wrap form-label">
             {{ $title }}
 
-            <x-popover :content="$popover ?? ''" />
+            <x-help-tip :content="$popover ?? ''" />
 
             @if (isset($attributes['required']) && $attributes['required'])
                 <sup class="text-danger">*</sup>

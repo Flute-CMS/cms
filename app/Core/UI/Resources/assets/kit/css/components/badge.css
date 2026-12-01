@@ -1,0 +1,147 @@
+@layer components {
+  .badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 0.5);
+    font-weight: var(--font-weight-medium);
+    min-height: calc(var(--spacing) * 7);
+    min-width: calc(var(--spacing) * 7);
+    border-radius: calc(var(--radius) * 3);
+    font-size: var(--text-xs);
+    line-height: 1;
+    --badge-bg: var(--default);
+    --badge-fg: var(--default-foreground);
+    --badge-border: transparent;
+    background-color: var(--badge-bg);
+    color: var(--badge-fg);
+    border: 1px solid var(--badge-border);
+  }
+  .badge:is(.badge--top-right, .badge--top-left, .badge--bottom-right, .badge--bottom-left) {
+    --badge-border: var(--background);
+  }
+  .badge__label {
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+  .badge-anchor {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .badge--lg {
+    min-height: calc(var(--spacing) * 8);
+    min-width: calc(var(--spacing) * 8);
+    border-radius: calc(var(--radius) * 2);
+    font-size: var(--text-sm);
+    line-height: 1;
+    .badge__label {
+      padding-inline: calc(var(--spacing) * 2);
+    }
+  }
+  .badge--sm {
+    min-height: calc(var(--spacing) * 4);
+    min-width: calc(var(--spacing) * 4);
+    border-radius: calc(var(--radius) * 1.5);
+    font-size: 10px;
+    line-height: 1;
+    .badge__label {
+      padding-inline: calc(var(--spacing) * 1.25);
+    }
+  }
+  .badge--accent {
+    --badge-fg: var(--accent-soft-foreground);
+  }
+  .badge--default {
+    --badge-fg: var(--default-foreground);
+  }
+  .badge--success {
+    --badge-fg: var(--success-soft-foreground);
+  }
+  .badge--warning {
+    --badge-fg: var(--warning-soft-foreground);
+  }
+  .badge--danger {
+    --badge-fg: var(--danger-soft-foreground);
+  }
+  .badge--secondary.badge--accent {
+    --badge-bg: var(--accent);
+    --badge-fg: var(--accent-foreground);
+  }
+  .badge--secondary.badge--success {
+    --badge-bg: var(--success);
+    --badge-fg: var(--success-foreground);
+  }
+  .badge--secondary.badge--warning {
+    --badge-bg: var(--warning);
+    --badge-fg: var(--warning-foreground);
+  }
+  .badge--secondary.badge--danger {
+    --badge-bg: var(--danger);
+    --badge-fg: var(--danger-foreground);
+  }
+  .badge--top-right {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    transform: translate(25%, -25%);
+  }
+  .badge--top-left {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    transform: translate(-25%, -25%);
+  }
+  .badge--bottom-right {
+    position: absolute;
+    right: 0px;
+    bottom: 0px;
+    transform: translate(25%, 25%);
+  }
+  .badge--bottom-left {
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    transform: translate(-25%, 25%);
+  }
+  .badge--primary.badge--accent {
+    --badge-bg: var(--accent);
+    --badge-fg: var(--accent-foreground);
+  }
+  .badge--primary.badge--default {
+    --badge-bg: var(--default);
+    --badge-fg: var(--default-foreground);
+  }
+  .badge--primary.badge--success {
+    --badge-bg: var(--success);
+    --badge-fg: var(--success-foreground);
+  }
+  .badge--primary.badge--warning {
+    --badge-bg: var(--warning);
+    --badge-fg: var(--warning-foreground);
+  }
+  .badge--primary.badge--danger {
+    --badge-bg: var(--danger);
+    --badge-fg: var(--danger-foreground);
+  }
+  .badge--soft.badge--accent {
+    --badge-bg: var(--accent-soft);
+    --badge-fg: var(--accent-soft-foreground);
+  }
+  .badge--soft.badge--default {
+    --badge-bg: var(--default-soft);
+    --badge-fg: var(--default-soft-foreground);
+  }
+  .badge--soft.badge--success {
+    --badge-bg: var(--success-soft);
+    --badge-fg: var(--success-soft-foreground);
+  }
+  .badge--soft.badge--warning {
+    --badge-bg: var(--warning-soft);
+    --badge-fg: var(--warning-soft-foreground);
+  }
+  .badge--soft.badge--danger {
+    --badge-bg: var(--danger-soft);
+    --badge-fg: var(--danger-soft-foreground);
+  }
+}

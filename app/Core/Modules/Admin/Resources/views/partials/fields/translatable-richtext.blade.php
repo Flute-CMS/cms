@@ -6,8 +6,7 @@
     $defaultLang = config('lang.locale', 'en');
     $plainValue = $isMultilang ? $value : transValue($value);
 
-    // For multilang richtext: parse JSON and give editor the default language content,
-    // store full JSON in data-attribute for JS to read
+    // The editor shows the default language; the full JSON stays in data-translatable-value.
     $editorInitialContent = $plainValue;
     if ($isMultilang && $value) {
         $decoded = is_string($value) ? json_decode($value, true) : null;
@@ -43,7 +42,6 @@
         </div>
     </div>
 @else
-    {{-- Single language — standard richtext --}}
     @isset($label)
         <label for="{{ $inputId }}" class="form-label mb-2">{{ $label }}</label>
     @endisset

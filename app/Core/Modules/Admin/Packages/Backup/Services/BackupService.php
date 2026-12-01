@@ -1,23 +1,33 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Backup\Services;
 
 use Exception;
+use Flute\Admin\Support\AdminAuditRecorder;
 use Flute\Core\ModulesManager\ModuleManager;
-use Flute\Core\Support\FileUploader;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
+use Flute\Core\Storage\Backup\DatabaseDumper;
+use Flute\Core\Storage\Backup\PdoDumper;
+use Flute\Core\Support\LifecycleLock;
+use Flute\Core\Update\MaintenanceWindow;
+use RuntimeException;
+use Throwable;
 use ZipArchive;
 
 class BackupService
 {
-    private const RESTORE_ZIP_MAX_ENTRIES = 50000;
-
-    private const RESTORE_ZIP_MAX_TOTAL_SIZE = 1024 * 1024 * 1024;
+    use Concerns\ManagesBackupFiles;
 
     protected string $backupPath;
 
     protected ModuleManager $moduleManager;
+
+    private ?BackupArchiver $archiver = null;
+
+    private ?BackupFilenameParser $filenames = null;
+
+    private ?BackupRestorer $restorer = null;
 
     public function __construct()
     {
@@ -30,17 +40,32 @@ class BackupService
     }
 
     /**
-     * Get list of all backups (both ZIP files and directories)
+     * Lazy so that instances created without the constructor (tests) work.
      */
+    protected function archiver(): BackupArchiver
+    {
+        return $this->archiver ??= new BackupArchiver();
+    }
+
+    protected function filenames(): BackupFilenameParser
+    {
+        return $this->filenames ??= new BackupFilenameParser();
+    }
+
+    protected function restorer(): BackupRestorer
+    {
+        return $this->restorer ??= new BackupRestorer($this->backupPath, $this->archiver(), $this->filenames());
+    }
+
     public function getBackups(): array
     {
         $backups = [];
 
-        // Scan ZIP files in root backup directory
-        $zipFiles = glob($this->backupPath . '/*.zip');
+        $zipFiles = glob($this->backupPath . '/*.zip') ?: [];
         foreach ($zipFiles as $file) {
             $filename = basename($file);
-            $parts = $this->parseBackupFilename($filename);
+            $parts = $this->filenames()->parseBackupFilename($filename);
+            $size = filesize($file) ?: 0;
 
             $backups[] = [
                 'filename' => $filename,
@@ -48,13 +73,12 @@ class BackupService
                 'type' => $parts['type'],
                 'name' => $parts['name'],
                 'date' => $parts['date'],
-                'size' => filesize($file),
-                'size_formatted' => $this->formatBytes(filesize($file)),
+                'size' => $size,
+                'size_formatted' => $this->archiver()->formatBytes($size),
                 'is_directory' => false,
             ];
         }
 
-        // Scan subdirectories for directory-based backups
         $subDirs = ['modules', 'themes', 'cms', 'vendor', 'composer'];
         foreach ($subDirs as $subDir) {
             $subPath = $this->backupPath . '/' . $subDir;
@@ -62,38 +86,38 @@ class BackupService
                 continue;
             }
 
-            $dirs = glob($subPath . '/*', GLOB_ONLYDIR);
+            $dirs = glob($subPath . '/*', GLOB_ONLYDIR) ?: [];
             foreach ($dirs as $dir) {
                 $dirName = basename($dir);
+                $size = $this->archiver()->getDirectorySize($dir);
                 $backups[] = [
                     'filename' => $subDir . '/' . $dirName,
                     'path' => $dir,
-                    'type' => $this->mapSubDirToType($subDir),
-                    'name' => $this->extractNameFromDirBackup($dirName),
-                    'date' => $this->extractDateFromDirBackup($dirName, $dir),
-                    'size' => $this->getDirectorySize($dir),
-                    'size_formatted' => $this->formatBytes($this->getDirectorySize($dir)),
+                    'type' => $this->filenames()->mapSubDirToType($subDir),
+                    'name' => $this->filenames()->extractNameFromDirBackup($dirName),
+                    'date' => $this->filenames()->extractDateFromDirBackup($dirName, $dir),
+                    'size' => $size,
+                    'size_formatted' => $this->archiver()->formatBytes($size),
                     'is_directory' => true,
                 ];
             }
+        }
 
-            // Also check for cms-* directories in root
-            if ($subDir === 'cms') {
-                $cmsDirs = glob($this->backupPath . '/cms-*', GLOB_ONLYDIR);
-                foreach ($cmsDirs as $dir) {
-                    $dirName = basename($dir);
-                    $backups[] = [
-                        'filename' => $dirName,
-                        'path' => $dir,
-                        'type' => 'cms',
-                        'name' => 'core',
-                        'date' => $this->extractDateFromDirBackup($dirName, $dir),
-                        'size' => $this->getDirectorySize($dir),
-                        'size_formatted' => $this->formatBytes($this->getDirectorySize($dir)),
-                        'is_directory' => true,
-                    ];
-                }
-            }
+        // Copies the updater saves before an engine update.
+        $cmsDirs = glob($this->backupPath . '/cms-*', GLOB_ONLYDIR) ?: [];
+        foreach ($cmsDirs as $dir) {
+            $dirName = basename($dir);
+            $size = $this->archiver()->getDirectorySize($dir);
+            $backups[] = [
+                'filename' => $dirName,
+                'path' => $dir,
+                'type' => 'cms',
+                'name' => 'core',
+                'date' => $this->filenames()->extractDateFromDirBackup($dirName, $dir),
+                'size' => $size,
+                'size_formatted' => $this->archiver()->formatBytes($size),
+                'is_directory' => true,
+            ];
         }
 
         usort($backups, static fn($a, $b) => $b['date'] <=> $a['date']);
@@ -101,15 +125,11 @@ class BackupService
         return $backups;
     }
 
-    /**
-     * Create backup of a module
-     */
     public function backupModule(string $moduleKey): string
     {
-        $this->assertSafeBackupName($moduleKey);
+        $this->filenames()->assertSafeBackupName($moduleKey);
 
-        $module = $this->moduleManager->getModule($moduleKey);
-        if (!$module) {
+        if (!$this->moduleManager->issetModule($moduleKey)) {
             throw new Exception(__('admin-backup.errors.module_not_found'));
         }
 
@@ -118,40 +138,34 @@ class BackupService
             throw new Exception(__('admin-backup.errors.module_path_not_found'));
         }
 
-        $filename = $this->generateBackupFilename('module', $moduleKey);
+        $filename = $this->filenames()->generateBackupFilename('module', $moduleKey);
         $zipPath = $this->backupPath . '/' . $filename;
 
-        $this->createZipFromDirectory($modulePath, $zipPath);
+        $this->archiver()->createZipFromDirectory($modulePath, $zipPath);
 
         return $filename;
     }
 
-    /**
-     * Create backup of a theme
-     */
     public function backupTheme(string $themeKey): string
     {
-        $this->assertSafeBackupName($themeKey);
+        $this->filenames()->assertSafeBackupName($themeKey);
 
         $themePath = path('app/Themes/' . $themeKey);
         if (!is_dir($themePath)) {
             throw new Exception(__('admin-backup.errors.theme_path_not_found'));
         }
 
-        $filename = $this->generateBackupFilename('theme', $themeKey);
+        $filename = $this->filenames()->generateBackupFilename('theme', $themeKey);
         $zipPath = $this->backupPath . '/' . $filename;
 
-        $this->createZipFromDirectory($themePath, $zipPath);
+        $this->archiver()->createZipFromDirectory($themePath, $zipPath);
 
         return $filename;
     }
 
-    /**
-     * Create backup of entire CMS core
-     */
     public function backupCms(): string
     {
-        $filename = $this->generateBackupFilename('cms', 'core');
+        $filename = $this->filenames()->generateBackupFilename('cms', 'core');
         $zipPath = $this->backupPath . '/' . $filename;
 
         $zip = new ZipArchive();
@@ -159,7 +173,6 @@ class BackupService
             throw new Exception(__('admin-backup.errors.cannot_create_zip'));
         }
 
-        // Backup core directories
         $directories = [
             'app/Core' => path('app/Core'),
             'app/Helpers' => path('app/Helpers'),
@@ -170,11 +183,10 @@ class BackupService
 
         foreach ($directories as $prefix => $dir) {
             if (is_dir($dir)) {
-                $this->addDirectoryToZip($zip, $dir, $prefix);
+                $this->archiver()->addDirectoryToZip($zip, $dir, $prefix);
             }
         }
 
-        // Also backup root files
         $rootFiles = ['composer.json', 'composer.lock', 'flute'];
         foreach ($rootFiles as $file) {
             $filePath = path($file);
@@ -184,16 +196,14 @@ class BackupService
         }
 
         $zip->close();
+        @chmod($zipPath, 0o600);
 
         return $filename;
     }
 
-    /**
-     * Create backup of all modules
-     */
     public function backupAllModules(): string
     {
-        $filename = $this->generateBackupFilename('modules', 'all');
+        $filename = $this->filenames()->generateBackupFilename('modules', 'all');
         $zipPath = $this->backupPath . '/' . $filename;
 
         $modulesPath = path('app/Modules');
@@ -201,17 +211,14 @@ class BackupService
             throw new Exception(__('admin-backup.errors.modules_path_not_found'));
         }
 
-        $this->createZipFromDirectory($modulesPath, $zipPath);
+        $this->archiver()->createZipFromDirectory($modulesPath, $zipPath);
 
         return $filename;
     }
 
-    /**
-     * Create backup of all themes
-     */
     public function backupAllThemes(): string
     {
-        $filename = $this->generateBackupFilename('themes', 'all');
+        $filename = $this->filenames()->generateBackupFilename('themes', 'all');
         $zipPath = $this->backupPath . '/' . $filename;
 
         $themesPath = path('app/Themes');
@@ -219,26 +226,71 @@ class BackupService
             throw new Exception(__('admin-backup.errors.themes_path_not_found'));
         }
 
-        $this->createZipFromDirectory($themesPath, $zipPath);
+        $this->archiver()->createZipFromDirectory($themesPath, $zipPath);
 
         return $filename;
     }
 
-    /**
-     * Create full backup (CMS + all modules + all themes)
-     */
     public function backupFull(): string
     {
-        $filename = $this->generateBackupFilename('full', 'backup');
+        foreach (glob($this->backupPath . '/.dump-*.sql') ?: [] as $stale) {
+            @unlink($stale);
+        }
+
+        $filename = $this->filenames()->generateBackupFilename('full', 'backup');
         $zipPath = $this->backupPath . '/' . $filename;
+        $dumpPath = $this->backupPath . '/.dump-' . bin2hex(random_bytes(6)) . '.sql';
 
         $zip = new ZipArchive();
         if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new Exception(__('admin-backup.errors.cannot_create_zip'));
         }
 
-        // Backup all important directories
-        $directories = [
+        $closed = false;
+
+        try {
+            foreach ($this->fullBackupSources() as $entry => $source) {
+                if (is_dir($source)) {
+                    $this->archiver()->addDirectoryToZip($zip, $source, $entry);
+                } elseif (is_file($source)) {
+                    $zip->addFile($source, $entry);
+                }
+            }
+
+            // The dump holds every account and key of the site: owner-only before its first byte.
+            if (!touch($dumpPath) || !chmod($dumpPath, 0o600)) {
+                throw new Exception(__('admin-backup.errors.cannot_create_zip'));
+            }
+            $this->dumpDatabase($dumpPath);
+            $zip->addFile($dumpPath, BackupRestorer::DATABASE_ENTRY);
+
+            // The dump is read when the archive closes, so it may only go after that.
+            $closed = true;
+            if (!$zip->close() || !chmod($zipPath, 0o600)) {
+                throw new Exception(__('admin-backup.errors.cannot_create_zip'));
+            }
+        } catch (Throwable $e) {
+            if (!$closed) {
+                @$zip->close();
+            }
+            @unlink($zipPath);
+
+            throw $e;
+        } finally {
+            if (is_file($dumpPath)) {
+                unlink($dumpPath);
+            }
+        }
+
+        return $filename;
+    }
+
+    /**
+     * @return array<string, string> archive path => directory or file
+     */
+    protected function fullBackupSources(): array
+    {
+        return [
             'app/Core' => path('app/Core'),
             'app/Helpers' => path('app/Helpers'),
             'app/Modules' => path('app/Modules'),
@@ -247,506 +299,70 @@ class BackupService
             'bootstrap' => path('bootstrap'),
             'i18n' => path('i18n'),
             'public/assets' => path('public/assets'),
+            'storage/app/private' => path('storage/app/private'),
+            'composer.json' => path('composer.json'),
+            'composer.lock' => path('composer.lock'),
+            'flute' => path('flute'),
         ];
-
-        foreach ($directories as $prefix => $dir) {
-            if (is_dir($dir)) {
-                $this->addDirectoryToZip($zip, $dir, $prefix);
-            }
-        }
-
-        // Root files
-        $rootFiles = ['composer.json', 'composer.lock', 'flute'];
-        foreach ($rootFiles as $file) {
-            $filePath = path($file);
-            if (file_exists($filePath)) {
-                $zip->addFile($filePath, $file);
-            }
-        }
-
-        $zip->close();
-
-        return $filename;
     }
 
-    /**
-     * Restore a backup
-     */
+    /** Without mysqldump or pg_dump on the server the dump is made through PDO, as the updater makes its own. */
+    protected function dumpDatabase(string $target): void
+    {
+        $dumper = new DatabaseDumper();
+
+        try {
+            $dumper->dumpTo($target);
+        } catch (RuntimeException) {
+            ( new PdoDumper($dumper->pdo()) )->dumpConsistent($target);
+        }
+    }
+
     public function restoreBackup(string $filename, bool $isDirectory): void
     {
-        if ($isDirectory) {
-            $this->restoreFromDirectory($filename);
-        } else {
-            $this->restoreFromZip($filename);
+        $lock = $this->lifecycleLock();
+        $lock->acquireOrFail('backup-restore');
+
+        try {
+            $this->maintenance()->during(fn() => $isDirectory
+                ? $this->restoreFromDirectory($filename)
+                : $this->restoreFromZip($filename));
+        } finally {
+            $lock->release();
         }
 
-        // Clear cache after restore
         if (function_exists('cache')) {
             cache()->clear();
         }
+
+        $this->audit('admin.backup.restored', $filename, ['is_directory' => $isDirectory]);
     }
 
-    /**
-     * Delete a backup file or directory
-     */
-    public function deleteBackup(string $filename, bool $isDirectory = false): bool
+    protected function lifecycleLock(): LifecycleLock
     {
-        $cleanName = str_replace(["\0", "\\"], ['', '/'], $filename);
-        $cleanName = trim($cleanName, '/');
-
-        if ($cleanName === '' || str_contains($cleanName, '..')) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        $safeName = $isDirectory ? $cleanName : basename($cleanName);
-
-        $path = $this->backupPath . '/' . $safeName;
-        $realPath = realpath($path);
-        $realBackup = realpath($this->backupPath);
-
-        if (!$realPath || !$realBackup || !str_starts_with($realPath, $realBackup . DIRECTORY_SEPARATOR)) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        if ($isDirectory) {
-            if (!is_dir($realPath)) {
-                throw new Exception(__('admin-backup.errors.backup_not_found'));
-            }
-
-            return $this->deleteDirectory($realPath);
-        }
-
-        if (!is_file($realPath)) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        return unlink($realPath);
+        return app(LifecycleLock::class);
     }
 
-    /**
-     * Get backup file path for download
-     */
-    public function getBackupPath(string $filename): string
+    protected function maintenance(): MaintenanceWindow
     {
-        $safeName = basename(str_replace("\0", '', $filename));
-        $path = $this->backupPath . '/' . $safeName;
-
-        $realPath = realpath($path);
-        $realBackup = realpath($this->backupPath);
-
-        if (!$realPath || !$realBackup || !str_starts_with($realPath, $realBackup . DIRECTORY_SEPARATOR)) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        return $realPath;
+        return new MaintenanceWindow();
     }
 
-    /**
-     * Get list of available modules for backup
-     */
-    public function getAvailableModules(): array
-    {
-        return $this->moduleManager->getModules()->toArray();
-    }
-
-    /**
-     * Get list of available themes for backup
-     */
-    public function getAvailableThemes(): array
-    {
-        $themesPath = path('app/Themes');
-        $themes = [];
-
-        if (!is_dir($themesPath)) {
-            return $themes;
-        }
-
-        $dirs = glob($themesPath . '/*', GLOB_ONLYDIR);
-        foreach ($dirs as $dir) {
-            $key = basename($dir);
-            $themeJson = $dir . '/theme.json';
-
-            $name = $key;
-            if (file_exists($themeJson)) {
-                $data = json_decode(file_get_contents($themeJson), true);
-                $name = $data['name'] ?? $key;
-            }
-
-            $themes[] = [
-                'key' => $key,
-                'name' => $name,
-            ];
-        }
-
-        return $themes;
-    }
-
-    /**
-     * Get total size of all backups
-     */
-    public function getTotalBackupSize(): string
-    {
-        $total = 0;
-
-        // ZIP files
-        $files = glob($this->backupPath . '/*.zip');
-        foreach ($files as $file) {
-            $total += filesize($file);
-        }
-
-        // Directory backups
-        $subDirs = ['modules', 'themes', 'cms', 'vendor', 'composer'];
-        foreach ($subDirs as $subDir) {
-            $subPath = $this->backupPath . '/' . $subDir;
-            if (is_dir($subPath)) {
-                $total += $this->getDirectorySize($subPath);
-            }
-        }
-
-        // CMS dirs in root
-        $cmsDirs = glob($this->backupPath . '/cms-*', GLOB_ONLYDIR);
-        foreach ($cmsDirs as $dir) {
-            $total += $this->getDirectorySize($dir);
-        }
-
-        return $this->formatBytes($total);
-    }
-
-    /**
-     * Restore from directory backup
-     */
     protected function restoreFromDirectory(string $relativePath): void
     {
-        $relativePath = str_replace('\\', '/', $relativePath);
-        $relativePath = trim($relativePath, '/');
+        $this->restorer()->restoreFromDirectory($relativePath);
+    }
 
-        if (str_contains($relativePath, '..') || str_contains($relativePath, "\0")) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        $sourcePath = $this->backupPath . '/' . $relativePath;
-
-        $realSourcePath = realpath($sourcePath);
-        $realBackupPath = realpath($this->backupPath);
-
-        if (
-            $realSourcePath === false
-            || $realBackupPath === false
-            || !str_starts_with($realSourcePath, $realBackupPath . DIRECTORY_SEPARATOR)
-        ) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        if (!is_dir($sourcePath)) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        // Determine destination based on path
-        $parts = explode('/', $relativePath);
-        $type = $parts[0] ?? '';
-        $dirName = $parts[1] ?? $parts[0];
-
-        $destination = $this->getRestoreDestination($type, $dirName);
-
-        if (!$destination) {
-            throw new Exception(__('admin-backup.errors.cannot_determine_destination'));
-        }
-
-        // Create backup of current state before restore
-        if (is_dir($destination)) {
-            $this->copyDirectory($sourcePath, $destination);
-        } else {
-            $this->copyDirectory($sourcePath, $destination);
-        }
+    protected function restoreFromZip(string $filename): void
+    {
+        $this->restorer()->restoreFromZip($filename);
     }
 
     /**
-     * Restore from ZIP backup
+     * @param array<string,mixed> $payload
      */
-    protected function restoreFromZip(string $filename): void
+    private function audit(string $action, string $filename, array $payload = []): void
     {
-        $zipPath = $this->backupPath . '/' . basename($filename);
-
-        if (!file_exists($zipPath)) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        $zip = new ZipArchive();
-        if ($zip->open($zipPath) !== true) {
-            throw new Exception(__('admin-backup.errors.cannot_open_zip'));
-        }
-
-        // Parse filename to determine type
-        $parts = $this->parseBackupFilename($filename);
-        $type = $parts['type'];
-        $name = $parts['name'];
-
-        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $name)) {
-            $zip->close();
-
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-
-        $destination = match ($type) {
-            'module' => path('app/Modules/' . $name),
-            'theme' => path('app/Themes/' . $name),
-            'modules' => path('app/Modules'),
-            'themes' => path('app/Themes'),
-            'cms', 'full' => path(''),
-            default => throw new Exception(__('admin-backup.errors.unknown_backup_type')),
-        };
-
-        // For single module/theme, extract to parent and rename
-        if (in_array($type, ['module', 'theme'])) {
-            $tempDir = sys_get_temp_dir() . '/flute_restore_' . uniqid();
-            mkdir($tempDir, 0o755, true);
-            $zip->close();
-
-            app(FileUploader::class)->safeExtractZip($zipPath, $tempDir, $this->restoreZipOptions());
-
-            // Find the extracted folder
-            $extractedDirs = glob($tempDir . '/*', GLOB_ONLYDIR);
-            if (!empty($extractedDirs)) {
-                $extractedDir = $extractedDirs[0];
-
-                // Remove old directory if exists
-                if (is_dir($destination)) {
-                    $this->deleteDirectory($destination);
-                }
-
-                // Move extracted content
-                rename($extractedDir, $destination);
-            }
-
-            // Cleanup temp
-            $this->deleteDirectory($tempDir);
-        } else {
-            // For full/cms/modules/themes - extract with zip-slip protection
-            $zip->close();
-
-            app(FileUploader::class)->safeExtractZip($zipPath, $destination, $this->restoreZipOptions());
-        }
-    }
-
-    protected function restoreZipOptions(): array
-    {
-        return [
-            'max_entries' => self::RESTORE_ZIP_MAX_ENTRIES,
-            'max_total_size' => self::RESTORE_ZIP_MAX_TOTAL_SIZE,
-            'min_compression_ratio' => 0.001,
-        ];
-    }
-
-    protected function generateBackupFilename(string $type, string $name): string
-    {
-        $date = date('Y-m-d_H-i-s');
-
-        return "{$type}_{$name}_{$date}.zip";
-    }
-
-    protected function parseBackupFilename(string $filename): array
-    {
-        // Format: type_name_date.zip
-        $filename = str_replace('.zip', '', $filename);
-        $parts = explode('_', $filename);
-
-        $type = $parts[0] ?? 'unknown';
-        $name = $parts[1] ?? 'unknown';
-
-        // Parse date from the rest
-        $dateParts = array_slice($parts, 2);
-        $dateStr = implode('_', $dateParts);
-        $date = strtotime(str_replace(['_', '-'], [' ', ':'], $dateStr)) ?: time();
-
-        return [
-            'type' => $type,
-            'name' => $name,
-            'date' => $date,
-        ];
-    }
-
-    protected function mapSubDirToType(string $subDir): string
-    {
-        return match ($subDir) {
-            'modules' => 'module',
-            'themes' => 'theme',
-            'vendor' => 'vendor',
-            'composer' => 'composer',
-            default => $subDir,
-        };
-    }
-
-    protected function extractNameFromDirBackup(string $dirName): string
-    {
-        // Format: ModuleName-2024-01-01-123456 or just ModuleName_2024-01-01_12-30-00
-        $parts = preg_split('/[-_](?=\d{4}[-_])/', $dirName, 2);
-
-        return $parts[0] ?? $dirName;
-    }
-
-    protected function extractDateFromDirBackup(string $dirName, string $path): int
-    {
-        // Try to extract date from dirname
-        if (preg_match('/(\d{4}[-_]\d{2}[-_]\d{2}[-_]\d{2}[-_]?\d{2}[-_]?\d{2})/', $dirName, $matches)) {
-            $dateStr = str_replace(['_', '-'], [' ', ':'], $matches[1]);
-            // Normalize format: 2024 01 01 12:30:00
-            $dateStr = preg_replace(
-                '/(\d{4})\s+(\d{2})\s+(\d{2})\s+(\d{2}):?(\d{2}):?(\d{2})/',
-                '$1-$2-$3 $4:$5:$6',
-                $dateStr,
-            );
-            $timestamp = strtotime($dateStr);
-            if ($timestamp) {
-                return $timestamp;
-            }
-        }
-
-        // Fallback to directory modification time
-        return filemtime($path) ?: time();
-    }
-
-    protected function getRestoreDestination(string $type, string $dirName): ?string
-    {
-        $name = $this->extractNameFromDirBackup($dirName);
-
-        $this->assertSafeBackupName($name);
-
-        return match ($type) {
-            'modules' => path('app/Modules/' . $name),
-            'themes' => path('app/Themes/' . $name),
-            'cms' => path(''),
-            'vendor' => path('vendor'),
-            'composer' => path(''),
-            default => null,
-        };
-    }
-
-    protected function assertSafeBackupName(string $name): void
-    {
-        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $name)) {
-            throw new Exception(__('admin-backup.errors.backup_not_found'));
-        }
-    }
-
-    protected function createZipFromDirectory(string $sourcePath, string $zipPath): void
-    {
-        $zip = new ZipArchive();
-        if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
-            throw new Exception(__('admin-backup.errors.cannot_create_zip'));
-        }
-
-        $sourcePath = realpath($sourcePath);
-        $this->addDirectoryToZip($zip, $sourcePath, basename($sourcePath));
-
-        $zip->close();
-    }
-
-    protected function addDirectoryToZip(ZipArchive $zip, string $path, string $prefix): void
-    {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST,
-        );
-
-        foreach ($iterator as $file) {
-            $filePath = $file->getRealPath();
-            $relativePath = $prefix . '/' . substr($filePath, strlen($path) + 1);
-
-            // Skip vendor, node_modules, and cache directories
-            if (
-                str_contains($relativePath, '/vendor/')
-                || str_contains($relativePath, '/node_modules/')
-                || str_contains($relativePath, '/cache/')
-            ) {
-                continue;
-            }
-
-            if ($file->isDir()) {
-                $zip->addEmptyDir($relativePath);
-            } else {
-                $zip->addFile($filePath, $relativePath);
-            }
-        }
-    }
-
-    protected function copyDirectory(string $source, string $destination): void
-    {
-        if (!is_dir($destination)) {
-            mkdir($destination, 0o755, true);
-        }
-
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($source, RecursiveDirectoryIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST,
-        );
-
-        foreach ($iterator as $item) {
-            $destPath = $destination . '/' . $iterator->getSubPathName();
-
-            if ($item->isDir()) {
-                if (!is_dir($destPath)) {
-                    mkdir($destPath, 0o755, true);
-                }
-            } else {
-                copy($item->getRealPath(), $destPath);
-            }
-        }
-    }
-
-    protected function deleteDirectory(string $dir): bool
-    {
-        if (!is_dir($dir)) {
-            return false;
-        }
-
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::CHILD_FIRST,
-        );
-
-        foreach ($iterator as $item) {
-            if ($item->isDir()) {
-                rmdir($item->getRealPath());
-            } else {
-                unlink($item->getRealPath());
-            }
-        }
-
-        return rmdir($dir);
-    }
-
-    protected function getDirectorySize(string $dir): int
-    {
-        $size = 0;
-
-        if (!is_dir($dir)) {
-            return $size;
-        }
-
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(
-            $dir,
-            RecursiveDirectoryIterator::SKIP_DOTS,
-        ));
-
-        foreach ($iterator as $file) {
-            if ($file->isFile()) {
-                $size += $file->getSize();
-            }
-        }
-
-        return $size;
-    }
-
-    protected function formatBytes(int $bytes, int $precision = 2): string
-    {
-        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-
-        $bytes = max($bytes, 0);
-        $pow = floor(( $bytes ? log($bytes) : 0 ) / log(1024));
-        $pow = min($pow, count($units) - 1);
-
-        $bytes /= pow(1024, $pow);
-
-        return round($bytes, $precision) . ' ' . $units[$pow];
+        ( new AdminAuditRecorder() )->record($action, 'backup', $filename, $payload);
     }
 }

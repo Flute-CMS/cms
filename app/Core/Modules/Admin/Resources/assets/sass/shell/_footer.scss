@@ -1,0 +1,74 @@
+.flute-shell__footer {
+    flex: 0 0 auto;
+    padding: 0 20px 16px;
+    font-size: 12px;
+    color: var(--ui-color-text-muted);
+}
+.flute-shell__footer-in {
+    display: flex;
+    align-items: center;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    max-width: calc(var(--shell-wrap-max, 1120px) - 40px);
+    min-height: 44px;
+    margin: 0 auto;
+    padding: 6px 8px 6px 14px;
+    border-radius: var(--fui-radius-md);
+    background: var(--ui-color-fill);
+}
+.flute-shell__footer-brand a.flute-shell__footer-mark {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-right: 4px;
+    font-weight: 600;
+    color: var(--ui-color-text);
+
+    svg { width: 16px; height: 16px; }
+}
+.flute-shell .flute-shell__footer-key {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 0; background: none;
+    font-size: inherit; color: inherit;
+
+    kbd {
+        min-width: 18px; height: 18px; padding: 0 4px;
+        display: inline-grid; place-items: center;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill-hover);
+        font-family: inherit; font-size: 11px;
+        color: var(--ui-color-text);
+    }
+    span { margin-left: 3px; }
+}
+.flute-shell button.flute-shell__footer-key:hover { color: var(--ui-color-text); }
+// Dev only: the devbar pill sits in the bottom-right corner; keep the footer's last links clear of it.
+:root:has(> #flute-devbar) .flute-shell__footer { padding-bottom: 52px; }
+.flute-shell__footer-brand { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.flute-shell__footer-brand a {
+    color: var(--ui-color-text-muted); text-decoration: none;
+    transition: color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__footer-brand a:hover { color: var(--ui-color-text); }
+.flute-shell__footer-dot { opacity: 0.55; }
+.flute-shell__perf {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ui-color-text-muted);
+    opacity: 0.8;
+}
+.flute-shell__perf svg { width: 11px; height: 11px; }
+.flute-shell__footer-links { display: inline-flex; align-items: center; gap: 2px; }
+.flute-shell__footer-links a {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 24px; padding: 0 8px; border-radius: var(--fui-radius-xs);
+    color: var(--ui-color-text-muted); text-decoration: none; font-weight: 500;
+    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+}
+.flute-shell__footer-links a:hover { background: var(--ui-color-surface); color: var(--ui-color-text); }
+.flute-shell__footer-links a svg { width: 12px; height: 12px; }
+@media (max-width: 900px) {
+    .flute-shell__footer-links a span { display: none; }
+    .flute-shell__footer-brand { overflow: hidden; text-overflow: ellipsis; }
+    .flute-shell .flute-shell__footer-key { display: none; }
+}

@@ -1,27 +1,28 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
-use Countable;
+use Flute\Core\Validator\DotPattern;
 use Flute\Core\Validator\FluteValidator;
 use Flute\Core\Validator\Support\ValidatorStr;
-use InvalidArgumentException;
-use MadeSimple\Arrays\ArrDots;
+use Illuminate\Support\Arr;
 
 trait RulesRequired
 {
-    public static function present(FluteValidator $validator, $data, $pattern, $rule)
+    public static function present(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
-        if (ArrDots::has($data, $pattern, $validator::WILD)) {
+        if (DotPattern::has($data, $pattern, $validator::WILD)) {
             return;
         }
 
         $validator->addError($pattern, $rule);
     }
 
-    public static function required(FluteValidator $validator, $data, $pattern, $rule)
+    public static function required(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
-        if (!ArrDots::has($data, $pattern, $validator::WILD)) {
+        if (!DotPattern::has($data, $pattern, $validator::WILD)) {
             $validator->addError($pattern, $rule);
 
             return;
@@ -46,20 +47,24 @@ trait RulesRequired
         }
     }
 
-    public static function requiredIf(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function requiredIf(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $field = $parameters[0];
-        $values = array_slice($parameters, 1);
-        $isWild = strpos($field, $validator::WILD) !== false;
-        $overlap = ValidatorStr::overlapLeft($field, $pattern);
+        $values = array_values(array_slice($parameters, 1));
+        $overlap = ValidatorStr::wildOverlap($field, $pattern);
 
-        if (!ArrDots::has($data, $pattern, $validator::WILD)) {
+        if (!DotPattern::has($data, $pattern, $validator::WILD)) {
             foreach (FluteValidator::getValues($data, $field) as $fieldAttribute => $fieldValue) {
-                if (null === $fieldValue || !in_array($fieldValue, $values)) {
+                if (null === $fieldValue || !self::listed($fieldValue, $values)) {
                     continue;
                 }
 
-                $attribute = $isWild ? ValidatorStr::overlapLeftMerge($overlap, $fieldAttribute, $pattern) : $pattern;
+                $attribute = ValidatorStr::relatedAttribute($overlap, $fieldAttribute, $pattern);
                 $validator->addError($attribute, $rule, [
                     ':field' => $fieldAttribute,
                     '%value' => implode(',', $values),
@@ -70,10 +75,10 @@ trait RulesRequired
         }
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
-            $fieldAttribute = $isWild ? ValidatorStr::overlapLeftMerge($overlap, $attribute, $field) : $field;
-            $fieldValue = ArrDots::get($data, $fieldAttribute);
+            $fieldAttribute = ValidatorStr::relatedAttribute($overlap, $attribute, $field);
+            $fieldValue = Arr::get($data, $fieldAttribute);
 
-            if (!static::isFilled($fieldValue) || !in_array($fieldValue, $values)) {
+            if (!static::isFilled($fieldValue) || !self::listed($fieldValue, $values)) {
                 continue;
             }
 
@@ -85,23 +90,23 @@ trait RulesRequired
         }
     }
 
-    public static function requiredWith(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function requiredWith(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $field = $parameters[0];
-        $isWild = strpos($field, $validator::WILD) !== false;
-        $overlap = ValidatorStr::overlapLeft($field, $pattern);
+        $overlap = ValidatorStr::wildOverlap($field, $pattern);
 
-        if ($isWild && $overlap === false) {
-            throw new InvalidArgumentException('Cannot match pattern (' . $pattern . ') to field (' . $field . ')');
-        }
-
-        if (ArrDots::has($data, $field, $validator::WILD) && !ArrDots::has($data, $pattern, $validator::WILD)) {
+        if (DotPattern::has($data, $field, $validator::WILD) && !DotPattern::has($data, $pattern, $validator::WILD)) {
             $validator->addError($pattern, $rule, [':field' => $field]);
         }
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
-            $fieldAttribute = $isWild ? ValidatorStr::overlapLeftMerge($overlap, $attribute, $field) : $field;
-            $fieldValue = ArrDots::get($data, $fieldAttribute);
+            $fieldAttribute = ValidatorStr::relatedAttribute($overlap, $attribute, $field);
+            $fieldValue = Arr::get($data, $fieldAttribute);
 
             if (!static::isFilled($fieldValue)) {
                 continue;
@@ -114,40 +119,44 @@ trait RulesRequired
         }
     }
 
-    public static function requiredWithAll(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function requiredWithAll(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $overlaps = [];
         $longest = 0;
         foreach ($parameters as $k => $field) {
-            $isWild = strpos($field, $validator::WILD) !== false;
-            $overlaps[$k] = $isWild ? ValidatorStr::overlapLeft($field, $pattern) : null;
-            if ($isWild && $overlaps[$k] === false) {
-                throw new InvalidArgumentException('Cannot match pattern (' . $pattern . ') to field (' . $field . ')');
+            $overlaps[$k] = ValidatorStr::wildOverlap($field, $pattern);
+            if (strlen($overlaps[$k] ?? '') > strlen($overlaps[$longest] ?? '')) {
+                $longest = $k;
             }
-            $longest = $isWild && strlen($overlaps[$k]) > strlen($overlaps[$longest]) ? $k : $longest;
         }
 
-        if (!ArrDots::has($data, $pattern, $validator::WILD)) {
+        if (!DotPattern::has($data, $pattern, $validator::WILD)) {
             $required = false;
+            $missingAttribute = $pattern;
             foreach (FluteValidator::getValues($data, $parameters[$longest]) as $attribute => $value) {
                 $required = true;
                 foreach ($parameters as $k => $field) {
-                    $fieldAttribute = $overlaps[$k]
-                        ? ValidatorStr::overlapLeftMerge($overlaps[$k], $attribute, $field)
-                        : $field;
-                    $fieldValue = ArrDots::get($data, $fieldAttribute);
-                    $required = $required && static::isFilled($fieldValue);
-                    if (!$required) {
+                    $fieldAttribute = ValidatorStr::relatedAttribute($overlaps[$k], $attribute, $field);
+                    if (!static::isFilled(Arr::get($data, $fieldAttribute))) {
+                        $required = false;
+
                         break;
                     }
                 }
                 if ($required) {
+                    $missingAttribute = ValidatorStr::relatedAttribute($overlaps[$longest], $attribute, $pattern);
+
                     break;
                 }
             }
 
             if ($required) {
-                $validator->addError($pattern, $rule);
+                $validator->addError($missingAttribute, $rule);
             }
 
             return;
@@ -156,52 +165,58 @@ trait RulesRequired
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             $required = true;
             foreach ($parameters as $k => $field) {
-                $fieldAttribute = $overlaps[$k]
-                    ? ValidatorStr::overlapLeftMerge($overlaps[$k], $attribute, $field)
-                    : $field;
-                $fieldValue = ArrDots::get($data, $fieldAttribute);
-                $required = $required && static::isFilled($fieldValue);
-                if (!$required) {
+                $fieldAttribute = ValidatorStr::relatedAttribute($overlaps[$k], $attribute, $field);
+                if (!static::isFilled(Arr::get($data, $fieldAttribute))) {
+                    $required = false;
+
                     break;
                 }
             }
 
-            if ($required && $value === null) {
-                $validator->addError($pattern, $rule);
+            if ($required && !static::isFilled($value)) {
+                $validator->addError($attribute, $rule);
             }
         }
     }
 
-    public static function requiredWithAny(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function requiredWithAny(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $overlaps = [];
         $longest = 0;
         foreach ($parameters as $k => $field) {
-            $isWild = strpos($field, $validator::WILD) !== false;
-            $overlaps[$k] = $isWild ? ValidatorStr::overlapLeft($field, $pattern) : null;
-            if ($isWild && $overlaps[$k] === false) {
-                throw new InvalidArgumentException('Cannot match pattern (' . $pattern . ') to field (' . $field . ')');
+            $overlaps[$k] = ValidatorStr::wildOverlap($field, $pattern);
+            if (strlen($overlaps[$k] ?? '') > strlen($overlaps[$longest] ?? '')) {
+                $longest = $k;
             }
-            $longest = $isWild && strlen($overlaps[$k]) > strlen($overlaps[$longest]) ? $k : $longest;
         }
 
-        if (!ArrDots::has($data, $pattern, $validator::WILD)) {
-            $required = array_reduce(
-                $parameters,
-                static function ($required, $field) use ($validator, $data) {
-                    if (!$required && ArrDots::has($data, $field, $validator::WILD)) {
-                        foreach (FluteValidator::getValues($data, $field) as $value) {
-                            $required = $required || static::isFilled($value);
-                        }
+        if (!DotPattern::has($data, $pattern, $validator::WILD)) {
+            $required = false;
+            $missingAttribute = $pattern;
+            foreach ($parameters as $k => $field) {
+                if (!DotPattern::has($data, $field, $validator::WILD)) {
+                    continue;
+                }
+
+                foreach (FluteValidator::getValues($data, $field) as $attribute => $value) {
+                    if (!static::isFilled($value)) {
+                        continue;
                     }
 
-                    return $required;
-                },
-                false,
-            );
+                    $required = true;
+                    $missingAttribute = ValidatorStr::relatedAttribute($overlaps[$k], $attribute, $pattern);
+
+                    break 2;
+                }
+            }
 
             if ($required) {
-                $validator->addError($pattern, $rule);
+                $validator->addError($missingAttribute, $rule);
             }
 
             return;
@@ -210,33 +225,31 @@ trait RulesRequired
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             $required = false;
             foreach ($parameters as $k => $field) {
-                $fieldAttribute = $overlaps[$k]
-                    ? ValidatorStr::overlapLeftMerge($overlaps[$k], $attribute, $field)
-                    : $field;
-                $fieldValue = ArrDots::get($data, $fieldAttribute);
-                $required = $required || static::isFilled($fieldValue);
-                if ($required) {
+                $fieldAttribute = ValidatorStr::relatedAttribute($overlaps[$k], $attribute, $field);
+                if (static::isFilled(Arr::get($data, $fieldAttribute))) {
+                    $required = true;
+
                     break;
                 }
             }
 
-            if ($required && $value === null) {
-                $validator->addError($pattern, $rule);
+            if ($required && !static::isFilled($value)) {
+                $validator->addError($attribute, $rule);
             }
         }
     }
 
-    public static function requiredWithout(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function requiredWithout(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $field = $parameters[0];
-        $isWild = strpos($field, $validator::WILD) !== false;
-        $overlap = ValidatorStr::overlapLeft($field, $pattern);
+        $overlap = ValidatorStr::wildOverlap($field, $pattern);
 
-        if ($isWild && $overlap === false) {
-            throw new InvalidArgumentException('Cannot match pattern (' . $pattern . ') to field (' . $field . ')');
-        }
-
-        if (!ArrDots::has($data, $field, $validator::WILD) && !ArrDots::has($data, $pattern, $validator::WILD)) {
+        if (!DotPattern::has($data, $field, $validator::WILD) && !DotPattern::has($data, $pattern, $validator::WILD)) {
             $validator->addError($pattern, $rule, [':field' => $field]);
         }
 
@@ -245,8 +258,8 @@ trait RulesRequired
                 continue;
             }
 
-            $fieldAttribute = $isWild ? ValidatorStr::overlapLeftMerge($overlap, $attribute, $field) : $field;
-            $fieldValue = ArrDots::get($data, $fieldAttribute);
+            $fieldAttribute = ValidatorStr::relatedAttribute($overlap, $attribute, $field);
+            $fieldValue = Arr::get($data, $fieldAttribute);
             if (static::isFilled($fieldValue)) {
                 continue;
             }
@@ -255,18 +268,18 @@ trait RulesRequired
         }
     }
 
-    protected static function isFilled($value)
+    /** @param list<string> $values */
+    private static function listed(mixed $value, array $values): bool
+    {
+        return is_scalar($value) && in_array(is_bool($value) ? (string) (int) $value : (string) $value, $values, true);
+    }
+
+    protected static function isFilled(mixed $value): bool
     {
         if (is_object($value) && method_exists($value, 'getError')) {
             return $value->getError() === UPLOAD_ERR_OK;
         }
 
-        return !(
-            is_null($value)
-            || is_string($value)
-            && $value === ''
-            || ( is_array($value) || is_a($value, Countable::class) )
-            && empty($value)
-        );
+        return $value !== null && $value !== '' && !( is_countable($value) && count($value) === 0 );
     }
 }

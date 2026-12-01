@@ -1,0 +1,342 @@
+// Flute AI memory screen: a reading surface, no cards or shadows around rows.
+
+.flute-aip.is-memory .flute-aip__thread,
+.flute-aip.is-memory .flute-aip__dock {
+    display: none;
+}
+
+.flute-aip__action-count[data-ai-memory-badge] {
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text-muted);
+    font-weight: 500;
+}
+
+.flute-aip__mem {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 48px max(20px, calc(50% - var(--aip-col) / 2)) 64px;
+    animation: flute-aip-fade var(--ui-motion-duration-slow) var(--fui-ease) both;
+}
+
+.flute-aip__mem-inner {
+    display: flex;
+    flex-direction: column;
+}
+
+.flute-aip__mem-head {
+    margin-bottom: 32px;
+
+    h2 {
+        margin: 0 0 10px;
+        color: var(--ui-color-text);
+        font-size: clamp(1.625rem, 2.4vw, 2rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+    }
+
+    p {
+        max-width: 34rem;
+        margin: 0;
+        color: var(--ui-color-text-muted);
+        font-size: var(--ai-fs-prose);
+        line-height: 1.6;
+    }
+}
+
+.flute-aip__mem-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.flute-aip__mem-search {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    margin: 0;
+    padding: 0 12px;
+    border-radius: var(--fui-radius-sm);
+}
+
+.flute-aip__mem-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+    animation: flute-aip-fade var(--ui-motion-duration-base) var(--fui-ease) both;
+}
+
+.flute-aip__mem-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--fui-radius-sm);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text);
+    font: inherit;
+    font-size: var(--ai-fs-prose);
+    line-height: 1.55;
+    resize: none;
+    overflow: hidden;
+    transition: background var(--ui-motion-duration-fast) var(--fui-ease);
+
+    &::placeholder { color: var(--ui-color-text-muted); }
+
+    &:focus {
+        outline: none;
+        background: var(--ui-color-fill-hover);
+        box-shadow: 0 0 0 1px var(--ui-color-border-strong);
+    }
+}
+
+.flute-aip__mem-form-row,
+.flute-aip__mem-editbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.flute-aip__mem-scope {
+    display: inline-flex;
+    gap: 2px;
+    margin-right: auto;
+    padding: 2px;
+    border-radius: var(--fui-radius-sm);
+    background: var(--ui-color-fill);
+
+    label {
+        position: relative;
+        display: inline-flex;
+        cursor: pointer;
+
+        &[hidden] { display: none; }
+    }
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    span {
+        padding: 4px 10px;
+        border-radius: calc(var(--fui-radius-sm) - 2px);
+        color: var(--ui-color-text-muted);
+        font-size: var(--ai-fs);
+        transition: background var(--ui-motion-duration-fast) var(--fui-ease), color var(--ui-motion-duration-fast) var(--fui-ease);
+    }
+
+    input:checked + span {
+        background: var(--ui-color-control);
+        box-shadow: var(--ui-shadow-btn);
+        color: var(--ui-color-text);
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid var(--ui-color-focus-ring);
+    }
+}
+
+.flute-aip__mem-error {
+    color: var(--ui-color-negative);
+    font-size: var(--ai-fs-sm);
+
+    &[hidden] { display: none; }
+}
+
+.flute-aip__mem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 32px;
+
+    &:empty { display: none; }
+}
+
+.flute-aip__mem-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.flute-aip__mem-group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 6px;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ai-fs-sm);
+    font-weight: 500;
+}
+
+.flute-aip__mem-group-n {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+}
+
+.flute-aip__mem-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 -12px;
+    padding: 12px;
+    border-radius: var(--fui-radius-sm);
+    transition: background var(--ui-motion-duration-fast) var(--fui-ease),
+        opacity var(--ui-motion-duration-base) var(--fui-ease),
+        transform var(--ui-motion-duration-base) var(--fui-ease);
+
+    &:hover { background: var(--ui-color-fill); }
+
+    &.is-editing {
+        background: none;
+    }
+
+    &.is-leaving {
+        opacity: 0;
+        transform: translateX(-6px);
+    }
+}
+
+.flute-aip__mem-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.flute-aip__mem-text {
+    margin: 0;
+    color: var(--ui-color-text);
+    font-size: var(--ai-fs-prose);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.flute-aip__mem-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ai-fs-sm);
+
+    time { font-variant-numeric: tabular-nums; }
+}
+
+.flute-aip__mem-key {
+    overflow: hidden;
+    max-width: 22rem;
+    font-family: var(--ai-font-code);
+    font-size: var(--ai-fs-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-aip__mem-editbar {
+    margin-top: 6px;
+
+    .flute-aip__mem-error { margin-right: auto; }
+}
+
+.flute-aip__mem-acts {
+    display: flex;
+    gap: 2px;
+    opacity: 0.45;
+    transition: opacity var(--ui-motion-duration-fast) var(--fui-ease);
+
+    .flute-aip__mem-row:hover &,
+    .flute-aip__mem-row:focus-within & {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        opacity: 1;
+    }
+}
+
+.flute-shell .flute-aip__mem-act {
+    display: grid;
+    place-items: center;
+    width: var(--ai-h);
+    height: var(--ai-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ai-r);
+    background: none;
+    color: var(--ui-color-text-muted);
+    cursor: pointer;
+
+    > span { display: contents; }
+
+    svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    &:hover {
+        background: var(--ui-color-fill-hover);
+        color: var(--ui-color-text);
+    }
+
+    &.is-danger:hover { color: var(--ui-color-negative); }
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+}
+
+.flute-aip__mem-empty {
+    margin: 40px 0 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ai-fs-prose);
+    line-height: 1.6;
+}
+
+.flute-aip__mem-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 40px;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ai-fs-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-shell .flute-aip__mem-clear {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--ui-color-text-muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--ui-motion-duration-fast) var(--fui-ease);
+
+    &:hover { color: var(--ui-color-negative); }
+
+    &[hidden] { display: none; }
+}
+
+.flute-aip__mem.is-loading .flute-aip__mem-foot { visibility: hidden; }
+
+@media (max-width: 640px) {
+    .flute-aip__mem { padding-top: 28px; }
+
+    .flute-aip__mem-row { margin: 0 -8px; padding: 12px 8px; }
+}

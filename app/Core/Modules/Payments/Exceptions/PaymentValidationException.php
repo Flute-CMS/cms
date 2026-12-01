@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Exceptions;
 
 use Exception;
 
 class PaymentValidationException extends Exception
 {
-    protected $field;
+    protected string $field;
 
     public function __construct(string $message, string $field)
     {

@@ -1,3 +1,3 @@
 {{ $title }}
 
-<x-popover :content="$popover" />
+<x-help-tip :content="$popover" />

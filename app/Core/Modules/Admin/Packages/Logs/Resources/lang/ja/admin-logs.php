@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'イベントログ',
-    'description' => 'システムログの表示と管理',
-
+    'title' => 'ログファイル',
+    'description' => 'storage/logs の生ログファイル: 表示、サイズ、消去',
+    'back_to_errors' => 'エラーに戻る',
+    'stats' => [
+        'files' => 'ファイル',
+        'entries' => 'エントリ',
+        'errors' => 'エラー',
+    ],
     'labels' => [
         'select_file' => 'ログファイルを選択',
         'log_file' => 'ファイル',
@@ -24,7 +29,6 @@ return [
         'search_placeholder' => 'ログを検索...',
         'of' => '/',
     ],
-
     'level_labels' => [
         'debug' => 'デバッグ',
         'info' => '情報',
@@ -35,22 +39,18 @@ return [
         'alert' => 'アラート',
         'emergency' => '緊急',
     ],
-
     'refresh' => '更新',
     'download' => '詳細付きでダウンロード',
     'all_levels' => 'すべてのレベル',
     'show_context' => 'コンテキスト',
     'show_more' => 'もっと見る',
     'show_less' => '少なく表示',
-
     'clear_log' => 'ログをクリア',
     'clear_confirm' => 'このログファイルをクリアしてもよろしいですか？',
     'cleared_success' => 'ログファイルが正常にクリアされました',
     'cleared_error' => 'ログファイルのクリアエラー',
-
     'export_error' => 'ログファイルのエクスポートエラー',
     'export_success' => 'ログファイルがダウンロード用に準備されました',
-
     'no_log_selected' => 'ログファイルが選択されていません',
     'auto_refresh_enabled' => '自動更新が有効になりました',
     'auto_refresh_disabled' => '自動更新が無効になりました',
@@ -59,4 +59,7 @@ return [
     'page' => 'ページ',
     'previous' => '前へ',
     'next' => '次へ',
+    'file_view' => [
+        'empty' => 'ファイルにはエントリがありません',
+    ],
 ];

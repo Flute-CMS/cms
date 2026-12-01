@@ -1,0 +1,106 @@
+
+.pass {
+    width: 100%; max-width: 400px; perspective: 1100px;
+    &__card {
+        position: relative; width: 100%; aspect-ratio: 1.6; padding: 24px; border-radius: 24px; overflow: hidden;
+        background: var(--panel); box-shadow: 0 0 0 1px var(--line);
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s var(--ease);
+    }
+    &__top { display: flex; align-items: center; gap: 10px; font-weight: 600; svg { width: 22px; height: 22px; } span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+    &__mark { position: absolute; right: -10px; bottom: -58px; font-size: 230px; font-weight: 700; line-height: 1; letter-spacing: -.06em; color: var(--accent); }
+    &__rows {
+        position: absolute; left: 24px; bottom: 22px; display: grid; gap: 10px; max-width: 62%;
+        div { display: grid; min-width: 0; }
+        small { color: var(--muted); font-size: 12px; }
+        span { font: 14px/1.4 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    &__role { position: absolute; right: 24px; top: 24px; color: var(--muted); font-size: 13px; }
+}
+
+.shelf {
+    display: flex; gap: 16px; margin: 0 calc(var(--pad) * -1); padding: 26px calc(50% - 100px) 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    .game {
+        flex: none; width: 200px; scroll-snap-align: center; border-radius: 18px;
+        transform: perspective(900px) rotateY(calc(var(--side, 0) * -16deg)) scale(calc(1.14 - var(--d, 1) * .16)); opacity: calc(1 - var(--d, 1) * .28);
+        z-index: calc(10 - var(--d, 1) * 4);
+        &:has(:checked), &:has(:focus-visible) { outline: none; }
+        img { opacity: 1; }
+        &:hover img, &:has(:checked) img { transform: none; }
+    }
+    .game__tick { display: none; }
+}
+
+// One blurred cover per game, stacked: changing the game cross-fades two of them instead of swapping a picture.
+.backdrop {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    img { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(80px) saturate(1.4); opacity: 0; transition: opacity .9s ease; }
+    img.is-on { opacity: .3; }
+}
+
+.mods {
+    width: 100%; max-width: 620px;
+    &__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; &:empty { display: none; } }
+    &__cap { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    &:has(&__grid:empty) { max-width: 420px; text-align: center; .guide__over { font-size: 15px; } .mods__cap { font-size: 17px; text-wrap: balance; } }
+}
+.mod {
+    position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 16px; overflow: hidden; background: var(--panel); cursor: pointer; transition: background-color .2s;
+    input { position: absolute; opacity: 0; }
+    img { width: 40px; height: 40px; margin-bottom: 6px; border-radius: 10px; object-fit: cover; }
+    b { padding-right: 28px; font-weight: 600; overflow-wrap: anywhere; }
+    small { color: var(--muted); font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    i { position: absolute; top: 13px; right: 13px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--fill-2); transition: background-color .2s; svg { width: 14px; height: 14px; color: #fff; opacity: 0; transition: opacity .2s; } }
+    &:hover, &:has(:checked) { background: var(--fill-2); }
+    &:hover i { background: var(--line-2); }
+    &:has(:checked) i { background: var(--accent); svg { opacity: 1; } }
+    &:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+.srv {
+    width: 100%; max-width: 460px; border-radius: 22px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line);
+    > img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: 50% 20%; opacity: .45; transition: opacity .5s; &:not([src]) { visibility: hidden; } }
+    &.is-online > img { opacity: 1; }
+    &__body { padding: 18px 20px 20px; }
+    b { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: -.01em; &::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); } }
+    &.is-online b::before { background: var(--ok); }
+    &__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; div { display: grid; min-width: 0; } small { color: var(--muted); font-size: 12px; } span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; } }
+    &__bar { display: block; height: 4px; margin-top: 16px; border-radius: 2px; background: var(--fill-2); i { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--ok); transition: width .6s var(--ease); } }
+}
+
+.is-done {
+    height: auto; min-height: 100%;
+    .rail, .topbar, .layer:not(#layer-preview), .preview__cap { display: none; }
+    .app { display: block; height: auto; }
+    .left { align-items: center; padding: 132px 24px 0; overflow: visible; text-align: center; }
+    .step { width: 100%; max-width: 760px; }
+    h1 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -.04em; }
+    .lead { max-width: none; margin-bottom: 12px; font-size: 18px; }
+    .note { max-width: 520px; margin-inline: auto; }
+    .state { justify-content: center; margin-bottom: 8px; }
+    .actions { justify-content: center; }
+    .after { display: block; position: relative; z-index: 1; max-width: 560px; margin: -72px auto 0; padding: 24px 16px 64px; border: 0; }
+    .stage {
+        width: min(1120px, calc(100% - 32px)); height: 58vh; min-height: 360px; margin: 44px auto 0; border-radius: 0; background: none;
+        mask-image: linear-gradient(to bottom, black 45%, transparent 96%); -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 96%);
+        animation: rise 1.1s var(--ease) .15s both;
+    }
+    .layer { position: static; display: block; padding: 0; overflow: visible; transform: none; transition: none; }
+    .frame { max-width: none; border-radius: 20px 20px 0 0; }
+    .frame__bar { height: 52px; padding: 0 18px; }
+    .frame__lights i { width: 13px; height: 13px; }
+    .frame__tools { gap: 16px; padding-left: 84px; svg { width: 18px; height: 18px; } &--end { padding-left: 0; } }
+    .frame__url { height: 32px; font-size: 14px; svg { width: 14px; height: 14px; } }
+    .site__head { padding: 18px 24px; font-size: 15px; }
+    .site__mark { width: 30px; height: 30px; font-size: 14px; }
+    .site__hero { height: 340px; margin: 0 18px; border-radius: 16px; }
+    .site__hero-text { padding: 28px; b { font-size: 40px; letter-spacing: -.02em; } small { font-size: 15px; } }
+    .site__body { gap: 14px; min-height: 180px; padding: 18px; }
+    .site__block { padding: 16px; font-size: 14px; }
+    .aura { --aura-a: 20%; --aura-b: 90%; opacity: .75; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(90px) scale(.94); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 980px) {
+    .installer-app.is-done { .left { padding-top: 96px; } .stage { display: block; height: 46vh; min-height: 300px; margin-top: 28px; } .layer { display: block; } .layer:not(#layer-preview) { display: none; } .site__hero { height: 200px; } .site__hero-text b { font-size: 26px; } .site__nav { display: none; } .frame__tools svg:first-child, .frame__tools--end svg { display: none; } .frame__tools--end svg:last-child { display: block; } .after { margin-top: -48px; } }
+}

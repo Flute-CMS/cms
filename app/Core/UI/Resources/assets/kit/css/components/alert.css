@@ -1,0 +1,76 @@
+@layer components {
+  .alert {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: calc(var(--spacing) * 4);
+    background-color: var(--surface);
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 3);
+    box-shadow: var(--surface-shadow);
+    border-radius: min(32px, var(--radius-3xl));
+  }
+  .alert__content {
+    display: flex;
+    height: 100%;
+    flex-grow: 1;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .alert__indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing);
+    -webkit-user-select: none;
+    user-select: none;
+    [data-slot="alert-default-icon"] {
+      box-sizing: content-box;
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+  }
+  .alert__title {
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 6);
+    line-height: calc(var(--spacing) * 6);
+    font-weight: var(--font-weight-medium);
+  }
+  .alert__description {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--muted);
+  }
+  .alert--default .alert__indicator {
+    color: var(--foreground);
+  }
+  .alert--default .alert__title {
+    color: var(--foreground);
+  }
+  .alert--accent .alert__indicator {
+    color: var(--accent-soft-foreground);
+  }
+  .alert--accent .alert__title {
+    color: var(--accent-soft-foreground);
+  }
+  .alert--success .alert__indicator {
+    color: var(--success-soft-foreground);
+  }
+  .alert--success .alert__title {
+    color: var(--success-soft-foreground);
+  }
+  .alert--warning .alert__indicator {
+    color: var(--warning-soft-foreground);
+  }
+  .alert--warning .alert__title {
+    color: var(--warning-soft-foreground);
+  }
+  .alert--danger .alert__indicator {
+    color: var(--danger-soft-foreground);
+  }
+  .alert--danger .alert__title {
+    color: var(--danger-soft-foreground);
+  }
+}

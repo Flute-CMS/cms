@@ -11,46 +11,49 @@ use DateTimeImmutable;
 use Flute\Core\Services\BalanceHistoryMeta;
 
 #[Entity]
-#[Index(columns: ["user_id", "created_at"])]
-#[Index(columns: ["type"])]
+#[Index(columns: ['user_id', 'created_at'])]
+#[Index(columns: ['type'])]
 class BalanceHistory extends ActiveRecord
 {
     public const TYPE_TOPUP = 'topup';
     public const TYPE_PURCHASE = 'purchase';
     public const TYPE_REFUND = 'refund';
     public const TYPE_ADMIN = 'admin';
+    /** User-to-user transfer: negative on the sender, positive on the recipient. */
+    public const TYPE_TRANSFER = 'transfer';
+    /** Gateway refund / chargeback debit of a previously credited invoice. */
+    public const TYPE_CHARGEBACK = 'chargeback';
 
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "User", nullable: false)]
+    #[BelongsTo(target: 'User', nullable: false)]
     public User $user;
 
-    /** One of TYPE_* constants. */
-    #[Column(type: "string", default: "purchase")]
+    #[Column(type: 'string', default: 'purchase')]
     public string $type = self::TYPE_PURCHASE;
 
     /** Positive for credit, negative for debit. */
-    #[Column(type: "float")]
+    #[Column(type: 'decimal(10,2)')]
     public float $amount;
 
-    /** User balance after this operation. */
-    #[Column(type: "float")]
+    #[Column(type: 'decimal(10,2)')]
     public float $balanceAfter;
 
     /** Module or service that initiated the operation (e.g. "shop", "clans", "admin"). */
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $source = null;
 
-    /** Human-readable description shown to the user. */
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $description = null;
 
-    /** Structured metadata serialized as JSON. */
-    #[Column(type: "json", nullable: true)]
-    public ?string $additional = null;
+    /**
+     * @var array<string, mixed>|null Decoded transparently by the JSON typecast.
+     */
+    #[Column(type: 'json', nullable: true, typecast: 'json')]
+    public ?array $additional = null;
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public DateTimeImmutable $createdAt;
 
     public function __construct()
@@ -68,7 +71,18 @@ class BalanceHistory extends ActiveRecord
      */
     public function getAdditional(): ?array
     {
-        return $this->additional ? json_decode($this->additional, true) : null;
+        if (!$this->additional) {
+            return null;
+        }
+
+        $additional = [];
+        foreach ($this->additional as $key => $value) {
+            if (is_string($key)) {
+                $additional[$key] = $value;
+            }
+        }
+
+        return $additional;
     }
 
     /**
@@ -76,7 +90,7 @@ class BalanceHistory extends ActiveRecord
      */
     public function setAdditional(?array $data): void
     {
-        $this->additional = $data ? json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+        $this->additional = $data ?: null;
     }
 
     public function isDebit(): bool

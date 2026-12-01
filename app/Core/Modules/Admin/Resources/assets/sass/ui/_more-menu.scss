@@ -1,0 +1,83 @@
+// Record page '…' menu (x-admin::more-menu): panel and items come from ui/_menu.scss.
+.flute-more {
+    position: relative;
+
+    > summary {
+        list-style: none;
+
+        &::-webkit-details-marker { display: none; }
+    }
+
+    // Keep content rendered one beat after closing so the panel fades; old engines just close.
+    &::details-content {
+        transition: content-visibility var(--dur-1) allow-discrete;
+    }
+}
+
+.flute-more__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: var(--ui-z-popover);
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    transform-origin: top right;
+    opacity: 0;
+    scale: var(--pop-scale);
+    translate: 0 -4px;
+    transition:
+        opacity var(--dur-1) var(--ease-exit),
+        scale var(--dur-1) var(--ease-exit),
+        translate var(--dur-1) var(--ease-exit);
+
+    .flute-more[open] > & {
+        opacity: 1;
+        scale: 1;
+        translate: 0;
+        transition:
+            opacity var(--dur-2) var(--ease-out),
+            scale var(--dur-3) var(--ease-pop),
+            translate var(--dur-3) var(--ease-pop);
+
+        @starting-style {
+            opacity: 0;
+            scale: var(--pop-scale);
+            translate: 0 -4px;
+        }
+    }
+
+    .flute-more:not([open]) > & {
+        scale: 1;
+        translate: 0;
+    }
+}
+
+// Top-layer panel: reset the UA popover box (centred, bordered, scrolling) to the anchored menu.
+.flute-more__menu[popover] {
+    position: fixed;
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: max-content;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    color: inherit;
+    // Top-layer rendering still inherits CSS: pointer-events none on a row's actions would make the open panel click-through.
+    pointer-events: auto;
+}
+
+// The page header isolates its own stacking context, so the cards after it
+// would paint over an open menu: lift the header while its menu is open.
+.flute-ui-page-header:has(details.flute-more[open]) {
+    position: relative;
+    z-index: 5;
+}
+
+.flute-more.is-instant[open] > .flute-more__menu { transition: none; }
+
+.flute-more--row {
+    display: inline-flex;
+    align-items: center;
+}

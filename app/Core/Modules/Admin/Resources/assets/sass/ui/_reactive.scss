@@ -1,0 +1,156 @@
+// Conditional reveal: children sit under their parent control, indented, with no rail.
+// Closed groups are display:none so flex/grid gaps leave no residue; holds .is-closing until the exit ends.
+.flute-when {
+    --when-indent: 1.25rem;
+    display: none;
+    margin: 0;
+
+    &.is-open,
+    &.is-closing {
+        display: block;
+    }
+
+    &.is-closing {
+        pointer-events: none;
+    }
+
+    &__inner {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-inline-start: var(--when-indent);
+    }
+}
+
+// A grid holding nothing but closed groups would still take a gap of its parent.
+.flute-ui-grid:not(:has(> :not(.flute-when:not(.is-open, .is-closing)))),
+#flute-admin-overlay .flute-ui-grid:not(:has(> :not(.flute-when:not(.is-open, .is-closing)))) {
+    display: none;
+}
+
+.flute-lock {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    &__field {
+        transition: opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+    }
+
+    &.is-locked &__field {
+        opacity: 0.42;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    &__hint {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.35;
+        // Only the icon carries the warning colour: a full line per locked field shouted too loud.
+        color: var(--ui-color-text-muted);
+
+        &[hidden] {
+            display: none;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+    }
+
+    &__hint-icon {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        color: var(--ui-color-caution);
+    }
+}
+
+.flute-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 15px;
+    margin-bottom: 1.1rem;
+    border: 1px solid;
+    border-radius: var(--fui-radius);
+    font-size: 13px;
+    line-height: 1.45;
+
+    &[hidden] {
+        display: none;
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+        margin-top: 1px;
+        flex: 0 0 auto;
+    }
+
+    b {
+        font-weight: 600;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+    }
+
+    &--warn {
+        color: var(--ui-color-caution);
+        background: color-mix(in srgb, var(--ui-color-caution) 12%, transparent);
+        border-color: color-mix(in srgb, var(--ui-color-caution) 28%, transparent);
+    }
+
+    &--danger {
+        color: var(--ui-color-negative);
+        background: color-mix(in srgb, var(--ui-color-negative) 12%, transparent);
+        border-color: color-mix(in srgb, var(--ui-color-negative) 28%, transparent);
+    }
+}
+
+.flute-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: var(--fui-radius-pill);
+    font-size: 11.5px;
+    font-weight: 550;
+
+    svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    &--ok {
+        color: var(--ui-color-positive);
+        background: color-mix(in srgb, var(--ui-color-positive) 14%, transparent);
+    }
+
+    &--off {
+        color: var(--ui-color-text-muted);
+        background: var(--ui-color-surface-raised);
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-when {
+        --when-indent: 0.875rem;
+    }
+
+    .flute-banner {
+        padding: 11px 12px;
+        gap: 9px;
+    }
+}

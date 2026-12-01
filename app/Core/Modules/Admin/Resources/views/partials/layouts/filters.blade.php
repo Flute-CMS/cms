@@ -9,7 +9,7 @@
                 @switch($filter['type'])
                     @case('buttonGroup')
                         <x-fields.buttongroup :name="$filter['name']" :options="$filter['options']" :value="$filter['value']" :label="$filter['label']"
-                            :default="$filter['default'] ?? 'all'" labelIcon="ph.regular.funnel" size="small" color="primary" :yoyo="$yoyo" />
+                            :default="$filter['default'] ?? 'all'" labelIcon="sl.linear.filter" size="small" color="primary" :yoyo="$yoyo" />
                     @break
 
                     @case('select')
@@ -32,7 +32,7 @@
                     @case('dateRange')
                         <div class="filters__date-range">
                             <span class="filters__date-range-label">
-                                <x-icon path="ph.regular.calendar" />
+                                <x-icon path="sl.linear.calendar" />
                                 {{ $filter['label'] }}
                             </span>
                             <div class="filters__date-range-inputs">
@@ -62,7 +62,7 @@
             <div class="filters__item filters__item--reset">
                 <button type="button" class="filters__reset-btn" data-filters-reset
                     data-tooltip="{{ __('admin.filters.reset') }}" data-tooltip-pos="top">
-                    <x-icon path="ph.regular.x-circle" />
+                    <x-icon path="sl.linear.close-circle" />
                     <span>{{ __('admin.filters.reset') }}</span>
                 </button>
             </div>

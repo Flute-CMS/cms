@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Database;
 
 use PDO;
@@ -24,7 +26,8 @@ class DatabaseCapabilities
     public function __construct(PDO $pdo, string $driver = 'mysql')
     {
         $this->driver = $driver;
-        $this->rawVersion = (string) $pdo->query('SELECT VERSION()')->fetchColumn();
+        $statement = $pdo->query('SELECT VERSION()');
+        $this->rawVersion = $statement === false ? '' : (string) $statement->fetchColumn();
         $this->isMariaDb = stripos($this->rawVersion, 'mariadb') !== false;
         $this->cleanVersion = $this->parseVersion($this->rawVersion);
         $this->detect();
@@ -191,9 +194,7 @@ class DatabaseCapabilities
         return $warnings;
     }
 
-    /**
-     * @return array<string, bool>
-     */
+    /** @return array<string, bool|string> */
     public function toArray(): array
     {
         return [
@@ -263,7 +264,6 @@ class DatabaseCapabilities
             return;
         }
 
-        // MySQL
         $this->capabilities = [
             'datetime_defaults' => version_compare($this->cleanVersion, '5.6.5', '>='),
             'json_type' => version_compare($this->cleanVersion, '5.7.8', '>='),

@@ -1,0 +1,104 @@
+/* Picker preview card (?studio=palette): the page follows the OS scheme, never the site's Appearance. */
+html:has(> body.studio-palette-page),
+body.studio-palette-page {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--background, Canvas);
+    color: CanvasText;
+    color-scheme: light dark !important;
+    scrollbar-width: thin;
+    scrollbar-gutter: auto;
+}
+
+.studio-palette-page > :not(.spp):not(script),
+html:has(body.studio-palette-page) #flute-devbar {
+    display: none !important;
+}
+
+/* A theme frame may reserve room on the page (a side navigation pads or grids the body): not here. */
+html:has(body.studio-palette-page),
+body.studio-palette-page {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.studio-palette-page > .spp {
+    display: block;
+    width: auto !important;
+    margin: 0 !important;
+    grid-column: 1 / -1;
+}
+
+.spp__card {
+    min-width: 0;
+    cursor: pointer;
+    transition: filter var(--studio-ov-dur-line) var(--studio-ov-ease);
+}
+
+@starting-style {
+    .spp__card {
+        filter: opacity(0);
+    }
+}
+
+.spp__card[hidden] {
+    display: none;
+}
+
+.spp__thumb {
+    position: relative;
+    height: var(--spp-h, 100vh);
+    overflow: hidden;
+    background: var(--background, Canvas);
+}
+
+.spp__scale {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 760px;
+    transform-origin: top left;
+    pointer-events: none;
+}
+
+.spp__card[data-spp-category='shell'] .spp__scale {
+    width: 1280px;
+}
+
+.spp__card[data-spp-context='none'] .spp__scale {
+    width: max-content;
+    max-width: 1280px;
+}
+
+.spp__card[data-spp-category='shell'] .spp__scale li {
+    list-style: none;
+}
+
+.spp__empty {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    padding: 12px;
+    color: GrayText;
+    font: var(--studio-ov-font) / 1.35 system-ui, sans-serif;
+    text-align: center;
+}
+
+.spp__empty svg {
+    width: 20px;
+    height: 20px;
+}
+
+.spp__card[data-spp-empty] .spp__empty {
+    display: grid;
+}
+
+.spp__card[data-spp-empty] .spp__scale {
+    visibility: hidden;
+}

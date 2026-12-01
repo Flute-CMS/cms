@@ -1,48 +1,32 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Footer;
 
+use Flute\Admin\Packages\Footer\Surfaces\FooterItemFormSurface;
+use Flute\Admin\Packages\Footer\Surfaces\FooterSocialFormSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class FooterPackage extends AbstractAdminPackage
 {
-    /**
-     * {@inheritdoc}
-     */
     public function initialize(): void
     {
         parent::initialize();
 
         $this->loadRoutesFromFile('routes.php');
 
-        $this->loadViews('Resources/views', 'admin-footer');
-
         $this->loadTranslations('Resources/lang');
 
-        $this->registerScss('Resources/assets/sass/footer.scss');
+        $registry = app(AdminSurfaceRegistry::class);
+        $registry->register(new FooterItemFormSurface());
+        $registry->register(new FooterSocialFormSurface());
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getPermissions(): array
     {
         return ['admin', 'admin.footer'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'footer',
-                'title' => __('admin-footer.title'),
-                'icon' => 'ph.regular.rows',
-                'url' => url('/admin/footer'),
-            ],
-        ];
     }
 
     public function getPriority(): int

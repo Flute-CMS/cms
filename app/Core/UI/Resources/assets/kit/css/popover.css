@@ -1,0 +1,11 @@
+.popover [data-slot="popover-overlay-arrow"] {
+    position: absolute;
+    left: 50%;
+    margin-left: -6px;
+}
+.popover[data-placement="top"] [data-slot="popover-overlay-arrow"] {
+    top: 100%;
+}
+.popover[data-placement="bottom"] [data-slot="popover-overlay-arrow"] {
+    bottom: 100%;
+}

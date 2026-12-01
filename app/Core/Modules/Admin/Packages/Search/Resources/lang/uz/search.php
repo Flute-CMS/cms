@@ -1,39 +1,169 @@
 <?php
 
 return [
-    // General
     'placeholder' => 'Qidirish...',
+    'try_different' => 'Boshqa qidiruv so\'zini sinab ko\'ring',
+    'no_results_for' => '“:query” bo‘yicha hech narsa topilmadi',
+    'scope_empty' => 'Bu yerda hozircha hech narsa yo‘q',
+    'category_other' => 'Boshqa',
+    'hint_nav' => 'O‘tish',
+    'hint_open' => 'Ochish',
+    'hint_close' => 'Yopish',
+    'suggestions' => 'Taklif etilgan',
+    'recent' => 'So‘nggi',
+    'scopes' => 'Qayerdan qidirish',
+    'scope' => [
+        'players' => 'O‘yinchilar: ism, SteamID, e-mail',
+        'actions' => 'Amallar',
+        'navigation' => 'Ekranlar va sozlamalar',
+        'invoices' => 'Hisob-fakturalar raqami bo‘yicha',
+    ],
+    'user_roles' => 'Rollar',
+    'invoice_title' => 'Hisob-faktura #:id',
+    'meta' => [
+        'status' => 'Holat',
+        'balance' => 'Balans',
+        'last_seen' => 'Oxirgi faollik',
+        'disabled' => 'O‘chirilgan',
+        'paid' => 'To‘langan',
+        'unpaid' => 'To‘lanmagan',
+        'module_active' => 'Faol',
+        'module_inactive' => 'O‘chiq',
+    ],
+    'category_actions' => 'Amallar',
+    'category_navigation' => 'Navigatsiya',
+    'category_players' => 'O‘yinchilar',
+    'category_pages' => 'Sahifalar',
+    'category_servers' => 'Serverlar',
+    'category_settings' => 'Sozlamalar',
+    'category_invoices' => 'Hisob-fakturalar',
+    'category_roles' => 'Rollar',
+    'category_modules' => 'Modullar',
+    'nav' => [
+        'pages' => 'sahifa qoidalar hujjatlar shartlar',
+        'structure' => 'menyu sarlavha pastki qism havolalar navigatsiya ijtimoiy tarmoqlar',
+        'announcements' => 'e’lon banner popup wipe chegirma',
+        'stickers' => 'stikerlar stiker to‘plami reaksiyalar emoji telegram',
+        'translations' => 'tarjima til matnlar lokalizatsiya',
+        'players' => 'o‘yinchi foydalanuvchi ban balans hisob',
+        'roles' => 'rol ruxsatlar kirish moderator admin xodim vip',
+        'servers' => 'server plagin yetkazib berish rcon hosting panel token',
+        'inbox' => 'shikoyatlar apellyatsiyalar chiptalar moderatsiya so‘rovlar',
+        'payments' => 'to‘lovlar to‘lash valyuta kurs shlyuz provayder xayriya',
+        'sales' => 'to‘lovlar hisob-fakturalar xaridlar daromad qaytarish xayriyalar',
+        'promo_codes' => 'promo kupon bonus balansni to‘ldirish',
+        'avatar_frames' => 'ramkalar effektlar taxalluslar to‘plamlar',
+        'extensions' => 'modul plagin mavzu shablon marketplace kengaytma',
+        'settings' => 'nom logo manzil til pochta smtp captcha ro‘yxatdan o‘tish',
+        'socials' => 'kirish sign-in auth steam discord telegram google',
+        'studio' => 'studio dizayn ko‘rinish tashqi ko‘rinish mavzu ranglar sayt muharriri',
+        'bots' => 'bot botlar telegram discord buyruqlar botfather token',
+        'notifications' => 'bildirishnoma emaillar broadcast shablon pochta qo‘ng‘iroq',
+        'diagnostics' => 'xato nosozlik jurnallar buzilgan',
+        'scheduler' => 'cron jadval fon vazifalari',
+        'backups' => 'zaxira tiklash orqaga qaytarish nusxa',
+        'update' => 'yangilash versiya yangilanish',
+        'journal' => 'jurnal tarix audit kim o‘zgartirdi',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'Server qo‘shish',
+            'keywords' => 'yangi server yaratish o‘yin qo‘shish',
+        ],
+        'server_import' => [
+            'title' => 'Hosting panelidan serverlarni import qilish',
+            'keywords' => 'import panel pterodactyl hosting serverlar',
+        ],
+        'gateway_add' => [
+            'title' => 'To‘lov provayderini ulash',
+            'keywords' => 'to‘lov shlyuz provayder qo‘shish pul xayriya',
+        ],
+        'balance_give' => [
+            'title' => 'Balans berish…',
+            'keywords' => 'balans pul kredit to‘ldirish mablag‘ qo‘shish',
+        ],
+        'role_assign' => [
+            'title' => 'Rol tayinlash…',
+            'keywords' => 'rol berish taqdim etish o‘yinchi vip admin',
+        ],
+        'player_ban' => [
+            'title' => 'O\'yinchini bloklash…',
+            'keywords' => 'ban blok o\'yinchi foydalanuvchi',
+        ],
+        'role_create' => [
+            'title' => 'Rol yaratish',
+            'keywords' => 'yangi rol guruh ruxsatlar',
+        ],
+        'page_create' => [
+            'title' => 'Sahifa yaratish',
+            'keywords' => 'yangi sahifa sayt kontent',
+        ],
+        'announcement_create' => [
+            'title' => 'E\'lon yaratish',
+            'keywords' => 'e\'lon banner xabar',
+        ],
+        'promo_create' => [
+            'title' => 'Promo kod yaratish',
+            'keywords' => 'promo kod chegirma kupon yangi',
+        ],
+        'broadcast' => [
+            'title' => 'Hammaga bildirishnoma yuborish',
+            'keywords' => 'ommaviy xabar bildirishnoma e\'lon',
+        ],
+        'module_install' => [
+            'title' => 'Modul o\'rnatish',
+            'keywords' => 'modul kengaytma bozor plagin o\'rnatish',
+        ],
+        'cache_clear' => [
+            'title' => 'Keshni tozalash',
+            'keywords' => 'cache kesh tozalash',
+        ],
+        'login_provider' => [
+            'title' => 'Kirishni sozlash (Steam, Discord…)',
+            'keywords' => 'kirish steam discord telegram ijtimoiy auth sign in',
+        ],
+        'theme_toggle' => [
+            'title' => 'Mavzuni almashtirish',
+            'keywords' => 'mavzu qorong\'i yorug\' tungi rejim ko\'rinish',
+        ],
+        'theme_dark' => [
+            'title' => 'Qorong\'i mavzu',
+            'keywords' => 'mavzu qorong\'i tun',
+        ],
+        'theme_light' => [
+            'title' => 'Yorug\' mavzu',
+            'keywords' => 'mavzu yorug\' kun',
+        ],
+        'ai_open' => [
+            'title' => 'Flute AI ni ochish',
+            'keywords' => 'ai yordamchi chat yordamchi',
+        ],
+        'site_open' => [
+            'title' => 'Saytni ochish',
+            'keywords' => 'sayt frontend bosh sahifa tashrif',
+        ],
+        'width_toggle' => [
+            'title' => 'Kontent kengligini almashtirish',
+            'keywords' => 'kenglik keng konteyner tor',
+        ],
+        'motion_toggle' => [
+            'title' => 'Kamaytirilgan harakatni almashtirish',
+            'keywords' => 'animatsiyalar harakat unumdorlik o\'tishlar',
+        ],
+    ],
     'search_input' => 'Qidiruv maydoni',
-
-    // Quick actions
     'quick_actions' => 'Tezkor harakatlar',
     'tip_users' => 'Foydalanuvchilarni qidirish',
     'tip_settings' => 'Sozlamalarga o\'tish',
     'tip_pages' => 'Sahifalarni qidirish',
     'tip_servers' => 'Serverlarni qidirish',
-
-    // Hints
     'hint_navigate' => 'Navigatsiya',
     'hint_select' => 'Tanlash',
     'hint_commands' => 'Buyruqlar',
-
-    // Commands
     'available_commands' => 'Mavjud buyruqlar',
     'no_commands' => 'Buyruqlar topilmadi',
-
-    // Results
     'no_results' => 'Hech narsa topilmadi',
-    'try_different' => 'Boshqa qidiruv so\'zini sinab ko\'ring',
-    'category_other' => 'Boshqa',
-
-    // Categories
-    'category_navigation' => 'Navigatsiya',
     'category_users' => 'Foydalanuvchilar',
-    'category_pages' => 'Sahifalar',
-    'category_servers' => 'Serverlar',
-    'category_settings' => 'Sozlamalar',
-
-    // Commands descriptions
     'search_users' => 'Foydalanuvchilarni qidirish',
     'settings' => 'Sozlamalar',
     'help' => 'Yordam',

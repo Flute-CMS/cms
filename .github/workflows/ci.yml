@@ -1,0 +1,350 @@
+name: CI
+
+# Layered gate: level 0 goes first and decides what the pushed commits can affect,
+# levels 1-4 then run side by side, and "CI gate" at the end is the one status to
+# require and the one a release calls.
+#
+#   0  lint          workflows, shell, Dockerfile, secrets, manifest, mago, docs and architecture tests
+#   1  static        PHPStan, strict JS types
+#   2  unit, js      unit suite and admin screens on the PHP matrix, client runtime tests
+#   3  integration   real databases
+#   4  system        production image, vulnerability scan, install.sh
+#   5  supply-chain  advisories, pinned actions; beside level 0, so a new advisory never hides the tests
+#
+# Levels 1-4 are skipped when the pushed commits cannot affect them
+# (.github/scripts/changed-scopes.sh); a skipped job counts as passed.
+
+on:
+  pull_request:
+  push:
+    branches: [early, main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# In a called run github.workflow is the caller's name, so a release and a push
+# to the same branch do not cancel each other.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    name: 0 · Lint
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.scopes.outputs.code }}
+      js: ${{ steps.scopes.outputs.js }}
+      system: ${{ steps.scopes.outputs.system }}
+
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+      HADOLINT_VERSION: 2.15.1
+      HADOLINT_SHA256: c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: the scanned and compared range starts at a commit outside a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: What the pushed commits can affect
+        id: scopes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            bash .github/scripts/changed-scopes.sh "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
+          else
+            bash .github/scripts/changed-scopes.sh | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install actionlint, hadolint and gitleaks
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          bash .github/scripts/fetch.sh \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            "$ACTIONLINT_SHA256" "$RUNNER_TEMP/actionlint.tar.gz"
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$bin" actionlint
+          bash .github/scripts/fetch.sh \
+            "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64" \
+            "$HADOLINT_SHA256" "$bin/hadolint"
+          chmod +x "$bin/hadolint"
+          bash .github/scripts/fetch.sh \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            "$GITLEAKS_SHA256" "$RUNNER_TEMP/gitleaks.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$bin" gitleaks
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Workflows (actionlint)
+        if: ${{ !cancelled() }}
+        run: actionlint -color
+
+      - name: Shell scripts (shellcheck)
+        if: ${{ !cancelled() }}
+        run: shellcheck --severity=warning install.sh docker/scripts/*.sh tests/*.sh .github/scripts/*.sh
+
+      - name: Dockerfile (hadolint)
+        if: ${{ !cancelled() }}
+        run: hadolint --failure-threshold error docker/Dockerfile
+
+      - name: Secrets in the pushed commits (gitleaks)
+        if: ${{ !cancelled() }}
+        run: |
+          # A new branch, a force push or a manual run has no usable base commit:
+          # scan the tip alone. The whole history takes minutes and holds old findings.
+          if [ -n "$BASE" ] && git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            range="${BASE}..${HEAD}"
+          else
+            range="-1 ${HEAD}"
+          fi
+          echo "Scanning: git log ${range}"
+          gitleaks git --config .gitleaks.toml --redact --verbose --no-banner --log-opts="$range" .
+
+      - name: PHP and dependencies
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.2'
+
+      # Not --strict: cycle/database is intentionally pinned to an exact
+      # version, which strict mode treats as an error.
+      - name: Composer manifest
+        if: ${{ !cancelled() }}
+        run: composer validate
+
+      - name: Mago lint
+        if: ${{ !cancelled() }}
+        run: composer lint
+
+      - name: Mago format check
+        if: ${{ !cancelled() }}
+        run: composer format-check
+
+      # Also part of the unit suite; here they answer in seconds and cover a
+      # documentation-only push, which skips the unit job.
+      - name: Docs and architecture tests
+        if: ${{ !cancelled() }}
+        run: |
+          fail=0
+          for file in tests/Unit/DocsCheck/*Test.php tests/Architecture/*Test.php; do
+            vendor/bin/phpunit --no-progress --fail-on-skipped --exclude-group requires-modules "$file" || fail=1
+          done
+          exit "$fail"
+
+  supply-chain:
+    name: 5 · Supply chain
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A self-hosted runner has no PHP of its own; ubuntu-latest ships one.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+
+      - name: Advisories against production dependencies
+        run: composer audit --no-dev --locked
+
+      - name: Actions are pinned to a commit
+        if: ${{ !cancelled() }}
+        run: |
+          unpinned=$(grep -rnE '^\s*(- )?uses:' .github/workflows .github/actions \
+            | grep -vE 'uses:\s+(\./|[^@[:space:]]+@[0-9a-f]{40}(\s|$))' || true)
+          if [ -n "$unpinned" ]; then
+            echo "::error::A third-party action must be pinned to a full commit SHA:"
+            echo "$unpinned"
+            exit 1
+          fi
+
+  static:
+    name: 1 · Static analysis
+    needs: lint
+    if: needs.lint.outputs.code == 'true'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP and dependencies
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.2'
+
+      # Only the result caches: the rest of both directories is 500 MB that PHPStan rebuilds in seconds.
+      - name: PHPStan result cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            storage/framework/phpstan/resultCache.php
+            storage/framework/phpstan-tests/resultCache.php
+          key: phpstan-${{ hashFiles('composer.lock', 'phpstan*.neon*') }}-${{ github.sha }}
+          restore-keys: phpstan-${{ hashFiles('composer.lock', 'phpstan*.neon*') }}-
+
+      - name: PHPStan (app + tests)
+        run: composer analyse
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+
+      - name: Strict types of the client scripts
+        run: composer test:types
+
+  unit:
+    name: 2 · Unit & screens (PHP ${{ matrix.php-version }})
+    needs: lint
+    if: needs.lint.outputs.code == 'true'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.2 = minimum supported (composer.json), 8.3 = production (Dockerfile).
+        php-version: ['8.2', '8.3']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: PHP and dependencies
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: ${{ matrix.php-version }}
+
+      # One process per test file (no file can lean on another's leftovers), in
+      # random order inside each file.
+      - name: Unit tests (parallel, random order)
+        run: |
+          code=0
+          php tests/parallel.php unit -- --order-by=random --fail-on-skipped --exclude-group requires-modules \
+            | tee "$RUNNER_TEMP/unit.log" || code=$?
+          tail -n 1 "$RUNNER_TEMP/unit.log" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Admin screen tests
+        run: vendor/bin/phpunit --testsuite admin-screen --fail-on-skipped --exclude-group requires-modules
+
+  js:
+    # tests/js/*.test.cjs: client runtime the PHP suite can't reach. No build
+    # step; Node 26 runs each file. Browser suites load Playwright through
+    # tests/js/playwright.cjs, which finds the tests/e2e-sections install.
+    name: 2 · JS runtime tests
+    needs: lint
+    if: needs.lint.outputs.js == 'true'
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+
+      - name: Install Playwright (tests/e2e-sections)
+        # Not `npm ci --prefix`: from another directory it misreads the lockfile.
+        working-directory: tests/e2e-sections
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # A process per file, as many at once as the runner has cores. Several files measure timing, so one
+      # that failed beside the others gets a run alone before it counts; its output is shown only then.
+      - name: Run all tests/js/*.test.cjs
+        run: |
+          shopt -s nullglob
+          files=(tests/js/*.test.cjs)
+          run() { node "$1" > "$RUNNER_TEMP/$(basename "$1").log" 2>&1; }
+          export -f run
+          # shellcheck disable=SC2016
+          printf '%s\0' "${files[@]}" \
+            | xargs -0 -n 1 -P "$(nproc)" bash -c 'run "$1" || echo "$1" >> "$RUNNER_TEMP/js-failed"' _ || true
+          failed=()
+          if [ -f "$RUNNER_TEMP/js-failed" ]; then
+            while IFS= read -r file; do
+              if run "$file"; then
+                echo "::warning::$file passed only when run alone"
+              else
+                failed+=("$file")
+                echo "::group::$file"
+                cat "$RUNNER_TEMP/$(basename "$file").log"
+                echo "::endgroup::"
+              fi
+            done < "$RUNNER_TEMP/js-failed"
+          fi
+          echo "${#files[@]} files, ${#failed[@]} failed"
+          if [ "${#failed[@]}" -gt 0 ]; then
+            printf '::error::Failed: %s\n' "${failed[@]}"
+            exit 1
+          fi
+
+  integration:
+    name: 3 · Integration
+    needs: lint
+    if: needs.lint.outputs.code == 'true'
+    uses: ./.github/workflows/integration.yml
+    with:
+      # MySQL 8.4 is the LTS line; MariaDB 11.8 is the LTS that compose.yaml (mariadb:11) runs.
+      databases: >-
+        [
+          {"name": "MySQL 8.4", "image": "mysql:8.4", "health": "mysqladmin ping -h 127.0.0.1"},
+          {"name": "MariaDB 11.8", "image": "mariadb:11.8", "health": "healthcheck.sh --connect --innodb_initialized"}
+        ]
+
+  system:
+    name: 4 · System
+    needs: lint
+    if: needs.lint.outputs.system == 'true'
+    uses: ./.github/workflows/system.yml
+
+  gate:
+    name: CI gate
+    needs: [lint, supply-chain, static, unit, js, integration, system]
+    if: ${{ always() }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 2
+
+    steps:
+      - name: Every level passed or was skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          {
+            echo '| Job | Result |'
+            echo '|---|---|'
+            jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<< "$NEEDS"
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<< "$NEEDS" > /dev/null

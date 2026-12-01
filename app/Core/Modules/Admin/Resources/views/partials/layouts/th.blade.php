@@ -21,9 +21,9 @@
 
             <span class="sort-indicator" @if (!$isActiveSortColumn) style="opacity: 0" @endif>
                 @if ($isActiveSortColumn && $direction === 'desc')
-                    <x-icon path="ph.regular.arrow-down" />
+                    <x-icon path="sl.linear.arrow-down" />
                 @else
-                    <x-icon path="ph.regular.arrow-up" />
+                    <x-icon path="sl.linear.arrow-up" />
                 @endif
             </span>
         </a>

@@ -1,0 +1,46 @@
+.avatar,
+.avatar__image,
+.avatar__fallback {
+    border-radius: 50%;
+}
+
+.flute-avatar {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    line-height: 0;
+    overflow: visible;
+    width: var(--flute-avatar-size);
+    height: var(--flute-avatar-size);
+}
+
+// Two classes: a call-site `.card__avatar img` rule must not resize the frame overlay.
+.flute-avatar > .flute-avatar__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.flute-avatar--square > .flute-avatar__img {
+    border-radius: var(--avatar-radius, 12px);
+}
+
+.flute-avatar > .flute-avatar__frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--flute-avatar-frame-scale, 1.34) * 100%);
+    height: calc(var(--flute-avatar-frame-scale, 1.34) * 100%);
+    max-width: none;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+}
+
+// A framed avatar must overhang its own box; any clipping ancestor kills the frame.
+.flute-avatar:has(> .flute-avatar__frame) {
+    overflow: visible;
+}

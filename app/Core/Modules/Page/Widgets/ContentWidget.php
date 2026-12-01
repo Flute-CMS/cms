@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use Flute\Core\Modules\Page\Widgets\Contracts\WidgetInterface;
@@ -23,7 +25,7 @@ class ContentWidget implements WidgetInterface
 
     public function getIcon(): string
     {
-        return 'ph.regular.file-text';
+        return 'sl.linear.file-text';
     }
 
     public function render(array $settings = []): string

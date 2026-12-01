@@ -1,0 +1,82 @@
+{
+  "_comment": "Flute CMS egg for Pterodactyl and Pelican. Import it in the admin area: Nests/Eggs → Import Egg.",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-10-20T00:00:00+00:00",
+  "name": "Flute CMS",
+  "author": "flamesworkk@gmail.com",
+  "description": "Flute CMS — a site engine for game communities. PHP comes as a static FrankenPHP build; the scheduler, the queue worker, migrations after a reinstall and file permissions are handled by the egg. Create a database on the server’s Databases tab, start the server and open its address: the setup wizard does the rest.",
+  "features": null,
+  "docker_images": {
+    "Debian": "ghcr.io/parkervcp/yolks:debian"
+  },
+  "file_denylist": [],
+  "startup": "bash .egg/start.sh",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\": \"serving initial configuration\"}",
+    "logs": "{}",
+    "stop": "^C"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/bash\n# Flute CMS on Pterodactyl or Pelican: the engine from a GitHub release, PHP from a static FrankenPHP build.\nset -euo pipefail\n\napt-get update -qq && apt-get install -y -qq curl unzip ca-certificates > /dev/null\ncd /mnt/server\n\ncase \"$(uname -m)\" in\n    x86_64) ARCH=x86_64 ;;\n    aarch64 | arm64) ARCH=aarch64 ;;\n    *) echo \"Unsupported architecture: $(uname -m)\"; exit 1 ;;\nesac\n\nURL=\"${FLUTE_DOWNLOAD_URL:-}\"\nif [ -z \"$URL\" ]; then\n    RELEASE=\"releases/latest\"\n    [ \"${FLUTE_VERSION:-latest}\" != \"latest\" ] && RELEASE=\"releases/tags/${FLUTE_VERSION}\"\n    URL=$(curl -fsSL \"https://api.github.com/repos/${FLUTE_REPO}/${RELEASE}\" \\\n        | grep -o '\"browser_download_url\": *\"[^\"]*with-vendor[^\"]*\\.zip\"' | head -1 | cut -d'\"' -f4)\nfi\n[ -n \"$URL\" ] || { echo \"No Flute release with vendor found in ${FLUTE_REPO}\"; exit 1; }\n\necho \"Downloading ${URL}\"\ncurl -fsSL --retry 3 -o /tmp/flute.zip \"$URL\"\nif [ -f flute ]; then\n    # Reinstall over a working site: its settings and data stay, only the files it lacks are added.\n    unzip -qo /tmp/flute.zip -x 'config/*' 'storage/*'\n    unzip -qn /tmp/flute.zip 'config/*' 'storage/*' || true\nelse\n    unzip -qo /tmp/flute.zip\nfi\nrm -f /tmp/flute.zip\nmkdir -p storage/logs storage/backup public/uploads public/assets/uploads app/Modules .egg\n# New code: the next start applies its migrations and drops caches built by the old one.\ntouch .egg/updated\n\ncurl -fsSL --retry 3 -o .egg/frankenphp.new \\\n    \"https://github.com/php/frankenphp/releases/download/v${FRANKENPHP_VERSION}/frankenphp-linux-${ARCH}\"\nchmod +x .egg/frankenphp.new\nmv -f .egg/frankenphp.new .egg/frankenphp\n\ncat > .egg/php.ini <<'INI'\nexpose_php = Off\nmemory_limit = 256M\npost_max_size = 64M\nupload_max_filesize = 32M\nmax_file_uploads = 32\nmax_execution_time = 60\nmax_input_vars = 5000\nrealpath_cache_size = 4096K\nrealpath_cache_ttl = 600\ndate.timezone = UTC\nsession.cookie_httponly = 1\nsession.cookie_samesite = \"Lax\"\nsession.use_strict_mode = 1\napc.enabled = 1\napc.shm_size = 64M\nopcache.enable = 1\nopcache.memory_consumption = 256\nopcache.interned_strings_buffer = 32\nopcache.max_accelerated_files = 32531\nopcache.save_comments = 1\nopcache.validate_timestamps = 0\nINI\n\ncat > .egg/Caddyfile <<'CADDY'\n{\n\tadmin off\n\tpersist_config off\n\tauto_https off\n\tfrankenphp {\n\t\tnum_threads {$PHP_THREADS:8}\n\t}\n}\n\n:{$SERVER_PORT} {\n\troot * /home/container/public\n\n\trequest_body {\n\t\tmax_size 64MB\n\t}\n\n\theader {\n\t\tX-Content-Type-Options \"nosniff\"\n\t\tReferrer-Policy \"strict-origin-when-cross-origin\"\n\t\t-Server\n\t}\n\n\t# Only the entry scripts at the top of public/ run as PHP: uploads and caches below it are data.\n\t@nestedCode path_regexp (?i)^/[^/]+/(.*/)?[^/]*\\.(php\\d?|phtml|phar|phps)(/|$)\n\trespond @nestedCode 403\n\n\t@dotfiles {\n\t\tpath */.*\n\t\tnot path /.well-known/*\n\t}\n\trespond @dotfiles 403\n\n\tencode zstd gzip\n\tphp_server\n}\nCADDY\n\ncat > .egg/start.sh <<'START'\n#!/bin/bash\ncd /home/container\nexport PHPRC=/home/container/.egg\nphp() { ./.egg/frankenphp php-cli flute \"$@\"; }\ninstalled() { grep -q \"'finished' => true\" config/installer.php 2> /dev/null; }\n\nif [ -f .egg/updated ] && installed; then\n    php migrate && php cache:clear && rm -f .egg/updated\nfi\n\n# The panel has no crontab or supervisor: the scheduler and the queue worker run from here.\n( while :; do php cron:run > /dev/null 2>&1; sleep 60; done ) &\n# The worker is restarted every hour so its memory does not grow.\n( while :; do installed && timeout 3600 ./.egg/frankenphp php-cli flute queue:work --sleep=3 > /dev/null 2>&1; sleep 5; done ) &\n\nexec ./.egg/frankenphp run --config .egg/Caddyfile\nSTART\n\n# Only the server's own user reads the site: config/ holds the database password.\nchmod -R u+rwX,go-rwx /mnt/server\n\necho \"Flute CMS installed. Start the server and open its address to run the setup wizard.\"\n",
+      "container": "ghcr.io/parkervcp/installers:debian",
+      "entrypoint": "bash"
+    }
+  },
+  "variables": [
+    {
+      "name": "Flute repository",
+      "description": "GitHub repository whose latest release with vendor is installed.",
+      "env_variable": "FLUTE_REPO",
+      "default_value": "Flute-CMS/cms",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:100",
+      "field_type": "text"
+    },
+    {
+      "name": "Flute version",
+      "description": "Release tag to install, or latest.",
+      "env_variable": "FLUTE_VERSION",
+      "default_value": "latest",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|string|max:50",
+      "field_type": "text"
+    },
+    {
+      "name": "Archive URL",
+      "description": "A direct link to a Flute zip with vendor; overrides the repository and version when set.",
+      "env_variable": "FLUTE_DOWNLOAD_URL",
+      "default_value": "",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "nullable|url|max:500",
+      "field_type": "text"
+    },
+    {
+      "name": "FrankenPHP version",
+      "description": "Static FrankenPHP release the server runs PHP with. Reinstall the server to change it.",
+      "env_variable": "FRANKENPHP_VERSION",
+      "default_value": "1.13.1",
+      "user_viewable": true,
+      "user_editable": false,
+      "rules": "required|string|max:20",
+      "field_type": "text"
+    },
+    {
+      "name": "PHP threads",
+      "description": "Requests served at once. Each holds up to memory_limit (256 MB), so keep it within the server’s memory.",
+      "env_variable": "PHP_THREADS",
+      "default_value": "8",
+      "user_viewable": true,
+      "user_editable": true,
+      "rules": "required|integer|between:1,64",
+      "field_type": "text"
+    }
+  ]
+}

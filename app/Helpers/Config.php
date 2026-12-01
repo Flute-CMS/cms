@@ -2,23 +2,19 @@
 
 use Flute\Core\Services\ConfigurationService;
 
-if (!function_exists("config")) {
+if (!function_exists('config')) {
     /**
-     * Get the files instance
-     * 
-     * @return ConfigurationService|mixed
+     * @return ($key is null ? ConfigurationService : mixed)
      */
-    function config(?string $key = null, $default = null)
+    function config(?string $key = null, mixed $default = null): mixed
     {
-        /** @var ConfigurationService $instance */
+        /** @var ConfigurationService|null $instance */
         static $instance = null;
 
         if ($instance === null) {
             $instance = app(ConfigurationService::class);
         }
 
-        return $key ?
-            ($instance->get($key) ?? $default) :
-            $instance;
+        return $key ? $instance->get($key) ?? $default : $instance;
     }
 }

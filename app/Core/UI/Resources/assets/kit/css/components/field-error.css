@@ -1,0 +1,44 @@
+@layer components {
+  .field-error {
+    height: 0px;
+    padding-inline: var(--spacing);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    overflow-wrap: break-word;
+    color: var(--danger);
+    opacity: 0%;
+    &:empty {
+      display: none;
+    }
+    &[data-visible] {
+      height: auto;
+    }
+    &[data-visible] {
+      opacity: 100%;
+    }
+    transition: opacity var(--motion-duration-base) var(--ease-out), height var(--motion-duration-slower) var(--ease-smooth);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .checkbox > .field-error, .checkbox > [data-slot="field-error"], .switch > .field-error, .switch > [data-slot="field-error"], .radio > .field-error, .radio > [data-slot="field-error"] {
+    margin: 0px;
+    height: auto;
+    min-height: 0px;
+    padding: 0px;
+    color: var(--muted);
+    opacity: 100%;
+    transition: none;
+  }
+}

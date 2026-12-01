@@ -1,21 +1,28 @@
-﻿$nav-ease: cubic-bezier(0.32, 0.72, 0, 1);
-$nav-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-$nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+$nav-ease: var(--motion-ease-drawer);
+$nav-ease-out: var(--ease-out);
+$nav-spring: var(--ease-bounce);
 
 .flute_header {
     position: sticky;
     top: 0;
     z-index: 60;
-    view-transition-name: flute-header;
 }
 
+// The view-transition name lives on the bar itself: on the wrapper it would
+// make the wrapper a backdrop root and the blur would see nothing behind it.
 .navbar {
     position: inherit;
-    background-color: var(--background);
-    padding: var(--space-md) 0;
-    border-bottom: 1px solid var(--transp-1);
+    view-transition-name: flute-header;
+    // At the top the bar is flush with the page; glass once content scrolls
+    // under it (`data-nav-scrolled`, set by TransparentNavbarHandler).
+    background-color: transparent;
+    // 12 + 32px controls + 12 = a 56px bar.
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid transparent;
     margin-bottom: var(--space-lg);
-    box-shadow: 0 1px 2px #00000030, 0 2px 4px #00000015;
+    transition: background-color var(--duration-200) var(--ease-out),
+        border-color var(--duration-200) var(--ease-out),
+        box-shadow var(--duration-300) var(--ease-out);
 
     &.dropdown-open {
         backdrop-filter: none !important;
@@ -31,11 +38,39 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         flex-wrap: nowrap;
 
         &-logo {
-            @extend .flex-center, .gap-4;
+            @extend .flex-center;
+            color: inherit;
+            text-decoration: none;
+            gap: var(--space-2_5);
             flex-shrink: 0;
+            border-radius: var(--radius);
+
+            &:focus-visible {
+                @include focus-ring;
+            }
 
             img {
-                max-height: 40px;
+                max-height: 26px;
+            }
+
+            .navbar__logo-name {
+                max-width: 220px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                font-size: 0.9375rem;
+                font-weight: var(--weight-semibold);
+                letter-spacing: -0.01em;
+                color: var(--foreground);
+                white-space: nowrap;
+            }
+
+            @include media(mobile) {
+                flex-shrink: 1;
+                min-width: 0;
+
+                .navbar__logo-name {
+                    max-width: 34vw;
+                }
             }
         }
     }
@@ -43,16 +78,31 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     &__left {
         display: flex;
         align-items: center;
-        gap: var(--space-md);
+        gap: var(--space-sm);
         flex: 1 1 auto;
         min-width: 0;
     }
 
+    &__center {
+        display: flex;
+        justify-content: center;
+        min-width: 0;
+    }
+
     &__separator {
-        display: none;
+        display: block;
+        flex-shrink: 0;
         width: 1px;
-        height: 24px;
-        background-color: var(--transp-2);
+        height: 18px;
+        margin: 0 var(--space-2xs);
+        background-color: var(--separator);
+    }
+
+    // A separator must sit BETWEEN two things. Drop it when it is the last
+    // visible node in a cluster (e.g. guest view with the theme switcher off)
+    // so no divider dangles at the edge.
+    &__separator:last-child {
+        display: none;
     }
 
 &__items {
@@ -65,7 +115,7 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
             font-size: var(--p-small);
             gap: var(--space-sm);
-            font-weight: 500;
+            font-weight: var(--weight-medium);
             border-radius: 0;
             padding: var(--space-2xs) var(--space-xs);
             height: auto;
@@ -73,7 +123,7 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
             @include transition(all);
             line-height: 1.3;
             color: var(--text-200);
-            border-radius: var(--border1);
+            border-radius: var(--radius-4);
             border: 1px solid transparent;
             cursor: pointer;
 
@@ -105,7 +155,7 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
                 color: var(--text-400);
                 opacity: 0.8;
                 line-height: 1.1;
-                font-weight: 400;
+                font-weight: var(--weight-regular);
                 max-width: 200px;
                 white-space: nowrap;
                 overflow: hidden;
@@ -121,9 +171,14 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
                 }
             }
 
-            &:hover,
+            &:hover {
+                color: var(--text);
+                background-color: var(--transp-05);
+            }
+
             &.active {
                 color: var(--text);
+                background-color: var(--transp-1);
             }
         }
     }
@@ -131,8 +186,13 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     &__actions {
         @extend .flex-center;
         flex-direction: row;
-        gap: var(--space-xs);
+        gap: var(--space-1);
         flex-shrink: 0;
+
+        // Descendant: shell block wrappers sit between the list and its items.
+        .navbar__separator {
+            display: none;
+        }
 
         li {
             display: flex;
@@ -142,12 +202,26 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         &.login {
-            gap: var(--space-md);
+            gap: var(--space-1);
             padding: 0;
         }
 
         &-login {
-            font-size: var(--p-small);
+            display: inline-flex;
+            align-items: center;
+            height: 32px;
+            padding: 0 var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            font-weight: var(--weight-medium);
+            color: var(--muted);
+            transition: color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+
+            &:hover {
+                color: var(--foreground);
+                background-color: var(--transp-1);
+            }
         }
     }
 
@@ -167,6 +241,15 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     &__notifications,
     &__theme-switcher>button {
         @extend .icon-hover;
+        height: 32px;
+        width: 32px;
+        border-radius: var(--radius-full);
+        color: var(--muted);
+
+        &:hover {
+            color: var(--foreground);
+            background-color: var(--transp-1);
+        }
     }
 
     &__profile-wrapper {
@@ -174,27 +257,30 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     &__logo {
-        min-width: 40px;
         max-width: 130px;
 
+        // A set height + the file's width/height attributes reserve the box before the logo arrives.
         img {
-            max-height: 50px;
-            height: 100%;
+            display: block;
+            height: 26px;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
         }
     }
 
     &__notifications {
         position: relative;
-        transition: transform 0.2s $nav-spring;
+        transition: transform var(--transition) $nav-spring;
 
         &:active {
             transform: scale(0.92);
         }
 
         svg {
-            width: 1.5em;
-            height: 1.5em;
-            color: var(--text-300);
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
             @include transition(all);
         }
 
@@ -212,15 +298,16 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
         &-dot {
             position: absolute;
-            top: 4px;
-            right: 4px;
+            top: 6px;
+            right: 7px;
             width: 8px;
             height: 8px;
             background-color: var(--error);
+            box-shadow: 0 0 0 2px var(--background);
             border-radius: 50%;
             opacity: 0;
             transform: scale(0);
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition: opacity var(--transition) var(--motion-ease-standard), transform var(--transition) var(--motion-ease-standard);
             pointer-events: none;
 
             &.active {
@@ -243,6 +330,14 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         flex-shrink: 0;
     }
 
+    &__widgets:not(:has(*)) {
+        display: none;
+
+        + .navbar__separator {
+            display: none;
+        }
+    }
+
     &__action-widgets {
         display: flex;
         align-items: center;
@@ -252,15 +347,15 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     &__socials {
         @extend .flex-center;
-        gap: var(--space-md);
-        margin: 0 var(--space-xs);
+        gap: var(--space-2xs);
+        flex-shrink: 0;
 
         a {
             @extend .flex-center;
-            font-size: var(--h4);
             color: var(--text-500);
-            transition: color 0.18s ease,
-                        transform 0.22s $nav-spring;
+            transition: color var(--duration-180) var(--motion-ease-standard),
+                        background-color var(--duration-180) var(--motion-ease-standard),
+                        transform var(--duration-slow) $nav-spring;
 
             &:hover {
                 color: var(--text);
@@ -270,11 +365,65 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
                 transform: scale(0.94);
             }
         }
+
+        &-label {
+            font-size: var(--p-small);
+            font-weight: var(--weight-medium);
+            letter-spacing: var(--tracking-snug);
+        }
+
+        &--icons a {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-4);
+            font-size: var(--h5);
+
+            &:hover {
+                background-color: var(--transp-05);
+            }
+        }
+
+        &--button {
+            gap: var(--space-xs);
+
+            a {
+                gap: var(--space-2xs);
+                padding: var(--space-2xs) var(--space-sm);
+                font-size: var(--h6);
+                border-radius: var(--radius-full);
+                border: 1px solid var(--border-subtle);
+                background-color: var(--transp-02);
+                color: var(--text-300);
+
+                &:hover {
+                    color: var(--text);
+                    background-color: var(--transp-1);
+                    border-color: var(--border-default);
+                }
+            }
+        }
+
+        &--labels a {
+            gap: var(--space-2xs);
+            padding: var(--space-2xs) var(--space-xs);
+            font-size: var(--h6);
+            border-radius: var(--radius-4);
+            color: var(--text-300);
+
+            &:hover {
+                color: var(--text);
+                background-color: var(--transp-05);
+            }
+        }
     }
 
 &__lang,
-    &__langs {
-        span {
+    &__langs,
+    &__themes {
+        .navbar__lang-flag,
+        > a > span:first-child,
+        > button > svg,
+        > button > .icon {
             @extend .flex-center;
             display: inline-flex;
             width: 26px;
@@ -293,45 +442,362 @@ $nav-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
     }
 
-    &__langs {
-        >a {
-            opacity: .8 !important;
-            transition: 0.3s ease;
+    &__lang,
+    &__theme-trigger {
+        @extend .d-flex;
+        align-items: center;
+        gap: 0.45rem;
+        height: 36px;
+        padding: 0 0.65rem 0 0.45rem;
+        border: 0;
+        border-radius: var(--radius-5);
+        background: transparent;
+        color: var(--text-300);
+        font: inherit;
+        font-size: var(--p-small);
+        font-weight: var(--weight-medium);
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color var(--duration-180) var(--motion-ease-standard),
+            background-color var(--duration-150) var(--motion-ease-standard);
 
-            &:hover {
+        &:hover {
+            color: var(--text);
+            background-color: var(--transp-1);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--shadow-focus);
+        }
+    }
+
+    &__lang-name,
+    &__theme-name {
+        max-width: 9.5rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__themes {
+        > a,
+        > button {
+            opacity: .8 !important;
+            transition: opacity var(--duration-300) var(--motion-ease-standard), background-color var(--duration-300) var(--motion-ease-standard), color var(--duration-300) var(--motion-ease-standard);
+
+            &:hover,
+            &.active {
                 opacity: 1 !important;
                 background-color: var(--transp-1);
             }
+
+            &.active {
+                color: var(--text);
+            }
+        }
+
+        > button {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        svg,
+        .icon {
+            width: 1.125rem;
+            height: 1.125rem;
+            color: var(--text-400);
+            flex-shrink: 0;
         }
     }
 
     &__theme-switcher {
-        button {
-            @extend .d-flex;
-            color: var(--text-300);
+        .navbar__theme-trigger {
             font-size: var(--h4);
-            transition: color 0.18s ease,
-                        transform 0.24s $nav-spring;
-        }
 
-        &:hover {
-            color: var(--text);
+            svg,
+            .icon {
+                width: 1.15rem;
+                height: 1.15rem;
+                transition: transform var(--duration-slower) $nav-spring;
+            }
 
-            button svg {
+            &:hover svg,
+            &:hover .icon {
                 transform: rotate(15deg);
             }
-        }
 
-        button:active {
-            transform: scale(0.92);
-        }
-
-        button svg {
-            transition: transform 0.32s $nav-spring;
+            .navbar__theme-name {
+                font-size: var(--p-small);
+            }
         }
 
         @include media(mobile) {
             display: none !important;
         }
+    }
+}
+// Three zones with 1fr sides keep the menu centred while it fits; a wide action cluster keeps its width and
+// the menu moves off centre instead of folding. Only a real collision folds items into 'more' (priority+ script).
+html:not([data-nav-style="pill"]):not([data-nav-style="pill-transparent"]):not([data-nav-style="sidebar"]) {
+    .navbar__content {
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    }
+
+    // Both side zones hug their content: the priority+ script measures the
+    // gap between their edges and the menu to decide when to fold items.
+    .navbar__left {
+        justify-self: start;
+    }
+
+    .navbar__actions {
+        justify-self: end;
+    }
+
+    .navbar__center .navbar-dropdown {
+        margin-inline: 0;
+    }
+}
+
+.navbar__actions {
+    .navbar__lang {
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: var(--radius-full);
+
+        .navbar__lang-name {
+            display: none;
+        }
+
+        .navbar__lang-flag {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px var(--separator);
+        }
+    }
+
+    .navbar__lang,
+    .navbar__notifications {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: var(--radius-full);
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--separator);
+        transition: background-color var(--duration-150) var(--motion-ease-standard), box-shadow var(--duration-150) var(--motion-ease-standard);
+
+        &:hover,
+        &[aria-expanded='true'] {
+            background-color: color-mix(in oklab, var(--foreground) 6%, transparent);
+            box-shadow: inset 0 0 0 1px var(--border);
+        }
+    }
+
+    .global-search-trigger:not(.global-search-trigger--input) {
+        min-width: 0;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        justify-content: center;
+        border-radius: var(--radius-full);
+        background: transparent;
+        box-shadow: none;
+
+        &:hover {
+            background: var(--transp-1);
+        }
+
+        .global-search-trigger__icon {
+            width: 18px;
+            height: 18px;
+        }
+
+        .global-search-trigger__label,
+        .global-search-trigger__shortcut {
+            display: none;
+        }
+    }
+
+    .global-search-trigger--input {
+        height: 32px;
+        border-radius: var(--radius-full);
+    }
+
+    .lk-guest-topup {
+        height: 32px;
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--separator);
+
+        svg {
+            color: var(--muted);
+        }
+
+        @media (max-width: 640px) {
+            width: 32px;
+        }
+
+        &:hover {
+            background: var(--transp-05);
+            box-shadow: inset 0 0 0 1px var(--border);
+        }
+    }
+}
+
+html[data-nav-scrolled='true'] .navbar {
+    background-color: var(--navbar-glass);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom-color: var(--separator);
+}
+
+// No backdrop-filter: a solid bar, content never shows through unblurred.
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html[data-nav-scrolled='true'] .navbar {
+        background-color: var(--background);
+    }
+}
+
+// Phones with the tab bar: the More sheet carries the language list, so the bar drops it.
+@media (max-width: 768px) {
+    html[data-mobile-nav-mode="tabbar"],
+    html[data-mobile-nav-mode="hybrid"] {
+        .navbar__actions li:has(> .navbar__lang) {
+            display: none;
+        }
+    }
+}
+
+// Doubled attribute selector: the generic [data-dropdown] skin loads later.
+.navbar__langs[data-dropdown]:not(.dropdown__popover) {
+    min-width: 200px;
+    max-height: min(64vh, 440px);
+    padding: 6px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 0;
+    border-radius: var(--radius-5);
+    background-color: var(--surface-overlay);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: var(--shadow-popover);
+    transform-origin: top right;
+    animation: langs-out var(--duration-150) var(--ease-out) forwards;
+
+    &[data-placement^='top'] {
+        transform-origin: bottom right;
+    }
+
+    &.active {
+        animation: langs-in var(--duration-150) var(--ease-out) forwards;
+    }
+
+    > a {
+        gap: 10px;
+        min-height: 34px;
+        padding: 0 8px;
+        border-radius: var(--radius-3);
+        color: var(--foreground);
+        font-size: var(--text-sm);
+        font-weight: var(--weight-regular);
+        animation: none;
+
+        &:hover,
+        &[data-highlighted],
+        &:focus-visible {
+            background-color: var(--popover-row-hover);
+            color: var(--foreground);
+        }
+
+        &.active {
+            font-weight: var(--weight-medium);
+        }
+    }
+
+    .navbar__lang-flag {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        box-shadow: 0 0 0 1px var(--separator);
+    }
+
+    .navbar__langs-name {
+        flex: 1;
+        min-width: 0;
+    }
+
+    > a > .navbar__langs-check {
+        width: 16px;
+        height: 16px;
+        color: var(--foreground);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &,
+        &.active {
+            animation-name: langs-fade;
+        }
+    }
+}
+
+@keyframes langs-in {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes langs-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+}
+
+@keyframes langs-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+.skip-link {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 1000;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--foreground);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transform: translateY(-200%);
+
+    &:focus-visible {
+        transform: none;
+        @include focus-ring;
     }
 }

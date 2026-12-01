@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Closure;
@@ -15,6 +17,9 @@ use ReflectionClass;
 use ReflectionException;
 use ReflectionParameter;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 abstract class Cell
 {
     use IsVisible;
@@ -26,7 +31,7 @@ abstract class Cell
     protected $name;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $title;
 
@@ -41,21 +46,16 @@ abstract class Cell
     protected $column;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $popover;
 
-    /**
-     * Cell constructor.
-     */
     public function __construct(string $name)
     {
         $this->name = $name;
         $this->column = $name;
     }
 
-    /**
-     */
     public static function make(string $name = '', ?string $title = null): static
     {
         $td = new static($name);
@@ -83,8 +83,6 @@ abstract class Cell
      * Pass only the cell value to the component
      *
      * @throws ReflectionException
-     *
-     * @return $this
      */
     public function asComponent(string $component, array $params = []): static
     {
@@ -110,43 +108,32 @@ abstract class Cell
         return $this;
     }
 
-    /**
-     * Get the column title.
-     */
     public function getTitle(): string
     {
         return $this->title ?? '';
     }
 
-    /**
-     * Check if the cell has a render callback.
-     */
     public function hasRender(): bool
     {
         return $this->render !== null;
     }
 
-    /**
-     * Get the rendered value for a given source (public wrapper for handler).
-     *
-     * @param Repository|\Cycle\ORM\EntityProxyInterface $source
-     *
-     * @return mixed
-     */
-    public function renderValue($source, ?object $loop = null)
+    /** @return mixed */
+    public function renderValue(mixed $source, ?object $loop = null)
     {
         return $this->handler($source, $loop);
     }
 
     /**
+     * @param class-string $component
      * @throws ReflectionException
      */
     protected function getNameParameterExpected(string $component, array $params = []): ?string
     {
         $class = new ReflectionClass($component);
-        $parameters = optional($class->getConstructor())->getParameters() ?? [];
+        $parameters = $class->getConstructor()?->getParameters() ?? [];
 
-        $paramsKeys = Arr::isAssoc($params) ? array_keys($params) : array_values($params);
+        $paramsKeys = Arr::isAssoc($params) ? array_keys($params) : $params;
 
         return collect($parameters)
             ->filter(static fn(ReflectionParameter $parameter) => !$parameter->isOptional())
@@ -160,12 +147,11 @@ abstract class Cell
      * @throws \Illuminate\Contracts\Container\BindingResolutionException
      * @throws ReflectionException
      */
-    protected function renderComponent(string $component, $value, array $params = []): ?string
+    protected function renderComponent(string $component, mixed $value, array $params = []): ?string
     {
         [$class, $view] = Blade::componentInfo($component);
 
         if ($view === null) {
-            // for class based components, try to detect argument name
             $nameArgument = $this->getNameParameterExpected($class, $params);
             if ($nameArgument !== null) {
                 $params[$nameArgument] = $value;

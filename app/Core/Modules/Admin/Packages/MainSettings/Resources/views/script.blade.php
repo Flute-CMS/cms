@@ -1,0 +1,1 @@
+<script src="@at('Core/Modules/Admin/Packages/MainSettings/Resources/assets/js/settings.js', true)" data-moved="{{ json_encode($moved ?? []) }}" data-remove="{{ __('def.picker.remove') }}" defer @nonce></script>
