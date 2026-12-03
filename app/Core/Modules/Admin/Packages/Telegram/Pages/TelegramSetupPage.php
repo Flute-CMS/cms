@@ -187,7 +187,8 @@ final class TelegramSetupPage extends Page
     private function loginStep(string $bot): array
     {
         $saved = trim((string) ( TelegramState::login()?->getSettings()['keys']['secret'] ?? '' )) !== '';
-        $host = (string) parse_url((string) url('/'), PHP_URL_HOST);
+        // An Allowed URL in BotFather is an origin, scheme included.
+        $origin = (string) preg_replace('#^(https?://[^/]+).*$#', '$1', (string) url('/'));
 
         return [
             Form::make('telegram-login')
@@ -203,7 +204,7 @@ final class TelegramSetupPage extends Page
                         ->children([
                             Component::make('copy-row', 'telegram-domain')->props([
                                 'label' => self::T . 'login.domain',
-                                'value' => $host,
+                                'value' => $origin,
                                 'hint' => __(self::T . 'login.domain_help', [':bot' => $bot]),
                             ]),
                             Input::make('secret', __(self::T . 'login.secret'))

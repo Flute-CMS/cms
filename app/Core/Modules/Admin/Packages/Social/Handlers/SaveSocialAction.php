@@ -50,6 +50,9 @@ final class SaveSocialAction
         $social->icon = $icon;
         $social->allowToRegister = filter_var($ctx->input('allow_to_register', false), FILTER_VALIDATE_BOOLEAN);
         $social->cooldownTime = max(0, (int) $ctx->input('cooldown_time', 0));
+        if ($catalog->switchesToOAuth2($driverKey, [], (string) ( $settings['keys']['id'] ?? '' ))) {
+            $settings['version'] = '2';
+        }
         $social->settings = $settings;
         $social->enabled = true;
 

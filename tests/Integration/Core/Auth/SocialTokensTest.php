@@ -49,8 +49,7 @@ final class SocialTokensTest extends IntegrationTestCase
 
         self::assertSame([self::SCOPE], $tokens->scopes('PHPUNITNET'));
         self::assertSame(
-            'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email '
-            . self::SCOPE,
+            'openid profile email ' . self::SCOPE,
             $tokens->widen(['entity' => $entity], 'Google')['scope'],
         );
         self::assertSame(

@@ -5,7 +5,6 @@ declare(strict_types = 1);
 namespace Flute\Core\Console\Command;
 
 use Flute\Core\App;
-use Flute\Core\Services\AuditLogService;
 use Flute\Core\Update\Exceptions\RestoreUnavailableException;
 use Flute\Core\Update\Exceptions\UpdateInProgressException;
 use Flute\Core\Update\Package\SignedRelease;
@@ -265,7 +264,7 @@ final class UpdateCoreCommand extends Command
     /** @param array<string, mixed> $journal */
     private function report(SymfonyStyle $io, array $journal): int
     {
-        ( new UpdateOutcome(\BASE_PATH, app(AuditLogService::class)) )->record();
+        UpdateOutcome::forApp()->record();
         $phase = $journal['phase'] ?? null;
         if ($phase === 'done') {
             $io->success('The site runs ' . (string) ( $journal['to'] ?? App::VERSION ) . '.');

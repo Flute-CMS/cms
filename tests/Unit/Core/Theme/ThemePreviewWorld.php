@@ -22,4 +22,9 @@ final class ThemePreviewWorld
 
     /** @var array<string, mixed> */
     public static array $cache = [];
+
+    /** @var array<string, string> */
+    public static array $cookies = [];
+
+    public static bool $demo = false;
 }

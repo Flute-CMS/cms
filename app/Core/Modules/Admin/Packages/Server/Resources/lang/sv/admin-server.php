@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Anslut en panel eller ett webbhotell',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: importera servrar med några få klick, med realtidsövervakning och en konsol utan RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: importera servrar med några få klick, med realtidsövervakning och en konsol utan RCON.',
         'manage' => 'Paneler',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Skicka',
         'command_sent' => 'Kommandot levererades till serverkonsolen',
         'power_sent' => 'Signal %signal% skickad',
+        'console_no_output' => 'Kommandon skickas till servern, men den här värden returnerar ingen konsolutdata.',
         'start' => 'Starta',
         'stop' => 'Stoppa',
         'restart' => 'Starta om',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'Panelen beviljade inte konsolåtkomst (websocket)',
             'server_not_found' => 'Panelen kunde inte hitta servern via dess identifierare',
             'bad_signal' => 'Ogiltig strömsignal',
+            'restart_unsupported' => 'Den här värden kan inte starta om en server via sitt API. Stoppa servern och starta den sedan igen.',
             'command_required' => 'Ange ett kommando',
             'unknown_provider' => 'Okänd anslutningsleverantör: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Servertoken',
             'hint' => 'Klistra in serverns API-token från din MyArena.ru-kontrollpanel (avsnittet "Server API"). En token motsvarar en spelserver.',
+        ],
+        'cshost' => [
+            'desc' => 'Servertoken',
+            'hint' => 'Klistra in serverns API v2-token från ditt CSHOST-konto. En token motsvarar en spelserver.',
         ],
         'gameap' => [
             'desc' => 'Panel-URL och token',

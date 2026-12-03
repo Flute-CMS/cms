@@ -6,6 +6,7 @@ namespace Flute\Core\Modules\Auth\Controllers;
 
 use Flute\Core\Exceptions\ConsentRequiredException;
 use Flute\Core\Exceptions\NeedRegistrationException;
+use Flute\Core\Exceptions\SocialBindException;
 use Flute\Core\Exceptions\SocialNotFoundException;
 use Flute\Core\Exceptions\TwoFactorRequiredException;
 use Flute\Core\Exceptions\UserNotFoundException;
@@ -13,10 +14,14 @@ use Flute\Core\Http\CspNonce;
 use Flute\Core\Modules\Auth\Events\SocialLoggedInEvent;
 use Flute\Core\Modules\Auth\Wire\LoginFlow;
 use Flute\Core\Router\Annotations\Get;
+use Flute\Core\Router\Annotations\Post;
 use Flute\Core\Router\Middlewares\BanCheckMiddleware;
 use Flute\Core\Services\TwoFactorService;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
+use Hybridauth\Exception\AuthorizationDeniedException;
+use Hybridauth\Exception\InvalidAuthorizationCodeException;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
@@ -94,6 +99,18 @@ class SocialAuthController extends BaseController
             return $this->socialError(__('auth.errors.user_not_found'), $request);
         } catch (SocialNotFoundException $e) {
             return $this->socialError(__('auth.errors.social_not_found'), $request);
+        } catch (SocialBindException $e) {
+            return $this->socialError($e->getMessage(), $request);
+        } catch (AuthorizationDeniedException) {
+            // The user cancelled on the provider's page: nothing failed, so no error and no log.
+            $back = user()->isLoggedIn() ? '/profile/settings?tab=social' : route('login');
+
+            return $this->popupGoTo((string) url($back));
+        } catch (InvalidAuthorizationCodeException $e) {
+            // The provider sent ?error= back (invalid_scope, unauthorized_client…): the app is misconfigured.
+            logs()->warning($e->getMessage());
+
+            return $this->socialError(__('auth.errors.social_misconfigured'), $request);
         } catch (Throwable $e) {
             logs()->error($e);
 
@@ -103,6 +120,26 @@ class SocialAuthController extends BaseController
 
             return $this->socialError(__('auth.errors.unknown'), $request);
         }
+    }
+
+    /**
+     * A provider in form_post mode (Apple) answers with a cross-site POST. It carries no SameSite=Lax
+     * session cookie, so no OAuth state: turn it into a top-level GET, which does. Nothing here may
+     * touch the session, or this response would set a fresh cookie over the real one.
+     */
+    #[Post('/social/{provider}', name: 'auth.social.form_post', withoutMiddleware: ['csrf'])]
+    #[Post('/profile/social/bind/{provider}', name: 'profile.social.bind.form_post', withoutMiddleware: ['csrf'])]
+    public function relayFormPost(FluteRequest $request): Response
+    {
+        $fields = array_filter(
+            array_intersect_key($request->request->all(), array_flip(['code', 'state', 'error', 'user'])),
+            is_string(...),
+        );
+
+        // Like the other popup answers: a stricter policy on any hop would cut the popup off from its opener.
+        return new RedirectResponse(strtok($request->getRequestUri(), '?') . '?' . http_build_query($fields), 303, [
+            'Cross-Origin-Opener-Policy' => 'unsafe-none',
+        ]);
     }
 
     private function popupSuccess(string $fallbackUrl): Response

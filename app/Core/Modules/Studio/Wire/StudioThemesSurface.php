@@ -41,10 +41,12 @@ final class StudioThemesSurface implements StaffSurface
     public function actions(PageContext $context): ActionRegistry
     {
         return (new ActionRegistry())
-            ->register(ActionDescriptor::make('state')->handler(fn(PageContext $ctx) => $this->state(
-                trim((string) $ctx->input('run', '')),
-                trim((string) $ctx->input('theme', '')),
-            )))
+            ->register(ActionDescriptor::make('state')
+                ->readOnly()
+                ->handler(fn(PageContext $ctx) => $this->state(
+                    trim((string) $ctx->input('run', '')),
+                    trim((string) $ctx->input('theme', '')),
+                )))
             ->register(ActionDescriptor::make('preview')->handler(fn(PageContext $ctx) => $this->preview($ctx)))
             // The publish dialog asks before it publishes anything: same right and sudo as the switch itself,
             // so a refused check or a cancelled prompt stops the whole step with nothing changed.

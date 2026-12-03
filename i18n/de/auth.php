@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'Benutzer nicht gefunden',
         'social_not_found' => 'Soziales Netzwerk nicht gefunden',
+        'youtube_no_channel' => 'Dieses Google-Konto hat keinen YouTube-Kanal. Erstellen Sie einen Kanal auf YouTube oder melden Sie sich mit einem anderen Konto an.',
         'unknown' => 'Unbekannter Fehler',
         'social_binded' => 'Dieses soziale Netzwerk ist bereits mit einem anderen Konto verknüpft.',
+        'social_misconfigured' => 'Die Anmeldung über diesen Dienst ist auf dieser Website falsch eingerichtet. Bitte informieren Sie den Website-Administrator.',
     ],
     'two_factor' => [
         'title' => 'Zwei-Faktor-Authentifizierung',

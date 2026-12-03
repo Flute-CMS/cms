@@ -113,6 +113,20 @@ final class PlayerService
         return $this->resolveIdentity($ref)?->player;
     }
 
+    /** The player still carrying the account's old name took it at link time, so it follows the rename; a name of its own stays. */
+    public function accountRenamed(User $user, string $previous): void
+    {
+        if ($previous === $user->name) {
+            return;
+        }
+
+        $player = $this->resolvePlayer(new IdentityRef(PlayerIdentity::TYPE_USER, (string) $user->id));
+        if ($player instanceof Player && $player->name === $previous) {
+            $player->name = $user->name;
+            $player->saveOrFail();
+        }
+    }
+
     /**
      * @param array<array-key, IdentityRef> $refs
      * @return array<array-key, ?Player>

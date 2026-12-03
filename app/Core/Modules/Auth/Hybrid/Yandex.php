@@ -26,9 +26,7 @@ class Yandex extends OAuth2
 
     protected $accessTokenUrl = 'https://oauth.yandex.ru/token';
 
-    protected $apiDocumentation = 'https://yandex.ru/dev/id/doc/dg/concepts/about.html';
-
-    protected $accessTokenName = 'oauth_token';
+    protected $apiDocumentation = 'https://yandex.ru/dev/id/doc/ru/user-information';
 
     public function getUserProfile()
     {
@@ -61,20 +59,15 @@ class Yandex extends OAuth2
             $userProfile->gender = 'female';
         }
 
+        // Yandex fills unknown parts of the date with zeros (0000-12-23).
         $birthday = $data->get('birthday');
-        if ($birthday) {
-            $parts = explode('-', $birthday);
-            if (count($parts) === 3) {
-                $userProfile->birthYear = (int) $parts[0];
-                $userProfile->birthMonth = (int) $parts[1];
-                $userProfile->birthDay = (int) $parts[2];
-            }
+        if (is_string($birthday) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $birthday, $parts) === 1) {
+            $userProfile->birthYear = (int) $parts[1] ?: null;
+            $userProfile->birthMonth = (int) $parts[2] ?: null;
+            $userProfile->birthDay = (int) $parts[3] ?: null;
         }
 
-        $login = $data->get('login');
-        if ($login) {
-            $userProfile->profileURL = 'https://yandex.ru/user/' . $login;
-        }
+        // Yandex ID has no public profile page, so there is no profile link.
 
         return $userProfile;
     }
@@ -85,6 +78,11 @@ class Yandex extends OAuth2
 
         $this->tokenExchangeHeaders = [
             'Content-Type' => 'application/x-www-form-urlencoded',
+        ];
+
+        // login.yandex.ru/info takes the token as "OAuth <token>", not "Bearer".
+        $this->apiRequestHeaders = [
+            'Authorization' => 'OAuth ' . $this->getStoredData('access_token'),
         ];
     }
 }

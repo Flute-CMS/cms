@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => '用户不存在',
         'social_not_found' => '社交网络不存在',
+        'youtube_no_channel' => '此 Google 账户没有 YouTube 频道。请在 YouTube 上创建频道，或使用其他账户登录。',
         'unknown' => '未知错误',
         'social_binded' => '该社交网络已关联到其他账户。',
+        'social_misconfigured' => '本站点对此服务的登录配置有误。请告知站点管理员。',
     ],
     'two_factor' => [
         'title' => '双重验证',

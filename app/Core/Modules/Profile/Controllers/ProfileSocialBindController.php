@@ -14,6 +14,8 @@ use Flute\Core\Router\Annotations\Route;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Support\LocalReturn;
+use Hybridauth\Exception\AuthorizationDeniedException;
+use Hybridauth\Exception\InvalidAuthorizationCodeException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -37,6 +39,26 @@ class ProfileSocialBindController extends BaseController
             return $this->socialError(__('auth.errors.social_not_found'));
         } catch (SocialBindException $e) {
             return $this->socialError($e->getMessage());
+        } catch (AuthorizationDeniedException) {
+            // The user cancelled on the provider's page: close the window, there is nothing to report.
+            $back = json_encode(
+                redirect('/profile/settings?tab=social')->getTargetUrl(),
+                JSON_UNESCAPED_SLASHES | JSON_HEX_TAG,
+            );
+
+            return response()->make(
+                '<script'
+                . CspNonce::attribute()
+                . '>if (window.opener) { window.close(); } else { window.location = '
+                . $back
+                . '; }</script>',
+                200,
+                ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
+            );
+        } catch (InvalidAuthorizationCodeException $e) {
+            logs()->warning($e->getMessage());
+
+            return $this->socialError(__('auth.errors.social_misconfigured'));
         } catch (Throwable $e) {
             logs()->error($e);
 

@@ -13,8 +13,7 @@ use Hybridauth\User;
 /**
  * VK ID OAuth 2.1 provider adapter.
  *
- * Uses the new VK ID authorization endpoints (id.vk.ru) with mandatory PKCE.
- * Old oauth.vk.com / api.vk.com flow is deprecated and no longer supported by VK.
+ * VK ID endpoints (id.vk.ru) with mandatory PKCE; the old oauth.vk.com flow is closed to new apps.
  *
  * @see https://id.vk.com/about/business/go/docs/ru/vkid/latest/vk-id/connection/api-description
  */
@@ -36,7 +35,7 @@ class Vkontakte extends OAuth2
     {
         parent::initialize();
 
-        $this->scope = $this->config->exists('scope') ? $this->config->get('scope') : $this->scope;
+        $this->scope = $this->scopeFromConfig();
 
         // initialize() runs on BOTH OAuth legs (the adapter constructor calls
         // it). Regenerating here would overwrite the begin-leg state/verifier
@@ -71,6 +70,12 @@ class Vkontakte extends OAuth2
             'state' => $state,
         ];
 
+        // A confidential VK ID app refuses the exchange without its service key.
+        $serviceToken = $this->config->get('service_token');
+        if (is_string($serviceToken) && trim($serviceToken) !== '') {
+            $this->tokenExchangeParameters['service_token'] = trim($serviceToken);
+        }
+
         $this->tokenExchangeHeaders = [
             'Content-Type' => 'application/x-www-form-urlencoded',
         ];
@@ -83,6 +88,16 @@ class Vkontakte extends OAuth2
         $state = $this->filterInput($inputType, 'state');
         $code = $this->filterInput($inputType, 'code');
         $deviceId = $this->filterInput($inputType, 'device_id');
+
+        $error = $this->filterInput($inputType, 'error');
+        if ($error) {
+            throw new InvalidAccessTokenException(
+                'Provider returned an error: '
+                . $error
+                . ' — '
+                . ( $this->filterInput($inputType, 'error_description') ?: 'Unknown error' ),
+            );
+        }
 
         if ($this->supportRequestState && ( !$state || $this->getStoredData('authorization_state') !== $state )) {
             $this->deleteStoredData('authorization_state');
@@ -235,7 +250,7 @@ class Vkontakte extends OAuth2
             . $this->providerId);
         }
 
-        $this->scope = $this->config->exists('scope') ? $this->config->get('scope') : $this->scope;
+        $this->scope = $this->scopeFromConfig();
 
         if ($this->config->exists('tokens')) {
             $this->setAccessToken($this->config->get('tokens'));
@@ -247,6 +262,15 @@ class Vkontakte extends OAuth2
 
         $this->setCallback($this->config->get('callback'));
         $this->setApiEndpoints($this->config->get('endpoints'));
+    }
+
+    /** Old VK OAuth settings kept comma-separated scopes; VK ID wants spaces, and an empty one means the default. */
+    private function scopeFromConfig(): string
+    {
+        $scope = $this->config->get('scope');
+        $scope = is_string($scope) ? trim((string) preg_replace('/[\s,]+/', ' ', $scope)) : '';
+
+        return $scope !== '' ? $scope : 'vkid.personal_info email';
     }
 
     private function generateCodeVerifier(): string

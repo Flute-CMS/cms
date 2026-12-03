@@ -20,6 +20,7 @@ return array(
     'steam_api' => '',
     'steam_api_keys' => [],
     'change_theme' => true,
+    'demo' => false,
     'default_theme' => 'dark',
     'debug_ips' => array(),
     'development_mode' => false,

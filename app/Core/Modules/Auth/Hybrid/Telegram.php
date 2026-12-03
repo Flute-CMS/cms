@@ -59,8 +59,8 @@ class Telegram extends OAuth2
 
         if (empty($userProfile->displayName)) {
             $parts = array_filter([
-                $claims['first_name'] ?? null,
-                $claims['last_name'] ?? null,
+                $claims['given_name'] ?? null,
+                $claims['family_name'] ?? null,
             ]);
             $userProfile->displayName = implode(' ', $parts) ?: $username;
         }
@@ -68,8 +68,8 @@ class Telegram extends OAuth2
         $userProfile->data = [
             'telegram_id' => $claims['id'] ?? null,
             'username' => $username,
-            'first_name' => $claims['first_name'] ?? null,
-            'last_name' => $claims['last_name'] ?? null,
+            'first_name' => $claims['given_name'] ?? null,
+            'last_name' => $claims['family_name'] ?? null,
         ];
 
         return $userProfile;
@@ -94,7 +94,7 @@ class Telegram extends OAuth2
             'Authorization' => 'Basic ' . base64_encode($this->clientId . ':' . $this->clientSecret),
         ];
 
-        unset($this->tokenExchangeParameters['client_id'], $this->tokenExchangeParameters['client_secret']);
+        unset($this->tokenExchangeParameters['client_secret']);
     }
 
     protected function exchangeCodeForAccessToken($code)

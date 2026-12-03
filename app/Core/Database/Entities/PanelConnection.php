@@ -23,6 +23,8 @@ class PanelConnection extends ActiveRecord
 
     public const TYPE_MYARENA = 'myarena';
 
+    public const TYPE_CSHOST = 'cshost';
+
     public const TYPE_GAMEAP = 'gameap';
 
     public const TYPE_MULTICRAFT = 'multicraft';
@@ -77,9 +79,10 @@ class PanelConnection extends ActiveRecord
         return rtrim(trim($this->url), '/');
     }
 
-    public function isMyArena(): bool
+    /** A hosting token addresses one server and the host has no panel page to link to. */
+    public function isHostingToken(): bool
     {
-        return $this->type === self::TYPE_MYARENA;
+        return in_array($this->type, [self::TYPE_MYARENA, self::TYPE_CSHOST], true);
     }
 
     public function isBroken(): bool

@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Ligar um painel ou alojamento',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: importa servidores em poucos cliques, com monitorização em tempo real e uma consola sem RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: importa servidores em poucos cliques, com monitorização em tempo real e uma consola sem RCON.',
         'manage' => 'Painéis',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Enviar',
         'command_sent' => 'Comando entregue à consola do servidor',
         'power_sent' => 'Sinal %signal% enviado',
+        'console_no_output' => 'Os comandos são enviados para o servidor, mas este alojamento não devolve a saída da consola.',
         'start' => 'Iniciar',
         'stop' => 'Parar',
         'restart' => 'Reiniciar',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'O painel não concedeu acesso à consola (websocket)',
             'server_not_found' => 'O painel não encontrou o servidor pelo seu identificador',
             'bad_signal' => 'Sinal de energia inválido',
+            'restart_unsupported' => 'Este alojamento não consegue reiniciar um servidor através da sua API. Pare o servidor e inicie-o novamente.',
             'command_required' => 'Introduz um comando',
             'unknown_provider' => 'Fornecedor de ligação desconhecido: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Token do servidor',
             'hint' => 'Cola o token da API do servidor do teu painel de controlo MyArena.ru (secção "Server API"). Um token corresponde a um servidor de jogo.',
+        ],
+        'cshost' => [
+            'desc' => 'Token do servidor',
+            'hint' => 'Cole o token da API v2 do servidor da sua conta CSHOST. Um token corresponde a um servidor de jogo.',
         ],
         'gameap' => [
             'desc' => 'URL do painel e token',

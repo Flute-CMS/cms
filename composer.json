@@ -129,8 +129,20 @@
 			"app/Modules/*/Tests/",
 			"app/Modules/*/tests/",
 			"vendor/hybridauth/hybridauth/src/HttpClient/Curl.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Apple.php",
 			"vendor/hybridauth/hybridauth/src/Provider/Discord.php",
-			"vendor/hybridauth/hybridauth/src/Provider/Telegram.php"
+			"vendor/hybridauth/hybridauth/src/Provider/Facebook.php",
+			"vendor/hybridauth/hybridauth/src/Provider/GitHub.php",
+			"vendor/hybridauth/hybridauth/src/Provider/GitLab.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Google.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Instagram.php",
+			"vendor/hybridauth/hybridauth/src/Provider/LinkedIn.php",
+			"vendor/hybridauth/hybridauth/src/Provider/LinkedInOpenID.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Reddit.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Spotify.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Telegram.php",
+			"vendor/hybridauth/hybridauth/src/Provider/TwitchTV.php",
+			"vendor/hybridauth/hybridauth/src/Provider/Yahoo.php"
 		]
 	},
 	"autoload-dev": {

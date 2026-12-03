@@ -191,29 +191,32 @@ class AdminPanel
             return;
         }
 
-        Router::macro('page', static fn($url, $pageClass) => router()->any($url, static function () use ($pageClass) {
-            $request = request();
-            $page = app($pageClass);
-            $context = \Flute\Admin\UI\Support\AdminUI::context();
+        Router::macro('page', static fn($url, $pageClass) => router()
+            ->any($url, static function () use ($pageClass) {
+                $request = request();
+                $page = app($pageClass);
+                $context = \Flute\Admin\UI\Support\AdminUI::context();
 
-            $action = $request->input('_action');
-            $fragment = $request->input('_fragment');
-            $isPost = $request->getMethod() === 'POST';
+                $action = $request->input('_action');
+                $fragment = $request->input('_fragment');
+                $isPost = $request->getMethod() === 'POST';
 
-            if (!empty($action) && !$isPost) {
-                return response()->error(405, __('def.unknown_error'));
-            }
+                if (!empty($action) && !$isPost) {
+                    return response()->error(405, __('def.unknown_error'));
+                }
 
-            if ($isPost && !empty($action)) {
-                return app(\Flute\Admin\UI\Routing\ActionController::class)->dispatch($page, $context);
-            }
+                if ($isPost && !empty($action)) {
+                    return app(\Flute\Admin\UI\Routing\ActionController::class)->dispatch($page, $context);
+                }
 
-            if (!empty($fragment)) {
-                return app(\Flute\Admin\UI\Routing\FragmentController::class)->show($page, $context);
-            }
+                if (!empty($fragment)) {
+                    return app(\Flute\Admin\UI\Routing\FragmentController::class)->show($page, $context);
+                }
 
-            return app(\Flute\Admin\UI\Routing\PageController::class)->show($page, $context);
-        })->middleware(['can:admin', 'csrf']));
+                return app(\Flute\Admin\UI\Routing\PageController::class)->show($page, $context);
+            })
+            ->middleware(['can:admin', 'csrf'])
+            ->defaults(\Flute\Core\Http\WriteGuard::ACTION_ROUTE, true));
     }
 
     public function loadComponents(): void

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
 use Exception;
+use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Resilience\ProxyUrl;
 
 trait HandlesProviderSettings
@@ -13,8 +14,25 @@ trait HandlesProviderSettings
     {
         $settings['keys'] = $this->mapProviderKeys($providerKey, $settings['keys'] ?? []);
 
+        // The settings form saves an untouched scope field as '', which Hybridauth would send as no scope at all.
+        if (is_string($settings['scope'] ?? null) && trim($settings['scope']) === '') {
+            unset($settings['scope']);
+        }
+
+        // Sign-in needs the profile only; the vendor default also asks for the mailbox contacts.
+        if ($providerKey === 'MicrosoftGraph') {
+            $settings['scope'] ??= 'openid profile email offline_access User.Read';
+        }
+
         if ($providerKey === 'Vkontakte') {
             $settings['scope'] ??= 'vkid.personal_info email';
+        }
+
+        // X turned OAuth 1.0a off for new apps: a row saved with OAuth 2.0 keys (version 2) goes through
+        // the X adapter, older rows keep their API Key and OAuth 1.0a under the same key and links.
+        if ($providerKey === 'Twitter' && (string) ( $settings['version'] ?? '' ) === '2') {
+            $settings['adapter'] = \Hybridauth\Provider\X::class;
+            $settings['scope'] ??= 'tweet.read users.read users.email';
         }
 
         if ($providerKey === 'Telegram' && empty($settings['proxy'])) {
@@ -30,6 +48,24 @@ trait HandlesProviderSettings
         unset($settings['proxy']);
 
         return $settings;
+    }
+
+    /**
+     * YouTube runs on a Google OAuth client: without keys of its own it signs in with the Google method's keys.
+     *
+     * @param array<string, mixed> $provider
+     * @return array<string, mixed>
+     */
+    private function withGoogleKeysForYouTube(string $adapter, array $provider): array
+    {
+        if ($adapter !== 'YouTube' || !empty($provider['keys']['id'])) {
+            return $provider;
+        }
+
+        $google = SocialNetwork::findOne(['key' => 'Google'])?->getSettings() ?? [];
+        $provider['keys'] = ['id' => $google['id'] ?? '', 'secret' => $google['secret'] ?? ''];
+
+        return $provider;
     }
 
     private function normalizeProviderName(string $providerName): string

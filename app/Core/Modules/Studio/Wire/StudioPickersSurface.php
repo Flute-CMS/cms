@@ -44,13 +44,14 @@ final class StudioPickersSurface implements StaffSurface
     public function actions(PageContext $context): ActionRegistry
     {
         return (new ActionRegistry())
-            ->register(ActionDescriptor::make('icons')->handler(fn(PageContext $ctx) => $this->emit(
-                'icons',
-                $this->catalog->icons($this->text($ctx, 'q')),
-            )))
-            ->register(ActionDescriptor::make('links')->handler(fn(PageContext $ctx) => $this->emit('links', [
-                'groups' => PickerCatalog::links(self::pages(), self::menu(), $this->text($ctx, 'q')),
-            ])))
+            ->register(ActionDescriptor::make('icons')
+                ->readOnly()
+                ->handler(fn(PageContext $ctx) => $this->emit('icons', $this->catalog->icons($this->text($ctx, 'q')))))
+            ->register(ActionDescriptor::make('links')
+                ->readOnly()
+                ->handler(fn(PageContext $ctx) => $this->emit('links', [
+                    'groups' => PickerCatalog::links(self::pages(), self::menu(), $this->text($ctx, 'q')),
+                ])))
             ->register(ActionDescriptor::make('servers')
                 ->readOnly()
                 ->handler(fn(PageContext $ctx) => $this->emit('servers', [

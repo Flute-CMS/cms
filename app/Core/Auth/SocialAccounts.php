@@ -13,6 +13,22 @@ use Flute\Core\Database\Entities\UserSocialNetwork;
  */
 final class SocialAccounts
 {
+    /** Keys older sites saved for a network under its Hybridauth adapter name => the key it goes by now. */
+    private const ALIASES = ['TwitchTV' => 'Twitch', 'LinkedInOpenID' => 'LinkedIn'];
+
+    public static function canonical(string $key): string
+    {
+        return self::ALIASES[$key] ?? $key;
+    }
+
+    /** @return list<string> every key the network may be saved under */
+    public static function storedKeys(string $provider): array
+    {
+        $provider = self::canonical($provider);
+
+        return [$provider, ...array_keys(self::ALIASES, $provider, true)];
+    }
+
     /** The site account that linked this external id; temporary accounts do not count. */
     public function userBy(string $provider, string $externalId): ?User
     {
@@ -23,7 +39,8 @@ final class SocialAccounts
         $link = UserSocialNetwork::query()
             ->load('user')
             ->where('user.isTemporary', false)
-            ->where(['socialNetwork.key' => $provider, 'value' => $externalId])
+            ->where('socialNetwork.key', 'IN', new Parameter(self::storedKeys($provider)))
+            ->where('value', $externalId)
             ->fetchOne();
 
         return $link instanceof UserSocialNetwork ? $link->user : null;
@@ -49,7 +66,7 @@ final class SocialAccounts
 
         $links = UserSocialNetwork::query()
             ->load('user')
-            ->where('socialNetwork.key', $provider)
+            ->where('socialNetwork.key', 'IN', new Parameter(self::storedKeys($provider)))
             ->where('user.id', 'IN', new Parameter($userIds))
             ->fetchAll();
 

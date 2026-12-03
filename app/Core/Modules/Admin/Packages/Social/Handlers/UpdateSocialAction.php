@@ -57,6 +57,9 @@ final class UpdateSocialAction
         $social->cooldownTime = max(0, (int) $ctx->input('cooldown_time', 0));
         // Provider keys the form does not draw (fields, display, version) stay as stored; what was posted wins.
         $stored = $social->settings;
+        if ($catalog->switchesToOAuth2($social->key, $stored, (string) ( $settings['keys']['id'] ?? '' ))) {
+            $settings['version'] = '2';
+        }
         $settings['keys'] = array_replace(is_array($stored['keys'] ?? null) ? $stored['keys'] : [], $settings['keys']);
         $social->settings = array_replace($stored, $settings);
 

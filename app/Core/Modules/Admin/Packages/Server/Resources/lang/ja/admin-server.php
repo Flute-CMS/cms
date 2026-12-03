@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'パネルまたはホスティングを接続',
-        'desc' => 'Pterodactyl、Pelican、GameAP、Multicraft、PufferPanel、AMP、Nitrado、MyArena：数クリックでサーバーをインポート。ライブ監視とRCON不要のコンソールを利用できます。',
+        'desc' => 'Pterodactyl、Pelican、GameAP、Multicraft、PufferPanel、AMP、Nitrado、MyArena、CSHOST：数クリックでサーバーをインポート。ライブ監視とRCON不要のコンソールを利用できます。',
         'manage' => 'パネル',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => '送信',
         'command_sent' => 'コマンドをサーバーコンソールに送信しました',
         'power_sent' => 'シグナル%signal%を送信しました',
+        'console_no_output' => 'コマンドはサーバーに送信されますが、このホストはコンソール出力を返しません。',
         'start' => '起動',
         'stop' => '停止',
         'restart' => '再起動',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'パネルがコンソール（websocket）アクセスを許可しませんでした',
             'server_not_found' => 'パネルが識別子からサーバーを見つけられませんでした',
             'bad_signal' => '無効な電源シグナルです',
+            'restart_unsupported' => 'このホストは API 経由でサーバーを再起動できません。サーバーを停止してから、もう一度起動してください。',
             'command_required' => 'コマンドを入力してください',
             'unknown_provider' => '不明な接続プロバイダー: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'サーバートークン',
             'hint' => 'MyArena.ruコントロールパネルの「サーバーAPI」セクションにあるサーバーAPIトークンを貼り付けてください。1つのトークンが1つのゲームサーバーに対応します。',
+        ],
+        'cshost' => [
+            'desc' => 'サーバートークン',
+            'hint' => 'CSHOST アカウントのサーバー API v2 トークンを貼り付けてください。1 つのトークンは 1 つのゲームサーバーに対応します。',
         ],
         'gameap' => [
             'desc' => 'パネルURLとトークン',

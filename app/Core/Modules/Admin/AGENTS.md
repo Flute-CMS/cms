@@ -91,7 +91,7 @@ Registered by name in `ActionRegistry`, resolved by `ActionExecutor`. Handler is
 | `event(name, payload)` | Arbitrary HX-Trigger | Package-local JS hooks |
 | `redirect(url)` / `location(url)` | Full page / in-admin nav (sanitized) | Screen changes identity |
 | `withDedicatedAudit()` | Suppress the generic audit hook | Handler recorded the change some other way than `AuditLogService` (a row written through it already suppresses the generic one) |
-| `ActionDescriptor::readOnly()` | No generic audit row for this action | It changes nothing: a lookup, a lint, a picker's list, a preview payload |
+| `ActionDescriptor::readOnly()` | No generic audit row for this action; a `WriteGuard` refusal (read-only site) lets it through | It changes nothing: a lookup, a lint, a picker's list, a preview payload |
 
 - The generic `admin.action.<name>` row is for staff: on an admin screen every mutating action leaves one, on a wire surface (visitors act there too) only an action that declares `authorize()` or `requiresElevation()`, unless the surface is a `Wire\Contracts\StaffSurface` (reached by staff only, like Studio): then every mutating action does. The journal shows such a row as "Screen operation", so an action worth reading records its own event with a target.
 - An audit target of a module, `owner_kind #id`, is named in the journal by its i18n key `owner.journal.kind`; the owner may take several words (`owner_kind_part` is `owner_kind.journal.part`), the shortest owner that has the key wins, and a target that is the whole name (`kind #id`) is `kind.journal.kind`. The domain may be the plural (`owners.journal.kind`, `-es` for a name like `box`). Without the key the raw kind shows.

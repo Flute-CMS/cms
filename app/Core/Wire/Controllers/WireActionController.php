@@ -10,6 +10,7 @@ use Flute\Admin\UI\Action\ActionUnauthorizedException;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Authorization\ElevationService;
 use Flute\Core\Exceptions\ElevationRequiredException;
+use Flute\Core\Http\WriteGuard;
 use Flute\Core\Router\Annotations\Route;
 use Flute\Core\Router\Middlewares\BanCheckMiddleware;
 use Flute\Core\Support\BaseController;
@@ -43,6 +44,7 @@ final class WireActionController extends BaseController
         methods: ['POST'],
         name: 'wire.action',
         middleware: ['web', 'ban.check:' . BanCheckMiddleware::SURFACE],
+        defaults: [WriteGuard::ACTION_ROUTE => true],
     )]
     public function dispatch(): Response
     {

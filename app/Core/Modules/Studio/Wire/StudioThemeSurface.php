@@ -67,7 +67,9 @@ final class StudioThemeSurface implements StaffSurface
             ->register(ActionDescriptor::make('delete-font')
                 ->authorize('sections.theme')
                 ->handler(fn(PageContext $ctx) => $this->deleteFont($ctx)))
-            ->register(ActionDescriptor::make('state')->handler(fn() => $this->state()));
+            ->register(ActionDescriptor::make('state')
+                ->readOnly()
+                ->handler(fn() => $this->state()));
     }
 
     public function renderFragment(string $fragmentId, PageContext $context): ?string

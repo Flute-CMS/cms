@@ -89,6 +89,7 @@ class ThemeManager
         $preview = ThemePreview::resolve(
             (string) $this->currentTheme,
             fn(string $key): bool => isset($this->themesData[$key]),
+            fn(string $key): bool => $this->installedThemes->has($key) || $this->disabledThemes->has($key),
         );
 
         if ($preview !== null) {

@@ -55,10 +55,9 @@ final class StudioCheckSurface implements StaffSurface
     {
         return (new ActionRegistry())
             // `checks`: only these keys. The publish dialog asks for the checks named like the layers it lists.
-            ->register(ActionDescriptor::make('state')->handler(fn(PageContext $ctx) => $this->state(
-                'ok',
-                self::keys($ctx->input('checks', [])),
-            )))
+            ->register(ActionDescriptor::make('state')
+                ->readOnly()
+                ->handler(fn(PageContext $ctx) => $this->state('ok', self::keys($ctx->input('checks', [])))))
             ->register(ActionDescriptor::make('fix')->handler(fn(PageContext $ctx) => $this->fix($ctx)));
     }
 

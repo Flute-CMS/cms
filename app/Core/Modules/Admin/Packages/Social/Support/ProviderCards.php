@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Social\Support;
 
+use Flute\Core\Auth\SocialAccounts;
 use Flute\Core\Database\Entities\SocialNetwork;
 
 /**
@@ -28,7 +29,15 @@ final class ProviderCards
             $byKey[$key] = $social;
         }
 
-        $keys = array_values(array_unique(array_merge(array_keys($catalog->featured), array_keys($byKey))));
+        $featured = array_keys($catalog->featured);
+        // A row saved under an older key (TwitchTV) is its network's card: no second, empty one beside it.
+        foreach (array_keys($byKey) as $stored) {
+            $network = SocialAccounts::canonical($stored);
+            if ($network !== $stored) {
+                $featured = array_diff($featured, [$network]);
+            }
+        }
+        $keys = array_values(array_unique(array_merge($featured, array_keys($byKey))));
 
         $rows = [];
         foreach ($keys as $key) {
@@ -38,16 +47,16 @@ final class ProviderCards
                 'key' => $key,
                 'label' => $catalog->labelFor($key),
                 'icon' => $social !== null && $social->icon !== '' ? $social->icon : $catalog->iconFor($key),
-                'state' => self::state($key, $social),
+                'state' => self::state($key, $social, $catalog),
                 'id' => $social?->id,
-                'console' => $catalog->featured[$key] ?? null,
+                'console' => $catalog->consoleFor(SocialAccounts::canonical($key)),
             ];
         }
 
         return $rows;
     }
 
-    private static function state(string $key, ?SocialNetwork $social): string
+    private static function state(string $key, ?SocialNetwork $social, SocialDriverCatalog $catalog): string
     {
         $steamKey = trim((string) config('app.steam_api', ''));
 
@@ -57,7 +66,7 @@ final class ProviderCards
 
         $hasCredentials = $key === 'Steam'
             ? $steamKey !== ''
-            : trim((string) ( $social->getSettings()['id'] ?? '' )) !== '';
+            : trim((string) ( $social->getSettings()['id'] ?? '' )) !== '' || $catalog->borrowsGoogleKeys($key);
 
         if (!$hasCredentials) {
             return 'needs_key';

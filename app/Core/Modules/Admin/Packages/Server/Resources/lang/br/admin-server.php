@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Conecte um painel ou hospedagem',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: importe servidores em poucos cliques, com monitoramento ao vivo e console sem RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: importe servidores em poucos cliques, com monitoramento ao vivo e console sem RCON.',
         'manage' => 'Painéis',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Enviar',
         'command_sent' => 'Comando entregue ao console do servidor',
         'power_sent' => 'Sinal %signal% enviado',
+        'console_no_output' => 'Os comandos vão para o servidor, mas esta hospedagem não devolve a saída do console.',
         'start' => 'Iniciar',
         'stop' => 'Parar',
         'restart' => 'Reiniciar',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'O painel não concedeu acesso ao console (websocket)',
             'server_not_found' => 'O painel não encontrou o servidor pelo identificador',
             'bad_signal' => 'Sinal de energia inválido',
+            'restart_unsupported' => 'Esta hospedagem não consegue reiniciar um servidor pela própria API. Pare o servidor e inicie-o novamente.',
             'command_required' => 'Digite um comando',
             'unknown_provider' => 'Provedor de conexão desconhecido: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Token do servidor',
             'hint' => 'Cole o token da API do servidor do seu painel de controle MyArena.ru (seção "API do servidor"). Um token corresponde a um servidor de jogo.',
+        ],
+        'cshost' => [
+            'desc' => 'Token do servidor',
+            'hint' => 'Cole o token da API v2 do servidor da sua conta CSHOST. Um token corresponde a um servidor de jogo.',
         ],
         'gameap' => [
             'desc' => 'URL do painel e token',

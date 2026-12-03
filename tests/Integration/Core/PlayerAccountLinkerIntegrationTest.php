@@ -94,6 +94,43 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
         }
     }
 
+    public function test_a_renamed_account_renames_the_player_still_carrying_its_old_name(): void
+    {
+        $app = $this->bootApp();
+        $app->get(DatabaseConnection::class)->getOrm();
+        $players = $app->get(PlayerService::class);
+
+        $user = new User();
+        $user->name = 'PHPUnit Rename Old';
+        $user->save();
+        $ref = new IdentityRef(PlayerIdentity::TYPE_USER, (string) $user->id);
+
+        try {
+            $player = $players->findOrCreate($ref, $user->name);
+            $user->name = 'PHPUnit Rename New';
+            $user->save();
+            $players->accountRenamed($user, 'PHPUnit Rename Old');
+            self::assertSame('PHPUnit Rename New', Player::findByPK($player?->id)?->name);
+
+            $player->name = 'In game';
+            $player->save();
+            $user->name = 'PHPUnit Rename Third';
+            $players->accountRenamed($user, 'PHPUnit Rename New');
+            self::assertSame('In game', Player::findByPK($player->id)?->name, 'a name of its own stays');
+        } finally {
+            $identity = PlayerIdentity::findOne([
+                'type' => PlayerIdentity::TYPE_USER,
+                'externalRef' => (string) $user->id,
+            ]);
+            if ($identity instanceof PlayerIdentity) {
+                $playerId = $identity->player->id;
+                db()->delete('player_identities', ['player_id' => $playerId])->run();
+                db()->delete('players', ['id' => $playerId])->run();
+            }
+            db()->delete('users', ['id' => $user->id])->run();
+        }
+    }
+
     public function test_registration_links_the_account_to_a_player_once(): void
     {
         $app = $this->bootApp();

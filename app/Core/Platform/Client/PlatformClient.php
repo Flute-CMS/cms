@@ -261,6 +261,23 @@ final class PlatformClient
         return $size === false ? 0 : $size;
     }
 
+    /** One finished engine update; best effort, so short timeouts and no retry. */
+    public function updateReport(#[\SensitiveParameter] ?string $token, array $report): void
+    {
+        $this->request(
+            'POST',
+            '/v2/core/report',
+            [
+                'json' => $report,
+                'headers' => $token === null ? $this->baseHeaders() : $this->bearerHeaders($token),
+                'connect_timeout' => 2,
+                'timeout' => 4,
+            ],
+            false,
+            false,
+        );
+    }
+
     /**
      * Engine releases newer than the installed one, newest first. Public; the token only says which rollout stage
      * the site belongs to.

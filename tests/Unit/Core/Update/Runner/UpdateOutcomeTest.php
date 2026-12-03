@@ -82,6 +82,63 @@ final class UpdateOutcomeTest extends FluteTestCase
         self::assertArrayNotHasKey('audited', FluteUpdateRunner::read($this->base));
     }
 
+    public function test_the_platform_hears_once_how_the_update_went(): void
+    {
+        $sent = new ArrayObject();
+        $send = static function (array $report) use ($sent): void {
+            $sent[] = $report;
+        };
+        $this->journal([
+            'phase' => 'done',
+            'from' => '2.0.0',
+            'to' => '2.1.0',
+            'started_at' => 100,
+            'log' => [
+                ['at' => 130, 'phase' => 'finish', 'step' => 'close', 'code' => 'ok', 'message' => ''],
+            ],
+        ]);
+
+        ( new UpdateOutcome($this->base, $this->audit(new ArrayObject()), $send) )->record();
+        ( new UpdateOutcome($this->base, $this->audit(new ArrayObject()), $send) )->record();
+
+        self::assertCount(1, $sent);
+        self::assertSame('success', $sent[0]['outcome']);
+        self::assertSame('2.0.0', $sent[0]['from']);
+        self::assertNull($sent[0]['failed_phase']);
+        self::assertSame(30_000, $sent[0]['duration_ms']);
+    }
+
+    public function test_the_report_names_where_the_update_broke(): void
+    {
+        $rolledBack = UpdateOutcome::report([
+            'phase' => 'failed',
+            'from' => '2.0.0',
+            'to' => '2.1.0',
+            'error' => ['code' => 'migration_failed', 'phase' => 'migrate', 'step' => 'migrations'],
+        ]);
+        self::assertSame(['rolled_back', 'migrate', 'migrations', 'migration_failed'], [
+            $rolledBack['outcome'] ?? null,
+            $rolledBack['failed_phase'] ?? null,
+            $rolledBack['failed_step'] ?? null,
+            $rolledBack['error_code'] ?? null,
+        ]);
+
+        $prepare = UpdateOutcome::report([
+            'phase' => 'failed',
+            'from' => '2.0.0',
+            'to' => '2.1.0',
+            'error' => ['code' => 'disk_full'],
+            'log' => [['at' => 1, 'phase' => 'backup', 'step' => 'dump', 'code' => 'disk_full', 'message' => '']],
+        ]);
+        self::assertSame(['aborted_prepare', 'backup', 'dump'], [
+            $prepare['outcome'] ?? null,
+            $prepare['failed_phase'] ?? null,
+            $prepare['failed_step'] ?? null,
+        ]);
+
+        self::assertNull(UpdateOutcome::report(['phase' => 'done', 'mode' => 'restore', 'to' => '2.0.0']));
+    }
+
     /** @param array<string, mixed> $journal */
     private function journal(array $journal): void
     {

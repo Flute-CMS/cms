@@ -49,13 +49,14 @@ Authorization never lives in the Auth module. Never add a permission check to `A
 
 ## 4. Adding a social provider
 
-1. Add the Hybridauth provider class under `Hybrid/` (namespace `Hybridauth\Provider\<Name>`), register it in `Concerns/HandlesProviderInit::initializePSR()` classmap.
+1. Add the Hybridauth provider class under `Hybrid/` (namespace `Hybridauth\Provider\<Name>`), register it in `Concerns/HandlesProviderInit::initializePSR()` classmap. A class that replaces a vendor adapter of the same name also gets the vendor file in `composer.json` `exclude-from-classmap` (then `composer dump-autoload`), or the optimized classmap keeps loading the vendor one. Only drivers go in `Hybrid/`: the admin catalog lists every PHP file there; shared helpers live in `Services/Support/` (`IdTokenJwt` checks an RS256 id_token against a JWKS and signs ES256).
 2. Persist a `SocialNetwork` row via `social()->registerSocialNetwork([...])` / `addSocial()` — `key`, `settings`, `icon`, `enabled`, `allowToRegister`, `cooldownTime`.
 3. Map non-standard setting names in `HandlesProviderSettings::mapProviderSettings()`.
 4. Contract to satisfy: `Contracts\SocialServiceInterface`. Profile must yield a stable `identifier`; treat `email` as untrusted (dedupe, and drop it when already taken — see `HandlesSocialAuth::registerNewUser()`).
 5. Bust `cache()` key `flute.social_networks` after changing rows.
-6. Modules add providers through `social()`, never by editing core `Hybrid/`.
-7. Extra scopes for an extension's API calls (`Auth\SocialTokens::require()`) are added to the provider's own only when an account is **linked** (`initializeHybridAuth(bind: true)`); `authenticate()` reads the tokens before `clearAuthData()`, and `bindSocialNetwork()` keeps them encrypted on the link (`additional.oauth`) — never open token keys; open ones of old links are sealed by `SocialTokens::sealOpen()` (data migration `seal_open_social_tokens`, and again on a first read). Discord role connections read the member token through `SocialTokens` too. The bind callback is built from the saved `SocialNetwork::$key` — the address the admin registered.
+6. A provider that answers with `response_mode=form_post` (Apple) posts cross-site, without the SameSite=Lax session cookie: `SocialAuthController::relayFormPost()` (POST on both callback paths, csrf off) turns it into a GET carrying `code`, `state`, `error`, `user`, and must never touch the session.
+7. Modules add providers through `social()`, never by editing core `Hybrid/`.
+8. Extra scopes for an extension's API calls (`Auth\SocialTokens::require()`) are added to the provider's own only when an account is **linked** (`initializeHybridAuth(bind: true)`); `authenticate()` reads the tokens before `clearAuthData()`, and `bindSocialNetwork()` keeps them encrypted on the link (`additional.oauth`) — never open token keys; open ones of old links are sealed by `SocialTokens::sealOpen()` (data migration `seal_open_social_tokens`, and again on a first read). Discord role connections read the member token through `SocialTokens` too. The bind callback is built from the saved `SocialNetwork::$key` — the address the admin registered.
 
 ## 5. 2FA and elevation
 
@@ -122,6 +123,6 @@ Authorization never lives in the Auth module. Never add a permission check to `A
 
 | Gap | Confirmed at | Workaround |
 |---|---|---|
-| `authenticateByUserId()` throws `TwoFactorRequiredException` / `TemporaryUserException` / `ConsentRequiredException` (only on a site that requires consent) — every id-based login runs the password path's guards. | `Services/AuthenticationService.php` | Pass `mfaPassed: true` only after the factor was verified; a new caller must handle all three (see `SocialAuthController`): on `ConsentRequiredException` arm the step, or `/login` is a 404 under `auth.only_modal`. Pinned by `tests/Unit/Core/Modules/Auth/IdentityLoginGuardsTest.php`. |
+| `authenticateByUserId()` throws `TwoFactorRequiredException` / `TemporaryUserException` / `ConsentRequiredException` (only on a site that requires consent) — every id-based login runs the password path's guards. | `Services/AuthenticationService.php` | Pass `mfaPassed: true` only after the factor was verified; a new caller must handle all three (see `SocialAuthController`): on `ConsentRequiredException` arm the step. Pinned by `tests/Unit/Core/Modules/Auth/IdentityLoginGuardsTest.php`. |
 | `UserRepository::select()` filters `isTemporary`, so `findByLogin()`/`findByEmail()`/`getByEmailOrLogin()` cannot see a temp user (this is what keeps a temp account out of password login). `findByPK()` and ActiveRecord statics do **not** filter. | `Database/Repositories/UserRepository.php` | Call `$user->isTemporary()` explicitly after any `findByPK()` / `User::query()` lookup on an auth path. |
 | `ElevationService` is a no-op while `auth.step_up_enabled` is false (the setting is boss-only and itself sudo-gated). | `Authorization/ElevationService.php` L130-200 | Do not treat `requiresElevation()` as a security boundary on its own; keep the record-level policy check next to it. |

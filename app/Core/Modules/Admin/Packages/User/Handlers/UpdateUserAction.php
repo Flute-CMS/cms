@@ -12,6 +12,7 @@ use Flute\Admin\UI\PageContext;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Localization\LocaleText;
 use Flute\Core\Mail\EmailTemplateCatalog;
+use Flute\Core\Players\PlayerService;
 use Throwable;
 
 /**
@@ -35,6 +36,7 @@ final class UpdateUserAction
             return ActionResult::make()->validationErrors($errors);
         }
 
+        $previousName = (string) $user->name;
         $user->name = trim((string) $data['name']);
         $user->login = trim((string) $data['login']);
 
@@ -78,6 +80,7 @@ final class UpdateUserAction
         }
 
         $user->saveOrFail();
+        app(PlayerService::class)->accountRenamed($user, $previousName);
 
         ( new UserAuditRecorder() )->updated($user);
 

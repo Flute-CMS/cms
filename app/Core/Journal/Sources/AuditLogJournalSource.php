@@ -140,7 +140,9 @@ final class AuditLogJournalSource implements JournalSourceProvider
                     // The object's name is only in the payload. The whole payload is not searched: it also keeps request input, nonces among it.
                     ->orWhere(
                         new Fragment(
-                            "CAST(CONCAT_WS(' ', JSON_UNQUOTE(JSON_EXTRACT(payload, '$.name')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.title')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.slug'))) AS CHAR)",
+                            db()->getDriver()->getType() === 'Postgres'
+                                ? "CONCAT_WS(' ', payload->>'name', payload->>'title', payload->>'slug')"
+                                : "CAST(CONCAT_WS(' ', JSON_UNQUOTE(JSON_EXTRACT(payload, '$.name')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.title')), JSON_UNQUOTE(JSON_EXTRACT(payload, '$.slug'))) AS CHAR)",
                         ),
                         'like',
                         $like,

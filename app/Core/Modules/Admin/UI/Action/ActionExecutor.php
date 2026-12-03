@@ -8,6 +8,7 @@ use Flute\Admin\Support\AdminAuditRecorder;
 use Flute\Admin\UI\Home\Setup\SetupChecklist;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Authorization\ElevationClass;
+use Flute\Core\Http\WriteGuard;
 use RuntimeException;
 
 /**
@@ -33,12 +34,15 @@ final class ActionExecutor
      *                                                                 alone applies (current behaviour).
      * @param bool $auditsOpenActions false where visitors act too: only an action that asks for a right
      *                                or a confirmed login then leaves a generic audit row.
+     * @param WriteGuard|null $writeGuard asked before any action that is not read-only; a refusal answers with an
+     *                                    error toast (none for a background action) and the handler never runs.
      */
     public function __construct(
         private $resolver = null,
         private $elevationGuard = null,
         private $recordAuthorizer = null,
         private bool $auditsOpenActions = true,
+        private ?WriteGuard $writeGuard = null,
     ) {
     }
 
@@ -52,6 +56,12 @@ final class ActionExecutor
 
         if (!$action->isAuthorized($context)) {
             throw new ActionUnauthorizedException($name);
+        }
+
+        // Before the step-up: a refused write must not first ask for the password.
+        $refusal = $action->isReadOnly() ? null : $this->writeGuard?->refusal($name, $context);
+        if ($refusal !== null) {
+            return $action->isBackground() ? ActionResult::make() : ActionResult::make()->toast($refusal, 'error');
         }
 
         if ($this->elevationGuard !== null && $action->needsElevation($context)) {

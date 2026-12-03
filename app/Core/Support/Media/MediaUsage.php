@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Core\Support\Media;
 
 use Cycle\Database\DatabaseInterface;
+use Flute\Core\Database\Support\JsonText;
 use Throwable;
 
 /**
@@ -129,7 +130,9 @@ final class MediaUsage
 
                 foreach ($table->getColumns() as $column) {
                     if (in_array($column->getAbstractType(), self::TEXT_TYPES, true)) {
-                        $columns[] = $column->getName();
+                        $columns[] = $column->getAbstractType() === 'json'
+                            ? JsonText::column($db, $column->getName())
+                            : $column->getName();
                     }
                 }
 

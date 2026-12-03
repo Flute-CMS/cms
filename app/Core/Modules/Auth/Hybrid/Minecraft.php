@@ -15,25 +15,32 @@ use Hybridauth\Exception\UnexpectedApiResponseException;
 use Hybridauth\User;
 
 /**
- * Minecraft OAuth2 provider adapter.
- *
- * Uses Microsoft OAuth2 → Xbox Live → XSTS → Minecraft Services chain
- * to verify Minecraft Java Edition account ownership.
+ * Minecraft Java Edition ownership: Microsoft (consumers tenant) → Xbox Live → XSTS → Minecraft services.
  *
  * Config:
  *   'keys' => ['id' => 'azure-client-id', 'secret' => 'azure-client-secret']
  */
 class Minecraft extends OAuth2
 {
+    private const XSTS_ERRORS = [
+        2148916227 => 'the account is banned from Xbox',
+        2148916233 => 'the Microsoft account has no Xbox profile yet (sign in once at minecraft.net)',
+        2148916235 => 'Xbox Live is not available in the account\'s country',
+        2148916236 => 'the account needs adult verification on the Xbox site',
+        2148916237 => 'the account needs adult verification on the Xbox site',
+        2148916238 => 'a child account must be added to a Microsoft family by an adult',
+    ];
+
     protected $scope = 'XboxLive.signin offline_access';
 
     protected $apiBaseUrl = 'https://api.minecraftservices.com/';
 
-    protected $authorizeUrl = 'https://login.live.com/oauth20_authorize.srf';
+    // Xbox Live accepts only personal accounts: an organisation or "common" tenant fails at the XSTS hop.
+    protected $authorizeUrl = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize';
 
-    protected $accessTokenUrl = 'https://login.live.com/oauth20_token.srf';
+    protected $accessTokenUrl = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/token';
 
-    protected $apiDocumentation = 'https://wiki.vg/Microsoft_Authentication_Scheme';
+    protected $apiDocumentation = 'https://minecraft.wiki/w/Microsoft_authentication';
 
     public function getUserProfile()
     {
@@ -43,7 +50,7 @@ class Minecraft extends OAuth2
             throw new UnexpectedApiResponseException('Missing Microsoft access token.');
         }
 
-        $xblResponse = $this->httpPost('https://user.auth.xboxlive.com/user/authenticate', [
+        [, $xblResponse] = $this->postJson('https://user.auth.xboxlive.com/user/authenticate', [
             'Properties' => [
                 'AuthMethod' => 'RPS',
                 'SiteName' => 'user.auth.xboxlive.com',
@@ -53,18 +60,14 @@ class Minecraft extends OAuth2
             'TokenType' => 'JWT',
         ]);
 
-        if (!isset($xblResponse['Token'])) {
+        $xblToken = $xblResponse['Token'] ?? null;
+        $userHash = $xblResponse['DisplayClaims']['xui'][0]['uhs'] ?? null;
+
+        if (!is_string($xblToken) || !is_string($userHash)) {
             throw new UnexpectedApiResponseException('Xbox Live authentication failed.');
         }
 
-        $xblToken = $xblResponse['Token'];
-        $userHash = $xblResponse['DisplayClaims']['xui'][0]['uhs'] ?? null;
-
-        if (!$userHash) {
-            throw new UnexpectedApiResponseException('Xbox Live user hash not found.');
-        }
-
-        $xstsResponse = $this->httpPost('https://xsts.auth.xboxlive.com/xsts/authorize', [
+        [, $xstsResponse] = $this->postJson('https://xsts.auth.xboxlive.com/xsts/authorize', [
             'Properties' => [
                 'SandboxId' => 'RETAIL',
                 'UserTokens' => [$xblToken],
@@ -74,64 +77,64 @@ class Minecraft extends OAuth2
         ]);
 
         if (!isset($xstsResponse['Token'])) {
-            $xErr = $xstsResponse['XErr'] ?? 'unknown';
+            $xErr = (int) ( $xstsResponse['XErr'] ?? 0 );
+            $reason = self::XSTS_ERRORS[$xErr] ?? 'unknown reason';
 
-            throw new UnexpectedApiResponseException("XSTS authorization failed (XErr: {$xErr}).");
+            throw new UnexpectedApiResponseException("XSTS authorization failed (XErr {$xErr}): {$reason}.");
         }
 
-        $xstsToken = $xstsResponse['Token'];
+        [$status, $mcLoginResponse] =
+            $this->postJson('https://api.minecraftservices.com/authentication/login_with_xbox', [
+                'identityToken' => "XBL3.0 x={$userHash};{$xstsResponse['Token']}",
+            ]);
 
-        $mcLoginResponse = $this->httpPost('https://api.minecraftservices.com/authentication/login_with_xbox', [
-            'identityToken' => "XBL3.0 x={$userHash};{$xstsToken}",
-        ]);
+        if ($status === 403) {
+            throw new UnexpectedApiResponseException(
+                'Minecraft services refused this Azure app (HTTP 403): a new app must be approved for the'
+                . ' Minecraft API first, request it at https://aka.ms/mce-reviewappid.',
+            );
+        }
 
         if (!isset($mcLoginResponse['access_token'])) {
-            throw new UnexpectedApiResponseException('Minecraft authentication failed.');
+            throw new UnexpectedApiResponseException("Minecraft authentication failed (HTTP {$status}).");
         }
 
-        $mcAccessToken = $mcLoginResponse['access_token'];
+        $mcProfile = $this->decode($this->httpClient->request(
+            'https://api.minecraftservices.com/minecraft/profile',
+            'GET',
+            [],
+            ['Authorization' => 'Bearer ' . $mcLoginResponse['access_token'], 'Accept' => 'application/json'],
+        ));
 
-        $mcProfile = $this->httpGet('https://api.minecraftservices.com/minecraft/profile', $mcAccessToken);
-
-        if (!isset($mcProfile['id'])) {
+        if (!isset($mcProfile['id'], $mcProfile['name'])) {
             throw new UnexpectedApiResponseException(
                 'Minecraft profile not found. The user may not own Minecraft Java Edition.',
             );
         }
 
-        $uuid = $mcProfile['id'];
-        $username = $mcProfile['name'];
-
-        $formattedUuid = $this->formatUuid($uuid);
+        $uuid = (string) $mcProfile['id'];
+        $username = (string) $mcProfile['name'];
 
         $userProfile = new User\Profile();
-        $userProfile->identifier = $formattedUuid;
+        $userProfile->identifier = $this->formatUuid($uuid);
         $userProfile->displayName = $username;
         $userProfile->profileURL = 'https://namemc.com/profile/' . $uuid;
         // Crafatar has been answering 521 for every UUID; mc-heads serves the same
         // overlaid head for a licensed account and stays up.
         $userProfile->photoURL = 'https://mc-heads.net/avatar/' . $uuid . '/128';
 
-        $existingData = $userProfile->data;
-        $existingData['uuid_raw'] = $uuid;
-        $existingData['username'] = $username;
+        $data = ['uuid_raw' => $uuid, 'username' => $username];
 
-        if (!empty($mcProfile['skins'])) {
-            $activeSkin = null;
-            foreach ($mcProfile['skins'] as $skin) {
-                if (!empty($skin['state']) && $skin['state'] === 'ACTIVE') {
-                    $activeSkin = $skin;
+        foreach ($mcProfile['skins'] ?? [] as $skin) {
+            if (( $skin['state'] ?? null ) === 'ACTIVE') {
+                $data['skin_url'] = $skin['url'] ?? null;
+                $data['skin_variant'] = $skin['variant'] ?? 'CLASSIC';
 
-                    break;
-                }
-            }
-            if ($activeSkin) {
-                $existingData['skin_url'] = $activeSkin['url'] ?? null;
-                $existingData['skin_variant'] = $activeSkin['variant'] ?? 'CLASSIC';
+                break;
             }
         }
 
-        $userProfile->data = $existingData;
+        $userProfile->data = $data;
 
         return $userProfile;
     }
@@ -148,81 +151,27 @@ class Minecraft extends OAuth2
         }
     }
 
-    private function getProxyCurlOptions(): array
+    /**
+     * @param array<string, mixed> $body
+     * @return array{0: int, 1: array<mixed>}
+     */
+    private function postJson(string $url, array $body): array
     {
-        if ($this->config->exists('curl_options')) {
-            $opts = $this->config->get('curl_options');
+        $response = $this->httpClient->request($url, 'POST', $body, [
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+        ]);
 
-            return array_intersect_key($opts, array_flip([CURLOPT_PROXY, CURLOPT_PROXYUSERPWD]));
-        }
-
-        return [];
+        return [(int) $this->httpClient->getResponseHttpCode(), $this->decode($response)];
     }
 
-    private function httpPost(string $url, array $data): array
+    /** @return array<mixed> */
+    private function decode(mixed $response): array
     {
-        $json = json_encode($data);
+        $decoded = is_string($response) ? json_decode($response, true) : null;
 
-        $curl = curl_init($url);
-        curl_setopt_array($curl, array_replace([
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $json,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                'Accept: application/json',
-            ],
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ], $this->getProxyCurlOptions()));
-
-        $response = curl_exec($curl);
-        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        $error = curl_error($curl);
-
-        if (!is_string($response)) {
-            throw new UnexpectedApiResponseException("HTTP request failed: {$error}");
-        }
-
-        $decoded = json_decode($response, true);
-
-        if (!is_array($decoded)) {
-            throw new UnexpectedApiResponseException("Invalid JSON response (HTTP {$httpCode}).");
-        }
-
-        return $decoded;
-    }
-
-    private function httpGet(string $url, string $bearerToken): array
-    {
-        $curl = curl_init($url);
-        curl_setopt_array($curl, array_replace([
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . $bearerToken,
-                'Accept: application/json',
-            ],
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ], $this->getProxyCurlOptions()));
-
-        $response = curl_exec($curl);
-        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        $error = curl_error($curl);
-
-        if (!is_string($response)) {
-            throw new UnexpectedApiResponseException("HTTP request failed: {$error}");
-        }
-
-        $decoded = json_decode($response, true);
-
-        if (!is_array($decoded)) {
-            throw new UnexpectedApiResponseException("Invalid JSON response (HTTP {$httpCode}).");
-        }
-
-        return $decoded;
+        // XSTS answers a refusal with 401 and a JSON body; an empty 403 still has to reach the status check.
+        return is_array($decoded) ? $decoded : [];
     }
 
     private function formatUuid(string $uuid): string

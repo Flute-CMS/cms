@@ -8,8 +8,9 @@ use Flute\Core\Events\ResponseEvent;
 use Flute\Core\Template\TemplateRenderTiming;
 
 /**
- * Renders a request with a theme that is NOT the site's active one, never for a visitor: only an editor with `sections.theme` inside Studio's scope
- * (`?studio_theme=` on the view itself, or its Referer for canvas re-renders), or the server's own check (signed header, app.key).
+ * Renders a request with a theme that is NOT the site's active one: for an editor with `sections.theme` inside Studio's scope
+ * (`?studio_theme=` on the view itself, or its Referer for canvas re-renders), for the server's own check (signed header, app.key),
+ * and on a demonstration site (`app.demo`) for a visitor who picked an installed theme ({@see VISITOR_COOKIE}).
  * A previewed response is `no-store` and never enters the anonymous page cache. Resident workers
  * (`FLUTE_WORKER`) boot the template once, so there is no preview there.
  *
@@ -30,10 +31,13 @@ final class ThemePreview
 
     public const RIGHT = 'sections.theme';
 
-    public const KEY_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/';
+    public const KEY_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/D';
 
     /** The per-view switch: the canvas URL carries it (the Studio editor). */
     public const PARAM = 'studio_theme';
+
+    /** The visitor's own pick on a demonstration site; any visitor may set it, so only an installed theme is honoured. */
+    public const VISITOR_COOKIE = 'visitor_theme';
 
     /** The per-view frame settings (see frame()). */
     public const FRAME_PARAM = 'studio_frame';
@@ -62,8 +66,9 @@ final class ThemePreview
      * The theme to render this request with instead of `$active`, or null.
      *
      * @param \Closure(string): bool $exists whether a theme folder with a theme.json exists
+     * @param null|\Closure(string): bool $installed whether the theme is installed (active or switched off)
      */
-    public static function resolve(string $active, \Closure $exists): ?string
+    public static function resolve(string $active, \Closure $exists, ?\Closure $installed = null): ?string
     {
         self::$applied = null;
         self::$checking = false;
@@ -80,7 +85,7 @@ final class ThemePreview
 
             $key = self::fromCheck(request()->headers->get(self::CHECK_HEADER));
             $checking = $key !== null;
-            $key ??= self::fromEditor();
+            $key ??= self::fromEditor() ?? self::fromVisitor($installed);
         } catch (\Throwable) {
             return null;
         }
@@ -249,6 +254,18 @@ final class ThemePreview
         $key = self::fromUrl();
 
         return $key !== null && user()->getCurrentUser() !== null && user()->can(self::RIGHT) ? $key : null;
+    }
+
+    /** @param null|\Closure(string): bool $installed */
+    public static function fromVisitor(?\Closure $installed): ?string
+    {
+        if ($installed === null || config('app.demo') !== true) {
+            return null;
+        }
+
+        $key = request()->cookies->get(self::VISITOR_COOKIE);
+
+        return is_string($key) && preg_match(self::KEY_PATTERN, $key) === 1 && $installed($key) ? $key : null;
     }
 
     /**

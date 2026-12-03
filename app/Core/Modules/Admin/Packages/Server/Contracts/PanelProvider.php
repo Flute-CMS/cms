@@ -16,7 +16,7 @@ interface PanelProvider
     /** Browser streams a Wings websocket (Pterodactyl/Pelican). */
     public const CONSOLE_WEBSOCKET = 'websocket';
 
-    /** Backend polls the provider for the log buffer (MyArena). */
+    /** Backend polls the provider for the log buffer (MyArena); commands go through the provider. */
     public const CONSOLE_POLL = 'poll';
 
     /**

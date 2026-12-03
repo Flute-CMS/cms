@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Auth;
 
+use Cycle\Database\Injection\Parameter;
 use DateTimeImmutable;
 use DateTimeZone;
 use Flute\Core\Database\Entities\User;
@@ -35,14 +36,14 @@ final class SocialTokens
 
     public function require(string $provider, string ...$scopes): void
     {
-        $key = strtolower($provider);
+        $key = strtolower(SocialAccounts::canonical($provider));
         $this->scopes[$key] = array_values(array_unique([...( $this->scopes[$key] ?? [] ), ...$scopes]));
     }
 
     /** @return list<string> */
     public function scopes(string $provider): array
     {
-        return $this->scopes[strtolower($provider)] ?? [];
+        return $this->scopes[strtolower(SocialAccounts::canonical($provider))] ?? [];
     }
 
     /**
@@ -203,7 +204,8 @@ final class SocialTokens
     private function link(User $user, string $provider): ?UserSocialNetwork
     {
         $link = UserSocialNetwork::query()
-            ->where(['user.id' => $user->id, 'socialNetwork.key' => $provider])
+            ->where('user.id', $user->id)
+            ->where('socialNetwork.key', 'IN', new Parameter(SocialAccounts::storedKeys($provider)))
             ->fetchOne();
 
         if (!$link instanceof UserSocialNetwork) {
@@ -254,7 +256,8 @@ final class SocialTokens
     private function config(string $provider): array
     {
         foreach (social()->getAll(false) as $adapter => $config) {
-            if (isset($config['entity']->key) && strcasecmp((string) $config['entity']->key, $provider) === 0) {
+            $key = isset($config['entity']->key) ? SocialAccounts::canonical((string) $config['entity']->key) : null;
+            if ($key !== null && strcasecmp($key, SocialAccounts::canonical($provider)) === 0) {
                 unset($config['entity'], $config['enabled']);
 
                 return [(string) $adapter, $config];

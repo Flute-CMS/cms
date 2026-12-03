@@ -280,6 +280,15 @@ namespace Flute\Tests\Unit\CoreModules\Profile {
                 };
             }
 
+            // The player-name sync after a rename is pinned by PlayerAccountLinkerIntegrationTest.
+            if ($id === \Flute\Core\Players\PlayerService::class) {
+                return new class() {
+                    public function accountRenamed(object $user, string $previous): void
+                    {
+                    }
+                };
+            }
+
             if ($id === \Flute\Core\Authorization\ElevationService::class) {
                 return new class() {
                     public function passes(): bool

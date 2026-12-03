@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'Nie znaleziono użytkownika',
         'social_not_found' => 'Nie znaleziono sieci społecznościowej',
+        'youtube_no_channel' => 'To konto Google nie ma kanału na YouTube. Utwórz kanał na YouTube lub zaloguj się na inne konto.',
         'unknown' => 'Nieznany błąd',
         'social_binded' => 'Ta sieć społecznościowa jest już powiązana z innym kontem.',
+        'social_misconfigured' => 'Logowanie przez tę usługę jest na tej stronie źle skonfigurowane. Powiadom administratora strony.',
     ],
     'two_factor' => [
         'title' => 'Uwierzytelnianie dwuskładnikowe',
