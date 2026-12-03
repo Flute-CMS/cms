@@ -1,16 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 /**
- * Translatable rich text editor — wraps TipTap with language tabs.
- * Falls back to regular RichText when only one language is available.
- *
- * Usage:
- *   TranslatableRichText::make('content')
- *       ->height(400)
- *       ->enableImageUpload()
- *       ->value($widget->content)  // JSON string or plain HTML
+ * Translatable rich text: language tabs over TipTap; falls back to RichText for a single language.
  */
 class TranslatableRichText extends RichText
 {

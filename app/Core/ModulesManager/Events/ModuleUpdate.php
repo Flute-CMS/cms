@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ModulesManager\Events;
 
 use Flute\Core\ModulesManager\ModuleInformation;

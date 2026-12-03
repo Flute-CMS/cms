@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Notifications\Providers;
 
 use Flute\Core\Modules\Notifications\Contracts\NotificationTemplateProviderInterface;
 
-/**
- * Registers all core notification templates.
- */
 class CoreNotificationProvider implements NotificationTemplateProviderInterface
 {
     public function getModuleName(): string
@@ -17,12 +16,11 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
     public function getNotificationTemplates(): array
     {
         return [
-            // ── Auth ──────────────────────────────
             [
                 'key' => 'core.welcome',
                 'title' => 'notification-templates.welcome.title',
                 'content' => 'notification-templates.welcome.content',
-                'icon' => 'ph.bold.hand-waving-bold',
+                'icon' => 'tb.outline.hand-stop',
                 'channels' => ['inapp', 'email'],
                 'variables' => [
                     'name' => 'notification-templates.vars.name',
@@ -33,7 +31,7 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
                 'key' => 'core.new_device_login',
                 'title' => 'notification-templates.new_device_login.title',
                 'content' => 'notification-templates.new_device_login.content',
-                'icon' => 'ph.bold.device-mobile-bold',
+                'icon' => 'sl.linear.smartphone',
                 'channels' => ['inapp', 'email'],
                 'variables' => [
                     'ip' => 'notification-templates.vars.ip',
@@ -46,20 +44,32 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
                 'key' => 'core.password_changed',
                 'title' => 'notification-templates.password_changed.title',
                 'content' => 'notification-templates.password_changed.content',
-                'icon' => 'ph.bold.lock-bold',
+                'icon' => 'sl.linear.lock',
                 'channels' => ['inapp', 'email'],
                 'variables' => [
                     'time' => 'notification-templates.vars.time',
                 ],
                 'priority' => 30,
             ],
+            [
+                'key' => 'core.owner_recovered',
+                'title' => 'notification-templates.owner_recovered.title',
+                'content' => 'notification-templates.owner_recovered.content',
+                'icon' => 'sl.linear.shield-warning',
+                'channels' => ['inapp', 'email'],
+                'variables' => [
+                    'account' => 'notification-templates.vars.account',
+                    'ip' => 'notification-templates.vars.ip',
+                    'time' => 'notification-templates.vars.time',
+                ],
+                'priority' => 31,
+            ],
 
-            // ── Payments ──────────────────────────
             [
                 'key' => 'core.payment_success',
                 'title' => 'notification-templates.payment_success.title',
                 'content' => 'notification-templates.payment_success.content',
-                'icon' => 'ph.bold.check-circle-bold',
+                'icon' => 'sl.linear.check-circle',
                 'channels' => ['inapp', 'email'],
                 'variables' => [
                     'amount' => 'notification-templates.vars.amount',
@@ -84,7 +94,7 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
                 'key' => 'core.balance_topup',
                 'title' => 'notification-templates.balance_topup.title',
                 'content' => 'notification-templates.balance_topup.content',
-                'icon' => 'ph.bold.wallet-bold',
+                'icon' => 'sl.linear.wallet',
                 'channels' => ['inapp'],
                 'variables' => [
                     'amount' => 'notification-templates.vars.amount',
@@ -93,10 +103,43 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
                 'priority' => 50,
             ],
             [
+                'key' => 'core.balance_transfer_received',
+                'title' => 'notification-templates.balance_transfer_received.title',
+                'content' => 'notification-templates.balance_transfer_received.content',
+                'icon' => 'sl.linear.hand-money',
+                'channels' => ['inapp'],
+                'variables' => [
+                    'amount' => 'notification-templates.vars.amount',
+                    'sender' => 'notification-templates.vars.sender',
+                ],
+                'priority' => 51,
+            ],
+            [
+                'key' => 'core.payment_refunded',
+                'title' => 'notification-templates.payment_refunded.title',
+                'content' => 'notification-templates.payment_refunded.content',
+                'icon' => 'sl.linear.undo-left-round',
+                'channels' => ['inapp'],
+                'variables' => [
+                    'amount' => 'notification-templates.vars.amount',
+                    'transaction_id' => 'notification-templates.vars.transaction_id',
+                ],
+                'priority' => 53,
+            ],
+            [
+                'key' => 'core.purchases_unblocked',
+                'title' => 'notification-templates.purchases_unblocked.title',
+                'content' => 'notification-templates.purchases_unblocked.content',
+                'icon' => 'sl.linear.lock-unlocked',
+                'channels' => ['inapp'],
+                'variables' => [],
+                'priority' => 52,
+            ],
+            [
                 'key' => 'core.invoice_created',
                 'title' => 'notification-templates.invoice_created.title',
                 'content' => 'notification-templates.invoice_created.content',
-                'icon' => 'ph.bold.receipt-bold',
+                'icon' => 'sl.linear.bill-list',
                 'channels' => ['inapp'],
                 'variables' => [
                     'amount' => 'notification-templates.vars.amount',
@@ -119,15 +162,61 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
                 'priority' => 45,
             ],
 
-            // ── Profile / Account ─────────────────
             [
                 'key' => 'core.email_verified',
                 'title' => 'notification-templates.email_verified.title',
                 'content' => 'notification-templates.email_verified.content',
-                'icon' => 'ph.bold.seal-check-bold',
+                'icon' => 'sl.linear.verified-check',
                 'channels' => ['inapp'],
                 'variables' => [],
                 'priority' => 60,
+            ],
+            [
+                'key' => 'core.grant_expiring',
+                'title' => 'notification-templates.grant_expiring.title',
+                'content' => 'notification-templates.grant_expiring.content',
+                'icon' => 'sl.linear.hourglass-line',
+                'channels' => ['inapp', 'email'],
+                'variables' => [
+                    'item' => 'notification-templates.vars.item',
+                    'date' => 'notification-templates.vars.date',
+                ],
+                'priority' => 70,
+            ],
+            [
+                'key' => 'core.grant_expired',
+                'title' => 'notification-templates.grant_expired.title',
+                'content' => 'notification-templates.grant_expired.content',
+                'icon' => 'sl.linear.hourglass',
+                'channels' => ['inapp', 'email'],
+                'variables' => [
+                    'item' => 'notification-templates.vars.item',
+                    'date' => 'notification-templates.vars.date',
+                ],
+                'priority' => 75,
+            ],
+            [
+                'key' => 'core.data_export_ready',
+                'title' => 'notification-templates.data_export_ready.title',
+                'content' => 'notification-templates.data_export_ready.content',
+                'icon' => 'sl.linear.download-minimalistic',
+                'channels' => ['inapp', 'email'],
+                'variables' => [
+                    'url' => 'notification-templates.vars.url',
+                ],
+                'components' => [
+                    [
+                        'type' => 'actions',
+                        'buttons' => [
+                            [
+                                'label' => 'notification-templates.data_export_ready.download',
+                                'type' => 'primary',
+                                'url' => '{url}',
+                            ],
+                        ],
+                    ],
+                ],
+                'priority' => 80,
             ],
         ];
     }

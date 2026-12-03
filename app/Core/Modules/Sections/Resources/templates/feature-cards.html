@@ -1,0 +1,44 @@
+<div class="fs-feature-cards__inner">
+  {{#has_head}}<header class="fs-head fs-feature-cards__head">
+    {{#eyebrow}}<p class="fs-head__eyebrow" data-fs-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+    {{#title}}<h2 class="fs-head__title fs-feature-cards__title" data-fs-slot="title">{{title}}</h2>{{/title}}
+    {{#subtitle}}<p class="fs-head__subtitle fs-feature-cards__subtitle" data-fs-slot="text">{{subtitle}}</p>{{/subtitle}}
+  </header>{{/has_head}}
+  {{#has_cards}}{{#variant_carousel}}<div class="fs-feature-cards__frame" data-fs-scroller>
+    <div class="fs-feature-cards__grid fs-feature-cards__grid--{{columns}}" data-fs-slot="items" data-fs-track>
+      {{#cards}}{{#link}}<a class="fs-feature-cards__card {{art_class}}" data-fs-slot="card" href="{{link}}">
+        {{#image_url}}<img class="fs-feature-cards__img {{focus_class}}" src="{{image_url}}" alt="" loading="lazy">{{/image_url}}
+        <div class="fs-feature-cards__body">
+          <h3 class="fs-feature-cards__card-title">{{#icon}}<i class="fs-feature-cards__icon" data-icon="{{icon}}" aria-hidden="true"></i>{{/icon}}<span>{{title}}</span></h3>
+          {{#text}}<p class="fs-feature-cards__card-text">{{text}}</p>{{/text}}
+        </div>
+      </a>{{/link}}{{^link}}<div class="fs-feature-cards__card {{art_class}}" data-fs-slot="card">
+        {{#image_url}}<img class="fs-feature-cards__img {{focus_class}}" src="{{image_url}}" alt="" loading="lazy">{{/image_url}}
+        <div class="fs-feature-cards__body">
+          <h3 class="fs-feature-cards__card-title">{{#icon}}<i class="fs-feature-cards__icon" data-icon="{{icon}}" aria-hidden="true"></i>{{/icon}}<span>{{title}}</span></h3>
+          {{#text}}<p class="fs-feature-cards__card-text">{{text}}</p>{{/text}}
+        </div>
+      </div>{{/link}}{{/cards}}
+    </div>
+    <div class="fs-arrows" data-fs-arrows>
+      <button type="button" class="fs-arrows__btn" data-fs-scroll="-1" aria-label="{{scroll_prev_label}}"><i data-icon="sl.linear.alt-arrow-left" aria-hidden="true"></i></button>
+      <button type="button" class="fs-arrows__btn" data-fs-scroll="1" aria-label="{{scroll_next_label}}"><i data-icon="sl.linear.alt-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </div>{{/variant_carousel}}{{^variant_carousel}}<div class="fs-feature-cards__frame">
+    <div class="fs-feature-cards__grid fs-feature-cards__grid--{{columns}}" data-fs-slot="items">
+      {{#cards}}{{#link}}<a class="fs-feature-cards__card {{art_class}}" data-fs-slot="card" href="{{link}}">
+        {{#image_url}}<img class="fs-feature-cards__img {{focus_class}}" src="{{image_url}}" alt="" loading="lazy">{{/image_url}}
+        <div class="fs-feature-cards__body">
+          <h3 class="fs-feature-cards__card-title">{{#icon}}<i class="fs-feature-cards__icon" data-icon="{{icon}}" aria-hidden="true"></i>{{/icon}}<span>{{title}}</span></h3>
+          {{#text}}<p class="fs-feature-cards__card-text">{{text}}</p>{{/text}}
+        </div>
+      </a>{{/link}}{{^link}}<div class="fs-feature-cards__card {{art_class}}" data-fs-slot="card">
+        {{#image_url}}<img class="fs-feature-cards__img {{focus_class}}" src="{{image_url}}" alt="" loading="lazy">{{/image_url}}
+        <div class="fs-feature-cards__body">
+          <h3 class="fs-feature-cards__card-title">{{#icon}}<i class="fs-feature-cards__icon" data-icon="{{icon}}" aria-hidden="true"></i>{{/icon}}<span>{{title}}</span></h3>
+          {{#text}}<p class="fs-feature-cards__card-text">{{text}}</p>{{/text}}
+        </div>
+      </div>{{/link}}{{/cards}}
+    </div>
+  </div>{{/variant_carousel}}{{/has_cards}}
+</div>

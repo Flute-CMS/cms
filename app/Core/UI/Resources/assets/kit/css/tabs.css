@@ -1,0 +1,104 @@
+
+.tabs--segment > .tabs__list-container {
+    width: 100%;
+    padding: 3px;
+    border-radius: var(--radius-5, var(--radius-large, 1rem));
+}
+.tabs--segment .tabs__list,
+.tabs--segment .tabs__tab {
+    width: 100%;
+}
+/* The container already insets the segment; the vendor list padding would double it. */
+.tabs--segment .tabs__list {
+    padding: 0;
+}
+/* Vendor radius (--radius * 3) turns the pill inside a 12px container into a capsule:
+   the inner radius must be the container radius minus its padding. */
+.tabs--segment .tabs__tab,
+.tabs--segment .tabs__indicator {
+    border-radius: var(--radius-4, calc(var(--radius) * 1.25));
+}
+.tabs--segment .tabs__tab {
+    justify-content: center;
+}
+.tabs--segment .tabs__list > [data-tab-heading] {
+    flex: 1;
+}
+.tabs__list {
+    position: relative;
+    isolation: isolate;
+}
+.tabs__indicator {
+    z-index: 0;
+}
+.tabs__tab:first-of-type .tabs__separator {
+    opacity: 0;
+}
+
+.tabs:not(.tabs--secondary)
+    .tabs__list:not(:has(> .tabs__indicator:not([hidden])))
+    .tabs__tab[data-selected="true"] {
+    background: var(--segment);
+    box-shadow: var(--surface-shadow);
+    color: var(--segment-foreground, var(--foreground));
+}
+.tabs:not(.tabs--secondary)
+    .tabs__tab:not([data-selected="true"]):not([data-disabled="true"]):hover {
+    opacity: 0.7;
+}
+
+.tabs--secondary > .tabs__list-container {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.tabs--secondary[data-orientation="vertical"] > .tabs__list-container {
+    box-shadow: inset 1px 0 0 color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.tabs--secondary .tabs__list {
+    gap: 2px;
+    padding: 0;
+}
+.tabs--secondary .tabs__list[data-orientation="horizontal"] .tabs__tab {
+    flex: 0 0 auto;
+    width: auto;
+}
+.tabs--secondary .tabs__tab {
+    height: 44px;
+    padding-inline: 12px;
+    gap: 8px;
+    border-radius: 0;
+    color: var(--muted);
+    font-weight: 500;
+}
+.tabs--secondary .tabs__tab > svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    opacity: 0.75;
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+}
+.tabs--secondary .tabs__tab[data-selected="true"] {
+    color: var(--foreground);
+}
+.tabs--secondary .tabs__tab[data-selected="true"] > svg {
+    opacity: 1;
+}
+@media (hover: hover) {
+    .tabs--secondary .tabs__tab:not([data-selected="true"]):not([data-disabled="true"]):hover {
+        opacity: 1;
+        color: var(--foreground);
+    }
+}
+.tabs--secondary .tabs__tab .badge {
+    background: var(--default);
+    color: var(--muted);
+}
+.tabs--secondary .tabs__tab[data-selected="true"] .badge {
+    color: var(--foreground);
+}
+.tabs--secondary[data-orientation="horizontal"] > .tabs__list-container .tabs__indicator {
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+}

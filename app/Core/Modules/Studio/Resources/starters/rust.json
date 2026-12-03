@@ -1,0 +1,194 @@
+{
+    "key": "rust",
+    "order": 3,
+    "mods": ["252490"],
+    "label": {"ru": "Rust", "en": "Rust"},
+    "hint": {
+        "ru": "Суровая индустриальная тема, ржавый акцент, скошенные углы",
+        "en": "Rugged industrial theme, rust accent, bevelled corners"
+    },
+    "theme": {
+        "preset": "flute.warm",
+        "fonts": {"body": "manrope", "display": "involve"},
+        "delta": {
+            "accent": "#cd412b",
+            "accent.foreground": "#ffffff",
+            "background": {"light": "#eee8dd", "dark": "#13110f"},
+            "foreground": {"light": "#221d18", "dark": "#ece5da"},
+            "surface": {"light": "#f8f4ec", "dark": "#1c1916"},
+            "surface.secondary": {"light": "#e4dccd", "dark": "#26221d"},
+            "muted": {"light": "#6d6457", "dark": "#a1988a"},
+            "border": {"light": "#d4c9b6", "dark": "#342e27"},
+            "separator": {"light": "#ddd3c2", "dark": "#2a251f"},
+            "success": "#7c9a3d",
+            "radius.scale": "none",
+            "shape": "beveled",
+            "surface.style": "flat",
+            "elevation": "none",
+            "density": "normal",
+            "type.scale": "normal"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": ["home"],
+            "title": {"ru": "Главная", "en": "Home"},
+            "description": {
+                "ru": "Rust-серверы с вайпом по четвергам: x2 рейты, лимит группы и честные админы. Смотри онлайн и заходи.",
+                "en": "Rust servers with Thursday wipes: x2 rates, a group limit and fair admins. Check who's online and join."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.poster",
+                    "settings": {
+                        "title": {
+                            "ru": "Проснись голым на пляже. Дальше сам",
+                            "en": "Wake up naked on a beach. The rest is on you"
+                        },
+                        "subtitle": {
+                            "ru": "Вайп каждый четверг, x2 рейты и лимит группы. Собери клан, отстрой базу и переживи первый рейд.",
+                            "en": "A wipe every Thursday, x2 rates and a group limit. Build a clan, build a base and survive your first raid."
+                        },
+                        "cta_label": {"ru": "Все серверы", "en": "All servers"},
+                        "cta_url": "@servers",
+                        "server": "@server"
+                    },
+                    "layout": {"align": "start"}
+                },
+                {
+                    "type": "@servers",
+                    "settings": {
+                        "title": {"ru": "Серверы", "en": "Servers"},
+                        "subtitle": {"ru": "Онлайн и очередь обновляются сами.", "en": "Players and queue update on their own."}
+                    }
+                },
+                {
+                    "type": "feature-cards",
+                    "settings": {
+                        "title": {"ru": "Как начать", "en": "How to start"},
+                        "columns": "3",
+                        "cards": [
+                            {
+                                "icon": "sl.linear.copy",
+                                "title": {"ru": "Скопируй адрес", "en": "Copy the address"},
+                                "text": {
+                                    "ru": "Нажми на адрес сервера выше, он скопируется.",
+                                    "en": "Click the server address above to copy it."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.code-square",
+                                "title": {"ru": "Открой консоль", "en": "Open the console"},
+                                "text": {
+                                    "ru": "В Rust нажми F1 и введи client.connect и адрес.",
+                                    "en": "In Rust press F1 and type client.connect followed by the address."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.users-group-two-rounded",
+                                "title": {"ru": "Найди своих", "en": "Find your people"},
+                                "text": {
+                                    "ru": "Ищи клан в сообществе или играй соло на отдельном сервере.",
+                                    "en": "Look for a clan in the community or play solo on its own server."
+                                }
+                            }
+                        ]
+                    },
+                    "variant": "steps"
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {"ru": "Частые вопросы", "en": "FAQ"},
+                        "open_first": "1",
+                        "items": [
+                            {
+                                "question": {"ru": "Когда вайп?", "en": "When is the wipe?"},
+                                "answer": {
+                                    "ru": "Карта вайпается по четвергам. Чертежи сбрасываются раз в месяц, в первый четверг, вместе с обязательным вайпом от разработчиков. Точное время в расписании.",
+                                    "en": "The map wipes on Thursdays. Blueprints reset once a month, on the first Thursday, with the developers' forced wipe. The exact time is in the schedule."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Какой лимит группы?", "en": "What's the group limit?"},
+                                "answer": {
+                                    "ru": "На основном сервере до 4 человек, на Solo/Duo до 2. Союзы с другими группами запрещены.",
+                                    "en": "Up to 4 on the main server, up to 2 on Solo/Duo. Teaming with other groups is not allowed."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Что сохраняется после вайпа?", "en": "What survives a wipe?"},
+                                "answer": {
+                                    "ru": "Купленные наборы выдаются снова после каждого вайпа. Постройки и лут обнуляются.",
+                                    "en": "Bought kits are given again after every wipe. Buildings and loot reset."
+                                }
+                            },
+                            {
+                                "question": {
+                                    "ru": "Меня зарейдили офлайн, это нормально?",
+                                    "en": "I got offline-raided. Is that allowed?"
+                                },
+                                "answer": {
+                                    "ru": "Да, офлайн-рейды разрешены. Строй с умом: двери, ковши и бункеры спасают.",
+                                    "en": "Yes, offline raids are allowed. Build smart: doors, honeycombing and bunkers help."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": ["rules", "server-rules"],
+            "title": {"ru": "Правила", "en": "Rules"},
+            "description": {
+                "ru": "Правила серверов Rust: что можно, что нельзя и какие бывают наказания.",
+                "en": "Rust server rules: what's allowed, what isn't, and how we punish."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.quiet",
+                    "settings": {
+                        "title": {"ru": "Правила серверов", "en": "Server rules"},
+                        "subtitle": {
+                            "ru": "Коротко и по делу. Незнание правил от бана не спасает.",
+                            "en": "Short and to the point. Not knowing them won't save you from a ban."
+                        }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Игра</h2><ul><li>Читы, макросы и сторонний софт: вечный бан всей группы.</li><li>Лимит группы указан в названии сервера. Превышение и союзы: бан.</li><li>Багоюз, строительство в текстурах и застройка монументов запрещены.</li></ul><h2>Общение</h2><ul><li>Без оскорблений родных, расизма и угроз.</li><li>Реклама других серверов: бан.</li></ul><h2>Наказания</h2><p>Мут, бан на вайп или вечный бан. Решения по группам принимаются на всю группу.</p>",
+                            "en": "<h2>Gameplay</h2><ul><li>Cheats, macros and third-party software: permanent ban for the whole group.</li><li>The group limit is in the server name. Going over it or teaming: ban.</li><li>Exploits, building inside textures and blocking monuments are not allowed.</li></ul><h2>Communication</h2><ul><li>No insults to family, no racism, no threats.</li><li>Advertising other servers: ban.</li></ul><h2>Punishments</h2><p>Mute, a ban for the wipe or a permanent ban. Group decisions apply to the whole group.</p>"
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {"ru": "Вопросы о наказаниях", "en": "Questions about punishments"},
+                        "open_first": "",
+                        "items": [
+                            {
+                                "question": {
+                                    "ru": "Забанили всю группу из-за одного игрока",
+                                    "en": "The whole group got banned over one player"
+                                },
+                                "answer": {
+                                    "ru": "Так работает правило о группах. Напиши апелляцию, если уверен, что остальные ни при чём.",
+                                    "en": "That's how the group rule works. Appeal if you're sure the others had nothing to do with it."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

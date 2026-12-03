@@ -3,7 +3,7 @@
         <div class="col">
             <legend class="mt-2">
                 <h5>{{ __($title ?? '') }} @if ($popover)
-                        <x-popover :content="$popover" />
+                        <x-help-tip :content="$popover" />
                     @endif
                 </h5>
 

@@ -1,23 +1,20 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services\Concerns\UserService;
 
-use Jenssegers\Agent\Agent;
+use Flute\Core\Support\Device;
 
 trait HandlesUserMagic
 {
-    public function device(): Agent
+    public function device(): Device
     {
         if ($this->userDevice !== null) {
             return $this->userDevice;
         }
 
-        $agent = new Agent();
-        $agent->setHttpHeaders(request()->headers->all());
-
-        $this->userDevice = $agent;
-
-        return $this->userDevice;
+        return $this->userDevice = new Device();
     }
 
     public function getUserToken(): ?string
@@ -25,16 +22,16 @@ trait HandlesUserMagic
         return $this->userToken;
     }
 
-    public function __call(string $name, array $args)
+    public function __call(string $name, array $args): mixed
     {
-        if (!$this->isLoggedIn()) {
+        if (!$this->isLoggedIn() || $this->currentUser === null) {
             return false;
         }
 
-        return call_user_func_array([$this->currentUser, $name], $args);
+        return $this->currentUser->$name(...$args);
     }
 
-    public function __get(string $name)
+    public function __get(string $name): mixed
     {
         if (!$this->isLoggedIn()) {
             return null;

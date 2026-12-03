@@ -1,0 +1,203 @@
+{
+  "v": 1,
+  "name": {
+    "ru": "Уровни (числом)",
+    "en": "Levels (numbers)"
+  },
+  "author": "Flute",
+  "style": "numeric",
+  "ranks": [
+    {
+      "key": "1",
+      "title": {
+        "ru": "Уровень 1",
+        "en": "Level 1"
+      },
+      "min_points": 0
+    },
+    {
+      "key": "2",
+      "title": {
+        "ru": "Уровень 2",
+        "en": "Level 2"
+      },
+      "min_points": 100
+    },
+    {
+      "key": "3",
+      "title": {
+        "ru": "Уровень 3",
+        "en": "Level 3"
+      },
+      "min_points": 300
+    },
+    {
+      "key": "4",
+      "title": {
+        "ru": "Уровень 4",
+        "en": "Level 4"
+      },
+      "min_points": 600
+    },
+    {
+      "key": "5",
+      "title": {
+        "ru": "Уровень 5",
+        "en": "Level 5"
+      },
+      "min_points": 1000
+    },
+    {
+      "key": "6",
+      "title": {
+        "ru": "Уровень 6",
+        "en": "Level 6"
+      },
+      "min_points": 1500
+    },
+    {
+      "key": "7",
+      "title": {
+        "ru": "Уровень 7",
+        "en": "Level 7"
+      },
+      "min_points": 2100
+    },
+    {
+      "key": "8",
+      "title": {
+        "ru": "Уровень 8",
+        "en": "Level 8"
+      },
+      "min_points": 2800
+    },
+    {
+      "key": "9",
+      "title": {
+        "ru": "Уровень 9",
+        "en": "Level 9"
+      },
+      "min_points": 3600
+    },
+    {
+      "key": "10",
+      "title": {
+        "ru": "Уровень 10",
+        "en": "Level 10"
+      },
+      "min_points": 4500
+    },
+    {
+      "key": "11",
+      "title": {
+        "ru": "Уровень 11",
+        "en": "Level 11"
+      },
+      "min_points": 5500
+    },
+    {
+      "key": "12",
+      "title": {
+        "ru": "Уровень 12",
+        "en": "Level 12"
+      },
+      "min_points": 6600
+    },
+    {
+      "key": "13",
+      "title": {
+        "ru": "Уровень 13",
+        "en": "Level 13"
+      },
+      "min_points": 7800
+    },
+    {
+      "key": "14",
+      "title": {
+        "ru": "Уровень 14",
+        "en": "Level 14"
+      },
+      "min_points": 9100
+    },
+    {
+      "key": "15",
+      "title": {
+        "ru": "Уровень 15",
+        "en": "Level 15"
+      },
+      "min_points": 10500
+    },
+    {
+      "key": "16",
+      "title": {
+        "ru": "Уровень 16",
+        "en": "Level 16"
+      },
+      "min_points": 12000
+    },
+    {
+      "key": "17",
+      "title": {
+        "ru": "Уровень 17",
+        "en": "Level 17"
+      },
+      "min_points": 13600
+    },
+    {
+      "key": "18",
+      "title": {
+        "ru": "Уровень 18",
+        "en": "Level 18"
+      },
+      "min_points": 15300
+    },
+    {
+      "key": "19",
+      "title": {
+        "ru": "Уровень 19",
+        "en": "Level 19"
+      },
+      "min_points": 17100
+    },
+    {
+      "key": "20",
+      "title": {
+        "ru": "Уровень 20",
+        "en": "Level 20"
+      },
+      "min_points": 19000
+    }
+  ],
+  "tiers": [
+    {
+      "from": 1,
+      "to": 4,
+      "color": "#8a93a6"
+    },
+    {
+      "from": 5,
+      "to": 8,
+      "color": "#5fb37d"
+    },
+    {
+      "from": 9,
+      "to": 12,
+      "color": "#4c8dff"
+    },
+    {
+      "from": 13,
+      "to": 16,
+      "color": "#9b6bff"
+    },
+    {
+      "from": 17,
+      "to": 19,
+      "color": "#e2574c"
+    },
+    {
+      "from": 20,
+      "to": 20,
+      "color": "#f2b33d"
+    }
+  ]
+}

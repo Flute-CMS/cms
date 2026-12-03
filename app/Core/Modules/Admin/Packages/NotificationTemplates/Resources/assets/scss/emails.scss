@@ -1,0 +1,888 @@
+.flute-ui-page .flute-ui-grid[data-flute-component='email-editor'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--ui-space-5);
+    align-items: start;
+
+    > .flute-form {
+        min-width: 0;
+    }
+
+    @container shell-main (max-width: 860px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.email-list {
+    margin-bottom: var(--ui-space-6);
+
+    &__head {
+        margin-bottom: var(--ui-space-2);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--ui-font-size-md);
+        font-weight: var(--ui-font-weight-semibold);
+        color: var(--fui-text);
+    }
+
+    &__hint {
+        margin: 2px 0 0;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-muted);
+    }
+
+    &__items {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-card);
+        overflow: hidden;
+
+        > li + li {
+            box-shadow: inset 0 1px 0 var(--ui-color-hairline);
+        }
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-3);
+        padding: var(--ui-space-3) var(--ui-space-4);
+        color: var(--fui-text);
+        text-decoration: none;
+        transition: background-color var(--ui-motion-duration-fast) var(--fui-ease);
+
+        &:hover {
+            background: var(--ui-color-fill);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: -2px;
+        }
+    }
+
+    &__name {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+        font-weight: var(--ui-font-weight-medium);
+    }
+
+    &__key {
+        font-size: var(--ui-font-size-xs);
+        font-weight: var(--ui-font-weight-normal);
+        color: var(--fui-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &__locales {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--ui-space-1);
+    }
+
+    &__locale {
+        padding: 2px 8px;
+        border-radius: var(--fui-radius-pill);
+        background: var(--ui-color-fill);
+        color: var(--fui-muted);
+        font-size: var(--ui-font-size-xs);
+        white-space: nowrap;
+
+        &.is-custom {
+            background: var(--fui-accent-soft);
+            color: var(--fui-accent-ink);
+        }
+    }
+
+    &__chevron {
+        flex: none;
+        color: var(--fui-muted);
+    }
+
+    @media (max-width: 600px) {
+        &__item {
+            flex-wrap: wrap;
+        }
+
+        &__locales {
+            order: 3;
+            width: 100%;
+            justify-content: flex-start;
+            padding-left: 44px;
+        }
+
+        &__chevron {
+            display: none;
+        }
+    }
+}
+
+.email-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    min-width: 0;
+
+    &__card {
+        padding: var(--ui-space-4);
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-card);
+    }
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ui-space-2);
+        margin-bottom: var(--ui-space-3);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--ui-font-size-md);
+        font-weight: var(--ui-font-weight-semibold);
+        color: var(--fui-text);
+    }
+
+    &__toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--ui-space-2);
+    }
+
+    &__meta {
+        display: grid;
+        gap: 2px;
+        margin: 0 0 var(--ui-space-3);
+        font-size: var(--ui-font-size-sm);
+
+        > div {
+            display: flex;
+            gap: var(--ui-space-2);
+            min-width: 0;
+
+            &[hidden] {
+                display: none;
+            }
+        }
+
+        dt {
+            flex: none;
+            width: 56px;
+            color: var(--fui-muted);
+        }
+
+        dd {
+            margin: 0;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            color: var(--fui-text);
+        }
+    }
+
+    &__problems {
+        display: grid;
+        gap: var(--ui-space-1);
+        margin: 0 0 var(--ui-space-3);
+        padding: 0;
+        list-style: none;
+    }
+
+    &__problem {
+        padding: var(--ui-space-2) var(--ui-space-3);
+        border-radius: var(--fui-radius-sm);
+        font-size: var(--ui-font-size-sm);
+
+        &.is-warning {
+            background: var(--ui-color-warning-50);
+            color: var(--ui-color-warning-700);
+        }
+
+        &.is-error {
+            background: var(--ui-color-danger-50);
+            color: var(--ui-color-danger-700);
+        }
+    }
+
+    &__stage {
+        display: flex;
+        justify-content: center;
+        padding: var(--ui-space-3);
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-surface-sunken);
+        transition: opacity var(--ui-motion-duration-fast) var(--fui-ease);
+
+        &[aria-busy='true'] {
+            opacity: 0.6;
+        }
+
+        &[data-device='mobile'] .email-panel__frame {
+            width: 375px;
+            max-width: 100%;
+        }
+    }
+
+    &__frame {
+        display: block;
+        width: 100%;
+        height: 720px;
+        border: 0;
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-surface);
+        box-shadow: var(--ui-shadow-hairline);
+
+        @media (max-width: 600px) {
+            height: 520px;
+        }
+    }
+
+    &__text {
+        width: 100%;
+        min-height: 320px;
+        max-height: 720px;
+        margin: 0;
+        padding: var(--ui-space-4);
+        overflow: auto;
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-surface);
+        color: var(--fui-text);
+        font: inherit;
+        font-size: var(--ui-font-size-sm);
+        line-height: var(--ui-line-height-relaxed);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    &__hint {
+        margin: 0 0 var(--ui-space-3);
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-muted);
+    }
+
+    &__error {
+        margin: var(--ui-space-2) 0 0;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-danger);
+    }
+}
+
+.flute-shell .email-test {
+    > summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-2);
+        width: min(320px, calc(100vw - 32px));
+        padding: var(--ui-space-3);
+    }
+
+    &__field {
+        margin: 0;
+    }
+
+    &__hint,
+    &__error {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__error {
+        color: var(--ui-color-negative);
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--ui-space-2);
+
+        > [hidden] {
+            display: none;
+        }
+    }
+}
+
+.email-view-tabs {
+    display: none;
+
+    .button-group-wrapper,
+    .button-group {
+        width: 100%;
+    }
+
+    .button-group__option {
+        flex: 1;
+    }
+}
+
+@media (max-width: 760px) {
+    .email-view-tabs {
+        display: block;
+    }
+
+    .flute-ui-split[data-flute-component='email-template-editor'] {
+        &:not([data-view='preview']) .flute-ui-split__side,
+        &[data-view='preview'] .flute-ui-split__main {
+            display: none;
+        }
+    }
+}
+
+.flute-ui-split[data-flute-component='email-template-editor'] {
+    .flute-form {
+        gap: var(--ui-space-4);
+    }
+
+    .email-panel__head,
+    .email-panel__toggles,
+    .email-panel__head .button-group {
+        flex-wrap: nowrap;
+    }
+
+    .email-mode__label {
+        white-space: nowrap;
+    }
+
+    .email-mode .button-group-wrapper,
+    .email-panel__head .button-group-wrapper {
+        width: auto;
+    }
+
+    .flute-field,
+    .email-code {
+        --field-border-focus: var(--border-strong);
+    }
+
+    .email-panel__frame {
+        height: max(480px, calc(100vh - var(--shell-sticky-top, 0px) - 220px));
+    }
+}
+
+.email-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--ui-space-2);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-shell .email-envelope {
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-fill);
+    border: 1px solid transparent;
+    transition:
+        border-color var(--dur-2) var(--ease-out),
+        background var(--dur-2) var(--ease-out);
+
+    &:hover,
+    &:focus-within {
+        background: var(--ui-color-fill-hover);
+    }
+
+    &:focus-within {
+        border-color: var(--border-strong);
+    }
+
+    [data-i18n-field] + [data-i18n-field],
+    > .flute-field + .flute-field {
+        border-top: 1px solid var(--ui-line);
+    }
+
+    .flute-field {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 var(--ui-space-2);
+        padding-left: var(--ui-control-px);
+    }
+
+    .flute-field__label {
+        color: var(--ui-color-text-muted);
+        font-weight: 400;
+    }
+
+    .flute-field__help,
+    .flute-field__error {
+        grid-column: 2;
+    }
+
+    .flute-field__error:not([hidden]) {
+        padding-bottom: var(--ui-space-2);
+    }
+
+    .flute-field .flute-field__control,
+    .flute-field .flute-field__control.rt-plain,
+    .flute-field .flute-field__control.rt-plain:hover,
+    .flute-field .flute-field__control.rt-plain:hover:not(:focus):not(:focus-visible),
+    .flute-field .flute-field__control:hover:not(:focus):not(:focus-visible),
+    .flute-field .flute-field__control.rt-plain:focus-within,
+    .flute-field .flute-field__control:hover,
+    .flute-field .flute-field__control:focus-within {
+        background: transparent;
+        border-color: transparent;
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .flute-shell .email-envelope .flute-field {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: var(--ui-space-2);
+    }
+}
+
+.flute-ui-page .flute-ui-grid[data-flute-component='notification-template-editor'] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: var(--ui-space-5);
+    align-items: start;
+
+    > .flute-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-4);
+        min-width: 0;
+    }
+
+    @container shell-main (max-width: 860px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.notif-panel {
+    position: sticky;
+    top: calc(var(--shell-sticky-top, 0px) + 24px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+    min-width: 0;
+
+    @container shell-main (max-width: 860px) {
+        position: static;
+    }
+}
+
+.notif-preview {
+    display: flex;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-3) var(--ui-space-4);
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-surface);
+    box-shadow: var(--ui-shadow-card);
+
+    &__icon {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        flex: none;
+        border-radius: var(--fui-radius-sm);
+        background: var(--fui-accent-soft);
+        color: var(--fui-accent-ink);
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    &__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--ui-space-2);
+    }
+
+    &__title {
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-semibold);
+        color: var(--fui-text);
+        overflow-wrap: anywhere;
+    }
+
+    &__time {
+        flex: none;
+        font-size: 11.5px;
+        color: var(--fui-muted);
+    }
+
+    &__text {
+        margin: 0;
+        font-size: var(--ui-font-size-sm);
+        line-height: 1.5;
+        color: var(--fui-muted);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    &__var {
+        padding: 0 4px;
+        border-radius: var(--fui-radius-sm);
+        background: var(--fui-accent-soft);
+        color: var(--fui-accent-ink);
+    }
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__button {
+        padding: 4px 10px;
+        border-radius: var(--fui-radius-sm);
+        font-size: 12px;
+        font-weight: 550;
+        background: var(--ui-color-fill);
+        color: var(--fui-text);
+
+        &--primary {
+            background: var(--fui-accent);
+            color: var(--ui-color-accent-contrast);
+        }
+
+        &--outline {
+            background: transparent;
+            box-shadow: var(--ui-shadow-hairline);
+        }
+
+        &--danger {
+            background: color-mix(in srgb, var(--ui-color-negative) 16%, transparent);
+            color: var(--ui-color-negative);
+        }
+    }
+}
+
+.notif-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ui-space-3);
+
+    &__empty {
+        margin: 0;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-muted);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-3);
+        width: 100%;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__row {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: var(--ui-space-2) var(--ui-space-3);
+        padding: var(--ui-space-3);
+        padding-right: 44px;
+        border-radius: var(--fui-radius);
+        box-shadow: var(--ui-shadow-hairline);
+
+        &[data-action='dismiss'] [data-notif-button-url],
+        &[data-action='dismiss'] [data-notif-button-newtab],
+        &[data-action='api'] [data-notif-button-newtab] {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    &__cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+
+        > span {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--fui-muted);
+        }
+
+        &--url {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__newtab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        grid-column: 1 / -1;
+        font-size: 12.5px;
+        color: var(--fui-muted);
+    }
+
+    &__remove {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: var(--fui-radius-sm);
+        background: none;
+        color: var(--fui-muted);
+        cursor: pointer;
+
+        &:hover {
+            background: var(--ui-color-fill);
+            color: var(--ui-color-negative);
+        }
+    }
+}
+
+.broadcast-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-4);
+
+    &__facts {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        border-radius: var(--fui-radius);
+        box-shadow: var(--ui-shadow-hairline);
+
+        > div {
+            display: grid;
+            grid-template-columns: 140px minmax(0, 1fr);
+            gap: var(--ui-space-3);
+            padding: var(--ui-space-3) var(--ui-space-4);
+
+            + div {
+                box-shadow: inset 0 1px 0 var(--ui-color-hairline);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2px;
+            }
+        }
+
+        dt {
+            font-size: var(--ui-font-size-sm);
+            color: var(--fui-muted);
+        }
+
+        dd {
+            margin: 0;
+            font-size: var(--ui-font-size-sm);
+            color: var(--fui-text);
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    &__caption {
+        margin: 0 0 calc(-1 * var(--ui-space-2));
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--fui-muted);
+    }
+}
+
+.broadcast-note {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--ui-font-size-sm);
+    color: var(--fui-muted);
+
+    svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+    }
+
+    a {
+        font-weight: 550;
+        color: var(--fui-accent);
+        text-decoration: none;
+    }
+
+    &--warn {
+        color: var(--ui-color-caution);
+    }
+}
+
+.email-i18n__pane:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.email-mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: calc(-1 * var(--ui-space-2));
+
+    &__label {
+        color: var(--ui-color-text);
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    &[aria-busy='true'] {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+}
+
+// HTML code editor: a transparent textarea over a highlighted <pre>. Both
+// layers share font, size, padding and wrapping so the caret sits on the text.
+.email-code {
+    position: relative;
+    border-radius: var(--ui-control-radius);
+    background: var(--ui-color-fill);
+
+    &:focus-within {
+        background: var(--ui-color-fill-hover);
+        outline: 1px solid var(--field-border-focus);
+    }
+}
+
+.email-code__hl,
+.flute-shell .flute-field .email-code > textarea.email-code__input.flute-field__control:not([type]) {
+    margin: 0;
+    padding: 12px 14px;
+    border: 0;
+    font-family: var(--ui-font-mono);
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+}
+
+.email-code__hl {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: var(--ui-color-text);
+    pointer-events: none;
+
+    // `.flute-ui-page *` sets the UI face on every element; highlight spans
+    // must keep the mono metrics of the textarea above them.
+    * {
+        font: inherit;
+    }
+
+    // Colour only: weight or slant would shift glyphs off the caret.
+    .hljs-tag,
+    .hljs-meta {
+        color: var(--ui-color-text-muted);
+    }
+
+    .hljs-name {
+        color: var(--ui-color-accent-ink);
+    }
+
+    .hljs-attr {
+        color: var(--ui-color-text-muted);
+    }
+
+    .hljs-string {
+        color: var(--ui-color-positive);
+    }
+
+    .hljs-comment {
+        color: var(--ui-color-text-muted);
+        opacity: 0.8;
+    }
+}
+
+.email-code__var {
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill-hover);
+    color: var(--ui-color-text);
+
+    &.is-unknown {
+        background: color-mix(in srgb, var(--ui-color-caution) 18%, transparent);
+        color: var(--ui-color-caution);
+    }
+}
+
+.flute-shell .flute-field .email-code > textarea.email-code__input.flute-field__control:not([type]) {
+    position: relative;
+    display: block;
+    min-height: 460px;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--ui-color-text);
+    resize: vertical;
+
+    &:hover,
+    &:focus,
+    &:focus-visible {
+        background: transparent;
+        border: 0;
+    }
+
+    &::selection {
+        background: color-mix(in srgb, var(--ui-color-accent) 28%, transparent);
+        color: transparent;
+    }
+}
+
+form[data-flute-form='notification-template-form'] .flute-field__help a {
+    font-weight: 550;
+    color: var(--fui-accent);
+    text-decoration: none;
+}

@@ -12,56 +12,50 @@ use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\ORM\Entity\Behavior;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["code"], unique: true),
-        new Index(columns: ["expires_at"]),
-    ]
-)]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Table(indexes: [
+    new Index(columns: ['code'], unique: true),
+    new Index(columns: ['expires_at']),
+])]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class PromoCode extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $code;
 
-    #[Column(type: "integer", nullable: true)]
+    #[Column(type: 'integer', nullable: true)]
     public ?int $max_usages = null;
 
-    #[Column(type: "integer", nullable: true)]
+    #[Column(type: 'integer', nullable: true)]
     public ?int $max_uses_per_user = null;
 
-    #[Column(type: "enum(amount, percentage)")]
+    #[Column(type: 'enum(amount, percentage)')]
     public string $type;
 
-    #[Column(type: "float")]
+    #[Column(type: 'decimal(10,2)')]
     public float $value;
 
-    #[Column(type: "float", nullable: true)]
+    #[Column(type: 'decimal(10,2)', nullable: true)]
     public ?float $minimum_amount = null;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $expires_at = null;
 
-    #[HasMany(target: "PromoCodeUsage")]
+    /** @var list<PromoCodeUsage> */
+    #[HasMany(target: 'PromoCodeUsage')]
     public array $usages = [];
 
-    #[ManyToMany(target: "Role", through: "PromoCodeRole", cascade: true)]
+    /** @var list<Role> */
+    #[ManyToMany(target: 'Role', through: 'PromoCodeRole', cascade: true)]
     public array $roles = [];
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
     public function addRole(Role $role): void
@@ -73,10 +67,7 @@ class PromoCode extends ActiveRecord
 
     public function removeRole(Role $role): void
     {
-        $this->roles = array_filter(
-            $this->roles,
-            fn($r) => $r !== $role
-        );
+        $this->roles = array_values(array_filter($this->roles, static fn($r) => $r !== $role));
     }
 
     public function clearRoles(): void
@@ -91,6 +82,7 @@ class PromoCode extends ActiveRecord
                 return true;
             }
         }
+
         return false;
     }
 }

@@ -1,11 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Marketplace\Services;
 
 class ModuleCategoryService
 {
-    public const CATEGORY_ALL = 'all';
-
     public const CATEGORY_PAYMENT = 'payment';
 
     public const CATEGORY_GAME = 'game';
@@ -20,151 +20,93 @@ class ModuleCategoryService
 
     public const CATEGORY_UTILITY = 'utility';
 
-    protected const CATEGORY_MAP = [
-        // Payment gateways
-        'freekassa' => self::CATEGORY_PAYMENT,
-        'yookassa' => self::CATEGORY_PAYMENT,
-        'yoomoney' => self::CATEGORY_PAYMENT,
-        'monobank' => self::CATEGORY_PAYMENT,
-        'paypal' => self::CATEGORY_PAYMENT,
-        'foxypay' => self::CATEGORY_PAYMENT,
-        'cshost' => self::CATEGORY_PAYMENT,
-        'mercadopago' => self::CATEGORY_PAYMENT,
-        'stripe' => self::CATEGORY_PAYMENT,
-        'tbankpayment' => self::CATEGORY_PAYMENT,
-        'paypalych' => self::CATEGORY_PAYMENT,
-        'aifopayment' => self::CATEGORY_PAYMENT,
-
-        // Game-related
-        'stats' => self::CATEGORY_GAME,
-        'statsfree' => self::CATEGORY_GAME,
-        'bansmanager' => self::CATEGORY_GAME,
-        'monitoring' => self::CATEGORY_GAME,
-        'skinchanger' => self::CATEGORY_GAME,
-        'modes' => self::CATEGORY_GAME,
-
-        // Content
-        'faq' => self::CATEGORY_CONTENT,
-        'rules' => self::CATEGORY_CONTENT,
-        'wiki' => self::CATEGORY_CONTENT,
-        'hero' => self::CATEGORY_CONTENT,
-        'banners' => self::CATEGORY_CONTENT,
-        'tabs' => self::CATEGORY_CONTENT,
-        'cardlink' => self::CATEGORY_CONTENT,
-        'profileposts' => self::CATEGORY_CONTENT,
-
-        // Shop
-        'shop' => self::CATEGORY_SHOP,
-        'givecore' => self::CATEGORY_SHOP,
-        'viplist' => self::CATEGORY_SHOP,
-
-        // Steam integrations
-        'steamenter' => self::CATEGORY_STEAM,
-        'steamfriends' => self::CATEGORY_STEAM,
-        'steaminfo' => self::CATEGORY_STEAM,
-        'steamprofile' => self::CATEGORY_STEAM,
-
-        // UI/UX
-        'acceptcookie' => self::CATEGORY_UI,
-        'snow' => self::CATEGORY_UI,
-        'lightbox' => self::CATEGORY_UI,
-        'welcomepopup' => self::CATEGORY_UI,
-        'announcement' => self::CATEGORY_UI,
-        'search' => self::CATEGORY_UI,
-
-        // Utility
-        'api' => self::CATEGORY_UTILITY,
-        'fluteusers' => self::CATEGORY_UTILITY,
-        'notifications' => self::CATEGORY_UTILITY,
-        'minibalance' => self::CATEGORY_UTILITY,
-        'reviews' => self::CATEGORY_UTILITY,
-        'gamecmsmigration' => self::CATEGORY_UTILITY,
-        'faceitinfo' => self::CATEGORY_UTILITY,
+    /** Categories a marketplace row, tag or module.json may name. */
+    public const CATEGORIES = [
+        self::CATEGORY_PAYMENT,
+        self::CATEGORY_GAME,
+        self::CATEGORY_CONTENT,
+        self::CATEGORY_SHOP,
+        self::CATEGORY_STEAM,
+        self::CATEGORY_UI,
+        self::CATEGORY_UTILITY,
     ];
 
-    protected const CATEGORY_ICONS = [
-        self::CATEGORY_ALL => 'ph.bold.squares-four-bold',
-        self::CATEGORY_PAYMENT => 'ph.bold.credit-card-bold',
-        self::CATEGORY_GAME => 'ph.bold.game-controller-bold',
-        self::CATEGORY_CONTENT => 'ph.bold.article-bold',
-        self::CATEGORY_SHOP => 'ph.bold.storefront-bold',
-        self::CATEGORY_STEAM => 'ph.bold.steam-logo-bold',
-        self::CATEGORY_UI => 'ph.bold.paint-brush-bold',
-        self::CATEGORY_UTILITY => 'ph.bold.wrench-bold',
-    ];
+    /** @var array<string, list<string>>|null */
+    private ?array $vocabulary;
 
-    public function getCategory(string $slug): string
+    /** @param array<string, list<string>>|null $vocabulary category => words; null = `config/catalog.php` */
+    public function __construct(?array $vocabulary = null)
     {
-        return self::CATEGORY_MAP[strtolower($slug)] ?? self::CATEGORY_UTILITY;
+        $this->vocabulary = $vocabulary;
     }
 
-    public function getCategoryIcon(string $category): string
+    /**
+     * Category by trust order: an explicit category, then a tag naming one, then keywords from config/catalog.php.
+     * ponytail: keyword heuristic — a marketplace category field makes it exact.
+     *
+     * @param array<string, mixed> $module name, slug|key, description, category?, tags?
+     */
+    public function getModuleCategory(array $module): string
     {
-        return self::CATEGORY_ICONS[$category] ?? self::CATEGORY_ICONS[self::CATEGORY_UTILITY];
-    }
-
-    public function getCategoriesWithCounts(array $modules): array
-    {
-        $counts = [];
-        foreach ($modules as $module) {
-            $cat = $this->getModuleCategory($module);
-            $counts[$cat] = ( $counts[$cat] ?? 0 ) + 1;
+        $explicit = strtolower(trim((string) ( $module['category'] ?? '' )));
+        if (in_array($explicit, self::CATEGORIES, true)) {
+            return $explicit;
         }
 
-        $categories = [];
-        $categories[self::CATEGORY_ALL] = [
-            'key' => self::CATEGORY_ALL,
-            'label' => __('admin-marketplace.categories.all'),
-            'icon' => self::CATEGORY_ICONS[self::CATEGORY_ALL],
-            'count' => count($modules),
-        ];
-
-        $order = [
-            self::CATEGORY_GAME,
-            self::CATEGORY_SHOP,
-            self::CATEGORY_PAYMENT,
-            self::CATEGORY_CONTENT,
-            self::CATEGORY_STEAM,
-            self::CATEGORY_UI,
-            self::CATEGORY_UTILITY,
-        ];
-
-        foreach ($order as $cat) {
-            if (isset($counts[$cat]) && $counts[$cat] > 0) {
-                $categories[$cat] = [
-                    'key' => $cat,
-                    'label' => __('admin-marketplace.categories.' . $cat),
-                    'icon' => self::CATEGORY_ICONS[$cat],
-                    'count' => $counts[$cat],
-                ];
+        foreach ((array) ( $module['tags'] ?? [] ) as $tag) {
+            $tag = strtolower(trim(is_array($tag) ? (string) ( $tag['name'] ?? '' ) : (string) $tag));
+            if (in_array($tag, self::CATEGORIES, true)) {
+                return $tag;
             }
         }
 
-        return $categories;
-    }
+        $name = mb_strtolower(implode(' ', [
+            (string) ( $module['name'] ?? '' ),
+            (string) ( $module['slug'] ?? '' ),
+            (string) ( $module['key'] ?? '' ),
+        ]));
+        $description = (string) ( $module['description'] ?? '' );
+        $lead = mb_strtolower(
+            $this->firstSentence($description) . ' '
+                . $this->firstSentence($this->getLocalizedDescription($description, 'en')),
+        );
 
-    public function getModuleCategory(array $module): string
-    {
-        $slug = strtolower($module['slug'] ?? $module['name'] ?? '');
-
-        if (!empty($module['tags'])) {
-            foreach ($module['tags'] as $tag) {
-                $tagLower = strtolower(is_array($tag) ? $tag['name'] ?? '' : (string) $tag);
-                if (in_array($tagLower, [
-                    self::CATEGORY_PAYMENT,
-                    self::CATEGORY_GAME,
-                    self::CATEGORY_CONTENT,
-                    self::CATEGORY_SHOP,
-                    self::CATEGORY_STEAM,
-                    self::CATEGORY_UI,
-                    self::CATEGORY_UTILITY,
-                ])) {
-                    return $tagLower;
+        foreach ($this->vocabulary() as $category => $words) {
+            foreach ((array) $words as $word) {
+                $word = mb_strtolower(trim((string) $word));
+                if (
+                    $word !== ''
+                    && (
+                        str_contains($name, $word)
+                        || preg_match('/(?<![\p{L}\p{N}])' . preg_quote($word, '/') . '/u', $lead) === 1
+                    )
+                ) {
+                    return (string) $category;
                 }
             }
         }
 
-        return self::CATEGORY_MAP[$slug] ?? self::CATEGORY_UTILITY;
+        return self::CATEGORY_UTILITY;
+    }
+
+    /** @return array<string, list<string>> category => words, in match order */
+    private function vocabulary(): array
+    {
+        if ($this->vocabulary !== null) {
+            return $this->vocabulary;
+        }
+        $words = function_exists('config') ? config('catalog.categories', []) : [];
+        /** @var array<string, list<string>> $words */
+        $words = is_array($words) ? $words : [];
+
+        return $this->vocabulary = $words;
+    }
+
+    private function firstSentence(string $text): string
+    {
+        $text = trim((string) preg_replace('/[*_`#>]+/', '', $text));
+
+        return ( preg_split('/(?<=[.!?])\s|\n/u', $text, 2) ?: [''] )[0];
     }
 
     public function getLocalizedDescription(string $description, ?string $lang = null): string
@@ -176,7 +118,7 @@ class ModuleCategoryService
         $lang ??= app()->getLang();
         $isRussian = in_array($lang, ['ru', 'uk', 'bg']);
 
-        $parts = preg_split('/\n{2,}/', $description);
+        $parts = preg_split('/\n{2,}/', $description) ?: [];
         if (count($parts) < 2) {
             return trim($description);
         }
@@ -211,7 +153,8 @@ class ModuleCategoryService
     {
         $localized = $this->getLocalizedDescription($description, $lang);
         $localized = preg_replace('/\*\*[^*]+\*\*/', '', $localized);
-        $localized = preg_replace('/[#*_`~\[\]()>-]/', '', $localized);
+        $localized = preg_replace('/^\s*(?:[-+*]\s+|-{3,}\s*$)/m', '', $localized);
+        $localized = preg_replace('/[#*_`~\[\]()>]/', '', $localized);
         $localized = preg_replace('/https?:\/\/\S+/', '', $localized);
         $localized = preg_replace('/\s+/', ' ', $localized);
         $localized = trim($localized);

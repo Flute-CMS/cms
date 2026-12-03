@@ -1,0 +1,8 @@
+{
+    "version": 3,
+    "sections": [
+        {"id": "p-left", "type": "probe.shell", "variant": "default", "settings": {"title": "Left", "region": "start"}},
+        {"id": "p-never", "type": "probe.shell", "variant": "default", "settings": {"title": "Never", "region": "start", "show": "header.layout=nowhere"}},
+        {"id": "p-crumbs", "type": "probe.shell", "variant": "default", "settings": {"title": "Right", "region": "end"}}
+    ]
+}

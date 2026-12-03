@@ -40,7 +40,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'アイコン',
-                    'placeholder' => 'アイコンを入力（例：ph.regular.home）',
+                    'placeholder' => 'アイコンを入力（例：sl.linear.home）',
                     'help' => 'アイコン識別子（オプション）',
                 ],
                 'url' => [
@@ -65,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'アイコン',
-                    'placeholder' => 'アイコンを入力（例：ph.regular.discord-logo）',
-                    'help' => 'アイコン識別子、例："ph.bold.discord-logo-bold"',
+                    'placeholder' => 'アイコンを入力（例：si.brands.discord）',
+                    'help' => 'アイコン識別子、例："si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -81,6 +81,8 @@ return [
         'delete_social' => 'このソーシャルネットワークを削除してもよろしいですか？',
     ],
     'messages' => [
+        'url_invalid' => 'リンクは /、#、https:// のいずれかで始まります',
+        'url_required' => 'リンクは必須です',
         'invalid_sort_data' => '無効なソートデータ。',
         'item_created' => 'フッター項目が正常に作成されました。',
         'item_updated' => 'フッター項目が正常に更新されました。',
@@ -90,5 +92,26 @@ return [
         'social_updated' => 'ソーシャルネットワークが正常に更新されました。',
         'social_deleted' => 'ソーシャルネットワークが正常に削除されました。',
         'social_not_found' => 'ソーシャルネットワークが見つかりません。',
+        'item_has_children' => '子要素があるため、フッター項目を削除できません。',
+    ],
+    'empty' => [
+        'title' => 'フッター項目がありません',
+        'sub' => 'サイトフッターに表示する項目を作成します',
+        'socials' => [
+            'title' => 'ソーシャルリンクがありません',
+            'sub' => 'ソーシャルネットワークへのリンクを追加します',
+        ],
+    ],
+    'position' => '順序',
+    'nothing_selected' => '何も選択されていません。',
+    'items_tab' => 'メイン項目',
+    'socials_tab' => 'ソーシャルネットワーク',
+    'add_item' => '項目を追加',
+    'add_social' => 'ソーシャルを追加',
+    'reorder_note_title' => 'ドラッグして並べ替え',
+    'reorder_note_text' => 'グリップで項目をドラッグして順序を変更するか、別の項目にドロップしてネストします（最大2階層）。変更は自動的に保存されます。',
+    'tree_empty' => 'フッター項目はまだありません。「項目を追加」で作成してください。',
+    'preview' => [
+        'title' => 'フッタープレビュー',
     ],
 ];

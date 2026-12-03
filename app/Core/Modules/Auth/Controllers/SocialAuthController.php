@@ -1,38 +1,41 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Controllers;
 
+use Flute\Core\Exceptions\ConsentRequiredException;
 use Flute\Core\Exceptions\NeedRegistrationException;
 use Flute\Core\Exceptions\SocialNotFoundException;
+use Flute\Core\Exceptions\TwoFactorRequiredException;
 use Flute\Core\Exceptions\UserNotFoundException;
+use Flute\Core\Http\CspNonce;
 use Flute\Core\Modules\Auth\Events\SocialLoggedInEvent;
+use Flute\Core\Modules\Auth\Wire\LoginFlow;
+use Flute\Core\Router\Annotations\Get;
+use Flute\Core\Router\Middlewares\BanCheckMiddleware;
+use Flute\Core\Services\TwoFactorService;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Throwable;
 
 class SocialAuthController extends BaseController
 {
-    public function redirectToProvider(FluteRequest $request, string $provider)
+    // GET route initiates the OAuth redirect flow for both login and account
+    // binding. CSRF protection is provided by the OAuth state parameter
+    // validated during the callback.
+    #[Get('/social/{provider}', name: 'auth.social', middleware: 'ban.check:' . BanCheckMiddleware::SIGN_IN)]
+    public function redirectToProvider(FluteRequest $request, string $provider): Response
     {
-        $origin = json_encode($this->getSiteOrigin());
-
         try {
             if (user()->isLoggedIn()) {
                 social()->bindSocialNetwork(user()->getCurrentUser(), ucfirst($provider));
 
                 flash()->add('success', __('auth.errors.social_binded'));
 
-                $redirectUrl = redirect('/profile/settings?tab=social')->getTargetUrl();
-
-                $redirectUrlJs = json_encode($redirectUrl);
-
-                return response()->make(
-                    "<script>if (window.opener) { window.opener.postMessage('authorization_success', "
-                    . $origin
-                    . '); window.close(); } else { window.location = '
-                    . $redirectUrlJs
-                    . '; }</script>',
-                );
+                return $this->popupSuccess(redirect('/profile/settings?tab=social')->getTargetUrl());
             }
 
             $user = social()->authenticateWithRegister(ucfirst($provider));
@@ -41,18 +44,31 @@ class SocialAuthController extends BaseController
 
             events()->dispatch(new SocialLoggedInEvent($user), SocialLoggedInEvent::NAME);
 
+            // Native-app handoff: when this login was started via the API deep-link
+            // entry (/api/v1/auth/social/{provider}/start), hand the app a one-time
+            // code at its own return URL instead of the browser popup close.
+            $bridge = app(\Flute\Core\Api\Auth\SocialLoginBridge::class);
+            if (( $apiReturn = $bridge->consumeReturn() ) !== null) {
+                $sep = str_contains($apiReturn, '?') ? '&' : '?';
+
+                return new \Symfony\Component\HttpFoundation\RedirectResponse(
+                    $apiReturn . $sep . 'code=' . urlencode($bridge->issueCode($user)),
+                );
+            }
+
             flash()->add('success', __('auth.login_success'));
 
-            $redirectUrl = redirect('/')->getTargetUrl();
-            $redirectUrlJs = json_encode($redirectUrl);
+            return $this->popupSuccess(redirect('/')->getTargetUrl());
+        } catch (TwoFactorRequiredException $e) {
+            // Identity is proven by the provider, the second factor is not. Park the
+            // user on the login page's 2FA step instead of establishing a session.
+            app(TwoFactorService::class)->armPendingChallenge($e->getUser()->id, true);
 
-            return response()->make(
-                "<script>if (window.opener) { window.opener.postMessage('authorization_success', "
-                . $origin
-                . '); window.close(); } else { window.location = '
-                . $redirectUrlJs
-                . '; }</script>',
-            );
+            return $this->popupGoTo((string) url(route('login')));
+        } catch (ConsentRequiredException $e) {
+            app(LoginFlow::class)->armConsentChallenge($e->getUser()->id, (bool) config('auth.remember_me'), true);
+
+            return $this->popupGoTo((string) url(route('login')));
         } catch (NeedRegistrationException $e) {
             $profile = $e->getProfile();
             $socialNetwork = $e->getSocialNetwork();
@@ -60,7 +76,8 @@ class SocialAuthController extends BaseController
             $payload = json_encode([
                 'identifier' => $profile->identifier,
                 'displayName' => $profile->displayName,
-                'email' => $profile->email,
+                // The supplement step trusts this address as confirmed, so only one the provider vouched for goes in.
+                'email' => $profile->emailVerified ?: null,
                 'photoURL' => $profile->photoURL,
                 'profileURL' => $profile->profileURL,
                 'social_id' => $socialNetwork->id,
@@ -70,15 +87,9 @@ class SocialAuthController extends BaseController
 
             session()->set('social_supplement', encrypt()->encrypt($payload));
 
-            $redirectUrl = json_encode(url('/social/supplement')->get());
-
-            return response()->make(
-                '<script>if (window.opener) { window.opener.location = '
-                . $redirectUrl
-                . '; window.close(); } else { window.location = '
-                . $redirectUrl
-                . '; }</script>',
-            );
+            return $this->popupGoTo(url('/social/supplement')->get());
+        } catch (AccessDeniedHttpException $e) {
+            return $this->errors()->forbidden($e->getMessage());
         } catch (UserNotFoundException $e) {
             return $this->socialError(__('auth.errors.user_not_found'), $request);
         } catch (SocialNotFoundException $e) {
@@ -94,29 +105,39 @@ class SocialAuthController extends BaseController
         }
     }
 
-    /**
-     * Returns a successful response for social network authorization in popup flows.
-     */
-    protected function socialSuccess(?FluteRequest $request = null)
+    private function popupSuccess(string $fallbackUrl): Response
     {
-        $redirectUrl = redirect('/')->getTargetUrl();
-        $origin = json_encode($this->getSiteOrigin());
-
-        $redirectUrlJs = json_encode($redirectUrl);
-
         return response()->make(
-            "<script>if (window.opener) { window.opener.postMessage('authorization_success', "
-            . $origin
+            '<script'
+            . CspNonce::attribute()
+            . ">if (window.opener) { window.opener.postMessage('authorization_success', "
+            . json_encode($this->getSiteOrigin())
             . '); window.close(); } else { window.location = '
-            . $redirectUrlJs
+            . json_encode($fallbackUrl)
             . '; }</script>',
+            200,
+            ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
         );
     }
 
-    /**
-     * Returns an error response for social network authorization in popup flows.
-     */
-    protected function socialError(string $error, ?FluteRequest $request = null)
+    private function popupGoTo(string $url): Response
+    {
+        $urlJs = json_encode($url);
+
+        return response()->make(
+            '<script'
+            . CspNonce::attribute()
+            . '>if (window.opener) { window.opener.location = '
+            . $urlJs
+            . '; window.close(); } else { window.location = '
+            . $urlJs
+            . '; }</script>',
+            200,
+            ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
+        );
+    }
+
+    protected function socialError(string $error, ?FluteRequest $request = null): Response
     {
         $redirectUrl = redirect('/')->getTargetUrl();
         $origin = json_encode($this->getSiteOrigin());
@@ -125,7 +146,9 @@ class SocialAuthController extends BaseController
         $redirectUrlJs = json_encode($redirectUrl);
 
         return response()->make(
-            "<script>if (window.opener) { window.opener.postMessage('authorization_error:' + "
+            '<script'
+            . CspNonce::attribute()
+            . ">if (window.opener) { window.opener.postMessage('authorization_error:' + "
             . $errorJs
             . ', '
             . $origin
@@ -134,21 +157,41 @@ class SocialAuthController extends BaseController
             . '); window.location = '
             . $redirectUrlJs
             . '; }</script>',
+            200,
+            ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
         );
     }
 
-    /**
-     * Get the site origin for postMessage security.
-     */
     private function getSiteOrigin(): string
     {
         $url = config('app.url');
-        if (!empty($url)) {
+        if (is_string($url) && $url !== '') {
             $parsed = parse_url($url);
+            if (!is_array($parsed)) {
+                return request()->getSchemeAndHttpHost();
+            }
 
-            return ( $parsed['scheme'] ?? 'https' ) . '://' . ( $parsed['host'] ?? '' );
+            $scheme = strtolower($parsed['scheme'] ?? '');
+            $host = $parsed['host'] ?? '';
+
+            if ($host !== '' && in_array($scheme, ['http', 'https'], true)) {
+                // An origin keeps its port: postMessage to `http://host` never reaches `http://host:8080`.
+                return $scheme . '://' . $host . ( isset($parsed['port']) ? ':' . $parsed['port'] : '' );
+            }
         }
 
-        return request()->getSchemeAndHttpHost();
+        $origin = request()->getSchemeAndHttpHost();
+        if ($origin !== '') {
+            return $origin;
+        }
+
+        $host = $_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'localhost';
+        $host = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $host) ?: 'localhost';
+
+        $https = $_SERVER['HTTPS'] ?? '';
+        $serverPort = $_SERVER['SERVER_PORT'] ?? null;
+        $scheme = $https !== '' && $https !== 'off' || $serverPort === '443' ? 'https' : 'http';
+
+        return $scheme . '://' . $host;
     }
 }

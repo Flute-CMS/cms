@@ -1,0 +1,120 @@
+.step {
+    display: none; max-width: var(--stepw);
+    &.is-on { display: block; }
+    &.is-out { display: block; animation: step-out .18s ease both; }
+}
+@keyframes step-out { to { opacity: 0; transform: translateY(-8px); } }
+
+.field { margin-bottom: 16px; &--revealed { margin: 16px 0 0; .state { margin-top: 8px; } } }
+.row { display: grid; grid-template-columns: 1fr 112px; gap: 10px; }
+
+.inp {
+    position: relative;
+    &--action .input { padding-right: 112px; }
+    &__btn { position: absolute; right: 8px; top: 8px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; &:hover { background: var(--fill-2); color: var(--text); } }
+}
+
+.input {
+    width: 100%; height: 48px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--r); background: var(--fill); outline: none;
+    transition: background .15s, border-color .15s;
+    &::placeholder { color: var(--muted); opacity: .7; }
+    &:hover { background: var(--fill-2); }
+    &:focus { background: var(--fill-2); border-color: var(--line-2); }
+    &.is-wrong { border-color: var(--bad); }
+}
+
+.state {
+    display: flex; align-items: flex-start; gap: 8px; min-height: 24px; margin-top: 6px; font-size: 14px; color: var(--muted);
+    svg { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+    &.is-ok { color: var(--text); svg { color: var(--ok); } }
+    &.is-bad { color: var(--text); svg { color: var(--bad); } }
+    &.is-busy svg { color: var(--accent); animation: spin 1s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { opacity: .3; } }
+
+// Every row has been opened into a field: the empty list leaves no rule behind.
+.facts:not(:has(> div:not([hidden]))) { display: none; }
+.facts {
+    margin-top: 18px; border-top: 1px solid var(--line); font-size: 14px;
+    > div { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+    b { margin-left: auto; font-weight: 500; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+    .link { margin-left: 12px; font-size: 13px; }
+    &--tight { margin: 0 0 14px; }
+    &--boxed { margin-top: 18px; padding: 0 16px; border: 0; border-radius: var(--r); background: var(--panel); > div { border: 0; padding: 14px 0; } b { font-family: var(--mono); font-size: 13px; } }
+}
+
+.problem {
+    b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: 600; }
+    b svg { flex: none; width: 18px; height: 18px; color: var(--bad); }
+    p { color: var(--muted); margin-bottom: 18px; }
+    .codebox { margin: -8px 0 18px; }
+    &--advice b svg { color: var(--muted); }
+}
+
+.advice {
+    &__over { margin: 6px 0 14px; font-weight: 600; }
+    &__later { color: var(--muted); font-size: 14px; }
+}
+
+.game {
+    position: relative; display: block; border-radius: var(--r); overflow: hidden; aspect-ratio: 4 / 5; background: var(--fill); cursor: pointer;
+    input { position: absolute; opacity: 0; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .7; transition: transform .5s var(--ease), opacity .2s; }
+    &:hover img, &:has(:checked) img { opacity: 1; transform: scale(1.04); }
+    &:has(:checked), &:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    &__name { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 10px; background: var(--scrim); color: var(--on-scrim); font-size: 13px; font-weight: 500; line-height: 1.25; }
+    &__tick { position: absolute; right: 8px; top: 8px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); transform: scale(0); transition: transform .3s var(--spring); svg { width: 14px; height: 14px; } }
+    &:has(:checked) &__tick { transform: none; }
+
+    &--plain { display: grid; place-items: center; color: var(--muted); > svg { width: 30px; height: 30px; margin-bottom: 24px; } }
+    &--plain &__name { background: none; color: inherit; text-align: center; }
+    &--plain:has(:checked) { color: var(--text); }
+}
+
+.meter {
+    display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums;
+    b { font-size: 132px; font-weight: 700; }
+    i { font-size: 44px; font-style: normal; color: var(--muted); }
+    &__now { min-height: 24px; margin-top: 10px; font-size: 17px; }
+}
+.stages {
+    display: flex; gap: 6px; list-style: none; margin: 18px 0 0; padding: 0;
+    li { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .4s; }
+    li.is-run { background: var(--accent); animation: pulse 1s ease infinite; }
+    li.is-done { background: var(--text); }
+    li.is-failed { background: var(--bad); }
+}
+
+.after {
+    display: none;
+    h2 { font-size: 16px; margin-bottom: 6px; }
+    p { color: var(--muted); font-size: 14px; }
+    &__builds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; .btn { height: 38px; padding: 0 14px; font-size: 14px; } }
+    .codebox small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; }
+}
+
+@media (max-width: 980px) {
+    .row { grid-template-columns: 1fr 96px; }
+}
+
+.pick {
+    position: relative;
+    &__now {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 48px; padding: 0 14px;
+        border: 0; border-radius: var(--r); background: var(--fill); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+        svg { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .2s var(--ease); }
+        &[aria-expanded='true'] svg { transform: rotate(180deg); }
+    }
+    &__list {
+        position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px); max-height: 240px; overflow: auto; padding: 4px;
+        border-radius: var(--r); background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgb(0 0 0 / .35);
+        button {
+            display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; text-align: left; cursor: pointer;
+            &:hover, &:focus-visible { background: var(--fill); color: var(--text); }
+            &[aria-selected='true'] { color: var(--text); }
+        }
+    }
+}

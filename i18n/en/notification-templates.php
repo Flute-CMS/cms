@@ -2,19 +2,24 @@
 
 return [
     'vars' => [
+        'account' => 'Account',
         'name' => 'User name',
         'ip' => 'IP address',
         'device' => 'Device / browser',
         'time' => 'Date and time',
         'amount' => 'Amount',
         'balance' => 'Current balance',
+        'sender' => 'Sender',
         'gateway' => 'Payment method',
         'transaction_id' => 'Transaction ID',
+        'item' => 'Role or item',
+        'date' => 'Expiry date',
+        'url' => 'Link',
     ],
 
     'welcome' => [
         'title' => 'Welcome, {name}!',
-        'content' => 'Thank you for registering. We are glad to see you!',
+        'content' => 'Thank you for registering. Welcome!',
     ],
 
     'new_device_login' => [
@@ -25,6 +30,10 @@ return [
     'password_changed' => [
         'title' => 'Password changed',
         'content' => 'Your password was changed at {time}. If you did not make this change, contact support immediately.',
+    ],
+    'owner_recovered' => [
+        'title' => 'Owner access recovered',
+        'content' => 'The password of {account} was changed through the server file check at {time} from {ip}. If this was not you, change the password and check who can edit the site\'s files.',
     ],
 
     'payment_success' => [
@@ -38,6 +47,21 @@ return [
         'content' => 'Your balance has been topped up by {amount}. Current balance: {balance}.',
     ],
 
+    'payment_refunded' => [
+        'title' => 'Refund of invoice {transaction_id}',
+        'content' => 'Payment {transaction_id} was refunded ({amount}). What it credited was taken off your balance.',
+    ],
+
+    'purchases_unblocked' => [
+        'title' => 'Purchases are available again',
+        'content' => 'The refunded payment is paid off, so the purchase block has been lifted.',
+    ],
+
+    'balance_transfer_received' => [
+        'title' => 'Transfer received',
+        'content' => '{sender} sent you {amount}.',
+    ],
+
     'invoice_created' => [
         'title' => 'Invoice created',
         'content' => 'An invoice for {amount} has been created via {gateway}. Complete the payment to top up your balance.',
@@ -46,6 +70,26 @@ return [
 
     'email_verified' => [
         'title' => 'Email confirmed',
-        'content' => 'Your email address has been successfully verified. All features are now available.',
+        'content' => 'Your email address has been verified. All features are now available.',
+    ],
+
+    'grant_expiring' => [
+        'title' => 'Expiring soon: {item}',
+        'content' => '«{item}» is active until {date}. Renew it to keep access.',
+    ],
+
+    'grant_expired' => [
+        'title' => 'Expired: {item}',
+        'content' => '«{item}» expired on {date} and has been removed from your account.',
+    ],
+
+    'data_export_ready' => [
+        'title' => 'Your data is ready',
+        'content' => 'The archive with your data is ready. The link works while you are signed in to this account.',
+        'download' => 'Download archive',
+    ],
+
+    'email' => [
+        'footer' => 'You received this email because you have an account on {site_name}. Manage notifications: {unsubscribe_url}',
     ],
 ];

@@ -1,0 +1,93 @@
+{
+    "key": "flute.midnight",
+    "version": "1.0.0",
+    "label": "studio.presets.midnight.label",
+    "meta": {
+        "description": "studio.presets.midnight.description",
+        "group": "games"
+    },
+    "values": {
+        "background": {
+            "light": "#f3f5f8",
+            "dark": "#0c1016"
+        },
+        "foreground": {
+            "light": "#10151d",
+            "dark": "#e9eef5"
+        },
+        "surface": {
+            "light": "#ffffff",
+            "dark": "#141a22"
+        },
+        "surface.secondary": {
+            "light": "#e8ecf1",
+            "dark": "#1a222c"
+        },
+        "muted": {
+            "light": "#586273",
+            "dark": "#8d99aa"
+        },
+        "border": {
+            "light": "#d6dce4",
+            "dark": "#232d3a"
+        },
+        "separator": {
+            "light": "#e3e7ed",
+            "dark": "#1b232e"
+        },
+        "accent": {
+            "light": "#a36a00",
+            "dark": "#f2a900"
+        },
+        "accent.foreground": {
+            "light": "#ffffff",
+            "dark": "#14110a"
+        },
+        "success": {
+            "light": "#15813c",
+            "dark": "#3cbb72"
+        },
+        "success.foreground": {
+            "light": "#ffffff",
+            "dark": "#1f1f1e"
+        },
+        "warning": {
+            "light": "#ef720d",
+            "dark": "#f68f3c"
+        },
+        "warning.foreground": "#17181a",
+        "danger": {
+            "light": "#d62b31",
+            "dark": "#ee5c61"
+        },
+        "danger.foreground": {
+            "light": "#ffffff",
+            "dark": "#1f1f1e"
+        },
+        "background.type": "solid",
+        "background.gradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+                {
+                    "color": "var(--background)",
+                    "pos": 0
+                },
+                {
+                    "color": "var(--surface)",
+                    "pos": 100
+                }
+            ]
+        },
+        "radius.scale": "s",
+        "density": "compact",
+        "surface.style": "bordered",
+        "shape": "beveled",
+        "elevation": "none",
+        "font.body": "'Manrope', system-ui, sans-serif",
+        "font.display": "'Unbounded', system-ui, sans-serif",
+        "type.scale": "normal",
+        "motion": "lively",
+        "motion.speed": "fast"
+    }
+}

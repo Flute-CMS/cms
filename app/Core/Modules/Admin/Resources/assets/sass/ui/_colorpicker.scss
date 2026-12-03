@@ -1,0 +1,231 @@
+.flute-ui-page .flute-color,
+#flute-admin-overlay .flute-color {
+    .flute-color__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+    }
+
+    .flute-color__field {
+        position: relative;
+        flex: 1 1 180px;
+        min-width: 0;
+        max-width: 280px;
+    }
+
+    .flute-color__text {
+        padding-inline-start: calc(var(--ui-control-px) + 28px);
+        font-family: var(--ui-font-mono);
+        font-size: calc(var(--ui-control-font) - 0.5px);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+    }
+
+    .color-inline-swatch {
+        position: absolute;
+        top: 50%;
+        inset-inline-start: calc(var(--ui-control-px) - 2px);
+        z-index: 1;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        translate: 0 -50%;
+        background: var(--swatch-color, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fui-text) 16%, transparent);
+        cursor: pointer;
+        transition: scale var(--dur-1) var(--ease-out);
+
+        &:active {
+            scale: var(--press-scale);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    .flute-color__presets {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .flute-color__preset {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: var(--swatch-color, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fui-text) 16%, transparent);
+        cursor: pointer;
+        transition: scale var(--dur-1) var(--ease-out);
+
+        &:hover {
+            scale: 1.1;
+        }
+
+        &:active {
+            scale: var(--press-scale);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+}
+
+.flute-ui-page .flute-color .flute-color__pop,
+#flute-admin-overlay .flute-color .flute-color__pop,
+.flute-shell .flute-color .flute-color__pop {
+    background: var(--ui-menu-bg);
+    border-radius: var(--ui-menu-radius);
+    padding: 10px;
+    box-shadow: var(--ui-menu-shadow);
+}
+
+.flute-ui-page .flute-color .flute-color__pop.is-collapsed,
+#flute-admin-overlay .flute-color .flute-color__pop.is-collapsed {
+    padding-top: 0;
+    padding-bottom: 0;
+    box-shadow: none;
+}
+
+.flute-ui-page .flute-color .pcr-app,
+#flute-admin-overlay .flute-color .pcr-app {
+    background: transparent;
+    color: var(--fui-text);
+    font-family: var(--ui-font-sans);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-color-palette .pcr-palette,
+#flute-admin-overlay .flute-color .pcr-app .pcr-color-palette .pcr-palette {
+    border-radius: var(--fui-radius-sm);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-color-chooser .pcr-slider,
+.flute-ui-page .flute-color .pcr-app .pcr-color-opacity .pcr-slider,
+#flute-admin-overlay .flute-color .pcr-app .pcr-color-chooser .pcr-slider,
+#flute-admin-overlay .flute-color .pcr-app .pcr-color-opacity .pcr-slider {
+    border-radius: var(--fui-radius-sm);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fui-text) 14%, transparent);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-picker,
+#flute-admin-overlay .flute-color .pcr-app .pcr-picker {
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(var(--shadow-ink-rgb), .4);
+    transition: transform var(--dur-1) var(--ease-out);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-palette:focus,
+.flute-ui-page .flute-color .pcr-app .pcr-slider:focus,
+#flute-admin-overlay .flute-color .pcr-app .pcr-palette:focus,
+#flute-admin-overlay .flute-color .pcr-app .pcr-slider:focus {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-color-focus-ring) 20%, transparent);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-swatches,
+#flute-admin-overlay .flute-color .pcr-app .pcr-swatches {
+    border-left: 1px solid color-mix(in srgb, var(--fui-text) 10%, transparent);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-swatches > button::after,
+#flute-admin-overlay .flute-color .pcr-app .pcr-swatches > button::after {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fui-text) 14%, transparent);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-swatches > button.pcr-active::after,
+#flute-admin-overlay .flute-color .pcr-app .pcr-swatches > button.pcr-active::after {
+    box-shadow: inset 0 0 0 1px var(--transp-3), 0 0 0 2px var(--ui-color-surface), 0 0 0 3.5px var(--fui-accent);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction {
+    border-top: 1px solid var(--transp-15);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-result,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-result {
+    background: var(--fui-surface-2);
+    border: 1px solid var(--fui-border-strong);
+    border-radius: var(--fui-radius-sm);
+    color: var(--fui-text);
+    font-family: var(--ui-font-sans);
+    transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-result:focus,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-result.pcr-active,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-result:focus,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-result.pcr-active {
+    border-color: var(--ui-color-focus-ring);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-color-focus-ring) 20%, transparent);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-type,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-save,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-clear,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-type,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-save,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-clear {
+    background: transparent;
+    border-radius: var(--fui-radius-xs);
+    color: var(--fui-muted);
+    font-family: var(--ui-font-sans);
+    font-weight: 600;
+    transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-type:hover,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-save:hover,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-clear:hover,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-type:hover,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-save:hover,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-clear:hover {
+    color: var(--fui-text);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-type.active,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-type.active {
+    background: var(--fui-surface-2);
+    color: var(--fui-text);
+}
+
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-type:focus,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-save:focus,
+.flute-ui-page .flute-color .pcr-app .pcr-interaction .pcr-clear:focus,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-type:focus,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-save:focus,
+#flute-admin-overlay .flute-color .pcr-app .pcr-interaction .pcr-clear:focus {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-color-focus-ring) 20%, transparent);
+}
+
+// Lower-specificity rules in components/_pickr.scss cannot reach this selector.
+@media (max-width: 480px) {
+    .flute-ui-page .flute-color .pcr-app .pcr-swatches,
+    #flute-admin-overlay .flute-color .pcr-app .pcr-swatches {
+        border-left: none;
+        border-top: 1px solid var(--transp-15);
+    }
+
+    .flute-ui-page .flute-color .flute-color__pop,
+    #flute-admin-overlay .flute-color .flute-color__pop,
+    .flute-shell .flute-color .flute-color__pop {
+        padding: 8px;
+    }
+}
+
+@media (hover: none) {
+    .flute-ui-page .flute-color .color-inline-swatch,
+    #flute-admin-overlay .flute-color .color-inline-swatch {
+        width: 40px;
+        height: 40px;
+    }
+}

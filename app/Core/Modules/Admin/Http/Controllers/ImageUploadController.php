@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Http\Controllers;
 
 use Flute\Core\Support\BaseController;
@@ -16,7 +18,7 @@ class ImageUploadController extends BaseController
         if (!$file || !$file->isValid()) {
             return response()->json([
                 'success' => false,
-                'message' => 'No valid image file provided.',
+                'message' => __('def.upload_error'),
             ], 400);
         }
 
@@ -24,7 +26,7 @@ class ImageUploadController extends BaseController
         if (!in_array($file->getMimeType(), $allowedMimeTypes, true)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Invalid image type.',
+                'message' => __('def.file_type_not_allowed'),
             ], 400);
         }
 

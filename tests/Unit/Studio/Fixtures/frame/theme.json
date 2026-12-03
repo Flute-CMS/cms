@@ -1,0 +1,16 @@
+{
+    "name": "Frame fixture",
+    "frame": {
+        "header.sticky": {"type": "toggle", "default": true, "label": {"en": "Sticky header", "ru": "Липкая шапка"}},
+        "header.layout": {"type": "choice", "options": [{"value": "top", "label": "Top"}, "side"], "default": "top"},
+        "footer.columns": {"type": "choice", "options": [1, 2, 3, 4], "default": 3},
+        "hero.image": {"type": "media", "default": ""},
+        "cta.link": {"type": "link", "default": "/servers"},
+        "accent.token": {"type": "color-token", "default": "accent"},
+        "broken.type": {"type": "text", "default": "x"},
+        "broken.default": {"type": "choice", "options": ["a"], "default": "b"},
+        "brand": {"type": "toggle", "default": false},
+        "Bad Key": {"type": "toggle", "default": false}
+    },
+    "zones": {"footer.blocks": {"en": "Footer blocks"}, "Bad Zone": "x", "nodot": "y"}
+}

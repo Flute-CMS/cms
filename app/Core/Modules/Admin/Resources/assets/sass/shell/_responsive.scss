@@ -1,0 +1,125 @@
+// Every width-dependent shell rule lives here: other partials would override each other by import order.
+// 860px: below this the nav no longer fits beside content, so it becomes a drawer.
+
+.flute-shell__navtoggle { display: none; }
+.flute-shell__nav-scrim { display: none; }
+
+@media (max-width: 860px) {
+    // The drawer always shows labels; the rail toggle is a desktop control.
+    .flute-shell .flute-shell__navcollapse { display: none; }
+
+    .flute-shell__navtoggle {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: var(--shell-top-ctl); height: var(--shell-top-ctl); flex: none;
+        border-radius: var(--fui-radius-md); color: var(--ui-color-text-muted);
+        transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                    color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+    }
+    .flute-shell__navtoggle:hover { background: var(--ui-color-surface-sunken); color: var(--ui-color-text); }
+    .flute-shell__navtoggle-icon { width: 17px; height: 17px; }
+
+    // Full height: nothing above the nav spans the window any more.
+    .flute-shell__nav {
+        position: fixed; z-index: 60;
+        top: 0; left: 0; bottom: 0;
+        width: min(292px, 86vw); flex-basis: auto;
+        transform: translateX(-100%);
+        transition: transform var(--ui-motion-duration-base) var(--ui-motion-ease-standard);
+    }
+    .flute-shell[data-nav-open="true"] .flute-shell__nav {
+        transform: none;
+        box-shadow: var(--ui-shadow-overlay);
+    }
+    .flute-shell__nav-scrim {
+        display: block; position: fixed; z-index: 59;
+        top: 0; right: 0; bottom: 0; left: 0;
+        background: var(--ui-color-overlay);
+        opacity: 0; pointer-events: none;
+        transition: opacity var(--ui-motion-duration-base) var(--ui-motion-ease-standard);
+    }
+    .flute-shell[data-nav-open="true"] .flute-shell__nav-scrim { opacity: 1; pointer-events: auto; }
+
+    .flute-shell__wrap {
+        --shell-wrap-pad-x: 14px;
+        --shell-wrap-pad-y: 14px;
+        --shell-wrap-pad-b: 32px;
+    }
+    .flute-ui-page-header__actions { flex-wrap: wrap; }
+}
+
+@media (max-width: 640px) {
+    .flute-shell__nav .flute-shell__pop { position: absolute; left: 0; right: 0; width: auto; max-height: none; }
+    .flute-shell__nav .flute-shell__brandwrap .flute-shell__pop { top: calc(100% + 4px); }
+    .flute-shell__nav .flute-shell__userwrap .flute-shell__pop { top: auto; bottom: calc(100% + 6px); }
+
+    // The AI plan chip is dropped here: without an icon, hiding its label leaves a bare dot.
+    .flute-shell__popwrap[data-ai-plan-wrap] { display: none; }
+    .flute-shell__bar-end .flute-shell__tbtn > span:not(.flute-shell__bell-badge) { display: none; }
+    .flute-shell__bar-end .flute-shell__tbtn--ai { width: var(--shell-top-ctl); padding: 0; justify-content: center; gap: 0; }
+
+    .flute-shell__wrap { --shell-wrap-pad-x: 12px; --shell-wrap-pad-y: 12px; }
+    .flute-ui-page-header__actions > * { flex: 1 1 auto; }
+}
+
+// Measured on the page column, not the viewport: the action strip goes icon-only and the site link
+// leaves (it is in the brand menu), so the trail keeps its room.
+@container shell-main (max-width: 760px) {
+    .flute-shell__bar .flute-shell__site,
+    .flute-shell__bar .flute-shell__bar-sep { display: none; }
+    .flute-shell__bar-end .flute-shell__tbtn > span:not(.flute-shell__bell-badge) { display: none; }
+    .flute-shell__bar-end .flute-shell__tbtn--ai { width: var(--shell-top-ctl); padding: 0; justify-content: center; gap: 0; }
+}
+
+// Touch input: targets under ~40px get mis-tapped, so nav rows grow there.
+@media (hover: none) and (max-width: 860px) {
+    .flute-shell__menu-item { min-height: 42px; }
+    .flute-shell__tsearch-keys { display: none; }
+    .flute-shell__nav-back { min-height: 38px; }
+}
+
+// Desktop rail: only above the drawer breakpoint; below it the nav always shows labels.
+@media (min-width: 861px) {
+    .flute-shell[data-nav-collapsed="true"] {
+        --shell-nav-w: 56px;
+
+        .flute-shell__menu-label,
+        .flute-shell__acct-email,
+        .flute-shell__tsearch-label,
+        .flute-shell__tsearch-keys,
+        .flute-shell__group-label > span,
+        .flute-shell__group-chev,
+        .flute-shell__drill-chev,
+        .flute-shell__nav-back > span { display: none; }
+
+        button.flute-shell__tsearch { justify-content: center; padding: 0; }
+        .flute-shell__menu-item,
+        .flute-shell__navuser,
+        .flute-shell__nav-back { justify-content: center; padding: 0; }
+
+        // A section header collapses to a hairline so groups still read as groups.
+        .flute-shell__group-label {
+            min-height: 0; height: 1px; padding: 0; margin: 10px 8px;
+            background: var(--ui-color-hairline-faint); pointer-events: none;
+        }
+        // Every section stays open in the rail: a closed one would hide its icons.
+        details.flute-shell__group::details-content { block-size: auto; opacity: 1; content-visibility: visible; }
+
+        .flute-shell__menu-item { position: relative; }
+        .flute-shell__count {
+            position: absolute; top: 5px; right: 8px;
+            min-width: 0; width: 7px; height: 7px; padding: 0;
+            border-radius: var(--ui-radius-full); font-size: 0;
+            background: var(--ui-color-text-muted);
+        }
+        .flute-shell__count.is-hot { background: var(--ui-color-accent); }
+
+        .flute-shell__navfoot { flex-direction: column; gap: 4px; }
+        .flute-shell__navuser { flex: 0 0 auto; width: 32px; }
+        button.flute-shell__navuser,
+        button.flute-shell__navbrand { width: 40px; justify-content: center; padding: 0; margin: 0 auto; }
+        .flute-shell__brandwrap, .flute-shell__userwrap { flex: 0 0 auto; }
+        .flute-shell__brand-chev,
+        .flute-shell__pin { display: none; }
+        .flute-shell__navcollapse .flute-shell__navbtn-icon { transform: scaleX(-1); }
+    }
+}

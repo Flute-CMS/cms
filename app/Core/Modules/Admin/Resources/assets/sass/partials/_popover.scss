@@ -4,16 +4,17 @@
     border-radius: var(--border05);
     z-index: 1000;
     opacity: 0;
-    transition: opacity 0.2s ease-in-out;
+    transition: opacity var(--dur-3) var(--ease-std);
     font-size: var(--small);
     padding: 0.6em 1em;
-    max-width: 270px;
+    max-width: min(270px, calc(100vw - 24px));
     text-align: center;
+    overflow-wrap: anywhere;
 
     :root[data-theme=light] & {
         background-color: #1d1d1f;
         color: #f2f2f7;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 4px 12px rgba(var(--shadow-ink-rgb), 0.15);
     }
 
     a,

@@ -1,8 +1,6 @@
 @if (config('app.bg_image') || config('app.bg_image_light'))
     @php
-        $_currentTheme = config('app.change_theme', true)
-            ? cookie()->get('theme', config('app.default_theme', 'dark'))
-            : config('app.default_theme', 'dark');
+        $_currentTheme = color_scheme();
         $_bgToPreload = $_currentTheme === 'light'
             ? config('app.bg_image_light')
             : config('app.bg_image');
@@ -15,24 +13,22 @@
     @push('styles')
         <style>
             @if (config('app.bg_image'))
-                html[data-theme="dark"] body,
-                html[data-theme="dark"] .content-frame {
+                html[data-theme="dark"] body {
                     background-image: url(@asset(config('app.bg_image')));
                     background-repeat: no-repeat;
                     background-position: center center;
                     background-size: cover;
-                    background-attachment: scroll;
+                    background-attachment: fixed;
                 }
             @endif
 
             @if (config('app.bg_image_light'))
-                html[data-theme="light"] body,
-                html[data-theme="light"] .content-frame {
+                html[data-theme="light"] body {
                     background-image: url(@asset(config('app.bg_image_light')));
                     background-repeat: no-repeat;
                     background-position: center center;
                     background-size: cover;
-                    background-attachment: scroll;
+                    background-attachment: fixed;
                 }
             @endif
         </style>

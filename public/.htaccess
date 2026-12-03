@@ -1,26 +1,85 @@
+<IfModule mod_brotli.c>
+    # A response that already carries Content-Encoding is left alone by both filters, so nothing is compressed
+    # twice. Pages: PHP gzips them until the self-check (Delivery\DeliveryProbe) sees Apache brotli one,
+    # then leaves them to it. mod_deflate gets no text/html: its gzip is what PHP already makes.
+    AddOutputFilterByType BROTLI_COMPRESS text/html application/json text/css text/javascript application/javascript image/svg+xml image/x-icon application/manifest+json
+</IfModule>
 <IfModule mod_deflate.c>
-    # text/html and application/json are compressed by PHP (App::compressResponse)
-    AddOutputFilterByType DEFLATE text/css text/javascript application/javascript image/svg+xml application/font-woff2
+    AddOutputFilterByType DEFLATE text/css text/javascript application/javascript image/svg+xml image/x-icon application/manifest+json
 </IfModule>
 
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/css "access plus 1 year"
-    ExpiresByType application/javascript "access plus 1 year"
-    ExpiresByType font/woff2 "access plus 1 year"
-    ExpiresByType font/woff "access plus 1 year"
-    ExpiresByType image/svg+xml "access plus 1 year"
-    ExpiresByType image/png "access plus 1 year"
-    ExpiresByType image/jpeg "access plus 1 year"
-    ExpiresByType image/webp "access plus 1 year"
-    ExpiresByType image/avif "access plus 1 year"
-    ExpiresByType image/x-icon "access plus 1 year"
+<IfModule mod_mime.c>
+    # Older mime.types know neither: an AVIF sent as text/plain or octet-stream is not shown as an image.
+    AddType image/avif .avif
+    AddType image/webp .webp
 </IfModule>
 
 <IfModule mod_headers.c>
-    <FilesMatch "\.(css|js|woff2|woff|ttf|svg|png|jpe?g|webp|avif|ico|gif)$">
-        Header set Cache-Control "public, max-age=31536000, immutable"
+    # @asset() and the compiled bundles put ?v=<mtime> in the URL, so the file behind such a URL never
+    # changes: it is kept for a year without asking; so is an image variant (its name carries the original's mtime). Without ?v= a script or stylesheet is asked again
+    # every time (a cheap 304), or an edited core.js would stay pinned; a font a year (its stylesheet names
+    # it without ?v=, and a changed face ships under a new name), an image a week.
+    <FilesMatch "\.(css|js|mjs|svg|png|jpe?g|webp|avif|ico|gif|woff2|woff|ttf|br)$">
+        <If "%{QUERY_STRING} =~ /(^|&)v=/ || %{REQUEST_URI} =~ m#/assets/img/cache/sizes/#">
+            Header set Cache-Control "public, max-age=31536000, immutable"
+        </If>
+        <ElseIf "%{REQUEST_URI} =~ /\.(css|js|mjs)(\.br)?$/">
+            Header set Cache-Control "no-cache"
+        </ElseIf>
+        <ElseIf "%{REQUEST_URI} =~ /\.(woff2|woff|ttf)$/">
+            Header set Cache-Control "public, max-age=31536000"
+        </ElseIf>
+        <Else>
+            Header set Cache-Control "public, max-age=604800"
+        </Else>
     </FilesMatch>
+
+    # mod_deflate / mod_brotli tag a compressed copy's ETag with -gzip / -br, then fail to match it when the
+    # browser sends it back: every revalidation was a full 200. Strip the tag so it is a 304 again.
+    RequestHeader edit "If-None-Match" "^\"(.*)-(gzip|br)\"$" "\"$1\""
+
+    # A built file's brotli copy (Template\Precompressed), sent in its place by the rewrite below.
+    <FilesMatch "\.css\.br$">
+        Header set Content-Type "text/css; charset=utf-8"
+        Header set Content-Encoding br
+        Header append Vary Accept-Encoding
+    </FilesMatch>
+    <FilesMatch "\.svg\.br$">
+        Header set Content-Type "image/svg+xml"
+        Header set Content-Encoding br
+        Header append Vary Accept-Encoding
+    </FilesMatch>
+    <FilesMatch "\.js\.br$">
+        Header set Content-Type "text/javascript; charset=utf-8"
+        Header set Content-Encoding br
+        Header append Vary Accept-Encoding
+    </FilesMatch>
+
+    # sw.js is fetched at a fixed URL: a cached copy would pin an old worker.
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache, must-revalidate, max-age=0"
+    </FilesMatch>
+</IfModule>
+
+<IfModule !mod_headers.c>
+    # Without mod_headers: the same rules through Expires (max-age) — a year only for a ?v= URL.
+    <IfModule mod_expires.c>
+        ExpiresActive On
+        <FilesMatch "\.(css|js|mjs|svg|png|jpe?g|webp|avif|ico|gif|woff2|woff|ttf)$">
+            <If "%{QUERY_STRING} =~ /(^|&)v=/ || %{REQUEST_URI} =~ m#/assets/img/cache/sizes/#">
+                ExpiresDefault "access plus 1 year"
+            </If>
+            <ElseIf "%{REQUEST_URI} =~ /\.(css|js|mjs)$/">
+                ExpiresDefault "access plus 0 seconds"
+            </ElseIf>
+            <ElseIf "%{REQUEST_URI} =~ /\.(woff2|woff|ttf)$/">
+                ExpiresDefault "access plus 1 year"
+            </ElseIf>
+            <Else>
+                ExpiresDefault "access plus 1 week"
+            </Else>
+        </FilesMatch>
+    </IfModule>
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -31,6 +90,10 @@
     RewriteEngine On
     ErrorDocument 503 /maintenance.html
 
+    # Dotfiles (.maintenance-composer, .DS_Store, .user.ini, .git …) are never
+    # public; only ACME challenges under .well-known are.
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
     RewriteCond %{DOCUMENT_ROOT}/.maintenance-composer -f
     RewriteCond %{DOCUMENT_ROOT}/../vendor/autoload.php !-f
     RewriteCond %{REQUEST_URI} !^/maintenance\.html$
@@ -40,6 +103,16 @@
     RewriteCond %{REQUEST_URI} !^/robots\.txt$
     RewriteCond %{REQUEST_URI} !^/sw\.js$
     RewriteRule ^ - [R=503,L]
+
+    # A browser that takes brotli gets the precompressed copy. The rewrite is an internal redirect, which renames
+    # its E= variables (REDIRECT_no-gzip), so the pass over the .br path sets them again: without that, mod_deflate
+    # gzipped the brotli bytes and the browser dropped every stylesheet and script (ERR_CONTENT_DECODING_FAILED).
+    <IfModule mod_headers.c>
+        RewriteCond %{HTTP:Accept-Encoding} \bbr\b
+        RewriteCond %{REQUEST_FILENAME}.br -f
+        RewriteRule ^(.+\.(?:css|js|svg))$ $1.br [L]
+        RewriteRule \.(?:css|js|svg)\.br$ - [L,E=no-gzip:1,E=no-brotli:1]
+    </IfModule>
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

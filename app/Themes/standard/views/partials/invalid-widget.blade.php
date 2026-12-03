@@ -2,7 +2,7 @@
 
 <section class="invalid__widget" id="widget-{{ $block ? $block->getId() : '' }}">
     <div class="invalid__widget-icon">
-        <x-icon path="ph.regular.smiley-melting" />
+        <x-icon path="sl.linear.confounded-circle" />
     </div>
     <h4 class="invalid__widget-title">
         {{ __('def.widget_error', [

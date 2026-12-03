@@ -1,8 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Dashboard\Services;
 
-use Flute\Core\Update\Services\UpdateService;
+use Flute\Admin\Packages\Update\AdminUpdatePackage;
+use Flute\Core\Delivery\RuntimeAdvisor;
+use Flute\Core\ModulesManager\ModuleLicence;
+use Flute\Core\ModulesManager\ModuleManager;
+use Flute\Core\SystemHealth\Checks\DomainCheck;
 use Throwable;
 
 class AttentionService
@@ -27,39 +33,201 @@ class AttentionService
     {
         $this->items = [];
 
+        // Things that hurt players right now first, housekeeping after.
+        $this->checkErrors();
+        $this->checkServers();
+        $this->checkSiteDomain();
+        $this->checkChargebacks();
+        $this->checkPaymentEvents();
         $this->checkUpdates();
         $this->checkDebugMode();
+        $this->checkTranslations();
         $this->checkCron();
         $this->checkPerformanceSettings();
         $this->checkDirectoryPermissions();
+        $this->checkDiskSpace();
+    }
+
+    protected function checkErrors(): void
+    {
+        $count = \Flute\Admin\Packages\Diagnostics\DiagnosticsPackage::unresolvedCount();
+        if ($count > 0) {
+            $this->items[] = [
+                'key' => 'errors',
+                'type' => 'error',
+                'icon' => 'sl.linear.bug',
+                'count' => $count,
+                'url' => url('/admin/diagnostics/errors'),
+            ];
+        }
+    }
+
+    protected function checkServers(): void
+    {
+        try {
+            $servers = \Flute\Core\Database\Entities\Server::query()->where('enabled', true)->fetchAll();
+            if ($servers === []) {
+                return;
+            }
+
+            $snapshots = new \Flute\Admin\Packages\Server\Services\ServerStatusSnapshots();
+            $snapshots->warm($servers);
+
+            $offline = 0;
+            foreach ($servers as $server) {
+                // Must match the home servers block: no answer counts as offline.
+                if (empty($snapshots->get($server->id)['online'])) {
+                    $offline++;
+                }
+            }
+        } catch (Throwable) {
+            return;
+        }
+
+        if ($offline > 0) {
+            $this->items[] = [
+                'key' => 'servers_offline',
+                'type' => 'warning',
+                'icon' => 'sl.linear.server',
+                'count' => $offline,
+                'url' => url('/admin/servers'),
+            ];
+        }
+    }
+
+    protected function checkSiteDomain(): void
+    {
+        try {
+            $domain = app(DomainCheck::class)->check()->details;
+            $reason = $domain['reason'] ?? null;
+            // The module licence banner already says it, next to the modules the domain turned off.
+            $inBanner =
+                $reason === 'mismatch'
+                && app(ModuleLicence::class)->offDomain() !== null
+                && app(ModuleManager::class)->getWithheld()->isNotEmpty();
+        } catch (Throwable) {
+            return;
+        }
+
+        if ($inBanner || $reason !== 'moved' && $reason !== 'mismatch') {
+            return;
+        }
+
+        $this->items[] = [
+            'key' => 'domain_' . $reason,
+            'type' => 'warning',
+            'icon' => 'sl.linear.global',
+            'params' => [
+                'domain' => (string) ( $domain['domain'] ?? '' ),
+                'host' => (string) ( $domain['host'] ?? '' ),
+                'date' => (string) ( $domain['date'] ?? '' ),
+            ],
+            'url' => url($reason === 'moved' ? '/admin/main-settings' : '/admin/diagnostics/environment'),
+        ];
+    }
+
+    protected function checkChargebacks(): void
+    {
+        try {
+            $count = \Flute\Core\Database\Entities\PaymentChargeback::query()->where('resolvedAt', null)->count();
+        } catch (Throwable) {
+            return;
+        }
+
+        if ($count > 0) {
+            $this->items[] = [
+                'key' => 'chargebacks',
+                'type' => 'warning',
+                'icon' => 'sl.linear.card',
+                'count' => $count,
+                'url' => url('/admin/payment/chargebacks'),
+            ];
+        }
+    }
+
+    protected function checkPaymentEvents(): void
+    {
+        try {
+            $count = \Flute\Core\Database\Entities\PaymentWebhookEvent::query()
+                ->where('state', \Flute\Core\Database\Entities\PaymentWebhookEvent::STATE_FAILED)
+                ->where('receivedAt', '>=', new \DateTimeImmutable('-30 days'))
+                ->count();
+        } catch (Throwable) {
+            return;
+        }
+
+        if ($count > 0) {
+            $this->items[] = [
+                'key' => 'payment_events',
+                'type' => 'warning',
+                'icon' => 'sl.linear.bell',
+                'count' => $count,
+                'url' => \Flute\Admin\Packages\Payment\Pages\WebhookEventListPage::url([
+                    'state' => 'failed',
+                    'period' => '30d',
+                ]),
+            ];
+        }
+    }
+
+    protected function checkDiskSpace(): void
+    {
+        $free = \Flute\Core\Cache\DiskGuard::freeBytes();
+        if ($free === null) {
+            return;
+        }
+
+        $minFreeMb = max(64, (int) config('cache.min_free_mb', 500));
+        $freeMb = (int) ( $free / 1048576 );
+
+        if ($freeMb >= ( $minFreeMb * 4 )) {
+            return;
+        }
+
+        $this->items[] = [
+            'key' => 'disk',
+            'type' => $freeMb < $minFreeMb ? 'error' : 'warning',
+            'icon' => 'sl.linear.server',
+            'count' => $freeMb,
+            'url' => url('/admin/about-system'),
+        ];
     }
 
     protected function checkUpdates(): void
     {
         try {
-            $updateService = app(UpdateService::class);
-            $updates = $updateService->getAvailableUpdates();
-
-            $count = 0;
-
-            if (!empty($updates['cms'])) {
-                $count++;
-            }
-
-            $count += count($updates['modules'] ?? []);
-            $count += count($updates['themes'] ?? []);
+            $count = AdminUpdatePackage::availableUpdatesCount();
 
             if ($count > 0) {
                 $this->items[] = [
                     'key' => 'updates',
                     'type' => 'warning',
-                    'icon' => 'ph.bold.arrow-circle-up-bold',
+                    'icon' => 'sl.linear.refresh-circle',
                     'count' => $count,
                     'url' => url('/admin/update'),
                 ];
             }
-        } catch (Throwable $e) {
-            // Ignore update check failures
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — an unreachable update server shows no update notice.
+        }
+    }
+
+    protected function checkTranslations(): void
+    {
+        try {
+            $count = \Flute\Admin\Packages\Translations\Support\TranslationRows::untranslatedCount();
+        } catch (Throwable) {
+            return;
+        }
+
+        if ($count > 0) {
+            $this->items[] = [
+                'key' => 'translations',
+                'type' => 'info',
+                'icon' => 'sl.linear.translation',
+                'count' => $count,
+                'url' => url('/admin/translations'),
+            ];
         }
     }
 
@@ -69,7 +237,7 @@ class AttentionService
             $this->items[] = [
                 'key' => 'debug',
                 'type' => 'error',
-                'icon' => 'ph.bold.bug-bold',
+                'icon' => 'sl.linear.bug',
                 'url' => url('/admin/main-settings'),
             ];
         }
@@ -81,34 +249,33 @@ class AttentionService
             return;
         }
 
-        $logDir = BASE_PATH . '/storage/logs';
-        $logFiles = glob($logDir . '/cron-*.log');
-
-        if (empty($logFiles) || ( time() - max(array_map('filemtime', $logFiles)) ) > 3600) {
+        if (app(\Flute\Core\Scheduler\TaskScheduler::class)->isCronStale()) {
             $this->items[] = [
                 'key' => 'cron',
                 'type' => 'warning',
-                'icon' => 'ph.bold.clock-countdown-bold',
-                'url' => url('/admin/servers'),
+                'icon' => 'sl.linear.stopwatch',
+                'url' => url('/admin/diagnostics/scheduler'),
             ];
         }
     }
 
     protected function checkDirectoryPermissions(): void
     {
-        $problems = \Flute\Core\Support\StoragePermissionFixer::getPermissionProblems(BASE_PATH);
+        // Walks every stampede lock file: once in five minutes, not on each visit of the dashboard.
+        $problems = cache()->callback(
+            'admin.attention.storage_permissions',
+            static fn(): array => \Flute\Core\Support\StoragePermissionFixer::getPermissionProblems(BASE_PATH),
+            300,
+        );
 
-        if (!empty($problems)) {
-            \Flute\Core\Support\StoragePermissionFixer::fixAfterModuleAction(BASE_PATH);
-
-            $problems = \Flute\Core\Support\StoragePermissionFixer::getPermissionProblems(BASE_PATH);
-        }
+        // A world-writable folder still works; the dashboard reports only the ones the site cannot write.
+        $problems = array_filter($problems, static fn(string $code): bool => $code !== 'world_writable');
 
         if (!empty($problems)) {
             $this->items[] = [
                 'key' => 'permissions',
                 'type' => 'error',
-                'icon' => 'ph.bold.folder-lock-bold',
+                'icon' => 'sl.linear.folder-security',
                 'count' => count($problems),
                 'url' => url('/admin/about-system'),
             ];
@@ -121,32 +288,19 @@ class AttentionService
             return;
         }
 
+        // Notices (JIT, buffers) are listed in About the system only.
         $issues = [];
-
-        if (!extension_loaded('Zend OPcache') || !filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOLEAN)) {
-            $issues[] = 'opcache';
-        }
-
-        if (extension_loaded('Zend OPcache') && filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOLEAN)) {
-            if (filter_var(ini_get('opcache.validate_timestamps'), FILTER_VALIDATE_BOOLEAN)) {
-                $issues[] = 'opcache_validate';
+        foreach (RuntimeAdvisor::advise(RuntimeAdvisor::current()) as $finding) {
+            if (in_array($finding['severity'], ['warning', 'danger'], true)) {
+                $issues[] = $finding['key'];
             }
-
-            $jitBuffer = (int) ini_get('opcache.jit_buffer_size');
-            if ($jitBuffer < 1) {
-                $issues[] = 'jit';
-            }
-        }
-
-        if (!config('app.is_performance')) {
-            $issues[] = 'performance_mode';
         }
 
         if (!empty($issues)) {
             $this->items[] = [
                 'key' => 'performance',
                 'type' => 'info',
-                'icon' => 'ph.bold.lightning-bold',
+                'icon' => 'sl.linear.bolt',
                 'url' => url('/admin/about-system'),
                 'count' => count($issues),
                 'details' => $issues,

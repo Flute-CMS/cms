@@ -1,13 +1,170 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns;
 
+use Flute\Core\Cache\DiskStamp;
 use Flute\Core\Cache\SWRQueue;
-use ScssPhp\ScssPhp\Exception\CompilerException;
+use Flute\Core\Debug\RuntimeMetrics;
 use ScssPhp\ScssPhp\Exception\SassException;
 
 trait ScssCompilation
 {
+    use ScssManifest;
+
+    /**
+     * SCSS files registered for this context; every cache key, manifest and master file must read this same list.
+     * @return array<int, string>
+     */
+    private function contextScssAppends(string $scssPath): array
+    {
+        $split = $this->scssSplitProfile($scssPath);
+        // Appends belong once in the context's own sheet; a page's extra sheet carrying them again made each page reload the site's CSS.
+        $own = $split === [] ? self::isThemeMaster($scssPath) : $split['appends'] ?? true;
+
+        return $own ? $this->additionalScssFiles[$this->context()] ?? [] : [];
+    }
+
+    private static function isThemeMaster(string $scssPath): bool
+    {
+        return (bool) preg_match('~/Themes/[^/]+/assets/sass/app\.scss$~', str_replace('\\', '/', $scssPath));
+    }
+
+    /**
+     * Split-part profile for an entry, or an empty array for a normal bundle.
+     *
+     * @return array{appends: bool, utilities: bool}|array{}
+     */
+    private function scssSplitProfile(string $scssPath): array
+    {
+        // An extension's own sheet (ScopedStyles) is loaded next to the master, which already carries the utilities.
+        if (\Flute\Core\Template\ScopedStyles::isScoped($scssPath)) {
+            return ['appends' => false, 'utilities' => false];
+        }
+
+        $normalized = str_replace('\\', '/', $scssPath);
+
+        foreach (self::SCSS_SPLIT_PARTS as $part => $profile) {
+            if (str_ends_with($normalized, $part)) {
+                return $profile;
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Shared partials prepended to this entry; utility partials are skipped for split parts that never extend them, or they repeat their CSS.
+     *
+     * @return array<int, string> BASE_PATH-relative expressions
+     */
+    private function scssPartialsFor(string $scssPath): array
+    {
+        if (( $this->scssSplitProfile($scssPath)['utilities'] ?? true ) !== false) {
+            return $this->additionalPartials;
+        }
+
+        return array_values(array_filter($this->additionalPartials, static function (string $partial): bool {
+            $normalized = str_replace('\\', '/', $partial);
+
+            foreach (self::SCSS_UTILITY_PARTIALS as $utility) {
+                if (str_ends_with($normalized, $utility)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
+    }
+
+    /**
+     * Pre-compiles an SCSS bundle into the live and last-good caches, so the first request reads a hot file. Never throws.
+     * @return bool true when a usable cached artifact exists after the call.
+     */
+    public function warmScssBundle(string $expression, bool $force = false): bool
+    {
+        try {
+            $expression = $this->applyAssetReplacement($expression);
+            $scssPath = $this->resolveFilePath($expression);
+
+            return $this->compileScssBundleToCache($expression, $scssPath, $force);
+        } catch (\Throwable $e) {
+            logs('templates')->warning('SCSS warmup failed for "' . $expression . '": ' . $e->getMessage());
+
+            return false;
+        }
+    }
+
+    private function compileScssBundleToCache(string $expression, string $scssPath, bool $force = false): bool
+    {
+        if (!file_exists($scssPath)) {
+            $pathParts = explode('/', $expression);
+            if (count($pathParts) >= 4 && $pathParts[0] === 'Themes') {
+                $relativePath = implode('/', array_slice($pathParts, 4));
+                $fallbackPath = $this->findAssetWithFallback($relativePath, 'sass');
+                if ($fallbackPath === null) {
+                    return false;
+                }
+                $scssPath = $fallbackPath;
+            } else {
+                return false;
+            }
+        }
+
+        $additionalFiles = $this->contextScssAppends($scssPath);
+        $sortedScssFiles = array_map(fn($path): string => $this->assetCacheIdentity($path), $additionalFiles);
+        sort($sortedScssFiles);
+        $partials = array_map(fn($path): string => $this->assetCacheIdentity($path), $this->scssPartialsFor($scssPath));
+        $cacheKey = sha1(
+            'scss-v3|' . $this->assetCacheIdentity($scssPath) . implode(',', $sortedScssFiles) . implode(',', $partials)
+                . $this->context(),
+        );
+
+        $cssFullPath = $this->publicRoot . $this->getCacheDir('css') . "{$cacheKey}.css";
+        $cssStaleFullPath = $this->publicRoot . $this->getStaleCacheDir('css') . "{$cacheKey}.css";
+        $manifestFullPath = $this->getScssManifestFile($cacheKey);
+        $sourceRoots = $this->getScssSourceRoots($scssPath, $additionalFiles);
+
+        $this->ensureDirectoryExists(dirname($cssFullPath));
+
+        $cssMtime = file_exists($cssFullPath) ? filemtime($cssFullPath) : 0;
+        $latestSourceMtime = $this->getScssSourceMtime($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
+
+        // Same gate as processScssAsset: live editing uses >= since filemtime is second-granular, so a same-second edit is not stranded.
+        $liveEdit = is_development() || is_debug();
+        $stale = $cssMtime === 0 || ( $liveEdit ? $latestSourceMtime >= $cssMtime : $latestSourceMtime > $cssMtime );
+
+        if ($force || $stale) {
+            $this->compileScssToCacheFile($scssPath, $cssFullPath);
+            $this->refreshScssManifest($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
+        }
+
+        if (!file_exists($cssFullPath)) {
+            return false;
+        }
+
+        $this->seedStaleScssCache($cssFullPath, $cssStaleFullPath);
+
+        return true;
+    }
+
+    /**
+     * Mirror the live artifact into the last-good cache, which the cold path of processScssAsset serves from.
+     */
+    private function seedStaleScssCache(string $cssFullPath, string $cssStaleFullPath): void
+    {
+        $staleMtime = file_exists($cssStaleFullPath) ? filemtime($cssStaleFullPath) : 0;
+        $liveMtime = filemtime($cssFullPath) ?: 0;
+
+        if ($staleMtime >= $liveMtime && $staleMtime !== 0) {
+            return;
+        }
+
+        $this->ensureDirectoryExists(dirname($cssStaleFullPath));
+        @copy($cssFullPath, $cssStaleFullPath);
+    }
+
     private function processScssAsset(string $expression, string $scssPath): string
     {
         if (!file_exists($scssPath)) {
@@ -25,99 +182,98 @@ trait ScssCompilation
             }
         }
 
-        $additionalFiles = $this->additionalScssFiles[$this->context] ?? [];
+        $additionalFiles = $this->contextScssAppends($scssPath);
         $sortedScssFiles = $additionalFiles;
         $sortedScssFiles = array_map(fn($path): string => $this->assetCacheIdentity($path), $sortedScssFiles);
         sort($sortedScssFiles);
-        $partials = array_map(fn($path): string => $this->assetCacheIdentity($path), $this->additionalPartials);
+        $partials = array_map(fn($path): string => $this->assetCacheIdentity($path), $this->scssPartialsFor($scssPath));
         $cacheKey = sha1(
-            'scss-v4|'
-            . $this->assetCacheIdentity($scssPath)
-            . implode(',', $sortedScssFiles)
-            . implode(',', $partials)
-            . $this->context,
+            'scss-v3|' . $this->assetCacheIdentity($scssPath) . implode(',', $sortedScssFiles) . implode(',', $partials)
+                . $this->context(),
         );
 
         $cssCacheDir = $this->getCacheDir('css');
         $cssPath = $cssCacheDir . "{$cacheKey}.css";
-        $cssFullPath = BASE_PATH . 'public/' . $cssPath;
+        $cssFullPath = $this->publicRoot . $cssPath;
 
         $cssStaleCacheDir = $this->getStaleCacheDir('css');
         $cssStalePath = $cssStaleCacheDir . "{$cacheKey}.css";
-        $cssStaleFullPath = BASE_PATH . 'public/' . $cssStalePath;
+        $cssStaleFullPath = $this->publicRoot . $cssStalePath;
 
         $this->ensureDirectoryExists(dirname($cssFullPath));
 
         $cssMtime = file_exists($cssFullPath) ? filemtime($cssFullPath) : 0;
         $cssStaleMtime = file_exists($cssStaleFullPath) ? filemtime($cssStaleFullPath) : 0;
         $manifestFullPath = $this->getScssManifestFile($cacheKey);
-        $sourceRoots = $this->getScssSourceRoots($scssPath, $additionalFiles);
-        $sourceFiles = $this->readScssManifest($manifestFullPath, $sourceRoots);
+        $latestSourceMtime = $this->trustedScssSourceMtime($cacheKey, $scssPath, $additionalFiles);
+        // Live editing (dev or debug) compiles inline: SWR would defer the rebuild and strand edits, including imported partials.
+        $liveEdit = is_development() || is_debug();
+        // PROD compares strictly; live editing uses >= because filemtime is second-granular and a same-second edit would never rebuild.
+        $needsRecompile =
+            $cssMtime === 0 || ( $liveEdit ? $latestSourceMtime >= $cssMtime : $latestSourceMtime > $cssMtime );
+        $build = function () use (
+            $scssPath,
+            $additionalFiles,
+            $cssFullPath,
+            $manifestFullPath,
+            $cacheKey,
+            $latestSourceMtime,
+            $liveEdit,
+        ): void {
+            if (!$this->compileScssToCacheFile($scssPath, $cssFullPath) && !$liveEdit) {
+                self::rememberScssFailure($cacheKey, $latestSourceMtime);
+            }
+            $sourceRoots = $this->getScssSourceRoots($scssPath, $additionalFiles);
+            $this->refreshScssManifest($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
+            DiskStamp::forget('scss.' . $cacheKey);
+        };
 
-        if ($sourceFiles === null) {
-            $sourceFiles = $this->resolveScssSourceFiles($scssPath, $additionalFiles);
-            $this->writeScssManifest($manifestFullPath, $sourceRoots, $sourceFiles);
-        }
-
-        $latestSourceMtime = $this->getFilesMaxMtime($sourceFiles);
-        $needsRecompile = $cssMtime === 0 || $latestSourceMtime > $cssMtime;
-
-        if ($needsRecompile) {
+        if ($needsRecompile && ( $liveEdit || !self::scssFailedRecently($cacheKey, $latestSourceMtime) )) {
             $lockFile = $cssFullPath . '.lock';
 
-            if ($this->debugMode || $cssMtime === 0 && $cssStaleMtime === 0) {
-                $this->withFileLock($lockFile, function () use (
-                    $scssPath,
-                    $additionalFiles,
-                    $cssFullPath,
-                    $manifestFullPath,
-                    $sourceRoots,
-                ): void {
-                    $this->compileScssToCacheFile($scssPath, $cssFullPath);
-                    $this->refreshScssManifest($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
+            // LIVE EDIT: compile inline so a reload always shows the edit; deferred SWR rebuilds may not run within the request.
+            if ($liveEdit || $cssMtime === 0 && $cssStaleMtime === 0) {
+                $built = false;
+                $this->withFileLock($lockFile, static function () use ($build, &$built): void {
+                    $built = true;
+                    $build();
                 });
 
-                if (!file_exists($cssFullPath)) {
-                    $this->compileScssToCacheFile($scssPath, $cssFullPath);
-                    $this->refreshScssManifest($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
+                // Another process held the lock and left nothing behind.
+                if (!$built && !file_exists($cssFullPath)) {
+                    $build();
                 }
 
-                if ($this->debugMode) {
-                    $cssMtime = file_exists($cssFullPath) ? filemtime($cssFullPath) : 0;
-                    $needsRecompile = false;
-                }
+                // Serve the freshly-compiled artifact (refresh mtime → correct ?v below).
+                $cssMtime = file_exists($cssFullPath) ? filemtime($cssFullPath) : $cssMtime;
             } else {
                 SWRQueue::queue('assets.scss.' . $cacheKey, function () use (
                     $lockFile,
-                    $scssPath,
-                    $additionalFiles,
                     $cssFullPath,
                     $latestSourceMtime,
-                    $manifestFullPath,
-                    $sourceRoots,
+                    $build,
                 ): void {
-                    $this->withFileLock($lockFile, function () use (
-                        $scssPath,
-                        $additionalFiles,
+                    $this->withFileLock($lockFile, static function () use (
                         $cssFullPath,
                         $latestSourceMtime,
-                        $manifestFullPath,
-                        $sourceRoots,
+                        $build,
                     ): void {
                         $cssMtime = file_exists($cssFullPath) ? filemtime($cssFullPath) : 0;
                         if ($cssMtime !== 0 && $latestSourceMtime <= $cssMtime) {
                             return;
                         }
 
-                        $this->compileScssToCacheFile($scssPath, $cssFullPath);
-                        $this->refreshScssManifest($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
+                        $build();
                     });
                 });
             }
         }
 
-        if (!$needsRecompile && isset($this->compilationCache[$cacheKey])) {
-            return $this->compilationCache[$cacheKey];
+        // The stamps are part of the name: a worker lives through other processes' rebuilds of this file.
+        $memo = "{$cacheKey}|{$cssMtime}|{$cssStaleMtime}";
+
+        if (!$needsRecompile && isset($this->compilationCache[$memo])) {
+            return $this->compilationCache[$memo];
         }
 
         $servedPath = $cssPath;
@@ -129,11 +285,7 @@ trait ScssCompilation
         }
 
         if ($servedVersion === 0) {
-            $this->compileScssToCacheFile($scssPath, $cssFullPath);
-            $this->refreshScssManifest($manifestFullPath, $sourceRoots, $scssPath, $additionalFiles);
-            $cssMtime = file_exists($cssFullPath) ? filemtime($cssFullPath) : 0;
-            $servedPath = $cssPath;
-            $servedVersion = $cssMtime ?: time();
+            $servedVersion = time();
         }
 
         $url = url($servedPath) . "?v={$servedVersion}";
@@ -141,14 +293,37 @@ trait ScssCompilation
         $result = "<link rel=\"preload\" href=\"{$url}\" as=\"style\">" . "\n<link href=\"{$url}\" rel=\"stylesheet\">";
 
         if (!$needsRecompile) {
-            $this->compilationCache[$cacheKey] = $result;
+            $this->compilationCache[$memo] = $result;
         }
 
         return $result;
     }
 
-    private function compileScssToCacheFile(string $scssPath, string $cssFullPath): void
+    /** A sheet that did not build is not built again for every visitor: until its sources change or a minute passes. */
+    private static function scssFailedRecently(string $cacheKey, int $sourceMtime): bool
     {
+        try {
+            return cache()->get('scss.failed.' . $cacheKey) === $sourceMtime;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    private static function rememberScssFailure(string $cacheKey, int $sourceMtime): void
+    {
+        try {
+            cache()->set('scss.failed.' . $cacheKey, $sourceMtime, 60);
+        } catch (\Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — without a cache the next request simply tries again.
+        }
+    }
+
+    /** @return bool whether a stylesheet was written */
+    private function compileScssToCacheFile(string $scssPath, string $cssFullPath): bool
+    {
+        self::roomToCompile();
+        $additionalFiles = $this->contextScssAppends($scssPath);
+
         $importPaths = [dirname($scssPath)];
         foreach ($this->additionalPartials as $partial) {
             $partialPath = path($partial);
@@ -156,256 +331,63 @@ trait ScssCompilation
                 $importPaths[] = dirname($partialPath);
             }
         }
-        foreach ($this->additionalScssFiles[$this->context] ?? [] as $additionalFile) {
+        foreach ($additionalFiles as $additionalFile) {
             if (file_exists($additionalFile)) {
                 $importPaths[] = dirname($additionalFile);
             }
         }
         $importPaths[] = rtrim(str_replace('\\', '/', BASE_PATH . 'app'), '/');
 
-        $baseImportPaths = $this->scssCompiler->getBaseImportPaths();
-        $this->scssCompiler->setImportPaths($baseImportPaths);
         $importPaths = array_map(static fn($p) => str_replace('\\', '/', $p), $importPaths);
-        foreach (array_unique($importPaths) as $importPath) {
-            if (is_dir($importPath)) {
-                $this->scssCompiler->addImportPath($importPath);
-            }
-        }
+        $importPaths = [
+            ...( $this->importPaths[$this->context()] ?? [] ),
+            ...array_filter(array_unique($importPaths), 'is_dir'),
+        ];
 
-        $partialsContent = $this->loadSharedPartials();
+        $partialsContent = $this->loadSharedPartials($scssPath);
 
         $masterScss = $partialsContent . "\n";
         $masterScss .= '@import "' . str_replace('\\', '/', $scssPath) . '";' . "\n";
 
-        foreach ($this->additionalScssFiles[$this->context] ?? [] as $additionalFile) {
+        foreach ($additionalFiles as $additionalFile) {
             if (file_exists($additionalFile)) {
                 $masterScss .= '@import "' . str_replace('\\', '/', $additionalFile) . '";' . "\n";
             }
         }
 
-        $css = $this->compileScss($masterScss);
+        $css = $this->compileScss($masterScss, $importPaths);
 
-        if ($css !== '') {
-            $this->saveAsset($cssFullPath, $css);
+        if ($css === '') {
+            return false;
         }
+
+        $this->saveAsset($cssFullPath, $css);
+
+        return true;
     }
 
-    private function getScssManifestFile(string $cacheKey): string
+    /**
+     * A full theme or admin bundle peaks past the 128 MB many hosts default to (parser, formatter, autoprefix
+     * and minify hold the whole sheet several times over); the compile runs rarely, so it may take more.
+     */
+    private static function roomToCompile(): void
     {
-        return storage_path("app/cache/scss-manifest/{$cacheKey}.php");
+        $limit = RuntimeMetrics::memoryLimitBytes();
+
+        if ($limit !== -1 && $limit < ( 512 * 1024 * 1024 )) {
+            @ini_set('memory_limit', '512M');
+        }
     }
 
-    private function getScssSourceRoots(string $scssPath, array $additionalFiles): array
-    {
-        $roots = [$this->assetCacheIdentity($scssPath)];
-
-        foreach ($this->additionalPartials as $partial) {
-            $partialPath = path($partial);
-            if (file_exists($partialPath)) {
-                $roots[] = $this->assetCacheIdentity($partialPath);
-            }
-        }
-
-        foreach ($additionalFiles as $additionalFile) {
-            if (file_exists($additionalFile)) {
-                $roots[] = $this->assetCacheIdentity($additionalFile);
-            }
-        }
-
-        $roots = array_values(array_unique($roots));
-        sort($roots);
-
-        return $roots;
-    }
-
-    private function readScssManifest(string $manifestPath, array $sourceRoots): ?array
-    {
-        if (!is_file($manifestPath)) {
-            return null;
-        }
-
-        $manifest = @include $manifestPath;
-        if (!is_array($manifest)) {
-            return null;
-        }
-
-        $roots = $manifest['roots'] ?? null;
-        $files = $manifest['files'] ?? null;
-        if ($roots !== $sourceRoots || !is_array($files)) {
-            return null;
-        }
-
-        return array_values(array_filter($files, static fn($file) => is_string($file) && $file !== ''));
-    }
-
-    private function writeScssManifest(string $manifestPath, array $sourceRoots, array $sourceFiles): void
-    {
-        $this->ensureDirectoryExists(dirname($manifestPath));
-
-        @file_put_contents(
-            $manifestPath,
-            '<?php return '
-            . var_export([
-                'roots' => $sourceRoots,
-                'files' => array_values(array_unique($sourceFiles)),
-            ], true)
-            . ';',
-            LOCK_EX,
-        );
-    }
-
-    private function resolveScssSourceFiles(string $scssPath, array $additionalFiles): array
-    {
-        $visited = [];
-        $files = $this->collectScssDependencies($scssPath, $visited);
-
-        foreach ($this->additionalPartials as $partial) {
-            $partialPath = path($partial);
-            if (file_exists($partialPath)) {
-                $files = array_merge($files, $this->collectScssDependencies($partialPath, $visited));
-            }
-        }
-
-        foreach ($additionalFiles as $additionalFile) {
-            if (file_exists($additionalFile)) {
-                $files = array_merge($files, $this->collectScssDependencies($additionalFile, $visited));
-            }
-        }
-
-        return array_values(array_unique(array_filter($files, static fn($file) => is_string($file) && $file !== '')));
-    }
-
-    private function refreshScssManifest(
-        string $manifestPath,
-        array $sourceRoots,
-        string $scssPath,
-        array $additionalFiles,
-    ): void {
-        $this->writeScssManifest(
-            $manifestPath,
-            $sourceRoots,
-            $this->resolveScssSourceFiles($scssPath, $additionalFiles),
-        );
-    }
-
-    private function getFilesMaxMtime(array $files): int
-    {
-        $maxMtime = 0;
-
-        foreach ($files as $file) {
-            if (!is_string($file)) {
-                continue;
-            }
-
-            $mtime = @filemtime($file) ?: 0;
-            if ($mtime > $maxMtime) {
-                $maxMtime = $mtime;
-            }
-        }
-
-        return $maxMtime;
-    }
-
-    private function collectScssDependencies(string $scssPath, array &$visited): array
-    {
-        $real = realpath($scssPath) ?: $scssPath;
-        $real = str_replace('\\', '/', $real);
-
-        if (isset($visited[$real])) {
-            return [];
-        }
-
-        $visited[$real] = true;
-        $dependencies = [$real];
-
-        $content = @file_get_contents($real);
-        if ($content === false) {
-            return $dependencies;
-        }
-
-        if (preg_match_all('/@(import|use|forward)\s+([^;]+);/i', $content, $matches)) {
-            foreach ($matches[2] as $rawImports) {
-                foreach (explode(',', $rawImports) as $importExpr) {
-                    $importExpr = str_replace('\\', '/', trim($importExpr));
-                    $importExpr = trim($importExpr, '\'"');
-
-                    if ($importExpr === '') {
-                        continue;
-                    }
-
-                    if (
-                        str_starts_with($importExpr, 'http')
-                        || str_contains($importExpr, 'url(')
-                        || str_ends_with($importExpr, '.css')
-                    ) {
-                        continue;
-                    }
-
-                    $candidates = $this->resolveScssImportCandidates($importExpr, dirname($real));
-
-                    $found = false;
-                    foreach ($candidates as $candidate) {
-                        if (is_file($candidate)) {
-                            $dependencies = array_merge($dependencies, $this->collectScssDependencies(
-                                $candidate,
-                                $visited,
-                            ));
-                            $found = true;
-
-                            break;
-                        }
-                    }
-
-                    if (!$found && is_development()) {
-                        logs('templates')->warning(
-                            "SCSS import '{$importExpr}' not found. Tried: " . json_encode($candidates),
-                        );
-                    }
-                }
-            }
-        }
-
-        return $dependencies;
-    }
-
-    private function resolveScssImportCandidates(string $importExpr, string $baseDir): array
-    {
-        $clean = str_replace(['"', '\''], '', $importExpr);
-        $clean = str_replace('\\', '/', $clean);
-
-        $dirs = [
-            rtrim(str_replace('\\', '/', $baseDir), '/'),
-            rtrim(str_replace('\\', '/', BASE_PATH . 'app'), '/'),
-        ];
-
-        $candidates = [];
-
-        foreach ($dirs as $dir) {
-            $path = $dir . '/' . $clean;
-
-            foreach ([$path, "{$path}.scss", "{$path}.sass"] as $candidate) {
-                $candidates[] = str_replace('\\', '/', $candidate);
-            }
-
-            $parts = explode('/', $clean);
-            $file = array_pop($parts);
-            $prefix = implode('/', $parts);
-            $partialBase = $prefix === '' ? "{$dir}/_{$file}" : "{$dir}/{$prefix}/_{$file}";
-
-            foreach ([$partialBase, "{$partialBase}.scss", "{$partialBase}.sass"] as $candidate) {
-                $candidates[] = str_replace('\\', '/', $candidate);
-            }
-        }
-
-        return array_values(array_unique($candidates));
-    }
-
-    private function compileScss(string $scssContent): string
+    /**
+     * @param array<int, string> $importPaths
+     */
+    private function compileScss(string $scssContent, array $importPaths): string
     {
         $start = microtime(true);
 
         try {
-            $css = $this->scssCompiler->compileString($scssContent)->getCss();
+            $css = $this->scssCompiler->compile($scssContent, $importPaths, $this->minifyAssets);
 
             self::$assetsCompileTime += microtime(true) - $start;
 
@@ -413,20 +395,23 @@ trait ScssCompilation
         } catch (SassException $e) {
             $message = sprintf('SCSS compilation error: %s', $e);
 
+            // Surfaced by the DEV live-reload error overlay (TemplateAssets::getLastScssError).
+            $this->lastScssError = $e->getMessage();
+
             if ($this->debugMode) {
-                throw new CompilerException($message, 0, null);
+                throw new \RuntimeException($message, 0, $e);
             }
             logs()->error($message);
-        }
 
-        return '';
+            return '';
+        }
     }
 
-    private function loadSharedPartials(): string
+    private function loadSharedPartials(string $scssPath): string
     {
         $partialsContent = '';
 
-        foreach ($this->additionalPartials as $partialPath) {
+        foreach ($this->scssPartialsFor($scssPath) as $partialPath) {
             $partialPath = path($partialPath);
 
             if (file_exists($partialPath)) {

@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'Event Log',
-    'description' => 'View and manage system logs',
-
+    'title' => 'Лог файлове',
+    'description' => 'Сурови лог файлове от storage/logs: преглед, размер и изчистване',
+    'back_to_errors' => 'Към грешките',
+    'stats' => [
+        'files' => 'Файлове',
+        'entries' => 'Записи',
+        'errors' => 'Грешки',
+    ],
     'labels' => [
         'select_file' => 'Select log file',
         'log_file' => 'File',
@@ -16,9 +21,14 @@ return [
         'details' => 'Details',
         'filter_by_level' => 'All Levels',
         'no_logs' => 'No logs found',
+        'no_logs_description' => 'Няма намерени записи в дневника за избраните филтри',
         'main' => 'Main',
+        'entries' => 'записа',
+        'entries_loaded' => 'заредени записа',
+        'context_data' => 'Контекстни данни',
+        'search_placeholder' => 'Търсене в дневника...',
+        'of' => 'от',
     ],
-
     'level_labels' => [
         'debug' => 'Debug',
         'info' => 'Info',
@@ -29,19 +39,27 @@ return [
         'alert' => 'Alert',
         'emergency' => 'Emergency',
     ],
-
     'refresh' => 'Refresh',
     'download' => 'Download with details',
     'all_levels' => 'All Levels',
     'show_context' => 'Context',
     'show_more' => 'Show more',
     'show_less' => 'Show less',
-
     'clear_log' => 'Clear Log',
     'clear_confirm' => 'Are you sure you want to clear this log file?',
     'cleared_success' => 'Log file cleared successfully',
     'cleared_error' => 'Error clearing log file',
-
     'export_error' => 'Error exporting log file',
     'export_success' => 'Log file prepared for download',
+    'no_log_selected' => 'Не е избран файл с дневник',
+    'auto_refresh_enabled' => 'Автоматичното обновяване е включено',
+    'auto_refresh_disabled' => 'Автоматичното обновяване е изключено',
+    'load_more' => 'Зареди още записи',
+    'search_logs' => 'Търсене в дневника',
+    'page' => 'Страница',
+    'previous' => 'Предишна',
+    'next' => 'Следваща',
+    'file_view' => [
+        'empty' => 'Файлът няма записи',
+    ],
 ];

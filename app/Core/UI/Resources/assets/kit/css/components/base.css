@@ -1,0 +1,302 @@
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --color-black: #000;
+    --color-white: #fff;
+    --spacing: .25rem;
+    --visual-viewport-height: 100dvh;
+    --container-xs: 20rem;
+    --container-sm: 24rem;
+    --container-md: 28rem;
+    --container-lg: 32rem;
+    --text-xs: .75rem;
+    --text-xs--line-height: calc(1 / .75);
+    --text-sm: .875rem;
+    --text-sm--line-height: calc(1.25 / .875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    /* Text fields: iOS zooms into anything under 16px on focus, so phones get the base size. */
+    --text-field: var(--text-base);
+    @media (width >= 40rem) {
+      --text-field: var(--text-sm);
+    }
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: calc(2.5 / 2.25);
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --tracking-tight: -.025em;
+    --leading-relaxed: 1.625;
+    --radius-xl: calc(var(--radius) * 1.5);
+    --radius-2xl: calc(var(--radius) * 2);
+    --radius-3xl: calc(var(--radius) * 3);
+    /* The one motion scale: theme and admin may re-point it, never add a second one. Durations
+       are 0 under reduced motion (bottom of this layer). */
+    --motion-duration-fast: 100ms;
+    --motion-duration-base: 160ms;
+    --motion-duration-moderate: 200ms;
+    --motion-duration-slow: 280ms;
+    --motion-duration-slower: 400ms;
+    --motion-duration-scene: 500ms;
+    --motion-ease-standard: cubic-bezier(.2, 0, 0, 1);
+    --motion-ease-out: cubic-bezier(.23, 1, .32, 1);
+    --motion-ease-in: cubic-bezier(.4, 0, 1, 1);
+    --motion-ease-in-out: cubic-bezier(.3, 0, .2, 1);
+    --motion-ease-drawer: cubic-bezier(.32, .72, 0, 1);
+    /* Springs: cubic-bezier stand-ins here, the real linear() curves below under @supports
+       (a custom property is never validated, so declaration order cannot fall back). */
+    --motion-ease-spring: cubic-bezier(.22, 1, .36, 1);
+    --motion-ease-bounce: cubic-bezier(.34, 1.36, .64, 1);
+    --motion-ease-pop: cubic-bezier(.3, 1.15, .5, 1);
+    --motion-press-scale: .97;
+    --motion-pop-scale: .96;
+    --motion-shift: 4px;
+    --motion-stagger: 30ms;
+    /* A busy mark (spinner, veil, skeleton) appears only after this: a quick answer never flashes it. */
+    --delay-busy: 200ms;
+    --ease-out: var(--motion-ease-out);
+    --animate-pulse: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
+    --blur-md: 12px;
+    --default-transition-duration: var(--motion-duration-base);
+    --default-transition-timing-function: var(--motion-ease-standard);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+    --shadow-overlay: var(--overlay-shadow);
+    --border-width-field: var(--field-border-width, var(--border-width));
+    --ease-smooth: var(--motion-ease-standard);
+    --ease-out-quad: var(--motion-ease-out);
+    --ease-out-quart: var(--motion-ease-out);
+    --ease-out-fluid: var(--motion-ease-drawer);
+    --ease-linear: linear;
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root, :host {
+      --motion-ease-spring: linear(0, 0.014 2.5%, 0.067 6%, 0.18 11%, 0.455 22%, 0.602 29%, 0.717 36%, 0.807 43.5%, 0.878 52%, 0.932 62.5%, 0.971 77%, 1);
+      --motion-ease-pop: linear(0, 0.014 2.1%, 0.062 4.6%, 0.157 7.9%, 0.534 18.8%, 0.682 23.8%, 0.789 28.3%, 0.876 33.3%, 0.94 38.8%, 0.986 45.4%, 1.011 54.2%, 1.012 71.7%, 1);
+      --motion-ease-bounce: linear(0, 0.015 2%, 0.067 4.5%, 0.163 7.5%, 0.574 18%, 0.724 22.5%, 0.829 26.5%, 0.918 31%, 0.977 35.5%, 1.019 41%, 1.038 48%, 1.027 61.5%, 1.001 85.5%, 1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root, :host {
+      --motion-duration-fast: 0ms;
+      --motion-duration-base: 0ms;
+      --motion-duration-moderate: 0ms;
+      --motion-duration-slow: 0ms;
+      --motion-duration-slower: 0ms;
+      --motion-duration-scene: 0ms;
+      --motion-stagger: 0ms;
+    }
+  }
+  :root:is([data-reduce-motion="true"], [data-reduced-motion="true"]) {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+    --motion-duration-moderate: 0ms;
+    --motion-duration-slow: 0ms;
+    --motion-duration-slower: 0ms;
+    --motion-duration-scene: 0ms;
+    --motion-stagger: 0ms;
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--border, currentColor);
+  }
+  :root {
+    view-transition-name: none;
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  /* `<x-img>` wraps its AVIF source in a picture; the img stays the box its parent lays out. */
+  .img-variants {
+    display: contents;
+  }
+  /* Chrome draws <source> as a box once its picture is `contents`: a stray grid item. */
+  .img-variants > source {
+    display: none;
+  }
+  [data-scrollbar="thin"] {
+    --scrollbar-width: thin;
+    --scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    --scrollbar-gutter: auto;
+  }
+  [data-scrollbar="default"] {
+    --scrollbar-width: auto;
+    --scrollbar-color: auto;
+    --scrollbar-gutter: auto;
+  }
+  [data-scrollbar="none"] {
+    --scrollbar-width: none;
+    --scrollbar-color: auto;
+    --scrollbar-gutter: auto;
+  }
+}
+@layer components {
+  :where(span[data-slot$="-icon"], [data-slot="spinner"]) {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+}

@@ -10,7 +10,16 @@ return [
         'actions' => 'Åtgärder',
         'actions_description' => 'Åtgärder för valutan',
     ],
-
+    'stats' => [
+        'total' => 'Totalt antal valutor',
+        'auto' => 'Automatisk kurs',
+        'manual' => 'Manuell kurs',
+    ],
+    'tabs' => [
+        'all' => 'Alla',
+        'auto' => 'Automatisk',
+        'manual' => 'Manuell',
+    ],
     'fields' => [
         'name' => [
             'label' => 'Namn',
@@ -20,21 +29,56 @@ return [
             'label' => 'Kod',
             'placeholder' => 'Ange valutakod',
             'help' => 'Unik valutakod (t.ex.: USD, EUR, SEK)',
+            'invalid' => 'En valutakod består av tre latinska bokstäver, till exempel USD.',
+            'popover' => 'Trebokstavskod enligt ISO 4217. Används för integration med betalningsgateway och automatisk hämtning av kurser.',
+        ],
+        'gateways' => [
+            'label' => 'Betalningsmetoder',
+            'help' => 'Var spelare kan betala i denna valuta. Om tom visas valutan inte på påfyllningssidan.',
         ],
         'minimum_value' => [
             'label' => 'Minimibelopp',
             'placeholder' => 'Ange minimibelopp',
             'help' => 'Minsta påfyllningsbelopp för denna valuta',
+            'popover' => 'Användare kan inte fylla på mindre än detta belopp. Ange 0 om ingen gräns behövs.',
         ],
         'rate' => [
             'label' => 'Kurs',
+            'column' => 'Kurs till :unit',
             'placeholder' => 'Ange valutakurs',
             'help' => 'Kurs i förhållande till basvalutan',
+            'current' => 'Nu 1 :code = :rate :unit · en vara för 100 :unit kostar :price :code. Att ändra kursen påverkar inte redan insatta saldon.',
+            'pair' => '1 :code = :rate :unit',
+            'no_code' => 'enhet',
+            'help_auto' => 'Kursen uppdateras automatiskt. Det manuella värdet skrivs över vid nästa uppdatering.',
+            'popover' => 'Hur många enheter av sajtens saldo 1 enhet av denna valuta köper.',
+        ],
+        'rate_mode' => [
+            'label' => 'Kurs',
+            'popover' => 'Din egen kurs gäller tills du ändrar den. Marknadskursen uppdateras varje timme.',
+            'manual' => 'Jag anger den',
+            'auto' => 'Marknadskurs',
+        ],
+        'auto_rate' => [
+            'badge' => 'auto',
+        ],
+        'anchor' => [
+            'badge' => 'ankare',
+            'hint' => 'Automatiska kurser beräknas från denna valuta: den har en manuell kurs och den lägsta.',
+            'help' => 'Ankvaluta: :code (1 :code = :rate :unit).',
+            'help_none' => 'Lägg till minst en valuta med manuell kurs. Automatiska kurser beräknas från den.',
+        ],
+        'rate_markup' => [
+            'label' => 'Kurspåslag',
+            'placeholder' => '0',
+            'help' => 'Spelaren får så här många procent färre :unit än till marknadskursen. 0 = inget påslag.',
+            'popover' => 'Till exempel: till marknadskurs 1 USD = 90 :unit; med 5 % påslag får spelaren 85,71 :unit.',
         ],
         'preset_amounts' => [
             'label' => 'Snabbbelopp',
             'placeholder' => '100, 500, 1000, 5000',
             'help' => 'Förinställda belopp för snabbval på påfyllningssidan (kommaseparerade)',
+            'popover' => 'Dessa belopp visas som snabbvalsknappar på påfyllningssidan. Lämna tomt om det inte behövs.',
         ],
         'enabled' => [
             'label' => 'Aktiverad',
@@ -43,13 +87,11 @@ return [
         'created_at' => 'Skapad',
         'updated_at' => 'Uppdaterad',
     ],
-
     'status' => [
         'active' => 'Aktiv',
         'inactive' => 'Inaktiv',
         'default' => 'Standard',
     ],
-
     'buttons' => [
         'add' => 'Lägg till valuta',
         'save' => 'Spara',
@@ -58,20 +100,46 @@ return [
         'edit' => 'Redigera',
         'actions' => 'Åtgärder',
         'update_rates' => 'Uppdatera kurser',
+        'update_rates_hint' => 'Valutor med marknadskurs får en ny från open.er-api.com. Kurser du själv anger förblir oförändrade.',
     ],
-
     'messages' => [
         'currency_not_found' => 'Valuta hittades inte.',
+        'currency_in_use' => 'Valutan har fakturor och kan inte tas bort. Koppla bort dess betalningsleverantörer i stället.',
         'save_success' => 'Valuta sparad framgångsrikt.',
+        'code_exists' => 'Denna valuta finns redan.',
         'delete_success' => 'Valuta borttagen framgångsrikt.',
         'update_rates_success' => 'Valutakurser uppdaterade framgångsrikt.',
         'default_currency_delete' => 'Kan inte ta bort standardvalutan.',
+        'no_permission' => [
+            'manage' => 'Du har inte behörighet att hantera valutor.',
+            'delete' => 'Du har inte behörighet att ta bort valutor.',
+        ],
+        'invalid_payment_gateways' => 'En eller flera valda betalningsgatewayer är ogiltiga.',
+        'no_auto_currencies' => 'Inga valutor med automatisk kurs aktiverade.',
+        'rates_fetch_error' => 'Det gick inte att hämta växelkurser. Kontrollera API:ets tillgänglighet.',
+        'code_invoiced' => 'Fakturor använder redan denna valuta, så koden kan inte ändras.',
+        'anchor_changed' => 'Marknadskurserna räknas nu från :code.',
+        'rates_updated' => 'Kurser uppdaterade för :count valuta(or).',
         'no_permission.manage' => 'Du har inte behörighet att hantera valutor.',
         'no_permission.delete' => 'Du har inte behörighet att ta bort valutor.',
     ],
-
+    'empty' => [
+        'title' => 'Inga valutor ännu',
+        'sub' => 'Lägg till valutan spelarna betalar i (till exempel USD) och ange hur många :unit 1 enhet köper.',
+    ],
+    'setup' => [
+        'unbound_title' => 'Spelare kan inte fylla på just nu',
+        'unbound_text' => 'Ingen valuta är kopplad till en aktiverad betalningsmetod. Öppna metoden och välj dess valutor.',
+        'bind' => 'Koppla valutor',
+        'first_title' => 'Påfyllningsfönstret har inga betalningsmetoder',
+        'first_text' => 'Valväljaren är avstängd, så fönstret visar bara :code, och :code har inga betalningsmetoder. Slå på väljaren eller koppla en metod till :code.',
+        'first_button' => 'Slå på väljaren',
+        'no_anchor_title' => 'Marknadskurserna har inget att räkna från',
+        'no_anchor' => 'Alla kurser följer marknaden. Ge en valuta en fast kurs så räknas de andra från den.',
+    ],
     'confirms' => [
         'delete_currency' => 'Är du säker på att du vill ta bort denna valuta? Denna åtgärd kan inte ångras.',
         'set_default' => 'Är du säker på att du vill ställa in denna valuta som standard? Alla kurser kommer att räknas om.',
+        'update_rates' => 'Uppdatera kurserna för alla valutor med automatisk kurs aktiverad?',
     ],
 ];

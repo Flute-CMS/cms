@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServiceProviders;
 
 use Flute\Core\Services\SessionService;
@@ -25,19 +27,17 @@ class SessionServiceProvider extends AbstractServiceProvider
         ]);
     }
 
-    /**
-     * Bootstrap the service provider.
-     *
-     * This method is called after all services are registered.
-     * It is used to boot the SessionService and initialize the language settings.
-     */
     public function boot(\DI\Container $container): void
     {
         if (!is_cli()) {
             $request = $container->get(FluteRequest::class);
-            $session = $container->get(SessionInterface::class);
+
+            // Factory, not an instance: resolving SessionService here builds it during
+            // boot, and under FrankenPHP workers that boot-time object outlives the
+            // request it was made for, so a later request ends up with two live session
+            // storages and the second one dies with "already started by PHP".
             if (!$request->hasSession()) {
-                $request->setSession($session);
+                $request->setSessionFactory(static fn() => $container->get(SessionInterface::class));
             }
 
             $requestStack = $container->get(RequestStack::class);

@@ -1,24 +1,17 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Drivers;
 
 use Flute\Core\Modules\Payments\Contracts\PaymentDriverInterface;
 
 abstract class AbstractOmnipayDriver implements PaymentDriverInterface
 {
-    /**
-     * Adapter name. (e.g. 'PayPal_Express' or 'Stripe')
-     */
     public ?string $adapter = null;
 
-    /**
-     * Driver name. (For display purposes)
-     */
     public ?string $name = null;
 
-    /**
-     * Settings view. (For admin panel)
-     */
     public ?string $settingsView = null;
 
     /**
@@ -31,17 +24,17 @@ abstract class AbstractOmnipayDriver implements PaymentDriverInterface
 
     public function getName(): string
     {
-        return $this->name;
+        return $this->name ?? '';
     }
 
     public function getSettingsView(): string
     {
-        return $this->settingsView;
+        return $this->settingsView ?? '';
     }
 
     public function getAdapter(): string
     {
-        return $this->adapter;
+        return $this->adapter ?? '';
     }
 
     public function validateSettings(array $settings): bool

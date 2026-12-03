@@ -1,156 +1,125 @@
-<div class="profile-settings__section mb-4" id="two-factor-settings">
-    <x-card>
-        <x-slot:header>
-            <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-                <div>
-                    <h4>{{ __('auth.two_factor.title') }}</h4>
-                    <p class="text-muted mb-0">{{ __('auth.two_factor.description') }}</p>
-                </div>
-                @if ($isEnabled)
-                    <x-badge type="success" icon="ph.regular.shield-check">
-                        {{ __('profile.two_factor.status_enabled') }}
-                    </x-badge>
-                @else
-                    <x-badge type="error" icon="ph.regular.shield">
-                        {{ __('profile.two_factor.status_disabled') }}
-                    </x-badge>
+{{-- 2FA: status line with one action; setup is two numbered steps, recovery codes shown once. --}}
+@php($tfaIdle = !$showSetup && !$showRecoveryCodes)
+<div class="tfa" id="two-factor-settings">
+    <div class="us-row tfa__status">
+        <div class="us-row__label">
+            <span class="us-row__name">{{ __('profile.two_factor.title') }}</span>
+            <span class="tfa__state {{ $isEnabled ? 'is-on' : '' }}">
+                {{ __($isEnabled ? 'profile.two_factor.status_enabled' : 'profile.two_factor.status_disabled') }}
+                @if ($isEnabled && $user->two_factor_confirmed_at)
+                    <span class="tfa__state-meta">· {{ __('profile.two_factor.last_enabled', ['date' => carbon($user->two_factor_confirmed_at)->diffForHumans()]) }}</span>
                 @endif
-            </div>
-        </x-slot:header>
+            </span>
+            <span class="us-row__hint">{{ __('profile.edit.shell.two_factor_hint') }}</span>
+        </div>
 
-        @if ($showSetup && $tempSecret)
-            <div class="two-factor-setup">
-                <x-alert type="info" icon="ph.regular.info" :withClose="false" class="mb-4">
-                    {{ __('auth.two_factor.setup_description') }}
-                </x-alert>
-
-                <div class="row gx-4 gy-4">
-                    <div class="col-md-5">
-                        <div class="two-factor-qr">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($qrCodeUri) }}" 
-                                 alt="QR Code" />
-                        </div>
-                    </div>
-
-                    <div class="col-md-7">
-                        <x-forms.field class="mb-3">
-                            <x-forms.label>{{ __('auth.two_factor.secret_key') }}:</x-forms.label>
-                            <div class="input-group">
-                                <code class="two-factor-secret">{{ $tempSecret }}</code>
-                                <x-button type="outline-primary" size="tiny" data-copy="{{ $tempSecret }}" data-tooltip="{{ __('def.copy') }}" title="{{ __('def.copy') }}">
-                                    <x-icon path="ph.regular.copy" />
-                                </x-button>
-                            </div>
-                        </x-forms.field>
-
-                        <x-forms.field>
-                            <x-forms.label for="verificationCode" required>
-                                {{ __('auth.two_factor.verify_code') }}:
-                            </x-forms.label>
-                            <x-fields.otp-input 
-                                name="verificationCode" 
-                                :length="6"
-                                value="{{ $verificationCode ?? '' }}" />
-                        </x-forms.field>
-                    </div>
-                </div>
-            </div>
-
-            <x-slot:footer>
-                <div class="profile-edit__card-footer gap-2">
-                    <x-button type="outline-primary" size="small" yoyo:post="cancelSetup" yoyo:on="click">
-                        {{ __('def.cancel') }}
-                    </x-button>
-                    <x-button type="primary" size="small" withLoading yoyo:post="confirmSetup" yoyo:on="click">
-                        {{ __('auth.two_factor.verify') }}
-                    </x-button>
-                </div>
-            </x-slot:footer>
-
-        @elseif ($showRecoveryCodes && $tempRecoveryCodes)
-            <div class="two-factor-recovery">
-                <x-alert type="warning" icon="ph.regular.warning" :withClose="false" class="mb-4">
-                    {{ __('auth.two_factor.recovery_codes_warning') }}
-                </x-alert>
-
-                <div class="two-factor-codes">
-                    @foreach ($tempRecoveryCodes as $code)
-                        <code>{{ $code }}</code>
-                    @endforeach
-                </div>
-
-                <div class="d-flex gap-2 mt-4">
-                    <x-button type="outline-primary" size="tiny" data-copy="{{ implode('\n', $tempRecoveryCodes) }}" data-tooltip="{{ __('def.copy') }}" title="{{ __('def.copy') }}">
-                        <x-icon path="ph.regular.copy" />
-                        {{ __('auth.two_factor.copy_codes') }}
-                    </x-button>
-                    <x-button type="outline-primary" size="tiny" onclick="downloadRecoveryCodes()">
-                        <x-icon path="ph.regular.download-simple" />
-                        {{ __('auth.two_factor.download_codes') }}
-                    </x-button>
-                </div>
-
-                <script>
-                    function downloadRecoveryCodes() {
-                        const codes = @json($tempRecoveryCodes);
-                        const blob = new Blob([codes.join('\n')], { type: 'text/plain' });
-                        const a = document.createElement('a');
-                        a.href = URL.createObjectURL(blob);
-                        a.download = '2fa-recovery-codes.txt';
-                        a.click();
-                    }
-                </script>
-            </div>
-
-            <x-slot:footer>
-                <div class="profile-edit__card-footer">
-                    <x-button type="primary" size="small" yoyo:post="closeRecoveryCodes" yoyo:on="click">
-                        {{ __('def.done') }}
-                    </x-button>
-                </div>
-            </x-slot:footer>
-
-        @elseif ($isEnabled)
-            <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
-                <div class="d-flex align-items-center gap-3">
-                    <x-icon path="ph.regular.shield-check" class="text-success" style="font-size: var(--h3);" />
-                    <div>
-                        <p class="mb-0">{{ __('auth.two_factor.enabled') }}</p>
-                        @if ($user->two_factor_confirmed_at)
-                            <small class="text-muted">
-                                {{ __('profile.two_factor.last_enabled', ['date' => carbon($user->two_factor_confirmed_at)->diffForHumans()]) }}
-                            </small>
-                        @endif
-                    </div>
-                </div>
-                <x-button type="outline-primary" size="tiny" withLoading yoyo:post="regenerateRecoveryCodes" yoyo:on="click">
-                    <x-icon path="ph.regular.arrows-clockwise" />
+        @if ($tfaIdle && !$isEnabled)
+            <x-button type="primary" size="small" class="w-auto" yoyo:ignore
+                data-wire-surface="profile.two-factor" data-wire-action="startSetup">
+                {{ __('auth.two_factor.enable') }}
+            </x-button>
+        @elseif ($tfaIdle && $isEnabled)
+            <div class="us-row__actions">
+                <x-button type="tertiary" size="small" class="w-auto" yoyo:ignore
+                    data-wire-surface="profile.two-factor" data-wire-action="regenerateRecoveryCodes"
+                    data-wire-prompt="{{ __('auth.two_factor.enter_code_description') }}">
                     {{ __('auth.two_factor.regenerate_codes') }}
                 </x-button>
+                <x-button type="danger-soft" size="small" class="w-auto" yoyo:ignore
+                    data-wire-surface="profile.two-factor" data-wire-action="disable" data-wire-param-confirmed="1"
+                    data-wire-confirm="{{ __('auth.two_factor.confirm_disable') }}"
+                    data-wire-prompt="{{ __('auth.two_factor.enter_code_description') }}">
+                    {{ __('auth.two_factor.disable') }}
+                </x-button>
             </div>
-
-            <x-slot:footer>
-                <div class="profile-edit__card-footer">
-                    <x-button type="error" size="small" withLoading yoyo:post="disable" yoyo:on="click">
-                        {{ __('auth.two_factor.disable') }}
-                    </x-button>
-                </div>
-            </x-slot:footer>
-
-        @else
-            <div class="d-flex align-items-center gap-3">
-                <x-icon path="ph.regular.shield" class="text-muted" style="font-size: var(--h3);" />
-                <p class="mb-0 text-muted">{{ __('auth.two_factor.disabled') }}</p>
-            </div>
-
-            <x-slot:footer>
-                <div class="profile-edit__card-footer">
-                    <x-button type="primary" size="small" withLoading yoyo:post="startSetup" yoyo:on="click">
-                        <x-icon path="ph.regular.shield-plus" />
-                        {{ __('auth.two_factor.enable') }}
-                    </x-button>
-                </div>
-            </x-slot:footer>
         @endif
-    </x-card>
+    </div>
+
+    @if ($showSetup && $tempSecret)
+        <ol class="tfa__steps">
+            <li class="tfa__step">
+                <span class="tfa__step-num" aria-hidden="true">1</span>
+                <div class="tfa__step-body">
+                    <p class="tfa__step-text">{{ __('auth.two_factor.setup_description') }}</p>
+                    <div class="tfa__scan">
+                        <div class="tfa__qr" data-qr-uri="{{ $qrCodeUri }}" role="img"
+                            aria-label="{{ __('auth.two_factor.setup') }}"></div>
+                        <script @nonce>
+                            (function () {
+                                var el = document.querySelector('.tfa__qr[data-qr-uri]');
+                                if (el && window.QRCode) {
+                                    new QRCode(el, { text: el.dataset.qrUri, width: 152, height: 152, correctLevel: QRCode.CorrectLevel.M });
+                                }
+                            })();
+                        </script>
+                        <div class="tfa__key">
+                            <span class="tfa__label">{{ __('auth.two_factor.secret_key') }}</span>
+                            <div class="tfa__secret-row">
+                                <code class="tfa__secret">{{ $tempSecret }}</code>
+                                <x-button type="tertiary" size="small" iconOnly :data-copy="$tempSecret"
+                                    :data-tooltip="__('def.copy')" :aria-label="__('def.copy')">
+                                    <x-icon path="sl.linear.copy" aria-hidden="true" />
+                                </x-button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+
+            <li class="tfa__step">
+                <span class="tfa__step-num" aria-hidden="true">2</span>
+                <div class="tfa__step-body">
+                    <x-wire.form surface="profile.two-factor" action="confirmSetup" class="tfa__confirm">
+                        <span class="tfa__label">{{ __('auth.two_factor.verify_code') }}</span>
+                        <span class="us-row__hint">{{ __('auth.two_factor.enter_code_description') }}</span>
+                        <x-fields.otp-input name="verificationCode" :length="6" value="{{ $verificationCode ?? '' }}" />
+                        <span class="tfa__error" data-field-error="verificationCode"></span>
+
+                        <div class="tfa__actions">
+                            <x-button type="ghost" size="small" class="w-auto" yoyo:ignore
+                                data-wire-surface="profile.two-factor" data-wire-action="cancelSetup">
+                                {{ __('def.cancel') }}
+                            </x-button>
+                            <x-button type="primary" size="small" class="w-auto" submit>
+                                {{ __('auth.two_factor.verify') }}
+                            </x-button>
+                        </div>
+                    </x-wire.form>
+                </div>
+            </li>
+        </ol>
+    @endif
+
+    @if ($showRecoveryCodes && $tempRecoveryCodes)
+        <div class="tfa__recovery">
+            <span class="tfa__label">{{ __('auth.two_factor.recovery_codes') }}</span>
+            <p class="tfa__step-text">
+                {{ __('auth.two_factor.recovery_codes_description') }}
+                {{ __('auth.two_factor.recovery_codes_warning') }}
+            </p>
+
+            <div class="tfa__codes">
+                @foreach ($tempRecoveryCodes as $code)
+                    <code>{{ $code }}</code>
+                @endforeach
+            </div>
+
+            @php($tfaCodesText = implode("\n", $tempRecoveryCodes))
+            <div class="tfa__actions">
+                <x-button type="tertiary" size="small" class="w-auto" :data-copy="$tfaCodesText">
+                    <x-icon path="sl.linear.copy" aria-hidden="true" />
+                    {{ __('auth.two_factor.copy_codes') }}
+                </x-button>
+                <x-button type="tertiary" size="small" class="w-auto" download="2fa-recovery-codes.txt"
+                    :href="'data:text/plain;charset=utf-8,' . rawurlencode($tfaCodesText)">
+                    <x-icon path="sl.linear.download-minimalistic" aria-hidden="true" />
+                    {{ __('auth.two_factor.download_codes') }}
+                </x-button>
+                <x-button type="primary" size="small" class="w-auto tfa__done" yoyo:ignore
+                    data-wire-surface="profile.two-factor" data-wire-action="closeRecoveryCodes">
+                    {{ __('def.done') }}
+                </x-button>
+            </div>
+        </div>
+    @endif
 </div>

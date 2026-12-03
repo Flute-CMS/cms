@@ -1,36 +1,38 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Clickfwd\Yoyo\ClassHelpers;
 use Clickfwd\Yoyo\Exceptions\BypassRenderMethod;
 use Clickfwd\Yoyo\YoyoHelpers;
-use Exception;
+use Flute\Admin\Platform\Concerns\HandlesScreenExport;
+use Flute\Admin\Platform\Concerns\HandlesScreenModals;
+use Flute\Admin\Platform\Concerns\SignsScreenState;
 use Flute\Admin\Platform\Contracts\ScreenInterface;
 use Flute\Admin\Platform\Layouts\LayoutFactory;
-use Flute\Admin\Platform\Layouts\Table;
-use Flute\Admin\Services\TableExportService;
+use Flute\Admin\Support\ScreenDownload;
 use Flute\Core\Contracts\FluteComponentInterface;
 use Flute\Core\Support\FluteComponent;
 use Illuminate\Support\Arr;
-use ReflectionException;
-use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionProperty;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use TypeError;
 
 /**
- * Abstract class Screen.
- *
  * Base class for creating screens in the admin panel.
  */
 abstract class Screen extends FluteComponent implements ScreenInterface
 {
+    use HandlesScreenExport;
+    use HandlesScreenModals;
+    use SignsScreenState;
+
     /**
-     * Properties that must NEVER be restored from request data.
-     * These control access, rendering, and security — overwriting them
-     * via a crafted POST would bypass permission checks or break the screen.
-     *
-     * Subclasses can extend this list by overriding protectedProperties().
+     * Never restored from request data: they gate access and rendering, so a crafted POST must not overwrite them.
      */
     private const PROTECTED_PROPERTIES = [
         'name',
@@ -44,38 +46,38 @@ abstract class Screen extends FluteComponent implements ScreenInterface
         'isEditMode',
     ];
 
+    /** @var string|null */
     public $modalId = null;
 
+    /** @var string|null */
     public $slug = null;
 
+    /** @var \Illuminate\Support\Collection<array-key, mixed>|null */
     public $modalParams = null;
 
+    /** @var list<string> */
     public $js = [];
 
+    /** @var list<string> */
     public $css = [];
 
-    /**
-     * Set to true when HMAC verification fails — signals mount()
-     * to abort with an error instead of proceeding.
-     */
     protected bool $stateTampered = false;
 
-    protected $additionalLayouts;
+    /** @var list<mixed> */
+    protected $additionalLayouts = [];
 
     /**
-     * Boot the screen component.
-     *
-     * Restores public properties from Yoyo request data (action POST requests)
-     * so that identifiers like $userId are available in mount() even when
-     * the request URL is /admin/live (no route params).
+     * Restores public props from Yoyo POST data so mount() sees identifiers like $userId on /admin/live.
      *
      * SECURITY: Properties listed in PROTECTED_PROPERTIES / protectedProperties()
      * are never overwritten from request data to prevent privilege escalation.
      */
     public function boot(array $variables, array $attributes): FluteComponentInterface
     {
-        if (!is_array($variables)) {
-            $variables = [];
+        // Yoyo runs mount() and the action right after boot(): a screen the user may not open stops here,
+        // before mount() queries anything; the screen route turns this into the 403 page.
+        if (!$this->checkAccess()) {
+            throw new AccessDeniedHttpException();
         }
 
         $this->variables = $variables;
@@ -84,15 +86,10 @@ abstract class Screen extends FluteComponent implements ScreenInterface
 
         foreach ($variables as $key => $value) {
             if (property_exists($this, $key)) {
-                try {
-                    $this->{$key} = $value;
-                } catch (TypeError $e) {
-                    continue;
-                }
+                $this->assignScalarCoerced($key, $value);
             }
         }
 
-        // Restore public properties from Yoyo POST data, excluding protected ones.
         $requestData = $this->request->all();
         if (is_array($requestData)) {
             $protected = array_flip($this->protectedProperties());
@@ -105,17 +102,10 @@ abstract class Screen extends FluteComponent implements ScreenInterface
                     continue;
                 }
 
-                try {
-                    $this->{$property} = $requestData[$property];
-                } catch (TypeError $e) {
-                    continue;
-                }
+                $this->assignScalarCoerced($property, $requestData[$property]);
             }
 
-            // Verify HMAC of signed properties to detect tampering.
-            // If HMAC is missing or invalid, reset signed properties to defaults.
-            // An attacker cannot bypass by omitting _stateHmac — we require it
-            // whenever signed properties are present in the POST body.
+            // Signed props need a valid _stateHmac; omitting it must not bypass the check.
             $signedProps = $this->resolveSignedProperties();
             if (!empty($signedProps)) {
                 $hasSignedInPost = false;
@@ -131,7 +121,7 @@ abstract class Screen extends FluteComponent implements ScreenInterface
                 if ($hasSignedInPost && ( $postedHmac === null || !$this->verifyStateHmac($postedHmac) )) {
                     foreach ($signedProps as $prop) {
                         if (property_exists($this, $prop)) {
-                            $this->{$prop} = null;
+                            $this->resetSignedProperty($prop);
                         }
                     }
 
@@ -156,7 +146,8 @@ abstract class Screen extends FluteComponent implements ScreenInterface
         $modalParams = $this->request->get('modalParams');
         if ($modalParams !== null && $modalParams !== 'null' && is_string($modalParams)) {
             try {
-                $this->modalParams = collect(encrypt()->decrypt($modalParams));
+                $decoded = encrypt()->decrypt($modalParams);
+                $this->modalParams = collect(is_array($decoded) ? $decoded : []);
             } catch (\Throwable $e) {
                 $this->modalParams = collect();
             }
@@ -164,116 +155,85 @@ abstract class Screen extends FluteComponent implements ScreenInterface
             $this->modalParams = null;
         }
 
-        // Check access before any action method is dispatched by ComponentManager.
-        // This prevents unauthorized users from executing mutation actions (e.g. delete)
-        // even though render() would later redirect to 403.
-        $action = $this->request->get('component', '');
-        $actionName = explode('/', $action)[1] ?? 'render';
-
-        if (!in_array($actionName, ['render', 'refresh'], true) && !$this->checkAccess()) {
-            $this->response->status(Response::HTTP_FORBIDDEN);
-            $this->omitResponse = true;
-        }
-
         return $this;
     }
 
-    /**
-     * Loads a JavaScript file.
-     *
-     * @param string $js The path to the JavaScript file.
-     */
+    /** A tampered signed prop goes back to its declared default; with none to fall back on, the request is refused. */
+    private function resetSignedProperty(string $prop): void
+    {
+        $property = new ReflectionProperty($this, $prop);
+
+        if ($property->hasDefaultValue()) {
+            $this->{$prop} = $property->getDefaultValue();
+
+            return;
+        }
+
+        if ($property->getType()?->allowsNull() ?? true) {
+            $this->{$prop} = null;
+
+            return;
+        }
+
+        throw new AccessDeniedHttpException();
+    }
+
+    /** @return void */
     public function loadJS(string $js)
     {
         $this->js[] = path($js);
     }
 
-    /**
-     * Loads a CSS file.
-     *
-     * @param string $css The path to the CSS file.
-     */
+    /** @return void */
     public function loadCSS(string $css)
     {
         $this->css[] = path($css);
     }
 
-    /**
-     * Defines the base view for the screen.
-     */
     public function screenBaseView(): string
     {
         return 'admin::layouts.base';
     }
 
-    /**
-     * The name of the screen to be displayed in the header.
-     */
     public function name(): ?string
     {
-        return $this->name ?? null;
+        return property_exists($this, 'name') ? $this->name ?? null : null;
     }
 
-    /**
-     * Get the JavaScript files to be loaded.
-     */
     public function getJs(): array
     {
         return $this->js;
     }
 
-    /**
-     * Get the CSS files to be loaded.
-     */
     public function getCss(): array
     {
         return $this->css;
     }
 
-    /**
-     * A description of the screen to be displayed in the header.
-     */
     public function description(): ?string
     {
-        return $this->description ?? null;
+        return property_exists($this, 'description') ? $this->description ?? null : null;
     }
 
-    /**
-     * The popover text for the screen to be displayed in the header.
-     */
     public function popover(): ?string
     {
         return $this->get('popover');
     }
 
-    /**
-     * The permissions required to access this screen.
-     */
     public function permission(): ?iterable
     {
-        return isset($this->permission) ? Arr::wrap($this->permission) : null;
+        return property_exists($this, 'permission') && isset($this->permission) ? Arr::wrap($this->permission) : null;
     }
 
-    /**
-     * The command buttons for this screen.
-     *
-     * @return \Flute\Admin\Platform\Contracts\Actionable[]
-     */
+    /** @return array<mixed> */
     public function commandBar()
     {
         return [];
     }
 
-    /**
-     * Define the layouts for the screen.
-     */
     abstract public function layout(): array;
 
-    /**
-     * Builds the screen using the given data repository.
-     *
-     * @return mixed
-     */
+    /** @return mixed */
     public function build(Repository $repository)
     {
         $repository->set('js', $this->getJs());
@@ -284,16 +244,14 @@ abstract class Screen extends FluteComponent implements ScreenInterface
         ])->build($repository);
     }
 
-    /**
-     * Handles the incoming request.
-     */
+    /** @return mixed */
     public function render()
     {
         if ($this->omitResponse) {
             throw new BypassRenderMethod($this->response->getStatusCode());
         }
 
-        // Compute HMAC and collect signed property values for hidden inputs in base.blade.php
+        // Hidden inputs in base.blade.php carry these values; boot() checks the HMAC.
         $signedProps = $this->resolveSignedProperties();
         $signedValues = [];
         foreach ($signedProps as $prop) {
@@ -308,15 +266,30 @@ abstract class Screen extends FluteComponent implements ScreenInterface
         $repository->set('slug', $this->slug);
 
         if (!$this->checkAccess()) {
-            return $this->redirect('admin/403');
+            $this->response->status(Response::HTTP_FORBIDDEN);
+
+            return $this->view($this->screenBaseView(), [
+                'screenName' => 'def.permission_denied',
+                'screenDescription' => null,
+                'screenPopover' => null,
+                'screenCommandBar' => [],
+                'screenLayouts' =>
+                    '<section id="page-error-container"><div><h1>403</h1><p>'
+                        . htmlspecialchars((string) __('def.permission_denied'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+                        . '</p></div></section>',
+                'screenStateHmac' => null,
+                'screenSignedValues' => [],
+                'js' => $this->getJs(),
+                'css' => $this->getCss(),
+            ]);
         }
 
         $exportFormat = request()->input('export');
         if ($exportFormat && in_array($exportFormat, ['csv', 'excel'])) {
-            $this->handleExport($repository, $exportFormat);
-            $this->skipRenderWithStatus(200);
-
-            throw new BypassRenderMethod(200);
+            $download = $this->handleExport($repository, (string) $exportFormat);
+            if ($download !== null) {
+                throw new ScreenDownload($download);
+            }
         }
 
         if ($this->modalId !== null) {
@@ -350,25 +323,8 @@ abstract class Screen extends FluteComponent implements ScreenInterface
         ]);
     }
 
-    public function openModal(string $modalFunc, $params = null)
-    {
-        if (!$this->isAllowedModalMethod($modalFunc)) {
-            throw new Exception('Modal ' . $modalFunc . ' is not a valid modal method on this screen');
-        }
-
-        $decryptedParams = is_string($params) ? encrypt()->decrypt($params) : $params;
-
-        $this->modalId = $modalFunc;
-        $this->modalParams = collect($decryptedParams);
-    }
-
-    public function closeModal()
-    {
-        $this->modalId = null;
-        $this->modalParams = null;
-    }
-
-    public function get($property, $default = null)
+    /** @return mixed */
+    public function get(string $property, mixed $default = null)
     {
         $studlyProperty = YoyoHelpers::studly($property);
 
@@ -383,141 +339,16 @@ abstract class Screen extends FluteComponent implements ScreenInterface
         return $default;
     }
 
-    /**
-     * Check if a method name is allowed as a modal handler.
-     * Only methods declared on the concrete Screen subclass (not inherited) are allowed.
-     */
-    protected function isAllowedModalMethod(string $methodName): bool
+    /** @return void */
+    protected function clearOpcache()
     {
-        if (!is_callable([$this, $methodName])) {
-            return false;
-        }
-
-        try {
-            $ref = new ReflectionMethod($this, $methodName);
-
-            // Only allow methods declared on the concrete subclass, not inherited ones
-            return $ref->getDeclaringClass()->getName() === static::class;
-        } catch (ReflectionException $e) {
-            return false;
-        }
-    }
-
-    // clear opcache & jit cache
-    protected function clearOpcache(array|string|null $files = null): void
-    {
-        foreach ((array) ( $files ?? [] ) as $file) {
-            if (is_string($file) && $file !== '' && is_file($file) && function_exists('opcache_invalidate')) {
-                @opcache_invalidate($file, true);
-            }
-        }
-
         if (function_exists('opcache_reset')) {
-            @opcache_reset();
-        }
-    }
-
-    protected function refreshRuntimeAfterFileChange(array|string|null $files = null): void
-    {
-        $this->clearOpcache($files);
-
-        foreach ([
-            path('storage/app/cache/routes_compiled_front.php'),
-            path('storage/app/cache/routes_compiled_front.php.lock'),
-            path('storage/app/cache/routes_compiled_admin.php'),
-            path('storage/app/cache/routes_compiled_admin.php.lock'),
-        ] as $file) {
-            if (is_file($file)) {
-                @unlink($file);
-            }
+            opcache_reset();
         }
     }
 
     /**
-     * Handle table export request.
-     */
-    protected function handleExport(Repository $repository, string $format): void
-    {
-        $tableId = request()->input('table', 'default');
-        $table = $this->findExportableTable($tableId);
-
-        if (!$table || !$table->isExportable()) {
-            return;
-        }
-
-        $exportData = $table->getExportData($repository);
-        $filename = $table->getExportFilename() . '_' . date('Y-m-d_H-i-s');
-
-        $exportService = new TableExportService();
-
-        if ($format === 'csv') {
-            $exportService->exportCsv($exportData['rows'], $exportData['columns'], $filename . '.csv');
-        } else {
-            $exportService->exportExcel($exportData['rows'], $exportData['columns'], $filename . '.xlsx');
-        }
-    }
-
-    /**
-     * Find an exportable table layout by ID.
-     */
-    protected function findExportableTable(string $tableId): ?Table
-    {
-        $layouts = $this->layout();
-
-        return $this->searchTableInLayouts($layouts, $tableId);
-    }
-
-    /**
-     * Recursively search for a table layout.
-     */
-    protected function searchTableInLayouts($layouts, string $tableId): ?Table
-    {
-        if (!is_array($layouts)) {
-            $layouts = [$layouts];
-        }
-
-        foreach ($layouts as $layout) {
-            if ($layout instanceof Table) {
-                // Check if this is the table we're looking for
-                $target = $this->getTableTarget($layout);
-                if ($target === $tableId || $tableId === 'default') {
-                    return $layout;
-                }
-            }
-
-            // Check nested layouts
-            if (is_object($layout) && method_exists($layout, 'getLayouts')) {
-                $result = $this->searchTableInLayouts($layout->getLayouts(), $tableId);
-                if ($result !== null) {
-                    return $result;
-                }
-            }
-
-            if (is_array($layout)) {
-                $result = $this->searchTableInLayouts($layout, $tableId);
-                if ($result !== null) {
-                    return $result;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Get the target property from a table layout.
-     */
-    protected function getTableTarget(Table $table): string
-    {
-        return $table->getTarget();
-    }
-
-    /**
-     * Redirect for internal CMS URLs via Yoyo.
-     *
-     * JS interceptor in script.js converts Yoyo-Redirect into htmx.ajax()
-     * for admin URLs, preserving sidebar and showing toasts.
-     * Toasts are added to X-Toasts header automatically by ToastResponseListener.
+     * Internal admin URLs redirect via Yoyo; script.js turns them into htmx.ajax() to keep the sidebar. Toasts arrive in the X-Toasts header.
      */
     protected function boostRedirect(string $url): void
     {
@@ -527,20 +358,18 @@ abstract class Screen extends FluteComponent implements ScreenInterface
     protected function checkAccess(): bool
     {
         if (!user()->isLoggedIn()) {
-            return false; // User is not authenticated
+            return false;
         }
 
-        if ($this->permission() === null) {
-            return true; // No permissions required
+        $permission = $this->permission();
+        if ($permission === null) {
+            return true;
         }
 
-        return user()->can($this->permission());
+        return user()->can(is_array($permission) ? $permission : iterator_to_array($permission, false));
     }
 
     /**
-     * Returns the list of public property names that must never be
-     * overwritten from request data. Override in subclasses to extend.
-     *
      * @return string[]
      */
     protected function protectedProperties(): array
@@ -549,99 +378,23 @@ abstract class Screen extends FluteComponent implements ScreenInterface
     }
 
     /**
-     * Extra properties to HMAC-sign (on top of auto-detected ones).
-     * Override in subclasses for non-standard naming.
-     *
-     * @return string[]
+     * Route vars and POST values arrive as strings; coerce them as typed properties did before strict_types.
      */
-    protected function signedProperties(): array
+    private function assignScalarCoerced(string $property, mixed $value): void
     {
-        return [];
-    }
-
-    /**
-     * Properties to EXCLUDE from auto-detection signing.
-     * Override in subclasses if a property like `$categoryId` is
-     * user-editable (e.g. a select dropdown) and should not be signed.
-     *
-     * @return string[]
-     */
-    protected function unsignedProperties(): array
-    {
-        return [];
-    }
-
-    /**
-     * Collect all properties that must be HMAC-signed.
-     *
-     * Auto-detects public int/nullable-int properties whose name matches
-     * the pattern `id` or `*Id` (e.g. userId, serverId, pageId).
-     * Merges with explicit signedProperties() and removes unsignedProperties().
-     *
-     * @return string[]
-     */
-    private function resolveSignedProperties(): array
-    {
-        $protected = array_flip($this->protectedProperties());
-        $unsigned = array_flip($this->unsignedProperties());
-        $signed = [];
-
-        // Auto-detect: public properties named "id" or ending with "Id", typed as int
-        $ref = new \ReflectionClass($this);
-        foreach ($ref->getProperties(\ReflectionProperty::IS_PUBLIC) as $prop) {
-            if ($prop->getDeclaringClass()->getName() === self::class) {
-                continue; // skip Screen's own properties
-            }
-
-            $name = $prop->getName();
-            if (isset($protected[$name]) || isset($unsigned[$name])) {
-                continue;
-            }
-
-            if ($name === 'id' || str_ends_with($name, 'Id')) {
-                $type = $prop->getType();
-                if (
-                    $type === null // untyped — sign conservatively
-                    || $type instanceof \ReflectionNamedType
-                    && ( $type->getName() === 'int' || $type->getName() === 'string' )
-                ) {
-                    $signed[] = $name;
-                }
+        try {
+            $this->{$property} = $value;
+        } catch (TypeError) {
+            $type = ( new ReflectionProperty($this, $property) )->getType();
+            $name = $type instanceof ReflectionNamedType ? $type->getName() : null;
+            if (
+                is_scalar($value)
+                && in_array($name, ['string', 'int', 'float', 'bool'], true)
+                && ( $name === 'string' || $name === 'bool' || is_numeric($value) || is_bool($value) )
+            ) {
+                settype($value, $name);
+                $this->{$property} = $value;
             }
         }
-
-        // Merge with explicit list
-        return array_values(array_unique(array_merge($signed, $this->signedProperties())));
-    }
-
-    /**
-     * Verify that the HMAC from the request matches the current signed property values.
-     */
-    private function verifyStateHmac(string $postedHmac): bool
-    {
-        $props = $this->resolveSignedProperties();
-        if (empty($props)) {
-            return true;
-        }
-
-        return hash_equals($this->buildHmac($props), $postedHmac);
-    }
-
-    /**
-     * Build HMAC string from signed property values + screen class name.
-     */
-    private function buildHmac(array $properties): string
-    {
-        $payload = [];
-        foreach ($properties as $prop) {
-            $payload[$prop] = property_exists($this, $prop) ? $this->{$prop} : null;
-        }
-
-        // Include screen class to prevent cross-screen replay attacks
-        $payload['__screen'] = static::class;
-
-        $key = function_exists('encrypt') ? encrypt()->getKey() : 'flute-screen-state';
-
-        return hash_hmac('sha256', json_encode($payload, JSON_THROW_ON_ERROR), $key);
     }
 }

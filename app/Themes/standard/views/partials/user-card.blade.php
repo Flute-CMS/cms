@@ -2,6 +2,10 @@
     $roles = $user->getSortedRoles();
     $primaryRole = $user->getPrimaryRole();
     $roleColor = $primaryRole?->color ?? '#8e8e8e';
+    $profileTheme = $user->getProfileTheme();
+    $nameVariants = $profileTheme['name'] ?? $user->getProfileColorVariants() ?? \Flute\Core\Services\ProfileColorService::variants($roleColor);
+    $nameVars = $nameVariants ? '--dc-name-dark:' . $nameVariants['dark'] . ';--dc-name-light:' . $nameVariants['light'] : '';
+    $themeStyle = $user->getProfileThemeStyle();
     $socialNetworks = $user->socialNetworks;
     $unhiddenSocialNetworks = [];
     foreach ($socialNetworks as $network) {
@@ -9,73 +13,58 @@
             $unhiddenSocialNetworks[] = $network;
         }
     }
+    $bannerUrl = $user->banner ? asset($user->banner) : null;
+    $profileUrl = url('profile/' . $user->getUrl());
+    $shownRoles = array_slice($roles, 0, 4);
+    $extraRoles = count($roles) - count($shownRoles);
 @endphp
 
-<div class="user-card-content enhanced" style="--role-color: {{ $roleColor }}">
-    <div class="user-card-header">
-        <div class="user-card-banner">
-            <img src="{{ asset($user->banner ?? config('profile.default_banner')) }}" alt="{{ $user->name }}" loading="lazy" decoding="async">
-        </div>
-
-        <a href="{{ url('profile/' . $user->getUrl()) }}" hx-boost="true" hx-target="#main"
-           hx-swap="outerHTML transition:true" class="user-card-avatar" data-tooltip="{{ __('profile.view') }}">
-            <img src="{{ asset($user->avatar ?? config('profile.default_avatar')) }}" alt="{{ $user->name }}" loading="lazy" decoding="async">
-            <span class="uc-status-dot {{ $user->isOnline() ? 'online' : 'offline' }}"
-                  aria-label="{{ $user->isOnline() ? __('def.online') : __('def.offline') }}"
-                  data-tooltip="{{ $user->isOnline() ? __('def.online') : __('def.offline') }}"></span>
-        </a>
+@php
+    $defaultAvatar = (string) config('profile.default_avatar', 'assets/img/no_avatar.webp');
+    $autoSrc = $bannerUrl ?: (!empty($user->avatar) && $user->avatar !== $defaultAvatar ? $user->getAvatarUrl() : '');
+@endphp
+<div class="pf-host">
+<div class="dc-card{{ $profileTheme ? ' dc-card--themed' : '' }}" data-profile-theme-user="{{ $user->id }}"
+    @if (!$profileTheme) data-profile-auto="{{ $autoSrc }}" @endif
+    style="--dc-role:{{ $roleColor }}{{ $themeStyle ? ';' . $themeStyle : '' }}">
+    <div class="dc-card__banner">
+        @if ($bannerUrl)
+            <img src="{{ $bannerUrl }}" alt="" loading="lazy" decoding="async">
+        @endif
     </div>
 
-    <div class="user-card-body">
-        <div class="user-card-identity">
-            <div class="user-card-name-row">
-                <h4 class="user-card-name" style="color: {{ $roleColor }}">{!! $user->getDisplayName(withColor: false) !!}</h4>
-                @if ($user->approved)
-                    <span class="verified-badge verified-badge--small" data-tooltip="{{ __('def.approved') }}">
-                        <x-icon path="ph.bold.seal-check-bold" />
-                    </span>
-                @elseif (user()->can('admin.boss'))
-                    <span class="verified-badge verified-badge--small verified-badge--ghosted" data-tooltip="{{ __('profile.admin_actions.approve_user') }}">
-                        <x-icon path="ph.bold.seal-check-bold" />
-                    </span>
-                @endif
-            </div>
+    @include('flute::partials.profile-effect', ['spec' => $user->getProfileEffectSpec(), 'class' => 'dc-card__effect'])
 
-            <div class="user-card-presence">
-                <span class="uc-presence-dot {{ $user->isOnline() ? 'online' : '' }}"></span>
-                <span>{{ $user->isOnline() ? __('def.online') : $user->getLastLoggedPhrase() }}</span>
-            </div>
+    <a href="{{ $profileUrl }}" hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true"
+        class="dc-card__avatar" data-tooltip="{{ __('profile.view') }}">
+        <x-avatar :src="$user->getAvatarUrl()" :frame="$user->getAvatarFrame()" alt="{{ $user->name }}" />
+        <span class="dc-card__status {{ $user->isOnline() ? 'online' : '' }}"
+            data-tooltip="{{ $user->isOnline() ? __('def.online') : __('def.offline') }}"></span>
+    </a>
+
+    <div class="dc-card__body">
+        <div class="dc-card__name-row">
+            <h4 class="dc-card__name" data-user-name="{{ $user->id }}" style="--dc-role:{{ $roleColor }};{{ $nameVars }}"><x-user-name :user="$user" :color="false" /></h4>
+        </div>
+        <div class="dc-card__nick">
+            <span>{{ '@' . $user->getUrl() }}</span>
+            @if ($user->approved)
+                <span class="dc-badge" data-tooltip="{{ __('def.approved') }}"><x-icon path="sl.linear.verified-check" /></span>
+            @endif
         </div>
 
-        @if (count($roles) > 0)
-            @php
-                $maxVisible = 5;
-                $visibleRoles = array_slice($roles, 0, $maxVisible);
-            @endphp
+        <div class="dc-card__presence">
+            <span class="dot {{ $user->isOnline() ? 'online' : '' }}"></span>
+            <span>{{ $user->isOnline() ? __('def.online') : $user->getLastLoggedPhrase() }}</span>
+        </div>
 
-            <div class="uc-roles role-badges role-badges--center">
-                @foreach ($visibleRoles as $role)
-                    <x-role-badge :role="$role" />
+        @if (count($shownRoles) > 0)
+            <div class="dc-roles">
+                @foreach ($shownRoles as $role)
+                    <span class="dc-role">@if (filled($role->color))<span class="dc-role__dot" style="background:{{ $role->color }}"></span>@endif{{ $role->name }}</span>
                 @endforeach
-
-                @if (count($roles) > $maxVisible)
-                    <span class="role-badges__overflow" data-tooltip="#uc_roles_{{ $user->id }}">
-                        +{{ count($roles) - $maxVisible }}
-                    </span>
-                    <div id="uc_roles_{{ $user->id }}" class="d-none">
-                        <ul class="user-roles-list">
-                            @for ($i = $maxVisible; $i < count($roles); $i++)
-                                @php $role = $roles[$i]; @endphp
-                                <li>
-                                    <div class="user-card-role">
-                                        <span class="user-card-role-square"
-                                              style="background: {{ $role->color }}"></span>
-                                        <span class="user-card-role-name">{{ $role->name }}</span>
-                                    </div>
-                                </li>
-                            @endfor
-                        </ul>
-                    </div>
+                @if ($extraRoles > 0)
+                    <span class="dc-role dc-role--more">+{{ $extraRoles }}</span>
                 @endif
             </div>
         @endif
@@ -84,23 +73,44 @@
             {!! $sections['user-card'] !!}
         @endif
 
-        <div class="uc-card-bottom">
-            @if (sizeof($unhiddenSocialNetworks) > 0)
-                <div class="uc-socials">
+        <x-card-lines :user="$user" class="dc-lines" />
+
+        @if (sizeof($unhiddenSocialNetworks) > 0)
+            <div class="dc-integrations">
+                <div class="dc-integrations__title">{{ __('profile.social_networks') }}</div>
+                <div class="dc-integrations__list">
                     @foreach ($unhiddenSocialNetworks as $network)
-                        <a data-tooltip="{{ $network->socialNetwork?->key }}" href="{{ $network->url }}"
-                           class="uc-social-link" target="_blank" rel="noopener">
-                            <x-icon path="{{ $network->socialNetwork?->icon }}" />
+                        @php
+                            $netKey = $network->socialNetwork?->key;
+                            $netUrl = \Flute\Core\Support\UrlSupport::external((string) $network->url) ?? url((string) $network->url);
+                            if ($netKey === 'Discord' && ! empty($network->value)) {
+                                $netUrl = 'https://discord.com/users/' . $network->value;
+                            }
+                            $netLabel = $network->name ?: $netKey;
+                        @endphp
+                        <a href="{{ $netUrl }}" class="dc-integration" target="_blank" rel="noopener"
+                            data-tooltip="{{ $netKey }}">
+                            <span class="dc-integration__icon" aria-hidden="true">
+                                <x-icon path="{{ $network->socialNetwork?->icon }}" />
+                            </span>
+                            <span class="dc-integration__name">{{ $netLabel }}</span>
+                            <span class="dc-integration__go" aria-hidden="true">
+                                <x-icon path="sl.linear.square-arrow-right-up" />
+                            </span>
                         </a>
                     @endforeach
                 </div>
-            @endif
+            </div>
+        @endif
 
-            <a href="{{ url('profile/' . $user->getUrl()) }}" hx-boost="true" hx-target="#main"
-               hx-swap="outerHTML transition:true" class="uc-profile-btn">
-                <span class="uc-profile-btn__label">{{ __('profile.view') }}</span>
-                <x-icon path="ph.bold.arrow-right-bold" />
-            </a>
+        <x-user-actions :user="$user" icons class="dc-card__actions" />
+        <div class="dc-card__foot">
+            <x-button type="tertiary" size="small" class="dc-card__open" :href="$profileUrl" :swap="true">
+                <x-icon path="sl.linear.user-circle" aria-hidden="true" />
+                @t('profile.view')
+            </x-button>
         </div>
     </div>
+</div>
+    @include('flute::partials.profile-frame', ['user' => $user])
 </div>

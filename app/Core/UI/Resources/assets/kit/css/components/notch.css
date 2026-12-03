@@ -1,0 +1,58 @@
+/* A colour, so a notch fades along with the card it is cut from. */
+@property --notch-fill {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer components {
+  /* A block cut into a picture's corner: filled with what lies around the picture, its inner corner rounded,
+     and the picture rounded into it on both sides. The caller places it; the corner says which way it faces.
+     Both knobs inherit, so a card sets them once for every notch inside (and a hover recolours them). */
+  :root {
+    --notch-size: calc(var(--radius) * 1.5);
+    --notch-fill: var(--surface);
+  }
+  .notch {
+    position: relative;
+    background: var(--notch-fill);
+  }
+  .notch::before,
+  .notch::after {
+    content: "";
+    position: absolute;
+    width: var(--notch-size);
+    height: var(--notch-size);
+    background: radial-gradient(circle at var(--notch-at), transparent calc(var(--notch-size) - 0.5px), var(--notch-fill) var(--notch-size));
+    pointer-events: none;
+  }
+
+  /* Each piece overlaps its neighbour by a pixel, so no hairline of the picture shows through the seam. */
+  .notch--bottom-start {
+    --notch-at: 100% 0;
+    border-top-right-radius: var(--notch-size);
+  }
+  .notch--bottom-start::before { bottom: calc(100% - 1px); left: 0; }
+  .notch--bottom-start::after { bottom: 0; left: calc(100% - 1px); }
+
+  .notch--bottom-end {
+    --notch-at: 0 0;
+    border-top-left-radius: var(--notch-size);
+  }
+  .notch--bottom-end::before { bottom: calc(100% - 1px); right: 0; }
+  .notch--bottom-end::after { bottom: 0; right: calc(100% - 1px); }
+
+  .notch--top-start {
+    --notch-at: 100% 100%;
+    border-bottom-right-radius: var(--notch-size);
+  }
+  .notch--top-start::before { top: calc(100% - 1px); left: 0; }
+  .notch--top-start::after { top: 0; left: calc(100% - 1px); }
+
+  .notch--top-end {
+    --notch-at: 0 100%;
+    border-bottom-left-radius: var(--notch-size);
+  }
+  .notch--top-end::before { top: calc(100% - 1px); right: 0; }
+  .notch--top-end::after { top: 0; right: calc(100% - 1px); }
+}

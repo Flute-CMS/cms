@@ -1,47 +1,115 @@
 <?php
 
 return [
-    // General
-    'placeholder' => 'Search...',
-    'search_input' => 'Search input',
-    'commands' => 'Commands',
-    'results' => 'Search results',
-
-    // Quick actions
-    'quick_actions' => 'Quick actions',
-    'tip_users' => 'Search users',
-    'tip_settings' => 'Go to settings',
-    'tip_pages' => 'Search pages',
-    'tip_servers' => 'Search servers',
-
-    // Hints
-    'hint_navigate' => 'Navigate',
-    'hint_select' => 'Select',
-    'hint_commands' => 'Commands',
-
-    // Commands
-    'available_commands' => 'Available commands',
-    'no_commands' => 'No commands found',
-
-    // Results
-    'no_results' => 'Nothing found',
-    'try_different' => 'Try a different search term',
+    'placeholder' => 'Search or type a command…',
+    'try_different' => 'Try another word, or ask Flute AI.',
+    'no_results_for' => 'Nothing found for “:query”',
+    'scope_empty' => 'Nothing here yet',
     'category_other' => 'Other',
+    'hint_nav' => 'Navigate',
+    'hint_open' => 'Open',
+    'hint_close' => 'Close',
 
-    // Error states
-    'search_error' => 'Search error occurred',
-    'try_again' => 'Please try again',
+    'suggestions' => 'Suggested',
+    'recent' => 'Recent',
+    'scopes' => 'Search in',
+    'scope' => [
+        'players' => 'Players: name, SteamID, e-mail',
+        'actions' => 'Actions',
+        'navigation' => 'Screens and settings',
+        'invoices' => 'Invoices by number',
+    ],
+    'user_roles' => 'Roles',
+    'invoice_title' => 'Invoice #:id',
+    'meta' => [
+        'status' => 'Status',
+        'balance' => 'Balance',
+        'last_seen' => 'Last seen',
+        'disabled' => 'Disabled',
+        'paid' => 'Paid',
+        'unpaid' => 'Not paid',
+        'module_active' => 'Active',
+        'module_inactive' => 'Off',
+    ],
 
-    // Categories
-    'category_navigation' => 'Navigation',
-    'category_users' => 'Users',
-    'category_pages' => 'Pages',
+    'category_actions' => 'Actions',
+    'category_navigation' => 'Go to',
+    'category_players' => 'Players',
+    'category_pages' => 'Site pages',
     'category_servers' => 'Servers',
     'category_settings' => 'Settings',
+    'category_invoices' => 'Invoices',
+    'category_roles' => 'Roles',
+    'category_modules' => 'Modules',
 
-    // Commands descriptions
-    'search_users' => 'Search users',
-    'settings' => 'Settings',
-    'help' => 'Help',
-    'users' => 'Users',
+    'nav' => [
+        'pages' => 'page rules documents terms',
+        'structure' => 'menu header footer links navigation socials',
+        'announcements' => 'announcement banner popup wipe sale',
+        'stickers' => 'stickers sticker pack reactions emoji telegram',
+        'translations' => 'translation language texts localization',
+        'players' => 'player user ban balance account',
+        'roles' => 'role permissions access moderator admin staff vip',
+        'servers' => 'server plugin delivery rcon hosting panel token',
+        'inbox' => 'reports appeals tickets moderation requests',
+        'payments' => 'payments pay currency rate gateway provider donate',
+        'sales' => 'payments invoices purchases revenue refund donations',
+        'promo_codes' => 'promo coupon bonus top-up',
+        'avatar_frames' => 'frames effects nicknames packs',
+        'extensions' => 'module plugin theme template marketplace extension',
+        'settings' => 'name logo address language mail smtp captcha registration',
+        'socials' => 'login sign-in auth steam discord telegram google',
+        'studio' => 'studio design look appearance theme colors site editor',
+        'bots' => 'bot bots telegram discord commands botfather token',
+        'notifications' => 'notification emails broadcast template mail bell',
+        'diagnostics' => 'error failure logs broken',
+        'scheduler' => 'cron schedule background tasks',
+        'backups' => 'backup restore rollback copy',
+        'update' => 'update version upgrade',
+        'journal' => 'journal history audit who changed',
+    ],
+    'actions' => [
+        'server_add' => ['title' => 'Add a server', 'keywords' => 'new server create game add'],
+        'server_import' => [
+            'title' => 'Import servers from a hosting panel',
+            'keywords' => 'import panel pterodactyl hosting servers',
+        ],
+        'gateway_add' => [
+            'title' => 'Connect a payment provider',
+            'keywords' => 'payment gateway provider add money donate',
+        ],
+        'balance_give' => ['title' => 'Give balance…', 'keywords' => 'balance money credit top up add funds'],
+        'role_assign' => ['title' => 'Assign a role…', 'keywords' => 'role give grant player vip admin'],
+        'player_ban' => ['title' => 'Block a player…', 'keywords' => 'ban block player user'],
+        'role_create' => ['title' => 'Create a role', 'keywords' => 'new role group permissions'],
+        'page_create' => ['title' => 'Create a page', 'keywords' => 'new page site content'],
+        'announcement_create' => ['title' => 'Create an announcement', 'keywords' => 'announcement banner notice'],
+        'promo_create' => ['title' => 'Create a promo code', 'keywords' => 'promo code discount coupon new'],
+        'broadcast' => [
+            'title' => 'Send a notification to everyone',
+            'keywords' => 'broadcast notify announcement message',
+        ],
+        'module_install' => [
+            'title' => 'Install a module',
+            'keywords' => 'module extension marketplace plugin install',
+        ],
+        'cache_clear' => [
+            'title' => 'Clear the cache',
+            'keywords' => 'cache clear flush reset purge',
+        ],
+        'login_provider' => [
+            'title' => 'Set up sign-in (Steam, Discord…)',
+            'keywords' => 'login steam discord telegram social auth sign in',
+        ],
+        'theme_toggle' => ['title' => 'Toggle theme', 'keywords' => 'theme dark light night mode appearance'],
+        'theme_dark' => ['title' => 'Dark theme', 'keywords' => 'theme dark night'],
+        'theme_light' => ['title' => 'Light theme', 'keywords' => 'theme light day'],
+        'ai_open' => ['title' => 'Open Flute AI', 'keywords' => 'ai assistant chat helper'],
+        'site_open' => ['title' => 'Open site', 'keywords' => 'site frontend home visit'],
+        'width_toggle' => ['title' => 'Toggle content width', 'keywords' => 'width wide container narrow'],
+        'motion_toggle' => [
+            'title' => 'Toggle reduced motion',
+            'keywords' => 'animations motion performance transitions',
+        ],
+    ],
 ];

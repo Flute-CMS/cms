@@ -1,0 +1,107 @@
+{
+    "key": "gmod",
+    "order": 6,
+    "label": { "ru": "Garry's Mod", "en": "Garry's Mod" },
+    "hint": { "ru": "Яркая дружелюбная тема, синий акцент, крупные скругления", "en": "Bright friendly theme, blue accent, big rounded corners" },
+    "theme": {
+        "preset": "flute.violet",
+        "fonts": { "body": "onest", "display": "unbounded" },
+        "delta": {
+            "accent": "#1e88e5",
+            "accent.foreground": "#ffffff",
+            "background": { "light": "#f3f6fb", "dark": "#0d1117" },
+            "surface": { "light": "#ffffff", "dark": "#151b24" },
+            "radius.scale": "l",
+            "surface.style": "elevated",
+            "density": "normal"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": ["home"],
+            "title": { "ru": "Главная", "en": "Home" },
+            "description": {
+                "ru": "Серверы Garry's Mod: DarkRP, TTT и песочница. Живое комьюнити, ивенты и помощь новичкам.",
+                "en": "Garry's Mod servers: DarkRP, TTT and sandbox. A lively community, events and help for newcomers."
+            },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.spotlight",
+                    "settings": {
+                        "title": { "ru": "Твой город. Твоя история", "en": "Your city. Your story" },
+                        "subtitle": { "ru": "DarkRP, TTT и песочница с аддонами, которые скачиваются сами. Заходи, тебе всё покажут.", "en": "DarkRP, TTT and sandbox with addons that download on their own. Jump in and we'll show you around." },
+                        "cta_label": { "ru": "Выбрать сервер", "en": "Pick a server" },
+                        "cta_url": "@servers"
+                    }
+                },
+                {
+                    "type": "@servers", "preset": "servers.board",
+                    "settings": {
+                        "title": { "ru": "Серверы", "en": "Servers" },
+                        "subtitle": { "ru": "Выбери режим и подключайся прямо отсюда.", "en": "Pick a mode and connect right from here." },
+                        "limit": "6"
+                    }
+                },
+                {
+                    "type": "feature-cards", "preset": "feature-cards.grid",
+                    "settings": {
+                        "title": { "ru": "Почему у нас", "en": "Why play here" },
+                        "columns": "3",
+                        "cards": [
+                            { "icon": "sl.linear.gamepad", "title": { "ru": "Разные режимы", "en": "Many modes" }, "text": { "ru": "Ролевой город, детектив-предатель и свободная стройка. Выбирай под настроение.", "en": "Roleplay city, traitor mystery and free building. Pick your mood." } },
+                            { "icon": "tb.outline.tool", "title": { "ru": "Свои аддоны", "en": "Custom addons" }, "text": { "ru": "Уникальные профессии, машины и оружие, которых нет у других.", "en": "Unique jobs, vehicles and weapons you won't find elsewhere." } },
+                            { "icon": "sl.linear.hand-shake", "title": { "ru": "Помощь новичкам", "en": "Newcomer friendly" }, "text": { "ru": "Админы и игроки подскажут, с чего начать и как заработать первые деньги.", "en": "Staff and players will show you where to start and how to earn your first cash." } }
+                        ]
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": { "ru": "Частые вопросы", "en": "FAQ" },
+                        "open_first": "1",
+                        "items": [
+                            { "question": { "ru": "Вижу ERROR и фиолетовые текстуры", "en": "I see ERRORs and purple textures" }, "answer": { "ru": "Установи Counter-Strike: Source или его контент: на нём держится большинство карт.", "en": "Install Counter-Strike: Source or its content: most maps rely on it." } },
+                            { "question": { "ru": "Долго грузятся аддоны", "en": "Addons take ages to load" }, "answer": { "ru": "Подпишись на коллекцию в Мастерской, тогда при входе ничего качать не нужно.", "en": "Subscribe to our Workshop collection so nothing needs downloading when you join." } },
+                            { "question": { "ru": "Что такое RDM?", "en": "What is RDM?" }, "answer": { "ru": "Убийство без ролевой причины. На RP-серверах это запрещено, подробности в правилах.", "en": "Killing without a roleplay reason. It's not allowed on RP servers. See the rules." } }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": ["rules", "server-rules"],
+            "title": { "ru": "Правила", "en": "Rules" },
+            "description": { "ru": "Правила серверов Garry's Mod: RDM, NLR, пропкилл и общение.", "en": "Garry's Mod server rules: RDM, NLR, prop killing and chat." },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.quiet",
+                    "settings": {
+                        "title": { "ru": "Правила серверов", "en": "Server rules" },
+                        "subtitle": { "ru": "Играй роль, уважай других, и город останется живым.", "en": "Play your role, respect others, and the city stays alive." }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Ролевая игра</h2><ul><li>RDM и RDA запрещены: нужна ролевая причина.</li><li>NLR: после смерти не возвращайся на место гибели 3 минуты.</li><li>Не выходи из роли ради выгоды (метагейминг).</li></ul><h2>Песочница</h2><ul><li>Пропкилл, пропблок и спам пропами: бан.</li><li>Не используй эксплойты аддонов.</li></ul><h2>Общение</h2><p>Уважай игроков и администрацию. Спорные ситуации решаются через жалобу, а не в OOC-чате.</p>",
+                            "en": "<h2>Roleplay</h2><ul><li>RDM and RDA are not allowed: you need an in-character reason.</li><li>NLR: after dying, stay away from where you died for 3 minutes.</li><li>Don't break character for an advantage (metagaming).</li></ul><h2>Sandbox</h2><ul><li>Prop killing, prop blocking and prop spam mean a ban.</li><li>Don't exploit addons.</li></ul><h2>Chat</h2><p>Respect players and staff. Disputes go through a report, not the OOC chat.</p>"
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": { "ru": "Вопросы", "en": "Questions" },
+                        "open_first": "",
+                        "items": [
+                            { "question": { "ru": "Как вызвать админа?", "en": "How do I call an admin?" }, "answer": { "ru": "Напиши в чат команду жалобы с ником нарушителя, и администратор подключится.", "en": "Type the report command in chat with the player's name and an admin will step in." } }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

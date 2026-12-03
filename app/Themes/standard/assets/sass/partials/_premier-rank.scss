@@ -25,7 +25,7 @@
 .pink-rank,
 .red-rank,
 .gold-rank {
-    font-weight: 700;
+    font-weight: var(--weight-bold);
     padding: 2px 4px 2px 10px;
     -webkit-transform: skewX(-10deg);
     transform: skewX(-10deg);

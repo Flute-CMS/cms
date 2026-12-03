@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Rcon;
 
 use Flute\Core\Database\Entities\Server;
 use Flute\Core\Rcon\Drivers\GoldSrcRconDriver;
 use Flute\Core\Rcon\Drivers\RustRconDriver;
 use Flute\Core\Rcon\Drivers\SourceRconDriver;
+use InvalidArgumentException;
 use RuntimeException;
 
 class RconService
@@ -30,23 +33,37 @@ class RconService
     private static array $breaker = [];
 
     /**
-     * Mods that use Source RCON (TCP binary protocol).
-     * Also used by Minecraft Java Edition.
-     */
-    /**
-     * Mods that use GoldSrc RCON (UDP protocol).
+     * Mods that use GoldSrc / Xash3D RCON (UDP challenge-based protocol).
+     * Half-Life 1 engine games — they do NOT speak the Source TCP RCON protocol.
      */
     private const GOLDSRC_RCON_MODS = [
         '10', // Counter-Strike 1.6
+        '20', // Team Fortress Classic
+        '30', // Day of Defeat
+        '40', // Deathmatch Classic
+        '50', // Opposing Force
+        '60', // Ricochet
+        '70', // Half-Life
+        '80', // Counter-Strike: Condition Zero
+        '100', // Condition Zero: Deleted Scenes
+        '130', // Half-Life: Blue Shift
+        'xash3d',
+        'goldsrc',
+        'hlds',
+        'cs16',
         'all_hl_games_mods',
     ];
 
+    /**
+     * Mods that use Source RCON (TCP binary protocol).
+     * Also used by Minecraft Java Edition.
+     */
     private const SOURCE_RCON_MODS = [
         '730',
         '240',
         '440',
         '550',
-        '4000', // CSS, TF2, L4D2, GMod
+        '4000', // GMod
         '221100',
         '107410',
         '346110',
@@ -65,9 +82,6 @@ class RconService
         'rust',
     ];
 
-    /**
-     * Execute an RCON command on a game server.
-     */
     public function execute(Server $server, string $command, int $timeout = 3): string
     {
         if (empty($server->rcon)) {
@@ -92,9 +106,6 @@ class RconService
             $this->recordSuccess($key);
 
             return $result;
-        } catch (RconAuthException $e) {
-            // Сервер ответил, просто пароль неверный — не повод объявлять его недоступным.
-            throw $e;
         } catch (\Throwable $e) {
             $this->recordFailure($key);
 
@@ -102,21 +113,19 @@ class RconService
         }
     }
 
-    /**
-     * Check if RCON is available for a server.
-     */
     public function isAvailable(Server $server): bool
     {
         if (empty($server->rcon) || $this->resolveDriver($server->mod) === null) {
             return false;
         }
 
-        return !$this->isBreakerOpen($this->breakerKey($server, $this->getRconPort($server)));
+        try {
+            return !$this->isBreakerOpen($this->breakerKey($server, $this->getRconPort($server)));
+        } catch (RuntimeException) {
+            return false;
+        }
     }
 
-    /**
-     * Test RCON connection.
-     */
     public function test(Server $server, int $timeout = 3): bool
     {
         if (!$this->isAvailable($server)) {
@@ -131,13 +140,13 @@ class RconService
 
         $port = $this->getRconPort($server);
         $key = $this->breakerKey($server, $port);
+        try {
+            $ok = $driver->test($server->ip, $port, $server->rcon, $timeout);
+            $ok ? $this->recordSuccess($key) : $this->recordFailure($key);
+        } catch (\Throwable) {
+            $this->recordFailure($key);
 
-        // Проверку запускает админ вручную, и провал чаще означает опечатку в пароле,
-        // а не мёртвый сервер — поэтому неудача брейкер не открывает.
-        $ok = $driver->test($server->ip, $port, $server->rcon, $timeout);
-
-        if ($ok) {
-            $this->recordSuccess($key);
+            return false;
         }
 
         return $ok;
@@ -149,7 +158,7 @@ class RconService
      */
     public function resetBreaker(Server $server): void
     {
-        unset(self::$breaker[$this->breakerKey($server, $this->getRconPort($server))]);
+        $this->recordSuccess($this->breakerKey($server, $this->getRconPort($server)));
     }
 
     private function breakerKey(Server $server, int $port): string
@@ -170,6 +179,7 @@ class RconService
         if (( time() - $state['opened_at'] ) >= self::CB_OPEN_TTL) {
             // Half-open: allow one probe through.
             self::$breaker[$key]['fails'] = self::CB_FAILURES_OPEN - 1;
+            $this->storeBreaker($key);
 
             return false;
         }
@@ -186,8 +196,13 @@ class RconService
             $state['opened_at'] = time();
         }
         self::$breaker[$key] = $state;
-        if (function_exists('apcu_store')) {
-            @apcu_store($this->apcuKey($key), $state, self::CB_OPEN_TTL);
+        $this->storeBreaker($key);
+    }
+
+    private function storeBreaker(string $key): void
+    {
+        if (self::shared() && isset(self::$breaker[$key])) {
+            @apcu_store($this->apcuKey($key), self::$breaker[$key], self::CB_OPEN_TTL);
         }
     }
 
@@ -204,22 +219,31 @@ class RconService
         return 'flute.rcon.cb.' . $key;
     }
 
+    /** APCu, when it works, is the one state of every worker; the static is only its stand-in without it. */
     private function loadBreakerFromApcu(string $key): void
     {
-        if (isset(self::$breaker[$key]) || !function_exists('apcu_fetch')) {
+        if (!self::shared()) {
             return;
         }
         $cached = @apcu_fetch($this->apcuKey($key), $ok);
-        if ($ok && is_array($cached) && isset($cached['fails'], $cached['opened_at'])) {
-            self::$breaker[$key] = $cached;
+        if ($ok && is_array($cached) && is_int($cached['fails'] ?? null) && is_int($cached['opened_at'] ?? null)) {
+            self::$breaker[$key] = ['fails' => $cached['fails'], 'opened_at' => $cached['opened_at']];
+        } else {
+            unset(self::$breaker[$key]);
         }
     }
 
-    /**
-     * Register a custom RCON driver for a game mod.
-     */
+    private static function shared(): bool
+    {
+        return function_exists('apcu_enabled') && apcu_enabled();
+    }
+
     public function registerDriver(string $mod, string $driverClass): void
     {
+        if (!is_subclass_of($driverClass, RconDriverInterface::class)) {
+            throw new InvalidArgumentException('RCON driver must implement RconDriverInterface.');
+        }
+
         $this->driverMap[$mod] = $driverClass;
         unset($this->drivers[$driverClass]);
     }
@@ -271,15 +295,28 @@ class RconService
 
     private function getRconPort(Server $server): int
     {
-        $settings = method_exists($server, 'getSettings') ? $server->getSettings() : [];
+        $settings = $server->getSettings();
         $rconPort = $settings['rcon_port'] ?? null;
 
-        if ($rconPort) {
-            return (int) $rconPort;
+        if ($rconPort !== null && $rconPort !== '') {
+            return $this->validatedPort($rconPort);
         }
 
-        // Rust default RCON port = game port - 2 + 1 = game port + 1... actually it's 28016 by default
-        // But we should use the configured port, fallback to game port
-        return (int) $server->port;
+        // No rcon_port configured: fall back to the game port.
+        return $this->validatedPort($server->port);
+    }
+
+    private function validatedPort(mixed $port): int
+    {
+        if (!is_scalar($port) || filter_var($port, FILTER_VALIDATE_INT) === false) {
+            throw new RuntimeException('Invalid RCON port configured.');
+        }
+
+        $port = (int) $port;
+        if ($port < 1 || $port > 65535) {
+            throw new RuntimeException('Invalid RCON port configured.');
+        }
+
+        return $port;
     }
 }

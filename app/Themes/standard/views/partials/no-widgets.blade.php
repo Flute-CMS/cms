@@ -1,7 +1,6 @@
 @php
     $blocks = page()->getBlocks();
-    $stackContent = trim($__env->yieldPushContent('content'));
-    $isHomePage = request()->getBaseUrl() === '/' || empty(request()->getBaseUrl());
+    $stackContent = trim($__env->yieldPushContent('content') . ($sections['content'] ?? ''));
 
     $hasBlocks = !empty($blocks);
 
@@ -10,6 +9,10 @@
             $hasBlocks = false;
         } 
     }
+
+    // Visitors get a calm empty page; whoever can add blocks is told where.
+    $canEdit = !$hasBlocks && empty($stackContent) && user()->can(\Flute\Core\Modules\Studio\Inserts\InsertStore::PERMISSION);
+    $inStudio = $canEdit && \Flute\Core\Modules\Studio\Http\StudioInjector::requested() !== '';
 @endphp
 
 @if (!$hasBlocks && empty($stackContent))
@@ -18,17 +21,18 @@
             <div class="col-md-6 col-lg-4">
                 <x-card class="page-no-widgets">
                     <div class="icon">
-                        <x-icon path="ph.regular.smiley-melting" />
+                        <x-icon :path="$canEdit ? 'sl.linear.widget-add' : 'sl.linear.hourglass'" />
                     </div>
-                    <h4 class="mb-1">{{ __('widgets.no_widgets') }}</h4>
-                    <p class="description">
-                        {{ __('widgets.no_widgets_description') }} @if ($isHomePage)
-                            {{ __('widgets.no_widgets_description_home') }}
-                        @endif
-                    </p>
-                    @if ($isHomePage)
-                        <x-button onclick="toggleEditMode(true)"><x-icon
-                                path="ph.regular.magic-wand" />{{ __('def.edit_page') }}</x-button>
+                    <x-typography variant="h4" class="page-no-widgets__title">
+                        {{ __($canEdit ? 'widgets.no_widgets_editor' : 'widgets.no_widgets') }}
+                    </x-typography>
+                    <x-typography variant="body" color="muted" class="description">
+                        {{ __($inStudio ? 'widgets.no_widgets_in_studio' : ($canEdit ? 'widgets.no_widgets_editor_text' : 'widgets.no_widgets_description')) }}
+                    </x-typography>
+                    @if ($canEdit && !$inStudio)
+                        <x-button type="accent" href="{{ url(request()->getPathInfo() ?: '/') }}?studio=1" hx-boost="false">
+                            {{ __('widgets.no_widgets_open_studio') }}
+                        </x-button>
                     @endif
                 </x-card>
             </div>

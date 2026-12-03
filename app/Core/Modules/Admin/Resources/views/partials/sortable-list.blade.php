@@ -9,17 +9,17 @@
                 <div class="d-flex align-items-center w-100">
                     @if (!empty($item->children))
                         <button type="button" class="toggle-children btn-reset me-2" aria-expanded="true" aria-label="Свернуть">
-                            <span class="icon-expanded"><x-icon path="ph.regular.caret-down" /></span>
-                            <span class="icon-collapsed"><x-icon path="ph.regular.caret-right" /></span>
+                            <span class="icon-expanded"><x-icon path="sl.linear.alt-arrow-down" /></span>
+                            <span class="icon-collapsed"><x-icon path="sl.linear.alt-arrow-right" /></span>
                         </button>
                     @else
                         <span class="me-2" aria-hidden="true"></span>
                     @endif
                     <button type="button" class="move-btn js-move-up me-1" title="Переместить вверх" aria-label="Переместить вверх">
-                        <x-icon path="ph.regular.arrow-up" />
+                        <x-icon path="sl.linear.arrow-up" />
                     </button>
                     <button type="button" class="move-btn js-move-down me-3" title="Переместить вниз" aria-label="Переместить вниз">
-                        <x-icon path="ph.regular.arrow-down" />
+                        <x-icon path="sl.linear.arrow-down" />
                     </button>
                     @foreach ($columns as $column)
                         <div class="{{ $loop->first ? 'me-auto' : 'ms-3' }}">

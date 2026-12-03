@@ -1,0 +1,197 @@
+@layer components {
+  .calendar:has(.calendar-year-picker__year-grid), .range-calendar:has(.calendar-year-picker__year-grid) {
+    position: relative;
+  }
+  .calendar:has(.calendar-year-picker__year-grid) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid) > [data-slot="range-calendar-grid"] {
+    will-change: opacity;
+    transition: opacity var(--motion-duration-base) var(--ease-out), visibility 0ms linear;
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="calendar-grid"], .range-calendar:has(.calendar-year-picker__year-grid[data-open="true"]) > [data-slot="range-calendar-grid"] {
+    pointer-events: none;
+    opacity: 0%;
+    visibility: hidden;
+    transition: opacity var(--motion-duration-base) var(--ease-out), visibility 0ms linear var(--motion-duration-base);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .calendar-year-picker__trigger {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing);
+    border-radius: calc(var(--radius) * 1);
+    color: var(--foreground);
+    outline-style: none;
+    cursor: var(--cursor-interactive);
+    touch-action: manipulation;
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
+      outline-style: none;
+    }
+  }
+  .calendar-year-picker__trigger-heading,
+  .calendar-year-picker__trigger .calendar__heading {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    transition: color var(--motion-duration-base) var(--ease-out);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .calendar-year-picker__trigger-indicator {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--muted);
+    transition: transform var(--motion-duration-base) var(--ease-out);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .calendar-year-picker__trigger[data-open="true"] .calendar-year-picker__trigger-indicator {
+    transform: rotate(90deg);
+  }
+  .calendar-year-picker__trigger[data-open="true"] .calendar-year-picker__trigger-heading,
+  .calendar-year-picker__trigger[data-open="true"] .calendar__heading {
+    color: var(--accent-soft-foreground);
+  }
+  .calendar-year-picker__year-grid {
+    pointer-events: none;
+    position: absolute;
+    right: 0px;
+    left: 0px;
+    display: grid;
+    scrollbar-width: var(--scrollbar-width);
+    scrollbar-color: var(--scrollbar-color);
+    scrollbar-gutter: var(--scrollbar-gutter);
+    align-content: flex-start;
+    gap: var(--spacing);
+    overflow-y: auto;
+    padding: var(--spacing);
+    opacity: 0%;
+    grid-template-columns: repeat(3, 1fr);
+    will-change: opacity;
+  }
+  .calendar-year-picker__year-grid[data-open="true"] {
+    pointer-events: auto;
+    opacity: 100%;
+    transition: opacity var(--motion-duration-moderate) var(--ease-out) var(--motion-duration-fast);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+  .calendar-year-picker__year-cell {
+    position: relative;
+    display: inline-flex;
+    height: calc(var(--spacing) * 8);
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(var(--radius) * 3);
+    padding-inline: calc(var(--spacing) * 2.5);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    outline-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: color var(--motion-duration-fast) var(--ease-smooth), scale var(--motion-duration-fast) var(--ease-smooth), opacity var(--motion-duration-fast) var(--ease-smooth), background-color var(--motion-duration-fast) var(--ease-smooth), box-shadow var(--motion-duration-fast) var(--ease-out);
+    transform-origin: center;
+    transform: translateZ(0);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    cursor: var(--cursor-interactive);
+    @media (hover: hover) and (pointer: fine) {
+      &:is(:hover, [data-hovered="true"]):not([data-selected="true"]) {
+        background-color: var(--default);
+        color: var(--default-foreground);
+      }
+    }
+    &[data-selected="true"], &[aria-selected="true"] {
+      background-color: var(--accent);
+      color: var(--accent-foreground);
+      @media (hover: hover) and (pointer: fine) {
+        &:is(:hover, [data-hovered="true"]) {
+          background-color: var(--accent-hover);
+        }
+      }
+    }
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
+      outline-style: none;
+    }
+  }
+}

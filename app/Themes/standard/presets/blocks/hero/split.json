@@ -1,0 +1,19 @@
+{
+    "key": "hero.split",
+    "version": "1.0.0",
+    "type": "hero",
+    "label": "studio.blocks.hero.split",
+    "layout": {
+        "width": "normal",
+        "rhythm": "l",
+        "media": "side",
+        "align": "start"
+    },
+    "style": {
+        "surface": "soft",
+        "radius": "l",
+        "titleScale": "l",
+        "divider": "none",
+        "effect": "none"
+    }
+}

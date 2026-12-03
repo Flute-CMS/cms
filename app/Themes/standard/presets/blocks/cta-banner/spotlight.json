@@ -1,0 +1,21 @@
+{
+    "key": "cta-banner.spotlight",
+    "version": "1.0.0",
+    "type": "cta-banner",
+    "label": "studio.blocks.cta_banner.spotlight",
+    "layout": {
+        "width": "narrow",
+        "rhythm": "xl",
+        "align": "center"
+    },
+    "style": {
+        "surface": "none",
+        "radius": "l",
+        "titleScale": "xl",
+        "divider": "slope",
+        "effect": "none"
+    },
+    "settings": {
+        "accent": ""
+    }
+}

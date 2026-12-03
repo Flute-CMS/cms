@@ -1,3 +1,4 @@
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -17,5 +18,159 @@
 }
 
 .field-shake {
-    animation: fieldShake 0.4s ease;
+    animation: fieldShake var(--dur-5) var(--ease-out);
+}
+
+// Global on purpose (portalled menus sit outside the shell). The one !important here must beat any component's specificity.
+@mixin flute-motion-off {
+    *,
+    *::before,
+    *::after {
+        animation-duration: var(--dur-1) !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: var(--dur-1) !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    &::view-transition-group(*),
+    &::view-transition-old(*),
+    &::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        @include flute-motion-off;
+    }
+}
+
+html[data-reduced-motion="true"] {
+    @include flute-motion-off;
+}
+
+// Cross-document view transitions (Chromium 126+) for full navigations; htmx swaps are not wrapped.
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.flute-shell__nav { view-transition-name: flute-nav; }
+.flute-shell__bar { view-transition-name: flute-top; }
+#screen-container { view-transition-name: flute-page; }
+
+::view-transition-group(*) {
+    animation-duration: var(--dur-3);
+    animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-group(flute-nav),
+::view-transition-group(flute-top) {
+    animation: none;
+}
+
+// Unnamed elements swap at once: a root cross-fade left a banner under the moved header.
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+}
+
+// Header and tab strip swap in place: animating them made the tabs ghost on every click.
+#screen-container > .flute-ui-page-header { view-transition-name: flute-page-head; }
+#screen-container > .flute-page-tabs { view-transition-name: flute-page-tabs; }
+
+// The old page is dropped at once: a cross-fade reads as a double exposure.
+::view-transition-group(flute-page),
+::view-transition-group(flute-page-head),
+::view-transition-group(flute-page-tabs),
+::view-transition-new(flute-page-head),
+::view-transition-new(flute-page-tabs) {
+    animation: none;
+}
+
+::view-transition-old(flute-page),
+::view-transition-old(flute-page-head),
+::view-transition-old(flute-page-tabs) {
+    animation: none;
+    opacity: 0;
+}
+
+::view-transition-new(flute-page) {
+    animation: flute-content-in var(--dur-2) var(--ease-pop) both;
+}
+
+// Plain swap: a document View Transition froze rendering until htmx settled.
+#screen-container.is-arriving > :not(.flute-ui-page-header, .flute-page-tabs) {
+    animation: flute-content-in var(--dur-3) var(--ease-pop) both;
+}
+
+#screen-container.is-arriving > :not(.flute-ui-page-header, .flute-page-tabs),
+#screen-container.is-arriving .flute-table tbody > tr {
+    @for $i from 2 through 12 {
+        &:nth-child(#{$i}) { animation-delay: calc(#{$i - 1} * var(--stagger)); }
+    }
+    &:nth-child(n + 13) { animation-delay: calc(11 * var(--stagger)); }
+}
+
+#screen-container.is-arriving .flute-table tbody > tr {
+    animation: flute-content-in var(--dur-3) var(--ease-pop) both;
+}
+
+// A tab switch keeps the page where it is: the new body fades in place, nothing rises and no row cascades.
+#screen-container.is-arriving[data-arrive='tab'] > :not(.flute-ui-page-header, .flute-page-tabs),
+#screen-container.is-arriving[data-arrive='tab'] .flute-table tbody > tr {
+    animation: flute-content-fade var(--dur-2) var(--ease-out) both;
+    animation-delay: 0s;
+}
+
+@keyframes flute-content-fade {
+    from {
+        opacity: .6;
+    }
+}
+
+@keyframes flute-content-in {
+    from {
+        opacity: .6;
+        transform: translateY(6px);
+    }
+}
+
+// Only on user switches (admin-tables-tabs.js sets .is-entering), never on first paint.
+.flute-tabs__panel.is-entering,
+.flute-settings__panel.is-entering {
+    animation: flute-content-fade var(--dur-2) var(--ease-out);
+}
+
+// ::details-content needs Chromium 131+ (keyword interpolation); other engines open instantly.
+.flute-shell,
+#flute-admin-overlay {
+    interpolate-size: allow-keywords;
+}
+
+:is(.flute-disclosure, .flute-settings-group--advanced, .flute-surface-section)::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+        block-size var(--dur-3) var(--ease-out),
+        opacity var(--dur-3) var(--ease-out),
+        content-visibility var(--dur-3) allow-discrete;
+}
+
+:is(.flute-disclosure, .flute-settings-group--advanced, .flute-surface-section)[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+}
+
+.flute-num,
+[data-live-value] {
+    font-variant-numeric: tabular-nums;
 }

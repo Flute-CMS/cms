@@ -32,8 +32,7 @@
         @if ($disabled) disabled aria-disabled="true" @endif
         {{ $attributes }}>
         <span class="step-item__dot" aria-hidden="true">
-            {{-- Check icon always in DOM, visibility controlled by CSS via .completed --}}
-            <x-icon path="ph.bold.check-bold" class="step-item__check" />
+            <x-icon path="sl.linear.unread" class="step-item__check" />
             @if ($icon)
                 <x-icon :path="$icon" class="step-item__icon" />
             @endif

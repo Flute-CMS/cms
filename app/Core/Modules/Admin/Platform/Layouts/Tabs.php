@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
@@ -8,30 +10,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-/**
- * Class Tabs
- *
- * Represents a tabbed layout in the admin platform.
- */
 abstract class Tabs extends Layout
 {
-    /**
-     * The template used for rendering tabs.
-     *
-     * @var string
-     */
     protected $template = 'admin::partials.layouts.tabs';
 
-    /**
-     * The collection of tabs.
-     */
+    /** @var array<\Flute\Admin\Platform\Fields\Tab> */
     protected array $tabs = [];
 
-    /**
-     * The attributes for the layout.
-     *
-     * @var array
-     */
+    /** @var array<array-key, mixed> */
     protected $attributes = [
         'tabs',
         'lazyload' => true,
@@ -41,29 +27,17 @@ abstract class Tabs extends Layout
         'morph' => true,
     ];
 
-    /**
-     * The slug for the tabs layout.
-     *
-     * @var string|null
-     */
+    /** @var string|null */
     protected $slug = null;
 
     /**
-     * Tabs constructor.
-     *
-     * @param array $tabs An array of tab instances.
+     * @param array<\Flute\Admin\Platform\Fields\Tab> $tabs
      */
     public function __construct(array $tabs = [])
     {
         $this->tabs = $tabs;
     }
 
-    /**
-     * Sets the active tab by its slug.
-     *
-     * @param string $slug The slug of the tab to activate.
-     * @return $this
-     */
     public function activeTab(string $slug): self
     {
         $this->variables['activeTab'] = $slug;
@@ -78,12 +52,6 @@ abstract class Tabs extends Layout
         return $this;
     }
 
-    /**
-     * Sets the slug for the tabs layout.
-     *
-     * @param string $slug The slug to assign.
-     * @return $this
-     */
     public function slug(string $slug): self
     {
         $this->variables['slug'] = $slug;
@@ -114,12 +82,7 @@ abstract class Tabs extends Layout
     }
 
     /**
-     * Builds the tabs layout.
-     *
-     * @param Repository $repository The repository instance.
-     *
-     * @throws InvalidArgumentException If the slug is not set.
-     * @return \Illuminate\View\View
+     * @return array{type: string, ...}
      */
     public function skeletonDescriptor(): array
     {
@@ -223,8 +186,6 @@ abstract class Tabs extends Layout
     }
 
     /**
-     * Determines if a tab is active.
-     *
      * @param string $slug The slug of the tab.
      * @param mixed $tab The tab instance.
      */
@@ -239,8 +200,6 @@ abstract class Tabs extends Layout
     }
 
     /**
-     * Retrieves the active tab slug.
-     *
      * @return string|null The active tab slug or null if not set.
      */
     protected function getActiveTab(): ?string
@@ -252,6 +211,8 @@ abstract class Tabs extends Layout
         $layoutSlug = $this->variables['slug'] ?? $this->slug;
         $defaultTab = $this->tabs[0]->getSlug() ?? Str::slug($this->tabs[0]->getName());
 
-        return request()->input('tab-' . $layoutSlug, $defaultTab);
+        $active = request()->input('tab-' . $layoutSlug, $defaultTab);
+
+        return is_string($active) ? $active : $defaultTab;
     }
 }

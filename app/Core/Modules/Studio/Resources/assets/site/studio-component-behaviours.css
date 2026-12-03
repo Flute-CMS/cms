@@ -1,0 +1,191 @@
+[data-lx-panel][hidden],
+[data-lx-target][hidden] {
+    display: none !important;
+}
+
+[data-lx-embed] {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+[data-lx-embed] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+[data-lx-embed] > iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+[data-lx-embed][role="button"]:focus-visible,
+[data-lx-play]:focus-visible {
+    outline: 2px solid var(--focus, currentColor);
+    outline-offset: 3px;
+}
+
+[data-lx-play] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    cursor: pointer;
+    transition: transform var(--duration-fast, 150ms) ease-out;
+}
+
+[data-lx-play]:not(:empty) {
+    width: max-content;
+    height: auto;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+}
+
+[data-lx-play]:empty::before {
+    content: "";
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-start: 0.25rem;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+[data-lx-embed]:hover [data-lx-play] {
+    transform: scale(1.06);
+}
+
+[data-lx-playing] [data-lx-play] {
+    display: none;
+}
+
+[data-lx-playing] {
+    cursor: auto;
+}
+
+[data-lx-marquee] {
+    overflow: hidden;
+}
+
+[data-lx-marquee]:not([data-lx-marquee-on]) {
+    overflow-x: auto;
+}
+
+[data-lx-marquee-track] {
+    display: flex;
+    width: max-content;
+    animation: lx-marquee var(--lx-marquee-time, 30s) linear infinite;
+}
+
+[data-lx-marquee-group] {
+    display: flex;
+    flex: none;
+    padding-inline-end: var(--lx-marquee-gap, 2rem);
+}
+
+[data-lx-marquee]:is(:hover, :focus-within) [data-lx-marquee-track] {
+    animation-play-state: paused;
+}
+
+:is(.fs-still, .fs-static) [data-lx-marquee-track] {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-lx-marquee-track] {
+        animation: none;
+    }
+
+    [data-lx-play] {
+        transition: none;
+    }
+}
+
+@keyframes lx-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+[data-lx-form-trap] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+
+form[data-lx-form] :is(input, textarea, select)[aria-invalid="true"] {
+    outline: 2px solid var(--danger, currentColor);
+    outline-offset: 1px;
+}
+
+[data-lx-field-error] {
+    display: block;
+    margin-block-start: 0.25rem;
+    color: var(--danger, currentColor);
+    font-size: 0.875em;
+}
+
+[data-lx-form-line] {
+    margin-block: 0.75rem 0;
+    animation: lx-form-in var(--motion-duration-base, 200ms) var(--motion-ease-out, ease-out);
+}
+
+form[data-lx-state="done"] [data-lx-form-line] {
+    color: var(--success, currentColor);
+}
+
+form:is([data-lx-state="error"], [data-lx-state="check"]) [data-lx-form-line] {
+    color: var(--danger, currentColor);
+}
+
+[data-lx-form-done]:not([hidden]),
+[data-lx-form-error]:not([hidden]) {
+    animation: lx-form-in var(--motion-duration-base, 200ms) var(--motion-ease-out, ease-out);
+}
+
+[data-lx-form-done][hidden],
+[data-lx-form-error][hidden] {
+    display: none !important;
+}
+
+:is(.fs-still, .fs-static) :is([data-lx-form-line], [data-lx-form-done], [data-lx-form-error]) {
+    animation: none;
+}
+
+form[data-lx-sending] [data-lx-submit] {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-lx-form-line],
+    [data-lx-form-done],
+    [data-lx-form-error] {
+        animation: none;
+    }
+}
+
+@keyframes lx-form-in {
+    from {
+        opacity: 0;
+    }
+}

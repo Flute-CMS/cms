@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Annotations;
 
 use Attribute;
@@ -8,8 +10,6 @@ use Attribute;
 class Get extends Route
 {
     /**
-     * Constructor for the Get route attribute
-     *
      * @param string $uri The URI pattern for this route
      * @param string|null $name Optional route name for URL generation
      * @param array|string|null $middleware Optional middleware to be applied
@@ -22,7 +22,8 @@ class Get extends Route
         array|string|null $middleware = null,
         array $where = [],
         array $defaults = [],
+        array|string|null $withoutMiddleware = null,
     ) {
-        parent::__construct($uri, ['GET'], $name, $middleware, $where, $defaults);
+        parent::__construct($uri, ['GET'], $name, $middleware, $where, $defaults, false, $withoutMiddleware);
     }
 }

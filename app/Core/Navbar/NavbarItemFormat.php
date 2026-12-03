@@ -1,22 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Navbar;
 
 use Flute\Core\Database\Entities\NavbarItem;
-use Nette\Utils\Validators;
+use Flute\Core\Support\UrlSupport;
 
 class NavbarItemFormat
 {
     /**
-     * Format a navbar item for rendering.
-     *
-     * @param NavbarItem $navbarItem The navbar item to format.
-     * @return array The formatted navbar item.
-     */
-    /**
-     * @param NavbarItem  $navbarItem
-     * @param array|null  $childrenOverride Pre-built children array (skips ORM relation iteration).
-     *                                      Pass null to iterate $navbarItem->children as before.
+     * @param array|null $childrenOverride pre-built children (skips the ORM relation); null iterates $navbarItem->children
      */
     public function format(NavbarItem $navbarItem, ?array $childrenOverride = null): array
     {
@@ -25,8 +19,9 @@ class NavbarItemFormat
             'title' => $navbarItem->title,
             'description' => $navbarItem->description,
             'url' => $this->formatUrl($navbarItem->url),
-            'icon' => $navbarItem->icon,
-            'new_tab' => $navbarItem->new_tab,
+            'icon' => $navbarItem->icon ?? '',
+            'new_tab' => (bool) $navbarItem->new_tab,
+            'target' => $navbarItem->new_tab ? '_blank' : '_self',
             'children' => [],
             'roles' => [],
         ];
@@ -46,14 +41,12 @@ class NavbarItemFormat
         return $result;
     }
 
-    /**
-     * Format a URL for rendering.
-     *
-     * @param string $url The URL to format.
-     * @return string The formatted URL.
-     */
-    protected function formatUrl(string $url): string
+    protected function formatUrl(?string $url): string
     {
-        return Validators::isUrl($url) ? $url : url($url);
+        if ($url === null || trim($url) === '') {
+            return '#';
+        }
+
+        return UrlSupport::external($url) ?? (string) url($url);
     }
 }

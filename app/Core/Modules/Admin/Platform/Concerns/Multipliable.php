@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Concerns;
 
 use Illuminate\Support\Str;

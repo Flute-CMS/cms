@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
 
 /**
- * Class TextArea.
- *
  * @method TextArea accesskey($value = true)
  * @method TextArea autofocus($value = true)
  * @method TextArea cols($value = true)
@@ -37,8 +37,6 @@ class TextArea extends Field
     protected $view = 'admin::partials.fields.textarea';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -47,8 +45,6 @@ class TextArea extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -70,11 +66,7 @@ class TextArea extends Field
         'additional-class',
     ];
 
-    /**
-     * Устанавливает текст метки для текстовой области.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function label(string $value)
     {
         $this->set('label', $value);
@@ -82,11 +74,7 @@ class TextArea extends Field
         return $this;
     }
 
-    /**
-     * Устанавливает состояние только для чтения.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function readOnly(bool $value = false)
     {
         $this->set('readOnly', $value);
@@ -94,11 +82,7 @@ class TextArea extends Field
         return $this;
     }
 
-    /**
-     * Устанавливает, нужно ли отображать без нижнего отступа.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function withoutBottom(bool $value = false)
     {
         $this->set('withoutBottom', $value);
@@ -106,11 +90,7 @@ class TextArea extends Field
         return $this;
     }
 
-    /**
-     * Добавляет дополнительные классы к элементу.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function additionalClass(string $value)
     {
         $this->attributes['class'] .= ' ' . $value;

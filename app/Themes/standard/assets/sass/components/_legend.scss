@@ -31,7 +31,7 @@
             height: 1.5rem;
             justify-content: center;
             align-items: center;
-            color: var(--accent);
+            color: var(--accent-text, var(--accent));
             opacity: 0.85;
             transition: opacity var(--transition);
 
@@ -46,7 +46,7 @@
         }
 
         h1 {
-            font-weight: 700;
+            font-weight: var(--weight-bold);
             position: relative;
             display: inline-flex;
             align-items: center;
@@ -54,7 +54,7 @@
             margin: 0;
             color: var(--text);
             line-height: 1.4;
-            letter-spacing: -0.01em;
+            letter-spacing: var(--tracking-snug);
         }
 
         p {

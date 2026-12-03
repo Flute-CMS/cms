@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Actions;
 
 use Flute\Admin\Platform\Repository;

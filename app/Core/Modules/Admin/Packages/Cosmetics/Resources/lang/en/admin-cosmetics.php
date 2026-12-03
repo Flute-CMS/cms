@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Cosmetic packs',
+        'description' => 'Sets of frames and effects from your own repository or archive; you set the price. The site owner answers for the rights to the images. Press “Update pack” when the source gets new items.',
+    ],
+    'types' => [
+        'profile-frames' => 'Profile frames',
+        'frames' => 'Frames',
+        'effects' => 'Effects',
+    ],
+    'stats' => [
+        'files' => 'Files on disk',
+        'seeded' => 'In the catalogue',
+    ],
+    'status' => [
+        'installed' => 'Installed',
+        'not_installed' => 'Not installed',
+        'summary' => '%seeded% items in the catalogue (%files% files downloaded)',
+        'summary_new' => 'Not installed yet',
+    ],
+    'buttons' => [
+        'install' => 'Install',
+        'sync' => 'Update pack',
+        'items' => 'Open items',
+    ],
+    'url' => [
+        'title' => 'Your own pack from a .zip link',
+        'submit' => 'Download & install',
+        'fields' => [
+            'type' => 'What is inside',
+            'name' => 'Pack name',
+            'name_placeholder' => 'My frames',
+            'url' => 'Link to the archive',
+            'url_help' => 'A public link to a .zip archive of images.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Item prices',
+        'keep' => 'Keep prices',
+        'free' => 'Free',
+        'set' => 'Set a price',
+        'amount' => 'Price for each item',
+        'invalid' => 'Enter the price as a number.',
+        'updated' => 'Price updated on %count% items.',
+    ],
+    'messages' => [
+        'installed' => 'Pack updated: %added% added, %skipped% skipped.',
+        'url_required' => 'A pack name and URL are required.',
+        'synced' => 'Pack updated: downloaded %downloaded%, added %added%, already there %skipped%, failed %failed%.',
+        'source_error' => 'Source not reached: %error%',
+    ],
+    'source' => [
+        'repo' => 'Git repository',
+        'repo_help' => 'https repository on GitHub, GitLab or Gitea/Codeberg. Images are taken from the folder below; a private repository needs an access token.',
+        'branch' => 'Branch',
+        'path' => 'Folder in the repository',
+        'save' => 'Save',
+        'reset' => 'Reset to default',
+        'token' => 'Access token (for private repositories)',
+        'token_help' => 'Stored encrypted, never shown again. Leave blank to keep the current one.',
+        'token_set' => 'Token is set',
+        'token_remove' => 'Remove token',
+        'hint' => 'Where the images come from',
+        'invalid_token' => 'The access token has invalid characters.',
+        'saved' => 'Pack source saved.',
+        'invalid_repo' => 'Repository URL must be a public https link like https://github.com/owner/repo.',
+        'invalid_ref' => 'Branch or folder contains forbidden characters.',
+        'unresolvable' => 'Repository host cannot be resolved.',
+        'private_address' => 'Repository host resolves to a private address.',
+        'bad_archive' => 'Downloaded repository archive is not a valid zip.',
+        'too_large' => 'Repository archive is too large.',
+        'download_failed' => 'Repository download failed: %error%',
+    ],
+];

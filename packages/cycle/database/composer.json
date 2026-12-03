@@ -1,0 +1,76 @@
+{
+    "name": "cycle/database",
+    "version": "2.15.1",
+    "description": "DBAL, schema introspection, migration and pagination",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "dbal",
+        "database",
+        "mysql",
+        "mssql",
+        "sqlite",
+        "postgresql",
+        "orm",
+        "sql",
+        "query-builder"
+    ],
+    "authors": [
+        {
+            "name": "Anton Titov (wolfy-j)",
+            "email": "wolfy-j@spiralscout.com"
+        },
+        {
+            "name": "Aleksei Gagarin (roxblnfk)",
+            "email": "alexey.gagarin@spiralscout.com"
+        },
+        {
+            "name": "Maksim Smakouz (msmakouz)",
+            "email": "maksim.smakouz@spiralscout.com"
+        },
+        {
+            "name": "Pavel Butchnev (butschster)",
+            "email": "pavel.buchnev@spiralscout.com"
+        }
+    ],
+    "homepage": "https://cycle-orm.dev",
+    "support": {
+        "issues": "https://github.com/cycle/database/issues",
+        "chat": "https://discord.gg/spiralphp",
+        "source": "https://github.com/cycle/database",
+        "docs": "https://cycle-orm.dev/docs"
+    },
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/cycle"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "ext-pdo": "*",
+        "psr/log": "1 - 3",
+        "spiral/core": "^2.8 || ^3.0",
+        "spiral/pagination": "^2.8 || ^3.0",
+        "symfony/polyfill-php83": "^1.28"
+    },
+    "conflict": {
+        "spiral/database": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cycle\\Database\\": "src"
+        },
+        "files": [
+            "src/polyfill.php",
+            "src/functions_polyfill.php"
+        ]
+    },
+    "extra": {
+        "flute-fork": {
+            "upstream": "https://github.com/cycle/database",
+            "base": "2.15.1",
+            "commit": "46da0b8118bc274678546dff57318a021fe87315"
+        }
+    }
+}

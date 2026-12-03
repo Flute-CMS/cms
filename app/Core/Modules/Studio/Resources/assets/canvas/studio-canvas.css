@@ -1,0 +1,704 @@
+/* Canvas overlay. Tokens: studio-tokens.css `.studio-ov` scope. It must not take the site's colours: system colours + accent only. */
+
+/* The site's consent banner and the dev indicator would sit over the blocks being edited. */
+[data-cookie-consent],
+#flute-devbar {
+    display: none !important;
+}
+
+/* The theme's arrival rise would replay on every canvas reload (a header or footer edit), and the page would jump.
+   The selector outranks the theme's own by one element. */
+html #main > .container > :not(script, link, style, .fs-zone:empty) {
+    animation: none;
+}
+.studio-ov > * {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2147483000;
+    box-sizing: border-box;
+    pointer-events: none;
+    transition:
+        opacity var(--studio-ov-dur) var(--studio-ov-ease),
+        translate var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+@starting-style {
+    .studio-ov > * {
+        opacity: 0;
+        translate: 0 2px;
+    }
+}
+
+.studio-ov:not([data-zoom]) {
+    visibility: hidden;
+}
+
+.studio-ov [hidden] {
+    display: none !important;
+}
+
+/* A new selection glides to its block on the spring (a click, one box). Hover follows the pointer at once:
+   it changes on every move, so it never animates its box. */
+.studio-ov.is-moving > .studio-ov__sel {
+    will-change: transform;
+    transition:
+        opacity var(--studio-ov-dur) var(--studio-ov-ease),
+        translate var(--studio-ov-dur) var(--studio-ov-ease),
+        transform var(--studio-ov-dur-line) var(--studio-ov-ease-move),
+        width var(--studio-ov-dur-line) var(--studio-ov-ease-move),
+        height var(--studio-ov-dur-line) var(--studio-ov-ease-move);
+}
+
+.studio-ov__hover {
+    outline: 1px solid var(--studio-ov-accent-soft);
+    outline-offset: -1px;
+}
+
+.studio-ov__sel {
+    outline: 2px solid var(--studio-ov-accent);
+    outline-offset: -2px;
+}
+
+.studio-ov__slot {
+    outline: 1px dashed var(--studio-ov-accent);
+    outline-offset: -1px;
+}
+
+.studio-ov__slot::before {
+    content: attr(data-name);
+    position: absolute;
+    top: var(--studio-ov-gap);
+    left: var(--studio-ov-gap);
+    padding: calc(2 * var(--studio-ov-pad)) calc(3 * var(--studio-ov-pad));
+    border-radius: var(--studio-ov-radius);
+    background: CanvasText;
+    color: Canvas;
+    font: 500 var(--studio-ov-font) / 1 system-ui, sans-serif;
+}
+
+.studio-ov__label,
+.studio-ov__bar,
+.studio-ov__tip,
+.studio-ov__add--empty {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--studio-ov-gap);
+    border-radius: var(--studio-ov-radius);
+    background: CanvasText;
+    color: Canvas;
+    box-shadow: var(--studio-ov-shadow);
+    font: 500 var(--studio-ov-font) / 1 system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+.studio-ov__label {
+    height: calc(var(--studio-ov-label-glyph) + 4 * var(--studio-ov-pad));
+    max-width: var(--studio-ov-label-max);
+    padding: 0 calc(3 * var(--studio-ov-pad));
+    overflow: hidden;
+}
+
+.studio-ov__label > svg {
+    width: var(--studio-ov-label-glyph);
+    height: var(--studio-ov-label-glyph);
+}
+
+.studio-ov__label span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.studio-ov__bar {
+    padding: var(--studio-ov-pad);
+    pointer-events: auto;
+}
+
+.studio-ov__group {
+    display: flex;
+    gap: var(--studio-ov-gap);
+}
+
+.studio-ov__sep {
+    align-self: stretch;
+    width: 1px;
+    margin: var(--studio-ov-pad) var(--studio-ov-gap);
+    background: color-mix(in srgb, Canvas 22%, transparent);
+}
+
+.studio-ov__btn,
+.studio-ov__parent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--studio-ov-btn);
+    height: var(--studio-ov-btn);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--studio-ov-radius) - var(--studio-ov-pad));
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+.studio-ov__parent {
+    width: calc(var(--studio-ov-label-glyph) + 2 * var(--studio-ov-pad));
+    height: calc(var(--studio-ov-label-glyph) + 2 * var(--studio-ov-pad));
+    margin-left: calc(-2 * var(--studio-ov-pad));
+}
+
+.studio-ov__parent > svg {
+    width: var(--studio-ov-label-glyph);
+    height: var(--studio-ov-label-glyph);
+}
+
+.studio-ov__btn:hover:not(:disabled),
+.studio-ov__parent:hover {
+    background: color-mix(in srgb, Canvas 14%, transparent);
+}
+
+.studio-ov__btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.studio-ov__btn:focus-visible,
+.studio-ov__parent:focus-visible,
+.studio-ov__add:focus-visible {
+    outline: 2px solid var(--studio-ov-accent);
+    outline-offset: 1px;
+}
+
+/* Site CSS styles bare buttons too. */
+.studio-ov__btn,
+.studio-ov__parent,
+.studio-ov__add {
+    min-width: 0;
+    min-height: 0;
+    box-shadow: none;
+    font: inherit;
+    line-height: 1;
+    text-transform: none;
+    transform: none;
+}
+
+.studio-ov__add {
+    box-shadow: var(--studio-ov-shadow);
+}
+
+.studio-ov__tip {
+    padding: calc(2 * var(--studio-ov-pad)) calc(3 * var(--studio-ov-pad));
+    background: Canvas;
+    color: CanvasText;
+}
+
+.studio-ov > .studio-ov__guide,
+.studio-ov > .studio-ov__card,
+.studio-ov > .studio-ov__split {
+    transition: none;
+}
+
+@starting-style {
+    .studio-ov > .studio-ov__guide,
+    .studio-ov > .studio-ov__card,
+    .studio-ov > .studio-ov__split {
+        opacity: 1;
+        translate: none;
+    }
+}
+
+.studio-dragging,
+.studio-dragging * {
+    cursor: grabbing !important;
+    user-select: none !important;
+}
+
+.studio-dragging .studio-ov__add,
+.studio-dragging .studio-ov__line,
+.studio-dragging .studio-ov__bar,
+.studio-dragging .studio-ov__label,
+.studio-dragging .studio-ov__hover,
+.studio-dragging .studio-ov__sel,
+.studio-dragging .studio-ov__split,
+.studio-dragging .studio-ov__hint,
+.studio-picking .studio-ov__bar,
+.studio-picking .studio-ov__hint,
+.studio-splitting .studio-ov__add,
+.studio-splitting .studio-ov__line,
+.studio-splitting .studio-ov__bar,
+.studio-splitting .studio-ov__label,
+.studio-splitting .studio-ov__hover,
+.studio-splitting .studio-ov__tip {
+    display: none !important;
+}
+
+[data-studio-lifted] {
+    opacity: 0.3;
+}
+
+.studio-ov > .studio-ov__card {
+    z-index: 2147483001;
+    overflow: hidden;
+    border-radius: 10px;
+    background: Canvas;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, CanvasText 10%, transparent),
+        0 12px 32px rgb(0 0 0 / 0.2);
+    opacity: 0.92;
+    will-change: transform;
+}
+
+.studio-ov__card > * {
+    margin: 0 !important;
+    transform-origin: 0 0;
+}
+
+.studio-ov__guide {
+    border-radius: 999px;
+    background: var(--studio-ov-accent);
+    box-shadow: 0 0 0 2px Canvas;
+}
+
+.studio-ov__grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--studio-ov-btn) - 6px);
+    height: var(--studio-ov-btn);
+    border-radius: calc(var(--studio-ov-radius) - var(--studio-ov-pad));
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    transition: background-color var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+.studio-ov__grip:hover {
+    background: color-mix(in srgb, Canvas 14%, transparent);
+}
+
+.studio-ov__grip > svg {
+    width: var(--studio-ov-glyph);
+    height: var(--studio-ov-glyph);
+}
+
+.studio-ov > .studio-ov__hint {
+    border-radius: var(--studio-ov-radius);
+    background: CanvasText;
+    color: Canvas;
+    box-shadow: var(--studio-ov-shadow);
+    font: 500 var(--studio-ov-font) / 1.3 system-ui, sans-serif;
+}
+
+/* An empty column has no height of its own: on the canvas it is a place to put a block. */
+[data-fs-block="layout.stack"]:not(:has([data-fs-id])) {
+    min-height: 96px;
+    border-radius: 12px;
+    background: color-mix(in srgb, CanvasText 4%, transparent);
+    outline: 1px dashed color-mix(in srgb, CanvasText 22%, transparent);
+    outline-offset: -1px;
+}
+
+.studio-ov > .studio-ov__split {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    cursor: col-resize;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.studio-ov__split > i {
+    width: 4px;
+    height: 32px;
+    max-height: 60%;
+    border-radius: 999px;
+    background: color-mix(in srgb, CanvasText 22%, Canvas);
+    box-shadow: 0 0 0 2px Canvas;
+    transition: background-color var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+.studio-ov__split:hover > i,
+.studio-ov__split.is-held > i {
+    background: var(--studio-ov-accent);
+}
+
+.studio-ov__split > span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: calc(2 * var(--studio-ov-pad)) calc(3 * var(--studio-ov-pad));
+    border-radius: calc(var(--studio-ov-radius) - var(--studio-ov-pad));
+    background: CanvasText;
+    color: Canvas;
+    font: 500 var(--studio-ov-font) / 1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% -42px;
+    transition: opacity var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+.studio-ov__split.is-held > span {
+    opacity: 1;
+}
+
+.studio-splitting,
+.studio-splitting * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}
+
+.studio-ov__line {
+    height: 1px;
+    background: var(--studio-ov-accent);
+    transition: scale var(--studio-ov-dur-line) var(--studio-ov-ease);
+}
+
+@starting-style {
+    .studio-ov > .studio-ov__line {
+        opacity: 1;
+        translate: none;
+        scale: 0 1;
+    }
+}
+
+.studio-ov__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--studio-ov-add);
+    height: var(--studio-ov-add);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--studio-ov-accent);
+    color: Canvas;
+    box-shadow: var(--studio-ov-shadow);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity var(--studio-ov-dur-line) var(--studio-ov-ease);
+}
+
+.studio-ov__add--empty {
+    width: auto;
+    height: var(--studio-ov-btn);
+    padding: 0 calc(4 * var(--studio-ov-pad)) 0 calc(3 * var(--studio-ov-pad));
+    border-radius: var(--studio-ov-radius);
+    background: CanvasText;
+    color: Canvas;
+}
+
+.studio-ov__add--empty:hover {
+    background: color-mix(in srgb, CanvasText 86%, Canvas);
+}
+
+.studio-ov svg {
+    width: var(--studio-ov-glyph);
+    height: var(--studio-ov-glyph);
+    flex: none;
+}
+
+.studio-ov__bar,
+.studio-ov__label,
+.studio-ov__tip,
+.studio-ov__add,
+.studio-ov__start,
+.studio-ov__hint,
+.studio-ov__notice {
+    zoom: var(--studio-ov-zoom, 1);
+}
+
+/* Inside the start group the pill is laid out by the group: zoomed once, its hit area kept to itself. */
+.studio-ov__start .studio-ov__add {
+    position: relative;
+    zoom: 1;
+}
+
+.studio-ov__add::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+}
+
+.studio-ov > .studio-ov__add:not(.studio-ov__add--empty) {
+    transition: opacity var(--studio-ov-dur-line) var(--studio-ov-ease);
+}
+
+.studio-ov > .studio-ov__add:not(.studio-ov__add--empty) > * {
+    transition: scale var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+.studio-ov > .studio-ov__add:not(.studio-ov__add--empty):hover > * {
+    scale: 1.2;
+}
+
+@starting-style {
+    .studio-ov > .studio-ov__add--sel {
+        opacity: 0;
+    }
+
+    .studio-ov > .studio-ov__add--sel > * {
+        scale: 0.6;
+    }
+}
+
+.studio-ov__add--page {
+    height: calc(var(--studio-ov-btn) + 8px);
+    padding: 0 calc(6 * var(--studio-ov-pad)) 0 calc(5 * var(--studio-ov-pad));
+    font-size: calc(var(--studio-ov-font) + 2px);
+}
+
+.studio-ov > .studio-ov__start {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(6 * var(--studio-ov-pad));
+    max-width: min(90vw, 560px);
+    color: CanvasText;
+    font: 500 calc(var(--studio-ov-font) + 2px) / 1.3 system-ui, sans-serif;
+    text-align: center;
+}
+
+.studio-ov__start > p {
+    margin: 0;
+    color: color-mix(in srgb, CanvasText 72%, transparent);
+}
+
+.studio-ov__start-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: calc(2 * var(--studio-ov-pad));
+}
+
+@media (max-width: 600px) {
+    .studio-ov__start-row {
+        flex-direction: column;
+    }
+}
+
+.studio-ov__start-way {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3 * var(--studio-ov-pad));
+    height: calc(var(--studio-ov-btn) + 8px);
+    padding: 0 calc(5 * var(--studio-ov-pad));
+    border: 0;
+    border-radius: var(--studio-ov-radius);
+    background: transparent;
+    color: CanvasText;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.studio-ov__start-way:hover {
+    background: color-mix(in srgb, CanvasText 8%, transparent);
+}
+
+.studio-ov__start-way:focus-visible,
+.studio-ov__start .studio-ov__add:focus-visible {
+    outline: 2px solid var(--studio-ov-accent);
+    outline-offset: 2px;
+}
+
+[data-fs-page]:not(:has([data-fs-id])) {
+    min-height: 60vh;
+    border-radius: 12px;
+    background: color-mix(in srgb, CanvasText 3%, transparent);
+    outline: 1px dashed color-mix(in srgb, CanvasText 22%, transparent);
+    outline-offset: -12px;
+}
+
+.studio-ov__flash {
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--studio-ov-accent) 14%, transparent);
+    outline: 2px solid var(--studio-ov-accent);
+    outline-offset: -2px;
+}
+
+.studio-ov__text {
+    border-radius: 4px;
+    outline: 1px dashed var(--studio-ov-accent);
+}
+
+.studio-ov__text.is-editing {
+    outline: 2px solid var(--studio-ov-accent);
+}
+
+.studio-ov:has(.studio-ov__text.is-editing) .studio-ov__hint {
+    display: none;
+}
+
+[data-studio-editable] {
+    cursor: text;
+}
+
+[data-studio-editing] {
+    outline: none;
+    cursor: text;
+    user-select: text !important;
+}
+
+[data-studio-editing][data-studio-blank]::before {
+    content: attr(data-studio-placeholder);
+    /* Zero width: the caret stays at the start, the words spill over it. */
+    display: inline-block;
+    width: 0;
+    white-space: nowrap;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.studio-ov > .studio-ov__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3 * var(--studio-ov-pad));
+    max-width: 360px;
+    padding: calc(3 * var(--studio-ov-pad)) calc(2 * var(--studio-ov-pad)) calc(3 * var(--studio-ov-pad)) calc(5 * var(--studio-ov-pad));
+    pointer-events: auto;
+    text-align: left;
+    translate: none;
+}
+
+.studio-ov__hint-close,
+.studio-ov__notice-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--studio-ov-gap);
+    min-width: 0;
+    min-height: 0;
+    height: calc(var(--studio-ov-btn) - 4px);
+    margin: 0;
+    padding: 0 calc(2 * var(--studio-ov-pad));
+    border: 0;
+    border-radius: calc(var(--studio-ov-radius) - var(--studio-ov-pad));
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+    font: inherit;
+    cursor: pointer;
+    text-transform: none;
+    transition: background-color var(--studio-ov-dur) var(--studio-ov-ease);
+}
+
+.studio-ov__hint-close:hover {
+    background: color-mix(in srgb, Canvas 14%, transparent);
+}
+
+.studio-ov__hint-close:focus-visible,
+.studio-ov__notice-btn:focus-visible {
+    outline: 2px solid var(--studio-ov-accent);
+    outline-offset: 1px;
+}
+
+.studio-ov > .studio-ov__notice {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(3 * var(--studio-ov-pad));
+    padding: calc(2 * var(--studio-ov-pad)) calc(2 * var(--studio-ov-pad)) calc(2 * var(--studio-ov-pad)) calc(5 * var(--studio-ov-pad));
+    border-radius: var(--studio-ov-radius);
+    background: CanvasText;
+    color: Canvas;
+    box-shadow: var(--studio-ov-shadow);
+    font: 500 var(--studio-ov-font) / 1 system-ui, sans-serif;
+    white-space: nowrap;
+    pointer-events: auto;
+}
+
+.studio-ov__notice-btn {
+    padding: 0 calc(3 * var(--studio-ov-pad));
+    background: var(--studio-ov-accent);
+    color: Canvas;
+}
+
+.studio-ov__notice-btn:hover {
+    background: color-mix(in srgb, var(--studio-ov-accent) 86%, Canvas);
+}
+
+.studio-ov__mark {
+    border-radius: 999px;
+    background: var(--studio-ov-accent);
+}
+
+.studio-ov > .studio-ov__mark-label {
+    zoom: var(--studio-ov-zoom, 1);
+    padding: calc(2 * var(--studio-ov-pad)) calc(4 * var(--studio-ov-pad));
+    border-radius: 999px;
+    background: var(--studio-ov-accent);
+    color: Canvas;
+    box-shadow: var(--studio-ov-shadow);
+    font: 600 var(--studio-ov-font) / 1.2 system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+.studio-ov > .studio-ov__mark,
+.studio-ov > .studio-ov__mark-label {
+    transition: opacity var(--studio-ov-dur-line) var(--studio-ov-ease);
+}
+
+.studio-dragging .studio-ov__mark,
+.studio-dragging .studio-ov__mark-label {
+    display: none !important;
+}
+
+.studio-ov__area.is-picked {
+    outline: 2px solid var(--studio-ov-accent);
+    outline-offset: -2px;
+}
+
+.studio-picking .studio-ov__area::before {
+    display: none;
+}
+
+/* Translation mode: texts the shell marked by state are edited in place; the block chrome that would change the original is gone. */
+:root[data-studio-translating] {
+    --studio-tr-ai: #fb691e;
+    --studio-tr-stale: #d99a16;
+    --studio-tr-missing: #e5484d;
+}
+
+:root[data-studio-translating] [data-studio-tr] {
+    cursor: text;
+    border-radius: 3px;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: transparent;
+    transition:
+        background-color var(--studio-dur-press, 120ms) var(--studio-ease-enter, ease-out),
+        text-decoration-color var(--studio-dur-press, 120ms) var(--studio-ease-enter, ease-out);
+}
+
+:root[data-studio-translating] [data-studio-tr='ai'] {
+    text-decoration-color: var(--studio-tr-ai);
+}
+
+:root[data-studio-translating] [data-studio-tr='stale'] {
+    text-decoration-color: var(--studio-tr-stale);
+}
+
+/* Missing is the common case on a fresh language: quieter than the two that ask for a check. */
+:root[data-studio-translating] [data-studio-tr='missing'] {
+    text-decoration-color: color-mix(in srgb, var(--studio-tr-missing) 55%, transparent);
+    text-decoration-thickness: 1.5px;
+}
+
+@media (hover: hover) {
+    :root[data-studio-translating] [data-studio-tr]:hover {
+        background-color: color-mix(in srgb, currentColor 8%, transparent);
+    }
+}
+
+:root[data-studio-translating] :is(.studio-ov__add, .studio-ov__bar, .studio-ov__grip, .studio-ov__split, .studio-ov__slot, .studio-ov__start) {
+    display: none !important;
+}

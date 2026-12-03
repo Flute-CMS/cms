@@ -1,24 +1,20 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
+/**
+ * @method mixed render(mixed $target)
+ */
 abstract class Content extends Layout
 {
     /**
-     * @var Repository|null
-     */
-    protected $query;
-
-    /**
-     * Key property for a query.
-     *
      * @var mixed
      */
     protected $target;
 
     /**
-     * Card constructor.
-     *
      * @param mixed $target
      */
     public function __construct($target)

@@ -1,16 +1,54 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Listeners;
 
 use Flute\Core\Database\DatabaseTimingLogger;
+use Flute\Core\Delivery\DeliveryPolicy;
+use Flute\Core\Delivery\DeliveryState;
+use Flute\Core\Delivery\EarlyHints;
+use Flute\Core\Delivery\ServerEnvironment;
 use Flute\Core\Events\ResponseEvent;
+use Flute\Core\Http\CspNonce;
 use Flute\Core\Modules\Page\Services\WidgetRenderTiming;
 use Flute\Core\Router\RoutingTiming;
 use Flute\Core\Services\SessionService;
+use Flute\Core\Template\TemplateAssets;
 use Flute\Core\Template\TemplateRenderTiming;
+use Symfony\Component\HttpFoundation\Response;
 
 class HeadersListener
 {
+    private const ONE_SHOT_HEADERS = [
+        'X-Toasts',
+        'X-Wire-Events',
+        'HX-Trigger',
+        'HX-Trigger-After-Swap',
+        'HX-Trigger-After-Settle',
+        'HX-Location',
+        'HX-Redirect',
+        'HX-Refresh',
+    ];
+
+    public static function policy(string ...$formTargets): string
+    {
+        $sources = ["'self'"];
+
+        foreach ($formTargets as $target) {
+            $source = $target === 'https:' ? $target : self::source($target);
+            if ($source !== null) {
+                $sources[] = $source;
+            }
+        }
+
+        return (
+            "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action "
+            . implode(' ', array_unique($sources))
+            . ';'
+        );
+    }
+
     public static function onRouteResponse(ResponseEvent $event): void
     {
         $response = $event->getResponse();
@@ -18,47 +56,74 @@ class HeadersListener
         $session = session();
         $sessionName = $session->getName();
         $hasSessionCookie = $sessionName !== '' && isset($_COOKIE[$sessionName]);
+        // Reading a closed session re-opens its file and holds the lock for the whole response: an SSE stream would block the browser's other requests.
         $shouldUseSession = !$session->isClosed() && ( $session->isStarted() || $hasSessionCookie );
         $isLoggedIn = $shouldUseSession && $session->has('user_id');
 
         header_remove('X-Powered-By');
 
-        $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'; object-src 'none';");
+        $contentType = (string) $response->headers->get('Content-Type', '');
+        $isHtml = str_contains($contentType, 'text/html') || !$response->headers->has('Content-Type');
+
+        // A response with its own policy (a gateway's checkout page, a private file) keeps it; one that says nothing
+        // about scripts (OAuth consent, a payment form) still gets the site's script policy.
+        // Connecting to the platform ends in a redirect to its cabinet, often right after a form (re-auth).
+        $policy = (string) (
+            $response->headers->get('Content-Security-Policy') ?? self::policy((string) config(
+                'platform.cabinet_url',
+                '',
+            ))
+        );
+        if ($isHtml && preg_match('/(^|;)\s*(script-src|default-src)\b/', $policy) !== 1) {
+            if (CspNonce::enforced()) {
+                $policy .= ' ' . CspNonce::scriptSrc();
+            } else {
+                // A report is a request of its own: one page in ten reports, the console shows them on all.
+                $reportOnly = CspNonce::reportOnly();
+                $response->headers->set(
+                    'Content-Security-Policy-Report-Only',
+                    is_debug() || random_int(1, 10) === 1
+                        ? $reportOnly
+                        : (string) preg_replace('/;\s*report-uri[^;]*/', '', $reportOnly),
+                );
+            }
+        }
+        $response->headers->set('Content-Security-Policy', $policy);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set(
-            'Permissions-Policy',
-            'geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
-        );
-        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        // `payment=(self)`: a gateway's widget in our own frame may delegate Apple / Google Pay to the
+        // gateway; that frame's page sets its own policy, which is kept.
+        if (!$response->headers->has('Permissions-Policy')) {
+            $response->headers->set(
+                'Permissions-Policy',
+                'geolocation=(), microphone=(self), camera=(), payment=(self), usb=(), magnetometer=(), gyroscope=(), accelerometer=()',
+            );
+        }
+        // An OAuth popup's return page drops it: arriving from the provider with it would cut the popup off its opener.
+        if (!$response->headers->has('Cross-Origin-Opener-Policy')) {
+            $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        }
         $response->headers->set('Cross-Origin-Resource-Policy', 'cross-origin');
         $response->headers->set('X-DNS-Prefetch-Control', 'on');
 
+        // This host only: includeSubDomains would force HTTPS on every subdomain of the site (a plain-HTTP panel or
+        // download mirror stops opening), and preload is a submission to the browsers' list, the owner's decision.
         if (request()->isSecure()) {
-            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
 
-        $contentType = (string) $response->headers->get('Content-Type', '');
-        if (str_contains($contentType, 'text/html') || !$response->headers->has('Content-Type')) {
-            $linkHeaders = [
-                '</assets/fonts/manrope/Manrope-Regular.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin',
-                '</assets/fonts/manrope/Manrope-Medium.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin',
-                '</assets/js/htmx/core.js>; rel=preload; as=script',
-            ];
-
-            $response->headers->set('Link', implode(', ', $linkHeaders), false);
+        // A route marked `_noindex` gets it in the layout's meta; a fragment or partial of it has no layout.
+        if (request()->attributes->get('_noindex') === true && !$response->headers->has('X-Robots-Tag')) {
+            $response->headers->set('X-Robots-Tag', 'noindex, follow');
         }
 
         $appKey = (string) config('app.key');
-        if (empty($appKey)) {
-            logs()->warning('Application key (app.key) is not set. Using fallback for auth token HMAC.');
-        }
 
-        if ($shouldUseSession && !$session->has('auth_token')) {
+        if ($shouldUseSession && !$session->has('auth_token') && $appKey !== '') {
             $userId = $isLoggedIn ? (string) $session->get('user_id', '0') : '0';
             $state = $isLoggedIn ? '1:' . $userId : '0:guest';
-            $secret = !empty($appKey) ? $appKey : hash('sha256', __DIR__ . $session->getId());
+            $secret = $appKey;
             $seed = bin2hex(random_bytes(8));
             $token = hash_hmac('sha256', $state . '|' . $session->getId() . '|' . $seed, $secret);
             $session->set('auth_token', $token);
@@ -71,12 +136,7 @@ class HeadersListener
         $justLoggedInAt = $shouldUseSession ? $session->get('just_logged_in_at') : null;
         $justLoggedInRecent = is_int($justLoggedInAt) && $justLoggedInAt > ( time() - 10 );
 
-        if (
-            $justLoggedInRecent
-            || request()->htmx()->isHtmxRequest()
-            || request()->htmx()->isBoosted()
-            || is_development()
-        ) {
+        if ($justLoggedInRecent) {
             $response->setCache([
                 'no_cache' => true,
                 'no_store' => true,
@@ -84,84 +144,75 @@ class HeadersListener
                 'private' => true,
             ]);
             $response->setExpires(new \DateTimeImmutable('@0'));
-            if ($justLoggedInRecent) {
-                $session->remove('just_logged_in_at');
+            $session->remove('just_logged_in_at');
+        } elseif ($isHtml || request()->htmx()->isHtmxRequest() || request()->htmx()->isBoosted() || is_development()) {
+            // Kept by the browser but asked again every time: the ETag below turns an unchanged answer into a 304.
+            // Never no-store here: it would also shut the back/forward cache.
+            if (!str_contains((string) $response->headers->get('Cache-Control'), 'no-store')) {
+                $response->setCache([
+                    'no_cache' => true,
+                    'must_revalidate' => true,
+                    'private' => true,
+                ]);
+                $response->setExpires(new \DateTimeImmutable('@0'));
             }
-        } elseif (is_performance()) {
-            $contentType = (string) $response->headers->get('Content-Type', '');
-            $isHtmlResponse = str_contains($contentType, 'text/html') || !$response->headers->has('Content-Type');
+        } elseif (
+            is_performance()
+            && request()->isMethodCacheable()
+            && in_array((string) $response->headers->get('Cache-Control'), ['no-cache, private', 'no-cache'], true)
+        ) {
+            // Only what the controller left at the default: its own policy (a payment status, a private file) stays.
+            // A bearer token, a session or any cookie of the visitor makes the answer personal: a shared cache must not keep it.
+            $personal =
+                $isLoggedIn
+                || $shouldUseSession
+                || request()->headers->has('Authorization')
+                || $response->headers->has('Set-Cookie')
+                || array_diff_key(request()->cookies->all(), ['theme' => true, 'current_lang' => true]) !== [];
 
-            if ($isHtmlResponse) {
-                // HTML pages must not be browser-cached with public max-age because
-                // CDNs/proxies often ignore Vary on non-standard headers (HX-Request,
-                // HX-Boosted).  A cached full-page response served to an htmx partial
-                // request causes the layout shell (header, footer) to be duplicated.
-                // Server-side page cache (App::tryServePageCache) already provides the
-                // fast-path for anonymous full-page GETs, so the browser only needs a
-                // short must-revalidate window.
-                if ($isLoggedIn) {
-                    $response->setCache([
-                        'private' => true,
-                        'no_cache' => true,
-                        'must_revalidate' => true,
-                    ]);
-                } else {
-                    $response->setCache([
-                        'private' => true,
-                        'no_cache' => true,
-                        'must_revalidate' => true,
-                    ]);
-                    $response->headers->addCacheControlDirective('s-maxage', '0');
-                }
+            if ($response->getStatusCode() !== 200) {
+                $response->headers->set('Cache-Control', 'no-cache, private');
+            } elseif ($personal) {
+                $response->setCache([
+                    'private' => true,
+                    'max_age' => 300,
+                ]);
+                $response->headers->addCacheControlDirective('stale-while-revalidate', '600');
             } else {
-                if ($isLoggedIn) {
-                    $response->setCache([
-                        'private' => true,
-                        'max_age' => 300,
-                    ]);
-                    $response->headers->addCacheControlDirective('stale-while-revalidate', '600');
-                } else {
-                    $response->setCache([
-                        'public' => true,
-                        'max_age' => 900,
-                        's_maxage' => 1800,
-                    ]);
-                    $response->headers->addCacheControlDirective('stale-while-revalidate', '86400');
-                }
-            }
-        } else {
-            if (!$response->headers->has('Cache-Control') || $response->headers->get('Cache-Control') === 'no-cache') {
-                if ($isLoggedIn) {
-                    $response->setCache([
-                        'private' => true,
-                        'no_cache' => true,
-                        'must_revalidate' => true,
-                    ]);
-                } else {
-                    $response->setCache([
-                        'public' => true,
-                        'max_age' => 60,
-                        's_maxage' => 120,
-                    ]);
-                }
+                $response->setCache([
+                    'public' => true,
+                    'max_age' => 900,
+                    's_maxage' => 1800,
+                ]);
+                $response->headers->addCacheControlDirective('stale-while-revalidate', '86400');
+                $response->setVary(['Cookie', 'Authorization', 'Accept-Language'], false);
             }
         }
 
-        // ETag is useful only for conditional requests (304 Not Modified).
-        // Skip when Cache-Control already prevents caching or max_age is very short.
-        $cacheControl = (string) $response->headers->get('Cache-Control');
-        $hasNoCacheDirective = str_contains($cacheControl, 'no-store') || str_contains($cacheControl, 'no-cache');
-
-        if ($response->getStatusCode() === 200 && !$response->headers->has('ETag') && !$hasNoCacheDirective) {
-            $content = $response->getContent();
-            if ($content !== false && strlen($content) < 512000) {
-                $response->setEtag(md5($content));
+        // The markup already varies by user, language and theme, so its hash is a safe ETag.
+        $request = request();
+        if (
+            $response->getStatusCode() === 200
+            && $request->isMethodCacheable()
+            && !str_contains((string) $response->headers->get('Cache-Control'), 'no-store')
+            && !self::carriesOneShotHeaders($response)
+        ) {
+            if (!$response->headers->has('ETag')) {
+                $content = $response->getContent();
+                if ($content !== false && strlen($content) < 512000) {
+                    $response->setEtag(self::etagOf($content));
+                }
+            }
+            if ($response->isNotModified($request)) {
+                CspNonce::keepStoredPolicy($response);
             }
         }
+
+        self::declareEarlyHints($response, $isHtml);
 
         // Vary: Cookie effectively disables CDN caching for anonymous users
         // (each session cookie = unique cache entry). Only add it for authenticated users.
-        $varyHeaders = ['HX-Request', 'HX-Boosted', 'HX-Preloaded', 'X-Flute-Prefetch'];
+        $varyHeaders = ['HX-Request', 'HX-Boosted', 'HX-Preloaded', 'X-Flute-Prefetch', CspNonce::HEADER];
 
         if ($isLoggedIn) {
             $varyHeaders[] = 'Cookie';
@@ -172,16 +223,87 @@ class HeadersListener
         $response->setVary($varyHeaders, false);
 
         self::attachServerTimingHeader($response);
+        self::dropPrefetchCookies($response);
     }
 
-    private static function attachServerTimingHeader($response): void
+    /** FrankenPHP sends a 103 itself from the saved preloads; elsewhere a Link header lets a CDN turn it into one. */
+    private static function declareEarlyHints(Response $response, bool $isHtml): void
+    {
+        $request = request();
+        if (!$isHtml || $response->getStatusCode() !== 200 || !EarlyHints::isNavigation($request)) {
+            return;
+        }
+
+        $mode = DeliveryPolicy::earlyHints(ServerEnvironment::detect($request->server->all()));
+        $content = $mode === null ? false : $response->getContent();
+        if (!is_string($content)) {
+            return;
+        }
+
+        $hints = EarlyHints::fromHtml($content);
+
+        if ($mode === DeliveryPolicy::HINTS_SEND) {
+            DeliveryState::saveHints($hints);
+        } elseif ($hints !== [] && !$response->headers->has('Link')) {
+            $response->headers->set('Link', implode(', ', $hints));
+        }
+    }
+
+    /**
+     * A 304 makes the browser reuse its stored copy with the stored headers: a toast or a trigger
+     * kept there would fire again, and one sent now would ride on a body the client never renders.
+     */
+    private static function carriesOneShotHeaders(Response $response): bool
+    {
+        foreach (self::ONE_SHOT_HEADERS as $header) {
+            if ($response->headers->has($header)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** A guest's stateless CSRF token changes every render: it is hashed out and a ten-minute slot hashed in (the token lives two hours). */
+    private static function etagOf(string $content): string
+    {
+        // A fresh nonce changes every render; an echoed one is the page's own and must keep its copies apart.
+        $nonce = CspNonce::echoed() === null ? CspNonce::used() : null;
+        $content = $nonce === null ? $content : str_replace($nonce, '', $content);
+        $stable = preg_replace('/stateless:\d+:[0-9a-f]+:[0-9a-f]+/', 'stateless', $content, -1, $tokens);
+        // Kit fields and editors end their ids with a random number, menus with a counter a resident worker keeps across requests.
+        $stable = preg_replace('/(field-(?:error|description)-[\w-]*)-\d+\b/', '$1', $stable ?? $content) ?? $stable;
+        $stable =
+            preg_replace(
+                '/\b((?:menu|quick-actions|editor)-[0-9a-f]{8}|server-connect-\d+)-\d+\b/',
+                '$1',
+                $stable ?? $content,
+            ) ?? $stable;
+
+        return md5(( $tokens > 0 ? intdiv(time(), 600) . '|' : '' ) . ( $stable ?? $content ));
+    }
+
+    /** A prefetch can land after a login rotated the session; its fresh Set-Cookie would log the browser out. */
+    private static function dropPrefetchCookies(Response $response): void
+    {
+        if (!request()->htmx()->isPrefetch()) {
+            return;
+        }
+
+        header_remove('Set-Cookie');
+        foreach ($response->headers->getCookies() as $cookie) {
+            $response->headers->removeCookie($cookie->getName(), $cookie->getPath(), $cookie->getDomain());
+        }
+    }
+
+    private static function attachServerTimingHeader(Response $response): void
     {
         if (!is_debug()) {
             return;
         }
 
         $request = request();
-        if (method_exists($request, 'isPrefetch') && $request->isPrefetch()) {
+        if ($request->isPrefetch()) {
             return;
         }
 
@@ -196,15 +318,24 @@ class HeadersListener
         $viewCount = count($viewTimes);
         $widgetMs = WidgetRenderTiming::getTotalTime() * 1000;
         $widgetCount = WidgetRenderTiming::getTotalCount();
-        $routeMs = array_sum(RoutingTiming::all()) * 1000;
+        $segments = RoutingTiming::all();
 
         $metrics = [
             self::serverTimingMetric('app', $appMs),
             self::serverTimingMetric('db', $dbMs, 'queries:' . $dbCount),
             self::serverTimingMetric('views', $viewMs, 'count:' . $viewCount),
             self::serverTimingMetric('widgets', $widgetMs, 'count:' . $widgetCount),
-            self::serverTimingMetric('routing', $routeMs),
+            self::serverTimingMetric('scss', TemplateAssets::getAssetsCompileTime() * 1000),
         ];
+
+        // Emitted per segment, NOT summed: "Controller" is nested inside
+        // "Middleware+Controller", so a total would double-count it and can exceed `app`.
+        foreach ($segments as $segment => $seconds) {
+            $metrics[] = self::serverTimingMetric(
+                'route_' . strtolower((string) preg_replace('/[^a-z0-9]+/i', '_', (string) $segment)),
+                $seconds * 1000,
+            );
+        }
 
         $response->headers->set('Server-Timing', implode(', ', $metrics));
         $response->headers->set('X-Flute-DB-Queries', (string) $dbCount);
@@ -284,5 +415,23 @@ class HeadersListener
         }
 
         return implode(' | ', $summary);
+    }
+
+    private static function source(string $url): ?string
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $port = parse_url($url, PHP_URL_PORT);
+
+        if (in_array($scheme, ['http', 'https'], true)) {
+            return preg_match('/^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)*|\[[0-9a-f:.]+\])$/', $host) === 1
+                ? $scheme . '://' . $host . ( is_int($port) ? ':' . $port : '' )
+                : null;
+        }
+
+        return preg_match('/^[a-z][a-z0-9+.-]*$/', $scheme) === 1
+        && !in_array($scheme, ['javascript', 'data', 'vbscript', 'blob', 'file'], true)
+            ? $scheme . ':'
+            : null;
     }
 }

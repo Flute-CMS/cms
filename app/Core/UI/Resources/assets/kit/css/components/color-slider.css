@@ -1,0 +1,195 @@
+@layer components {
+  .color-slider {
+    display: grid;
+    width: 100%;
+    gap: var(--spacing);
+    grid-template-areas: "label output" "track track";
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    &:not(:has([data-slot="label"])):not(:has(.color-slider__output)) {
+      grid-template-areas: "track";
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      gap: 0;
+    }
+    &:has([data-slot="label"]):not(:has(.color-slider__output)) {
+      grid-template-areas: "label" "track";
+      grid-template-columns: 1fr;
+    }
+    &:not(:has([data-slot="label"])):has(.color-slider__output) {
+      grid-template-areas: "output" "track";
+      grid-template-columns: 1fr;
+      .color-slider__output {
+        justify-self: end;
+      }
+    }
+    [data-slot="label"] {
+      width: fit-content;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      grid-area: label;
+    }
+    .color-slider__output {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      font-weight: var(--font-weight-medium);
+      font-variant-numeric: tabular-nums;
+      grid-area: output;
+    }
+    .color-slider__track {
+      position: relative;
+      border-radius: calc(var(--radius) * 2);
+      grid-area: track;
+      &::before, &::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        pointer-events: none;
+      }
+    }
+    .color-slider__thumb {
+      position: absolute;
+      display: flex;
+      cursor: grab;
+      align-items: center;
+      justify-content: center;
+      border-radius: calc(var(--radius) * 2);
+      -webkit-tap-highlight-color: transparent;
+      border-style: solid;
+      border-width: 3px;
+      border-color: var(--color-white);
+      box-shadow: var(--overlay-shadow);
+      z-index: 1;
+      transition: transform var(--motion-duration-slow) var(--ease-out), box-shadow var(--motion-duration-base) var(--ease-out);
+      &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+          transition-property: none;
+          &::before, &::after {
+            transition-property: none;
+          }
+        }
+      }
+      &[data-dragging="true"] {
+        cursor: grabbing;
+      }
+      &[data-focus-visible="true"] {
+        z-index: 10;
+        box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus), var(--overlay-shadow);
+        outline-style: none;
+      }
+      &[data-disabled="true"] {
+        cursor: default;
+        background-color: var(--default);
+      }
+    }
+    &:disabled, &[data-disabled="true"], &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+      [data-slot="label"] {
+        opacity: 100%;
+      }
+    }
+    &[data-orientation="horizontal"] {
+      flex-direction: column;
+      .color-slider__track {
+        height: calc(var(--spacing) * 5);
+        justify-self: center;
+        border-radius: 0;
+        width: calc(100% - 1.25rem);
+        box-shadow: inset 0 1px 0 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 0 rgba(0, 0, 0, 0.1);
+        &::before, &::after {
+          top: 0px;
+          height: 100%;
+          width: 0.625rem;
+        }
+        &::before {
+          border-top-left-radius: calc(var(--radius) * 2);
+          border-bottom-left-radius: calc(var(--radius) * 2);
+          left: -0.625rem;
+          box-shadow: inset 1px 0 0 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 0 rgba(0, 0, 0, 0.1);
+          background: linear-gradient(var(--track-start-color, transparent)), repeating-conic-gradient(#efefef 0% 25%, #f7f7f7 0% 50%) 50% / 16px 16px;
+        }
+        &::after {
+          border-top-right-radius: calc(var(--radius) * 2);
+          border-bottom-right-radius: calc(var(--radius) * 2);
+          right: -0.625rem;
+          box-shadow: inset -1px 0 0 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 0 rgba(0, 0, 0, 0.1);
+          background-color: var(--track-end-color, transparent);
+        }
+      }
+      .color-slider__thumb {
+        top: calc(1 / 2 * 100%);
+        width: calc(var(--spacing) * 4);
+        height: calc(var(--spacing) * 4);
+      }
+    }
+    &[data-orientation="vertical"] {
+      height: 100%;
+      gap: calc(var(--spacing) * 2);
+      flex-direction: row;
+      grid-template-areas: "output" "track" "label";
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr;
+      align-items: center;
+      justify-items: center;
+      &:not(:has([data-slot="label"])):not(:has(.color-slider__output)) {
+        grid-template-areas: "track";
+        grid-template-rows: 1fr;
+        gap: 0;
+      }
+      &:has([data-slot="label"]):not(:has(.color-slider__output)) {
+        grid-template-areas: "track" "label";
+        grid-template-rows: 1fr auto;
+      }
+      &:not(:has([data-slot="label"])):has(.color-slider__output) {
+        grid-template-areas: "output" "track";
+        grid-template-rows: auto 1fr;
+      }
+      .color-slider__output {
+        text-align: center;
+      }
+      [data-slot="label"] {
+        text-align: center;
+      }
+      .color-slider__track {
+        width: calc(var(--spacing) * 5);
+        justify-self: center;
+        border-radius: 0;
+        height: calc(100% - 1.25rem);
+        box-shadow: inset 1px 0 0 0 rgba(0, 0, 0, 0.1), inset -1px 0 0 0 rgba(0, 0, 0, 0.1);
+        &::before, &::after {
+          left: 0px;
+          width: 100%;
+          height: 0.625rem;
+        }
+        &::before {
+          bottom: -0.625rem;
+          border-bottom-left-radius: 999px;
+          border-bottom-right-radius: 999px;
+          box-shadow: inset 1px 0 0 0 rgba(0, 0, 0, 0.1), inset -1px 0 0 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 0 rgba(0, 0, 0, 0.1);
+          background: linear-gradient(var(--track-start-color, transparent)), repeating-conic-gradient(#efefef 0% 25%, #f7f7f7 0% 50%) 50% / 16px 16px;
+        }
+        &::after {
+          top: -0.625rem;
+          border-top-left-radius: 999px;
+          border-top-right-radius: 999px;
+          box-shadow: inset 1px 0 0 0 rgba(0, 0, 0, 0.1), inset -1px 0 0 0 rgba(0, 0, 0, 0.1), inset 0 1px 0 0 rgba(0, 0, 0, 0.1);
+          background-color: var(--track-end-color, transparent);
+        }
+      }
+      .color-slider__thumb {
+        left: calc(1 / 2 * 100%);
+        width: calc(var(--spacing) * 4);
+        height: calc(var(--spacing) * 4);
+      }
+    }
+  }
+}

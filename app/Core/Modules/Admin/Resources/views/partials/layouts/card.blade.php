@@ -2,7 +2,7 @@
     <div class="row g-0">
         @empty(!$image)
             <div class="col-md-4">
-                <div class="h-100" style="display: contents">
+                <div class="h-100 img-card-wrap">
                     <img src="{{ $image }}" class="img-fluid img-card" alt="{{ $title ?? '' }}" loading="lazy">
                 </div>
             </div>
@@ -14,7 +14,7 @@
                     <div class="col-auto">
                         <h5 class="card-title">
                             @empty(!$color)
-                                <x-icon path="ph.regular.circle" class="text-{{ $color }}" />
+                                <x-icon path="sl.linear.record-circle" class="text-{{ $color }}" />
                             @endempty
                             {{ $title ?? '' }}
                         </h5>
@@ -25,7 +25,7 @@
                             <div class="btn-group command-bar">
                                 <button class="btn btn-link btn-sm dropdown-toggle dropdown-item p-2" type="button"
                                     data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <x-orchid-icon path="options-vertical" />
+                                    <x-icon path="sl.linear.menu-dots" />
 
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow bg-white"

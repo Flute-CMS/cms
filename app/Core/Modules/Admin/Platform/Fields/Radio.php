@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
 
 /**
- * Class Radio.
- *
  * @method Radio accesskey($value = true)
  * @method Radio autofocus($value = true)
  * @method Radio checked($value = true)
@@ -34,8 +34,6 @@ class Radio extends Field
     protected $view = 'admin::partials.fields.radio';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -45,8 +43,6 @@ class Radio extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -69,12 +65,4 @@ class Radio extends Field
         'value',
         'type',
     ];
-
-    /**
-     * @return $this
-     */
-    protected function modifyValue(): self
-    {
-        return $this->checked($this->get('value'));
-    }
 }

@@ -1,6 +1,8 @@
 <?php
 
-use Flute\Admin\Packages\Roles\Screens\RoleListScreen;
+declare(strict_types = 1);
+
+use Flute\Admin\Packages\Roles\Pages\RoleEditorPage;
 use Flute\Core\Router\Router;
 
-Router::screen('admin/roles', RoleListScreen::class);
+Router::page('/admin/roles', RoleEditorPage::class);

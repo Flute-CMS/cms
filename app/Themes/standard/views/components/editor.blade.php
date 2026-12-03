@@ -43,7 +43,7 @@
                 data-editor="richtext" data-height="{{ $height ?? 300 }}"
                 {!! isset($spellcheck) ? ' data-spellcheck="' . ($spellcheck ? 'true' : 'false') . '"' : '' !!}
                 {!! isset($enableImageUpload) && $enableImageUpload ? ' data-upload="true"' : '' !!}
-                {!! isset($imageUploadEndpoint) ? ' data-upload-url="' . $imageUploadEndpoint . '"' : '' !!}
+                {!! isset($imageUploadEndpoint) ? ' data-upload-url="' . e($imageUploadEndpoint) . '"' : '' !!}
             >{{ $editorInitialContent }}</textarea>
 
             @error($name)
@@ -61,7 +61,7 @@
             data-editor="richtext" data-height="{{ $height ?? 300 }}"
             {!! isset($spellcheck) ? ' data-spellcheck="' . ($spellcheck ? 'true' : 'false') . '"' : '' !!}
             {!! isset($enableImageUpload) && $enableImageUpload ? ' data-upload="true"' : '' !!}
-            {!! isset($imageUploadEndpoint) ? ' data-upload-url="' . $imageUploadEndpoint . '"' : '' !!}
+            {!! isset($imageUploadEndpoint) ? ' data-upload-url="' . e($imageUploadEndpoint) . '"' : '' !!}
         >{{ $plainValue }}</textarea>
 
         @error($name)

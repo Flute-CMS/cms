@@ -1,0 +1,365 @@
+.studio-code-editor {
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--studio-gap) * 36);
+    min-height: calc(var(--studio-gap) * 12);
+    overflow: hidden;
+    resize: vertical;
+    border: var(--ui-border-hairline) solid var(--ui-color-border);
+    border-radius: var(--studio-radius);
+    background: var(--ui-color-surface-sunken);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-mono);
+    font-size: var(--ui-font-size-sm);
+    font-variant-ligatures: none;
+    line-height: var(--ui-line-height-relaxed);
+}
+
+.studio-code-editor[data-studio-code-lang='css'],
+.studio-field__code .studio-code-editor {
+    height: calc(var(--studio-gap) * 28);
+}
+
+.studio-code-editor:focus-within {
+    border-color: var(--ui-color-focus-ring);
+    box-shadow: 0 0 0 var(--ui-border-hairline) var(--ui-color-focus-ring);
+}
+
+.studio-code-editor__input {
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--ui-space-2) var(--ui-space-3);
+    border: 0;
+    outline: none;
+    resize: none;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    tab-size: 2;
+}
+
+.studio-code-editor .cm-editor {
+    flex: 1;
+    min-height: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.studio-code-editor .cm-editor.cm-focused {
+    outline: none;
+}
+
+.studio-code-editor .cm-scroller {
+    font-family: inherit;
+    line-height: inherit;
+}
+
+.studio-code-editor .cm-content {
+    caret-color: var(--ui-color-text);
+}
+
+.studio-code-editor .cm-cursor {
+    border-left-color: var(--ui-color-text);
+}
+
+.studio-code-editor .cm-gutters {
+    border: 0;
+    background: var(--ui-color-surface-sunken);
+    color: var(--ui-color-text-muted);
+}
+
+.studio-code-editor .cm-activeLine,
+.studio-code-editor .cm-activeLineGutter {
+    background: var(--ui-color-fill);
+}
+
+.studio-code-editor .cm-selectionBackground,
+.studio-code-editor .cm-focused .cm-selectionBackground,
+.studio-code-editor .cm-content ::selection {
+    background: var(--ui-color-accent-soft);
+}
+
+.studio-code-editor .cm-selectionMatch,
+.studio-code-editor .cm-matchingBracket {
+    background: var(--ui-color-accent-soft);
+}
+
+.studio-code-editor .cm-nonmatchingBracket {
+    background: var(--danger-soft);
+}
+
+.studio-code-editor .tok-typeName,
+.studio-code-editor .tok-className,
+.studio-code-editor .tok-keyword {
+    color: var(--ui-color-accent-ink);
+}
+
+.studio-code-editor .tok-propertyName,
+.studio-code-editor .tok-atom {
+    color: var(--warning);
+}
+
+.studio-code-editor .tok-string,
+.studio-code-editor .tok-string2,
+.studio-code-editor .tok-number {
+    color: var(--success);
+}
+
+.studio-code-editor .tok-comment,
+.studio-code-editor .tok-punctuation {
+    color: var(--ui-color-text-muted);
+}
+
+.studio-code-editor .tok-comment {
+    font-style: italic;
+}
+
+.studio-code-editor .tok-invalid {
+    color: var(--danger-soft-foreground);
+}
+
+.studio-code-editor .cm-studio-tag,
+.studio-code-editor .cm-studio-tag * {
+    border-radius: var(--ui-radius-xs);
+    background: var(--ui-color-accent-soft);
+    color: var(--ui-color-accent-ink);
+}
+
+.studio-code-editor .cm-panels {
+    border: 0;
+    background: var(--ui-color-surface);
+    color: var(--ui-color-text);
+}
+
+.studio-code-editor .cm-panels input,
+.studio-code-editor .cm-panels button {
+    font: inherit;
+}
+
+.studio-code-editor .cm-tooltip,
+.studio-code-editor .cm-tooltip-autocomplete > ul {
+    border: var(--ui-border-hairline) solid var(--ui-color-border);
+    border-radius: var(--studio-radius);
+    background: var(--ui-color-panel);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-mono);
+}
+
+.studio-code-editor .cm-tooltip-autocomplete ul li[aria-selected] {
+    background: var(--ui-color-accent-soft);
+    color: var(--ui-color-accent-ink);
+}
+
+.studio-code-editor .cm-diagnostic {
+    padding: var(--ui-space-1) var(--ui-space-2);
+    border: 0;
+    font-family: var(--font-sans);
+}
+
+.studio-code-editor .cm-diagnostic-error {
+    color: var(--danger-soft-foreground);
+}
+
+.studio-code-editor .cm-diagnostic-warning {
+    color: var(--warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-code-editor * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+.studio-code__lint {
+    color: var(--warning);
+    font-size: var(--ui-font-size-sm);
+    align-self: center;
+}
+
+.studio-code__lint[data-errors] {
+    color: var(--danger-soft-foreground);
+}
+
+.studio-code__raw {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--studio-gap);
+}
+
+.studio-code__save {
+    display: inline-flex;
+}
+
+.studio-code__save button:disabled {
+    pointer-events: none;
+}
+
+.studio-code-editor__note,
+.studio-code__scope {
+    margin: 0;
+    color: var(--ui-color-text);
+    font-size: var(--ui-font-size-base);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.studio-code__note,
+.studio-code__who,
+.studio-code__hint {
+    margin: 0;
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-code__block,
+.studio-code__inserts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--studio-gap);
+    margin-top: calc(var(--studio-gap) * 2);
+}
+
+.studio-code__label {
+    margin: 0;
+    font-size: var(--ui-font-size-sm);
+    font-weight: 600;
+}
+
+.studio-code__hooks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+}
+
+.studio-code__alert {
+    margin: var(--studio-gap) 0 0;
+    color: var(--ui-color-danger-700);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-code__actions,
+.studio-code__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--studio-gap);
+}
+
+.studio-code__key {
+    border: 0;
+    cursor: var(--cursor-interactive);
+    font-family: var(--ui-font-mono);
+}
+
+.studio-code__key:hover {
+    background: var(--ui-color-fill-hover);
+}
+
+.studio-code__key:focus-visible {
+    outline: var(--ui-space-0-5) solid var(--ui-color-focus-ring);
+}
+
+.studio-code__actions {
+    margin-top: calc(var(--studio-gap) * 2);
+}
+
+.studio-code__part {
+    display: flex;
+    align-items: center;
+    gap: var(--studio-gap);
+    min-height: var(--ui-control-h-sm);
+    color: var(--ui-color-text-muted);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-code__part > .studio-code__key {
+    flex: none;
+}
+
+.studio-code__rules code {
+    font-family: var(--ui-font-mono);
+    color: var(--ui-color-text);
+}
+
+.studio-code__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+}
+
+.studio-code__help {
+    margin-top: calc(var(--studio-gap) * 2);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-code__help summary {
+    cursor: pointer;
+}
+
+.studio-code__rules {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-1);
+    margin: var(--studio-gap) 0 0;
+    padding-left: var(--ui-space-4);
+    color: var(--ui-color-text-muted);
+}
+
+:not(.studio-code__help) > .studio-code__rules {
+    padding-left: 0;
+}
+
+.studio-code__fork {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--studio-gap);
+    min-height: var(--ui-control-h-sm);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-code__drop {
+    opacity: 0;
+    transition: opacity var(--studio-dur-press) var(--studio-ease-enter);
+}
+
+.studio-code__fork:hover .studio-code__drop,
+.studio-code__drop:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .studio-code__drop {
+        opacity: 1;
+    }
+}
+
+.studio-code__draft {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-1);
+    margin: 0;
+    color: var(--ui-color-text);
+    font-size: var(--ui-font-size-sm);
+}
+
+.studio-code__draft-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ui-color-accent);
+}
+
+.studio-code__draft-act {
+    min-height: 0;
+    height: auto;
+    padding: 0 var(--ui-space-1);
+}
+
+.studio-code-editor__note > .button {
+    margin-inline-start: var(--ui-space-2);
+}

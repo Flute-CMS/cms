@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a bug
+    url: https://community.flute-cms.com/issues
+    about: Bugs are tracked on the community site. Issues here are not read.
+  - name: Ask a question or share an idea
+    url: https://community.flute-cms.com/forum
+    about: The forum on the community site.
+  - name: Fix a translation
+    url: https://community.flute-cms.com/translate
+    about: Strings for every language are edited on the community site.
+  - name: Report a vulnerability
+    url: mailto:flamesworkk@gmail.com
+    about: Send it by email, never in a public report.

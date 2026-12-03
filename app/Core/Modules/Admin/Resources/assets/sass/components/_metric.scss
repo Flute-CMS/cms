@@ -5,7 +5,7 @@
         margin-bottom: 0.75rem;
         padding: 0 1.5rem;
         color: var(--text);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         font-size: var(--h2);
     }
 
@@ -13,13 +13,13 @@
         display: flex;
         gap: 0;
         border: 1px solid var(--transp-1);
-        border-radius: 0.875rem;
+        border-radius: var(--fui-radius-xl);
         overflow: hidden;
         background-color: var(--background);
 
         :root[data-theme=light] & {
             background-color: #ffffff;
-            border-color: rgba(0, 0, 0, 0.08);
+            border-color: rgba(var(--shadow-ink-rgb), 0.08);
         }
     }
 
@@ -39,7 +39,7 @@
                 background-color: var(--transp-1);
 
                 :root[data-theme=light] & {
-                    background-color: rgba(0, 0, 0, 0.08);
+                    background-color: rgba(var(--shadow-ink-rgb), 0.08);
                 }
             }
         }
@@ -74,7 +74,7 @@
 
     &__label {
         font-size: 0.8125rem;
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         color: var(--text-400);
         white-space: nowrap;
         overflow: hidden;
@@ -96,16 +96,16 @@
     &__number,
     &__value {
         font-size: 1.875rem;
-        font-weight: 700;
+        font-weight: var(--weight-bold);
         color: var(--text);
-        line-height: 1;
+        line-height: var(--leading-none);
         letter-spacing: -0.03em;
         font-variant-numeric: tabular-nums;
     }
 
     &__affix {
         font-size: 0.6em;
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         color: var(--text-500);
     }
 
@@ -114,10 +114,10 @@
         align-items: center;
         gap: 2px;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         font-variant-numeric: tabular-nums;
         padding: 2px 0.5rem;
-        border-radius: 0.375rem;
+        border-radius: var(--fui-radius-xs);
 
         &--up {
             color: var(--success);
@@ -140,15 +140,15 @@
         width: 100%;
         height: 4px;
         background: var(--transp-1);
-        border-radius: 999px;
+        border-radius: var(--fui-radius-pill);
         overflow: hidden;
     }
 
     &__progress-fill {
         height: 100%;
-        border-radius: 999px;
+        border-radius: var(--fui-radius-pill);
         background: var(--primary);
-        transition: width 0.3s ease;
+        transition: width var(--dur-4) var(--ease-out);
     }
 
     &__hint {
@@ -194,6 +194,53 @@
         &__main {
             gap: 0.5rem;
             flex-wrap: wrap;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .metrics {
+        &__title {
+            padding-inline: 0;
+        }
+
+        &__item + &__item {
+            &::before {
+                left: 1.25rem;
+                right: 1.25rem;
+            }
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .metrics {
+        &__item + &__item {
+            &::before {
+                left: 1rem;
+                right: 1rem;
+            }
+        }
+    }
+
+    .metric {
+        padding: 0.875rem 1rem;
+
+        &__label {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        &__number,
+        &__value {
+            font-size: 1.375rem;
+            overflow-wrap: anywhere;
+        }
+
+        &__row,
+        &__main {
+            min-width: 0;
         }
     }
 }

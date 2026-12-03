@@ -1,0 +1,103 @@
+# -----------------------------------------------------------------------------
+# .dockerignore — keep the build context small and reproducible.
+# Anything not needed at runtime must be excluded here.
+# -----------------------------------------------------------------------------
+
+# VCS / IDE
+.git
+.gitignore
+.gitattributes
+.github
+.vscode
+.idea
+.kiro
+.cursor
+.claude
+.specstory
+.superpowers
+.agents
+.playwright-mcp
+
+# Local env / secrets
+.env
+# Dev overlay (debug on, local URLs) — must never ship in an image
+config-dev
+.env.*
+!.env.example
+*.local
+*.bak
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Docs / meta — do not bake into the image
+docs
+reference
+*.md
+!README.md
+!LICENSE
+LICENSE.*
+
+# Tooling / dev-only
+tests
+tools
+phpstan*.neon*
+.php-cs-fixer.cache
+.phpunit.result.cache
+.phpunit.cache
+.mago-cache
+
+# Build artefacts of the host
+node_modules
+# vendor/ is rebuilt inside the image by the vendor stage. (No inline comments:
+# .dockerignore would treat them as part of the pattern.)
+vendor
+storage/logs/*
+storage/config
+storage/app/cache/*
+storage/app/cache_stale/*
+storage/app/views/*
+storage/app/translations/*
+storage/composer
+storage/backup
+storage/app/backups
+storage/app/gdpr-exports
+storage/framework/sessions
+storage/crash-reports
+storage/bin
+storage/app/temp
+storage/app/baseline-migrations
+# Host-only leftovers: scratch space, test caches, the code index, session files and — above all —
+# database dumps. A local build baked 5 GB of them (dumps included) into the image.
+tmp
+.code-graph
+storage/framework
+storage/locks
+storage/app/cache-test*
+storage/app/cache_epoch
+storage/app/orm_schema*
+storage/*.sql
+storage/*.sql.gz
+storage/**/*.sql.gz
+/*.png
+/*.jpg
+/*.jpeg
+
+# Generated public caches
+public/assets/img/cache/*
+public/assets/css/cache/*
+public/assets/js/cache/*
+public/assets/img/cache_stale/*
+public/assets/css/cache_stale/*
+public/assets/js/cache_stale/*
+
+# Compose runtime overlays
+compose.override.yaml
+compose.local.yaml
+docker-compose.override.yml
+docker-compose.local.yml
+
+# Keep .gitkeep / placeholders so the dirs still exist in the image
+!**/.gitkeep
+/public/cs-assets

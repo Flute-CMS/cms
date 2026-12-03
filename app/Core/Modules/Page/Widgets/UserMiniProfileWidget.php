@@ -1,28 +1,21 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 class UserMiniProfileWidget extends AbstractWidget
 {
-    /**
-     * Returns the unique name of the widget.
-     */
     public function getName(): string
     {
         return 'widgets.user_mini_profile';
     }
 
-    /**
-     * Returns the icon of the widget.
-     */
     public function getIcon(): string
     {
-        return 'ph.regular.user-circle';
+        return 'sl.linear.user-circle';
     }
 
-    /**
-     * Renders the widget with specified settings.
-     */
     public function render(array $settings): ?string
     {
         $user = user()->getCurrentUser();
@@ -33,9 +26,6 @@ class UserMiniProfileWidget extends AbstractWidget
         ])->render();
     }
 
-    /**
-     * Returns the category of the widget.
-     */
     public function getCategory(): string
     {
         return 'users';
@@ -46,9 +36,6 @@ class UserMiniProfileWidget extends AbstractWidget
         return 'widgets.user_mini_profile_desc';
     }
 
-    /**
-     * Returns the default width for gridstack.
-     */
     public function getDefaultWidth(): int
     {
         return 3;

@@ -10,23 +10,24 @@ use Cycle\Annotated\Annotation\Table;
 use Cycle\Annotated\Annotation\Table\Index;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["token"], unique: true),
-        new Index(columns: ["user_id"]),
-    ]
-)]
+#[Table(indexes: [
+    new Index(columns: ['token'], unique: true),
+    new Index(columns: ['user_id']),
+])]
 class PasswordResetToken extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "User", nullable: false, cascade: true)]
+    #[BelongsTo(target: 'User', nullable: false, cascade: true)]
     public User $user;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $token;
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $expiry;
+
+    /** Transient (not persisted): raw token for the email link; DB stores sha256. */
+    public ?string $rawToken = null;
 }

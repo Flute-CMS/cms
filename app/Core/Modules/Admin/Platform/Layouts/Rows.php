@@ -1,14 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Builder;
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 
-/**
- * Class Rows.
- */
 abstract class Rows extends Layout
 {
     /**
@@ -17,29 +16,21 @@ abstract class Rows extends Layout
     protected $template = 'admin::partials.layouts.row';
 
     /**
-     * Used to create the title of a group of form elements.
-     *
      * @var string|null
      */
     protected $title;
 
     /**
-     * Used to create the description of a group of form elements.
-     *
      * @var string|null
      */
     protected $description;
 
     /**
-     * Used to create the popover of a group of form elements.
-     *
      * @var string|null
      */
     protected $popover;
 
     /**
-     * Used to create the class of a group of form elements.
-     *
      * @var string|null
      */
     protected $class;
@@ -53,7 +44,7 @@ abstract class Rows extends Layout
     {
         return [
             'type' => 'rows',
-            'fields' => count($this->fields()),
+            'fields' => iterator_count($this->fields()),
             'title' => $this->title,
         ];
     }

@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Flute\Core\Database\Entities\NavbarItem;
+use Flute\Core\ModulesManager\ModuleMenu;
 use Flute\Core\Navbar\NavbarItemFormat;
-use Jenssegers\Agent\Agent;
+use Flute\Core\Support\Device;
 
 class NavbarService
 {
@@ -18,13 +21,13 @@ class NavbarService
 
     protected bool $performance;
 
-    protected $navbarItemRepository;
-
     private NavbarItemFormat $format;
 
-    private Agent $agent;
+    private Device $agent;
 
-    public function __construct(NavbarItemFormat $format, Agent $agent)
+    private ?bool $isMobileCached = null;
+
+    public function __construct(NavbarItemFormat $format, Device $agent)
     {
         $this->format = $format;
         $this->agent = $agent;
@@ -34,6 +37,11 @@ class NavbarService
         } else {
             $this->performance = false;
         }
+    }
+
+    private function isMobileDevice(): bool
+    {
+        return $this->isMobileCached ??= $this->agent->isMobile();
     }
 
     /**
@@ -54,22 +62,37 @@ class NavbarService
         $cacheKey =
             self::CACHE_KEY
             . '.'
-            . ( user()->isLoggedIn() ? user()->id : 'guest' )
+            . ( user()->isLoggedIn() ? self::audience() : 'guest' )
             . '.'
-            . ( $this->agent->isMobile() ? 'mobile' : 'desktop' )
+            . ( $this->isMobileDevice() ? 'mobile' : 'desktop' )
             . '.'
             . app()->getLang();
 
         $cacheTime = is_development() ? 30 : self::CACHE_TIME;
         try {
-            cache()->tagKey(self::CACHE_TAG, $cacheKey);
-            $this->cachedNavbarItems = cache()->callback($cacheKey, fn() => $this->getDefaultNavbarItems(), $cacheTime);
+            $this->cachedNavbarItems = ModuleMenu::shape(cache()->callback(
+                $cacheKey,
+                fn() => $this->getDefaultNavbarItems(),
+                $cacheTime,
+                [self::CACHE_TAG],
+            ));
         } catch (\Throwable $e) {
             logs('database')->warning('Navbar items lookup failed: ' . $e->getMessage());
             $this->cachedNavbarItems = [];
         }
 
         return $this->cachedNavbarItems;
+    }
+
+    /** The menu follows the roles alone: a role given or taken picks another copy, and accounts alike share one. */
+    private static function audience(): string
+    {
+        $roles = array_map(
+            static fn($role): string => (string) $role->name,
+            user()->getCurrentUser()?->getSortedRoles() ?? [],
+        );
+
+        return 'r' . md5(implode(',', $roles));
     }
 
     /**
@@ -88,11 +111,6 @@ class NavbarService
         return $this;
     }
 
-    /**
-     * Returns all cached navbar items
-     *
-     * @param bool $ignoreAuth Ignore auth rules
-     */
     public function all(bool $ignoreAuth = false): array
     {
         if (!$ignoreAuth) {
@@ -143,7 +161,7 @@ class NavbarService
     public function hasAccess(NavbarItem $item, bool $ignoreAuth = false): bool
     {
         $isLoggedIn = user()->isLoggedIn();
-        $isMobile = $this->agent->isMobile();
+        $isMobile = $this->isMobileDevice();
 
         if (!$ignoreAuth) {
             if ($item->visibleOnlyForGuests && $isLoggedIn) {
@@ -188,17 +206,9 @@ class NavbarService
         return false;
     }
 
-    /**
-     * Sets default navbar items, getting them from the database
-     *
-     * @param bool $ignoreAuth Ignore auth rules
-     */
     protected function getDefaultNavbarItems(bool $ignoreAuth = false): array
     {
-        $allItems = NavbarItem::query()
-            ->load(['roles', 'parent'])
-            ->orderBy('position', 'asc')
-            ->fetchAll();
+        $allItems = NavbarItem::query()->load(['roles', 'parent'])->orderBy('position', 'ASC')->fetchAll();
 
         return $this->buildTree($allItems, $ignoreAuth);
     }
@@ -226,13 +236,18 @@ class NavbarService
         }
 
         $tree = [];
+        if (!is_array($byParent[$parentId])) {
+            return [];
+        }
 
-        foreach ($byParent[$parentId] as $item) {
+        $items = array_values($byParent[$parentId]);
+
+        usort($items, static fn($a, $b) => (int) ( $a->position ?? 0 ) <=> (int) ( $b->position ?? 0 ));
+
+        foreach ($items as $item) {
             $children = $this->buildSubtree($byParent, $item->id, $ignoreAuth);
             $tree[] = $this->format->format($item, $children);
         }
-
-        usort($tree, static fn($a, $b) => ( $a['position'] ?? 0 ) <=> ( $b['position'] ?? 0 ));
 
         return $tree;
     }

@@ -1,0 +1,21 @@
+<div class="fs-faq__inner">
+  {{#has_head}}<header class="fs-head fs-faq__head">
+    {{#eyebrow}}<p class="fs-head__eyebrow" data-fs-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+    {{#title}}<h2 class="fs-head__title fs-faq__title" data-fs-slot="title">{{title}}</h2>{{/title}}
+    {{#subtitle}}<p class="fs-head__subtitle fs-faq__subtitle" data-fs-slot="text">{{subtitle}}</p>{{/subtitle}}
+  </header>{{/has_head}}
+  {{#has_items}}<div class="fs-faq__body" data-fs-filtered>
+  {{#has_search}}<label class="fs-faq__search"><i data-icon="sl.linear.magnifer" aria-hidden="true"></i><input type="search" data-fs-filter placeholder="{{search_label}}" aria-label="{{search_label}}" autocomplete="off"></label>{{/has_search}}
+  <div class="fs-faq__list" data-fs-slot="items">
+    {{#items}}{{#is_open}}<details class="fs-faq__item" data-fs-row open>
+        <summary class="fs-faq__question"><span>{{question}}</span><i class="fs-faq__mark" data-icon="sl.linear.add-circle" aria-hidden="true"></i></summary>
+        <div class="fs-faq__answer">{{answer}}</div>
+      </details>{{/is_open}}{{^is_open}}<details class="fs-faq__item" data-fs-row>
+        <summary class="fs-faq__question"><span>{{question}}</span><i class="fs-faq__mark" data-icon="sl.linear.add-circle" aria-hidden="true"></i></summary>
+        <div class="fs-faq__answer">{{answer}}</div>
+      </details>{{/is_open}}
+    {{/items}}
+  </div>
+  <p class="fs-faq__none" data-fs-none hidden>{{none_label}}</p>
+  </div>{{/has_items}}
+</div>

@@ -1,0 +1,206 @@
+// .dc-card is shared with the hover user card (see _user-card.scss).
+
+.cos-color {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.cos-color__dot {
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--c, #8e8e8e);
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 18%, transparent);
+    transition: box-shadow var(--motion-duration-base) var(--motion-ease-standard);
+
+    &:hover {
+        filter: brightness(1.06);
+    }
+
+    &.is-active {
+        box-shadow:
+            0 0 0 2px var(--surface, var(--background, #111)),
+            0 0 0 4px var(--accent, #d97757);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow:
+            0 0 0 2px var(--surface, var(--background, #111)),
+            0 0 0 4px var(--focus);
+    }
+}
+
+.cos-color__custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 0;
+
+    &.is-active .color-picker__trigger {
+        box-shadow:
+            0 0 0 2px var(--surface, var(--background, #111)),
+            0 0 0 4px var(--accent, #d97757);
+        border-color: transparent;
+    }
+}
+
+.cos-color__slot {
+    display: inline-flex;
+    line-height: 0;
+}
+
+.dc-card {
+    --dc-bg: #232428;
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--dc-bg);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    color: #f2f3f5;
+    font-family: inherit;
+}
+
+.dc-card__banner {
+    position: relative;
+    height: 96px;
+    background-size: cover;
+    background-position: center;
+    background-color: #5865f2;
+}
+
+// Layers are placed on Discord's 450px reference card: x/y/w scale by container width / 450.
+.pfx {
+    container-type: inline-size;
+    aspect-ratio: 450 / 880;
+    pointer-events: none;
+
+    > .pfx__layer {
+        position: absolute;
+        left: calc(var(--pfx-x, 0) * 100cqw / 450);
+        top: calc(var(--pfx-y, 0) * 100cqw / 450);
+        width: calc(var(--pfx-w, 450) * 100cqw / 450);
+        max-width: none;
+        height: auto;
+        display: block;
+        object-fit: fill;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        display: none;
+    }
+}
+
+// Full-card effect (Discord): cover the entire preview, not a short top strip.
+.dc-card__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+        display: block;
+    }
+}
+
+.dc-card__avatar {
+    position: absolute;
+    top: 52px;
+    left: 16px;
+    z-index: 4;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 50%;
+
+    &:hover .flute-avatar__img {
+        filter: brightness(0.88);
+    }
+}
+
+.dc-card__status {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 5px solid var(--dc-bg);
+    background: #80848e;
+    z-index: 5;
+    box-sizing: border-box;
+
+    &.is-online {
+        background: #23a55a;
+    }
+}
+
+.dc-card__body {
+    position: relative;
+    z-index: 1;
+    padding: 56px 16px 18px;
+}
+
+.dc-card__name {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+// Both name variants ride on the element; the active theme picks one, so a theme switch needs
+// no JS. `.dc-card` prefix: _user-card.scss (loaded later) sets `.dc-card__name { color: --text }`.
+.dc-card .dc-card__name {
+    color: var(--dc-name-dark, var(--dc-role, var(--text)));
+}
+
+:root[data-theme='light'] .dc-card .dc-card__name {
+    color: var(--dc-name-light, var(--dc-name-dark, var(--dc-role, var(--text))));
+}
+
+.dc-card__sub {
+    font-size: 13px;
+    color: color-mix(in srgb, currentColor 62%, transparent); // follows the card text colour in both themes
+    margin-top: 2px;
+}
+
+.dc-card__presence {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: color-mix(in srgb, currentColor 62%, transparent); // follows the card text colour in both themes
+}
+
+.dc-card__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #80848e;
+    flex: 0 0 auto;
+
+    &.is-online {
+        background: #23a55a;
+    }
+}
+
+.cos-color {
+    display: contents;
+}

@@ -1,0 +1,8 @@
+{
+    "name": "Beta",
+    "description": "Clean fixture module Beta",
+    "version": "1.0.0",
+    "dependencies": {
+        "modules": {}
+    }
+}

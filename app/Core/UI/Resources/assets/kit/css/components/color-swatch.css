@@ -1,0 +1,45 @@
+@layer components {
+  .color-swatch {
+    position: relative;
+    box-sizing: border-box;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    flex-shrink: 0;
+    background: linear-gradient(var(--color-swatch-current), var(--color-swatch-current)), repeating-conic-gradient(#efefef 0% 25%, #f7f7f7 0% 50%) 50% / 16px 16px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+  .color-swatch--circle {
+    border-radius: calc(var(--radius) * 2);
+  }
+  .color-swatch--square {
+    border-radius: calc(var(--radius) * 0.75);
+  }
+  .color-swatch--xs {
+    width: calc(var(--spacing) * 4);
+    height: calc(var(--spacing) * 4);
+    &.color-swatch--circle {
+      border-radius: calc(var(--radius) * 1);
+    }
+  }
+  .color-swatch--sm {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    &.color-swatch--circle {
+      border-radius: calc(var(--radius) * 1.5);
+    }
+  }
+  .color-swatch--lg {
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+    &.color-swatch--circle {
+      border-radius: calc(var(--radius) * 3);
+    }
+  }
+  .color-swatch--xl {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+    &.color-swatch--circle {
+      border-radius: calc(var(--radius) * 3);
+    }
+  }
+}

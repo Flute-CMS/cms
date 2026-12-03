@@ -1,0 +1,14 @@
+{
+  "name": "heroui-kit",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Dev-only one-shot compiler: @heroui/styles v3.2.2 (Tailwind v4 source) -> static heroui.css committed into the Flute UI kit. Node is required ONLY on a dev machine to regenerate; prod/CI never run node.",
+  "scripts": {
+    "build": "tailwindcss --input ./input.css --output ../../app/Core/UI/Resources/assets/third-party/heroui.css --optimize"
+  },
+  "devDependencies": {
+    "@heroui/styles": "3.2.2",
+    "@tailwindcss/cli": "^4",
+    "tailwindcss": "^4"
+  }
+}

@@ -1,16 +1,27 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services\Concerns;
 
 use Exception;
 use Flute\Core\Database\DatabaseConnection;
+use Flute\Core\Database\Entities\GlobalPageBlock;
 use Flute\Core\Database\Entities\Page;
 use Flute\Core\Database\Entities\PageBlock;
 use Flute\Core\Modules\Page\Services\WidgetRenderTiming;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 trait HandlesPageRendering
 {
+    /**
+     * Per-render-pass memo of decoded gridstack JSON, keyed by spl_object_id (block ids can collide between page and global blocks).
+     *
+     * @var array<int, array>
+     */
+    private array $gridstackMemo = [];
+
     public function run(): ?string
     {
         if (!$this->currentPage || $this->disabled) {
@@ -50,7 +61,7 @@ trait HandlesPageRendering
         return $content;
     }
 
-    public function renderWidget(int $widgetId)
+    public function renderWidget(int $widgetId): ?string
     {
         $widgetDb = null;
 
@@ -121,7 +132,7 @@ trait HandlesPageRendering
         return $content;
     }
 
-    public function renderPageContent(Page $page)
+    public function renderPageContent(Page $page): Response
     {
         $this->currentPage = $page;
         $this->loadPermissions();
@@ -135,6 +146,10 @@ trait HandlesPageRendering
 
     protected function renderBlocksAsGrid(array $blocks, bool $isGlobal = false): string
     {
+        // Fresh memo per render pass: the same block field is decoded by
+        // recompactBlocks/buildGridRowMap/getBlockGridStyle — decode once.
+        $this->gridstackMemo = [];
+
         $content = '';
 
         $blocks = array_filter(
@@ -169,33 +184,7 @@ trait HandlesPageRendering
     {
         $widget = $this->widgetManager->getWidget($widgetName);
 
-        if ($widget === null) {
-            return null;
-        }
-
-        $cacheTime = method_exists($widget, 'getCacheTime') ? $widget->getCacheTime() : 0;
-
-        if ($cacheTime > 0) {
-            $cacheKey = 'widget.html.' . $widgetName . '.' . app()->getLang() . '.' . md5(json_encode($settings));
-
-            return cache()->callback(
-                $cacheKey,
-                static function () use ($widget, $widgetName, $settings) {
-                    $startTime = microtime(true);
-                    $html = $widget->render($settings);
-                    WidgetRenderTiming::add($widgetName, microtime(true) - $startTime);
-
-                    return $html;
-                },
-                $cacheTime,
-            );
-        }
-
-        $startTime = microtime(true);
-        $html = $widget->render($settings);
-        WidgetRenderTiming::add($widgetName, microtime(true) - $startTime);
-
-        return $html;
+        return $widget === null ? null : $this->widgetManager->renderCached($widget, $widgetName, $settings);
     }
 
     protected function safeRenderBlock(PageBlock $block): ?string
@@ -215,7 +204,8 @@ trait HandlesPageRendering
                         $extraModules[] = $m[1];
                     }
                     app(DatabaseConnection::class)->forceRefreshSchemaDeferred($extraModules);
-                } catch (Throwable) {
+                } catch (Throwable $e) {
+                    logs()->warning($e);
                 }
             }
 
@@ -234,9 +224,9 @@ trait HandlesPageRendering
         }
     }
 
-    protected function getBlockGridStyle($block, array $rowMap = []): string
+    protected function getBlockGridStyle(PageBlock|GlobalPageBlock $block, array $rowMap = []): string
     {
-        $gridstack = json_decode($block->gridstack, true) ?? [];
+        $gridstack = $this->decodeGridstack($block);
 
         $col = ( $gridstack['x'] ?? 0 ) + 1;
         $colSpan = $gridstack['w'] ?? 1;
@@ -268,7 +258,7 @@ trait HandlesPageRendering
     {
         $yValues = [];
         foreach ($blocks as $block) {
-            $gs = json_decode($block->gridstack, true) ?? [];
+            $gs = $this->decodeGridstack($block);
             $yValues[] = $gs['y'] ?? 0;
         }
 
@@ -295,7 +285,7 @@ trait HandlesPageRendering
         }
     }
 
-    private function isBlockHiddenByConditions($block): bool
+    private function isBlockHiddenByConditions(PageBlock|GlobalPageBlock $block): bool
     {
         $raw = $block->getConditions();
         if (!$raw) {
@@ -327,9 +317,8 @@ trait HandlesPageRendering
             $user = $this->userService->getCurrentUser();
             $hasMatchingRole = false;
 
-            foreach ($user->getRoles() as $userRole) {
-                $roleId = is_object($userRole) ? $userRole->role->id ?? $userRole->id ?? null : $userRole;
-                if ($roleId !== null && in_array((int) $roleId, $rolesCondition, true)) {
+            foreach ($user->roles ?? [] as $userRole) {
+                if (in_array($userRole->id, $rolesCondition, true)) {
                     $hasMatchingRole = true;
 
                     break;
@@ -367,9 +356,9 @@ trait HandlesPageRendering
             return $blocks;
         }
 
-        usort($blocks, static function ($a, $b) {
-            $aGs = json_decode($a->gridstack, true) ?? [];
-            $bGs = json_decode($b->gridstack, true) ?? [];
+        usort($blocks, function ($a, $b) {
+            $aGs = $this->decodeGridstack($a);
+            $bGs = $this->decodeGridstack($b);
             $cmp = ( $aGs['y'] ?? 0 ) <=> ( $bGs['y'] ?? 0 );
 
             return $cmp !== 0 ? $cmp : ( $aGs['x'] ?? 0 ) <=> ( $bGs['x'] ?? 0 );
@@ -378,7 +367,7 @@ trait HandlesPageRendering
         $columnHeights = array_fill(0, 12, 0);
 
         foreach ($blocks as $block) {
-            $gs = json_decode($block->gridstack, true) ?? [];
+            $gs = $this->decodeGridstack($block);
             $x = $gs['x'] ?? 0;
             $w = $gs['w'] ?? 12;
             $h = $gs['h'] ?? 1;
@@ -390,6 +379,9 @@ trait HandlesPageRendering
 
             $gs['y'] = $maxY;
             $block->gridstack = json_encode($gs);
+            // Keep the memo in sync with the mutated field so later decodes in
+            // the same pass (row map, grid style) see the recompacted value.
+            $this->gridstackMemo[spl_object_id($block)] = $gs;
 
             for ($col = $x; $col < min($x + $w, 12); $col++) {
                 $columnHeights[$col] = $maxY + $h;
@@ -397,5 +389,16 @@ trait HandlesPageRendering
         }
 
         return $blocks;
+    }
+
+    private function decodeGridstack(PageBlock|GlobalPageBlock $block): array
+    {
+        $key = spl_object_id($block);
+
+        if (!array_key_exists($key, $this->gridstackMemo)) {
+            $this->gridstackMemo[$key] = json_decode((string) $block->gridstack, true) ?? [];
+        }
+
+        return $this->gridstackMemo[$key];
     }
 }

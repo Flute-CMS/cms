@@ -1,7 +1,7 @@
-﻿.richtext-editor {
+.richtext-editor {
 	border-radius: var(--border05);
 	border: none;
-	transition: all var(--transition);
+	transition: background-color var(--dur-3) var(--ease-std), color var(--dur-3) var(--ease-std), border-color var(--dur-3) var(--ease-std), opacity var(--dur-3) var(--ease-std);
 	background-color: transparent;
 }
 
@@ -22,7 +22,7 @@
 	position: relative;
 
 	:root[data-theme=light] & {
-		border-color: rgba(0, 0, 0, 0.15);
+		border-color: rgba(var(--shadow-ink-rgb), 0.15);
 		background-color: var(--background);
 	}
 	.tiptap-content-area {
@@ -64,7 +64,7 @@ img {
 			height: auto;
 			border-radius: var(--border05);
 			cursor: pointer;
-			transition: outline 0.15s;
+			transition: outline var(--dur-2);
 
 			&.ProseMirror-selectednode {
 				outline: 2px solid var(--accent);
@@ -95,9 +95,9 @@ width: 10px;
 			border: 2px solid #fff;
 			border-radius: 50%;
 			z-index: 10;
-			box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+			box-shadow: 0 1px 4px rgba(var(--shadow-ink-rgb), 0.3);
 			opacity: 0;
-			transition: opacity 0.15s;
+			transition: opacity var(--dur-2);
 
 &[data-resize-handle='top-left'] {
 				cursor: nwse-resize;
@@ -133,7 +133,7 @@ width: 10px;
 			width: 100%;
 			overflow: visible;
 			margin: 0;
-			border-radius: 4px;
+			border-radius: var(--fui-radius-2xs);
 
 			td,
 			th {
@@ -143,7 +143,7 @@ width: 10px;
 				vertical-align: top;
 				position: relative;
 				box-sizing: border-box;
-				transition: background-color 0.1s;
+				transition: background-color var(--dur-1);
 
 				&:hover {
 					background-color: var(--transp-05);
@@ -156,7 +156,7 @@ p {
 
 			th {
 				background-color: var(--transp-05);
-				font-weight: 600;
+				font-weight: var(--weight-semibold);
 
 				&:hover {
 					background-color: var(--transp-1);
@@ -164,7 +164,7 @@ p {
 			}
 
 			.selectedCell {
-				background-color: rgba(var(--accent-rgb, 99, 102, 241), 0.08);
+				background-color: rgba(var(--accent-rgb), 0.08);
 
 				&::after {
 					content: '';
@@ -230,8 +230,9 @@ ul[data-type='taskList'] {
 		}
 
 blockquote {
-			border-left: 3px solid var(--accent);
-			padding-left: 1rem;
+			background: color-mix(in srgb, var(--accent) 6%, transparent);
+			border-radius: var(--fui-radius-sm);
+			padding: 0.5rem 0.9rem;
 			margin-left: 0;
 			color: var(--text-400);
 		}
@@ -251,7 +252,7 @@ blockquote {
 
 		code {
 			background: var(--transp-1);
-			border-radius: 4px;
+			border-radius: var(--fui-radius-2xs);
 			padding: 0.15rem 0.3rem;
 			font-size: 0.9em;
 			color: var(--accent);
@@ -288,15 +289,15 @@ blockquote {
 
 		:root[data-theme=light] & {
 			background-color: #f8f9fa;
-			border-bottom-color: rgba(0, 0, 0, 0.1);
+			border-bottom-color: rgba(var(--shadow-ink-rgb), 0.1);
 		}
 
 		button {
 			color: var(--text-500);
 			background: none;
 			border: none;
-			border-radius: 6px;
-			transition: all 0.15s;
+			border-radius: var(--fui-radius-xs);
+			transition: background-color var(--dur-2) var(--ease-std), color var(--dur-2) var(--ease-std), border-color var(--dur-2) var(--ease-std), opacity var(--dur-2) var(--ease-std);
 			margin: 0;
 			width: 32px;
 			height: 32px;
@@ -318,7 +319,7 @@ blockquote {
 			}
 
 			&.is-active {
-				background-color: rgba(var(--accent-rgb, 99, 102, 241), 0.12);
+				background-color: rgba(var(--accent-rgb), 0.12);
 				color: var(--accent);
 			}
 		}
@@ -355,7 +356,7 @@ blockquote {
 				svg {
 					width: 12px;
 					height: 12px;
-					transition: transform 0.15s;
+					transition: transform var(--dur-2);
 				}
 			}
 		}
@@ -367,10 +368,10 @@ blockquote {
 			left: 0;
 			background: var(--background);
 			border: 1px solid var(--transp-1);
-			border-radius: 8px;
+			border-radius: var(--fui-radius-sm);
 			padding: 4px;
 			min-width: 160px;
-			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+			box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.15);
 			z-index: 60;
 
 			&.is-open {
@@ -388,9 +389,9 @@ blockquote {
 			background: none;
 			color: var(--text);
 			font-size: 13px;
-			border-radius: 6px;
+			border-radius: var(--fui-radius-xs);
 			cursor: pointer;
-			transition: all 0.1s;
+			transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 			height: auto;
 
 			.dropdown-item-icon {
@@ -409,7 +410,7 @@ blockquote {
 			}
 
 			&.is-active {
-				background: rgba(var(--accent-rgb, 99, 102, 241), 0.1);
+				background: rgba(var(--accent-rgb), 0.1);
 				color: var(--accent);
 			}
 		}
@@ -455,15 +456,15 @@ blockquote {
 			left: 0;
 			background: var(--background);
 			border: 1px solid var(--transp-1);
-			border-radius: 10px;
+			border-radius: var(--fui-radius-md);
 			padding: 10px;
 			width: 280px;
-			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+			box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.18);
 			z-index: 60;
 
 			:root[data-theme=light] & {
-				border-color: rgba(0, 0, 0, 0.12);
-				box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+				border-color: rgba(var(--shadow-ink-rgb), 0.12);
+				box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.1);
 			}
 		}
 
@@ -485,19 +486,18 @@ blockquote {
 
 		:root[data-theme=light] & {
 			background-color: #f8f9fa;
-			border-top-color: rgba(0, 0, 0, 0.1);
+			border-top-color: rgba(var(--shadow-ink-rgb), 0.1);
 			color: var(--text-500);
 		}
 	}
 
+// Fullscreen layout owned by ui/_richtext.scss (solid sheet, z-index 1800).
+// Keep a minimal legacy fallback when ui styles are absent.
 &.tiptap-fullscreen {
 		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		z-index: 100;
-		background-color: var(--background);
+		inset: 0;
+		z-index: 1800;
+		background-color: var(--ui-color-bg);
 		border-radius: 0;
 		border: none;
 		display: flex;
@@ -505,7 +505,6 @@ blockquote {
 
 		.tiptap-toolbar {
 			padding: 8px 16px;
-			background-color: var(--transp-1);
 			flex-shrink: 0;
 		}
 
@@ -543,9 +542,9 @@ blockquote {
 	background: none;
 	color: var(--text);
 	font-size: 13px;
-	border-radius: 8px;
+	border-radius: var(--fui-radius-sm);
 	cursor: pointer;
-	transition: all 0.1s;
+	transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 
 	.popup-list-icon {
 		display: flex;
@@ -572,21 +571,21 @@ blockquote {
 		}
 
 		&:hover {
-			background: rgba(239, 68, 68, 0.08);
+			background: color-mix(in srgb, var(--fui-danger) 8%, transparent);
 		}
 	}
 }
 
 .rt-pickr-host {
 	width: 100%;
-	border-radius: 8px;
+	border-radius: var(--fui-radius-sm);
 	overflow: hidden;
 	background: var(--transp-02);
 	border: 1px solid var(--transp-1);
 
 	:root[data-theme=light] & {
-		background: rgba(0, 0, 0, 0.02);
-		border-color: rgba(0, 0, 0, 0.08);
+		background: rgba(var(--shadow-ink-rgb), 0.02);
+		border-color: rgba(var(--shadow-ink-rgb), 0.08);
 	}
 
 	.pickr-inline-trigger { display: none !important; }
@@ -616,11 +615,11 @@ blockquote {
 	color: var(--text-600);
 	background: none;
 	border: 1px solid var(--transp-1);
-	border-radius: 6px;
+	border-radius: var(--fui-radius-xs);
 	cursor: pointer;
 	width: auto;
 	height: auto;
-	transition: all 0.1s;
+	transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 
 	svg {
 		width: 12px;
@@ -647,10 +646,10 @@ blockquote {
 		border: 1px solid var(--transp-2);
 		border-radius: 3px;
 		cursor: pointer;
-		transition: all 0.1s;
+		transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 
 		&.is-selected {
-			background: rgba(var(--accent-rgb, 99, 102, 241), 0.2);
+			background: rgba(var(--accent-rgb), 0.2);
 			border-color: var(--accent);
 		}
 
@@ -664,7 +663,7 @@ blockquote {
 	text-align: center;
 	font-size: 12px;
 	color: var(--text-500);
-	font-weight: 500;
+	font-weight: var(--weight-medium);
 }
 
 .modal .modal__footer {
@@ -679,18 +678,18 @@ blockquote {
 	top: 0;
 	background: var(--background);
 	border: 1px solid var(--transp-1);
-	border-radius: 10px;
+	border-radius: var(--fui-radius-md);
 	padding: 4px;
 	display: flex;
 	align-items: center;
 	gap: 2px;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+	box-shadow: 0 4px 16px rgba(var(--shadow-ink-rgb), 0.15);
 	white-space: nowrap;
 	pointer-events: auto;
 
 	:root[data-theme=light] & {
-		border-color: rgba(0, 0, 0, 0.12);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+		border-color: rgba(var(--shadow-ink-rgb), 0.12);
+		box-shadow: 0 4px 16px rgba(var(--shadow-ink-rgb), 0.08), 0 0 0 1px rgba(var(--shadow-ink-rgb), 0.04);
 	}
 
 	&.tiptap-bubble-link {
@@ -733,12 +732,12 @@ blockquote {
 		border: none;
 		background: none;
 		color: var(--text-500);
-		border-radius: 6px;
+		border-radius: var(--fui-radius-xs);
 		cursor: pointer;
-		transition: all 0.1s;
+		transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 		padding: 0;
 		font-size: 12px;
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 
 		svg {
 			width: 14px;
@@ -752,13 +751,13 @@ blockquote {
 		}
 
 		&.is-active {
-			background: rgba(var(--accent-rgb, 99, 102, 241), 0.12);
+			background: rgba(var(--accent-rgb), 0.12);
 			color: var(--accent);
 		}
 
 		&-danger {
 			&:hover {
-				background: rgba(239, 68, 68, 0.1);
+				background: color-mix(in srgb, var(--fui-danger) 10%, transparent);
 				color: #ef4444;
 			}
 		}
@@ -789,7 +788,7 @@ blockquote {
 		svg {
 			width: 10px;
 			height: 10px;
-			transition: transform 0.15s;
+			transition: transform var(--dur-2);
 		}
 	}
 
@@ -800,10 +799,10 @@ blockquote {
 		left: 0;
 		background: var(--background);
 		border: 1px solid var(--transp-1);
-		border-radius: 8px;
+		border-radius: var(--fui-radius-sm);
 		padding: 4px;
 		min-width: 140px;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+		box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.15);
 		z-index: 60;
 		white-space: nowrap;
 
@@ -822,9 +821,9 @@ blockquote {
 		background: none;
 		color: var(--text);
 		font-size: 13px;
-		border-radius: 6px;
+		border-radius: var(--fui-radius-xs);
 		cursor: pointer;
-		transition: all 0.1s;
+		transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 
 		svg {
 			width: 16px;
@@ -837,7 +836,7 @@ blockquote {
 		}
 
 		&.is-active {
-			background: rgba(var(--accent-rgb, 99, 102, 241), 0.1);
+			background: rgba(var(--accent-rgb), 0.1);
 			color: var(--accent);
 		}
 	}
@@ -889,15 +888,15 @@ blockquote {
 		transform: translateX(-50%);
 		background: var(--background);
 		border: 1px solid var(--transp-1);
-		border-radius: 10px;
+		border-radius: var(--fui-radius-md);
 		padding: 10px;
 		width: 280px;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+		box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.18);
 		z-index: 60;
 
 		:root[data-theme=light] & {
-			border-color: rgba(0, 0, 0, 0.12);
-			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+			border-color: rgba(var(--shadow-ink-rgb), 0.12);
+			box-shadow: 0 8px 24px rgba(var(--shadow-ink-rgb), 0.1);
 		}
 	}
 
@@ -924,10 +923,10 @@ blockquote {
 	justify-content: center;
 	background: none;
 	border: 1.5px dashed var(--transp-2);
-	border-radius: 6px;
+	border-radius: var(--fui-radius-xs);
 	color: var(--text-600);
 	cursor: pointer;
-	transition: all 0.15s;
+	transition: background-color var(--dur-2) var(--ease-std), color var(--dur-2) var(--ease-std), border-color var(--dur-2) var(--ease-std), opacity var(--dur-2) var(--ease-std);
 	padding: 0;
 
 	svg {
@@ -938,7 +937,7 @@ blockquote {
 	&:hover {
 		border-color: var(--accent);
 		color: var(--accent);
-		background: rgba(var(--accent-rgb, 99, 102, 241), 0.06);
+		background: rgba(var(--accent-rgb), 0.06);
 		border-style: solid;
 	}
 }
@@ -956,7 +955,7 @@ blockquote {
 	position: absolute;
 	background: none;
 	border: none;
-	border-radius: 4px;
+	border-radius: var(--fui-radius-2xs);
 	cursor: pointer;
 	display: flex;
 	align-items: center;
@@ -964,11 +963,11 @@ blockquote {
 	padding: 0;
 	color: var(--text-600);
 	opacity: 0.4;
-	transition: all 0.15s;
+	transition: background-color var(--dur-2) var(--ease-std), color var(--dur-2) var(--ease-std), border-color var(--dur-2) var(--ease-std), opacity var(--dur-2) var(--ease-std);
 
 	&:hover {
 		opacity: 1;
-		background: rgba(var(--accent-rgb, 99, 102, 241), 0.12);
+		background: rgba(var(--accent-rgb), 0.12);
 		color: var(--accent);
 	}
 
@@ -983,11 +982,11 @@ blockquote {
 	z-index: 200;
 	background: var(--background);
 	border: 1px solid var(--transp-1);
-	border-radius: 10px;
+	border-radius: var(--fui-radius-md);
 	padding: 4px;
 	min-width: 200px;
-	box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
-	animation: tableCtxFadeIn 0.12s ease-out;
+	box-shadow: 0 8px 30px rgba(var(--shadow-ink-rgb), 0.18), 0 2px 8px rgba(var(--shadow-ink-rgb), 0.08);
+	animation: tableCtxFadeIn var(--dur-2) var(--ease-out);
 }
 
 @keyframes tableCtxFadeIn {
@@ -1011,9 +1010,9 @@ blockquote {
 	background: none;
 	color: var(--text);
 	font-size: 13px;
-	border-radius: 6px;
+	border-radius: var(--fui-radius-xs);
 	cursor: pointer;
-	transition: all 0.1s;
+	transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std), border-color var(--dur-1) var(--ease-std), opacity var(--dur-1) var(--ease-std);
 	text-align: left;
 
 	&:hover {
@@ -1025,7 +1024,7 @@ blockquote {
 	color: #ef4444;
 
 	&:hover {
-		background: rgba(239, 68, 68, 0.08);
+		background: color-mix(in srgb, var(--fui-danger) 8%, transparent);
 	}
 }
 
@@ -1041,7 +1040,7 @@ blockquote {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background: rgba(0, 0, 0, 0.4);
+	background: rgba(var(--shadow-ink-rgb), 0.4);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -1056,7 +1055,7 @@ blockquote {
 	.upload-spinner {
 		width: 24px;
 		height: 24px;
-		border: 3px solid rgba(255, 255, 255, 0.3);
+		border: 3px solid var(--transp-5);
 		border-top-color: #fff;
 		border-radius: 50%;
 		animation: tiptap-spin 0.6s linear infinite;

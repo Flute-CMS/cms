@@ -13,7 +13,8 @@ if (!function_exists('auth')) {
     {
         static $instance = null;
 
-        if ($instance === null) {
+        // A worker rebuilds this service for every request; the copy kept here would be the first visitor's.
+        if ($instance === null || defined('FLUTE_WORKER') && FLUTE_WORKER) {
             $instance = app(AuthService::class);
         }
 

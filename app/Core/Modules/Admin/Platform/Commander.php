@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Flute\Admin\Platform\Contracts\Actionable;
@@ -7,7 +9,7 @@ use Flute\Admin\Platform\Contracts\Actionable;
 trait Commander
 {
     /**
-     * @return []
+     * @return array<Actionable>
      */
     protected function commandBar(): array
     {

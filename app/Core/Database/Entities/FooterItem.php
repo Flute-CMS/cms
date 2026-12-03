@@ -12,53 +12,45 @@ use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\ORM\Entity\Behavior;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["position"]),
-        new Index(columns: ["parent_id"])
-    ]
-)]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Table(indexes: [
+    new Index(columns: ['position']),
+    new Index(columns: ['parent_id']),
+])]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class FooterItem extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "text")]
+    #[Column(type: 'text')]
     public string $title;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $icon;
 
-    #[Column(type: "string", nullable: true)]
+    #[Column(type: 'string', nullable: true)]
     public ?string $url;
 
-    #[Column(type: "boolean", default: false)]
+    #[Column(type: 'boolean', default: false)]
     public bool $new_tab;
 
-    #[Column(type: "integer", default: 0)]
+    #[Column(type: 'integer', default: 0)]
     public int $position = 0;
 
-    #[BelongsTo(target: "FooterItem", nullable: true, innerKey: "parent_id")]
+    #[BelongsTo(target: 'FooterItem', nullable: true, innerKey: 'parent_id')]
     public ?FooterItem $parent;
 
-    #[HasMany(target: "FooterItem", nullable: true, outerKey: "parent_id")]
+    #[HasMany(target: 'FooterItem', nullable: true, outerKey: 'parent_id')]
     public array $children = [];
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
-    public function addChild(FooterItem $child) : void
+    public function addChild(FooterItem $child): void
     {
         if (!in_array($child, $this->children, true)) {
             $this->children[] = $child;
@@ -66,12 +58,9 @@ class FooterItem extends ActiveRecord
         }
     }
 
-    public function removeChild(FooterItem $child) : void
+    public function removeChild(FooterItem $child): void
     {
-        $this->children = array_filter(
-            $this->children,
-            fn($c) => $c !== $child
-        );
+        $this->children = array_filter($this->children, static fn($c) => $c !== $child);
         $child->parent = null;
     }
 }

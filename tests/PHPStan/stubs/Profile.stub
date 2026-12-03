@@ -1,0 +1,9 @@
+<?php
+
+namespace Hybridauth\User;
+
+final class Profile
+{
+    /** @var int|string|null */
+    public $identifier;
+}

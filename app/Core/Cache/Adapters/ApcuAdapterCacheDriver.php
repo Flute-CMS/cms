@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Cache\Adapters;
 
 use Flute\Core\Cache\AbstractCacheDriver;
@@ -18,7 +20,6 @@ class ApcuAdapterCacheDriver extends AbstractCacheDriver
 
         $this->cache = new ApcuAdapter($namespace, $defaultLifetime, $version);
 
-        // SWR: stale cache uses a separate APCu namespace.
         $staleNamespace = $namespace !== '' ? $namespace . '_stale' : '_stale';
         $this->staleCache = new ApcuAdapter($staleNamespace, $defaultLifetime, $version);
 
@@ -26,5 +27,7 @@ class ApcuAdapterCacheDriver extends AbstractCacheDriver
         if ($staleTtl > 0) {
             $this->staleTtl = $staleTtl;
         }
+
+        $this->enableTagAwareness();
     }
 }

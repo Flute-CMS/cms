@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
+use Flute\Core\Cache\SWRQueue;
 use Flute\Core\Database\DatabaseTimingLogger;
 use Flute\Core\Modules\Page\Services\WidgetRenderTiming;
 use Flute\Core\Template\TemplateRenderTiming;
@@ -45,7 +48,7 @@ class PerformanceStatsService
 
         try {
             $req = request();
-            if (method_exists($req, 'isPrefetch') && $req->isPrefetch()) {
+            if ($req->isPrefetch()) {
                 return;
             }
 
@@ -59,60 +62,83 @@ class PerformanceStatsService
             $routeKey = $method . ':' . self::normalizeRoute($path);
 
             $now = microtime(true);
-            $start = defined('FLUTE_ROUTER_START') ? (float) constant('FLUTE_ROUTER_START') : $now;
+            // Same clock as RequestTimingListener: from the first line of
+            // bootstrap, not from the router — otherwise the boot cost (which
+            // on a cold opcache IS the page) never appears in any report.
+            $routerStart = defined('FLUTE_ROUTER_START') ? (float) constant('FLUTE_ROUTER_START') : $now;
+            $workerStart = isset($_SERVER['FLUTE_REQUEST_START']) ? (float) $_SERVER['FLUTE_REQUEST_START'] : null;
+            $start = $workerStart ?? ( defined('FLUTE_START') ? (float) constant('FLUTE_START') : $routerStart );
             $totalTime = max(0, $now - $start);
+            $bootTime = max(0, $routerStart - $start);
 
             $dbTime = DatabaseTimingLogger::getTotalTime();
             $dbCount = DatabaseTimingLogger::getTotalCount();
             $memoryPeak = memory_get_peak_usage(true);
 
-            $stats = cache()->get(self::ROUTES_CACHE_KEY, [
-                'routes' => [],
-                'last_updated' => null,
-                'total_requests' => 0,
-            ]);
+            // Four multi-KB cache read-modify-writes (~20 ms per dev request): after the response.
+            SWRQueue::queue('performance.stats', static function () use (
+                $routeKey,
+                $method,
+                $path,
+                $totalTime,
+                $bootTime,
+                $dbTime,
+                $dbCount,
+                $memoryPeak,
+            ): void {
+                $stats = cache()->get(self::ROUTES_CACHE_KEY, [
+                    'routes' => [],
+                    'last_updated' => null,
+                    'total_requests' => 0,
+                ]);
 
-            $stats['total_requests']++;
-            $stats['last_updated'] = time();
+                $stats['total_requests']++;
+                $stats['last_updated'] = time();
 
-            if (!isset($stats['routes'][$routeKey])) {
-                if (count($stats['routes']) >= self::MAX_ROUTES) {
-                    uasort($stats['routes'], static fn($a, $b) => ( $a['last_hit'] ?? 0 ) <=> ( $b['last_hit'] ?? 0 ));
-                    array_shift($stats['routes']);
+                if (!isset($stats['routes'][$routeKey])) {
+                    if (count($stats['routes']) >= self::MAX_ROUTES) {
+                        uasort(
+                            $stats['routes'],
+                            static fn($a, $b) => ( $a['last_hit'] ?? 0 ) <=> ( $b['last_hit'] ?? 0 ),
+                        );
+                        array_shift($stats['routes']);
+                    }
+
+                    $stats['routes'][$routeKey] = [
+                        'method' => $method,
+                        'path' => $path,
+                        'samples' => [],
+                        'hits' => 0,
+                        'last_hit' => null,
+                    ];
                 }
 
-                $stats['routes'][$routeKey] = [
-                    'method' => $method,
-                    'path' => $path,
-                    'samples' => [],
-                    'hits' => 0,
-                    'last_hit' => null,
+                $stats['routes'][$routeKey]['hits']++;
+                $stats['routes'][$routeKey]['last_hit'] = time();
+                $stats['routes'][$routeKey]['samples'][] = [
+                    'time' => $totalTime,
+                    'boot_time' => $bootTime,
+                    'db_time' => $dbTime,
+                    'db_queries' => $dbCount,
+                    'memory' => $memoryPeak,
+                    'timestamp' => time(),
                 ];
-            }
 
-            $stats['routes'][$routeKey]['hits']++;
-            $stats['routes'][$routeKey]['last_hit'] = time();
-            $stats['routes'][$routeKey]['samples'][] = [
-                'time' => $totalTime,
-                'db_time' => $dbTime,
-                'db_queries' => $dbCount,
-                'memory' => $memoryPeak,
-                'timestamp' => time(),
-            ];
+                if (count($stats['routes'][$routeKey]['samples']) > self::MAX_SAMPLES_PER_ROUTE) {
+                    $stats['routes'][$routeKey]['samples'] = array_slice(
+                        $stats['routes'][$routeKey]['samples'],
+                        -self::MAX_SAMPLES_PER_ROUTE,
+                    );
+                }
 
-            if (count($stats['routes'][$routeKey]['samples']) > self::MAX_SAMPLES_PER_ROUTE) {
-                $stats['routes'][$routeKey]['samples'] = array_slice(
-                    $stats['routes'][$routeKey]['samples'],
-                    -self::MAX_SAMPLES_PER_ROUTE,
-                );
-            }
+                cache()->set(self::ROUTES_CACHE_KEY, $stats, 86400 * 7);
 
-            cache()->set(self::ROUTES_CACHE_KEY, $stats, 86400 * 7);
-
-            self::saveWidgetStats();
-            self::saveViewStats();
-            self::saveQueryStats();
-        } catch (Throwable $e) {
+                self::saveWidgetStats();
+                self::saveViewStats();
+                self::saveQueryStats();
+            });
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -168,7 +194,8 @@ class PerformanceStatsService
             }
 
             cache()->set(self::WIDGETS_CACHE_KEY, $stats, 86400 * 7);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -221,7 +248,8 @@ class PerformanceStatsService
             }
 
             cache()->set(self::VIEWS_CACHE_KEY, $stats, 86400 * 7);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -277,7 +305,8 @@ class PerformanceStatsService
             }
 
             cache()->set(self::QUERIES_CACHE_KEY, $stats, 86400 * 7);
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -339,7 +368,8 @@ class PerformanceStatsService
             if (function_exists('cache')) {
                 cache()->delete(self::ROUTES_CACHE_KEY);
             }
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -349,7 +379,8 @@ class PerformanceStatsService
             if (function_exists('cache')) {
                 cache()->delete(self::WIDGETS_CACHE_KEY);
             }
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -359,7 +390,8 @@ class PerformanceStatsService
             if (function_exists('cache')) {
                 cache()->delete(self::VIEWS_CACHE_KEY);
             }
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 
@@ -369,7 +401,8 @@ class PerformanceStatsService
             if (function_exists('cache')) {
                 cache()->delete(self::QUERIES_CACHE_KEY);
             }
-        } catch (Throwable $e) {
+        } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — performance statistics are best effort.
         }
     }
 

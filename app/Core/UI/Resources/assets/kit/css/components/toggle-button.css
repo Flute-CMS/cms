@@ -1,0 +1,154 @@
+@layer components {
+  .toggle-button {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    height: calc(var(--spacing) * 10);
+    width: fit-content;
+    transform-origin: center;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 2);
+    border-radius: calc(var(--radius) * 3);
+    padding-inline: calc(var(--spacing) * 4);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    outline-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    @media (width >= 48rem) {
+      height: calc(var(--spacing) * 9);
+    }
+    transition: transform var(--motion-duration-slow) var(--ease-smooth), background-color var(--motion-duration-fast) var(--ease-out), box-shadow var(--motion-duration-fast) var(--ease-out);
+    transform: translateZ(0);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    cursor: var(--cursor-interactive);
+    --toggle-button-bg: var(--default);
+    --toggle-button-bg-hover: var(--default-hover);
+    --toggle-button-bg-pressed: var(--default-hover);
+    --toggle-button-fg: currentColor;
+    --toggle-button-bg-selected: color-mix(in oklab, var(--default) 84%, var(--foreground) 16%);
+    --toggle-button-bg-selected-hover: color-mix(in oklab, var(--default) 80%, var(--foreground) 20%);
+    --toggle-button-bg-selected-pressed: color-mix(in oklab, var(--default) 80%, var(--foreground) 20%);
+    --toggle-button-fg-selected: var(--foreground);
+    background-color: var(--toggle-button-bg);
+    color: var(--toggle-button-fg);
+    &:focus-visible:not(:focus), &[data-focus-visible="true"] {
+      box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
+      outline-style: none;
+    }
+    &:disabled, &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+    @media (hover: hover) {
+      &:hover, &[data-hovered="true"] {
+        background-color: var(--toggle-button-bg-hover);
+      }
+    }
+    &:active, &[data-pressed="true"] {
+      background-color: var(--toggle-button-bg-pressed);
+      transform: scale(0.97);
+    }
+    &[data-selected="true"] {
+      background-color: var(--toggle-button-bg-selected);
+      color: var(--toggle-button-fg-selected);
+      @media (hover: hover) {
+        &:hover, &[data-hovered="true"] {
+          background-color: var(--toggle-button-bg-selected-hover);
+        }
+      }
+      &:active, &[data-pressed="true"] {
+        background-color: var(--toggle-button-bg-selected-pressed);
+      }
+    }
+    & svg {
+      pointer-events: none;
+      margin-inline: calc(var(--spacing) * -0.5);
+      margin-block: calc(var(--spacing) * 0.5);
+      width: calc(var(--spacing) * 5);
+      height: calc(var(--spacing) * 5);
+      flex-shrink: 0;
+      align-self: center;
+      @media (width >= 40rem) {
+        margin-block: var(--spacing);
+      }
+      @media (width >= 40rem) {
+        width: calc(var(--spacing) * 4);
+        height: calc(var(--spacing) * 4);
+      }
+    }
+  }
+  .toggle-button--sm {
+    height: calc(var(--spacing) * 9);
+    padding-inline: calc(var(--spacing) * 3);
+    @media (width >= 48rem) {
+      height: calc(var(--spacing) * 8);
+    }
+    & svg {
+      width: calc(var(--spacing) * 4);
+      height: calc(var(--spacing) * 4);
+    }
+    &:active, &[data-pressed="true"] {
+      transform: scale(0.98);
+    }
+  }
+  .toggle-button--lg {
+    height: calc(var(--spacing) * 11);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    @media (width >= 48rem) {
+      height: calc(var(--spacing) * 10);
+    }
+    &:active, &[data-pressed="true"] {
+      transform: scale(0.96);
+    }
+  }
+  .toggle-button--default {
+    --toggle-button-bg: var(--default);
+    --toggle-button-bg-hover: var(--default-hover);
+    --toggle-button-bg-pressed: var(--default-hover);
+  }
+  .toggle-button--ghost {
+    --toggle-button-bg: transparent;
+    --toggle-button-bg-hover: var(--default);
+    --toggle-button-bg-pressed: var(--default);
+    --toggle-button-fg: var(--default-foreground);
+  }
+  .toggle-button--icon-only {
+    width: calc(var(--spacing) * 10);
+    padding: 0px;
+    @media (width >= 48rem) {
+      width: calc(var(--spacing) * 9);
+    }
+  }
+  .toggle-button--icon-only.toggle-button--sm {
+    width: calc(var(--spacing) * 9);
+    @media (width >= 48rem) {
+      width: calc(var(--spacing) * 8);
+    }
+  }
+  .toggle-button--icon-only.toggle-button--lg {
+    width: calc(var(--spacing) * 11);
+    @media (width >= 48rem) {
+      width: calc(var(--spacing) * 10);
+    }
+  }
+}

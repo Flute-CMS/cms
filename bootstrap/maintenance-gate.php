@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/service-page.php';
+
 if (!function_exists('flute_maintenance_gate')) {
     function flute_maintenance_gate(string $basePath): bool
     {
@@ -17,120 +19,87 @@ if (!function_exists('flute_maintenance_gate')) {
         $payload = flute_parse_maintenance_payload($storageFlag, $publicFlag);
         $age = flute_maintenance_age($payload, $storageFlag, $publicFlag);
 
-        if ($age > 300) {
-            flute_clear_maintenance_flags($storageFlag, $publicFlag);
-
-            return false;
-        }
-
         if (is_file($basePath . 'vendor/autoload.php')) {
-            $composerRunning = flute_is_composer_locked($basePath);
-            $processAlive = !empty($payload['pid']) && flute_process_alive((int) $payload['pid']);
+            $holderAlive = !empty($payload['pid']) && flute_process_alive((int) $payload['pid']);
+            $busy = $holderAlive || flute_is_composer_locked($basePath);
 
-            if (!$composerRunning && !$processAlive) {
-                flute_clear_maintenance_flags($storageFlag, $publicFlag);
-            }
-
-            return false;
-        }
-
-        $isStale = flute_maintenance_is_stale($payload, $age, $basePath);
-
-        if ($isStale && !flute_is_composer_locked($basePath)) {
-            flute_try_restore_vendor($basePath, $payload);
-
-            if (is_file($basePath . 'vendor/autoload.php')) {
+            if (empty($payload['force']) && ( !$busy || $age > 1800 )) {
                 flute_clear_maintenance_flags($storageFlag, $publicFlag);
 
                 return false;
             }
+        } else {
+            if ($age > 300) {
+                flute_clear_maintenance_flags($storageFlag, $publicFlag);
+
+                return false;
+            }
+
+            $isStale = flute_maintenance_is_stale($payload, $age, $basePath);
+
+            if ($isStale && !flute_is_composer_locked($basePath)) {
+                flute_try_restore_vendor($basePath, $payload);
+
+                if (is_file($basePath . 'vendor/autoload.php')) {
+                    flute_clear_maintenance_flags($storageFlag, $publicFlag);
+
+                    return false;
+                }
+            }
         }
 
-        $title = $payload['title'] ?? 'Maintenance';
-        $message = $payload['message'] ?? 'Update in progress, please try again shortly.';
+        $title = $payload['title'] ?? null;
+        $message = $payload['message'] ?? null;
 
         if (!is_string($title) || $title === '') {
-            $title = 'Maintenance';
+            $title = flute_service_text('maint_h1');
         }
         if (!is_string($message) || $message === '') {
-            $message = 'Update in progress, please try again shortly.';
+            $message = flute_service_text('maint_lead');
         }
 
         http_response_code(503);
         header('Content-Type: text/html; charset=UTF-8');
         header('Retry-After: 10');
+        header('Cache-Control: no-store');
 
-        $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-        $safeMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        $safeTitle = flute_service_escape($title);
+        $safeMessage = flute_service_escape($message);
+        $state = flute_service_escape(flute_service_text('maint_state'));
+        $done = json_encode(flute_service_text('maint_done'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE);
 
-        echo <<<HTML
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>{$safeTitle}</title>
-                <style>
-                    :root { color-scheme: dark; }
-                    * { box-sizing: border-box; }
-                    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0c0c0f; color: #f4f4f5; }
-                    .wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-                    .card { max-width: 520px; width: 100%; background: #141419; border: 1px solid #2a2a35; border-radius: 12px; padding: 24px; }
-                    h1 { font-size: 16px; margin: 0 0 8px; }
-                    p { margin: 0; color: #a1a1aa; font-size: 13px; line-height: 1.5; }
-                    .progress { margin-top: 16px; height: 3px; background: #2a2a35; border-radius: 2px; overflow: hidden; }
-                    .progress-bar { height: 100%; width: 30%; background: #6366f1; border-radius: 2px; animation: progress 1.5s ease-in-out infinite; }
-                    @keyframes progress { 0% { transform: translateX(-100%); width: 30%; } 50% { width: 60%; } 100% { transform: translateX(400%); width: 30%; } }
-                    .status { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; }
-                    .dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: inline-block; margin-right: 6px; animation: pulse 2s ease-in-out infinite; }
-                    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
-                    .status-text { font-size: 11px; color: #71717a; display: flex; align-items: center; }
-                    .timer { font-size: 11px; color: #71717a; font-variant-numeric: tabular-nums; }
-                </style>
-            </head>
-            <body>
-                <div class="wrap">
-                    <div class="card">
-                        <h1>{$safeTitle}</h1>
-                        <p>{$safeMessage}</p>
-                        <div class="progress"><div class="progress-bar"></div></div>
-                        <div class="status">
-                            <span class="status-text"><span class="dot"></span>Checking...</span>
-                            <span class="timer" id="timer"></span>
-                        </div>
-                    </div>
-                </div>
-                <script>
-                (function(){
-                    var start = Date.now();
-                    var timer = document.getElementById('timer');
-                    var statusText = document.querySelector('.status-text');
-                    function pad(n){ return n < 10 ? '0' + n : n; }
-                    setInterval(function(){
-                        var s = Math.floor((Date.now() - start) / 1000);
-                        timer.textContent = pad(Math.floor(s/60)) + ':' + pad(s%60);
-                    }, 1000);
+        echo flute_service_page($title, <<<HTML
+            <h1>{$safeTitle}</h1>
+            <p class="lead">{$safeMessage}</p>
+            <div class="bar bar--wait"><i></i></div>
+            <div class="status"><span id="state">{$state}</span><span id="timer">00:00</span></div>
+            <script>
+            (function () {
+                var start = Date.now();
+                var timer = document.getElementById('timer');
+                function pad(n) { return n < 10 ? '0' + n : n; }
+                setInterval(function () {
+                    var s = Math.floor((Date.now() - start) / 1000);
+                    timer.textContent = pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+                }, 1000);
 
-                    function check(){
-                        var x = new XMLHttpRequest();
-                        x.open('GET', '/maintenance-check.php?_=' + Date.now(), true);
-                        x.timeout = 5000;
-                        x.onload = function(){
-                            if(x.status === 204){
-                                statusText.innerHTML = '<span class="dot" style="background:#22c55e"></span>Ready!';
-                                location.reload();
-                            }
-                        };
-                        x.onerror = x.ontimeout = function(){};
-                        x.send();
-                    }
-                    setInterval(check, 3000);
-                    setTimeout(check, 1000);
-                })();
-                </script>
-            </body>
-            </html>
-            HTML;
+                function check() {
+                    var x = new XMLHttpRequest();
+                    x.open('GET', '/maintenance-check.php?_=' + Date.now(), true);
+                    x.timeout = 5000;
+                    x.onload = function () {
+                        if (x.status === 204) {
+                            document.getElementById('state').textContent = {$done};
+                            location.reload();
+                        }
+                    };
+                    x.send();
+                }
+                setInterval(check, 3000);
+                setTimeout(check, 1000);
+            })();
+            </script>
+            HTML);
 
         return true;
     }

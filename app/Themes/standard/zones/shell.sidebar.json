@@ -1,0 +1,10 @@
+{
+    "version": 3,
+    "sections": [
+        {"id": "sb-logo", "type": "shell.logo", "variant": "sidebar", "settings": {"region": "start", "show": "sidebar.header=logo"}},
+        {"id": "sb-search", "type": "shell.search", "variant": "sidebar", "settings": {"region": "center"}},
+        {"id": "sb-menu", "type": "shell.sidebar-menu", "variant": "default", "settings": {"region": "center"}},
+        {"id": "sb-socials", "type": "shell.socials", "variant": "sidebar", "settings": {"region": "end"}},
+        {"id": "sb-theme", "type": "shell.theme", "variant": "segmented", "settings": {"placement": "bottom-start", "region": "end"}}
+    ]
+}

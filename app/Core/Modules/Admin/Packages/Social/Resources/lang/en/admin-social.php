@@ -2,10 +2,10 @@
 
 return [
     'title' => [
-        'social' => 'Social Networks',
-        'description' => 'On this page you can configure social networks for authentication',
-        'edit' => 'Edit Social Network: :name',
-        'create' => 'Add Social Network',
+        'social' => 'Sign-in methods',
+        'description' => 'Let players sign in with accounts they already have.',
+        'edit' => 'Sign-in method: :name',
+        'create' => 'Add a sign-in method',
     ],
     'table' => [
         'social' => 'Social Network',
@@ -19,29 +19,37 @@ return [
     'fields' => [
         'icon' => [
             'label' => 'Icon',
-            'placeholder' => 'e.g.: ph.regular.steam',
+            'placeholder' => 'e.g.: si.brands.steam',
         ],
         'allow_register' => [
-            'label' => 'Allow Registration',
-            'help' => 'Can register via this social network',
+            'label' => 'Allow registration',
+            'help' => 'When off, only people who already linked this account to their profile can sign in with it; new players cannot register this way.',
         ],
         'cooldown_time' => [
-            'label' => 'Cooldown Time',
+            'label' => 'Pause before linking again',
             'help' => 'Example: 3600 (seconds, equals 1 hour)',
             'small' => 'Example: 3600 seconds (1 hour)',
             'placeholder' => '3600 seconds',
-            'popover' => 'Time between removing a social link and being able to add it again',
+            'popover' => 'How long a player waits after unlinking this account before they can link one again.',
+            'options' => [
+                'none' => 'No cooldown',
+                'h1' => '1 hour',
+                'd1' => '1 day',
+                'd7' => '7 days',
+                'd30' => '30 days',
+                'seconds' => ':n sec',
+            ],
         ],
         'redirect_uri' => [
             'alert' => 'Copy both URLs and add them to the app settings on the provider\'s side ("Redirect URI", "Callback URL" or "Authorized redirect URIs" field). Without this, authentication will not work!',
             'auth' => 'Authorization Callback URL',
-            'auth_help' => 'Enter this URL in the provider\'s app settings as Redirect URI / Callback URL. Used for login and registration via this social network.',
+            'auth_help' => 'Enter this URL in the provider\'s app settings as Redirect URI / Callback URL. Used for sign-in and registration with this method.',
             'bind' => 'Profile Binding Callback URL',
             'bind_help' => 'This URL must also be added to the allowed Redirect URIs. Used when linking a social account to an existing profile.',
         ],
         'driver' => [
-            'label' => 'Auth Driver',
-            'placeholder' => 'Select driver',
+            'label' => 'Sign-in method',
+            'placeholder' => 'Choose…',
         ],
         'client_id' => [
             'label' => 'Client ID',
@@ -56,7 +64,7 @@ return [
             'label' => 'Proxy Server',
             'placeholder' => 'socks5://user:pass@1.2.3.4:1080',
             'small' => 'Leave empty if the service works without a proxy. The proxy is used for all API requests to this provider: authentication, profile fetching, token refresh, role sync, etc.',
-            'help' => 'A proxy is needed when the provider\'s API is unreachable from your server (e.g., Discord and Telegram are blocked in some regions). All HTTP requests to this provider\'s API will be routed through the specified proxy.<br><br><b>Supported protocols:</b><br>— <code>http://host:port</code> — HTTP proxy<br>— <code>https://host:port</code> — HTTPS proxy<br>— <code>socks4://host:port</code> — SOCKS4 proxy<br>— <code>socks5://host:port</code> — SOCKS5 proxy<br><br><b>With authentication (login and password):</b><br>— <code>socks5://user:password@host:port</code><br>— <code>http://user:password@host:port</code><br><br><b>Examples:</b><br>— <code>socks5://1.2.3.4:1080</code><br>— <code>http://proxy.example.com:3128</code><br>— <code>socks5://myuser:mypass@1.2.3.4:1080</code>',
+            'help' => 'A proxy is needed when the provider\'s API is unreachable from your server (e.g., Discord and Telegram are blocked in some regions). All HTTP requests to this provider\'s API will be routed through the specified proxy.<br><br><b>Supported protocols:</b><br>• HTTP proxy: <code>http://host:port</code><br>• HTTPS proxy: <code>https://host:port</code><br>• SOCKS4 proxy: <code>socks4://host:port</code><br>• SOCKS5 proxy: <code>socks5://host:port</code><br><br><b>With authentication (login and password):</b><br>• <code>socks5://user:password@host:port</code><br>• <code>http://user:password@host:port</code><br><br><b>Examples:</b><br>• <code>socks5://1.2.3.4:1080</code><br>• <code>http://proxy.example.com:3128</code><br>• <code>socks5://myuser:mypass@1.2.3.4:1080</code>',
         ],
     ],
     'buttons' => [
@@ -71,17 +79,22 @@ return [
         'active' => 'Active',
         'inactive' => 'Inactive',
     ],
+    'stats' => [
+        'total' => 'Total providers',
+        'enabled' => 'Enabled',
+        'register' => 'With registration',
+    ],
     'confirms' => [
-        'delete' => 'Are you sure you want to delete this social network?',
+        'delete' => 'Remove this sign-in method? Players who use it will have to sign in another way.',
     ],
     'messages' => [
-        'save_success' => 'Social network saved successfully.',
+        'save_success' => 'Sign-in method saved.',
         'save_error' => 'Error saving: :message',
-        'delete_success' => 'Social network deleted successfully.',
+        'delete_success' => 'Sign-in method removed.',
         'delete_error' => 'Error deleting: :message',
-        'toggle_success' => 'Social network status changed successfully.',
+        'toggle_success' => 'Sign-in method switched.',
         'toggle_error' => 'Error changing status.',
-        'not_found' => 'Social network not found.',
+        'not_found' => 'Sign-in method not found.',
     ],
     'labels' => [
         'client_id' => 'Client ID',
@@ -100,11 +113,11 @@ return [
         'api_version_help' => 'Provider API version. Do not change unless necessary.',
     ],
     'edit' => [
-        'default' => 'Driver :driver is untested. It may not work correctly. You need to configure parameters manually.',
+        'default' => 'The sign-in method :driver is untested and may not work correctly. Every parameter has to be set by hand.',
         'discord' => 'For Discord setup see <a href="https://docs.flute-cms.com/social-auth/discord" target="_blank">documentation</a>.',
         'discord_token' => 'Bot Token',
         'discord_token_placeholder' => 'Paste Discord bot token here',
-        'discord_token_help' => 'Needed for <a class="accent" href="#">role sync with Discord</a>. Optional.',
+        'discord_token_help' => 'Needed for <a class="accent" href=":url">role sync with Discord</a>. Optional.',
         'discord_id_placeholder' => 'Paste Discord Application Client ID',
         'discord_secret_placeholder' => 'Paste Discord Application Client Secret',
         'discord_guild_id' => 'Server ID (Guild ID)',
@@ -179,5 +192,66 @@ return [
         'patreon_id_placeholder' => 'Enter Client ID',
         'patreon_secret_placeholder' => 'Enter Client Secret',
     ],
-    'no_drivers' => 'No drivers available.',
+    'no_drivers' => 'Every sign-in method is already added.',
+
+    'providers' => [
+        'other' => 'Other sign-in method',
+        'add' => 'Add a sign-in method',
+        'connect' => 'Connect',
+        'turn_on' => 'Turn on',
+        'turn_off' => 'Turn off',
+        'settings' => 'Settings',
+        'state' => [
+            'connected' => 'Connected',
+            'off' => 'Off',
+            'needs_key' => 'Not connected',
+            'ready' => 'Key found',
+            'none' => 'Not connected',
+        ],
+        'desc' => [
+            'generic' => 'Players sign in with their :name account.',
+            'steam' => 'Sign in with Steam. Needs only your Steam Web API key.',
+            'discord' => 'Sign in with Discord. The same app can sync roles to your server.',
+            'telegram' => 'Sign in with Telegram through your bot.',
+        ],
+    ],
+    'setup' => [
+        'title' => 'Connect :name',
+        'submit' => 'Connect',
+        'connected' => ':name login is on.',
+        'required' => 'Required',
+        'open_console' => 'Open :name developer page',
+        'steam_key' => 'Steam Web API key',
+        'steam_key_help' => 'The key is kept here, in the Steam card. Steam sign-in starts working as soon as it is saved, and the site uses the same key to read Steam nicknames and avatars.',
+        'steam_key_invalid' => 'A Steam Web API key is 32 letters and digits.',
+        'steam_needs_system' => 'Saving the Steam key needs access to site settings.',
+        'guide' => [
+            'steam' => [
+                '1' => 'Open the Steam API key page and sign in with any Steam account.',
+                '2' => 'Enter your site domain and agree to the terms.',
+                '3' => 'Copy the key and paste it below.',
+            ],
+            'oauth' => [
+                '1' => 'Open the :name developer page and create an application.',
+                '2' => 'Add both redirect URLs below to its allowed redirect / callback URLs.',
+                '3' => 'Copy the Client ID and Client secret and paste them below.',
+            ],
+            'telegram' => [
+                '1' => 'In @BotFather open your bot → Bot Settings → Login Widget / OAuth and add your domain.',
+                '2' => 'Add both redirect URLs below as allowed redirect URLs.',
+                '3' => 'Paste the bot ID (the digits before the colon in the bot token) and the client secret BotFather shows.',
+            ],
+            'discord' => [
+                '1' => 'Open the Discord developer portal and create an application.',
+                '2' => 'OAuth2 → Redirects: add both URLs below.',
+                '3' => 'Copy the Client ID and reset/copy the Client secret, then paste them below.',
+            ],
+        ],
+    ],
+
+    'hints' => [
+        'discord_bot' => 'Discord sign-in is working',
+        'discord_bot_text' => 'The same app can run a bot that hands out Discord roles and answers commands. All that is left is to connect it.',
+        'discord_bot_action' => 'Connect bot',
+    ],
 ];

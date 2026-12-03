@@ -1,0 +1,125 @@
+<?php
+
+return [
+    'title' => 'Przekierowania',
+    'description' => 'Strona została przeniesiona lub zmieniła nazwę? Przekieruj odwiedzających i wyszukiwarki ze starego adresu na nowy.',
+    'fields' => [
+        'status_code' => [
+            'label' => 'Na jak długo',
+            'temporary' => 'Tymczasowe',
+            'permanent' => 'Stałe',
+            'help' => 'Stałe informuje wyszukiwarki, że strona została przeniesiona na stałe, i przekazuje jej pozycję. Tymczasowe, gdy planujesz powrót do starego adresu.',
+        ],
+        'conditions_toggle' => 'Tylko w niektórych przypadkach (warunki)',
+        'from_url' => [
+            'label' => 'Stary adres',
+            'placeholder' => '/stara-strona',
+            'help' => 'Ścieżka, z której przekierować, np. /stara-strona. Po znaku ? plus oznacza spację; znak plus zapisz jako %2B.',
+        ],
+        'to_url' => [
+            'label' => 'Nowy adres',
+            'placeholder' => '/nowa-strona',
+            'help' => 'Ścieżka w tej witrynie lub pełny adres zewnętrzny',
+        ],
+        'conditions' => [
+            'label' => 'Warunki',
+        ],
+        'condition_type' => [
+            'label' => 'Typ',
+        ],
+        'condition_operator' => [
+            'label' => 'Operator',
+        ],
+        'condition_value' => [
+            'label' => 'Wartość',
+            'placeholder' => 'Wartość do porównania',
+        ],
+        'condition_name' => [
+            'label' => 'Nazwa',
+            'placeholder' => 'Nagłówek / cookie / parametr',
+        ],
+    ],
+    'condition_types' => [
+        'ip' => 'Adres IP',
+        'cookie' => 'Cookie',
+        'referer' => 'Referer',
+        'request_method' => 'Metoda HTTP',
+        'user_agent' => 'User agent',
+        'header' => 'Nagłówek HTTP',
+        'lang' => 'Język',
+        'query' => 'Parametr zapytania',
+    ],
+    'operators' => [
+        'equals' => 'Równa się',
+        'not_equals' => 'Nie równa się',
+        'contains' => 'Zawiera',
+        'not_contains' => 'Nie zawiera',
+    ],
+    'conditions' => [
+        'help' => 'Przekierowanie uruchamia się, gdy pasuje dowolna grupa. Każdy warunek wymaga wartości.',
+        'empty' => 'Brak warunków, więc przekierowanie uruchamia się zawsze.',
+        'group_title' => 'Wszystkie muszą pasować',
+        'always' => 'Zawsze',
+        'and' => 'i',
+        'or' => 'lub',
+        'groups' => 'Grupy: :count',
+    ],
+    'buttons' => [
+        'add' => 'Dodaj przekierowanie',
+        'edit' => 'Edytuj',
+        'delete' => 'Usuń',
+        'add_condition_group' => 'Dodaj grupę warunków',
+        'add_condition' => 'Dodaj warunek',
+        'remove_condition' => 'Usuń warunek',
+        'remove_group' => 'Usuń grupę',
+        'clear_cache' => 'Wyczyść pamięć podręczną',
+    ],
+    'messages' => [
+        'save_success' => 'Przekierowanie zapisane.',
+        'update_success' => 'Przekierowanie zaktualizowane.',
+        'delete_success' => 'Przekierowanie usunięte.',
+        'not_found' => 'Nie znaleziono przekierowania.',
+        'cache_cleared' => 'Pamięć podręczna przekierowań wyczyszczona.',
+        'from_url_required' => 'Podaj stary adres.',
+        'to_url_required' => 'Podaj nowy adres.',
+        'same_urls' => 'Stary i nowy adres nie mogą być takie same.',
+        'condition_incomplete' => 'Uzupełnij wartość dla każdego warunku lub usuń nieużywane wiersze.',
+        'condition_value_invalid' => '«:value» to nieprawidłowa wartość dla „:type”.',
+        'condition_contradiction' => '„:type” nie może być jednocześnie «:first» i «:second» w tej samej grupie.',
+    ],
+    'tabs' => [
+        'conditional' => 'Z warunkami',
+        'always' => 'Bezwarunkowe',
+        'issues' => 'Wymaga uwagi',
+    ],
+    'status' => [
+        'ok' => 'Aktywna',
+        'relative' => 'Ścieżka nie zaczyna się od korzenia',
+        'relative_help' => 'Adres jest porównywany dosłownie, więc ścieżka bez początkowego ukośnika nigdy nie zostanie dopasowana.',
+        'self' => 'Wskazuje na samą siebie',
+        'self_help' => 'Źródło i cel to ten sam adres, co powoduje zapętlenie w przeglądarce.',
+        'duplicate' => 'Nigdy nie działa',
+        'duplicate_help' => 'Wcześniejsza reguła dla tego samego adresu uruchamia się bezwarunkowo, więc ta nigdy nie zostanie osiągnięta.',
+        'loop' => 'Pętla przekierowań',
+        'loop_help' => 'Przejście do celu prowadzi z powrotem do tego adresu.',
+        'shadow' => 'Zastępuje stronę',
+        'shadow_help' => 'Pod tym adresem istnieje prawdziwa strona; przekierowanie zastępuje ją przy zwykłych odwiedzinach.',
+    ],
+    'empty' => [
+        'title' => 'Brak przekierowań',
+        'sub' => 'Przeniesiono lub zmieniono nazwę strony? Przekierowanie przenosi odwiedzających i wyszukiwarki ze starego adresu na nowy.',
+        'docs' => 'Jak działają przekierowania',
+    ],
+    'confirms' => [
+        'delete' => 'Czy na pewno chcesz usunąć to przekierowanie? Tej operacji nie można cofnąć.',
+    ],
+    'table' => [
+        'rule' => 'Reguła',
+        'conditions' => 'Warunki',
+        'status' => 'Status',
+    ],
+    'modal' => [
+        'create_title' => 'Utwórz przekierowanie',
+        'edit_title' => 'Edytuj przekierowanie',
+    ],
+];

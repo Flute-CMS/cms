@@ -1,4 +1,33 @@
-﻿.notifications {
+$notif-spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+.notifications {
+    &__more {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        height: 36px;
+        margin-top: var(--space-1);
+        border: 0;
+        border-radius: var(--radius-3);
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 13px;
+        font-weight: var(--weight-medium);
+        cursor: pointer;
+        transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard);
+
+        &:hover {
+            background: var(--popover-row-hover);
+            color: var(--foreground);
+        }
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: progress;
+        }
+    }
+
     &__container {
         width: 450px;
     }
@@ -11,12 +40,12 @@
             width: 450px;
         }
 
-        >header,
+        > header,
         .tabs-nav {
-            border-bottom: 1px solid var(--transp-1);
+            border-bottom: 1px solid var(--transp-05);
         }
 
-        >header {
+        > header {
             padding-bottom: 15px;
         }
 
@@ -35,55 +64,36 @@
 
     &__items {
         all: unset;
+        display: block;
         overflow: hidden;
-        border-radius: var(--border1);
-    }
-
-    &__skeleton {
-        display: flex;
-        gap: var(--space-md);
-        padding: var(--space-md);
-
-        &-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        &-content {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-xs);
-            flex: 1;
-        }
-
-        &-title {
-            height: 14px;
-            width: 60%;
-            border-radius: var(--space-2xs);
-        }
-
-        &-text {
-            height: 10px;
-            width: 80%;
-            border-radius: var(--space-2xs);
-            opacity: 0.6;
-        }
-
-        &-date {
-            height: 8px;
-            width: 30%;
-            border-radius: var(--space-2xs);
-            opacity: 0.4;
-            margin-top: var(--space-2xs);
-        }
     }
 
     &__empty {
-        @extend .text-center;
-        padding: var(--space-xl) var(--space-md);
-        color: var(--text-500);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 40px 16px;
+        color: var(--muted);
+        font-size: var(--text-sm);
+        text-align: center;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    &__empty-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    &__date {
+        margin: 0;
+        padding: 10px 8px 4px;
+        font-size: 12px;
+        font-weight: var(--weight-medium);
+        color: var(--muted);
     }
 }
 
@@ -93,226 +103,283 @@
 
 .notification-dropdown {
     position: fixed;
+    // Parked at the origin while closed: in flow it caused a page-wide horizontal scroll. The script sets left/top on open.
+    top: 0;
+    left: 0;
     width: 380px;
-    max-height: 480px;
-    background: var(--blurred-background);
-    backdrop-filter: blur(var(--blur-amount, 10px)) saturate(180%);
-    -webkit-backdrop-filter: blur(var(--blur-amount, 10px)) saturate(180%);
-    border: 1px solid var(--transp-1);
-    border-radius: var(--border1);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    // --notif-top is set by the script: never run past the bottom of a short window.
+    max-height: min(520px, calc(100dvh - var(--notif-top, 70px) - 12px));
+    background: var(--surface-overlay);
+    border-radius: var(--radius-5);
+    box-shadow: var(--shadow-popover);
     display: flex;
     flex-direction: column;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
+    transform: scale(0.98);
     transform-origin: top right;
-    transition: opacity 0.2s ease-out, visibility 0.2s ease-out, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+        opacity var(--duration-150) var(--ease-out),
+        transform var(--duration-150) var(--ease-out),
+        visibility 0s linear var(--duration-150);
     pointer-events: none;
+    overflow: hidden;
     z-index: 9999;
-
-    &[data-placement^="top"] {
-        transform-origin: bottom right;
-        transform: translateY(8px);
-    }
-
-    &[data-placement="bottom-start"],
-    &[data-placement="top-start"] {
-        transform-origin: top left;
-    }
-
-    &[data-placement="top-start"] {
-        transform-origin: bottom left;
-        transform: translateY(8px);
-    }
 
     &.is-open {
         opacity: 1;
         visibility: visible;
-        transform: translateY(0) scale(1);
+        transform: none;
         pointer-events: auto;
+        transition:
+            opacity var(--duration-150) var(--ease-out),
+            transform var(--duration-150) var(--ease-out),
+            visibility 0s;
     }
 
-    &__header {
-        @extend .flex-between;
-        padding: var(--space-md);
-        border-bottom: 1px solid var(--transp-1);
+    @media (prefers-reduced-motion: reduce) {
+        transform: none !important;
+    }
+
+    // Closed, the panel is only invisible: its loading skeletons would pulse forever.
+    &:not(.is-open) .skeleton {
+        animation-play-state: paused;
+    }
+
+    // The whole head→tabs→content→panel chain must be a flex column with
+    // min-height:0, otherwise the panel grows past the dropdown instead of scrolling.
+    &__head {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 10px 8px 4px 14px;
     }
 
     &__title {
-        font-size: var(--p);
-        font-weight: 600;
-        margin: 0;
+        flex: 1;
+        min-width: 0;
+        font-size: var(--text-sm);
+        font-weight: var(--weight-semibold);
+        color: var(--foreground);
     }
 
-    &__actions {
-        @extend .flex-row;
-        gap: var(--space-2xs);
-    }
-
-    &__action {
-        @extend .flex-center;
-        padding: var(--space-xs);
+    &__text-btn,
+    &__more-btn {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: var(--radius-3);
         background: transparent;
-        border: none;
-        color: var(--text-400);
+        color: var(--muted);
+        font: inherit;
+        font-size: 12px;
+        font-weight: var(--weight-medium);
         cursor: pointer;
-        border-radius: var(--border05);
-        @include transition(all);
-
-        svg {
-            font-size: 1.1rem;
-        }
+        transition: background-color var(--duration-150) var(--motion-ease-standard), color var(--duration-150) var(--motion-ease-standard);
 
         &:hover {
-            background: var(--transp-1);
-            color: var(--primary);
+            background: var(--popover-row-hover);
+            color: var(--foreground);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--shadow-focus);
+        }
+    }
+
+    &__more {
+        position: relative;
+    }
+
+    &__more-btn {
+        justify-content: center;
+        width: 28px;
+        padding: 0;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .notification-dropdown__more[open] > & {
+            background: var(--popover-row-hover);
+            color: var(--foreground);
+        }
+    }
+
+    &__more-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        z-index: 2;
+        min-width: 200px;
+        padding: 6px;
+        border-radius: var(--radius-5);
+        background: var(--surface-overlay);
+        box-shadow: var(--shadow-popover);
+        animation: notif-pop-in var(--duration-150) var(--ease-out);
+    }
+
+    &__more-item {
+        display: flex;
+        width: 100%;
+        min-height: 32px;
+        align-items: center;
+        padding: 0 8px;
+        border: 0;
+        border-radius: var(--radius-3);
+        background: transparent;
+        color: var(--foreground);
+        font: inherit;
+        font-size: var(--text-sm);
+        text-align: left;
+        gap: 10px;
+        cursor: pointer;
+
+        > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            color: var(--muted);
+        }
+
+        &:hover,
+        &:focus-visible {
+            outline: none;
+            background: var(--popover-row-hover);
         }
 
         &--danger:hover {
-            background: rgba(var(--error-rgb), 0.1);
-            color: var(--error);
-        }
+            color: var(--danger);
 
-        &--sound {
-            color: var(--accent);
-
-            &.is-muted {
-                color: var(--text-600);
-                opacity: 0.7;
-            }
-
-            &.is-muted:hover {
-                opacity: 1;
-                color: var(--text-400);
+            svg {
+                color: currentColor;
             }
         }
     }
 
-    &__mark-read {
-        @extend .flex-center;
-        padding: var(--space-xs);
-        background: transparent;
-        border: none;
-        color: var(--text-400);
-        cursor: pointer;
-        border-radius: var(--border05);
-        @include transition(all);
-
-        svg {
-            font-size: 1.1rem;
-        }
-
-        &:hover {
-            background: var(--transp-1);
-            color: var(--primary);
-        }
-    }
-
-    &__tabs {
-        @extend .flex-row;
-        border-bottom: 1px solid var(--transp-1);
-    }
-
-    &__tab {
-        @extend .flex-center;
-        flex: 1;
-        gap: var(--space-xs);
-        padding: var(--space-sm);
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid transparent;
-        color: var(--text-400);
-        font-size: var(--p-small);
-        font-weight: 500;
-        cursor: pointer;
-        @include transition(all);
-        margin-bottom: -1px;
-
-        &:hover {
-            color: var(--text-200);
-        }
-
-        &.active {
-            color: var(--text);
-            border-bottom-color: var(--primary);
-        }
-    }
-
-    &__badge {
-        @extend .flex-center;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 5px;
-        background: var(--transp-1);
-        border-radius: 9px;
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--text-400);
-
-        .active & {
-            background: var(--primary);
-            color: var(--primary-900);
-        }
-    }
-
-    &__content {
-        flex: 1;
-        overflow-y: auto;
-        max-height: 360px;
-    }
-
-    &__list {
-        overflow: hidden;
-        border-bottom-right-radius: var(--border1);
-        border-bottom-left-radius: var(--border1);
-    }
-
-    &__skeleton {
+    .tabs {
         display: flex;
-        gap: var(--space-sm);
-        padding: var(--space-md);
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
 
-        &-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            flex-shrink: 0;
+    .tabs__list-container {
+        flex: 0 0 auto;
+        padding: 0 8px;
+    }
+
+    .tabs__tab {
+        height: 36px;
+        padding-inline: 6px;
+        gap: 6px;
+        font-size: var(--text-sm);
+    }
+
+    // Counts are plain numbers next to the label; the runtime writes into the badge.
+    .tabs__tab .badge {
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        background: none;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: var(--weight-medium);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tabs__content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        margin: 0;
+    }
+
+    // Block, not flex: a flex container shrank the list below its content and nothing scrolled.
+    &__list {
+        display: block;
+        margin: 0;
+        padding: 6px;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--transp-2) transparent;
+
+        &::-webkit-scrollbar {
+            width: 6px;
         }
 
-        &-body {
-            @extend .flex-column;
-            gap: var(--space-xs);
-            flex: 1;
+        &::-webkit-scrollbar-thumb {
+            background: var(--transp-2);
+            border-radius: 100px;
         }
 
-        &-title {
-            height: 12px;
-            width: 50%;
-            border-radius: var(--space-2xs);
+        // display:block above would beat the UA [hidden] rule the kit relies on.
+        &[hidden] {
+            display: none;
         }
 
-        &-text {
-            height: 10px;
-            width: 70%;
-            border-radius: var(--space-2xs);
-            opacity: 0.5;
+        .notifications__empty {
+            animation: notif-fade-in var(--duration-200) var(--ease-out);
+        }
+
+        .notification-text {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        // Inbox = unread: a row read while the panel is open stays put (no list
+        // jumping under the reader) but steps back; it is gone on the next open.
+        &[data-notification-list='unread'] .notification-item {
+            transition:
+                background-color var(--duration-fast) var(--ease-out),
+                transform var(--duration-200) $notif-spring,
+                opacity var(--duration-300) var(--ease-out);
+
+            &.viewed:not(:hover) {
+                opacity: 0.55;
+            }
         }
     }
 
-    @include media(mobile) {
-        top: auto !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100%;
-        max-height: 70vh;
-        border-radius: var(--border1) var(--border1) 0 0;
-        transform: translateY(100%);
-        transform-origin: bottom center;
+    // Phones: the kit bottom sheet carries the panel (FluteSheet.present); only spacing is ours.
+    [data-sheet-slot] > & {
+        // The sheet body is the one scroller; a second one here would trap the gesture.
+        .notification-dropdown__list {
+            overflow: visible;
+            overscroll-behavior: auto;
+        }
 
-        &.is-open {
-            transform: translateY(0);
+        .notification-item {
+            min-height: 44px;
         }
     }
 }
@@ -321,94 +388,176 @@
     &-content {
         @extend .flex-column;
         flex: 1;
-        gap: var(--space-xs);
+        gap: 2px;
         min-width: 0;
     }
 
     &-item {
         position: relative;
         display: flex;
-        gap: var(--space-sm);
-        padding: var(--space-md);
-        border-bottom: 1px solid var(--transp-05);
-        @include transition(background-color);
-
-        &.unread {
-            background: var(--transp-05);
-        }
+        align-items: flex-start;
+        gap: 10px;
+        padding: 8px;
+        border-radius: var(--radius-3);
+        overflow: hidden;
+        // The script animates arrival and removal (Web Animations); a refreshed list must not replay.
+        transition:
+            background-color var(--duration-fast) var(--ease-out),
+            transform var(--duration-200) $notif-spring;
 
         &.hovered {
             cursor: pointer;
         }
 
         &:hover {
-            background-color: var(--transp-1);
+            background-color: var(--popover-row-hover);
 
-            .notification-delete {
+            [data-notification-delete] {
                 opacity: 1;
+                pointer-events: auto;
+            }
+
+            .notification-unread-indicator {
+                opacity: 0;
             }
         }
 
-        &:last-child {
-            border-bottom: none;
+        &:active {
+            transform: scale(0.995);
+        }
+
+        &.is-read-flash {
+            animation: notif-read-flash var(--duration-500) var(--ease-out);
         }
     }
 
     &-date {
-        font-size: var(--small);
-        color: var(--text-500);
-        line-height: 1.4;
+        flex-shrink: 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 20px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
     }
 
     &-text {
-        font-size: var(--small);
-        color: var(--text-300);
-        line-height: 1.4;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 18px;
+        overflow-wrap: anywhere;
 
         p {
             line-height: inherit;
             margin: 0;
-            font-size: var(--small);
+            font-size: inherit;
         }
-    }
-
-    &-unread-indicator {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background-color: var(--primary);
-        flex-shrink: 0;
     }
 
     &-header {
-        @extend .flex-between;
+        display: flex;
         align-items: flex-start;
-        gap: var(--space-sm);
+        gap: 6px;
+    }
 
-        h6 {
-            font-size: var(--p-small);
-            font-weight: 500;
-            margin: 0;
-            line-height: 1.3;
-            @extend .text-ellipsis;
+    &-heading {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    &-title {
+        flex: 1;
+        margin: 0;
+        min-width: 0;
+        overflow: hidden;
+        // h6 inherits the display face — too heavy for a dense list.
+        font-family: inherit;
+        font-size: var(--text-sm);
+        font-weight: var(--weight-regular);
+        line-height: 20px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+
+        .notification-dropdown__list & {
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .notification-item.unread & {
+            font-weight: var(--weight-medium);
+            color: var(--foreground);
         }
     }
 
-    &-name {
-        @extend .flex-column;
-        flex: 1;
-        min-width: 0;
-        gap: 2px;
+    // Fixed slot: the unread dot and the hover-only delete button share it, so
+    // revealing delete never shifts the layout.
+    &-meta {
+        position: relative;
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+    }
+
+    &-unread-indicator {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        margin: -3px 0 0 -3px;
+        border-radius: 50%;
+        background-color: var(--accent);
+        transition:
+            opacity var(--duration-200) var(--ease-out),
+            transform var(--duration-300) $notif-spring;
+
+        &.is-leaving {
+            opacity: 0;
+            transform: scale(0);
+        }
+    }
+
+    &-actor-avatar {
+        position: relative;
+        flex-shrink: 0;
+        line-height: 0;
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+        }
+
+        &.is-online::after {
+            content: '';
+            position: absolute;
+            right: -1px;
+            bottom: -1px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--success);
+            border: 2px solid var(--surface-overlay);
+        }
+    }
+
+    &-actor {
+        font-weight: var(--weight-semibold);
+        color: var(--foreground);
     }
 
     &-icon {
         @extend .flex-center;
-        width: 36px;
-        height: 36px;
-        background-color: var(--transp-1);
-        border-radius: 50%;
-        overflow: hidden;
+        width: 28px;
+        height: 20px;
         flex-shrink: 0;
+
+        &--round {
+            height: 28px;
+            overflow: hidden;
+            border-radius: var(--radius-full);
+        }
 
         img {
             width: 100%;
@@ -417,8 +566,9 @@
         }
 
         svg {
-            font-size: 18px;
-            color: var(--primary);
+            width: 16px;
+            height: 16px;
+            color: var(--muted);
         }
     }
 
@@ -426,268 +576,97 @@
         @extend .flex-row;
         flex-wrap: wrap;
         gap: var(--space-xs);
-        margin-top: var(--space-2xs);
-    }
+        margin-top: 6px;
 
-    &-btn {
-        @extend .flex-center;
-        gap: var(--space-2xs);
-        padding: var(--space-2xs) var(--space-sm);
-        font-size: var(--small);
-        font-weight: 500;
-        border-radius: var(--border05);
-        text-decoration: none;
-        @include transition(all);
-        cursor: pointer;
-
-        &--primary {
-            background: var(--primary);
-            color: var(--primary-900);
-
-            &:hover {
-                background: var(--primary-200);
-            }
-        }
-
-        &--secondary {
-            background: var(--transp-1);
-            color: var(--text-200);
-
-            &:hover {
-                background: var(--transp-2);
-            }
-        }
-
-        &--danger {
-            background: var(--error);
-            color: #fff;
-
-            &:hover {
-                opacity: 0.9;
-            }
-        }
-
-        &--success {
-            background: var(--success);
-            color: #fff;
-
-            &:hover {
-                opacity: 0.9;
-            }
-        }
-
-        &--outline {
-            background: transparent;
-            color: var(--text-300);
-            border: 1px solid var(--transp-2);
-
-            &:hover {
-                background: var(--transp-1);
-                border-color: var(--transp-3);
-            }
-        }
-
-&[type="button"] {
-            border: none;
-            outline: none;
-
-            &.notification-btn--outline {
-                border: 1px solid var(--transp-2);
-            }
+        .button {
+            height: 28px;
+            padding-inline: 10px;
+            font-size: 12px;
         }
     }
 
-    &-file {
-        margin-top: var(--space-2xs);
-    }
-
-    &-file-link {
-        @extend .flex-row, .align-center;
-        gap: var(--space-xs);
-        padding: var(--space-2xs) var(--space-sm);
-        background: var(--transp-1);
-        border-radius: var(--border05);
-        color: var(--primary);
-        font-size: var(--small);
-        text-decoration: none;
-        @include transition(all);
-
-        &:hover {
-            background: var(--transp-2);
-        }
-    }
-
-    &-delete {
+    &-item [data-notification-delete] {
         position: absolute;
-        top: 50%;
-        right: var(--space-sm);
-        transform: translateY(-50%);
-        @extend .flex-center;
-        width: 26px;
-        height: 26px;
-        background: var(--transp-1);
-        border: none;
-        border-radius: var(--border05);
-        color: var(--text-400);
-        cursor: pointer;
+        inset: 0;
+        width: 20px;
+        height: 20px;
+        min-width: 0;
+        padding: 0;
+        border-radius: var(--radius-3);
         opacity: 0;
-        @include transition(all);
+        pointer-events: none;
+        transition: opacity var(--duration-fast) var(--ease-out);
 
         svg {
-            font-size: 13px;
+            width: 14px;
+            height: 14px;
         }
 
         &:hover {
-            background: var(--error);
-            color: #fff;
+            --button-fg: var(--danger);
+        }
+    }
+
+    // Touch has no hover: a read item has no unread dot in that corner, so the delete button takes it.
+    @media (hover: none) {
+        &-item:not(:has(.notification-unread-indicator)) [data-notification-delete] {
+            opacity: 1;
+            pointer-events: auto;
         }
     }
 }
 
-.notification-popups {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 9998;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 8px;
-    pointer-events: none;
-    max-height: 80vh;
-    overflow: visible;
-
-    @include media(mobile) {
-        bottom: 12px;
-        left: 12px;
-        right: 12px;
-    }
-}
-
-.notification-popup {
-    pointer-events: auto;
+.notif-skeleton {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    width: 340px;
-    max-width: 100%;
-    padding: 14px 16px;
-    background: var(--blurred-background);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid var(--transp-1);
-    border-radius: 12px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
-    cursor: pointer;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    overflow: hidden;
-
-    &.is-visible {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    &.is-hiding {
-        opacity: 0;
-        transform: translateY(8px);
-        transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    @include media(mobile) {
-        width: 100%;
-    }
+    gap: 10px;
+    padding: 8px;
 
     &__icon {
-        @extend .flex-center;
-        width: 34px;
-        height: 34px;
-        background: var(--transp-1);
-        border-radius: 10px;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-full);
         flex-shrink: 0;
-        overflow: hidden;
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 10px;
-        }
-
-        svg {
-            width: 17px;
-            height: 17px;
-            color: var(--primary);
-        }
     }
 
     &__body {
+        @extend .flex-column;
+        gap: 8px;
         flex: 1;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    &__title {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text);
-        line-height: 1.3;
-        @extend .text-ellipsis;
-    }
-
-    &__close {
-        @extend .flex-center;
-        width: 20px;
-        height: 20px;
-        flex-shrink: 0;
-        background: transparent;
-        border: none;
-        color: var(--text-400);
-        cursor: pointer;
-        border-radius: 6px;
-        @include transition(all);
-        opacity: 0;
-
-        .notification-popup:hover & {
-            opacity: 1;
-        }
-
-        &:hover {
-            background: var(--transp-2);
-            color: var(--text);
-        }
-    }
-
-    &__text {
-        font-size: 12px;
-        color: var(--text-300);
-        line-height: 1.4;
-        margin: 0;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    &__progress {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: var(--primary);
-        border-radius: 0 0 12px 12px;
-        transform-origin: left;
-        animation: popup-progress 6s linear forwards;
+        padding-top: 4px;
     }
 }
 
-@keyframes popup-progress {
-    from { transform: scaleX(1); }
-    to { transform: scaleX(0); }
+// New arrivals pop up as kit toasts (notifications-surfaces.js): up to three lines, the full text is in the list.
+.toast--notification .toast__description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: normal;
+}
+
+@keyframes notif-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes notif-pop-in {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+}
+
+@keyframes notif-read-flash {
+    0% {
+        background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    100% {
+        background-color: transparent;
+    }
 }
 
 .dropdown-backdrop {
@@ -697,13 +676,18 @@
         display: block;
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.5);
+        background: var(--backdrop);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
         z-index: 499;
         opacity: 0;
-        transition: opacity 0.2s ease;
+        // A fading-out backdrop must not swallow the tap that follows.
+        pointer-events: none;
+        transition: opacity var(--transition) var(--motion-ease-standard);
 
         &.is-visible {
             opacity: 1;
+            pointer-events: auto;
         }
     }
 }

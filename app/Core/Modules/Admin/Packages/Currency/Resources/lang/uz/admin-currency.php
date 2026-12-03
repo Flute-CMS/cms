@@ -10,7 +10,16 @@ return [
         'actions' => 'Amallar',
         'actions_description' => 'Valyuta ustidagi amallar',
     ],
-
+    'stats' => [
+        'total' => 'Jami valyutalar',
+        'auto' => 'Avtomatik kurs',
+        'manual' => 'Qo\'lda kiritilgan kurs',
+    ],
+    'tabs' => [
+        'all' => 'Barchasi',
+        'auto' => 'Avtomatik',
+        'manual' => 'Qo\'lda',
+    ],
     'fields' => [
         'name' => [
             'label' => 'Nomi',
@@ -20,21 +29,56 @@ return [
             'label' => 'Kodi',
             'placeholder' => 'Valyuta kodini kiriting',
             'help' => 'Noyob valyuta kodi (masalan: USD, EUR, RUB)',
+            'invalid' => 'Valyuta kodi uchta lotin harfidan iborat, masalan USD.',
+            'popover' => 'ISO 4217 bo\'yicha uch harfli kod. To\'lov shlyuzi integratsiyasi va avtomatik kurs olish uchun ishlatiladi.',
+        ],
+        'gateways' => [
+            'label' => 'To\'lov usullari',
+            'help' => 'O\'yinchilar ushbu valyutada qayerda to\'lashlari mumkin. Bo\'sh bo\'lsa, valyuta hisobni to\'ldirish sahifasida ko\'rinmaydi.',
         ],
         'minimum_value' => [
             'label' => 'Minimal Miqdor',
             'placeholder' => 'Minimal miqdorni kiriting',
             'help' => 'Ushbu valyuta uchun minimal toʻldirish miqdori',
+            'popover' => 'Foydalanuvchilar ushbu summadan kamroq to\'ldira olmaydi. Cheklov kerak bo\'lmasa, 0 qilib qo\'ying.',
         ],
         'rate' => [
             'label' => 'Kurs',
+            'column' => ':unit ga nisbatan kurs',
             'placeholder' => 'Valyuta kursini kiriting',
             'help' => 'Asosiy valyutaga nisbatan kurs',
+            'current' => 'Hozir 1 :code = :rate :unit · 100 :unit turadigan mahsulot :price :code turadi. Kursni o\'zgartirish allaqachon hisoblangan balanslarga ta\'sir qilmaydi.',
+            'pair' => '1 :code = :rate :unit',
+            'no_code' => 'birlik',
+            'help_auto' => 'Kurs avtomatik yangilanadi. Qo\'lda kiritilgan qiymat keyingi yangilanishda o\'chiriladi.',
+            'popover' => 'Ushbu valyutaning 1 birligi sayt balansining nechta birligini sotib oladi.',
+        ],
+        'rate_mode' => [
+            'label' => 'Kurs',
+            'popover' => 'O\'zingiz kiritgan kurs o\'zgartirmaguningizcha saqlanadi. Bozor kursi har soatda o\'zi yangilanadi.',
+            'manual' => 'Men o\'rnatdim',
+            'auto' => 'Bozor kursi',
+        ],
+        'auto_rate' => [
+            'badge' => 'avto',
+        ],
+        'anchor' => [
+            'badge' => 'tayanch',
+            'hint' => 'Avtomatik kurslar ushbu valyutadan hisoblanadi: unda qo\'lda kiritilgan kurs bor va u eng past ko\'rsatkichdir.',
+            'help' => 'Tayanch valyuta: :code (1 :code = :rate :unit).',
+            'help_none' => 'Qo\'lda kiritilgan kursi bo\'lgan kamida bitta valyuta qo\'shing. Avtomatik kurslar shundan hisoblanadi.',
+        ],
+        'rate_markup' => [
+            'label' => 'Kurs ustamasi',
+            'placeholder' => '0',
+            'help' => 'O\'yinchi bozor kursiga nisbatan shuncha foiz kamroq :unit oladi. 0 = ustama yo\'q.',
+            'popover' => 'Masalan, bozorda 1 USD = 90 :unit; 5% ustama bilan o\'yinchi 85.71 :unit oladi.',
         ],
         'preset_amounts' => [
             'label' => 'Tez summalar',
             'placeholder' => '100, 500, 1000, 5000',
             'help' => 'Toʻldirish sahifasida tez tanlash uchun oldindan belgilangan summalar (vergul bilan ajratilgan)',
+            'popover' => 'Ushbu summalar hisobni to\'ldirish sahifasida tez tanlash tugmalari sifatida ko\'rsatiladi. Kerak bo\'lmasa, bo\'sh qoldiring.',
         ],
         'enabled' => [
             'label' => 'Faol',
@@ -43,13 +87,11 @@ return [
         'created_at' => 'Yaratilgan Sana',
         'updated_at' => 'Yangilangan Sana',
     ],
-
     'status' => [
         'active' => 'Faol',
         'inactive' => 'Nofaol',
         'default' => 'Asosiy',
     ],
-
     'buttons' => [
         'add' => 'Valyuta Qoʻshish',
         'save' => 'Saqlash',
@@ -58,20 +100,46 @@ return [
         'edit' => 'Tahrirlash',
         'actions' => 'Amallar',
         'update_rates' => 'Kurslarni Yangilash',
+        'update_rates_hint' => 'Bozor kursidagi valyutalar open.er-api.com dan yangi kurs oladi. O\'zingiz o\'rnatgan kurslar o\'zgartirilmaydi.',
     ],
-
     'messages' => [
         'currency_not_found' => 'Valyuta topilmadi.',
+        'currency_in_use' => 'Bu valyuta boʻyicha hisoblar bor, uni oʻchirib boʻlmaydi. Oʻrniga toʻlov shlyuzlarini ajrating.',
         'save_success' => 'Valyuta muvaffaqiyatli saqlandi.',
+        'code_exists' => 'Bu valyuta allaqachon mavjud.',
         'delete_success' => 'Valyuta muvaffaqiyatli oʻchirildi.',
         'update_rates_success' => 'Valyuta kurslari muvaffaqiyatli yangilandi.',
         'default_currency_delete' => 'Asosiy valyutani oʻchirib boʻlmaydi.',
+        'no_permission' => [
+            'manage' => 'Sizda valyutalarni boshqarishga ruxsat yo\'q.',
+            'delete' => 'Sizda valyutalarni o\'chirishga ruxsat yo\'q.',
+        ],
+        'invalid_payment_gateways' => 'Tanlangan bir yoki bir nechta to\'lov shlyuzi noto\'g\'ri.',
+        'no_auto_currencies' => 'Avtomatik kursi yoqilgan valyutalar yo\'q.',
+        'rates_fetch_error' => 'Valyuta kurslarini olishda xatolik. API mavjudligini tekshiring.',
+        'code_invoiced' => 'Hisob-fakturalar allaqachon ushbu valyutadan foydalanadi, shuning uchun uning kodi o\'zgartirilmaydi.',
+        'anchor_changed' => 'Bozor kurslari endi :code dan hisoblanadi.',
+        'rates_updated' => ':count ta valyuta uchun kurslar yangilandi.',
         'no_permission.manage' => 'Valyutalarni boshqarish uchun ruxsatingiz yoʻq.',
         'no_permission.delete' => 'Valyutalarni oʻchirish uchun ruxsatingiz yoʻq.',
     ],
-
+    'empty' => [
+        'title' => 'Hozircha valyutalar yo\'q',
+        'sub' => 'O\'yinchilar to\'laydigan valyutani qo\'shing (masalan, USD) va 1 birlik nechta :unit sotib olishini belgilang.',
+    ],
+    'setup' => [
+        'unbound_title' => 'O\'yinchilar hozir hisobni to\'ldira olmaydi',
+        'unbound_text' => 'Hech qanday valyuta yoqilgan to\'lov usuliga bog\'lanmagan. Usulni oching va uning valyutalarini tanlang.',
+        'bind' => 'Valyutalarni bog\'lash',
+        'first_title' => 'Hisobni to\'ldirish oynasida to\'lov usullari yo\'q',
+        'first_text' => 'Valyuta tanlash o\'chirilgan, shuning uchun oyna faqat :code ni ko\'rsatadi va :code da to\'lov usullari yo\'q. Tanlashni yoqing yoki :code ga usul bog\'lang.',
+        'first_button' => 'Tanlashni yoqish',
+        'no_anchor_title' => 'Bozor kurslarida hisoblash uchun hech narsa yo\'q',
+        'no_anchor' => 'Barcha kurslar bozorga ergashadi. Bitta valyutaga qat\'iy kurs bering, qolganlari shundan hisoblanadi.',
+    ],
     'confirms' => [
         'delete_currency' => 'Ushbu valyutani oʻchirishga ishonchingiz komilmi? Bu amalni bekor qilib boʻlmaydi.',
         'set_default' => 'Ushbu valyutani asosiy qilib belgilashga ishonchingiz komilmi? Barcha kurslar qayta hisoblanadi.',
+        'update_rates' => 'Avtomatik kursi yoqilgan barcha valyutalar uchun kurslar yangilansinmi?',
     ],
 ];

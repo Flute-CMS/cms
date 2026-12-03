@@ -1,52 +1,82 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Update\Services;
 
-use Flute\Core\Markdown\Parser;
-use Flute\Core\ModulesManager\ModuleManager;
-use Flute\Core\Theme\ThemeManager;
-use Flute\Core\Update\Services\Concerns\HandlesChannelCatalog;
-use Flute\Core\Update\Services\Concerns\HandlesUpdateDownload;
-use Flute\Core\Update\Services\Concerns\HandlesUpdateFetching;
-use Flute\Core\Update\Services\Concerns\HandlesUpdateInventory;
-use Flute\Core\Update\Services\Concerns\HandlesUpdateMockData;
+use Flute\Core\App;
+use Flute\Core\Update\Runner\LocalFeed;
+use Flute\Core\Update\Runner\PlatformFeed;
 
 class UpdateService
 {
-    use HandlesChannelCatalog;
-    use HandlesUpdateDownload;
-    use HandlesUpdateFetching;
-    use HandlesUpdateInventory;
-    use HandlesUpdateMockData;
-
     private const CACHE_KEY = 'flute_updates';
-    private const CACHE_DURATION = 1440;
-
-    private const TRUSTED_FLUTE_DOWNLOAD_HOSTS = [
-        'flute-cms.com',
-        'api.flute-cms.com',
-        'market.flute-cms.com',
-        'mirror.flute-cms.com',
-    ];
-
-    protected ModuleManager $moduleManager;
-    protected ThemeManager $themeManager;
-    protected bool $useMockData = false;
 
     /**
      * Selected update channel: stable|early
      */
     protected string $channel = 'stable';
 
-    protected Parser $markdownParser;
+    public function setChannel(string $channel): void
+    {
+        $this->channel = in_array($channel, ['stable', 'early'], true) ? $channel : 'stable';
+    }
 
-    public function __construct(
-        ModuleManager $moduleManager,
-        ThemeManager $themeManager,
-        ?Parser $markdownParser = null,
-    ) {
-        $this->moduleManager = $moduleManager;
-        $this->themeManager = $themeManager;
-        $this->markdownParser = $markdownParser ?? new Parser();
+    public function getChannel(): string
+    {
+        return $this->channel;
+    }
+
+    /**
+     * The engine release waiting to install, from what the feed already knows: this is read on every admin render.
+     * Modules and themes are in the update center's UpdateListQuery.
+     *
+     * @return array{cms?: array<string, mixed>}
+     */
+    public function getAvailableUpdates(): array
+    {
+        $offer = app(PlatformFeed::class)->known($this->channel);
+        if ($offer !== null) {
+            return ['cms' => [
+                'version' => $offer['version'],
+                'current_version' => App::VERSION,
+                'release_date' => $offer['released_at'] ?? null,
+                'size' => $offer['sidecar']['size'],
+                'changelog_html' => markdown()->parse((string) ( $offer['changelog_md'] ?? '' )),
+            ]];
+        }
+
+        $release = LocalFeed::configured(\BASE_PATH)->latestFor($this->channel, App::VERSION);
+
+        return $release === null ? [] : ['cms' => ['version' => $release->version, 'current_version' => App::VERSION]];
+    }
+
+    /**
+     * Last update check on this channel.
+     *
+     * @return array{at: int, ok: bool, error: ?string}|null
+     */
+    public function lastCheck(): ?array
+    {
+        $meta = cache()->get(self::CACHE_KEY . '_checked_' . $this->channel);
+
+        if (!is_array($meta) || !is_int($meta['at'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'at' => $meta['at'],
+            'ok' => ( $meta['ok'] ?? false ) === true,
+            'error' => is_string($meta['error'] ?? null) ? $meta['error'] : null,
+        ];
+    }
+
+    public function rememberCheck(bool $ok, ?string $error = null): void
+    {
+        cache()->set(
+            self::CACHE_KEY . '_checked_' . $this->channel,
+            ['at' => time(), 'ok' => $ok, 'error' => $error === null ? null : mb_substr($error, 0, 200)],
+            30 * 86400,
+        );
     }
 }

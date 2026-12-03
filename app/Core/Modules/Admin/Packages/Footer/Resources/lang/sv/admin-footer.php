@@ -40,7 +40,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ikon',
-                    'placeholder' => 'Ange ikon (t.ex. ph.regular.home)',
+                    'placeholder' => 'Ange ikon (t.ex. sl.linear.home)',
                     'help' => 'Ikonidentifierare (valfritt)',
                 ],
                 'url' => [
@@ -65,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ikon',
-                    'placeholder' => 'Ange ikon (t.ex. ph.regular.discord-logo)',
-                    'help' => 'Ikonidentifierare, t.ex. "ph.bold.discord-logo-bold"',
+                    'placeholder' => 'Ange ikon (t.ex. si.brands.discord)',
+                    'help' => 'Ikonidentifierare, t.ex. "si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -81,6 +81,8 @@ return [
         'delete_social' => 'Är du säker på att du vill ta bort detta sociala nätverk?',
     ],
     'messages' => [
+        'url_invalid' => 'En länk börjar med /, # eller https://',
+        'url_required' => 'En länk krävs',
         'invalid_sort_data' => 'Ogiltig sorteringsdata.',
         'item_created' => 'Sidfotsobjekt skapat framgångsrikt.',
         'item_updated' => 'Sidfotsobjekt uppdaterat framgångsrikt.',
@@ -90,5 +92,26 @@ return [
         'social_updated' => 'Socialt nätverk uppdaterat framgångsrikt.',
         'social_deleted' => 'Socialt nätverk borttaget framgångsrikt.',
         'social_not_found' => 'Socialt nätverk hittades inte.',
+        'item_has_children' => 'Det går inte att ta bort sidfotsobjektet eftersom det har underordnade element.',
+    ],
+    'empty' => [
+        'title' => 'Inga sidfotsobjekt',
+        'sub' => 'Skapa objekt som visas i webbplatsens sidfot',
+        'socials' => [
+            'title' => 'Inga sociala länkar',
+            'sub' => 'Lägg till länkar till dina sociala nätverk',
+        ],
+    ],
+    'position' => 'Ordning',
+    'nothing_selected' => 'Inget valt.',
+    'items_tab' => 'Huvudobjekt',
+    'socials_tab' => 'Sociala nätverk',
+    'add_item' => 'Lägg till objekt',
+    'add_social' => 'Lägg till social',
+    'reorder_note_title' => 'Dra för att ändra ordning',
+    'reorder_note_text' => 'Dra objekt i handtaget för att ändra ordningen, eller släpp ett på ett annat för att nästla det (upp till två nivåer). Ändringarna sparas automatiskt.',
+    'tree_empty' => 'Inga sidfotsobjekt ännu. Använd "Lägg till objekt" för att skapa ett.',
+    'preview' => [
+        'title' => 'Förhandsgranskning av sidfot',
     ],
 ];

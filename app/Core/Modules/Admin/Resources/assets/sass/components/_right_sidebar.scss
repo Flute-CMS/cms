@@ -12,21 +12,21 @@
         display: flex;
 
         .right_sidebar__overlay {
-            animation: rightSidebarfadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: rightSidebarfadeIn var(--dur-4) var(--ease-out);
         }
 
         .right_sidebar__container {
-            animation: rightSidebarslideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: rightSidebarslideIn var(--dur-5) var(--ease-out);
         }
     }
 
     &[aria-hidden="true"] {
         .right_sidebar__overlay {
-            animation: rightSidebarfadeOut 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: rightSidebarfadeOut var(--dur-3) var(--ease-out);
         }
 
         .right_sidebar__container {
-            animation: rightSidebarslideOut 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: rightSidebarslideOut var(--dur-4) var(--ease-out);
         }
     }
 
@@ -38,8 +38,8 @@
         bottom: 0;
         background: linear-gradient(
             90deg,
-            rgba(0, 0, 0, 0.15) 0%,
-            rgba(0, 0, 0, 0.5) 100%
+            rgba(var(--shadow-ink-rgb), 0.15) 0%,
+            rgba(var(--shadow-ink-rgb), 0.5) 100%
         );
         inset: 0;
     }
@@ -52,7 +52,7 @@
         box-sizing: border-box;
         background-color: var(--background);
         border-left: 1px solid var(--transp-1);
-        box-shadow: -1px 0 40px rgba(0, 0, 0, 0.15);
+        box-shadow: -1px 0 40px rgba(var(--shadow-ink-rgb), 0.15);
         position: relative;
 
         @include media(pc) {
@@ -65,9 +65,13 @@
         }
 
         @include media(mobile) {
+            // Beats the per-screen width carried by $containerClass on the drawer.
             width: 100% !important;
-            height: 100vh;
+            // dvh, not vh: the mobile address bar would push the footer off screen.
+            height: 100dvh;
+            max-width: 100%;
             border-radius: 0;
+            border-left: none;
         }
 
         &:focus {
@@ -88,7 +92,7 @@
     &__title {
         margin: 0;
         font-size: 1.125rem;
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         line-height: 1.4;
     }
 
@@ -101,10 +105,10 @@
         width: 32px;
         height: 32px;
         color: var(--text-400);
-        transition: color 0.15s ease, background-color 0.15s ease;
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
         border-radius: var(--border05);
         cursor: pointer;
-        line-height: 1;
+        line-height: var(--leading-none);
         flex-shrink: 0;
 
         &:hover {
@@ -118,7 +122,7 @@
         }
 
         &:focus-visible {
-            outline: 2px solid var(--accent);
+            outline: 2px solid var(--ui-color-focus-ring);
             outline-offset: 2px;
         }
     }
@@ -156,7 +160,7 @@
         background-color: var(--transp-1);
         min-width: 300px;
         min-height: 40px;
-        border-radius: 0.5rem;
+        border-radius: var(--fui-radius-sm);
     }
 
     &__content-loading-box-large {
@@ -201,6 +205,60 @@
 
     to {
         transform: translateX(450px);
+    }
+}
+
+// Full-width drawer: the 450px slide would start partly on screen between
+// 450px and 767px, so swap to a percentage travel there.
+@keyframes rightSidebarSlideInFull {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes rightSidebarSlideOutFull {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (max-width: 767px) {
+    .right_sidebar.is-open .right_sidebar__container {
+        animation-name: rightSidebarSlideInFull;
+    }
+
+    .right_sidebar[aria-hidden="true"] .right_sidebar__container {
+        animation-name: rightSidebarSlideOutFull;
+    }
+}
+
+@media (max-width: 640px) {
+    .right_sidebar__header,
+    .right_sidebar__content,
+    .right_sidebar__footer {
+        padding-inline: var(--space-md);
+    }
+
+    .right_sidebar__footer {
+        flex-wrap: wrap;
+        padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));
+
+        > * {
+            flex: 1 1 140px;
+        }
+    }
+
+    .right_sidebar__content-loading-box,
+    .right_sidebar__content-loading-box-large {
+        min-width: 0;
     }
 }
 

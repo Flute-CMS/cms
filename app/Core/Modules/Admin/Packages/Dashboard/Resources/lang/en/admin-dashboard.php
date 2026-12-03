@@ -105,40 +105,19 @@ return [
     ],
 
     'attention' => [
-        'updates' => ':count update(s) available',
-        'debug' => 'Debug mode is enabled',
-        'cron' => 'Server auto-refresh is not running',
-        'performance' => ':count optimization(s) recommended',
-        'permissions' => ':count directory(s) not writable — fix permissions!',
-    ],
-
-    'checklist' => [
-        'items' => [
-            'logo' => [
-                'title' => 'Upload your logo',
-                'desc' => 'Replace the default logo with your brand',
-            ],
-            'smtp' => [
-                'title' => 'Configure email',
-                'desc' => 'SMTP for notifications and password resets',
-            ],
-            'social' => [
-                'title' => 'Add social login',
-                'desc' => 'Steam, Discord or other auth providers',
-            ],
-            'server' => [
-                'title' => 'Add a game server',
-                'desc' => 'Stats, online status and server monitoring',
-            ],
-            'currency' => [
-                'title' => 'Add a currency',
-                'desc' => 'Required before setting up payment gateways',
-            ],
-            'payment' => [
-                'title' => 'Set up payments',
-                'desc' => 'Accept donations and purchases',
-            ],
-        ],
+        'domain_moved' => 'The site\'s domain on the platform is now :domain. Change the site address in settings and paid modules will download again. Until :date they keep working as before.',
+        'domain_mismatch' => 'The site runs on :host, but the platform lists the domain :domain. Check the site address in settings or the domain in your account.',
+        'errors' => ':count unresolved error on the site|:count unresolved errors on the site',
+        'servers_offline' => ':count server is not responding|:count servers are not responding',
+        'chargebacks' => ':count open chargeback, the buyer cannot spend|:count open chargebacks, the buyers cannot spend',
+        'updates' => ':count update available|:count updates available',
+        'debug' => 'Debug mode is on. Turn it off on a live site',
+        'cron' => 'Background jobs have not run for over 5 minutes',
+        'performance' => ':count speed-up recommended|:count speed-ups recommended',
+        'permissions' => 'The site cannot write to :count folder|The site cannot write to :count folders',
+        'disk' => 'Low disk space: :count MB free. Clear the cache',
+        'translations' => ':count text is waiting for translation|:count texts are waiting for translation',
+        'payment_events' => ':count payment notification was not processed|:count payment notifications were not processed',
     ],
 
     'onboarding' => [
@@ -151,7 +130,7 @@ return [
         ],
         'sidebar' => [
             'title' => 'Navigation',
-            'text' => 'The sidebar is your main navigation. All sections — servers, modules, themes, users — are accessible from here.',
+            'text' => 'The sidebar is your main navigation. All sections (servers, modules, themes, users) are here.',
         ],
         'search' => [
             'title' => 'Quick Search',
@@ -159,7 +138,7 @@ return [
         ],
         'settings' => [
             'title' => 'Settings',
-            'text' => 'Site name, mail, auth providers, localization — all general settings are grouped here.',
+            'text' => 'Site name, mail, sign-in providers, languages: all general settings are grouped here.',
         ],
         'servers' => [
             'title' => 'Servers',
@@ -167,7 +146,7 @@ return [
         ],
         'marketplace' => [
             'title' => 'Marketplace',
-            'text' => 'Install modules and themes from the marketplace in one click — extend functionality without code.',
+            'text' => 'Install modules and themes from the marketplace in one click and add features without code.',
         ],
         'checklist' => [
             'title' => 'Setup Checklist',
@@ -198,5 +177,20 @@ return [
         'step3_title' => 'Add to php.ini',
         'step4_title' => 'Restart PHP',
         'step5_title' => 'Verify',
+    ],
+    'analytics' => [
+        'title' => 'Analytics',
+        'description' => 'Sales, players and servers over one period, with comparison and export to a spreadsheet.',
+        'aggregate' => [
+            'sum' => 'Total for the period',
+            'avg' => 'Average for the period',
+            'max' => 'Peak for the period',
+        ],
+        'all' => 'All analytics',
+        'previous' => 'Previous period',
+        'compare' => 'Compare with the previous period',
+        'export' => 'Download CSV',
+        'empty_title' => 'No charts yet',
+        'empty_text' => 'Charts of the sections you have access to will appear here.',
     ],
 ];

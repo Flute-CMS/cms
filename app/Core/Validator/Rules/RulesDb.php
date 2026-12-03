@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
 use Flute\Core\Validator\FluteValidator;
@@ -7,13 +9,24 @@ use InvalidArgumentException;
 
 trait RulesDb
 {
-    public static function unique(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function unique(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $table = $parameters[0];
         static::validateIdentifier($table);
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (null === $value || $value === '') {
+                continue;
+            }
+
+            if (!is_scalar($value)) {
+                $validator->addError($attribute, $rule);
+
                 continue;
             }
 
@@ -38,12 +51,15 @@ trait RulesDb
         }
     }
 
-    public static function exists(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function exists(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         if (count($parameters) < 2) {
-            throw new InvalidArgumentException(
-                "Правило 'exists' требует как минимум два параметра: таблица и столбец.",
-            );
+            throw new InvalidArgumentException("The 'exists' rule needs a table and a column.");
         }
 
         $table = $parameters[0];
@@ -57,6 +73,12 @@ trait RulesDb
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (is_null($value) || $value === '') {
+                continue;
+            }
+
+            if (!is_scalar($value)) {
+                $validator->addError($attribute, $rule, [':table' => $table, ':column' => $column]);
+
                 continue;
             }
 

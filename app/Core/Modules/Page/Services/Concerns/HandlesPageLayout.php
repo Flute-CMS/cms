@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services\Concerns;
 
 use Flute\Core\Database\Entities\Page;
@@ -88,9 +90,9 @@ trait HandlesPageLayout
         if (!$page) {
             $page = new Page();
             $page->setRoute($path);
-            $page->setTitle(config('app.name'));
-            $page->setDescription(config('app.description'));
-            $page->setKeywords(config('app.keywords'));
+            $page->setTitle(transConfig('app.name'));
+            $page->setDescription(transConfig('app.description'));
+            $page->setKeywords(transConfig('app.keywords'));
             $page->setRobots(config('app.robots'));
             $page->setOgImage(config('app.og_image'));
         }
@@ -104,7 +106,7 @@ trait HandlesPageLayout
         if (!$page) {
             $page = new Page();
             $page->setRoute($path);
-            $page->setTitle(config('app.name'));
+            $page->setTitle(transConfig('app.name'));
         }
 
         $page->removeAllBlocks();
@@ -183,8 +185,10 @@ trait HandlesPageLayout
     {
         $page = new Page();
         $page->setRoute($route);
-        $page->setTitle($parameters['title'] ?? config('app.name'));
-        $page->setDescription($parameters['description'] ?? config('app.description'));
+        $page->setTitle(is_string($parameters['title'] ?? null) ? $parameters['title'] : transConfig('app.name'));
+        $page->setDescription(
+            is_string($parameters['description'] ?? null) ? $parameters['description'] : transConfig('app.description'),
+        );
         $page->setKeywords($parameters['keywords'] ?? null);
         $page->setRobots($parameters['robots'] ?? null);
         $page->setOgImage($parameters['og_image'] ?? null);
@@ -219,7 +223,7 @@ trait HandlesPageLayout
         }
     }
 
-    public function save()
+    public function save(): void
     {
         if (!$this->currentPage) {
             throw new RuntimeException('No current page to update.');

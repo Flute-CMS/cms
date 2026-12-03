@@ -1,0 +1,28 @@
+// Out-ranks the nav-style rules (sidebar, pill-full) that make the header sticky.
+.flute_header[data-header-sticky='off'],
+html[data-nav-style] .flute_header[data-header-sticky='off'] {
+    position: static;
+}
+
+// Top and scrolled looks are the bar's own (header/_base.scss, data-nav-scrolled).
+.flute_header[data-header-transparent='on'] .navbar {
+    margin-bottom: 0;
+}
+
+// A full-width first block with a picture runs it up under the bar (an inset card keeps its own top edge);
+// 56px covers the bar at every width, the overshoot sits above the page.
+// "First" = no block before it in its group.
+html:not([data-nav-style='sidebar']) .flute_header[data-header-transparent='on'] {
+    ~ main > * > .fs[data-fs-block][data-width='full'][data-media='background']:not(.fs[data-fs-block] ~ *) > [data-fs-slot='media'] {
+        top: -56px;
+    }
+
+    // A scrim keeps the menu readable over a picture; the scrolled glass replaces it.
+    .navbar {
+        background-image: linear-gradient(color-mix(in srgb, var(--background) 72%, transparent), transparent);
+    }
+}
+
+html[data-nav-scrolled='true'] .flute_header[data-header-transparent='on'] .navbar {
+    background-image: none;
+}

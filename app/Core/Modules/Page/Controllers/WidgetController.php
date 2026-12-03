@@ -1,21 +1,34 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Controllers;
 
-use Exception;
 use Flute\Core\Database\Entities\PageBlock;
+use Flute\Core\Modules\Page\Controllers\Concerns\HandlesLayoutRequests;
+use Flute\Core\Modules\Page\Controllers\Concerns\HandlesWidgetRendering;
 use Flute\Core\Modules\Page\Services\PageManager;
 use Flute\Core\Modules\Page\Services\WidgetManager;
-use Flute\Core\Modules\Page\Services\WidgetRenderTiming;
 use Flute\Core\Modules\Page\Widgets\Contracts\WidgetInterface;
+use Flute\Core\Router\Annotations\Delete;
+use Flute\Core\Router\Annotations\Middleware;
+use Flute\Core\Router\Annotations\Post;
+use Flute\Core\Router\Annotations\Route;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Validator\FluteValidator;
 use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
+#[Route('api/pages/')]
+#[Middleware(['can:admin.pages', 'csrf'])]
 class WidgetController extends BaseController
 {
+    use HandlesLayoutRequests;
+    use HandlesWidgetRendering;
+
     protected FluteValidator $validator;
 
     protected PageManager $pageManager;
@@ -23,8 +36,6 @@ class WidgetController extends BaseController
     protected WidgetManager $widgetManager;
 
     /**
-     * Constructor method.
-     *
      * @param FluteValidator $validator     The validator service.
      * @param PageManager    $pageManager   The page manager service.
      * @param WidgetManager  $widgetManager The widget manager service.
@@ -40,166 +51,11 @@ class WidgetController extends BaseController
     }
 
     /**
-     * Retrieves the layout for a specific page path or global layout.
-     *
-     * @param FluteRequest $fluteRequest The incoming request containing the path and scope.
-     */
-    public function getLayout(FluteRequest $fluteRequest)
-    {
-        $scope = $fluteRequest->query->get('scope', 'local');
-
-        // If requesting global layout, return it directly
-        if ($scope === 'global') {
-            try {
-                $layout = $this->pageManager->getGlobalLayout();
-
-                return $this->json([
-                    'layout' => $layout,
-                    'scope' => 'global',
-                ], 200);
-            } catch (Throwable $e) {
-                logs()->error('Failed to retrieve global layout: ' . $e->getMessage());
-
-                return $this->handleError($e, 'Failed to retrieve global layout');
-            }
-        }
-
-        $rules = [
-            'path' => 'string',
-        ];
-
-        $path = $fluteRequest->query->get('path');
-        if ($path === null || $path === '') {
-            $path = $fluteRequest->request->get('path', '');
-        }
-        if ($path === null || $path === '') {
-            $path = $fluteRequest->attributes->get('path', '');
-        }
-        if ($path === null || $path === '') {
-            $referer = $fluteRequest->getReferer();
-            if ($referer) {
-                $pathFromReferer = parse_url($referer, PHP_URL_PATH);
-                if (is_string($pathFromReferer) && $pathFromReferer !== '') {
-                    $path = $pathFromReferer;
-                }
-            }
-        }
-        if ($path === null || $path === '') {
-            $path = '/';
-        }
-
-        if (!$this->validator->validate(['path' => $path], $rules)) {
-            $errors = collect($this->validator->getErrors()->getMessages());
-            $firstError = $errors->first()[0] ?? 'Invalid input.';
-
-            return $this->json([
-                'error' => $firstError,
-                'errors' => $errors->toArray(),
-            ], 422);
-        }
-
-        try {
-            $layout = $this->pageManager->getLayoutForPath($path);
-
-            return $this->json([
-                'layout' => $layout,
-                'scope' => 'local',
-            ], 200);
-        } catch (Throwable $e) {
-            logs()->error("Failed to retrieve layout for path {$path}: " . $e->getMessage());
-
-            return $this->handleError($e, 'Failed to retrieve layout');
-        }
-    }
-
-    /**
-     * Saves the layout for a specific page path or global layout.
-     *
-     * @param FluteRequest $fluteRequest The incoming request containing layout data.
-     */
-    public function saveLayout(FluteRequest $fluteRequest)
-    {
-        $scope = $fluteRequest->input('scope', 'local');
-
-        if ($scope === 'global') {
-            $rules = [
-                'layout' => 'array',
-            ];
-
-            if (!$this->validator->validate($fluteRequest->input(), $rules)) {
-                $errors = collect($this->validator->getErrors()->getMessages());
-                $firstError = $errors->first()[0] ?? 'Invalid input.';
-
-                return $this->json([
-                    'error' => $firstError,
-                    'errors' => $errors->toArray(),
-                ], 422);
-            }
-
-            $layout = $fluteRequest->input('layout', []);
-
-            try {
-                $this->pageManager->saveGlobalLayout($layout);
-                $this->toast(__('def.layout_saved'), 'success');
-
-                return $this->json([
-                    'message' => __('def.layout_saved'),
-                    'scope' => 'global',
-                ], 200);
-            } catch (Throwable $e) {
-                logs()->error('Failed to save global layout: ' . $e->getMessage());
-
-                return $this->handleError($e, 'Failed to save global layout');
-            }
-        }
-
-        $rules = [
-            'layout' => 'array',
-            'path' => 'required|string',
-        ];
-
-        if (!$this->validator->validate($fluteRequest->input(), $rules)) {
-            $errors = collect($this->validator->getErrors()->getMessages());
-            $firstError = $errors->first()[0] ?? 'Invalid input.';
-
-            return $this->json([
-                'error' => $firstError,
-                'errors' => $errors->toArray(),
-            ], 422);
-        }
-
-        $layout = $fluteRequest->input('layout', []);
-        $path = $fluteRequest->input('path', '/');
-
-        if (!is_string($path) || $path === '') {
-            $path = '/';
-        }
-        if ($path[0] !== '/') {
-            $path = '/' . $path;
-        }
-
-        try {
-            $this->pageManager->saveLayoutForPath($path, $layout);
-            $this->toast(__('def.layout_saved'), 'success');
-
-            return $this->json([
-                'message' => __('def.layout_saved'),
-                'scope' => 'local',
-            ], 200);
-        } catch (Throwable $e) {
-            logs()->error("Failed to save layout for path {$path}: " . $e->getMessage());
-
-            return $this->handleError($e, 'Failed to save layout');
-        }
-    }
-
-    /**
-     * Deletes a widget by its ID.
-     *
      * @param FluteRequest $fluteRequest The incoming request.
      * @param int          $id           The ID of the widget to delete.
      */
-    public function deleteWidget(FluteRequest $fluteRequest, int $id)
+    #[Delete('delete-widget/{id}', name: 'pages.deleteWidget')]
+    public function deleteWidget(FluteRequest $fluteRequest, int $id): Response
     {
         $widget = PageBlock::findByPK($id);
 
@@ -212,6 +68,7 @@ class WidgetController extends BaseController
 
         try {
             $widget->delete();
+            $this->pageManager->clearRenderedPageCache();
             $this->toast(__('def.widget_deleted'), 'success');
 
             return response()->make();
@@ -227,11 +84,10 @@ class WidgetController extends BaseController
     }
 
     /**
-     * Renders a widget based on its name and settings.
-     *
      * @param FluteRequest $fluteRequest The incoming request containing widget data.
      */
-    public function renderWidget(FluteRequest $fluteRequest)
+    #[Post('render-widget', name: 'pages.renderWidget')]
+    public function renderWidget(FluteRequest $fluteRequest): JsonResponse
     {
         $rules = [
             'widget_name' => 'required|string',
@@ -253,7 +109,7 @@ class WidgetController extends BaseController
                 ], 404);
             }
 
-            $settings = $this->resolveWidgetSettings($widget, $fluteRequest);
+            $settings = $this->resolveWidgetSettings($widget, $fluteRequest->input('settings'));
 
             $html = $this->renderWidgetCached($widget, $widgetName, $settings);
 
@@ -272,11 +128,10 @@ class WidgetController extends BaseController
     }
 
     /**
-     * Renders multiple widgets based on their names and settings.
-     *
      * @param FluteRequest $fluteRequest The incoming request containing widgets data.
      */
-    public function renderWidgets(FluteRequest $fluteRequest)
+    #[Post('render-widgets', name: 'pages.renderWidgets')]
+    public function renderWidgets(FluteRequest $fluteRequest): JsonResponse
     {
         $rules = [
             'widgets' => 'required|array',
@@ -292,8 +147,9 @@ class WidgetController extends BaseController
         $results = [];
 
         foreach ($widgetsData as $index => $widgetData) {
+            $widgetName = $widgetData['widget_name'] ?? '';
+
             try {
-                $widgetName = $widgetData['widget_name'] ?? '';
                 $widget = $this->widgetManager->getWidget($widgetName);
 
                 if ($widget === null) {
@@ -333,12 +189,8 @@ class WidgetController extends BaseController
         return $this->json($results);
     }
 
-    /**
-     * Get available buttons for a widget.
-     *
-     * @param FluteRequest $request The incoming request.
-     */
-    public function getButtons(FluteRequest $request)
+    #[Post('widgets/buttons', name: 'pages.getWidgetButtons')]
+    public function getButtons(FluteRequest $request): JsonResponse
     {
         $rules = [
             'widget_name' => 'required|string',
@@ -372,11 +224,10 @@ class WidgetController extends BaseController
     }
 
     /**
-     * Handle widget action.
-     *
      * @param FluteRequest $request The incoming request.
      */
-    public function handleAction(FluteRequest $request)
+    #[Post('widgets/handle-action', name: 'pages.handleWidgetAction')]
+    public function handleAction(FluteRequest $request): JsonResponse
     {
         $rules = [
             'widget_name' => 'required|string',
@@ -415,11 +266,10 @@ class WidgetController extends BaseController
     }
 
     /**
-     * Displays the settings form for a specific widget.
-     *
      * @param FluteRequest $request The incoming request instance.
      */
-    public function settingsForm(FluteRequest $request)
+    #[Post('widgets/settings-form', name: 'pages.widgetSettingsForm')]
+    public function settingsForm(FluteRequest $request): JsonResponse|string
     {
         $rules = [
             'widget_name' => 'required|string',
@@ -443,13 +293,7 @@ class WidgetController extends BaseController
                 return "<div class='widget-no-settings'>" . __('def.widget_no_settings') . '</div>';
             }
 
-            $settings = json_decode($request->input('settings', '{}'), true) ?? $widget->getSettings();
-
-            $formHtml = $widget->renderSettingsForm($settings);
-
-            return $formHtml !== false
-                ? $formHtml
-                : "<div class='widget-no-settings'>" . __('def.widget_no_settings') . '</div>';
+            return $this->settingsFormHtml($widget, $this->resolveWidgetSettings($widget, $request->input('settings')));
         } catch (Throwable $e) {
             if (is_debug()) {
                 throw $e;
@@ -461,11 +305,10 @@ class WidgetController extends BaseController
     }
 
     /**
-     * Saves the settings for a specific widget and returns the updated widget.
-     *
      * @param FluteRequest $request The incoming request containing widget settings.
      */
-    public function saveSettings(FluteRequest $request)
+    #[Post('widgets/save-settings', name: 'pages.saveWidgetSettings')]
+    public function saveSettings(FluteRequest $request): JsonResponse|string
     {
         $rules = [
             'widget_name' => 'required|string',
@@ -486,14 +329,8 @@ class WidgetController extends BaseController
 
             $input = $request->input();
 
-            if (method_exists($widget, 'validateSettings')) {
-                $validationResult = $widget->validateSettings($input);
-                if ($validationResult !== true) {
-                    $settings = $this->resolveWidgetSettings($widget, $request);
-                    $formHtml = $widget->renderSettingsForm($settings);
-
-                    return $formHtml;
-                }
+            if ($widget->validateSettings($input) !== true) {
+                return $this->settingsFormHtml($widget, $this->resolveWidgetSettings($widget, $request));
             }
 
             $savedSettings = $widget->saveSettings($input);
@@ -517,24 +354,22 @@ class WidgetController extends BaseController
                 $widget = $this->widgetManager->getWidget($widgetName);
 
                 if ($widget !== null) {
-                    $settings = $this->resolveWidgetSettings($widget, $request);
-                    $formHtml = $widget->renderSettingsForm($settings);
-
-                    return $formHtml;
+                    return $this->settingsFormHtml($widget, $this->resolveWidgetSettings($widget, $request));
                 }
             } catch (Throwable $innerE) {
+                if (function_exists('logs')) {
+                    logs('modules')->debug(
+                        "Failed to rebuild settings form for widget {$widgetName}: " . $innerE->getMessage(),
+                    );
+                }
             }
 
             return $this->handleError($e, 'Failed to save widget settings');
         }
     }
 
-    /**
-     * Get available buttons for multiple widgets.
-     *
-     * @param FluteRequest $request The incoming request.
-     */
-    public function getButtonsBatch(FluteRequest $request)
+    #[Post('widgets/buttons-batch', name: 'pages.getWidgetButtonsBatch')]
+    public function getButtonsBatch(FluteRequest $request): JsonResponse
     {
         $rules = [
             'widget_names' => 'required|array',
@@ -562,13 +397,7 @@ class WidgetController extends BaseController
         return $this->json($results);
     }
 
-    /**
-     * Handle errors in a consistent way.
-     *
-     * @param Exception $e              The exception instance.
-     * @param string    $defaultMessage The default message to display if not in debug mode.
-     */
-    protected function handleError(Exception $e, string $defaultMessage = 'An error occurred')
+    protected function handleError(Throwable $e, string $defaultMessage = 'An error occurred'): JsonResponse
     {
         $message = is_debug() ? $e->getMessage() : $defaultMessage . '. Please try again later.';
         $this->toast($message, 'error');
@@ -583,7 +412,16 @@ class WidgetController extends BaseController
         ], 500);
     }
 
-    private function handleValidationError()
+    private function settingsFormHtml(WidgetInterface $widget, array $settings): string
+    {
+        $formHtml = $widget->renderSettingsForm($settings);
+
+        return is_string($formHtml)
+            ? $formHtml
+            : "<div class='widget-no-settings'>" . __('def.widget_no_settings') . '</div>';
+    }
+
+    private function handleValidationError(): JsonResponse
     {
         $errors = collect($this->validator->getErrors()->getMessages());
         $firstError = $errors->first()[0] ?? 'Invalid input.';
@@ -592,59 +430,5 @@ class WidgetController extends BaseController
             'error' => $firstError,
             'errors' => $errors->toArray(),
         ], 422);
-    }
-
-    private function renderWidgetCached(WidgetInterface $widget, string $widgetName, array $settings): ?string
-    {
-        $cacheTime = method_exists($widget, 'getCacheTime') ? $widget->getCacheTime() : 0;
-
-        if ($cacheTime > 0) {
-            $cacheKey = 'widget.html.' . $widgetName . '.' . app()->getLang() . '.' . md5(json_encode($settings));
-
-            return cache()->callback(
-                $cacheKey,
-                static function () use ($widget, $widgetName, $settings) {
-                    $startTime = microtime(true);
-                    $html = $widget->render($settings);
-                    WidgetRenderTiming::add($widgetName, microtime(true) - $startTime);
-
-                    return $html;
-                },
-                $cacheTime,
-            );
-        }
-
-        $startTime = microtime(true);
-        $html = $widget->render($settings);
-        WidgetRenderTiming::add($widgetName, microtime(true) - $startTime);
-
-        return $html;
-    }
-
-    private function resolveWidgetSettings(WidgetInterface $widget, $requestSettings): array
-    {
-        if (!$widget->hasSettings()) {
-            return [];
-        }
-
-        // If settings is null or empty string, return default settings
-        if ($requestSettings === null || $requestSettings === '') {
-            return $widget->getSettings();
-        }
-
-        // If settings is a string (JSON), decode it
-        if (is_string($requestSettings)) {
-            $decoded = json_decode($requestSettings, true);
-
-            return $decoded ?: $widget->getSettings();
-        }
-
-        // If settings is already an array, use it
-        if (is_array($requestSettings)) {
-            return $requestSettings;
-        }
-
-        // Fallback to default settings
-        return $widget->getSettings();
     }
 }

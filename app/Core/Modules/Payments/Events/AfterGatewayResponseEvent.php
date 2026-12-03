@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Events;
 
 use Flute\Core\Database\Entities\PaymentInvoice;
@@ -10,9 +12,9 @@ class AfterGatewayResponseEvent extends Event
 {
     public const NAME = 'gateway.after_response';
 
-    protected $invoice;
+    protected PaymentInvoice $invoice;
 
-    protected $response;
+    protected ResponseInterface $response;
 
     public function __construct(PaymentInvoice $invoice, ResponseInterface $response)
     {

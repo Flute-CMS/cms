@@ -1,0 +1,895 @@
+.profile-editor-modal {
+    .modal__dialog {
+        width: fit-content;
+        max-width: 96vw;
+        height: min(680px, calc(100dvh - 32px));
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .modal__header,
+    .modal__close-trigger {
+        display: none !important;
+    }
+
+    .modal__body {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+
+        > [hx-get] {
+            height: 100%;
+        }
+    }
+
+    @include media(mobile) {
+        .modal__container {
+            padding: 0;
+        }
+
+        .modal__dialog {
+            width: 100%;
+            max-width: none;
+            height: 100dvh;
+            max-height: 100dvh;
+            margin: 0;
+            border-radius: 0;
+        }
+    }
+}
+
+.pe__stage,
+.pe-tile--theme {
+    --pe-s1: var(--profile-theme-surface-dark, var(--surface-secondary));
+    --pe-s2: var(--profile-theme-surface2-dark, var(--surface));
+}
+
+:root[data-theme='light'] :is(.pe__stage, .pe-tile--theme) {
+    --pe-s1: var(--profile-theme-surface-light, var(--surface-secondary));
+    --pe-s2: var(--profile-theme-surface2-light, var(--surface));
+}
+
+.pe {
+    --pe-panel: 264px;
+
+    display: grid;
+    grid-template-columns: var(--pe-panel) 400px;
+    height: 100%;
+    min-height: 0;
+    background: var(--surface);
+    transition: grid-template-columns var(--duration-250) var(--ease-out);
+
+    // A picker needs room for its grid; the preview column stays put.
+    &:not([data-pe-mode='tiles']) {
+        --pe-panel: 392px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--surface-secondary);
+        border-right: 1px solid var(--separator);
+    }
+
+    &__tiles {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: var(--space-5) var(--space-4) var(--space-4);
+        overflow-y: auto;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--text-base);
+        font-weight: var(--weight-semibold);
+        color: var(--foreground);
+    }
+
+    &__icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: var(--radius-full);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        &:hover {
+            background: var(--default-soft);
+            color: var(--foreground);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
+        }
+    }
+
+    &__locked {
+        margin: var(--space-3) 0 0;
+        font-size: var(--text-xs);
+        color: var(--muted);
+    }
+
+    &__stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-4);
+        min-width: 0;
+        min-height: 0;
+        padding: var(--space-10);
+        overflow: auto;
+        background:
+            radial-gradient(120% 70% at 30% 0%, color-mix(in oklab, var(--pe-s1) 85%, transparent), transparent 70%),
+            linear-gradient(180deg, var(--pe-s1) 0%, var(--pe-s2) 100%);
+    }
+
+    &__close {
+        position: absolute;
+        top: var(--space-3);
+        right: var(--space-3);
+        z-index: 2;
+        background: color-mix(in oklab, var(--surface) 60%, transparent);
+    }
+
+    &__card {
+        position: relative;
+        width: 320px;
+        max-width: 100%;
+
+        // The loaded preview also carries .profile, whose page margin would shift it off the skeleton.
+        &.profile {
+            margin: 0;
+        }
+
+        .profile-card {
+            width: 100%;
+            margin: 0;
+        }
+
+        [data-cos-preview-name] {
+            color: var(--dc-name-dark, inherit);
+        }
+
+        // It is a preview: the owner's actions and the top-up shortcut do nothing here.
+        .profile-card__actions,
+        .profile-card__topup {
+            display: none;
+        }
+    }
+
+    &__caption {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        max-width: 320px;
+        margin: 0;
+        text-align: center;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__caption-name {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-semibold);
+        color: var(--foreground);
+    }
+
+    &__caption-kind {
+        font-size: var(--text-xs);
+        color: var(--muted);
+    }
+}
+
+:root[data-theme='light'] .pe .pe__card [data-cos-preview-name] {
+    color: var(--dc-name-light, var(--dc-name-dark, inherit));
+}
+
+.pe-sec {
+    margin-top: var(--space-4);
+
+    &__title {
+        margin: 0 0 var(--space-2);
+        font-size: var(--text-xs);
+        font-weight: var(--weight-medium);
+        color: var(--muted);
+    }
+
+    &__tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+    }
+}
+
+.pe-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-4);
+    background: var(--default-soft);
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    overflow: hidden;
+    text-decoration: none;
+    transition: box-shadow var(--duration-fast) var(--ease-out);
+
+    &:hover {
+        box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--foreground) 22%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    &.is-busy {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    &--wide {
+        grid-column: span 2;
+        aspect-ratio: auto;
+        height: 52px;
+        padding: 0 var(--space-3);
+        place-items: center start;
+    }
+
+    &__avatar {
+        width: 64%;
+        aspect-ratio: 1;
+        border-radius: var(--radius-full);
+        object-fit: cover;
+    }
+
+    &__badge {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        color: var(--foreground);
+        box-shadow: var(--shadow-small);
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    &__frame-wrap {
+        position: relative;
+        width: 56%;
+        aspect-ratio: 1;
+    }
+
+    &__placeholder {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-full);
+        background: color-mix(in oklab, var(--foreground) 14%, transparent);
+    }
+
+    &__frame {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 138%;
+        height: 138%;
+        transform: translate(-50%, -50%);
+        object-fit: contain;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__name {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--text-lg);
+        font-weight: var(--weight-bold);
+        color: var(--dc-name-dark, var(--dc-role, var(--foreground)));
+    }
+
+    &__label {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-medium);
+        color: var(--foreground);
+    }
+
+    &--row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__chevron {
+        width: 14px;
+        height: 14px;
+        color: var(--muted);
+    }
+
+    &--theme {
+        cursor: default;
+        background: linear-gradient(160deg, var(--pe-s1), var(--pe-s2));
+
+        .pe-colors {
+            display: flex;
+            justify-content: center;
+        }
+
+        .pe-colors__stack {
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .cos-color__slot .color-picker__trigger {
+            width: 32px;
+            height: 32px;
+            box-shadow:
+                0 0 0 2px color-mix(in oklab, #fff 70%, transparent),
+                var(--shadow-small);
+        }
+
+        .cos-color__custom.is-active .color-picker__trigger {
+            box-shadow:
+                0 0 0 2px #fff,
+                var(--shadow-small);
+        }
+    }
+
+    &--banner {
+        background-color: var(--default-soft);
+        background-size: cover;
+        background-position: center;
+    }
+
+    &__hit {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    &--banner[style*='background-image'] &__hit {
+        color: #fff;
+        transition: background var(--duration-fast) var(--ease-out);
+
+        svg {
+            opacity: 0;
+        }
+
+        &:hover {
+            background: rgb(0 0 0 / 0.35);
+
+            svg {
+                opacity: 1;
+            }
+        }
+    }
+
+    &__remove {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: var(--radius-full);
+        background: rgb(0 0 0 / 0.55);
+        color: #fff;
+        cursor: pointer;
+
+        svg {
+            width: 11px;
+            height: 11px;
+        }
+    }
+
+    &--effect {
+        background: #232428;
+
+        .cos-tile__effect[hidden] {
+            display: none;
+        }
+    }
+}
+
+:root[data-theme='light'] .pe-tile__name {
+    color: var(--dc-name-light, var(--dc-name-dark, var(--dc-role, var(--foreground))));
+}
+
+.pe-picker {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-4) var(--space-4) var(--space-3) var(--space-3);
+    }
+
+    &__title {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        font-size: var(--text-base);
+        font-weight: var(--weight-semibold);
+        color: var(--foreground);
+    }
+
+    &__body {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0 var(--space-4) var(--space-4);
+        overflow-y: auto;
+    }
+
+    &__group {
+        margin: var(--space-4) 0 var(--space-2);
+        font-size: var(--text-xs);
+        font-weight: var(--weight-medium);
+        color: var(--muted);
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    &__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-16) var(--space-4);
+        text-align: center;
+        color: var(--muted);
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        p {
+            margin: 0;
+            font-size: var(--text-sm);
+        }
+    }
+
+    &__foot {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
+        border-top: 1px solid var(--separator);
+    }
+
+    &__note {
+        margin: 0;
+        font-size: var(--text-xs);
+        color: var(--warning);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-2);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__confirm {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+
+        &[hidden] {
+            display: none;
+        }
+
+        p {
+            margin: 0;
+            font-size: var(--text-sm);
+            color: var(--foreground);
+        }
+    }
+
+    .cos-grid--avatar {
+        --cols: 5;
+    }
+
+    .cos-grid--effect,
+    .cos-grid--card {
+        --cols: 4;
+    }
+
+    .cos-grid--effect .cos-tile,
+    .cos-grid--card .cos-tile {
+        aspect-ratio: 2 / 3;
+        background: #232428;
+    }
+
+    .cos-grid--name {
+        --cols: 2;
+
+        .cos-tile {
+            aspect-ratio: auto;
+            height: 52px;
+        }
+    }
+
+    // Try-on selection (not applied yet).
+    .cos-tile.is-picked {
+        box-shadow:
+            inset 0 0 0 2px var(--accent),
+            0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+    }
+
+    .cos-tile.is-locked .cos-tile__ava,
+    .cos-tile.is-locked .cos-tile__effect {
+        opacity: 0.82;
+    }
+
+    .cos-tile[hidden] {
+        display: none;
+    }
+}
+
+.cos-tile__lock {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-full);
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+
+    svg {
+        width: 10px;
+        height: 10px;
+    }
+}
+
+.cos-tile__price {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 1;
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    background: rgb(0 0 0 / 0.45);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 10px;
+    font-weight: var(--weight-semibold);
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.cos-tile__nick {
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+    color: var(--foreground);
+}
+
+.cos-tile__mini-card {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#3a3c42 0 26%, #232428 26%);
+}
+
+.pe-color-extras {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--separator);
+
+    &__presets {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &__reset {
+        padding: 2px 4px;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: var(--text-xs);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--foreground);
+        }
+    }
+}
+
+.pe-preset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--c, var(--default-soft));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 15%, transparent);
+    color: var(--foreground);
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out);
+
+    svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    &:hover {
+        transform: scale(1.08);
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    &--auto {
+        background: conic-gradient(from 200deg, var(--accent), #8b5cf6, #06b6d4, var(--accent));
+        color: #fff;
+    }
+}
+
+.pe-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1_5);
+}
+
+.pe-picker .us-form {
+    gap: var(--space-4);
+}
+
+.pe-launch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+
+    &__art {
+        flex: 0 0 auto;
+        line-height: 0;
+    }
+}
+
+.pe-skel {
+    &__title {
+        width: 72px;
+        height: 16px;
+        margin: 4px 0;
+        border-radius: var(--radius-2);
+    }
+
+    // Occupies the 18px line + 8px gap of .pe-sec__title (.skeleton adds its own few px).
+    &__label {
+        width: 96px;
+        height: 10px;
+        margin: 2px 0 5px;
+        border-radius: var(--radius-2);
+    }
+
+    &__tile {
+        aspect-ratio: 1;
+        border-radius: var(--radius-4);
+
+        &--wide {
+            grid-column: span 2;
+            aspect-ratio: auto;
+            height: 52px;
+        }
+    }
+
+    // Mirrors .profile-card: banner strip, avatar over its edge, name/handle/status, chips, facts.
+    &__card {
+        position: relative;
+        width: 100%;
+        height: 342px;
+        border-radius: var(--radius-5);
+        overflow: hidden;
+        background: color-mix(in oklab, var(--surface) 70%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent);
+    }
+
+    &__banner {
+        height: 72px;
+        background: color-mix(in oklab, var(--foreground) 8%, transparent);
+    }
+
+    &__avatar {
+        position: absolute;
+        top: 24px;
+        left: 16px;
+        width: 88px;
+        height: 88px;
+
+        &.skeleton {
+            border-radius: var(--radius-full);
+        }
+
+        box-shadow: 0 0 0 5px color-mix(in oklab, var(--surface) 70%, transparent);
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: 52px 16px 16px;
+    }
+
+    &__line {
+        width: 45%;
+        height: 10px;
+        border-radius: var(--radius-2);
+
+        &--name {
+            width: 55%;
+            height: 16px;
+        }
+
+        &--short {
+            width: 28%;
+        }
+    }
+
+    &__chips {
+        display: flex;
+        gap: var(--space-2);
+        margin-top: var(--space-2);
+
+        > * {
+            width: 64px;
+            height: 22px;
+            border-radius: var(--radius-full);
+        }
+    }
+
+    &__rows {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        margin-top: var(--space-3);
+        padding-top: var(--space-3);
+        border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+
+        > * {
+            height: 10px;
+            border-radius: var(--radius-2);
+        }
+    }
+}
+
+@include media(mobile) {
+    .pe {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 42%) minmax(0, 1fr);
+
+        &:not([data-pe-mode='tiles']) {
+            grid-template-rows: minmax(0, 34%) minmax(0, 1fr);
+        }
+
+        &__stage {
+            order: -1;
+            justify-content: flex-start;
+            padding: var(--space-3) var(--space-4) 0;
+            overflow: hidden;
+        }
+
+        // Scale the card to fit the preview strip; zoom shrinks its layout box too.
+        &__card {
+            zoom: 0.72;
+        }
+
+        &__caption {
+            display: none !important;
+        }
+
+        &__panel {
+            border-right: 0;
+            border-top: 1px solid var(--separator);
+        }
+    }
+
+    .pe-picker .cos-grid--avatar {
+        --cols: 4;
+    }
+
+}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Middlewares;
 
 use Closure;
@@ -9,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PagePermissionsMiddleware extends BaseMiddleware
 {
-    public function handle(FluteRequest $request, Closure $next, ...$permissions): Response
+    public function handle(FluteRequest $request, Closure $next, mixed ...$permissions): Response
     {
         $permissions = array_filter(array_map(static fn($p) => trim((string) $p), $permissions));
 

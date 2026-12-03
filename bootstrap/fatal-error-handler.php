@@ -2,6 +2,16 @@
 
 declare(strict_types = 1);
 
+// An update copies files one at a time: until the shell arrives, answer plainly instead of failing on the require.
+if (!is_file(__DIR__ . '/service-page.php')) {
+    http_response_code(503);
+    header('Retry-After: 5');
+    exit('The site is being updated. Reload the page in a few seconds.');
+}
+
+// Loaded here, not at crash time: the emergency page must not touch the disk.
+require_once __DIR__ . '/service-page.php';
+
 if (!function_exists('flute_register_fatal_handler')) {
     function flute_early_detect_debug(string $basePath): bool
     {
@@ -25,14 +35,9 @@ if (!function_exists('flute_register_fatal_handler')) {
         $debugIps = $config['debug_ips'] ?? [];
 
         if (!empty($debugIps) && is_array($debugIps)) {
-            $clientIp =
-                $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? '';
-
-            if (str_contains($clientIp, ',')) {
-                $clientIp = trim(explode(',', $clientIp)[0]);
-            }
-
-            return in_array($clientIp, $debugIps, true);
+            // REMOTE_ADDR only: trusted proxies are unknown this early and forwarded headers are spoofable.
+            // Behind a proxy this fails closed; the main pipeline's is_debug() honours trusted proxies.
+            return in_array($_SERVER['REMOTE_ADDR'] ?? '', $debugIps, true);
         }
 
         return $debug;
@@ -90,14 +95,20 @@ if (!function_exists('flute_register_fatal_handler')) {
             return;
         }
 
-        $url = rtrim($config['flute_market_url'] ?? 'https://flute-cms.com', '/') . '/api/crash-reports';
+        $platform = @include dirname($configFile) . DIRECTORY_SEPARATOR . 'platform.php';
+        $base = rtrim((string) ( is_array($platform) ? $platform['api_base_url'] ?? '' : '' ), '/');
         $body = json_encode(['reports' => [$payload]]);
 
-        if (!function_exists('curl_init')) {
+        if (
+            $body === false
+            || strlen($body) > ( 256 * 1024 )
+            || preg_match('~^(https://|http://(127\.0\.0\.1|localhost|\[::1\])(:|/|$))~i', $base) !== 1
+            || !function_exists('curl_init')
+        ) {
             return;
         }
 
-        $ch = curl_init($url);
+        $ch = curl_init($base . '/v2/crash-reports');
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $body,
@@ -107,7 +118,6 @@ if (!function_exists('flute_register_fatal_handler')) {
             CURLOPT_CONNECTTIMEOUT => 3,
         ]);
         @curl_exec($ch);
-        @curl_close($ch);
     }
 
     function flute_build_crash_payload(
@@ -188,6 +198,10 @@ if (!function_exists('flute_register_fatal_handler')) {
                 return;
             }
 
+            if ($error['type'] === E_CORE_ERROR) {
+                flute_set_aside_damaged_module($error['message']);
+            }
+
             if (preg_match('/^Allowed memory size of (\d+) bytes exhausted/', $error['message'], $m)) {
                 @ini_set('memory_limit', (string) ( (int) $m[1] + ( 5 * 1024 * 1024 ) ));
             }
@@ -202,8 +216,8 @@ if (!function_exists('flute_register_fatal_handler')) {
                 flute_crash_report(flute_build_crash_payload(
                     'FatalError',
                     $error['message'],
-                    $error['file'] ?? '',
-                    $error['line'] ?? 0,
+                    $error['file'],
+                    $error['line'],
                     $error['type'],
                 ));
             }
@@ -218,7 +232,19 @@ if (!function_exists('flute_register_fatal_handler')) {
                 return;
             }
 
-            flute_render_emergency_page(500, $error['message'], $error['file'], $error['line']);
+            // Its own fatal handler answers, debug page or plain 500, by the visitor of this request.
+            if (!empty($GLOBALS['__flute_symfony_error_handler_registered'])) {
+                return;
+            }
+
+            $isDebug = defined('FLUTE_DEBUG') && FLUTE_DEBUG;
+
+            flute_render_emergency_page(
+                500,
+                $isDebug ? $error['message'] : 'Internal Server Error',
+                $isDebug ? $error['file'] : null,
+                $isDebug ? $error['line'] : null,
+            );
         });
 
         $previousExceptionHandler = set_exception_handler(null);
@@ -260,10 +286,6 @@ if (!function_exists('flute_register_fatal_handler')) {
 
             $isDebug = defined('FLUTE_DEBUG') && FLUTE_DEBUG;
 
-            if (!$isDebug && class_exists(\Tracy\Debugger::class, false) && \Tracy\Debugger::isEnabled()) {
-                return;
-            }
-
             flute_render_emergency_page(
                 500,
                 $isDebug ? $e->getMessage() : 'Internal Server Error',
@@ -273,6 +295,26 @@ if (!function_exists('flute_register_fatal_handler')) {
 
             exit(1);
         });
+    }
+
+    /**
+     * The Loader ends the request on a damaged encoded file before any code can catch it. The module is marked, so
+     * the next request leaves it off and cron downloads it again: the site stays up without it.
+     */
+    function flute_set_aside_damaged_module(string $message): void
+    {
+        $pattern = '~(?:encoded|license) file(?:\s|<b>)*([^<\n]+?/app/Modules/\w+)/~';
+        if (!defined('BASE_PATH') || preg_match($pattern, str_replace('\\', '/', $message), $m) !== 1) {
+            return;
+        }
+        $marker = $m[1] . '/.flute-ioncube';
+        $inside = realpath(dirname($m[1])) === realpath(BASE_PATH . 'app/Modules');
+        $built = $inside ? json_decode((string) @file_get_contents($marker), true) : null;
+        if (is_array($built)) {
+            @file_put_contents($marker, json_encode(['damaged' => true] + $built), LOCK_EX);
+            // What is known of the packages is kept until the directory's mtime changes.
+            @touch(dirname($m[1]));
+        }
     }
 
     function flute_render_emergency_page(int $code, string $message, ?string $file = null, ?int $line = null): void
@@ -286,51 +328,24 @@ if (!function_exists('flute_register_fatal_handler')) {
         header('Cache-Control: no-store');
 
         $isDebug = defined('FLUTE_DEBUG') && FLUTE_DEBUG;
-        $safeMessage = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
         $detail = '';
 
-        if ($isDebug && $file !== null) {
-            $safeFile = htmlspecialchars($file, ENT_QUOTES, 'UTF-8');
-            $detail = "<p class=\"detail\">{$safeFile}:{$line}</p>";
+        if ($isDebug) {
+            $where = $file !== null ? "\n" . $file . ':' . $line : '';
+            $detail = '<pre class="trace">' . flute_service_breakable($message . $where) . '</pre>';
         }
 
-        echo <<<HTML
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>Error {$code}</title>
-                <style>
-                    :root{color-scheme:dark}
-                    *{box-sizing:border-box;margin:0;padding:0}
-                    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0c0c0f;color:#f4f4f5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-                    .card{max-width:540px;width:100%;background:#141419;border:1px solid #2a2a35;border-radius:12px;padding:32px}
-                    .code{font-size:64px;font-weight:700;color:#6366f1;line-height:1;margin-bottom:8px}
-                    h1{font-size:18px;font-weight:600;margin-bottom:12px}
-                    .msg{font-size:13px;color:#a1a1aa;line-height:1.6;word-break:break-word}
-                    .detail{font-size:11px;color:#71717a;margin-top:12px;font-family:monospace;word-break:break-all}
-                    .actions{margin-top:20px;display:flex;gap:8px}
-                    a{display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;transition:background .15s}
-                    .primary{background:#6366f1;color:#fff}
-                    .primary:hover{background:#4f46e5}
-                    .secondary{background:#1f1f28;color:#a1a1aa;border:1px solid #2a2a35}
-                    .secondary:hover{background:#2a2a35}
-                </style>
-            </head>
-            <body>
-                <div class="card">
-                    <div class="code">{$code}</div>
-                    <h1>Something went wrong</h1>
-                    <p class="msg">{$safeMessage}</p>
-                    {$detail}
-                    <div class="actions">
-                        <a href="/" class="primary">Go Home</a>
-                        <a href="javascript:location.reload()" class="secondary">Retry</a>
-                    </div>
-                </div>
-            </body>
-            </html>
-            HTML;
+        $t = 'flute_service_text';
+
+        echo flute_service_page($t('fatal_title', ['code' => $code]), <<<HTML
+            <p class="numeral" aria-hidden="true">{$code}</p>
+            <h1>{$t('fatal_h1')}</h1>
+            <p class="lead">{$t('fatal_lead')}</p>
+            {$detail}
+            <div class="actions">
+                <a class="btn" href="">{$t('retry')}</a>
+                <a class="btn btn--quiet" href="/">{$t('home')}</a>
+            </div>
+            HTML);
     }
 }

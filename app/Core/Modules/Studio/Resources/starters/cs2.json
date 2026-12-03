@@ -1,0 +1,193 @@
+{
+    "key": "cs2",
+    "order": 1,
+    "mods": ["730"],
+    "label": {"ru": "Counter-Strike 2", "en": "Counter-Strike 2"},
+    "hint": {
+        "ru": "Тёмная тактическая тема, янтарный акцент, строгие углы",
+        "en": "Dark tactical theme, amber accent, sharp corners"
+    },
+    "theme": {
+        "preset": "flute.midnight",
+        "fonts": {"body": "geist", "display": "montserrat"},
+        "delta": {
+            "accent": "#f5a524",
+            "accent.foreground": "#14110a",
+            "background": {"light": "#f3f3ef", "dark": "#0b0c0e"},
+            "surface": {"light": "#ffffff", "dark": "#131518"},
+            "surface.secondary": {"light": "#eaeae5", "dark": "#1a1d21"},
+            "border": {"light": "#dadad3", "dark": "#24272c"},
+            "muted": {"light": "#66686e", "dark": "#959aa3"},
+            "radius.scale": "s",
+            "shape": "beveled",
+            "surface.style": "bordered",
+            "elevation": "none",
+            "density": "compact",
+            "type.scale": "normal"
+        }
+    },
+    "pages": [
+        {
+            "role": "home",
+            "slugs": ["home"],
+            "title": {"ru": "Главная", "en": "Home"},
+            "description": {
+                "ru": "CS2-серверы с честной игрой: паблик, ретейки, DM и турниры. Смотри онлайн и заходи.",
+                "en": "Fair-play CS2 servers: public, retakes, DM and tournaments. Check who's online and jump in."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.spotlight",
+                    "settings": {
+                        "title": {
+                            "ru": "Заходи на сервер. Остальное решит аим",
+                            "en": "Join the server. Your aim does the rest"
+                        },
+                        "subtitle": {
+                            "ru": "Паблик, ретейки и DM на 128 тиках. Живые админы, античит и турниры по выходным.",
+                            "en": "Public, retakes and DM on 128 tick. Live admins, anti-cheat and weekend tournaments."
+                        },
+                        "cta_label": {"ru": "Все серверы", "en": "All servers"},
+                        "cta_url": "@servers",
+                        "image": "assets/img/maps/730/de_mirage.webp",
+                        "server": "@server"
+                    },
+                    "variant": "cinematic"
+                },
+                {
+                    "type": "@servers",
+                    "settings": {
+                        "title": {"ru": "Серверы онлайн", "en": "Servers online"},
+                        "subtitle": {
+                            "ru": "Карта, режим и игроки обновляются сами.",
+                            "en": "Map, mode and players update on their own."
+                        },
+                        "limit": "6"
+                    }
+                },
+                {
+                    "type": "feature-cards",
+                    "settings": {
+                        "title": {"ru": "Почему у нас", "en": "Why play here"},
+                        "columns": "3",
+                        "cards": [
+                            {
+                                "icon": "sl.linear.target",
+                                "title": {"ru": "128 тиков", "en": "128 tick"},
+                                "text": {
+                                    "ru": "Серверы стоят в хорошем дата-центре, пинг низкий по всему СНГ.",
+                                    "en": "The servers sit in a solid data centre with low ping across the region."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.shield-check",
+                                "title": {"ru": "Античит и живые админы", "en": "Anti-cheat and live admins"},
+                                "text": {
+                                    "ru": "Читеров банят, демки проверяют, жалобы разбирают в тот же день.",
+                                    "en": "Cheaters get banned, demos get checked, reports are handled the same day."
+                                }
+                            },
+                            {
+                                "icon": "sl.linear.cup-star",
+                                "title": {"ru": "Турниры каждую неделю", "en": "Weekly tournaments"},
+                                "text": {
+                                    "ru": "Миксы и кубки с призами для новичков и сильных команд.",
+                                    "en": "Mixes and cups with prizes for beginners and strong teams alike."
+                                }
+                            }
+                        ]
+                    },
+                    "preset": "feature-cards.grid"
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {"ru": "Частые вопросы", "en": "FAQ"},
+                        "open_first": "1",
+                        "items": [
+                            {
+                                "question": {"ru": "Как подключиться?", "en": "How do I connect?"},
+                                "answer": {
+                                    "ru": "Нажми на адрес сервера, он скопируется. Открой консоль в CS2 и введи connect и адрес. Или жми кнопку подключения, игра откроется сама.",
+                                    "en": "Click a server address to copy it. Open the CS2 console and type connect followed by the address. Or press the connect button and the game opens on its own."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Нужен Prime?", "en": "Do I need Prime?"},
+                                "answer": {
+                                    "ru": "Нет. Часть серверов пускает только с Prime, это написано в названии.",
+                                    "en": "No. Some servers are Prime-only, and the server name says so."
+                                }
+                            },
+                            {
+                                "question": {"ru": "Как пожаловаться на читера?", "en": "How do I report a cheater?"},
+                                "answer": {
+                                    "ru": "Напиши нам ник, сервер и время. Демку найдём сами.",
+                                    "en": "Send us the name, server and time. We'll find the demo ourselves."
+                                }
+                            },
+                            {
+                                "question": {
+                                    "ru": "Привилегия даёт преимущество в стрельбе?",
+                                    "en": "Does a privilege help me shoot?"
+                                },
+                                "answer": {
+                                    "ru": "Нет. Только удобство и внешний вид: слот, цвет ника, скины.",
+                                    "en": "No. Only comfort and looks: a slot, a name colour, skins."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "rules",
+            "slugs": ["rules", "server-rules"],
+            "title": {"ru": "Правила", "en": "Rules"},
+            "description": {
+                "ru": "Правила серверов CS2: что можно, что нельзя и какие бывают наказания.",
+                "en": "CS2 server rules: what's allowed, what isn't, and how we punish."
+            },
+            "sections": [
+                {
+                    "type": "hero",
+                    "preset": "hero.quiet",
+                    "settings": {
+                        "title": {"ru": "Правила серверов", "en": "Server rules"},
+                        "subtitle": {
+                            "ru": "Коротко и по делу. Незнание правил от бана не спасает.",
+                            "en": "Short and to the point. Not knowing them won't save you from a ban."
+                        }
+                    }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Игра</h2><ul><li>Читы, макросы и скрипты: вечный бан.</li><li>Намеренный тимкилл и блок союзников запрещены.</li><li>Один игрок, один аккаунт: твинки и буст запрещены.</li></ul><h2>Общение</h2><ul><li>Без оскорблений родных, расизма и угроз.</li><li>Не спамь в чат и голос, не включай музыку в микрофон.</li></ul><h2>Наказания</h2><p>Мут, кик, временный или вечный бан, по тяжести нарушения. Обжаловать можно в нашем сообществе.</p>",
+                            "en": "<h2>Gameplay</h2><ul><li>Cheats, macros and scripts: permanent ban.</li><li>Deliberate team-killing and body-blocking teammates are not allowed.</li><li>One player, one account: smurfing and boosting are not allowed.</li></ul><h2>Communication</h2><ul><li>No insults to family, no racism, no threats.</li><li>Don't spam chat or voice, and don't play music through your mic.</li></ul><h2>Punishments</h2><p>Mute, kick, temporary or permanent ban, depending on how serious it is. Appeals go through our community.</p>"
+                        }
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": {"ru": "Вопросы о наказаниях", "en": "Questions about punishments"},
+                        "open_first": "",
+                        "items": [
+                            {
+                                "question": {"ru": "Меня забанили по ошибке", "en": "I was banned by mistake"},
+                                "answer": {
+                                    "ru": "Напиши апелляцию в сообществе: ник, дата и что произошло. Отвечаем в течение суток.",
+                                    "en": "Send an appeal in the community with your name, the date and what happened. We reply within a day."
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

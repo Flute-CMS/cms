@@ -1,50 +1,33 @@
-<x-card class="users-stats">
+<x-card class="widget widget--users-today">
     <x-slot name="header">
-        <div class="users-stats-header">
-            <h5>
-                <span class="users-stats-icon">
-                    <x-icon path="ph.regular.users-three" />
-                </span>
-                {{ __('widgets.users_today') }}
-            </h5>
-        </div>
+        <h5 class="widget__title">
+            <span class="widget__title-icon"><x-icon path="sl.linear.users-group-two-rounded" /></span>
+            {{ __('widgets.users_today') }}
+        </h5>
     </x-slot>
-    <div class="users-stats-content" hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true">
+    <div hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true">
         @if (!empty($users))
-            @if (($display_type ?? 'text') == 'avatar')
-                <div class="users-stats-avatar-mode">
+            @php($mode = $display_type ?? 'text')
+            @if ($mode === 'avatar' || $mode === 'compact')
+                <div class="widget__avatars {{ $mode === 'compact' ? 'widget__avatars--stack' : '' }}">
                     @foreach ($users as $user)
-                        <x-link href="{{ url('profile/' . $user->getUrl()) }}" data-user-card class="user-avatar"
-                            title="{{ $user->name }}">
-                            <img src="{{ asset($user->avatar ?? config('profile.default_avatar')) }}" alt="{{ $user->name }}"
-                                data-tooltip="{{ $user->name }}" loading="lazy" decoding="async">
-                        </x-link>
-                    @endforeach
-                </div>
-            @elseif (($display_type ?? 'text') == 'compact')
-                <div class="users-stats-compact-mode">
-                    @foreach ($users as $user)
-                        <x-link href="{{ url('profile/' . $user->getUrl()) }}" data-user-card
-                            class="user-avatar-compact" title="{{ $user->name }}">
-                            <img src="{{ asset($user->avatar ?? config('profile.default_avatar')) }}" alt="{{ $user->name }}"
-                                data-tooltip="{{ $user->name }}" loading="lazy" decoding="async">
+                        <x-link href="{{ url('profile/' . $user->getUrl()) }}" data-user-card data-tooltip="{{ $user->name }}" title="{{ $user->name }}">
+                            <x-avatar :src="$user->getAvatarUrl()" :frame="$user->getAvatarFrame()" alt="{{ $user->name }}" :size="$mode === 'compact' ? 'sm' : null" />
                         </x-link>
                     @endforeach
                 </div>
             @else
-                @foreach ($users as $key => $user)
-                    <x-link href="{{ url('profile/' . $user->getUrl()) }}" data-user-card class="users-stats-name">
-                        {!! $user->getDisplayName() !!}
-                    </x-link>
-                    @isset($users[$key + 1])
-                        ,
-                    @endif
-                @endforeach
+                <div class="widget__names">
+                    @foreach ($users as $user)
+                        <x-link href="{{ url('profile/' . $user->getUrl()) }}" data-user-card>{!! $user->getDisplayName() !!}</x-link>
+                    @endforeach
+                </div>
             @endif
         @else
-            <div class="users-stats-empty">
-                <x-icon path="ph.regular.smiley-sad" />
+            <div class="widget__empty">
+                <x-icon path="sl.linear.sad-circle" />
+                <span>{{ __('widgets.no_users') }}</span>
             </div>
-            @endif
-        </div>
-    </x-card>
+        @endif
+    </div>
+</x-card>

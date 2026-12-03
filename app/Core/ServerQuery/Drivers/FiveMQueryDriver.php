@@ -1,143 +1,119 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServerQuery\Drivers;
 
 use Flute\Core\ServerQuery\QueryDriverInterface;
+use Flute\Core\ServerQuery\QueryFailure;
 use Flute\Core\ServerQuery\QueryResult;
+use Flute\Core\ServerQuery\Support\GameText;
+use Flute\Core\ServerQuery\Transport\HostLookup;
+use Flute\Core\ServerQuery\Transport\HttpJson;
+use Flute\Core\ServerQuery\Transport\UdpSocket;
 
 /**
- * FiveM / RedM (cfx.re) HTTP Query Protocol.
- *
- * Uses the server's built-in HTTP endpoints to fetch information.
- * Default port: 30120.
+ * FiveM / RedM (cfx.re): `/dynamic.json`, `/info.json` and `/players.json` over HTTP on the game port; when
+ * the HTTP side is closed or proxied away, the Quake-style UDP `getinfo` on the same port.
  *
  * @link https://docs.fivem.net/docs/server-manual/proxy-setup/
  */
 class FiveMQueryDriver implements QueryDriverInterface
 {
+    private const OOB = "\xFF\xFF\xFF\xFF";
+
     public function query(string $ip, int $port, int $timeout = 3, array $settings = []): QueryResult
     {
+        $base = 'http://' . HostLookup::bracket($ip) . ':' . $port;
+
+        try {
+            $dynamic = HttpJson::request($base . '/dynamic.json', $timeout);
+        } catch (QueryFailure $e) {
+            if ($e->reason === QueryResult::ERROR_CLOSED) {
+                throw $e;
+            }
+
+            return self::parseInfoResponse(UdpSocket::open($ip, $port, $timeout)->request(self::OOB
+            . 'getinfo flute', static fn(string $p): bool => str_starts_with($p, self::OOB . 'infoResponse')));
+        }
+
+        $info = self::optional($base . '/info.json', $timeout);
+        $players = self::optional($base . '/players.json', $timeout);
+
+        return self::parse($dynamic, $info, $players);
+    }
+
+    /**
+     * @param array<array-key, mixed> $dynamic
+     * @param array<array-key, mixed> $info
+     * @param array<array-key, mixed> $players
+     */
+    public static function parse(array $dynamic, array $info = [], array $players = []): QueryResult
+    {
+        if (!isset($dynamic['hostname']) && !isset($dynamic['clients'])) {
+            throw new QueryFailure(QueryResult::ERROR_WRONG_PROTOCOL);
+        }
+
+        $vars = is_array($info['vars'] ?? null) ? $info['vars'] : [];
         $result = new QueryResult();
-        $result->game = 'fivem';
-
-        $baseUrl = "http://{$ip}:{$port}";
-
-        // Fetch dynamic info (hostname, player count, map)
-        $dynamicJson = $this->httpGet("{$baseUrl}/dynamic.json", $timeout);
-
-        if ($dynamicJson === null) {
-            logs()->debug("FiveMQuery: no response from {$baseUrl}/dynamic.json");
-
-            return $result;
-        }
-
-        $dynamic = json_decode($dynamicJson, true);
-
-        if (!is_array($dynamic)) {
-            logs()->debug("FiveMQuery: invalid JSON from {$baseUrl}/dynamic.json");
-
-            return $result;
-        }
-
         $result->online = true;
-        $result->hostname = $dynamic['hostname'] ?? null;
-        $result->players = $dynamic['clients'] ?? 0;
-        $result->maxPlayers = $dynamic['sv_maxclients'] ?? 0;
-        $result->map = $dynamic['mapname'] ?? 'San Andreas';
+        $result->hostname = GameText::strip((string) ( $vars['sv_projectName'] ?? $dynamic['hostname'] ?? '' ));
+        $result->players = (int) ( $dynamic['clients'] ?? 0 );
+        $result->maxPlayers = (int) ( $dynamic['sv_maxclients'] ?? $vars['sv_maxClients'] ?? 0 );
+        $result->map = isset($dynamic['mapname']) ? (string) $dynamic['mapname'] : null;
+        $result->mode = isset($dynamic['gametype']) ? (string) $dynamic['gametype'] : null;
+        $result->version = isset($info['version']) ? (string) $info['version'] : null;
+        $result->game = ( $vars['gamename'] ?? 'gta5' ) === 'rdr3' ? 'redm' : 'fivem';
+        $result->tags = GameText::tags((string) ( $vars['tags'] ?? '' ));
 
-        // Fetch static server info (resources, vars, version)
-        $infoJson = $this->httpGet("{$baseUrl}/info.json", $timeout);
-
-        if ($infoJson !== null) {
-            $info = json_decode($infoJson, true);
-
-            if (is_array($info)) {
-                $result->version = $info['version'] ?? null;
-                $result->additional = [
-                    'resources' => $info['resources'] ?? [],
-                    'vars' => $info['vars'] ?? [],
-                    'gamename' => $info['vars']['gamename'] ?? 'gta5',
+        foreach (array_is_list($players) ? $players : [] as $player) {
+            if (is_array($player) && ( $player['name'] ?? '' ) !== '') {
+                $result->playersData[] = [
+                    'name' => GameText::strip((string) $player['name']),
+                    'score' => 0,
+                    'time' => (float) ( $player['ping'] ?? 0 ),
                 ];
-
-                $gameName = $info['vars']['gamename'] ?? 'gta5';
-                if ($gameName === 'rdr3') {
-                    $result->game = 'redm';
-                }
             }
         }
 
-        // Fetch player list
-        $playersJson = $this->httpGet("{$baseUrl}/players.json", $timeout);
-
-        if ($playersJson !== null) {
-            $players = json_decode($playersJson, true);
-
-            if (is_array($players)) {
-                foreach ($players as $player) {
-                    $result->playersData[] = [
-                        'name' => $player['name'] ?? 'Unknown',
-                        'score' => 0,
-                        'time' => (float) ( $player['ping'] ?? 0 ),
-                    ];
-                }
-
-                if (!empty($result->playersData)) {
-                    $result->players = count($result->playersData);
-                }
-            }
-        }
+        $result->additional = [
+            'vars' => array_diff_key($vars, array_flip(['banner_connecting', 'banner_detail'])),
+            'resources' => count(is_array($info['resources'] ?? null) ? $info['resources'] : []),
+            'enhanced_host_support' => $info['enhancedHostSupport'] ?? null,
+        ];
 
         return $result;
     }
 
-    /**
-     * HTTP GET with curl (preferred) or file_get_contents fallback.
-     * curl works on more hosting environments and handles timeouts better.
-     */
-    private function httpGet(string $url, int $timeout): ?string
+    /** UDP `infoResponse`: `\hostname\…\clients\…\sv_maxclients\…\gametype\…\mapname\…\iv\…`. */
+    public static function parseInfoResponse(string $packet): QueryResult
     {
-        if (function_exists('curl_init')) {
-            return $this->curlGet($url, $timeout);
+        if (!str_starts_with($packet, self::OOB . 'infoResponse')) {
+            throw new QueryFailure(QueryResult::ERROR_WRONG_PROTOCOL);
         }
 
-        return $this->streamGet($url, $timeout);
+        $vars = Quake3QueryDriver::keyValues((string) strstr($packet, '\\'));
+
+        $result = new QueryResult();
+        $result->online = true;
+        $result->hostname = GameText::strip($vars['hostname'] ?? '');
+        $result->players = (int) ( $vars['clients'] ?? 0 );
+        $result->maxPlayers = (int) ( $vars['sv_maxclients'] ?? 0 );
+        $result->map = $vars['mapname'] ?? null;
+        $result->mode = $vars['gametype'] ?? null;
+        $result->game = ( $vars['gamename'] ?? 'gta5' ) === 'rdr3' ? 'redm' : 'fivem';
+        $result->additional = $vars;
+
+        return $result;
     }
 
-    private function curlGet(string $url, int $timeout): ?string
+    /** @return array<array-key, mixed> */
+    private static function optional(string $url, int $timeout): array
     {
-        $ch = curl_init($url);
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CONNECTTIMEOUT => $timeout,
-            CURLOPT_TIMEOUT => $timeout,
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
-            CURLOPT_FOLLOWLOCATION => false,
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-
-        if ($response === false || $httpCode >= 400) {
-            return null;
+        try {
+            return HttpJson::request($url, $timeout);
+        } catch (QueryFailure) {
+            return [];
         }
-
-        return $response;
-    }
-
-    private function streamGet(string $url, int $timeout): ?string
-    {
-        $context = stream_context_create([
-            'http' => [
-                'timeout' => $timeout,
-                'ignore_errors' => true,
-                'header' => "Accept: application/json\r\n",
-            ],
-        ]);
-
-        $response = @file_get_contents($url, false, $context);
-
-        return $response === false ? null : $response;
     }
 }

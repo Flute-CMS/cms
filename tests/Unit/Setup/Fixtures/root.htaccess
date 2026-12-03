@@ -1,0 +1,22 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite the rule above does not run and this folder is served as it is. Dot files, the
+# dependency manifests, .git, vendor/, packages/ and docker/ are refused here; app/, bootstrap/, config/,
+# i18n/, storage/ and tests/ each carry their own .htaccess.
+<FilesMatch "^(\.(?!well-known)|composer\.(json|lock)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+<IfModule mod_alias.c>
+    RedirectMatch 403 ^/vendor(\.__replaced__[^/]*)?(/|$)
+    RedirectMatch 403 /\.git(/|$)
+    RedirectMatch 403 ^/(packages|docker)(/|$)
+</IfModule>

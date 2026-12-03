@@ -8,11 +8,17 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[*.{yml,yaml,json,md}]
+[*.{yml,yaml,json,jsonc,md}]
 indent_size = 2
 
 [*.{md,markdown}]
 trim_trailing_whitespace = false
+
+[*.{sh,bash}]
+indent_size = 2
+
+[Dockerfile*]
+indent_size = 4
 
 [Makefile]
 indent_style = tab

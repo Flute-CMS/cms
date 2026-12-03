@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Events;
 
 use Flute\Core\Database\Entities\PaymentInvoice;
@@ -10,9 +12,9 @@ class PaymentSuccessEvent extends Event
 {
     public const NAME = 'payment.success';
 
-    protected $invoice;
+    protected PaymentInvoice $invoice;
 
-    protected $user;
+    protected User $user;
 
     public function __construct(PaymentInvoice $invoice, User $user)
     {

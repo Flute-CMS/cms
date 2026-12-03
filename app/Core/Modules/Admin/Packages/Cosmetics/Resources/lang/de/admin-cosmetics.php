@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Cosmetic-Pakete',
+        'description' => 'Sets von Rahmen und Effekten aus deinem eigenen Repository oder Archiv; du legst den Preis fest. Der Seitenbetreiber ist für die Rechte an den Bildern verantwortlich. Drücke „Paket aktualisieren“, wenn die Quelle neue Elemente erhält.',
+    ],
+    'types' => [
+        'profile-frames' => 'Profilrahmen',
+        'frames' => 'Rahmen',
+        'effects' => 'Effekte',
+    ],
+    'stats' => [
+        'files' => 'Dateien auf dem Datenträger',
+        'seeded' => 'Im Katalog',
+    ],
+    'status' => [
+        'installed' => 'Installiert',
+        'not_installed' => 'Nicht installiert',
+        'summary' => '%seeded% Einträge im Katalog (%files% Dateien heruntergeladen)',
+        'summary_new' => 'Noch nicht installiert',
+    ],
+    'buttons' => [
+        'install' => 'Installieren',
+        'sync' => 'Paket aktualisieren',
+        'items' => 'Einträge öffnen',
+    ],
+    'url' => [
+        'title' => 'Eigenes Paket aus einem .zip-Link',
+        'submit' => 'Herunterladen & installieren',
+        'fields' => [
+            'type' => 'Inhalt',
+            'name' => 'Paketname',
+            'name_placeholder' => 'Meine Rahmen',
+            'url' => 'Link zum Archiv',
+            'url_help' => 'Ein öffentlicher Link zu einem .zip-Archiv mit Bildern.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Preise der Einträge',
+        'keep' => 'Preise beibehalten',
+        'free' => 'Kostenlos',
+        'set' => 'Preis festlegen',
+        'amount' => 'Preis für jeden Eintrag',
+        'invalid' => 'Gib den Preis als Zahl ein.',
+        'updated' => 'Preis für %count% Einträge aktualisiert.',
+    ],
+    'messages' => [
+        'installed' => 'Paket aktualisiert: %added% hinzugefügt, %skipped% übersprungen.',
+        'url_required' => 'Paketname und URL sind erforderlich.',
+        'synced' => 'Paket aktualisiert: %downloaded% heruntergeladen, %added% hinzugefügt, %skipped% bereits vorhanden, %failed% fehlgeschlagen.',
+        'source_error' => 'Quelle nicht erreichbar: %error%',
+    ],
+    'source' => [
+        'repo' => 'Git-Repository',
+        'repo_help' => 'https-Repository auf GitHub, GitLab oder Gitea/Codeberg. Bilder werden aus dem unten angegebenen Ordner übernommen; ein privates Repository benötigt ein Zugriffstoken.',
+        'branch' => 'Branch',
+        'path' => 'Ordner im Repository',
+        'save' => 'Speichern',
+        'reset' => 'Auf Standard zurücksetzen',
+        'token' => 'Zugriffstoken (für private Repositories)',
+        'token_help' => 'Verschlüsselt gespeichert, wird nie wieder angezeigt. Leer lassen, um das aktuelle beizubehalten.',
+        'token_set' => 'Token ist gesetzt',
+        'token_remove' => 'Token entfernen',
+        'hint' => 'Woher die Bilder stammen',
+        'invalid_token' => 'Das Zugriffstoken enthält ungültige Zeichen.',
+        'saved' => 'Paketquelle gespeichert.',
+        'invalid_repo' => 'Die Repository-URL muss ein öffentlicher https-Link wie https://github.com/owner/repo sein.',
+        'invalid_ref' => 'Branch oder Ordner enthält unzulässige Zeichen.',
+        'unresolvable' => 'Der Repository-Host kann nicht aufgelöst werden.',
+        'private_address' => 'Der Repository-Host verweist auf eine private Adresse.',
+        'bad_archive' => 'Das heruntergeladene Repository-Archiv ist kein gültiges Zip.',
+        'too_large' => 'Das Repository-Archiv ist zu groß.',
+        'download_failed' => 'Repository-Download fehlgeschlagen: %error%',
+    ],
+];

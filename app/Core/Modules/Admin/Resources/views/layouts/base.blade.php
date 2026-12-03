@@ -14,8 +14,8 @@
     @endpush
 @endif
 
-<!-- ID need for correct htmx swap -->
-<div id="screen-container" hx-encoding="multipart/form-data">
+{{-- Stable id: htmx swap targeting depends on it. --}}
+<div id="screen-container" class="flute-ui-page flute-ui-page--legacy" hx-encoding="multipart/form-data">
     @if (! empty($screenStateHmac))
         <input type="hidden" name="_stateHmac" value="{{ $screenStateHmac }}">
         @foreach ($screenSignedValues ?? [] as $propName => $propValue)
@@ -26,31 +26,33 @@
     @section('description', (string) __($screenDescription ?? ''))
 
     @if ($screenName || $screenDescription || ! empty($screenCommandBar))
-        <div class="base-legend-sentinel"></div>
-        <legend class="base-legend">
-            <div>
-                <h4>{{ __($screenName ?? '') }} @if ($screenPopover)
-                    <x-popover :content="$screenPopover" />
-                @endif
-                </h4>
+        <header class="flute-ui-page-header">
+            <div class="flute-ui-page-header__heading">
+                <div class="flute-ui-page-header__copy">
+                    @if ($screenName)
+                        <h1 class="flute-ui-page-header__title">
+                            <span class="flute-ui-page-header__label">{{ __($screenName) }}</span>
+                            @if ($screenPopover)
+                                <x-help-tip :content="$screenPopover" />
+                            @endif
+                        </h1>
+                    @endif
 
-                @if (! empty($screenDescription))
-                    <small class="d-block text-muted text-balance mb-0">
-                        {!! __($screenDescription ?? '') !!}
-                    </small>
-                @endif
+                    @if (! empty($screenDescription))
+                        <p class="flute-ui-page-header__description">{!! __($screenDescription) !!}</p>
+                    @endif
+                </div>
             </div>
-            <ul class="row g-2 p-0">
-                @foreach ($screenCommandBar as $command)
-                    <li class="col">
-                        {!! $command !!}
-                    </li>
-                @endforeach
-            </ul>
-        </legend>
-    @endif
 
-    @includeWhen(request()->isBoost(), 'admin::partials.breadcrumb')
+            @if (! empty($screenCommandBar))
+                <div class="flute-ui-page-header__actions">
+                    @foreach ($screenCommandBar as $command)
+                        {!! $command !!}
+                    @endforeach
+                </div>
+            @endif
+        </header>
+    @endif
 
     {!! $screenLayouts ?? '' !!}
 

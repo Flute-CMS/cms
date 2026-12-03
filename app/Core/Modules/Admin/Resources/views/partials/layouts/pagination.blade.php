@@ -36,12 +36,12 @@
                             <a class="page-link link-icon"
                                 href="{{ url()->withGet()->addParams(['page' => $paginator['currentPage'] - 1])->get() }}"
                                 rel="prev" hx-swap="outerHTML" hx-boost="true" yoyo:ignore>
-                                <x-icon path="ph.regular.caret-left" />
+                                <x-icon path="sl.linear.alt-arrow-left" />
                             </a>
                         </li>
                     @else
                         <li class="table__pagination-item disabled">
-                            <span class="page-link link-icon"><x-icon path="ph.regular.caret-left" /></span>
+                            <span class="page-link link-icon"><x-icon path="sl.linear.alt-arrow-left" /></span>
                         </li>
                     @endif
 
@@ -71,12 +71,12 @@
                             <a class="page-link link-icon" yoyo:ignore
                                 href="{{ url()->withGet()->addParams(['page' => $paginator['currentPage'] + 1])->get() }}"
                                 hx-swap="outerHTML" hx-boost="true" rel="next">
-                                <x-icon path="ph.regular.caret-right" />
+                                <x-icon path="sl.linear.alt-arrow-right" />
                             </a>
                         </li>
                     @else
                         <li class="table__pagination-item disabled">
-                            <span class="page-link link-icon"><x-icon path="ph.regular.caret-right" /></span>
+                            <span class="page-link link-icon"><x-icon path="sl.linear.alt-arrow-right" /></span>
                         </li>
                     @endif
                 </ul>

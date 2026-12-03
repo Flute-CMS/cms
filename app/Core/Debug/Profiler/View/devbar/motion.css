@@ -1,0 +1,57 @@
+:host {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    --dur-s: 150ms;
+    --dur: 200ms;
+    --dur-l: 250ms;
+}
+
+@keyframes db-pop { from { opacity: 0; transform: translateY(var(--pop-y, 6px)) scale(0.96); } }
+@keyframes db-fade { from { opacity: 0; } }
+@keyframes db-fade-out { to { opacity: 0; } }
+@keyframes db-rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@keyframes db-sink { to { opacity: 0; transform: translateY(6px) scale(0.99); } }
+@keyframes db-next { from { opacity: 0; transform: translateX(14px); } }
+@keyframes db-prev { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes db-tick { from { opacity: 0; transform: translateY(60%); } }
+@keyframes db-morph { from { opacity: 0; transform: translateX(var(--morph-x, 8px)) scale(0.9); } }
+@keyframes db-grow-y { from { transform: scaleY(0); } }
+@keyframes db-grow-x { from { transform: scaleX(0); } }
+@keyframes db-slide-in { from { opacity: 0; transform: translateX(10px) scaleY(0.2); } }
+@keyframes db-drop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes db-pulse { 50% { transform: scale(1.45); opacity: 0.55; } }
+
+.dock { --morph-x: -8px; }
+.dock[data-corner$=l] { --morph-x: 8px; }
+.issues-pill { transition: background-color var(--dur) var(--ease-out); }
+.issues-pill.enter { animation: db-morph var(--dur-l) var(--ease-spring) both; }
+.issues-open .n { display: inline-block; }
+.issues-open .n.tick { animation: db-tick var(--dur) var(--ease-out) both; }
+.logo .dot.pulse { animation: db-pulse 1s ease-in-out infinite; }
+.dock.snap { transition: transform var(--dur-l) var(--ease-spring); }
+
+.menu { transform-origin: bottom right; }
+.menu[data-corner=bl] { transform-origin: bottom left; }
+.menu[data-corner=tr] { transform-origin: top right; --pop-y: -6px; }
+.menu[data-corner=tl] { transform-origin: top left; --pop-y: -6px; }
+.menu.enter { animation: db-pop var(--dur) var(--ease-out) both; }
+.menu.anim .menu-body { animation: db-fade var(--dur-s) var(--ease-out) both; }
+
+.overlay.enter { animation: db-fade var(--dur) var(--ease-out) both; }
+.overlay.enter .card { animation: db-rise var(--dur-l) var(--ease-out) both; }
+.overlay.leave { animation: db-fade-out var(--dur-s) var(--ease-in) both; }
+.overlay.leave .card { animation: db-sink var(--dur-s) var(--ease-in) both; }
+.card-body.next { animation: db-next var(--dur) var(--ease-out) both; }
+.card-body.prev { animation: db-prev var(--dur) var(--ease-out) both; }
+.frames .lib.reveal { animation: db-drop var(--dur) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 12ms); }
+
+.anim .spark button { transform-origin: bottom; animation: db-grow-y var(--dur-l) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 8ms); }
+.spark button.new { transform-origin: bottom; animation: db-slide-in var(--dur-l) var(--ease-spring) both; }
+.anim .fall-track span { transform-origin: left; animation: db-grow-x var(--dur-l) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 25ms); }
+.anim .qbar i { transform-origin: left; animation: db-grow-x var(--dur-l) var(--ease-out) both; }
+.anim .chip { animation: db-fade var(--dur) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 20ms); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

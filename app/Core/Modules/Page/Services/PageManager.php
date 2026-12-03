@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services;
 
 use Flute\Core\Database\Entities\Page;
+use Flute\Core\Database\Entities\SectionPage;
 use Flute\Core\Modules\Page\Services\Concerns\HandlesGlobalBlocks;
 use Flute\Core\Modules\Page\Services\Concerns\HandlesPageCache;
 use Flute\Core\Modules\Page\Services\Concerns\HandlesPageLayout;
@@ -93,12 +96,24 @@ class PageManager
                     static function () use ($routePath) {
                         $page = Page::findOne(['route' => $routePath]);
 
-                        return $page ? $page->id : 0;
+                        return $page ? $page->id : null;
                     },
                     is_performance() ? self::PAGE_CACHE_TIME : 30,
                 );
 
                 $this->currentPage = $pageId ? Page::findByPK($pageId) : null;
+
+                // A legacy page replaced by a Section page must not become the template's global `page`: its title, SEO and grid would leak.
+                if (
+                    $this->currentPage !== null
+                    && (
+                        in_array($this->currentPage->id, SectionPage::cutoverLegacyPageIds(), true)
+                        || $routePath === '/'
+                        && SectionPage::hasPublishedHome()
+                    )
+                ) {
+                    $this->currentPage = null;
+                }
 
                 if ($this->currentPage) {
                     $this->loadPermissions();
@@ -164,7 +179,7 @@ class PageManager
         return $this->hasAccessToEdit() && $editMode;
     }
 
-    public function __get($name)
+    public function __get(string $name): mixed
     {
         if ($this->currentPage && property_exists($this->currentPage, $name)) {
             return $this->currentPage->$name;
@@ -175,6 +190,8 @@ class PageManager
 
     protected function loadPermissions(): void
     {
+        $this->permissions = [];
+
         try {
             foreach ($this->currentPage->getPermissions() as $permission) {
                 $this->permissions[] = $permission;

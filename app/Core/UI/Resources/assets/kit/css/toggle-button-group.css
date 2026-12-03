@@ -1,0 +1,5 @@
+.toggle-button-group
+    .toggle-button:first-child
+    .toggle-button-group__separator {
+    opacity: 0;
+}

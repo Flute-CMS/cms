@@ -9,9 +9,14 @@ use Flute\Core\Support\UrlSupport;
 use Flute\Core\Validator\FluteValidator;
 use Nette\Utils\Validators;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-// Spizdil s laravel
-if (!function_exists("tap")) {
-    function tap($value, $callback)
+
+if (!function_exists('tap')) {
+    /**
+     * @template T
+     * @param T $value
+     * @return T
+     */
+    function tap(mixed $value, callable $callback): mixed
     {
         $callback($value);
 
@@ -29,41 +34,31 @@ if (!function_exists('url')) {
      */
     function url(?string $path = null, array $params = [])
     {
+        if (!class_exists(UrlSupport::class, false)) {
+            require_once BASE_PATH . 'app/Core/Support/UrlSupport.php';
+        }
+
         return new UrlSupport($path, $params);
     }
 }
 
 if (!function_exists('is_url')) {
-
-    /**
-     * Determine if the given string is a valid URL.
-     *
-     * @param string $value
-     */
-    function is_url($value): bool
+    function is_url(mixed $value): bool
     {
         return Validators::isUrl($value);
     }
 }
 
 if (!function_exists('path')) {
-    /**
-     * Get the full path with some argument.
-     *
-     * @param string $path The path
-     *
-     * @return string The full path
-     */
     function path(string $path = ''): string
     {
         $base = rtrim(str_replace('\\', '/', BASE_PATH), '/');
         $path = ltrim(str_replace('\\', '/', $path), '/');
 
-        return $path === '' ? $base : ($base . '/' . $path);
+        return $path === '' ? $base : $base . '/' . $path;
     }
 }
 
-// CMS - Core Modules Service
 if (!function_exists('cms_path')) {
     function cms_path(string $path = '', bool $fullPath = false): string
     {
@@ -77,35 +72,21 @@ if (!function_exists('storage_path')) {
         $base = rtrim(str_replace('\\', '/', BASE_PATH), '/');
         $path = ltrim(str_replace('\\', '/', $path), '/');
 
-        return $path === '' ? ($base . '/storage') : ($base . '/storage/' . $path);
+        return $path === '' ? $base . '/storage' : $base . '/storage/' . $path;
     }
 }
 
 if (!function_exists('public_path')) {
-    /**
-     * Get the full path to the given public file.
-     *
-     * @param string $path The path to the public file.
-     * @return string The full path to the public file.
-     */
     function public_path(string $path = ''): string
     {
         $base = rtrim(str_replace('\\', '/', BASE_PATH), '/');
         $path = ltrim(str_replace('\\', '/', $path), '/');
 
-        return $path === '' ? ($base . '/public') : ($base . '/public/' . $path);
+        return $path === '' ? $base . '/public' : $base . '/public/' . $path;
     }
 }
 
 if (!function_exists('module_path')) {
-    /**
-     * Get the full path to the given module file.
-     *
-     * @param string $module The module key.
-     * @param string $path The path to the module file.
-     *
-     * @return string The full path to the module file.
-     */
     function module_path(string $module, string $path = ''): string
     {
         $base = rtrim(str_replace('\\', '/', BASE_PATH), '/');
@@ -114,7 +95,7 @@ if (!function_exists('module_path')) {
 
         $full = $base . '/app/Modules/' . $module;
 
-        return $path === '' ? $full : ($full . '/' . $path);
+        return $path === '' ? $full : $full . '/' . $path;
     }
 }
 
@@ -138,9 +119,23 @@ if (!function_exists('mm')) {
 }
 
 if (!function_exists('asset')) {
-    function asset($path)
+    function asset(string|Stringable|null $path): string
     {
-        return template()->getAsset($path);
+        if ($path === null || $path === '') {
+            return '';
+        }
+
+        return template()->getAsset((string) $path);
+    }
+}
+
+if (!function_exists('is_builder_frame')) {
+    /**
+     * Compatibility shim: installed modules still call this from boot, and an undefined function would abort their registration.
+     */
+    function is_builder_frame(): bool
+    {
+        return false;
     }
 }
 
@@ -154,25 +149,38 @@ if (!function_exists('is_installed')) {
 if (!function_exists('is_debug')) {
     function is_debug(): bool
     {
+        static $cached = null;
+        static $asked = null;
+
+        // The answer depends on the visitor's address: a worker asks again for each request it serves.
+        if ($asked !== ( $_SERVER['FLUTE_REQUEST_START'] ?? null )) {
+            $asked = $_SERVER['FLUTE_REQUEST_START'] ?? null;
+            $cached = null;
+        }
+
+        if ($cached !== null) {
+            return $cached;
+        }
+
         if (is_cli()) {
-            return true;
+            return $cached = true;
         }
 
         if (is_development()) {
-            return true;
+            return $cached = true;
         }
 
-        $debug = (bool) app('debug');
+        // Read per call, not the value bound at boot: a worker outlives a settings save.
+        $debug = filter_var(config('app.debug'), FILTER_VALIDATE_BOOLEAN);
         $debugIps = config('app.debug_ips');
 
         if (!empty($debugIps) && is_array($debugIps)) {
-            return in_array(request()->ip(), $debugIps);
+            return $cached = in_array(request()->ip(), $debugIps);
         }
 
-        return $debug;
+        return $cached = $debug;
     }
 }
-
 
 if (!function_exists('is_development')) {
     function is_development(): bool
@@ -181,31 +189,43 @@ if (!function_exists('is_development')) {
     }
 }
 
-
 if (!function_exists('is_performance')) {
     function is_performance(): bool
     {
-        if (is_debug() || is_development()) {
-            return false;
+        static $cached = null;
+        static $asked = null;
+
+        if ($asked !== ( $_SERVER['FLUTE_REQUEST_START'] ?? null )) {
+            $asked = $_SERVER['FLUTE_REQUEST_START'] ?? null;
+            $cached = null;
         }
 
-        return (filter_var(config('app.is_performance'), FILTER_VALIDATE_BOOLEAN) === true);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        if (is_debug() || is_development()) {
+            return $cached = false;
+        }
+
+        return $cached = filter_var(config('app.is_performance'), FILTER_VALIDATE_BOOLEAN) === true;
     }
 }
 
 if (!function_exists('is_admin_path')) {
     function is_admin_path(): bool
     {
-        return str_starts_with(request()->getPathInfo(), '/admin');
+        return (
+            \Flute\Core\Enums\BootContext::fromPath(request()->getPathInfo()) === \Flute\Core\Enums\BootContext::Admin
+        );
     }
 }
 
-if (!function_exists("abort_unless")) {
+if (!function_exists('abort_unless')) {
     /**
-     * Abort unless the given condition is true.
-     * Throws HttpException when condition is FALSE.
+     * Throws HttpException when the condition is FALSE.
      */
-    function abort_unless(bool $condition, int $code = 403, string $message = ""): void
+    function abort_unless(bool $condition, int $code = 403, string $message = ''): void
     {
         if (!$condition) {
             throw new HttpException($code, $message);
@@ -213,12 +233,11 @@ if (!function_exists("abort_unless")) {
     }
 }
 
-if (!function_exists("abort_if")) {
+if (!function_exists('abort_if')) {
     /**
-     * Abort if the given condition is true.
-     * Throws HttpException when condition is TRUE.
+     * Throws HttpException when the condition is TRUE.
      */
-    function abort_if(bool $condition, int $code = 403, string $message = ""): void
+    function abort_if(bool $condition, int $code = 403, string $message = ''): void
     {
         if ($condition) {
             throw new HttpException($code, $message);
@@ -227,7 +246,7 @@ if (!function_exists("abort_if")) {
 }
 
 if (!function_exists('getallheaders')) {
-    function getallheaders()
+    function getallheaders(): array
     {
         $headers = [];
         foreach ($_SERVER as $name => $value) {
@@ -241,45 +260,51 @@ if (!function_exists('getallheaders')) {
 }
 
 if (!function_exists('tip_active')) {
-    function tip_active($key)
+    /** @deprecated Unused by the engine; kept for third-party modules. */
+    function tip_active(string $key): bool
     {
-        return user()->can(config("tips_complete.{$key}.permission"))
-            && config("tips_complete.{$key}")
-            && ((bool) config('app.tips')) === true
-            && (config("tips_complete.{$key}.completed")) === false;
+        $permission = config("tips_complete.{$key}.permission");
+
+        return (
+            (bool) config('app.tips') === true
+            && is_string($permission)
+            && config("tips_complete.{$key}.completed") === false
+            && user()->can($permission)
+        );
     }
 }
 
 if (!function_exists('now')) {
-    function now()
+    function now(): DateTimeImmutable
     {
         return new DateTimeImmutable();
     }
 }
 
 if (!function_exists('e')) {
-    function e(?string $value)
+    function e(?string $value): string
     {
         return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8', false);
     }
 }
 
 if (!function_exists('csrf_token')) {
-    function csrf_token()
+    function csrf_token(): string
     {
         return app(CsrfTokenService::class)->getToken();
     }
 }
 
 if (!function_exists('csrf_field')) {
-    function csrf_field()
+    function csrf_field(): void
     {
         echo "<input name='x-csrf-token' type='hidden' value='" . csrf_token() . "' />";
     }
 }
 
 if (!function_exists('table_lang')) {
-    function table_lang()
+    /** @deprecated Unused by the engine; kept for third-party modules. */
+    function table_lang(): string
     {
         $locales = [
             'en' => 'en-GB',
@@ -305,42 +330,41 @@ if (!function_exists('sq')) {
 }
 
 if (!function_exists('markdown')) {
-    function markdown()
+    function markdown(): Parser
     {
         return app(Parser::class);
     }
 }
 
 if (!function_exists('default_date_format')) {
-    function default_date_format(bool $short = false)
+    function default_date_format(bool $short = false): string
     {
         switch (app()->getLang()) {
-            case "ru":
-                return $short ? "d.m.Y" : "d.m.Y H:i:s";
-            case "en":
-                return $short ? "m/d/Y" : "m/d/Y h:i:s A";
-            case "es":
-                return $short ? "d/m/Y" : "d/m/Y H:i:s";
-            case "fr":
-                return $short ? "d/m/Y" : "d/m/Y H:i:s";
-            case "zh":
-                return $short ? "Y-m-d" : "Y-m-d H:i:s";
+            case 'ru':
+                return $short ? 'd.m.Y' : 'd.m.Y H:i:s';
+            case 'en':
+                return $short ? 'm/d/Y' : 'm/d/Y h:i:s A';
+            case 'es':
+                return $short ? 'd/m/Y' : 'd/m/Y H:i:s';
+            case 'fr':
+                return $short ? 'd/m/Y' : 'd/m/Y H:i:s';
+            case 'zh':
+                return $short ? 'Y-m-d' : 'Y-m-d H:i:s';
             default:
-                return $short ? "d.m.Y" : "d.m.Y H:i:s";
+                return $short ? 'd.m.Y' : 'd.m.Y H:i:s';
         }
     }
 }
 
-// V0.1o
 if (!function_exists('validator')) {
-    function validator()
+    function validator(): FluteValidator
     {
         return new FluteValidator();
     }
 }
 
 if (!function_exists('carbon')) {
-    function carbon($time = null)
+    function carbon(\DateTimeInterface|string|int|null $time = null): Carbon
     {
         $locale = translation()->getLocale();
 
@@ -353,7 +377,12 @@ if (!function_exists('carbon')) {
         Carbon::setLocale($locale);
         CarbonInterval::setLocale($locale);
 
-        return Carbon::parse($time);
+        // A moment read from the database comes in its storage zone (UTC): shown, it is the site's clock.
+        return match (true) {
+            $time instanceof \DateTimeInterface => Carbon::instance($time)->setTimezone(date_default_timezone_get()),
+            is_int($time) => Carbon::createFromTimestamp($time, date_default_timezone_get()),
+            default => Carbon::parse($time),
+        };
     }
 }
 
@@ -362,7 +391,7 @@ if (!function_exists('html_attributes')) {
     {
         $html = '';
         foreach ($attributes as $key => $value) {
-            $html .= ' ' . htmlspecialchars((string) $key) . '="' . htmlspecialchars((string) ($value ?? '')) . '"';
+            $html .= ' ' . htmlspecialchars((string) $key) . '="' . htmlspecialchars((string) ( $value ?? '' )) . '"';
         }
 
         return $html;
@@ -379,28 +408,14 @@ if (!function_exists('is_cli')) {
 if (!function_exists('ioncube_loaded')) {
     function ioncube_loaded(): bool
     {
-        if (defined('FLUTE_IONCUBE_AVAILABLE')) {
-            return (bool) FLUTE_IONCUBE_AVAILABLE;
-        }
-
-        return extension_loaded('ionCube Loader');
+        return \Flute\Core\Update\Package\PackageRuntime::loaderLoaded();
     }
 }
 
 if (!function_exists('ioncube_version')) {
     function ioncube_version(): ?string
     {
-        if (!ioncube_loaded()) {
-            return null;
-        }
-
-        if (function_exists('ioncube_loader_version')) {
-            $v = ioncube_loader_version();
-
-            return is_string($v) ? $v : null;
-        }
-
-        return null;
+        return \Flute\Core\Update\Package\PackageRuntime::loaderVersion();
     }
 }
 

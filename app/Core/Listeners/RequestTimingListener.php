@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Listeners;
 
 use Flute\Core\Database\DatabaseTimingLogger;
@@ -23,19 +25,30 @@ class RequestTimingListener
         }
 
         $req = request();
-        if (method_exists($req, 'isPrefetch') && $req->isPrefetch()) {
+        if ($req->isPrefetch()) {
             return;
         }
 
         $now = microtime(true);
-        $start = defined('FLUTE_ROUTER_START') ? (float) FLUTE_ROUTER_START : $now - 0.0;
+
+        // Worker mode: the FLUTE_* constants were define()d once at boot, so they are
+        // stale for every request after the first. Reporting no phase breakdown beats
+        // reporting a growing fiction.
+        $workerStart = isset($_SERVER['FLUTE_REQUEST_START']) ? (float) $_SERVER['FLUTE_REQUEST_START'] : null;
+
+        // Start the clock where the visitor's wait starts, before autoload and providers; phases stay relative to the router.
+        $routerStart = defined('FLUTE_ROUTER_START') ? (float) FLUTE_ROUTER_START : $now;
+        $start = $workerStart ?? ( defined('FLUTE_START') ? (float) FLUTE_START : $routerStart );
         $total = max(0.0, $now - $start);
+        $boot = max(0.0, $routerStart - $start);
 
         // Phase timings (may be null if constants are not defined)
-        $dbSetupEnd = defined('FLUTE_DB_SETUP_END') ? (float) FLUTE_DB_SETUP_END : null;
-        $dispatchEnd = defined('FLUTE_DISPATCH_END') ? (float) FLUTE_DISPATCH_END : null;
-        $eventsEnd = defined('FLUTE_EVENTS_END') ? (float) FLUTE_EVENTS_END : null;
-        $deferredEnd = defined('FLUTE_DEFERRED_SAVE_END') ? (float) FLUTE_DEFERRED_SAVE_END : null;
+        $dbSetupEnd = $workerStart === null && defined('FLUTE_DB_SETUP_END') ? (float) FLUTE_DB_SETUP_END : null;
+        $dispatchEnd = $workerStart === null && defined('FLUTE_DISPATCH_END') ? (float) FLUTE_DISPATCH_END : null;
+        $eventsEnd = $workerStart === null && defined('FLUTE_EVENTS_END') ? (float) FLUTE_EVENTS_END : null;
+        $deferredEnd = $workerStart === null && defined('FLUTE_DEFERRED_SAVE_END')
+            ? (float) FLUTE_DEFERRED_SAVE_END
+            : null;
 
         $db = DatabaseTimingLogger::getTotalTime();
         $dbCount = DatabaseTimingLogger::getTotalCount();
@@ -49,7 +62,6 @@ class RequestTimingListener
         $ip = $req->getClientIp();
         $userId = user()->isLoggedIn() ? (int) user()->id : null;
 
-        $thresholdMs = is_development() ? 0 : 300; // log all in dev, otherwise if > 300ms
         $totalMs = (int) round($total * 1000);
 
         $context = [
@@ -62,7 +74,8 @@ class RequestTimingListener
             'db_count' => $dbCount,
             'db_pct' => $dbPct,
             'mem_mb' => $memMb,
-            'phase_db_setup_ms' => $dbSetupEnd ? (int) round(( $dbSetupEnd - $start ) * 1000) : null,
+            'phase_boot_ms' => (int) round($boot * 1000),
+            'phase_db_setup_ms' => $dbSetupEnd ? (int) round(( $dbSetupEnd - $routerStart ) * 1000) : null,
             'phase_dispatch_ms' => $dbSetupEnd && $dispatchEnd
                 ? (int) round(( $dispatchEnd - $dbSetupEnd ) * 1000)
                 : null,
@@ -72,11 +85,7 @@ class RequestTimingListener
                 : null,
         ];
 
-        if ($totalMs >= $thresholdMs || $dbPct >= 40.0) {
-            logs()->info('request.summary', $context);
-        } else {
-            is_debug() && logs()->debug('request.summary', $context);
-        }
+        logs()->info('request.summary', $context);
 
         PerformanceStatsService::saveRouteStats();
     }

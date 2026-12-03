@@ -1,78 +1,55 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Installer\Services;
 
 use Flute\Core\Services\EncryptService;
 
 class SystemConfiguration
 {
-    /**
-     * Initialize system configuration
-     *
-     * @return void
-     */
-    public function initSystem()
+    public function initSystem(): void
     {
         if (!empty(config()->get('app.key'))) {
             return;
         }
 
         $appKey = $this->generateAppKey();
-        $siteUrl = $this->detectSiteUrl();
         $timezone = $this->detectTimezone();
 
-        $this->saveSettings($appKey, $siteUrl, $timezone);
+        $this->saveSettings($appKey, $timezone);
     }
 
-    /**
-     * Generate a random application key
-     */
     protected function generateAppKey(): string
     {
         return base64_encode(EncryptService::generateKey('aes-256-cbc'));
     }
 
-    /**
-     * Detect the site URL
-     */
-    protected function detectSiteUrl(): string
+    /** What the address bar says; a suggestion for the form, saved only with the owner's account. */
+    public function detectSiteUrl(): string
     {
+        $forwardedProto = strtolower($this->firstHeaderValue($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+        $forwardedSsl = strtolower($this->firstHeaderValue($_SERVER['HTTP_X_FORWARDED_SSL'] ?? ''));
         $isHttps =
             isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on'
-            || isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'
-            || isset($_SERVER['HTTP_X_FORWARDED_SSL']) && $_SERVER['HTTP_X_FORWARDED_SSL'] === 'on';
+            || $forwardedProto === 'https'
+            || $forwardedSsl === 'on';
 
         $protocol = $isHttps ? 'https://' : 'http://';
-        $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $host = $this->sanitizeHost($_SERVER['HTTP_X_FORWARDED_HOST'] ?? '' ?: $_SERVER['HTTP_HOST'] ?? 'localhost');
 
         return $protocol . $host;
     }
 
-    /**
-     * Detect the server timezone
-     */
+    /** The owner's own zone is asked on the «you» step; until then the server's stands. */
     protected function detectTimezone(): string
     {
-        $serverTimezone = date_default_timezone_get();
-
-        if ($serverTimezone === 'UTC') {
-            $validTimezones = timezone_identifiers_list();
-
-            if (!empty($validTimezones)) {
-                return 'Europe/Moscow';
-            }
-        }
-
-        return $serverTimezone;
+        return date_default_timezone_get();
     }
 
-    /**
-     * Save the system settings
-     */
-    protected function saveSettings(string $appKey, string $siteUrl, string $timezone): void
+    protected function saveSettings(string $appKey, string $timezone): void
     {
         config()->set('app.key', $appKey);
-        config()->set('app.url', $siteUrl);
         config()->set('app.timezone', $timezone);
 
         $preferredLanguage = translation()->getPreferredLanguage();
@@ -82,5 +59,44 @@ class SystemConfiguration
         }
 
         config()->save();
+    }
+
+    protected function firstHeaderValue(mixed $value): string
+    {
+        if (!is_string($value)) {
+            return '';
+        }
+
+        return trim(explode(',', $value)[0]);
+    }
+
+    protected function sanitizeHost(mixed $host): string
+    {
+        $host = $this->firstHeaderValue($host);
+        $host = preg_replace('/[\x00-\x1F\x7F]/', '', $host) ?? '';
+        $host = trim($host);
+
+        if (str_contains($host, '://')) {
+            $parts = parse_url($host);
+            $parsedHost = is_array($parts) && isset($parts['host']) ? (string) $parts['host'] : '';
+            $parsedPort = is_array($parts) && isset($parts['port']) ? ':' . (int) $parts['port'] : '';
+            $host = $parsedHost . $parsedPort;
+        }
+
+        $host = preg_split('/[\/?#]/', $host, 2)[0] ?? '';
+
+        if ($host === '' || preg_match('/^(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)(:\d{1,5})?$/', $host) !== 1) {
+            return 'localhost';
+        }
+
+        $colon = strrpos($host, ':');
+        if ($colon !== false) {
+            $port = substr($host, $colon + 1);
+            if ($port !== '' && ctype_digit($port) && (int) $port > 65535) {
+                return 'localhost';
+            }
+        }
+
+        return $host;
     }
 }

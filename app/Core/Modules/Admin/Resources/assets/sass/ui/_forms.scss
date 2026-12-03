@@ -1,0 +1,824 @@
+.flute-ui-page .flute-form,
+#flute-admin-overlay .flute-form,
+.flute-shell .flute-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+// A button that closes a form or a card on a page keeps its own width: stretched across the column it reads as a banner.
+:where(.flute-ui-page) :where(.flute-form, .flute-ui-card__body) > .flute-ui-button,
+:where(.flute-ui-page) > .flute-ui-button {
+    align-self: flex-start;
+}
+
+.flute-ui-page,
+#flute-admin-overlay,
+.flute-shell {
+    .flute-field {
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+
+        // Filled chrome, no outline at rest; the accent border and ring appear on focus only.
+        // Checkboxes keep their own edge (--field-edge) so the 18px box stays findable.
+        --field-bg: var(--ui-color-fill);
+        --field-bg-focus: var(--ui-color-fill-hover);
+        --field-border: transparent;
+        --field-border-hover: transparent;
+        --field-border-focus: var(--ui-color-focus-ring);
+        --field-edge: #{'color-mix(in oklab, var(--fui-text) 28%, transparent)'};
+        --field-ring: color-mix(in srgb, var(--ui-color-focus-ring) 25%, transparent);
+        --field-blur: none;
+        --field-ease: var(--ease-out);
+
+        &__label {
+            display: inline-flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.2em 0.35em;
+            margin: 0;
+            padding: 0;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+            color: var(--ui-color-text);
+            cursor: default;
+            user-select: none;
+        }
+
+        &__required {
+            flex: 0 0 auto;
+            margin: 0;
+            padding: 0;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1;
+            // Ink step of the accent: the raw orange was 2.7:1 on light.
+            color: var(--ui-color-accent-ink);
+        }
+
+        &__help {
+            display: block;
+            margin: 0;
+            padding: 0;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.45;
+            letter-spacing: -0.005em;
+            color: var(--ui-color-text-muted);
+        }
+
+        &__error {
+            display: block;
+            margin: 0;
+            padding: 0;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--ui-color-negative);
+
+            &[hidden] {
+                display: none !important;
+            }
+        }
+
+        &:has(> .flute-field__help) {
+            gap: .28rem;
+        }
+
+        &__control:not([type=checkbox]):not([type=radio]),
+        input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+        select,
+        textarea {
+            background: var(--field-bg);
+            backdrop-filter: var(--field-blur);
+            -webkit-backdrop-filter: var(--field-blur);
+            border: 1px solid var(--field-border);
+            color: var(--fui-text);
+            caret-color: var(--ui-color-accent);
+            border-radius: var(--ui-control-radius);
+            min-height: var(--ui-control-h);
+            padding: 0 var(--ui-control-px);
+            font-size: var(--ui-control-font);
+            letter-spacing: -.005em;
+            line-height: var(--ui-control-lh);
+            outline: none;
+            width: 100%;
+            box-shadow: none;
+            transition:
+                border-color var(--dur-2) var(--field-ease),
+                background var(--dur-2) var(--field-ease),
+                box-shadow var(--dur-2) var(--field-ease);
+
+            &::placeholder {
+                color: var(--fui-muted);
+                opacity: .85;
+            }
+
+            &:hover:not(:focus):not(:focus-visible) {
+                border-color: var(--field-border-hover);
+                background: var(--field-bg-focus);
+            }
+
+            &:focus,
+            &:focus-visible {
+                background: var(--field-bg-focus);
+                border-color: var(--field-border-focus);
+                box-shadow: none;
+            }
+
+            &:disabled {
+                opacity: .45;
+                cursor: not-allowed;
+            }
+
+            // Declared after :focus so it survives the focus the browser puts on an invalid control.
+            &:user-invalid {
+                border-color: var(--ui-color-negative);
+                box-shadow: none;
+            }
+        }
+
+        // The :not() chain matches the shared control rule's specificity, or top/bottom padding gets zeroed.
+        textarea:not([type=checkbox]):not([type=radio]):not([type=hidden]) {
+            min-height: calc(var(--ui-control-h) * 2.5);
+            padding: calc((var(--ui-control-h) - var(--ui-control-lh)) / 2) var(--ui-control-px);
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        input[type=number] {
+            font-variant-numeric: tabular-nums;
+        }
+
+        &__checklist,
+        &__checklist-list,
+        &__checklist-section,
+        &__checklist-items {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+        }
+
+        &__checklist-section {
+            gap: 0;
+            padding: .35rem .75rem;
+            border-radius: 10px;
+            background: color-mix(in oklab, currentColor 5%, transparent);
+        }
+
+        &__checklist-items {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows .25s cubic-bezier(.2, 0, 0, 1), opacity .2s ease-out, visibility 0s;
+        }
+
+        &__checklist-inner {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+            gap: .6rem 1rem;
+            min-height: 0;
+            overflow: hidden;
+            // A collapsed 0fr row still holds the padding, so it exists only while open.
+            padding: 0 0 0 1.75rem;
+            transition: padding .25s cubic-bezier(.2, 0, 0, 1);
+        }
+
+        &__checklist--long .flute-field__checklist-inner {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__checklist-section[data-open] .flute-field__checklist-inner,
+        &__checklist[data-check-searching] .flute-field__checklist-inner {
+            padding-block: .6rem .25rem;
+        }
+
+        &__checklist-section:not([data-open]) .flute-field__checklist-items {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            visibility: hidden;
+            transition-delay: 0s, 0s, .25s;
+        }
+
+        &__checklist [data-check-miss] {
+            display: none !important;
+        }
+
+        &__checklist[data-check-searching] .flute-field__checklist-items {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            visibility: visible;
+        }
+
+        &__checklist-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem .75rem;
+
+            // The search takes the free room of a shared row; wrapped alone, the tools spread over theirs.
+            input {
+                flex: 1000 1 14rem;
+                min-width: 0;
+            }
+        }
+
+        &__checklist-tools {
+            display: flex;
+            flex: 1 0 auto;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+        }
+
+        &__checklist-bulks {
+            display: flex;
+            gap: .75rem;
+        }
+
+        &__checklist-head {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+
+            .flute-field__checkbox {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        &__checklist-count {
+            color: var(--fui-muted);
+            font-size: .8125rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        &__checklist-bulk {
+            color: var(--fui-accent);
+            font-size: .8125rem;
+            white-space: nowrap;
+            background: none;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+
+        &__checklist-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .25rem .5rem;
+            border: 0;
+            border-radius: 6px;
+            background: none;
+            color: var(--fui-muted);
+            cursor: pointer;
+            transition: background-color .15s ease-out;
+
+            &:hover {
+                background: rgb(255 255 255 / 6%);
+            }
+
+            svg {
+                transition: transform .25s cubic-bezier(.2, 0, 0, 1);
+            }
+        }
+
+        &__checklist-section[data-open] .flute-field__checklist-toggle svg,
+        &__checklist[data-check-searching] .flute-field__checklist-toggle svg {
+            transform: rotate(180deg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &__checklist-items,
+            &__checklist-toggle svg {
+                transition: none;
+            }
+        }
+
+        &__checklist-list--scroll {
+            max-height: 20rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        &__checklist-empty {
+            margin: 0;
+            color: var(--fui-muted);
+            font-size: .8125rem;
+        }
+
+        &--checkbox,
+        &--switch,
+        &__checklist {
+            .flute-field__checkbox,
+            .flute-field__switch {
+                display: flex;
+                align-items: center;
+                gap: .65rem;
+                cursor: pointer;
+                margin: 0;
+            }
+
+            .flute-field__label {
+                font-size: 13.5px;
+                font-weight: 450;
+                letter-spacing: -0.005em;
+                cursor: pointer;
+            }
+        }
+
+        &.is-invalid,
+        &[data-invalid] {
+            .flute-field__control:not([data-check-search]),
+            input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([data-check-search]),
+            select,
+            textarea,
+            .flute-sel__trigger {
+                border-color: var(--ui-color-negative);
+                box-shadow: none;
+            }
+        }
+
+        &--checkbox input[type=checkbox],
+        &__checklist input[type=checkbox] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+            margin: 0;
+            border: 1px solid var(--field-edge);
+            border-radius: var(--fui-radius-xs);
+            background: transparent;
+            backdrop-filter: var(--field-blur);
+            -webkit-backdrop-filter: var(--field-blur);
+            box-shadow: none;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background var(--dur-2), border-color var(--dur-2), box-shadow var(--dur-2);
+
+            &:hover:not(:checked) {
+                border-color: var(--transp-4);
+                background: var(--field-bg-focus);
+            }
+
+            &::before {
+                content: '';
+                width: 10px;
+                height: 10px;
+                scale: 0;
+                transition: scale var(--dur-1) var(--ease-std);
+                background: #fff;
+                clip-path: polygon(14% 46%, 0 62%, 40% 100%, 100% 18%, 84% 5%, 39% 68%);
+            }
+
+            &:checked,
+            &:indeterminate {
+                background: var(--fui-accent);
+                border-color: var(--fui-accent);
+                box-shadow: none;
+                backdrop-filter: none;
+
+                &::before {
+                    scale: 1;
+                }
+            }
+
+            &:indeterminate::before {
+                height: 2px;
+                clip-path: none;
+            }
+
+            &:focus-visible {
+                outline: none;
+                box-shadow: 0 0 0 3px var(--field-ring);
+            }
+
+            &:active {
+                scale: var(--press-scale);
+            }
+        }
+
+        // Thumb moves only on the compositor (translate/scale); durations are motion tokens so reduced motion snaps.
+        &--switch .flute-field__control--switch {
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+            width: 40px;
+            height: 20px;
+            flex: 0 0 auto;
+            margin: 0;
+            border: 0;
+            border-radius: var(--fui-radius-pill);
+            background: var(--transp-3);
+            box-shadow: none;
+            cursor: pointer;
+            transition: background-color var(--dur-2) var(--ease-out);
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 22px;
+                height: 16px;
+                border-radius: var(--fui-radius-pill);
+                background: #fff;
+                box-shadow: 0 0 1px rgba(0, 0, 0, .3), 0 2px 6px rgba(0, 0, 0, .12);
+                transition: translate var(--dur-4) var(--ease-pop),
+                            scale var(--dur-2) var(--ease-out),
+                            background-color var(--dur-2) var(--ease-out);
+            }
+
+            &:hover {
+                background: var(--transp-4);
+            }
+
+            &:active::before {
+                scale: 1.14 1;
+            }
+
+            &:checked {
+                background: var(--ui-color-text);
+
+                &::before {
+                    translate: 14px 0;
+                    background: var(--ui-color-bg);
+                }
+
+                &:hover {
+                    background: color-mix(in oklab, var(--ui-color-text) 85%, var(--ui-color-bg));
+                }
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ui-color-focus-ring);
+                outline-offset: 2px;
+            }
+
+            &:disabled {
+                opacity: .45;
+                cursor: not-allowed;
+
+                &::before {
+                    scale: 1;
+                }
+            }
+
+            &:disabled:not(:checked) {
+                background: var(--transp-3);
+            }
+
+            &:disabled:checked {
+                background: var(--ui-color-text);
+            }
+        }
+
+        &--radio .flute-field__radio-group {
+            display: inline-flex;
+            gap: 3px;
+            flex-wrap: wrap;
+            padding: 3px;
+            border: 1px solid var(--field-border);
+            border-radius: var(--fui-radius-md);
+            background: var(--field-bg);
+            backdrop-filter: var(--field-blur);
+            -webkit-backdrop-filter: var(--field-blur);
+        }
+
+        &--radio .flute-field__radio {
+            position: relative;
+            display: inline-flex;
+            margin: 0;
+            cursor: pointer;
+
+            input[type=radio] {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            span {
+                padding: .38rem .8rem;
+                border-radius: var(--fui-radius-sm);
+                font-size: .84rem;
+                font-weight: 500;
+                color: var(--fui-muted);
+                transition: background var(--dur-2), color var(--dur-2), scale var(--dur-1);
+            }
+
+            &:hover span {
+                color: var(--fui-text);
+            }
+
+            input:checked + span {
+                background: var(--ui-color-control);
+                color: var(--fui-text);
+                box-shadow: var(--ui-shadow-btn);
+            }
+
+            input:focus-visible + span {
+                box-shadow: 0 0 0 3px var(--field-ring);
+            }
+
+            span:active {
+                scale: var(--press-scale);
+            }
+        }
+
+        &--radio .flute-field__radio-group--stack {
+            display: flex;
+            flex-direction: column;
+
+            .flute-field__radio {
+                display: flex;
+
+                > span {
+                    display: flex;
+                    flex: 1;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 2px;
+                    padding: .5rem .8rem;
+                    color: var(--fui-text);
+                    text-align: start;
+                }
+
+                small {
+                    font-size: .8rem;
+                    font-weight: 400;
+                    color: var(--fui-muted);
+                }
+
+                .flute-field__radio-preview {
+                    display: flex;
+                    gap: 6px;
+                    margin-top: 4px;
+                    padding: 0;
+                    background: none;
+                    box-shadow: none;
+                    font-size: 1.25rem;
+                    line-height: 1;
+
+                    img {
+                        width: 24px;
+                        height: 24px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.flute-ui-page,
+#flute-admin-overlay,
+.flute-shell {
+    .flute-field .select-wrapper {
+        width: 100%;
+    }
+
+    .flute-field--select .fs,
+    .flute-field--select .flute-sel {
+        width: 100%;
+    }
+
+    .flute-field__reveal-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .flute-field__affix-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+
+        .flute-field__control {
+            padding-right: calc(var(--affix-ch, 2) * 1ch + 1.5rem);
+        }
+    }
+
+    .flute-field__help a {
+        color: var(--fui-text);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .flute-field__suffix {
+        position: absolute;
+        right: .75rem;
+        color: var(--fui-muted);
+        font-size: 13px;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+    .flute-field__control--reveal {
+        padding-right: 2.3rem;
+    }
+
+    .flute-field__reveal {
+        position: absolute;
+        right: .45rem;
+        top: 50%;
+        translate: 0 -50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: none;
+        background: none;
+        border-radius: var(--fui-radius-xs);
+        color: var(--fui-muted);
+        cursor: pointer;
+        transition: color var(--dur-2), background var(--dur-2);
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            color: var(--fui-text);
+            background: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+        }
+    }
+}
+
+.flute-field--buttongroup .button-group {
+    flex-wrap: nowrap;
+
+    .button-group__option {
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .button-group__content {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .button-group__option-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+        .button-group__option {
+            padding-inline: .375rem;
+        }
+    }
+}
+
+.flute-ui-page .button-group,
+#flute-admin-overlay .button-group,
+.flute-shell .button-group {
+    background: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+    border-color: var(--ui-color-border);
+
+    .button-group__option {
+        color: var(--ui-color-text-muted);
+
+        &:hover:not(:has(.button-group__input:checked)) {
+            color: var(--ui-color-text);
+            background: color-mix(in srgb, var(--ui-color-text) 6%, transparent);
+        }
+    }
+
+    .button-group__option:has(.button-group__input:checked) {
+        background: var(--ui-color-surface-raised);
+        color: var(--ui-color-text);
+        box-shadow: none;
+    }
+}
+
+.flute-ui-page .flute-field.is-search-hit,
+#flute-admin-overlay .flute-field.is-search-hit,
+.flute-shell .flute-field.is-search-hit {
+    animation: flute-search-hit 2.2s var(--ui-motion-ease-standard);
+    border-radius: var(--fui-radius-md);
+}
+
+@keyframes flute-search-hit {
+
+    0%,
+    55% {
+        box-shadow: 0 0 0 2px var(--ui-color-accent), 0 0 26px var(--ui-color-accent-soft);
+    }
+
+    100% {
+        box-shadow: 0 0 0 2px transparent;
+    }
+}
+
+.flute-ui-page .flute-field input[type=number],
+#flute-admin-overlay .flute-field input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+}
+
+.flute-ui-page .flute-form .flute-ui-grid,
+#flute-admin-overlay .flute-ui-grid {
+    grid-template-columns: repeat(var(--flute-grid-columns, 2), minmax(0, 1fr));
+    gap: 1rem;
+
+    @media (max-width: 640px) {
+        grid-template-columns: 1fr;
+    }
+
+    @container shell-main (max-width: 560px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+// Column-count grids outside .flute-form keep their track count from
+// ui/_core.scss; match that selector so phones get a single column too.
+@media (max-width: 640px) {
+    .flute-shell .flute-form .flute-ui-grid,
+    .flute-ui-page .flute-ui-grid[style*='--flute-grid-columns'],
+    #flute-admin-overlay .flute-ui-grid[style*='--flute-grid-columns'] {
+        grid-template-columns: 1fr;
+    }
+
+    .flute-ui-page,
+    #flute-admin-overlay,
+    .flute-shell {
+        .flute-field {
+            min-width: 0;
+
+            &__control:not([type=checkbox]):not([type=radio]),
+            input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+            select,
+            textarea {
+                // iOS Safari zooms the viewport when a focused control is under 16px.
+                font-size: 16px;
+            }
+
+            &__help,
+            &__error {
+                overflow-wrap: anywhere;
+            }
+
+            &--radio .flute-field__radio-group {
+                display: flex;
+                width: 100%;
+            }
+
+            &--radio .flute-field__radio {
+                flex: 1 1 auto;
+
+                span {
+                    display: block;
+                    text-align: center;
+                }
+            }
+        }
+    }
+}
+
+@media (hover: none) {
+    .flute-ui-page,
+    #flute-admin-overlay,
+    .flute-shell {
+        .flute-field--checkbox .flute-field__checkbox,
+        .flute-field__checklist .flute-field__checkbox,
+        .flute-field--switch .flute-field__switch {
+            min-height: 40px;
+        }
+
+        .flute-field--radio .flute-field__radio span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+        }
+
+        // Grows the tap target to 40px without resizing the 26px control,
+        // which has to stay inside the field box.
+        .flute-field__reveal::after {
+            content: '';
+            position: absolute;
+            inset: -7px;
+        }
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router;
 
 use Closure;
@@ -23,17 +25,11 @@ class MiddlewareRunner
         $this->destination = $destination;
     }
 
-    /**
-     * Run the middleware pipeline
-     */
     public function run(): Response
     {
         return $this->process($this->request);
     }
 
-    /**
-     * Process the next middleware in the pipeline
-     */
     protected function process(FluteRequest $request): Response
     {
         if ($this->current >= count($this->middleware)) {

@@ -1,8 +1,8 @@
 @props(['title', 'description' => null, 'icon' => null])
 
-<div class="col p-0">
-    <fieldset class="legend-block">
-        <legend>
+<div class="legend">
+    <fieldset class="fieldset legend-block">
+        <legend class="fieldset__legend legend-block__legend">
             <div class="legend-content">
                 <div class="legend-text">
                     <h1>
@@ -15,7 +15,7 @@
                     </h1>
 
                     @if (! empty($description))
-                        <p class="d-block text-balance mb-0">
+                        <p class="legend-description">
                             {!! __($description) !!}
                         </p>
                     @endif

@@ -1,4 +1,3 @@
-{{-- Renders a single skeleton descriptor. Receives $skel. --}}
 @switch($skel['type'] ?? 'generic')
     @case('table')
         @php
@@ -203,7 +202,6 @@
         @break
 
     @case('tabs')
-        {{-- Nested tabs skeleton: show tab headers + first tab's content --}}
         <div class="d-flex gap-2 mb-3 flex-wrap">
             @foreach (($skel['tabs'] ?? []) as $skelTabIdx => $skelTab)
                 <div class="skeleton" style="height:34px;width:{{ max(60, mb_strlen($skelTab['title'] ?? '') * 8 + 24) }}px;border-radius:{{ !empty($skel['pills']) ? '20px' : '6px' }}"></div>
@@ -217,7 +215,6 @@
         @break
 
     @case('view')
-        {{-- Custom view — show a generic content placeholder --}}
         <div class="tabs-skeleton-card">
             <div class="tabs-skeleton-card__content">
                 <div class="tabs-skeleton-card__row">

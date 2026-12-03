@@ -1,0 +1,41 @@
+{
+    "name": "clickfwd/yoyo",
+    "description": "Framework to build dynamic interfaces with seamless communication between frontend and backend.",
+    "keywords": [
+        "framework",
+        "yoyo"
+    ],
+    "version": "0.10.1",
+    "license": "MIT",
+    "homepage": "https://github.com/Clickfwd/yoyo",
+    "support": {
+        "issues": "https://github.com/Clickfwd/yoyo/issues",
+        "source": "https://github.com/Clickfwd/yoyo"
+    },
+    "authors": [
+        {
+            "name": "Clickfwd"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "require": {
+        "php": "^7.3|^8.0|^8.1|^8.2|^8.3",
+        "illuminate/container": "^8.0||^9.0||^10.0||^11.0||^12.0"
+    },
+    "autoload": {
+        "files": [
+            "src/yoyo/helpers.php"
+        ],
+        "psr-4": {
+            "Clickfwd\\Yoyo\\": "src/yoyo"
+        }
+    },
+    "extra": {
+        "flute-fork": {
+            "upstream": "https://github.com/clickfwd/yoyo (removed from GitHub)",
+            "base": "0.10.1",
+            "commit": "7ec0579b56ab9915bb73080c403beb50e361bf09"
+        }
+    }
+}

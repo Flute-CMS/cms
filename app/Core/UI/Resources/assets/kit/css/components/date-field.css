@@ -1,0 +1,18 @@
+@layer components {
+  .date-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+    &[data-invalid="true"], &[aria-invalid="true"] {
+      [data-slot="description"] {
+        display: none;
+      }
+    }
+    [data-slot="label"] {
+      width: fit-content;
+    }
+  }
+  .date-field--full-width {
+    width: 100%;
+  }
+}

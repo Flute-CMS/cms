@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Field;
 
 /**
- * Class Toggle.
- *
  * @method Toggle accesskey($value = true)
  * @method Toggle autofocus($value = true)
  * @method Toggle disabled(bool $value = true)
@@ -32,8 +32,6 @@ class Toggle extends Field
     protected $view = 'admin::partials.fields.toggle';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -48,8 +46,6 @@ class Toggle extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -73,16 +69,12 @@ class Toggle extends Field
 
     public function value(mixed $value): Field
     {
-        $this->checked($value);
+        $this->checked((bool) $value);
 
         return $this;
     }
 
-    /**
-     * Устанавливает текст метки для переключателя.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function label(string $value)
     {
         $this->set('label', $value);
@@ -90,11 +82,7 @@ class Toggle extends Field
         return $this;
     }
 
-    /**
-     * Устанавливает состояние переключателя.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function checked(bool $value = false)
     {
         $this->set('checked', $value);
@@ -102,11 +90,7 @@ class Toggle extends Field
         return $this;
     }
 
-    /**
-     * Устанавливает, нужно ли отправлять true/false значения.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function sendTrueOrFalse(bool $value = false)
     {
         $this->set('sendTrueOrFalse', $value);
@@ -114,11 +98,7 @@ class Toggle extends Field
         return $this;
     }
 
-    /**
-     * Добавляет дополнительные классы к элементу.
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function additionalClass(string $value)
     {
         $this->attributes['class'] .= ' ' . $value;
@@ -126,11 +106,7 @@ class Toggle extends Field
         return $this;
     }
 
-    /**
-     * Настраивает toggle для работы с YOYO/HTMX
-     *
-     * @return $this
-     */
+    /** @return $this */
     public function yoyo()
     {
         $this->set('yoyo', true);

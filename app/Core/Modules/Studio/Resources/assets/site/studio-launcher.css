@@ -1,0 +1,213 @@
+/* Launcher pill at the bottom-left; JS lifts it above bottom-fixed bars through --launcher-lift. */
+.studio-launcher {
+    --launcher-lift: 20px;
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    /* The lift above a bottom-fixed bar is a move, not a change of `bottom`. */
+    translate: 0 calc(20px - var(--launcher-lift));
+    /* Bottom-left: the right corner is where site chat widgets float. */
+    left: calc(20px + env(safe-area-inset-left, 0px));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+        opacity var(--studio-motion-slow) var(--studio-ease),
+        transform var(--studio-motion-slow) var(--studio-ease),
+        translate var(--studio-motion-slow) var(--studio-ease),
+        visibility var(--studio-motion-slow);
+}
+
+/* Before it shows, a placement lands at once: no glide up from the page edge. */
+.studio-launcher:not(.is-ready) {
+    transition: none;
+}
+
+/* The page ends above the corner button, not under it. A margin, so it adds to the padding a theme keeps for its own bottom bar. */
+body:has(.studio-launcher.is-ready) {
+    margin-bottom: calc(40px + 32px + env(safe-area-inset-bottom, 0px));
+    /* A theme that stretches the page to the screen would push its footer back under the button by the same amount. */
+    min-height: calc(100vh - 40px - 32px - env(safe-area-inset-bottom, 0px));
+}
+
+.studio-launcher.is-ready,
+.studio-launcher--preview {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.studio-launcher.is-ready.is-away,
+.studio-launcher.is-ready.is-typing {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(calc(100% + var(--launcher-lift)));
+}
+
+.studio-launcher__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--studio-h-lg);
+    padding: 0 5px 0 11px;
+    border: 1px solid var(--studio-border);
+    border-radius: 999px;
+    background: var(--studio-bg);
+    color: var(--studio-text);
+    font: 500 13px/1 var(--font, system-ui, sans-serif);
+    text-decoration: none;
+    box-shadow: var(--studio-shadow-pop);
+    transition:
+        background-color var(--studio-motion) var(--studio-ease),
+        border-color var(--studio-motion) var(--studio-ease),
+        scale var(--studio-motion-slow) var(--studio-ease-back);
+}
+
+.studio-launcher__button:hover {
+    background: var(--studio-sunken);
+}
+
+.studio-launcher__button:active {
+    scale: var(--studio-press);
+    transition-duration: var(--studio-motion-press);
+    transition-timing-function: var(--studio-ease-enter);
+}
+
+.studio-launcher__button:focus-visible {
+    outline: 2px solid var(--studio-focus);
+    outline-offset: 2px;
+}
+
+/* The edit entry: a round brand button, noticeable on any site; the label shows on first sight, then unfolds on hover or keyboard focus. */
+.studio-launcher__button--edit {
+    height: 40px;
+    gap: 0;
+    padding: 0 12px;
+    border: 0;
+    background: var(--studio-accent);
+    color: var(--studio-on-accent);
+    box-shadow: none;
+    transition:
+        background-color var(--studio-motion) var(--studio-ease),
+        gap var(--studio-motion-slow) var(--studio-ease),
+        padding var(--studio-motion-slow) var(--studio-ease),
+        scale var(--studio-motion-slow) var(--studio-ease-back);
+}
+
+.studio-launcher__button--edit:hover {
+    background: var(--studio-accent-hover);
+}
+
+.studio-launcher__button--edit .studio-launcher__icon {
+    color: inherit;
+}
+
+.studio-launcher__button--edit .studio-launcher__icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.studio-launcher__button--edit :is(.studio-launcher__label, .studio-launcher__kbd) {
+    min-width: 0;
+    max-width: 0;
+    padding-inline: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+        max-width var(--studio-motion-slow) var(--studio-ease),
+        padding var(--studio-motion-slow) var(--studio-ease),
+        opacity var(--studio-motion) var(--studio-ease);
+}
+
+.studio-launcher__button--edit .studio-launcher__kbd {
+    background: rgb(255 255 255 / 0.22);
+    color: inherit;
+}
+
+.studio-launcher.is-intro .studio-launcher__button--edit,
+.studio-launcher__button--edit:is(:hover, :focus-visible) {
+    gap: 8px;
+    padding-inline: 12px 7px;
+}
+
+.studio-launcher.is-intro .studio-launcher__label,
+.studio-launcher__button--edit:is(:hover, :focus-visible) .studio-launcher__label {
+    max-width: 16em;
+    opacity: 1;
+}
+
+.studio-launcher__button--edit:is(:hover, :focus-visible) .studio-launcher__kbd {
+    min-width: 20px;
+    max-width: 2.5em;
+    padding-inline: 5px;
+    opacity: 1;
+}
+
+.studio-launcher--preview {
+    display: flex;
+    gap: 6px;
+}
+
+.studio-launcher__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--studio-warn);
+}
+
+.studio-launcher.is-live .studio-launcher__dot {
+    background: var(--studio-ok);
+}
+
+.studio-launcher__sep {
+    width: 1px;
+    height: 14px;
+    background: var(--studio-border);
+}
+
+.studio-launcher__exit {
+    padding-inline: 12px;
+}
+
+.studio-launcher__icon {
+    display: inline-flex;
+    color: var(--studio-accent);
+}
+
+.studio-launcher__icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.studio-launcher__kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--studio-sunken);
+    color: var(--studio-muted);
+    font: 500 var(--studio-fs-xs)/1 var(--font, system-ui, sans-serif);
+}
+
+.studio-launcher__label {
+    white-space: nowrap;
+}
+
+/* On a phone the preview bar keeps what it is and the way out; the editor itself needs a computer. */
+@media (max-width: 599px) {
+    .studio-launcher--preview .studio-launcher__sep,
+    .studio-launcher--preview .studio-launcher__sep ~ * {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-launcher,
+    .studio-launcher__button {
+        transition: none;
+    }
+}

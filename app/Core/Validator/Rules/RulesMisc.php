@@ -1,20 +1,20 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
 use Flute\Core\Validator\FluteValidator;
-use MadeSimple\Arrays\ArrDots;
+use Illuminate\Support\Arr;
 
 trait RulesMisc
 {
-    public static function nullable(FluteValidator $validator, $data, $pattern, $rule)
+    /** A marker: {@see FluteValidator::validate()} skips the field's rules when it is null or absent. */
+    public static function nullable(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
-        if (!ArrDots::has($data, $pattern, $validator::WILD)) {
-            return;
-        }
     }
 
-    public static function confirmed(FluteValidator $validator, $data, $pattern, $rule)
+    public static function confirmed(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (null === $value) {
@@ -22,7 +22,7 @@ trait RulesMisc
             }
 
             $confirmationAttribute = $attribute . '_confirmation';
-            $confirmationValue = ArrDots::get($data, $confirmationAttribute);
+            $confirmationValue = Arr::get($data, $confirmationAttribute);
 
             if ($confirmationValue === null || $confirmationValue !== $value) {
                 $validator->addError($attribute, $rule, [

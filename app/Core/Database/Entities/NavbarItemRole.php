@@ -10,20 +10,18 @@ use Cycle\Annotated\Annotation\Table;
 use Cycle\Annotated\Annotation\Table\Index;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["navbarItem_id"]),
-        new Index(columns: ["role_id"])
-    ]
-)]
+#[Table(indexes: [
+    new Index(columns: ['navbarItem_id']),
+    new Index(columns: ['role_id']),
+])]
 class NavbarItemRole extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "NavbarItem", nullable: false)]
+    #[BelongsTo(target: 'NavbarItem', nullable: false)]
     public NavbarItem $navbarItem;
 
-    #[BelongsTo(target: "Role", nullable: false)]
+    #[BelongsTo(target: 'Role', nullable: false)]
     public Role $role;
 }

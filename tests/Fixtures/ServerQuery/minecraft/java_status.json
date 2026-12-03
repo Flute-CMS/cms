@@ -1,0 +1,12 @@
+{
+    "version": {
+        "name": "Requires MC 1.8 / 1.21",
+        "protocol": 47
+    },
+    "players": {
+        "max": 200000,
+        "online": 24337,
+        "sample": []
+    },
+    "description": "§f                 §aHypixel Network §c[1.8/26.3]\n§f    §2§lSB 0.27.2 §a§lMINISTERS §7§l| §d§lHALLOWEEN EVENT"
+}

@@ -1,0 +1,49 @@
+@layer components {
+  .icon-field {
+    display: flex;
+  }
+
+  .icon-field__pick {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2.5);
+    border: 0;
+    border-radius: calc(var(--radius) * 3);
+    background-color: var(--default);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 4) calc(var(--spacing) * 1) calc(var(--spacing) * 1);
+    color: var(--default-foreground);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: background-color var(--motion-duration-base) var(--ease-out), transform var(--motion-duration-base) var(--ease-out);
+  }
+
+  .icon-field__pick:hover {
+    background-color: var(--default-hover, color-mix(in oklab, var(--default) 88%, var(--foreground)));
+  }
+
+  .icon-field__pick:active {
+    transform: scale(0.97);
+  }
+
+  .icon-field__pick:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .icon-field__preview {
+    display: inline-grid;
+    place-items: center;
+    border-radius: calc(var(--radius) * 2);
+    background-color: var(--accent-soft);
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+    color: var(--accent-soft-foreground);
+  }
+
+  .icon-field__preview svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}

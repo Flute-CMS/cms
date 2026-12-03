@@ -1,0 +1,105 @@
+{
+    "pages": [
+        {
+            "role": "servers",
+            "slugs": ["servers", "game-servers", "play"],
+            "title": { "ru": "Серверы", "en": "Servers" },
+            "description": {
+                "ru": "Список серверов с онлайном в реальном времени: выбери сервер и подключайся за пару кликов.",
+                "en": "Every server with live player counts: pick one and join in a couple of clicks."
+            },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.quiet",
+                    "settings": {
+                        "title": { "ru": "Наши серверы", "en": "Our servers" },
+                        "subtitle": { "ru": "Онлайн обновляется сам. Выбирай, где сейчас веселее.", "en": "Player counts update on their own. Pick where the action is." }
+                    }
+                },
+                {
+                    "type": "@servers",
+                    "settings": {
+                        "title": { "ru": "Онлайн сейчас", "en": "Online now" },
+                        "subtitle": { "ru": "Нажми на сервер, чтобы скопировать адрес.", "en": "Click a server to copy its address." }
+                    }
+                },
+                { "type": "@servers-extra" }
+            ]
+        },
+        {
+            "role": "donate",
+            "needs": "store",
+            "slugs": ["donate", "support-us"],
+            "title": { "ru": "Поддержать проект", "en": "Support the project" },
+            "description": {
+                "ru": "Привилегии и пополнение баланса: каждый платёж помогает держать серверы онлайн.",
+                "en": "Perks and balance top-ups: every payment keeps the servers online."
+            },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.quiet",
+                    "settings": {
+                        "title": { "ru": "Поддержи проект", "en": "Support the project" },
+                        "subtitle": { "ru": "Серверы, защита и ивенты стоят денег. Всё это держится на поддержке игроков.", "en": "Servers, protection and events cost money. Player support is what keeps it all running." },
+                        "cta_label": { "ru": "Пополнить баланс", "en": "Top up balance" },
+                        "cta_url": "@store"
+                    }
+                },
+                {
+                    "type": "feature-cards", "preset": "feature-cards.tiles",
+                    "settings": {
+                        "title": { "ru": "Что ты получаешь", "en": "What you get" },
+                        "columns": "3",
+                        "cards": [
+                            { "icon": "sl.linear.crown", "title": { "ru": "VIP-статус", "en": "VIP status" }, "text": { "ru": "Цветной ник, резервный слот и бонусы на всех серверах.", "en": "A coloured name, a reserved slot and bonuses on every server." } },
+                            { "icon": "sl.linear.lightning", "title": { "ru": "Выдача сразу", "en": "Instant delivery" }, "text": { "ru": "Привилегия появляется в игре в течение пары минут после оплаты.", "en": "The perk shows up in game within a couple of minutes of paying." } },
+                            { "icon": "sl.linear.heart", "title": { "ru": "Честно", "en": "Fair play" }, "text": { "ru": "Никаких преимуществ, ломающих баланс: только удобство и внешний вид.", "en": "Nothing that breaks balance: only comfort and looks." } }
+                        ]
+                    }
+                },
+                {
+                    "type": "faq",
+                    "settings": {
+                        "title": { "ru": "Вопросы об оплате", "en": "Payment questions" },
+                        "open_first": "1",
+                        "items": [
+                            { "question": { "ru": "Какие способы оплаты есть?", "en": "Which payment methods are there?" }, "answer": { "ru": "Все доступные способы видны на странице пополнения баланса.", "en": "Every available method is listed on the top-up page." } },
+                            { "question": { "ru": "Привилегия не пришла", "en": "My perk didn't arrive" }, "answer": { "ru": "Перезайди на сервер. Если через 10 минут её нет, напиши нам и приложи номер платежа.", "en": "Rejoin the server. If it's still missing after 10 minutes, message us with the payment number." } }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "role": "contacts",
+            "slugs": ["contacts", "contact"],
+            "title": { "ru": "Контакты", "en": "Contacts" },
+            "description": {
+                "ru": "Как связаться с командой проекта: сообщество, поддержка и вопросы по сотрудничеству.",
+                "en": "How to reach the team: community, support and partnership questions."
+            },
+            "sections": [
+                {
+                    "type": "hero", "preset": "hero.quiet",
+                    "settings": {
+                        "title": { "ru": "Связаться с нами", "en": "Get in touch" },
+                        "subtitle": { "ru": "Отвечаем быстрее всего в сообществе. По деловым вопросам пиши на почту.", "en": "The community is the fastest way to reach us. Business questions go by e-mail." }
+                    }
+                },
+                {
+                    "type": "socials",
+                    "settings": { "title": { "ru": "Мы в сети", "en": "Find us online" }, "show_labels": "1" }
+                },
+                {
+                    "type": "rich-text",
+                    "settings": {
+                        "content": {
+                            "ru": "<h2>Поддержка</h2><p>Жалобы на игроков, вопросы по донату и баг-репорты пиши в канал поддержки нашего сообщества. Приложи скриншот или демо, так мы разберёмся быстрее.</p><h2>Сотрудничество</h2><p>Реклама, партнёрство и медиа: напиши на почту проекта, её можно указать здесь.</p>",
+                            "en": "<h2>Support</h2><p>Player reports, payment questions and bug reports go to the support channel of our community. Attach a screenshot or a demo, it helps us sort it out faster.</p><h2>Partnership</h2><p>Advertising, partnerships and media: write to the project e-mail. Put it here.</p>"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

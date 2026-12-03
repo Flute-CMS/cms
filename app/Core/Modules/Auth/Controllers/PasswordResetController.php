@@ -1,30 +1,42 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Controllers;
 
-use Flute\Core\Exceptions\PasswordResetTokenNotFoundException;
+use Flute\Core\Database\Entities\PasswordResetToken;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
+use Illuminate\View\View;
 
 class PasswordResetController extends BaseController
 {
-    public function getReset(FluteRequest $request)
+    public function getReset(FluteRequest $request): View
     {
-        breadcrumb()->add(config('app.name'), url('/'))->add(__('auth.header.reset'));
+        breadcrumb()->add(transConfig('app.name'), (string) url('/'))->add(__('auth.header.reset'));
 
         return view('flute::pages.reset');
     }
 
-    public function getResetWithToken(FluteRequest $request, string $token)
+    public function getResetWithToken(FluteRequest $request, string $token): View
+    {
+        breadcrumb()->add(transConfig('app.name'), (string) url('/'))->add(__('auth.header.reset'));
+
+        return view('flute::pages.reset-token', [
+            'token' => $token,
+            'valid' => self::usable($token),
+        ]);
+    }
+
+    /** A used link is gone from the table, an old one has expired: either way the form could only fail. */
+    public static function usable(string $token): bool
     {
         try {
-            breadcrumb()->add(config('app.name'), url('/'))->add(__('auth.header.reset'));
+            $row = auth()->checkPasswordResetToken($token);
 
-            return view('flute::pages.reset-token', [
-                'token' => $token,
-            ]);
-        } catch (PasswordResetTokenNotFoundException $e) {
-            return $this->error(__('auth.reset.token_not_found'), 404);
+            return $row instanceof PasswordResetToken && $row->expiry >= new \DateTimeImmutable();
+        } catch (\Throwable) {
+            return false;
         }
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Hybridauth\Provider;
 
 use Hybridauth\Adapter\OAuth2;
@@ -35,9 +37,6 @@ class Telegram extends OAuth2
 
     protected $apiDocumentation = 'https://core.telegram.org/bots/telegram-login';
 
-    /**
-     * {@inheritdoc}
-     */
     public function getUserProfile()
     {
         $claims = $this->getStoredData('id_token_claims');
@@ -67,7 +66,7 @@ class Telegram extends OAuth2
         }
 
         $userProfile->data = [
-            'telegram_id' => $claims['id'],
+            'telegram_id' => $claims['id'] ?? null,
             'username' => $username,
             'first_name' => $claims['first_name'] ?? null,
             'last_name' => $claims['last_name'] ?? null,
@@ -76,10 +75,7 @@ class Telegram extends OAuth2
         return $userProfile;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function initialize()
+    protected function initialize(): void
     {
         parent::initialize();
 
@@ -101,9 +97,6 @@ class Telegram extends OAuth2
         unset($this->tokenExchangeParameters['client_id'], $this->tokenExchangeParameters['client_secret']);
     }
 
-    /**
-     * {@inheritdoc}
-     */
     protected function exchangeCodeForAccessToken($code)
     {
         $this->tokenExchangeParameters['code'] = $code;
@@ -125,9 +118,6 @@ class Telegram extends OAuth2
         return $response;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     protected function validateAccessTokenExchange($response)
     {
         $collection = parent::validateAccessTokenExchange($response);
@@ -182,7 +172,9 @@ class Telegram extends OAuth2
             throw new InvalidAccessTokenException('id_token issuer mismatch: expected ' . static::EXPECTED_ISSUER);
         }
 
-        if (( $decoded['aud'] ?? null ) !== $this->clientId) {
+        // Telegram sends the bot id as a string; the saved client id may be an int.
+        $audience = $decoded['aud'] ?? null;
+        if (!is_scalar($audience) || (string) $audience !== (string) $this->clientId) {
             throw new InvalidAccessTokenException('id_token audience mismatch: expected ' . $this->clientId);
         }
 
@@ -194,8 +186,6 @@ class Telegram extends OAuth2
     }
 
     /**
-     * Fetch the RSA public key from Telegram's JWKS endpoint.
-     *
      * @throws InvalidAccessTokenException
      */
     protected function fetchJwksPublicKey(?string $kid): OpenSSLAsymmetricKey
@@ -217,6 +207,13 @@ class Telegram extends OAuth2
         }
 
         if (!$jwk) {
+            // A token that names a kid must be verified with THAT key; falling
+            // back to an arbitrary key would mask rotation problems and verify
+            // against the wrong key. Tokens without kid use the first key.
+            if ($kid !== null) {
+                throw new InvalidAccessTokenException('No matching Telegram JWKS key for the token kid.');
+            }
+
             $jwk = $jwks['keys'][0];
         }
 
@@ -234,9 +231,6 @@ class Telegram extends OAuth2
         return $key;
     }
 
-    /**
-     * Convert RSA JWK modulus and exponent to PEM format.
-     */
     protected function rsaJwkToPem(string $n, string $e): string
     {
         $modulus = $this->base64UrlDecode($n);
@@ -261,17 +255,11 @@ class Telegram extends OAuth2
         );
     }
 
-    /**
-     * Generate a cryptographically random code verifier for PKCE.
-     */
     protected function generateCodeVerifier(): string
     {
         return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     }
 
-    /**
-     * Decode a base64url-encoded string.
-     */
     protected function base64UrlDecode(string $input): string
     {
         $decoded = base64_decode(strtr($input, '-_', '+/'));

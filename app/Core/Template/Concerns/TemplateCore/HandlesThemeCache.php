@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns\TemplateCore;
 
 use Flute\Core\Template\ThemeFallbackResolver;
@@ -9,70 +11,18 @@ use Throwable;
 
 trait HandlesThemeCache
 {
-    public function getRenderStats(): array
-    {
-        return [
-            'section_pushes' => count($this->sectionPushes),
-            'memory_usage' => memory_get_usage(true),
-            'memory_peak' => memory_get_peak_usage(true),
-            'component_cache_size' => count($this->componentCache),
-            'path_cache_size' => count($this->pathCache),
-            'current_theme' => $this->currentTheme,
-            'fallback_themes' => $this->getThemeFallbackOrder(),
-        ];
-    }
-
     protected function clearThemeCache(): void
     {
         $this->componentCache = [];
-        $this->pathCache = [];
-        $this->fallbackPaths = [];
         $this->cachedFallbackOrder = null;
     }
 
-    protected function addToPathCache(string $key, $value): void
-    {
-        if (count($this->pathCache) >= $this->maxPathCacheSize) {
-            array_shift($this->pathCache);
-        }
-        $this->pathCache[$key] = $value;
-    }
-
-    protected function addToComponentCache(string $key, $value): void
+    protected function addToComponentCache(string $key, array $value): void
     {
         if (count($this->componentCache) >= $this->maxComponentCacheSize) {
             array_shift($this->componentCache);
         }
         $this->componentCache[$key] = $value;
-    }
-
-    protected function findFileWithFallback(string $relativePath, string $type = 'views'): ?string
-    {
-        $cacheKey = "{$type}:{$relativePath}";
-
-        if (isset($this->pathCache[$cacheKey])) {
-            return $this->pathCache[$cacheKey];
-        }
-
-        $currentThemePath = $this->getTemplatePath("Themes/{$this->currentTheme}/{$type}/{$relativePath}");
-        if (file_exists($currentThemePath)) {
-            $this->addToPathCache($cacheKey, $currentThemePath);
-
-            return $currentThemePath;
-        }
-
-        if ($this->currentTheme !== $this->standardTheme) {
-            $standardThemePath = $this->getTemplatePath("Themes/{$this->standardTheme}/{$type}/{$relativePath}");
-            if (file_exists($standardThemePath)) {
-                $this->addToPathCache($cacheKey, $standardThemePath);
-
-                return $standardThemePath;
-            }
-        }
-
-        $this->addToPathCache($cacheKey, null);
-
-        return null;
     }
 
     protected function getThemeFallbackOrder(): array
@@ -132,8 +82,13 @@ trait HandlesThemeCache
 
         $moduleReplacements = $this->themeData['module_replacements'] ?? [];
         foreach ($moduleReplacements as $pattern => $replacement) {
-            if (preg_match($pattern, $interfacePath)) {
-                return preg_replace($pattern, $replacement, $interfacePath);
+            // A theme's pattern is untrusted text: a broken one is skipped, never a page error.
+            if (@preg_match((string) $pattern, $interfacePath) === 1) {
+                $replaced = @preg_replace((string) $pattern, (string) $replacement, $interfacePath);
+
+                if (is_string($replaced)) {
+                    return $replaced;
+                }
             }
         }
 

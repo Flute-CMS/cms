@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Social;
 
+use Flute\Admin\Packages\Social\Surfaces\SocialFormSurface;
+use Flute\Admin\Packages\Social\Surfaces\SocialSetupSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class SocialPackage extends AbstractAdminPackage
 {
-    /**
-     * {@inheritdoc}
-     */
     public function initialize(): void
     {
         parent::initialize();
@@ -19,30 +21,15 @@ class SocialPackage extends AbstractAdminPackage
 
         $this->loadTranslations('Resources/lang');
 
-        $this->registerScss('Resources/assets/sass/social.scss');
+        $this->registerScss('Resources/assets/scss/social.scss');
+
+        app(AdminSurfaceRegistry::class)->register(new SocialFormSurface());
+        app(AdminSurfaceRegistry::class)->register(new SocialSetupSurface());
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getPermissions(): array
     {
         return ['admin', 'admin.socials'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'socials',
-                'title' => __('admin-social.title.social'),
-                'icon' => 'ph.regular.globe-simple',
-                'url' => url('/admin/socials'),
-            ],
-        ];
     }
 
     public function getPriority(): int

@@ -1,35 +1,29 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Search\Handlers;
 
 use Flute\Core\Modules\Search\Contracts\SearchResultInterface;
 
-/**
- * SearchResult is the class implementation of SearchResultInterface
- */
 class SearchResult implements SearchResultInterface
 {
-    protected $id = null;
+    protected int|string|null $id = null;
 
-    protected ?string $title = null;
+    protected string $title = '';
 
-    protected ?string $url = null;
+    protected string $url = '';
 
     protected ?string $description = null;
 
     protected ?string $image = null;
 
-    protected ?string $type = null;
+    protected string $type = '';
 
-    /**
-     * Массив для хранения дополнительных параметров
-     */
     protected array $extraParams = [];
 
     /**
-     * SearchResult constructor.
-     *
-     * @param array $extraParams Дополнительные параметры
+     * @param array $extraParams extra result parameters
      */
     public function __construct(
         ?string $title = null,
@@ -39,17 +33,15 @@ class SearchResult implements SearchResultInterface
         ?string $type = null,
         array $extraParams = [],
     ) {
-        $this->title = $title;
-        $this->url = $url;
+        $this->title = $title ?? '';
+        $this->url = $this->sanitizeUrl($url ?? '');
         $this->description = $description;
         $this->image = $image;
-        $this->type = $type;
+        $this->type = $type ?? '';
         $this->extraParams = $extraParams;
     }
 
-    // Существующие геттеры и сеттеры...
-
-    public function getId()
+    public function getId(): int|string|null
     {
         return $this->id;
     }
@@ -79,7 +71,7 @@ class SearchResult implements SearchResultInterface
         return $this->type;
     }
 
-    public function setId($id): self
+    public function setId(int|string|null $id): self
     {
         $this->id = $id;
 
@@ -102,7 +94,7 @@ class SearchResult implements SearchResultInterface
 
     public function setUrl(string $url): self
     {
-        $this->url = $url;
+        $this->url = $this->sanitizeUrl($url);
 
         return $this;
     }
@@ -121,11 +113,7 @@ class SearchResult implements SearchResultInterface
         return $this;
     }
 
-    /**
-     * Установка дополнительного параметра
-     *
-     * @param mixed $value
-     */
+    /** @param mixed $value */
     public function setParam(string $key, $value): self
     {
         $this->extraParams[$key] = $value;
@@ -133,19 +121,12 @@ class SearchResult implements SearchResultInterface
         return $this;
     }
 
-    /**
-     * Получение дополнительного параметра
-     *
-     * @return mixed|null
-     */
+    /** @return mixed|null */
     public function getParam(string $key)
     {
         return $this->extraParams[$key] ?? null;
     }
 
-    /**
-     * Удаление дополнительного параметра
-     */
     public function removeParam(string $key): self
     {
         unset($this->extraParams[$key]);
@@ -153,27 +134,41 @@ class SearchResult implements SearchResultInterface
         return $this;
     }
 
-    /**
-     * Получение всех дополнительных параметров
-     */
     public function getAllParams(): array
     {
         return $this->extraParams;
     }
 
-    /**
-     * Конвертация объекта SearchResult в ассоциативный массив.
-     * Включает как основные, так и дополнительные параметры.
-     */
     public function toArray(): array
     {
-        return array_merge([
+        return array_merge($this->extraParams, [
             'id' => $this->id,
             'title' => $this->title,
             'url' => $this->url,
             'description' => $this->description,
             'image' => $this->image,
             'type' => $this->type,
-        ], $this->extraParams);
+        ]);
+    }
+
+    private function sanitizeUrl(string $url): string
+    {
+        $url = html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $url = trim(preg_replace('/[\x00-\x1F\x7F\xC2\xA0]/', '', $url) ?? '');
+        if ($url === '') {
+            return '';
+        }
+
+        if (str_starts_with($url, '//')) {
+            return '';
+        }
+
+        if (preg_match('/^[a-z][a-z0-9+.-]*:/i', $url) === 1) {
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+            return in_array($scheme, ['http', 'https'], true) ? $url : '';
+        }
+
+        return $url;
     }
 }

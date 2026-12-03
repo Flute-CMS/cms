@@ -1,0 +1,122 @@
+// The guest login modal and its skeleton sit on every page; the form inside brings its own sheet.
+.auth-modal {
+    &.modal {
+        --modal-width: min(440px, calc(100vw - 2rem));
+    }
+
+    .modal__dialog {
+        overflow: hidden;
+        padding: 0;
+        border-color: var(--separator);
+        background: var(--overlay);
+        box-shadow: var(--shadow-large);
+        max-width: var(--modal-width);
+        width: 100%;
+    }
+
+    .modal__close-trigger {
+        position: absolute;
+        top: var(--space-3);
+        right: var(--space-3);
+        z-index: 6;
+    }
+
+    .modal__body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        max-height: 90dvh;
+    }
+
+    @include media(mobile) {
+        &.modal { --modal-width: 100%; }
+    }
+}
+
+.modal-skeleton {
+    &--auth-combined {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        margin-top: 0;
+        padding: var(--space-6) var(--space-8);
+
+        @include media(mobile) {
+            padding: var(--space-6) var(--space-4) var(--space-5);
+        }
+
+        .modal-skeleton__auth-logo {
+            align-self: center;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-3);
+        }
+
+        .modal-skeleton__auth-title,
+        .modal-skeleton__auth-subtitle {
+            align-self: center;
+        }
+
+        .modal-skeleton__auth-subtitle {
+            margin-bottom: var(--space-4);
+        }
+
+        .modal-skeleton__input {
+            height: 3.375rem;
+            border-radius: var(--field-radius);
+        }
+
+        .modal-skeleton__submit {
+            margin-top: var(--space-2);
+        }
+    }
+
+    &__auth-title {
+        width: 45%;
+        height: 22px;
+    }
+
+    &__auth-subtitle {
+        width: 60%;
+        height: 14px;
+    }
+
+    &--auth-social {
+        align-items: center;
+        gap: var(--space-sm);
+        margin-top: 0;
+        padding: var(--space-8) var(--space-8) var(--space-6);
+        text-align: center;
+
+        .modal-skeleton__auth-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-3);
+            margin-bottom: var(--space-sm);
+        }
+
+        .modal-skeleton__auth-title {
+            width: 60%;
+            height: 24px;
+        }
+
+        .modal-skeleton__auth-subtitle {
+            width: 80%;
+            height: 14px;
+            margin-bottom: var(--space-md);
+        }
+
+        .modal-skeleton__auth-note {
+            width: 75%;
+            height: 26px;
+            margin-top: var(--space-sm);
+        }
+    }
+
+    &__social-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        width: 100%;
+    }
+}

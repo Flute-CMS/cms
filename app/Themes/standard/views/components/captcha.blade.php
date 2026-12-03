@@ -24,17 +24,17 @@
 
 @if ($enabled && $isConfigured)
     @if (request()->htmx()->isHtmxRequest())
-        <script src="{{ $scriptUrl }}" async defer></script>
+        <script src="{{ $scriptUrl }}" async defer @nonce></script>
     @else
         @push('head')
-            <script src="{{ $scriptUrl }}" async defer></script>
+            <script src="{{ $scriptUrl }}" async defer @nonce></script>
         @endpush
     @endif
 
     <div class="captcha-container mb-3 w-100">
         @if ($type === 'recaptcha_v2')
             <div id="{{ $instanceId }}" class="g-recaptcha w-100" data-sitekey="{{ $siteKey }}"></div>
-            <script>
+            <script @nonce>
                 (function() {
                     var el = document.getElementById(@json($instanceId));
                     if (!el || el.childElementCount > 0) return;
@@ -45,7 +45,7 @@
             </script>
         @elseif($type === 'recaptcha_v3')
             <input type="hidden" id="{{ $instanceId }}_token" name="g-recaptcha-response" value="" />
-            <script>
+            <script @nonce>
                 (function() {
                     var input = document.getElementById(@json($instanceId + '_token'));
                     if (!input) return;
@@ -95,7 +95,7 @@
             </script>
         @elseif($type === 'hcaptcha')
             <div id="{{ $instanceId }}" class="h-captcha w-100" data-sitekey="{{ $siteKey }}"></div>
-            <script>
+            <script @nonce>
                 (function() {
                     var el = document.getElementById(@json($instanceId));
                     if (!el || el.childElementCount > 0) return;
@@ -106,7 +106,7 @@
             </script>
         @elseif($type === 'turnstile')
             <div id="{{ $instanceId }}" class="cf-turnstile w-100" data-sitekey="{{ $siteKey }}"></div>
-            <script>
+            <script @nonce>
                 (function() {
                     var el = document.getElementById(@json($instanceId));
                     if (!el || el.childElementCount > 0) return;
@@ -117,7 +117,7 @@
             </script>
         @elseif($type === 'yandex')
             <div id="{{ $instanceId }}" class="smart-captcha w-100" data-sitekey="{{ $siteKey }}"></div>
-            <script>
+            <script @nonce>
                 (function() {
                     var el = document.getElementById(@json($instanceId));
                     if (!el || el.childElementCount > 0) return;

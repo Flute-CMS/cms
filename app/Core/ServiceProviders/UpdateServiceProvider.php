@@ -1,9 +1,20 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServiceProviders;
 
 use DI\Container;
+use Flute\Admin\Packages\Update\Queries\UpdateListQuery;
+use Flute\Admin\Packages\Update\Support\UpdateRunner;
+use Flute\Core\Platform\Client\PlatformClient;
+use Flute\Core\Platform\Storage\PlatformInstallationStore;
+use Flute\Core\Scheduler\TaskScheduler;
 use Flute\Core\Support\AbstractServiceProvider;
+use Flute\Core\Update\Package\SignedRelease;
+use Flute\Core\Update\Runner\LocalFeed;
+use Flute\Core\Update\Runner\PlatformFeed;
+use Flute\Core\Update\Security\ReleaseKeys;
 use Flute\Core\Update\Services\UpdateService;
 use Throwable;
 
@@ -11,7 +22,17 @@ class UpdateServiceProvider extends AbstractServiceProvider
 {
     public function register(\DI\ContainerBuilder $containerBuilder): void
     {
-        // No special bindings required; UpdateService is resolved via container
+        $containerBuilder->addDefinitions([
+            PlatformFeed::class => static fn(Container $container): PlatformFeed => new PlatformFeed(
+                \BASE_PATH,
+                $container->get(PlatformClient::class),
+                new SignedRelease(new ReleaseKeys()),
+                static fn(): ?string => $container->get(PlatformInstallationStore::class)->installationToken(),
+                logs('platform'),
+                // A site pointed at another feed file takes its releases from there only.
+                in_array((string) config('app.update_feed_file'), ['', LocalFeed::FILE], true),
+            ),
+        ]);
     }
 
     public function boot(Container $container): void
@@ -24,120 +45,30 @@ class UpdateServiceProvider extends AbstractServiceProvider
             return;
         }
 
-        scheduler()->call(static function () use ($container) {
-            try {
-                /** @var UpdateService $updateService */
-                $updateService = $container->get(UpdateService::class);
-
-                // Respect saved channel
-                $savedChannel = config('app.update_channel', 'stable');
-                $updateService->setChannel($savedChannel);
-
-                $updateService->clearCache();
-                $updates = $updateService->getAvailableUpdates(true);
-
-                $successful = 0;
-                $total = 0;
-
-                // CMS
-                if (!empty($updates['cms'])) {
-                    $total++;
-
-                    try {
-                        $packageFile = $updateService->downloadUpdate('cms', null, $updates['cms']['version'] ?? null);
-                        if ($packageFile && file_exists($packageFile)) {
-                            $ok = ( new \Flute\Core\Update\Updaters\CmsUpdater() )->update([
-                                'package_file' => $packageFile,
-                            ]);
-                            if ($ok) {
-                                $successful++;
-                            }
-                            if (file_exists($packageFile)) {
-                                @unlink($packageFile);
-                            }
-                        }
-                    } catch (Throwable $e) {
-                        logs('cron')->error('Auto-update CMS failed: ' . $e->getMessage());
-                    }
-                }
-
-                // Modules
-                if (!empty($updates['modules'])) {
-                    foreach ($updates['modules'] as $moduleId => $moduleUpdate) {
-                        $total++;
-
-                        try {
-                            $packageFile = $updateService->downloadUpdate(
-                                'module',
-                                $moduleId,
-                                $moduleUpdate['version'] ?? null,
-                            );
-                            if ($packageFile && file_exists($packageFile)) {
-                                $module = app(\Flute\Core\ModulesManager\ModuleManager::class)->getModule($moduleId);
-                                if ($module) {
-                                    $ok = ( new \Flute\Core\Update\Updaters\ModuleUpdater($module) )->update([
-                                        'package_file' => $packageFile,
-                                    ]);
-                                    if ($ok) {
-                                        $successful++;
-                                    }
-                                }
-                                if (file_exists($packageFile)) {
-                                    @unlink($packageFile);
-                                }
-                            }
-                        } catch (Throwable $e) {
-                            logs('cron')->error("Auto-update module {$moduleId} failed: " . $e->getMessage());
-                        }
-                    }
-                }
-
-                // Themes
-                if (!empty($updates['themes'])) {
-                    foreach ($updates['themes'] as $themeId => $themeUpdate) {
-                        $total++;
-
-                        try {
-                            $packageFile = $updateService->downloadUpdate(
-                                'theme',
-                                $themeId,
-                                $themeUpdate['version'] ?? null,
-                            );
-                            if ($packageFile && file_exists($packageFile)) {
-                                $themeManager = app(\Flute\Core\Theme\ThemeManager::class);
-                                $themeData = $themeManager->getThemeData($themeId);
-                                $theme = \Flute\Core\Database\Entities\Theme::findOne(['key' => $themeId]);
-                                $ok = ( new \Flute\Core\Update\Updaters\ThemeUpdater($theme, $themeData) )->update([
-                                    'package_file' => $packageFile,
-                                ]);
-                                if ($ok) {
-                                    $successful++;
-                                }
-                                if (file_exists($packageFile)) {
-                                    @unlink($packageFile);
-                                }
-                            }
-                        } catch (Throwable $e) {
-                            logs('cron')->error("Auto-update theme {$themeId} failed: " . $e->getMessage());
-                        }
-                    }
-                }
-
+        $container
+            ->get(TaskScheduler::class)
+            ->add('core.auto-update', static function () use ($container): void {
                 try {
-                    $updateService->clearCache();
-                    app(\Flute\Core\ModulesManager\ModuleManager::class)->clearCache();
+                    /** @var UpdateService $updateService */
+                    $updateService = $container->get(UpdateService::class);
+                    $updateService->setChannel(config('app.update_channel', 'stable'));
 
-                    if (function_exists('opcache_reset')) {
-                        @opcache_reset();
+                    cache()->delete(UpdateListQuery::PLATFORM_CHECK);
+                    $results = ( new UpdateRunner() )->applyAvailable(( new UpdateListQuery($updateService) )->all());
+
+                    foreach ($results as $target => $result) {
+                        if (!$result['ok']) {
+                            logs('cron')->error("Auto-update {$target} failed: " . $result['message']);
+                        }
                     }
-                } catch (Throwable $e) {
-                    logs('cron')->error('Auto-update post-clean failed: ' . $e->getMessage());
-                }
 
-                logs('cron')->info("Auto-update finished: {$successful}/{$total}");
-            } catch (Throwable $e) {
-                logs('cron')->error('Auto-update job failed: ' . $e->getMessage());
-            }
-        })->daily();
+                    $done = count(array_filter($results, static fn(array $r): bool => $r['ok']));
+                    logs('cron')->info('Auto-update finished: ' . $done . '/' . count($results));
+                } catch (Throwable $e) {
+                    logs('cron')->error('Auto-update job failed: ' . $e->getMessage());
+                }
+            })
+            ->daily()
+            ->label('admin-diagnostics.scheduler.tasks.auto_update');
     }
 }

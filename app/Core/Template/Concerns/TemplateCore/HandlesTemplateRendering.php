@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns\TemplateCore;
 
 use Flute\Core\Events\AfterRenderEvent;
@@ -14,10 +16,11 @@ trait HandlesTemplateRendering
         $startRender = microtime(true);
         $path = $this->searchReplacementForInterface($path);
 
-        $params = $this->beforeRenderEvent($path, $variables);
+        $event = $this->beforeRenderEvent($path, $variables);
+        $view = $event->getView();
 
         try {
-            $content = $this->blade->make($params->view, $params->variables, $mergeData);
+            $content = $this->blade->make($view, $event->getData(), $mergeData);
         } catch (Throwable $e) {
             $root = $e;
             while ($root->getPrevious() !== null) {
@@ -33,19 +36,21 @@ trait HandlesTemplateRendering
 
         $elapsed = microtime(true) - $startRender;
 
-        \Flute\Core\Template\TemplateRenderTiming::add($params->view, $elapsed);
+        \Flute\Core\Template\TemplateRenderTiming::add($view, $elapsed);
+
+        if (!$content instanceof View) {
+            throw new \LogicException('Blade rendered ' . $content::class . ' instead of ' . View::class);
+        }
 
         return $this->afterRenderEvent($content);
     }
 
-    protected function beforeRenderEvent(string $template, array $variables = []): object
+    protected function beforeRenderEvent(string $template, array $variables = []): BeforeRenderEvent
     {
-        $event = events()->dispatch(new BeforeRenderEvent($template, $variables), BeforeRenderEvent::NAME);
+        $event = new BeforeRenderEvent($template, $variables);
+        events()->dispatch($event, BeforeRenderEvent::NAME);
 
-        return (object) [
-            'view' => $event->getView(),
-            'variables' => $event->getData() ?? [],
-        ];
+        return $event;
     }
 
     protected function afterRenderEvent(View $view): View

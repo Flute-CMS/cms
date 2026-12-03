@@ -1,0 +1,502 @@
+
+.flute-dp-backdrop {
+    display: none;
+}
+
+.flute-dp {
+    --dp-gap: 2px;
+    --dp-cell: 34px;
+    --dp-radius: 8px;
+    --dp-fg: var(--ui-color-text);
+    --dp-muted: var(--ui-color-text-muted);
+    --dp-border: var(--ui-color-border);
+    --dp-hover: var(--ui-color-surface-sunken);
+    --dp-accent: var(--ui-color-accent);
+
+    position: fixed;
+    // Above the admin surface stack (modals 100001, toasts 100010), like the select drop.
+    z-index: 100020;
+    width: 288px;
+    max-width: calc(100vw - 16px);
+    padding: 12px;
+    box-sizing: border-box;
+    background: var(--ui-menu-bg);
+    border-radius: var(--ui-menu-radius);
+    box-shadow: var(--ui-menu-shadow);
+    color: var(--dp-fg);
+    font-family: var(--ui-font-sans);
+    font-size: 13px;
+    line-height: 1.25;
+    transform-origin: top left;
+    animation: flute-dp-in var(--dur-2) var(--ease-pop) both;
+
+    &.is-above { transform-origin: bottom left; animation-name: flute-dp-in-above; }
+    &.is-leaving { pointer-events: none; animation: flute-dp-out var(--dur-1) var(--ease-exit) both; }
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-bottom: 6px;
+    }
+
+    &__nav {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: var(--fui-radius-xs);
+        background: transparent;
+        color: var(--dp-muted);
+        cursor: pointer;
+        transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+
+        svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+        }
+
+        &:hover {
+            color: var(--dp-fg);
+            background: var(--dp-hover);
+        }
+    }
+
+    &__title {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        min-width: 0;
+    }
+
+    &__title-month,
+    &__title-year {
+        appearance: none;
+        margin: 0;
+        padding: 4px 6px;
+        border: none;
+        border-radius: var(--fui-radius-xs);
+        background: transparent;
+        color: var(--dp-fg);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 550;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--dp-hover);
+        }
+    }
+
+    &__title-month {
+        text-transform: capitalize;
+    }
+
+    &__title-year {
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+        color: var(--dp-muted);
+    }
+
+    &__title-year:hover {
+        color: var(--dp-fg);
+    }
+
+    &[data-mode="months"] &__title-month,
+    &[data-mode="years"] &__title-month {
+        display: none;
+    }
+
+    &[data-mode="months"] &__title-year,
+    &[data-mode="years"] &__title-year {
+        color: var(--dp-fg);
+        font-weight: 550;
+        padding-inline: 8px;
+    }
+
+    &__body {
+        min-height: 0;
+    }
+
+    &__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-bottom: 2px;
+    }
+
+    &__wd {
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 500;
+        text-transform: lowercase;
+        color: var(--dp-muted);
+        line-height: 24px;
+        opacity: .85;
+    }
+
+    &__days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: var(--dp-gap);
+    }
+
+    &__day {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 1;
+        max-height: var(--dp-cell);
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--fui-radius-pill);
+        background: transparent;
+        color: var(--dp-fg);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 450;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--dp-hover);
+        }
+
+        &.is-outside {
+            color: var(--dp-muted);
+            opacity: .4;
+        }
+
+        &:disabled {
+            opacity: .3;
+            cursor: default;
+            background: transparent;
+        }
+
+        &.is-today:not(.is-selected) {
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1px var(--dp-border);
+        }
+
+        &.is-selected {
+            background: var(--dp-accent);
+            color: #fff;
+            font-weight: 550;
+            box-shadow: none;
+        }
+
+        &.is-selected:hover {
+            background: var(--dp-accent);
+            filter: brightness(1.05);
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        min-height: 200px;
+        padding: 4px 0 2px;
+    }
+
+    &__cell {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 6px 4px;
+        border: none;
+        border-radius: var(--dp-radius);
+        background: transparent;
+        color: var(--dp-fg);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 450;
+        text-transform: capitalize;
+        cursor: pointer;
+        transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--dp-hover);
+        }
+
+        &.is-today:not(.is-selected) {
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1px var(--dp-border);
+        }
+
+        &.is-selected {
+            background: var(--dp-accent);
+            color: #fff;
+            font-weight: 550;
+        }
+
+        &--year {
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__time {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--dp-border);
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    &__time-fields {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__spin {
+        display: inline-flex;
+        align-items: center;
+        gap: 0;
+        border: 1px solid var(--dp-border);
+        border-radius: var(--ui-radius-md);
+        background: var(--ui-color-surface-sunken);
+        overflow: hidden;
+
+        &:focus-within {
+            border-color: var(--ui-color-focus-ring);
+        }
+    }
+
+    &__spin-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: var(--dp-muted);
+        cursor: pointer;
+        transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+
+        svg {
+            width: 10px;
+            height: 10px;
+            display: block;
+        }
+
+        &:hover {
+            color: var(--dp-fg);
+            background: var(--dp-hover);
+        }
+    }
+
+    &__time-input {
+        width: 2.4em;
+        height: 32px;
+        padding: 0;
+        border: none;
+        border-left: 1px solid var(--dp-border);
+        border-right: 1px solid var(--dp-border);
+        border-radius: 0;
+        background: transparent;
+        color: var(--dp-fg);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 550;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+        outline: none;
+
+        &:focus {
+            background: var(--dp-hover);
+        }
+    }
+
+    &__time-sep {
+        width: 10px;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--dp-muted);
+        text-align: center;
+    }
+
+    &__done {
+        flex: 0 0 auto;
+        height: 32px;
+        margin: 0;
+        padding: 0 14px;
+        border: none;
+        border-radius: var(--ui-radius-md);
+        background: var(--dp-accent);
+        color: var(--ui-color-accent-contrast);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--ui-color-accent-hover);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &.is-mobile {
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        bottom: 0 !important;
+        width: 100%;
+        max-width: none;
+        max-height: min(90vh, 620px);
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+        border-radius: var(--fui-radius-2xl) var(--fui-radius-2xl) 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        box-shadow: 0 -8px 32px rgb(0 0 0 / .35);
+        animation: flute-dp-sheet-in var(--dur-3) var(--ease-pop) both;
+        overflow: auto;
+        overscroll-behavior: contain;
+
+        .flute-dp__day {
+            max-height: 44px;
+            font-size: 14px;
+        }
+
+        .flute-dp__cell {
+            min-height: 46px;
+            font-size: 13.5px;
+        }
+
+        .flute-dp__nav {
+            width: 36px;
+            height: 36px;
+        }
+
+        .flute-dp__time-input {
+            height: 36px;
+            font-size: 16px;
+        }
+
+        .flute-dp__spin-btn {
+            width: 32px;
+            height: 36px;
+        }
+
+        .flute-dp__done {
+            height: 36px;
+            padding-inline: 16px;
+            font-size: 13.5px;
+        }
+    }
+}
+
+.flute-dp-backdrop.is-mobile {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100019;
+    background: rgb(0 0 0 / .4);
+    animation: flute-dp-fade-in var(--dur-2) var(--ease-pop) both;
+}
+
+html.flute-dp-open {
+    @media (max-width: 640px) {
+        overflow: hidden;
+    }
+}
+
+@keyframes flute-dp-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(var(--pop-scale));
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes flute-dp-in-above {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(var(--pop-scale));
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes flute-dp-sheet-in {
+    from {
+        opacity: .85;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes flute-dp-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-dp,
+    .flute-dp.is-mobile,
+    .flute-dp-backdrop.is-mobile {
+        animation: none !important;
+    }
+}
+
+// Sheet layout is opt-in via .is-mobile; these keep the popover usable on touch when anchored.
+@media (hover: none) {
+    .flute-dp__cell {
+        min-height: 40px;
+    }
+
+    .flute-dp__nav {
+        width: 36px;
+        height: 36px;
+    }
+
+    .flute-dp__time-input {
+        font-size: 16px;
+    }
+}
+
+@keyframes flute-dp-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}

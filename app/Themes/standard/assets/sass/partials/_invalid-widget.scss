@@ -2,7 +2,7 @@
     @extend .card, .flex-center, .flex-column;
 
     border: 1px solid var(--error) !important;
-    border-radius: var(--border1);
+    border-radius: var(--radius-5);
     padding: var(--space-lg) var(--space-md);
 
     &-icon {
@@ -23,7 +23,7 @@
 
     &-error {
         background-color: var(--transp-1);
-        border-radius: var(--border05);
+        border-radius: var(--radius-3);
         font-size: var(--p-small);
         color: var(--text-100);
         padding: var(--space-xs) var(--space-sm);

@@ -1,12 +1,19 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
+use Flute\Admin\AdminPanel;
 use Flute\Core\Database\DatabaseConnection;
+use Flute\Core\Database\MigrationLocator;
+use Flute\Core\Database\Seeders\SeederRunner;
+use Flute\Core\Modules\Translation\Services\TranslationService;
 use Flute\Core\ModulesManager\ModuleManager;
 use Flute\Core\Router\Router;
+use Flute\Core\Scheduler\TaskScheduler;
+use Flute\Core\Template\ScopedStyles;
 use Flute\Core\Template\Template;
-use GO\Scheduler;
 use Throwable;
 
 final class CacheWarmupService
@@ -15,27 +22,25 @@ final class CacheWarmupService
 
     private const WARMUP_LOCK_FILE = 'storage/app/cache_warmup.lock';
 
-    public function setupCron(Scheduler $scheduler): void
+    public function setupCron(TaskScheduler $tasks): void
     {
         if (!config('app.cron_mode')) {
             return;
         }
 
-        $scheduler->call(function (): void {
-            $this->warmupIfNeeded();
-        })->everyMinute();
+        $tasks->add('core.cache-warmup', fn() => $this->warmupIfNeeded())->label(
+            'admin-diagnostics.scheduler.tasks.cache_warmup',
+        );
 
-        // Periodic cleanup of ".!XXXXX" orphans left by interrupted
-        // Symfony Filesystem::remove() calls (FPM kills mid-clear).
-        $scheduler->call(function (): void {
-            try {
-                \Flute\Core\Cache\OrphanSweeper::sweep(storage_path('app'), 3600);
-                \Flute\Core\Cache\OrphanSweeper::sweep(public_path('assets/css'), 3600);
-                \Flute\Core\Cache\OrphanSweeper::sweep(public_path('assets/js'), 3600);
-            } catch (Throwable $e) {
-                logs('cron')->warning($e);
-            }
-        })->everyMinute(15);
+        // ".!XXXXX" orphans left by interrupted Symfony Filesystem::remove() calls (FPM kills mid-clear).
+        $tasks
+            ->add('core.cache-orphans', static function (): void {
+                foreach (\Flute\Core\Cache\CacheArtifacts::orphanSweepDirs() as $dir) {
+                    \Flute\Core\Cache\OrphanSweeper::sweep($dir, 3600);
+                }
+            })
+            ->everyMinutes(15)
+            ->label('admin-diagnostics.scheduler.tasks.cache_orphans');
     }
 
     public function markNeeded(): void
@@ -73,6 +78,9 @@ final class CacheWarmupService
             return;
         }
 
+        // The marker stays until the routes, the part every request needs, are warm: a failed run is retried next tick.
+        $routesWarm = false;
+
         try {
             try {
                 app(ModuleManager::class)->initialize();
@@ -81,25 +89,31 @@ final class CacheWarmupService
             }
 
             try {
-                // Ensure template is initialized (view/component caches).
+                // Migrations are never applied from warmup (cron/cache:warmup):
+                // DDL belongs to an explicit `php flute migrate` at deploy time.
+                $this->warnPendingMigrations();
+            } catch (Throwable $e) {
+                logs('cron')->warning($e);
+            }
+
+            try {
                 app(Template::class);
             } catch (Throwable $e) {
                 logs('cron')->warning($e);
             }
 
             try {
-                // Ensure compiled routes exist (front/admin).
                 $router = app(Router::class);
                 $router->warmupCompiledRoutes(false);
                 $router->warmupCompiledRoutes(true);
+                $routesWarm = true;
             } catch (Throwable $e) {
                 logs('cron')->warning($e);
             }
 
             try {
-                // Rebuild ORM schema if it was rotated/staled or missing.
-                $schemaFile = storage_path('app/orm_schema.php');
-                $staleSchemaFile = storage_path('app/orm_schema.php.stale');
+                $schemaFile = DatabaseConnection::schemaFile();
+                $staleSchemaFile = $schemaFile . '.stale';
                 if (!is_file($schemaFile) || is_file($staleSchemaFile)) {
                     app(DatabaseConnection::class)->forceRefreshSchema();
                 }
@@ -107,9 +121,84 @@ final class CacheWarmupService
                 logs('cron')->warning($e);
             }
 
-            $this->clearNeeded();
+            if (is_cli()) {
+                try {
+                    $translator = app(TranslationService::class)->getTranslator();
+                    foreach ($translator->getFallbackLocales() as $locale) {
+                        $translator->getCatalogue($locale);
+                    }
+                } catch (Throwable $e) {
+                    logs('cron')->warning($e);
+                }
+            }
+
+            try {
+                // Pre-compile the SCSS bundles into the live + last-good cache so the first
+                // real request reads a hot artifact instead of paying the cold compile cost.
+                $this->warmupAssets();
+                if (is_cli()) {
+                    $this->warmupViews();
+                }
+            } catch (Throwable $e) {
+                logs('cron')->warning($e);
+            }
+
+            if ($routesWarm) {
+                $this->clearNeeded();
+            }
         } finally {
             FileLockService::releaseLock($handle);
+        }
+    }
+
+    private function warnPendingMigrations(): void
+    {
+        /** @var DatabaseConnection $db */
+        $db = app(DatabaseConnection::class);
+
+        $pending = 0;
+        foreach (MigrationLocator::directories() as $directory) {
+            $pending += count($db->getPendingMigrations($directory));
+        }
+
+        if ($pending > 0) {
+            logs('cron')->warning("Pending migrations: {$pending}, run php flute migrate");
+
+            return;
+        }
+
+        app(SeederRunner::class)->run();
+    }
+
+    public function warmupViews(): int
+    {
+        try {
+            return app(Template::class)->warmupViews() + app(AdminPanel::class)->warmupViews();
+        } catch (Throwable $e) {
+            logs('templates')->warning('Blade warmup failed: ' . $e->getMessage());
+
+            return 0;
+        }
+    }
+
+    /**
+     * Compile the core SCSS bundles into the live + last-good cache. Never throws — a SCSS
+     * error must not abort the surrounding warmup/optimize step.
+     */
+    public function warmupAssets(): void
+    {
+        try {
+            $template = app(Template::class);
+            $assets = $template->getTemplateAssets();
+            $assets->warmCoreScssBundles();
+            ScopedStyles::warmup($assets);
+
+            // Opt-in via config('assets.bundle'): when disabled this is a no-op, so the site stays byte-identical.
+            if ($assets->isBundlingEnabled()) {
+                $assets->warmCoreAssetBundles();
+            }
+        } catch (Throwable $e) {
+            logs('cron')->warning('Asset warmup failed: ' . $e->getMessage());
         }
     }
 }

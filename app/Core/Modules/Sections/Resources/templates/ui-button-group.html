@@ -1,0 +1,5 @@
+{{#has_buttons}}<div class="fs-button-group__list">
+  {{#buttons}}<a class="fs-button" data-fs-style="{{style}}" href="{{href}}">{{#icon}}<i class="fs-button__icon" data-icon="{{icon}}" aria-hidden="true"></i>{{/icon}}<span>{{label}}</span></a>
+  {{/buttons}}
+</div>{{/has_buttons}}
+{{^has_buttons}}<p class="fs-button-group__empty">{{empty_label}}</p>{{/has_buttons}}

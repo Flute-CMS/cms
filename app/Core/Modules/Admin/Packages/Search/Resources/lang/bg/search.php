@@ -1,39 +1,169 @@
 <?php
 
 return [
-    // General
     'placeholder' => 'Търсене...',
+    'try_different' => 'Опитайте с друг термин за търсене',
+    'no_results_for' => 'Нищо не е намерено за „:query“',
+    'scope_empty' => 'Тук все още няма нищо',
+    'category_other' => 'Други',
+    'hint_nav' => 'Навигация',
+    'hint_open' => 'Отвори',
+    'hint_close' => 'Затвори',
+    'suggestions' => 'Предложени',
+    'recent' => 'Скорошни',
+    'scopes' => 'Търсене в',
+    'scope' => [
+        'players' => 'Играчи: име, SteamID, имейл',
+        'actions' => 'Действия',
+        'navigation' => 'Екрани и настройки',
+        'invoices' => 'Фактури по номер',
+    ],
+    'user_roles' => 'Роли',
+    'invoice_title' => 'Фактура №:id',
+    'meta' => [
+        'status' => 'Статус',
+        'balance' => 'Баланс',
+        'last_seen' => 'Последно активен',
+        'disabled' => 'Изключен',
+        'paid' => 'Платена',
+        'unpaid' => 'Неплатена',
+        'module_active' => 'Активен',
+        'module_inactive' => 'Изключен',
+    ],
+    'category_actions' => 'Действия',
+    'category_navigation' => 'Навигация',
+    'category_players' => 'Играчи',
+    'category_pages' => 'Страници',
+    'category_servers' => 'Сървъри',
+    'category_settings' => 'Настройки',
+    'category_invoices' => 'Фактури',
+    'category_roles' => 'Роли',
+    'category_modules' => 'Модули',
+    'nav' => [
+        'pages' => 'страница правила документи условия',
+        'structure' => 'меню хедър футър връзки навигация социални',
+        'announcements' => 'съобщение банер попъп wipe разпродажба',
+        'stickers' => 'стикери пакет стикери реакции емоджи telegram',
+        'translations' => 'превод език текстове локализация',
+        'players' => 'играч потребител бан баланс акаунт',
+        'roles' => 'роля права достъп модератор админ екип vip',
+        'servers' => 'сървър плъгин доставка rcon хостинг панел токен',
+        'inbox' => 'доклади обжалвания тикети модериране заявки',
+        'payments' => 'плащания плащане валута курс шлюз доставчик дарение',
+        'sales' => 'плащания фактури покупки приходи възстановявания дарения',
+        'promo_codes' => 'промо купон бонус зареждане',
+        'avatar_frames' => 'рамки ефекти никове пакети',
+        'extensions' => 'модул плъгин тема шаблон маркетплейс разширение',
+        'settings' => 'име лого адрес език поща smtp captcha регистрация',
+        'socials' => 'вход логин авторизация steam discord telegram google',
+        'studio' => 'студио дизайн изглед визия тема цветове редактор на сайт',
+        'bots' => 'бот ботове telegram discord команди botfather токен',
+        'notifications' => 'известия имейли бюлетин шаблон поща звънец',
+        'diagnostics' => 'грешка провал логове счупено',
+        'scheduler' => 'cron график фонови задачи',
+        'backups' => 'резервно копие възстановяване връщане копие',
+        'update' => 'актуализация версия ъпгрейд',
+        'journal' => 'журнал история одит кой е променил',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'Добави сървър',
+            'keywords' => 'нов сървър създай игра добави',
+        ],
+        'server_import' => [
+            'title' => 'Импортирай сървъри от хостинг панел',
+            'keywords' => 'импорт панел pterodactyl хостинг сървъри',
+        ],
+        'gateway_add' => [
+            'title' => 'Свържи доставчик на плащания',
+            'keywords' => 'платежен шлюз доставчик добави пари дарение',
+        ],
+        'balance_give' => [
+            'title' => 'Дай баланс…',
+            'keywords' => 'баланс пари кредит зареждане добави средства',
+        ],
+        'role_assign' => [
+            'title' => 'Назначи роля…',
+            'keywords' => 'роля дай предостави играч vip админ',
+        ],
+        'player_ban' => [
+            'title' => 'Блокиране на играч…',
+            'keywords' => 'бан блокиране играч потребител',
+        ],
+        'role_create' => [
+            'title' => 'Създаване на роля',
+            'keywords' => 'нова роля група права',
+        ],
+        'page_create' => [
+            'title' => 'Създаване на страница',
+            'keywords' => 'нова страница съдържание на сайта',
+        ],
+        'announcement_create' => [
+            'title' => 'Създаване на съобщение',
+            'keywords' => 'съобщение банер известие',
+        ],
+        'promo_create' => [
+            'title' => 'Създаване на промокод',
+            'keywords' => 'промокод отстъпка купон нов',
+        ],
+        'broadcast' => [
+            'title' => 'Изпращане на известие до всички',
+            'keywords' => 'излъчване известие съобщение',
+        ],
+        'module_install' => [
+            'title' => 'Инсталиране на модул',
+            'keywords' => 'модул разширение пазар плъгин инсталиране',
+        ],
+        'cache_clear' => [
+            'title' => 'Изчистване на кеша',
+            'keywords' => 'кеш cache изчисти нулирай',
+        ],
+        'login_provider' => [
+            'title' => 'Настройка на вход (Steam, Discord…)',
+            'keywords' => 'вход steam discord telegram социален авторизация вписване',
+        ],
+        'theme_toggle' => [
+            'title' => 'Превключване на темата',
+            'keywords' => 'тема тъмна светла нощен режим изглед',
+        ],
+        'theme_dark' => [
+            'title' => 'Тъмна тема',
+            'keywords' => 'тема тъмна нощ',
+        ],
+        'theme_light' => [
+            'title' => 'Светла тема',
+            'keywords' => 'тема светла ден',
+        ],
+        'ai_open' => [
+            'title' => 'Отваряне на Flute AI',
+            'keywords' => 'ai асистент чат помощник',
+        ],
+        'site_open' => [
+            'title' => 'Отваряне на сайта',
+            'keywords' => 'сайт фронтенд начало посещение',
+        ],
+        'width_toggle' => [
+            'title' => 'Превключване на ширината на съдържанието',
+            'keywords' => 'ширина широк контейнер тесен',
+        ],
+        'motion_toggle' => [
+            'title' => 'Превключване на намаленото движение',
+            'keywords' => 'анимации движение производителност преходи',
+        ],
+    ],
     'search_input' => 'Поле за търсене',
-
-    // Quick actions
     'quick_actions' => 'Бързи действия',
     'tip_users' => 'Търсене на потребители',
     'tip_settings' => 'Към настройките',
     'tip_pages' => 'Търсене на страници',
     'tip_servers' => 'Търсене на сървъри',
-
-    // Hints
     'hint_navigate' => 'Навигация',
     'hint_select' => 'Избор',
     'hint_commands' => 'Команди',
-
-    // Commands
     'available_commands' => 'Налични команди',
     'no_commands' => 'Няма намерени команди',
-
-    // Results
     'no_results' => 'Нищо не е намерено',
-    'try_different' => 'Опитайте с друг термин за търсене',
-    'category_other' => 'Други',
-
-    // Categories
-    'category_navigation' => 'Навигация',
     'category_users' => 'Потребители',
-    'category_pages' => 'Страници',
-    'category_servers' => 'Сървъри',
-    'category_settings' => 'Настройки',
-
-    // Commands descriptions
     'search_users' => 'Търсене на потребители',
     'settings' => 'Настройки',
     'help' => 'Помощ',

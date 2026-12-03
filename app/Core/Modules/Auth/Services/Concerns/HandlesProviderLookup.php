@@ -1,16 +1,25 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
+use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Exceptions\SocialNotFoundException;
 
 trait HandlesProviderLookup
 {
+    /**
+     * @return array<string, array{entity: SocialNetwork, ...}>
+     */
     public function getAll(bool $onlyAllowed = true): array
     {
         return $onlyAllowed ? $this->getAllowedProviders() : $this->registeredProviders;
     }
 
+    /**
+     * @return array<string, array{entity: SocialNetwork, ...}>
+     */
     public function getAllProviders(bool $onlyAllowed = true): array
     {
         return $this->getAll($onlyAllowed);
@@ -39,6 +48,7 @@ trait HandlesProviderLookup
 
     /**
      * @throws SocialNotFoundException
+     * @return array{entity: SocialNetwork, ...}
      */
     public function retrieveSocialNetwork(string $socialNetworkName): array
     {
@@ -55,6 +65,9 @@ trait HandlesProviderLookup
         throw new SocialNotFoundException($socialNetworkName);
     }
 
+    /**
+     * @return array<string, array{entity: SocialNetwork, ...}>
+     */
     protected function getAllowedProviders(): array
     {
         $result = [];
@@ -66,10 +79,5 @@ trait HandlesProviderLookup
         }
 
         return $result;
-    }
-
-    protected function replaceName(string $socialName)
-    {
-        return $this->normalizeProviderName($socialName);
     }
 }

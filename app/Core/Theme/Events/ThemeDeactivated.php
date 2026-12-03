@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Theme\Events;
 
 use Symfony\Contracts\EventDispatcher\Event;

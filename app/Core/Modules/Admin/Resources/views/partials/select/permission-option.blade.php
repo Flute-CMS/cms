@@ -1,4 +1,4 @@
-<div class="ts-opt--rich" style="max-width: calc(100% - 24px);">
+<div class="ts-opt--rich ts-opt--constrain">
     <div class="ts-opt__content max-w-full">
         <span class="ts-opt__label">{{ $text }}</span>
         @php

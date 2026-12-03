@@ -65,13 +65,7 @@
                     @endforeach
                 @else
                     <div class="tab-skeleton-content">
-                        {{-- Rendered in isolation instead of via @include: an include inherits
-                             every variable in scope, including $result — the *active* tab's
-                             built layout, left over from the loop above. Illuminate's
-                             View::gatherData() renders any Renderable it finds in view data, so
-                             each lazy tab would silently re-render the whole active tab and throw
-                             the result away. On a 203-row screen with 28 category tabs that was
-                             5684 row renders instead of 203, and ~16s instead of 0.6s. --}}
+                        {{-- Rendered in isolation: an @include would inherit $result, and View::gatherData() re-renders any Renderable in view data. --}}
                         {!! view('admin::partials.layouts.skeleton', [
                             'skeletons' => !empty($tab['skeletons']) ? $tab['skeletons'] : [['type' => 'generic']],
                         ])->render() !!}

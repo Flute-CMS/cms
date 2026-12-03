@@ -1,8 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\ApiKey;
 
+use Flute\Admin\Packages\ApiKey\Surfaces\ApiKeyCreateSurface;
+use Flute\Admin\Packages\ApiKey\Surfaces\ApiKeyEditSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class ApiKeyPackage extends AbstractAdminPackage
 {
@@ -20,6 +25,11 @@ class ApiKeyPackage extends AbstractAdminPackage
         $this->loadTranslations('Resources/lang');
 
         $this->registerScss('Resources/assets/sass/api-keys.scss');
+        $this->registerScss('Resources/assets/sass/api-tools.scss');
+
+        $registry = app(AdminSurfaceRegistry::class);
+        $registry->register(new ApiKeyCreateSurface());
+        $registry->register(new ApiKeyEditSurface());
     }
 
     /**
@@ -28,21 +38,6 @@ class ApiKeyPackage extends AbstractAdminPackage
     public function getPermissions(): array
     {
         return ['admin', 'admin.boss'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'api-keys',
-                'title' => __('admin-apikey.title.list'),
-                'icon' => 'ph.regular.key',
-                'url' => url('/admin/api-keys'),
-            ],
-        ];
     }
 
     public function getPriority(): int

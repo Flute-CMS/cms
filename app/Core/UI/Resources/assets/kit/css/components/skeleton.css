@@ -1,0 +1,43 @@
+@layer components {
+  .skeleton {
+    pointer-events: none;
+    position: relative;
+    overflow: hidden;
+    border-radius: calc(var(--radius) * 0.5);
+    background-color: var(--surface-tertiary);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--surface-tertiary) 70%, transparent);
+    }
+  }
+  .skeleton--shimmer::after {
+    position: absolute;
+    inset: 0px;
+    translate: -100% 0;
+    animation: skeleton 2s linear infinite;
+    @supports (background-image: linear-gradient(in lab, red, red)) {
+      background-image: linear-gradient(to right in oklab, transparent 0%, var(--surface-tertiary) 50%, transparent 100%);
+    }
+    background-image: linear-gradient(to right, transparent 0%, var(--surface-tertiary) 50%, transparent 100%);
+    content: '';
+  }
+  .skeleton--shimmer:has(.skeleton)::after {
+    content: none;
+  }
+  .skeleton--shimmer:has(.skeleton)::before {
+    position: absolute;
+    inset: 0px;
+    translate: -100% 0;
+    animation: skeleton 2s linear infinite;
+    content: '';
+    background: linear-gradient( 90deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100% );
+    z-index: 10;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+  .skeleton--shimmer:has(.skeleton) .skeleton::after {
+    content: none;
+  }
+  .skeleton--pulse {
+    animation: var(--animate-pulse);
+  }
+}

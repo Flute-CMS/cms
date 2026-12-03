@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns\TemplateCore;
 
 use Illuminate\Support\ViewErrorBag;
@@ -25,7 +27,7 @@ trait HandlesGlobals
         $this->blade->share('errors', $this->globals['errors']);
     }
 
-    public function getGlobal(string $name)
+    public function getGlobal(string $name): mixed
     {
         return $this->globals[$name] ?? null;
     }

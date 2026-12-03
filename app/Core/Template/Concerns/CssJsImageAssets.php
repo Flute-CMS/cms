@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Concerns;
 
+use Flute\Core\Http\CspNonce;
+use Flute\Core\Support\WebP;
 use Nette\Utils\Validators;
 use Throwable;
-use WebPConvert\WebPConvert;
 
 trait CssJsImageAssets
 {
@@ -16,7 +19,7 @@ trait CssJsImageAssets
             case 'css':
                 return "<link href=\"{$escapedUrl}\" rel=\"stylesheet\">";
             case 'js':
-                return "<script src=\"{$escapedUrl}\" defer></script>";
+                return '<script src="' . $escapedUrl . '" defer' . CspNonce::attribute() . '></script>';
             case 'img':
                 return "<img src=\"{$escapedUrl}\" alt=\"\" loading=\"lazy\" decoding=\"async\">";
             default:
@@ -36,9 +39,11 @@ trait CssJsImageAssets
 
         $hash = sha1($cssPathBase);
         $cssPath = self::CSS_CACHE_DIR . "{$hash}.css";
-        $cssFullPath = BASE_PATH . 'public/' . $cssPath;
+        $cssFullPath = $this->publicRoot . $cssPath;
 
-        if (!file_exists($cssFullPath) || filemtime($cssPathBase) > filemtime($cssFullPath)) {
+        // `>=`, not `>`: filemtime is whole seconds, so an edit saved in the same second the
+        // copy was written would otherwise be served stale (same ?v=) until the next edit.
+        if (!file_exists($cssFullPath) || self::mtime($cssPathBase) >= self::mtime($cssFullPath)) {
             $content = file_get_contents($cssPathBase);
             if ($content === false) {
                 logs()->error("Unable to read CSS file: {$cssPathBase}");
@@ -48,7 +53,7 @@ trait CssJsImageAssets
             $this->saveAsset($cssFullPath, $content);
         }
 
-        $version = filemtime($cssFullPath);
+        $version = self::mtime($cssFullPath) ?: self::mtime($cssPathBase);
         $url = url($cssPath) . "?v={$version}";
 
         return "<link href=\"{$url}\" rel=\"stylesheet\">";
@@ -77,12 +82,12 @@ trait CssJsImageAssets
 
         $hash = sha1($jsPathBase);
         $jsPath = self::JS_CACHE_DIR . "{$hash}.js";
-        $jsFullPath = BASE_PATH . 'public/' . $jsPath;
+        $jsFullPath = $this->publicRoot . $jsPath;
 
-        if (!file_exists($jsFullPath) || filemtime($jsPathBase) > filemtime($jsFullPath)) {
+        if (!file_exists($jsFullPath) || self::mtime($jsPathBase) >= self::mtime($jsFullPath)) {
             $lockFile = $jsFullPath . '.lock';
             $this->withFileLock($lockFile, function () use ($jsPathBase, $jsFullPath) {
-                if (file_exists($jsFullPath) && filemtime($jsPathBase) <= filemtime($jsFullPath)) {
+                if (file_exists($jsFullPath) && self::mtime($jsPathBase) < self::mtime($jsFullPath)) {
                     return;
                 }
 
@@ -96,10 +101,10 @@ trait CssJsImageAssets
             });
         }
 
-        $version = filemtime($jsFullPath);
+        $version = self::mtime($jsFullPath) ?: self::mtime($jsPathBase);
         $url = url($jsPath) . "?v={$version}";
 
-        return $urlOnly ? $url : "<script src=\"{$url}\" defer></script>";
+        return $urlOnly ? $url : '<script src="' . $url . '" defer' . CspNonce::attribute() . '></script>';
     }
 
     private function processImageAsset(
@@ -127,24 +132,27 @@ trait CssJsImageAssets
             }
         }
 
-        $hash = $this->debugMode ? pathinfo($expression, PATHINFO_FILENAME) : sha1($expression);
+        // Debug keeps the file name readable; the path hash stops two modules' logo.svg overwriting each other.
+        $hash = $this->debugMode
+            ? pathinfo($expression, PATHINFO_FILENAME) . '-' . substr(sha1($expression), 0, 8)
+            : sha1($expression);
         $imgPath = self::IMG_CACHE_DIR . "{$hash}.{$extension}";
-        $imgFullPath = BASE_PATH . 'public/' . $imgPath;
+        $imgFullPath = $this->publicRoot . $imgPath;
 
         if (in_array($extension, ['png', 'jpg', 'jpeg']) && config('app.convert_to_webp')) {
             $webpPath = self::IMG_CACHE_DIR . "{$hash}.webp";
-            $webpFullPath = BASE_PATH . 'public/' . $webpPath;
+            $webpFullPath = $this->publicRoot . $webpPath;
 
-            if (!file_exists($webpFullPath) || filemtime($imgPathBase) > filemtime($webpFullPath)) {
+            if (!file_exists($webpFullPath) || self::mtime($imgPathBase) > self::mtime($webpFullPath)) {
                 $lockFile = $webpFullPath . '.lock';
 
                 try {
                     $this->withFileLock($lockFile, static function () use ($imgPathBase, $webpFullPath) {
-                        if (file_exists($webpFullPath) && filemtime($imgPathBase) <= filemtime($webpFullPath)) {
+                        if (file_exists($webpFullPath) && self::mtime($imgPathBase) <= self::mtime($webpFullPath)) {
                             return;
                         }
 
-                        WebPConvert::convert($imgPathBase, $webpFullPath);
+                        WebP::convert($imgPathBase, $webpFullPath);
                     });
                 } catch (Throwable $e) {
                     logs()->error($e->getMessage());
@@ -157,10 +165,10 @@ trait CssJsImageAssets
             $imgFullPath = $webpFullPath;
         }
 
-        if (!file_exists($imgFullPath) || filemtime($imgPathBase) > filemtime($imgFullPath)) {
+        if (!file_exists($imgFullPath) || self::mtime($imgPathBase) > self::mtime($imgFullPath)) {
             $this->copyAsset($imgPathBase, $imgFullPath);
         }
 
-        return $urlOnly ? url($imgPath) : '<img src="' . url($imgPath) . '" alt="" loading="lazy">';
+        return $urlOnly ? (string) url($imgPath) : '<img src="' . url($imgPath) . '" alt="" loading="lazy">';
     }
 }

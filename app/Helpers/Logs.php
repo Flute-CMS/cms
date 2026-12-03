@@ -3,21 +3,12 @@
 use Flute\Core\Services\LoggerService;
 use Monolog\Logger;
 
-if (!function_exists("logs")) {
-    /**
-     * Returns the logger service
-     * 
-     * @param string $name - Name of the logger service
-     *
-     * @return Logger
-     */
-    function logs(string $name = "flute"): Logger
+if (!function_exists('logs')) {
+    function logs(string $name = 'flute'): Logger
     {
-        /**
-         * @var LoggerService
-         */
+        /** @var LoggerService $logger */
         $logger = app(LoggerService::class);
-        
+
         return $logger->getLogger($name);
     }
 }

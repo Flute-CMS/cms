@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use Flute\Admin\Packages\AboutSystem\Helpers\AboutSystemHelper;
@@ -25,7 +27,7 @@ trait GeneratesEnvironmentInfo
             $this->formatKeyValue('Performance Mode', is_performance() ? 'Enabled' : 'Disabled'),
             $this->formatKeyValue('Base URL', '***'),
             $this->formatKeyValue('Timezone', config('app.timezone', date_default_timezone_get())),
-            $this->formatKeyValue('Locale', config('app.locale', 'en')),
+            $this->formatKeyValue('Locale', config('lang.locale', 'en')),
             '',
             $this->formatKeyValue('CPU Load (1/5/15 min)', sprintf(
                 '%.2f / %.2f / %.2f',
@@ -49,12 +51,13 @@ trait GeneratesEnvironmentInfo
                 arsort($bootTimes);
                 $top10 = array_slice($bootTimes, 0, 10, true);
                 foreach ($top10 as $provider => $time) {
-                    $shortName = substr(strrchr($provider, '\\') ?: $provider, 1);
+                    $shortName = substr(strrchr($provider, '\\') ?: '\\' . $provider, 1);
                     $lines[] = sprintf('  %-40s %.3fs', $shortName, $time);
                 }
                 $lines[] = sprintf('  %-40s %.3fs', 'TOTAL', array_sum($bootTimes));
             }
         } catch (Throwable) {
+            // @mago-expect lint:no-empty-catch-clause — the report omits boot times it cannot read.
         }
 
         return implode("\n", $lines);
@@ -69,6 +72,10 @@ trait GeneratesEnvironmentInfo
             $this->sectionTitle('PHP CONFIGURATION'),
             $this->formatKeyValue('PHP Version', PHP_VERSION),
             $this->formatKeyValue('SAPI', php_sapi_name()),
+            $this->formatKeyValue(
+                'ionCube Loader',
+                !empty($phpInfo['ioncube_loaded']) ? $phpInfo['ioncube_version'] ?? 'Loaded' : 'Not loaded',
+            ),
             $this->formatKeyValue('Memory Limit', $phpInfo['memory_limit'] ?? ini_get('memory_limit')),
             $this->formatKeyValue(
                 'Max Execution Time',
@@ -79,7 +86,7 @@ trait GeneratesEnvironmentInfo
                 $phpInfo['upload_max_filesize'] ?? ini_get('upload_max_filesize'),
             ),
             $this->formatKeyValue('Post Max Size', $phpInfo['post_max_size'] ?? ini_get('post_max_size')),
-            $this->formatKeyValue('Max Input Vars', ini_get('max_input_vars')),
+            $this->formatKeyValue('Max Input Vars', ini_get('max_input_vars') ?: 'N/A'),
             $this->formatKeyValue('Display Errors', ini_get('display_errors') ? 'On' : 'Off'),
             $this->formatKeyValue('Error Reporting', $this->getErrorReportingString()),
             '',

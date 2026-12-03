@@ -1,18 +1,36 @@
-@if (!empty(social()->getAll()))
-    @php
-        $socials = collect(social()->getAll());
-        $count = $socials->count();
-    @endphp
+@php
+    $variant = $variant ?? 'grid';
+    $socials = social()->getAll();
+    $count = count($socials);
+@endphp
 
-    <div class="auth__socials @if ($count > 1) auth__socials--row @endif">
-        @foreach (social()->getAll() as $key => $item)
+@if (!empty($socials))
+    <div class="auth__socials auth__socials--{{ $variant }}" data-count="{{ $count }}">
+        @foreach ($socials as $key => $item)
+            @php
+                $provider = $item['entity']->key;
+                $title = mb_convert_case($provider, MB_CASE_TITLE);
+            @endphp
             <a href="{{ url('social/' . $key) }}?popup=1"
                data-connect="{{ url('social/' . $key) }}?popup=1"
-               data-tooltip="{{ __('auth.social.auth_via', [':social' => $item['entity']->key]) }}"
-               data-tooltip-conf="bottom"
-               class="auth__socials-item @if ($count > 1) auth__socials-item--icon-only @endif">
+               data-provider="{{ mb_strtolower($provider) }}"
+               hx-boost="false"
+               @if ($variant === 'icons')
+                   aria-label="{{ __('auth.social.continue_with', [':social' => $title]) }}"
+               @endif
+               @if ($variant !== 'stack')
+                   data-tooltip="{{ __('auth.social.continue_with', [':social' => $title]) }}"
+                   data-tooltip-conf="top"
+               @endif
+               class="auth__socials-item">
                 <x-icon :path="$item['entity']->icon" />
-                <span>@t('auth.social.auth_via', [':social' => $item['entity']->key])</span>
+                <span>
+                    @if ($variant === 'stack')
+                        {{ __('auth.social.continue_with', [':social' => $title]) }}
+                    @else
+                        {{ $title }}
+                    @endif
+                </span>
             </a>
         @endforeach
     </div>

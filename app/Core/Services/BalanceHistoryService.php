@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Flute\Core\Database\Entities\BalanceHistory;
@@ -7,9 +9,6 @@ use Flute\Core\Database\Entities\User;
 
 class BalanceHistoryService
 {
-    /**
-     * Record a balance history entry.
-     */
     public function record(
         User $user,
         string $type,

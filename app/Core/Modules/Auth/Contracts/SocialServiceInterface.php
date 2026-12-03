@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Contracts;
 
 use Flute\Core\Database\Entities\SocialNetwork;

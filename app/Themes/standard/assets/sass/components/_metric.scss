@@ -1,21 +1,24 @@
-﻿.metrics {
+.metrics {
 	margin-bottom: var(--space-md);
 
 	&__title {
 		margin-bottom: var(--space-sm);
 		color: var(--text);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		font-size: var(--h4);
 	}
 
 &__grid {
-		@extend .blur-bg;
 		display: flex;
-		background-color: var(--blurred-background);
-		border: 1px solid var(--transp-1);
-		border-radius: var(--border1);
+		background-color: var(--surface-1);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-5);
 		box-shadow: var(--shadow-small);
 		overflow: hidden;
+	}
+
+	[data-theme=dark] &__grid {
+		background-color: var(--surface-2);
 	}
 
 &__grid > .metric {
@@ -40,7 +43,7 @@
 			top: var(--space-md);
 			bottom: var(--space-md);
 			width: 1px;
-			background: var(--transp-1);
+			background: var(--border-subtle);
 		}
 	}
 
@@ -57,36 +60,44 @@
 		overflow: visible;
 
 		> .metric {
-			@extend .blur-bg;
-			background-color: var(--blurred-background);
-			border: 1px solid var(--transp-1);
-			border-radius: var(--border1);
+			background-color: var(--surface-1);
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-5);
 			box-shadow: var(--shadow-small);
+
+			[data-theme=dark] & {
+				background-color: var(--surface-2);
+			}
 
 			& + .metric::before {
 				display: none;
 			}
 
 			&:hover {
-				border-color: var(--transp-2);
+				border-color: var(--border-default);
 			}
 		}
 	}
 }
 
 .metric {
-	@extend .blur-bg;
 	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-xs);
 	padding: var(--space-lg);
 	height: 100%;
-	background-color: var(--blurred-background);
-	border: 1px solid var(--transp-1);
-	border-radius: var(--border1);
+	background-color: var(--surface-1);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-5);
 	box-shadow: var(--shadow-small);
-	@include transition(background-color);
+	transition:
+		background-color var(--duration-fast) var(--ease-out),
+		border-color var(--duration-fast) var(--ease-out);
+
+	[data-theme=dark] & {
+		background-color: var(--surface-2);
+	}
 
 @each $name in primary, success, warning, error, info {
 		&--#{$name} {
@@ -138,7 +149,7 @@
 	&__label {
 		font-size: var(--p-small);
 		color: var(--text-400);
-		font-weight: 500;
+		font-weight: var(--weight-medium);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -163,16 +174,16 @@
 
 	&__number {
 		font-size: var(--h3);
-		font-weight: 700;
+		font-weight: var(--weight-bold);
 		letter-spacing: -0.025em;
-		line-height: 1.2;
+		line-height: var(--leading-tight);
 		font-variant-numeric: tabular-nums;
 		color: var(--text);
 	}
 
 	&__affix {
 		font-size: 0.55em;
-		font-weight: 500;
+		font-weight: var(--weight-medium);
 		color: var(--text-500);
 
 		&--after {
@@ -185,10 +196,10 @@
 		align-items: center;
 		gap: 2px;
 		font-size: var(--small);
-		font-weight: 600;
+		font-weight: var(--weight-medium);
 		font-variant-numeric: tabular-nums;
-		padding: var(--space-2xs) var(--space-xs);
-		border-radius: var(--border05);
+		padding: 0.125rem 0.375rem;
+		border-radius: var(--radius-3);
 
 		&--up {
 			color: var(--success);
@@ -207,22 +218,15 @@
 	}
 
 &__progress {
-		margin-top: var(--space-sm);
-		width: 100%;
-		height: 4px;
-		background: var(--transp-1);
-		border-radius: 999px;
-		overflow: hidden;
-	}
+			margin-top: var(--space-sm);
+			width: 100%;
+		}
 
-	&__progress-fill {
-		height: 100%;
-		border-radius: 999px;
-		background: var(--primary);
-		@include transition(width);
-	}
+	&__progress .progress-bar__track {
+			height: 4px;
+		}
 
-&__hint {
+	&__hint {
 		margin-top: var(--space-xs);
 		color: var(--text-500);
 		font-size: var(--p-small);

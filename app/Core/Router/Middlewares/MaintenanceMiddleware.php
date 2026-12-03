@@ -1,15 +1,30 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Middlewares;
 
 use Closure;
+use Flute\Core\Modules\Auth\Controllers\OwnerRecoveryController;
+use Flute\Core\Modules\Auth\Wire\LoginWireSurface;
+use Flute\Core\Modules\Auth\Wire\OwnerRecoverySurface;
+use Flute\Core\Modules\Auth\Wire\PasswordResetSurface;
+use Flute\Core\Modules\Auth\Wire\PasswordResetTokenSurface;
 use Flute\Core\Support\BaseMiddleware;
 use Flute\Core\Support\FluteRequest;
 use Symfony\Component\HttpFoundation\Response;
 
 class MaintenanceMiddleware extends BaseMiddleware
 {
-    public function handle(FluteRequest $request, Closure $next, ...$args): Response
+    /** Wire surfaces staff need to get back in while the site is closed. */
+    private const STAFF_AUTH_SURFACES = [
+        LoginWireSurface::ID,
+        PasswordResetSurface::ID,
+        PasswordResetTokenSurface::ID,
+        OwnerRecoverySurface::ID,
+    ];
+
+    public function handle(FluteRequest $request, Closure $next, mixed ...$args): Response
     {
         if (!is_installed()) {
             return $next($request);
@@ -17,11 +32,22 @@ class MaintenanceMiddleware extends BaseMiddleware
 
         $path = $request->getPathInfo();
 
-        if ($path === '/login' || $path === '/live' || str_starts_with($path, '/social/')) {
+        if ($path === '/login' || $path === OwnerRecoveryController::PATH || str_starts_with($path, '/social/')) {
+            return $next($request);
+        }
+
+        // The login modal posts to /wire, not /login: without this, staff who are
+        // logged out cannot sign in to switch maintenance off again.
+        if ($path === '/wire' && in_array($request->query->get('_surface'), self::STAFF_AUTH_SURFACES, true)) {
             return $next($request);
         }
 
         if (!config('app.maintenance_mode')) {
+            return $next($request);
+        }
+
+        $allowedIps = config('app.maintenance_allowed_ips', []);
+        if (!empty($allowedIps) && is_array($allowedIps) && in_array($request->getClientIp(), $allowedIps, true)) {
             return $next($request);
         }
 

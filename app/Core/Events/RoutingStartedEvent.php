@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Events;
 
 use Flute\Core\Router\Contracts\RouterInterface;

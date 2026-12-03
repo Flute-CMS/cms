@@ -3,12 +3,11 @@
 @endphp
 
 @if (!empty($toasts))
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const toasts = @json($toasts);
-            toasts.forEach(function(toast) {
-                displayToast(toast);
-            });
-        });
+    {{-- _once keeps an htmx history restore from replaying queued toasts. --}}
+    <script @nonce>
+        (function (list, batch) {
+            var queue = (window.__fluteToasts = window.__fluteToasts || []);
+            list.forEach(function (toast, i) { toast._once = batch + ':' + i; queue.push(toast); });
+        })(@json($toasts), @json(bin2hex(random_bytes(6))));
     </script>
 @endif

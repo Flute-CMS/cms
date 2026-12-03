@@ -9,7 +9,7 @@
 }
 
 body {
-    line-height: 1.5;
+    line-height: var(--leading-normal);
     -webkit-font-smoothing: antialiased;
 }
 

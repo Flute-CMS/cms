@@ -3,7 +3,7 @@
 return [
     'title' => 'バックアップ',
     'description' => 'モジュール、テーマ、CMSのバックアップを管理',
-
+    'summary' => 'バックアップ: :total件、合計サイズ :size。このサーバー外に保管するため、ダウンロードしておきましょう。',
     'table' => [
         'type' => 'タイプ',
         'name' => '名前',
@@ -12,25 +12,24 @@ return [
         'date' => '作成日',
         'actions' => '操作',
         'empty' => 'まだバックアップがありません',
+        'empty_hint' => 'Fluteの更新やモジュールのインストール前に作成してください。復元はワンクリックです。',
     ],
-
     'types' => [
         'module' => 'モジュール',
         'theme' => 'テーマ',
         'modules' => '全てのモジュール',
         'themes' => '全てのテーマ',
         'cms' => 'CMS',
-        'full' => '完全バックアップ',
+        'full' => 'ファイルとデータベース',
         'vendor' => 'Vendor',
         'composer' => 'Composer',
     ],
-
     'metrics' => [
         'total_backups' => '合計バックアップ数',
         'total_size' => '合計サイズ',
     ],
-
     'actions' => [
+        'create' => 'バックアップを作成',
         'backup_module' => 'モジュールをバックアップ',
         'backup_theme' => 'テーマをバックアップ',
         'backup_all_modules' => '全てのモジュールをバックアップ',
@@ -43,25 +42,51 @@ return [
         'refresh' => '更新',
         'create_backup' => 'バックアップを作成',
     ],
-
+    'targets' => [
+        'full' => 'サイト全体: エンジン、モジュール、テーマ、設定、非公開アップロード、データベースのダンプ',
+        'cms' => 'エンジンと設定のみ、モジュールとテーマは含みません',
+        'modules' => 'すべてのモジュール',
+        'themes' => 'すべてのテーマ',
+        'module' => '1つのモジュール',
+        'theme' => '1つのテーマ',
+    ],
+    'fields' => [
+        'target' => [
+            'label' => 'コピーする内容',
+            'help' => '完全バックアップにはデータベースのダンプ database.sql が含まれ、手動でインポートします。サイトとエンジンのバックアップには暗号化キーとデータベースのパスワードが含まれるため、アーカイブを他人に渡さないでください。',
+        ],
+        'module' => [
+            'label' => 'モジュール',
+        ],
+        'theme' => [
+            'label' => 'テーマ',
+        ],
+    ],
+    'filters' => [
+        'storage' => '保存先',
+        'storage_zip' => 'ZIPアーカイブ',
+        'storage_dir' => 'ディレクトリ',
+    ],
     'modal' => [
         'backup_module_title' => 'モジュールのバックアップを作成',
         'backup_theme_title' => 'テーマのバックアップを作成',
         'select_module' => 'モジュールを選択',
         'select_theme' => 'テーマを選択',
     ],
-
     'confirmations' => [
         'backup_all_modules' => '全てのモジュールをバックアップしてもよろしいですか？',
         'backup_all_themes' => '全てのテーマをバックアップしてもよろしいですか？',
         'backup_cms' => 'CMSコアをバックアップしてもよろしいですか？',
         'backup_full' => '完全バックアップを作成してもよろしいですか？時間がかかる場合があります。',
         'delete' => 'このバックアップを削除してもよろしいですか？',
+        'download' => '全体またはコアのバックアップにはデータベースのパスワードとサイトのキーが含まれます。ファイルは非公開で保管してください。',
         'restore' => 'このバックアップから復元してもよろしいですか？現在のファイルは上書きされます。',
     ],
-
     'messages' => [
         'backup_created' => 'バックアップが作成されました: :filename',
+        'backup_queued' => 'バックアップを開始しました。1分ほどで一覧に表示されます。',
+        'backup_done' => 'バックアップを作成しました。',
+        'restore_queued' => '復元をキューに追加しました。バックグラウンドで実行されます。',
         'backup_error' => 'バックアップエラー: :message',
         'backup_deleted' => 'バックアップが削除されました',
         'delete_error' => '削除エラー: :message',
@@ -69,8 +94,9 @@ return [
         'list_refreshed' => 'リストが更新されました',
         'restore_success' => 'バックアップが正常に復元されました。キャッシュがクリアされました。',
         'restore_error' => '復元エラー: :message',
+        'nothing_selected' => '何も選択されていません。',
+        'bulk_deleted' => 'バックアップを:done件削除し、:skipped件をスキップしました。',
     ],
-
     'errors' => [
         'module_not_found' => 'モジュールが見つかりません',
         'module_path_not_found' => 'モジュールディレクトリが見つかりません',
@@ -82,5 +108,6 @@ return [
         'backup_not_found' => 'バックアップが見つかりません',
         'cannot_determine_destination' => '復元先を特定できません',
         'unknown_backup_type' => '不明なバックアップタイプ',
+        'restore_swap_failed' => 'フォルダを切り替えられませんでした。現在のバージョンはそのまま残されています',
     ],
 ];

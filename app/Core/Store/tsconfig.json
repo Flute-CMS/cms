@@ -1,0 +1,19 @@
+{
+  "//": "OPTIONAL dev-time type check for the no-build FluteStore runtime. Run: npx tsc -p app/Core/Store/tsconfig.json (requires a host node + typescript; the project itself ships no node build step). Scoped to the store JS + the PHP-generated declarations so it never sweeps the rest of the repo.",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2019",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+    "lib": ["ES2019", "DOM"]
+  },
+  "include": [
+    "Resources/js/**/*.js",
+    "../../../types/**/*.d.ts"
+  ]
+}

@@ -1,20 +1,32 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Pages\Services;
 
 use Flute\Core\Database\Entities\Page;
 use Flute\Core\Database\Entities\PageBlock;
 use Flute\Core\Database\Entities\PagePermission;
+use Flute\Core\Enums\BootContext;
+use Flute\Core\Kernel\PageCacheStore;
+use Flute\Core\Modules\Sections\Services\ReservedSlugRegistry;
+use Flute\Core\Modules\Studio\Checks\SitePaths;
+use Flute\Core\Router\Contracts\RouterInterface;
+use Symfony\Component\Routing\Matcher\UrlMatcher;
+use Symfony\Component\Routing\RequestContext;
 use Throwable;
 
 class AdminPagesService
 {
-    /**
-     * Save page (create or update)
-     */
+    public function __construct(
+        private readonly ?ReservedSlugRegistry $reserved = null,
+        private readonly ?RouterInterface $router = null,
+    ) {
+    }
+
     public function savePage(?Page $page, array $data): Page
     {
-        $previousRoute = $page?->route ?? null;
+        $previousRoute = $page->route ?? null;
 
         if (!$page) {
             $page = new Page();
@@ -34,151 +46,96 @@ class AdminPagesService
         return $page;
     }
 
-    /**
-     * Delete page with all its blocks
-     */
     public function deletePage(Page $page): void
     {
         $route = $page->route ?? null;
-        $blocks = PageBlock::findAll(['page_id' => $page->id]);
-        $pagePermissions = PagePermission::findAll(['page_id' => $page->id]);
-
-        $entities = array_merge($blocks, $pagePermissions);
-        $entities[] = $page;
+        $entities = [
+            ...PageBlock::findAll(['page_id' => $page->id]),
+            ...PagePermission::findAll(['page_id' => $page->id]),
+            $page,
+        ];
 
         transaction($entities, 'delete')->run();
 
         $this->invalidatePageCaches($route);
     }
 
-    /**
-     * Save page block (create or update)
-     */
-    public function savePageBlock(?PageBlock $block, Page $page, array $data): PageBlock
-    {
-        if (!$block) {
-            $block = new PageBlock();
-            $block->page = $page;
-        }
-
-        $block->widget = $data['widget'];
-        $block->gridstack = $data['gridstack'] ?: '{}';
-        $block->settings = $data['settings'] ?: '{}';
-
-        $block->save();
-
-        return $block;
-    }
-
-    /**
-     * Delete page block
-     */
     public function deletePageBlock(PageBlock $block): void
     {
         $block->delete();
     }
 
-    /**
-     * Validate JSON string
-     */
-    public function validateJson(string $json): bool
+    /** One leading slash and no repeated ones: `//admin` is the address `/admin`. Empty stays empty. */
+    public static function normalizeRoute(string $typed): string
     {
-        if (empty($json)) {
+        $route = trim($typed);
+
+        return $route === '' ? '' : '/' . ltrim((string) preg_replace('#/{2,}#', '/', $route), '/');
+    }
+
+    /**
+     * An address a page can never serve: the admin and API trees, and a reserved slug no route answers on.
+     * A page on an address that already has a route is allowed: it gives that route its title, SEO and blocks.
+     */
+    public function isSystemRoute(string $route): bool
+    {
+        $route = self::normalizeRoute($route);
+        if (BootContext::fromPath($route) !== BootContext::Front) {
             return true;
         }
 
-        json_decode($json);
+        $first = explode('/', trim($route, '/'))[0];
 
-        return json_last_error() === JSON_ERROR_NONE;
+        return (
+            $first !== ''
+            && ( $this->reserved ?? app(ReservedSlugRegistry::class) )->isListed($first)
+            && !$this->routed($route)
+        );
     }
 
     /**
-     * Get page statistics
+     * A GET route of its own answers there; the `/{slug}` section fallback answers everywhere and does not count.
+     *
+     * @mago-ignore analysis:non-existent-class-like,non-existent-class,impossible-assignment,mixed-assignment — Symfony Routing sits outside the analysed sources
      */
-    public function getPageStatistics(): array
+    public function routed(string $route): bool
     {
-        $totalPages = Page::query()->count();
-        $totalBlocks = PageBlock::query()->count();
+        /** @var RouterInterface $router */
+        $router = $this->router ?? app(RouterInterface::class);
 
-        $q = PageBlock::query()->buildQuery();
-        $q->columns([new \Cycle\Database\Injection\Expression('COUNT(DISTINCT page_id) AS cnt')]);
-        $pagesWithBlocksCount = (int) ( $q->fetchAll()[0]['cnt'] ?? 0 );
-
-        return [
-            'total_pages' => $totalPages,
-            'total_blocks' => $totalBlocks,
-            'pages_with_blocks' => $pagesWithBlocksCount,
-            'pages_without_blocks' => $totalPages - $pagesWithBlocksCount,
-        ];
-    }
-
-    /**
-     * Get most used widgets
-     */
-    public function getMostUsedWidgets(): array
-    {
-        $q = PageBlock::query()->buildQuery();
-        $q->columns([
-            'widget',
-            new \Cycle\Database\Injection\Fragment('COUNT(*) AS cnt'),
-        ]);
-        $q->groupBy('widget');
-        $q->orderBy('cnt', 'DESC');
-        $q->limit(10);
-
-        $rows = $q->fetchAll();
-        $out = [];
-        foreach ($rows as $row) {
-            $out[$row['widget']] = (int) $row['cnt'];
+        try {
+            $match = ( new UrlMatcher($router->getRoutes(), new RequestContext('', 'GET')) )->match(
+                '/' . trim($route, '/'),
+            );
+        } catch (Throwable) {
+            return false;
         }
 
-        return $out;
+        return ( $match['_route'] ?? '' ) !== SitePaths::FALLBACK;
     }
 
-    /**
-     * Duplicate page
-     */
-    public function duplicatePage(Page $originalPage, string $newRoute, string $newTitle): Page
-    {
-        $newPage = new Page();
-        $newPage->route = $newRoute;
-        $newPage->title = $newTitle;
-        $newPage->description = $originalPage->description;
-        $newPage->keywords = $originalPage->keywords;
-        $newPage->robots = $originalPage->robots;
-        $newPage->og_image = $originalPage->og_image;
-
-        $newPage->save();
-
-        // Копируем блоки
-        foreach ($originalPage->blocks as $originalBlock) {
-            $newBlock = new PageBlock();
-            $newBlock->page = $newPage;
-            $newBlock->widget = $originalBlock->widget;
-            $newBlock->gridstack = $originalBlock->gridstack;
-            $newBlock->settings = $originalBlock->settings;
-            $newBlock->save();
-        }
-
-        $this->invalidatePageCaches($newPage->route);
-
-        return $newPage;
-    }
-
-    private function invalidatePageCaches(?string ...$routes): void
+    public function invalidatePageCaches(?string ...$routes): void
     {
         if (function_exists('cache')) {
             try {
                 cache()->deleteImmediately('flute.pages.all');
-            } catch (Throwable) {
+            } catch (Throwable $e) {
+                logs()->warning($e);
             }
 
             foreach (array_filter(array_unique($routes)) as $route) {
                 try {
                     cache()->deleteImmediately('flute.page.route.' . md5($route));
-                } catch (Throwable) {
+                } catch (Throwable $e) {
+                    logs()->warning($e);
                 }
             }
+        }
+
+        try {
+            PageCacheStore::flush();
+        } catch (Throwable $e) {
+            logs()->warning($e);
         }
 
         if (function_exists('cache_bump_epoch')) {

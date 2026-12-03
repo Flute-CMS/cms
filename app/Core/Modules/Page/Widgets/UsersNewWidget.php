@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use DateTimeImmutable;
@@ -16,7 +18,7 @@ class UsersNewWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.user-circle-plus';
+        return 'sl.linear.user-plus-rounded';
     }
 
     public function render(array $settings): ?string
@@ -26,14 +28,12 @@ class UsersNewWidget extends AbstractWidget
 
         $users = cache()->callback(
             $cacheKey,
-            static function () use ($maxDisplay) {
-                return User::query()
-                    ->where('createdAt', '>=', ( new DateTimeImmutable() )->modify('-7 day'))
-                    ->where('hidden', false)
-                    ->orderBy('createdAt', 'DESC')
-                    ->limit($maxDisplay)
-                    ->fetchAll();
-            },
+            static fn() => User::query()
+                ->where('createdAt', '>=', ( new DateTimeImmutable() )->modify('-7 day'))
+                ->where('hidden', false)
+                ->orderBy('createdAt', 'DESC')
+                ->limit($maxDisplay)
+                ->fetchAll(),
             self::CACHE_TIME,
         );
 

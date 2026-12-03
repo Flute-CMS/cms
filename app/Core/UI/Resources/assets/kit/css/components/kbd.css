@@ -1,0 +1,40 @@
+@layer components {
+  .kbd {
+    display: inline-flex;
+    height: calc(var(--spacing) * 6);
+    align-items: center;
+    :where(& > :not(:last-child)) {
+      margin-inline-start: calc(calc(var(--spacing) * 0.5) * 0);
+      margin-inline-end: calc(calc(var(--spacing) * 0.5) * calc(1 - 0));
+    }
+    border-radius: calc(var(--radius) * 1);
+    background-color: var(--default);
+    padding-inline: calc(var(--spacing) * 2);
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    color: var(--muted);
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    }
+    word-spacing: -0.25rem;
+  }
+  .kbd__abbr {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+  }
+  .kbd__content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .kbd--light {
+    background-color: transparent;
+  }
+}

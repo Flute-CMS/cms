@@ -11,7 +11,7 @@
 <div {{ $attributes->merge(['class' => 'tabs-container' . ($pills ? ' pills' : ''), 'data-sticky' => $sticky ? 'true' : 'false']) }}
     data-tabs-id="tab__{{ $name }}">
     <div class="tabs-nav-scroll">
-        <ul class="{{ $name }}-headings tabs-nav">
+        <ul class="{{ $name }}-headings tabs-nav" role="tablist">
             {{ $headings }}
             <div class="underline" hx-swap="none"></div>
         </ul>

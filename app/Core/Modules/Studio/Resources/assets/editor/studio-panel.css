@@ -1,0 +1,100 @@
+.studio-panel__host {
+    will-change: auto;
+}
+
+.studio-inspector__tabs .tabs__tab {
+    gap: var(--ui-space-2);
+}
+
+.studio-inspector__tabs .tabs__tab > svg {
+    flex: none;
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+}
+
+.studio-inspector > .studio-inspector__head {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-2) var(--ui-space-3) 0;
+}
+
+.studio-inspector__glyph {
+    display: inline-flex;
+    color: var(--ui-color-text);
+}
+
+.studio-inspector__glyph > svg {
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+}
+
+.studio-inspector > .studio-inspector__head .studio-inspector__names {
+    padding-inline: 0;
+}
+
+.studio-inspector > .studio-inspector__head .studio-inspector__title {
+    overflow: hidden;
+    font-size: var(--ui-font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-inspector > .studio-inspector__head .studio-inspector__type {
+    overflow: hidden;
+    font-size: var(--ui-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.studio-inspector__menu {
+    width: max-content;
+    margin-top: var(--ui-space-1);
+}
+
+.studio-inspector__menu .menu-item__content {
+    flex: 1;
+}
+
+.studio-inspector__keys {
+    color: var(--ui-color-text-muted);
+}
+
+.studio-inspector__tabs .tabs__tab.studio-inspector__aside {
+    margin-inline-start: auto;
+    color: var(--ui-color-text-muted);
+}
+
+.studio-inspector__tabs .tabs__tab.studio-inspector__aside > span {
+    font-size: var(--ui-font-size-xs);
+}
+
+.studio-inspector__notice {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+    margin: var(--ui-space-2) var(--ui-space-3) 0;
+    padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-3);
+    border-radius: var(--studio-radius);
+    background: var(--ui-color-fill);
+    color: var(--ui-color-text);
+    font-size: var(--ui-font-size-sm);
+    line-height: 1.35;
+}
+
+.studio-inspector__notice > svg {
+    flex: none;
+    width: var(--studio-glyph);
+    height: var(--studio-glyph);
+    color: var(--ui-color-text-muted);
+}
+
+.studio-inspector__notice > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.studio-inspector__notice > .button {
+    flex: none;
+}

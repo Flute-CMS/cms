@@ -1,59 +1,36 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 
 /**
- * Filters Layout - универсальный компонент фильтрации для таблиц и списков.
+ * Table/list filter layout: ButtonGroup, Select, Input, DateRange, Checkbox.
  *
- * Поддерживает:
- * - ButtonGroup фильтры (с label)
- * - Select фильтры (single/multiple)
- * - Input фильтры (text, number, date)
- * - DateRange фильтры (от/до)
- * - Checkbox фильтры
+ * @phpstan-consistent-constructor
  */
 class Filters extends Layout
 {
     protected $template = 'admin::partials.layouts.filters';
 
-    /**
-     * Массив фильтров.
-     */
     protected array $filters = [];
 
-    /**
-     * Показывать кнопку сброса.
-     */
     protected bool $showReset = true;
 
-    /**
-     * Использовать yoyo для обновления.
-     */
     protected bool $yoyo = true;
 
-    /**
-     * Компактный режим (в одну строку).
-     */
     protected bool $compact = false;
 
-    /**
-     * Создать экземпляр Filters.
-     */
     public static function make(): self
     {
         return new static();
     }
 
     /**
-     * Добавить ButtonGroup фильтр.
-     *
-     * @param string $name    Имя параметра
-     * @param string $label   Метка фильтра
-     * @param array  $options Опции [value => label] или [value => ['label' => '', 'icon' => '']]
-     * @param mixed  $default Значение по умолчанию
+     * @param array $options [value => label] or [value => ['label' => '', 'icon' => '']]
      */
     public function buttonGroup(string $name, string $label, array $options, mixed $default = null): self
     {
@@ -62,7 +39,7 @@ class Filters extends Layout
             'name' => $name,
             'label' => $label,
             'options' => $this->normalizeButtonGroupOptions($options),
-            'value' => request()->input($name, $default),
+            'value' => $this->requestInput($name, $default),
             'default' => $default,
         ];
 
@@ -70,14 +47,7 @@ class Filters extends Layout
     }
 
     /**
-     * Добавить Select фильтр.
-     *
-     * @param string $name        Имя параметра
-     * @param string $label       Метка фильтра
-     * @param array  $options     Опции [value => label]
-     * @param mixed  $default     Значение по умолчанию
-     * @param bool   $multiple    Множественный выбор
-     * @param bool   $allowEmpty  Разрешить пустое значение
+     * @param array $options [value => label]
      */
     public function select(
         string $name,
@@ -92,7 +62,7 @@ class Filters extends Layout
             'name' => $name,
             'label' => $label,
             'options' => $options,
-            'value' => request()->input($name, $default),
+            'value' => $this->requestInput($name, $default),
             'default' => $default,
             'multiple' => $multiple,
             'allowEmpty' => $allowEmpty,
@@ -101,15 +71,6 @@ class Filters extends Layout
         return $this;
     }
 
-    /**
-     * Добавить Input фильтр.
-     *
-     * @param string $name        Имя параметра
-     * @param string $label       Метка фильтра
-     * @param string $type        Тип input (text, number, date, email)
-     * @param mixed  $default     Значение по умолчанию
-     * @param string $placeholder Placeholder
-     */
     public function input(
         string $name,
         string $label,
@@ -122,7 +83,7 @@ class Filters extends Layout
             'inputType' => $type,
             'name' => $name,
             'label' => $label,
-            'value' => request()->input($name, $default),
+            'value' => $this->requestInput($name, $default),
             'default' => $default,
             'placeholder' => $placeholder,
         ];
@@ -130,37 +91,24 @@ class Filters extends Layout
         return $this;
     }
 
-    /**
-     * Добавить DateRange фильтр (от/до).
-     *
-     * @param string $name    Базовое имя параметра (создаст {name}_from и {name}_to)
-     * @param string $label   Метка фильтра
-     * @param array  $default Значения по умолчанию ['from' => '', 'to' => '']
-     */
+    /** Creates {name}_from and {name}_to request params. */
     public function dateRange(string $name, string $label, array $default = []): self
     {
         $this->filters[] = [
             'type' => 'dateRange',
             'name' => $name,
             'label' => $label,
-            'valueFrom' => request()->input($name . '_from', $default['from'] ?? null),
-            'valueTo' => request()->input($name . '_to', $default['to'] ?? null),
+            'valueFrom' => $this->requestInput($name . '_from', $default['from'] ?? null),
+            'valueTo' => $this->requestInput($name . '_to', $default['to'] ?? null),
             'default' => $default,
         ];
 
         return $this;
     }
 
-    /**
-     * Добавить Checkbox фильтр.
-     *
-     * @param string $name    Имя параметра
-     * @param string $label   Метка фильтра
-     * @param bool   $default Значение по умолчанию
-     */
     public function checkbox(string $name, string $label, bool $default = false): self
     {
-        $value = request()->input($name);
+        $value = $this->requestInput($name);
         $this->filters[] = [
             'type' => 'checkbox',
             'name' => $name,
@@ -172,13 +120,6 @@ class Filters extends Layout
         return $this;
     }
 
-    /**
-     * Добавить предустановленный фильтр периодов.
-     *
-     * @param string $name    Имя параметра
-     * @param string $label   Метка фильтра
-     * @param string $default Значение по умолчанию
-     */
     public function period(string $name = 'period', string $label = '', string $default = '7d'): self
     {
         $options = [
@@ -193,13 +134,6 @@ class Filters extends Layout
         return $this->buttonGroup($name, $label ?: __('admin.filters.period'), $options, $default);
     }
 
-    /**
-     * Добавить предустановленный фильтр статуса (вкл/выкл/все).
-     *
-     * @param string $name    Имя параметра
-     * @param string $label   Метка фильтра
-     * @param string $default Значение по умолчанию
-     */
     public function status(string $name = 'status', string $label = '', string $default = 'all'): self
     {
         $options = [
@@ -211,9 +145,6 @@ class Filters extends Layout
         return $this->buttonGroup($name, $label ?: __('admin.filters.status_label'), $options, $default);
     }
 
-    /**
-     * Скрыть кнопку сброса.
-     */
     public function withoutReset(): self
     {
         $this->showReset = false;
@@ -221,9 +152,6 @@ class Filters extends Layout
         return $this;
     }
 
-    /**
-     * Отключить yoyo.
-     */
     public function withoutYoyo(): self
     {
         $this->yoyo = false;
@@ -231,9 +159,6 @@ class Filters extends Layout
         return $this;
     }
 
-    /**
-     * Включить компактный режим.
-     */
     public function compact(bool $compact = true): self
     {
         $this->compact = $compact;
@@ -241,9 +166,6 @@ class Filters extends Layout
         return $this;
     }
 
-    /**
-     * Получить значение фильтра.
-     */
     public function getValue(string $name): mixed
     {
         foreach ($this->filters as $filter) {
@@ -255,9 +177,6 @@ class Filters extends Layout
         return null;
     }
 
-    /**
-     * Получить все значения фильтров.
-     */
     public function getValues(): array
     {
         $values = [];
@@ -273,17 +192,17 @@ class Filters extends Layout
         return $values;
     }
 
-    /**
-     * Проверить, есть ли активные фильтры (отличающиеся от default).
-     */
     public function hasActiveFilters(): bool
     {
         foreach ($this->filters as $filter) {
             if ($filter['type'] === 'dateRange') {
-                if (!empty($filter['valueFrom']) || !empty($filter['valueTo'])) {
+                if (
+                    $this->hasNonEmptyFilterValue($filter['valueFrom'] ?? null)
+                    || $this->hasNonEmptyFilterValue($filter['valueTo'] ?? null)
+                ) {
                     return true;
                 }
-            } elseif (( $filter['value'] ?? null ) !== ( $filter['default'] ?? null )) {
+            } elseif (!$this->filterValuesAreEquivalent($filter['value'] ?? null, $filter['default'] ?? null)) {
                 return true;
             }
         }
@@ -308,9 +227,6 @@ class Filters extends Layout
         ]);
     }
 
-    /**
-     * Нормализовать опции для ButtonGroup.
-     */
     protected function normalizeButtonGroupOptions(array $options): array
     {
         $normalized = [];
@@ -327,5 +243,24 @@ class Filters extends Layout
         }
 
         return $normalized;
+    }
+
+    protected function requestInput(string $name, mixed $default = null): mixed
+    {
+        return request()->input($name, $default);
+    }
+
+    private function filterValuesAreEquivalent(mixed $value, mixed $default): bool
+    {
+        if (is_scalar($value) && is_scalar($default)) {
+            return (string) $value === (string) $default;
+        }
+
+        return $value === $default;
+    }
+
+    private function hasNonEmptyFilterValue(mixed $value): bool
+    {
+        return $value !== null && $value !== '';
     }
 }

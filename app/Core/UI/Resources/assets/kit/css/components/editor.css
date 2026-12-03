@@ -1,0 +1,100 @@
+@layer components {
+  .editor {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    min-width: 0;
+  }
+
+  .editor__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    flex-wrap: wrap;
+  }
+
+  .editor__tools {
+    gap: calc(var(--spacing) * 0.5);
+  }
+
+  .editor__tool,
+  .editor__mode {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: calc(var(--radius) * 1);
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    transition: background-color var(--motion-duration-base) var(--ease-out), color var(--motion-duration-base) var(--ease-out);
+  }
+
+  .editor__tool {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+  }
+
+  .editor__tool svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .editor__mode {
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  }
+
+  .editor__tool:hover,
+  .editor__mode:hover {
+    background-color: var(--default);
+    color: var(--foreground);
+  }
+
+  .editor__mode[aria-pressed="true"] {
+    background-color: var(--default);
+    color: var(--foreground);
+  }
+
+  .editor__tool:focus-visible,
+  .editor__mode:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .editor__modes {
+    display: flex;
+    gap: calc(var(--spacing) * 0.5);
+  }
+
+  .editor__preview {
+    display: none;
+    min-height: calc(var(--spacing) * 20);
+    border-radius: calc(var(--radius) * 1.5);
+    background-color: var(--default);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    overflow-wrap: anywhere;
+  }
+
+  .editor__empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+
+  .editor[data-mode="preview"] .editor__preview {
+    display: block;
+  }
+
+  .editor[data-mode="preview"] > .textfield {
+    display: none;
+  }
+
+  .editor[data-mode="preview"] .editor__tool {
+    visibility: hidden;
+  }
+}

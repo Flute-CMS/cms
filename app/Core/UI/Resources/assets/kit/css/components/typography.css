@@ -1,0 +1,231 @@
+@layer components {
+  .typography {
+    color: var(--foreground);
+  }
+  .typography-prose {
+    color: var(--foreground);
+  }
+  .typography-prose h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography-prose h2 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography-prose h3 {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography-prose h4 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography-prose h5 {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography-prose h6 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography-prose p {
+    font-size: var(--text-base);
+    line-height: calc(var(--spacing) * 7);
+    line-height: calc(var(--spacing) * 7);
+  }
+  .typography-prose code {
+    border-radius: calc(var(--radius) * 0.75);
+    background-color: var(--default);
+    padding-inline: calc(var(--spacing) * 1.5);
+    padding-block: calc(var(--spacing) * 0.5);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--foreground);
+  }
+  .typography-prose a {
+    font-weight: var(--font-weight-medium);
+    color: var(--link);
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
+  .typography-prose blockquote {
+    margin-block: calc(var(--spacing) * 4);
+    border-radius: calc(var(--radius) * 1.5);
+    background-color: var(--default);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    color: var(--muted);
+    font-style: italic;
+  }
+  .typography-prose blockquote > :first-child {
+    margin-top: 0;
+  }
+  .typography-prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+  .typography-prose ul {
+    margin-block: calc(var(--spacing) * 4);
+    list-style-type: disc;
+    :where(& > :not(:last-child)) {
+      margin-block-start: calc(calc(var(--spacing) * 2) * 0);
+      margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - 0));
+    }
+    padding-left: calc(var(--spacing) * 6);
+  }
+  .typography-prose ol {
+    margin-block: calc(var(--spacing) * 4);
+    list-style-type: decimal;
+    :where(& > :not(:last-child)) {
+      margin-block-start: calc(calc(var(--spacing) * 2) * 0);
+      margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - 0));
+    }
+    padding-left: calc(var(--spacing) * 6);
+  }
+  .typography-prose li {
+    font-size: var(--text-base);
+    line-height: calc(var(--spacing) * 7);
+    line-height: calc(var(--spacing) * 7);
+  }
+  .typography-prose hr {
+    margin-block: calc(var(--spacing) * 8);
+    border-color: var(--separator);
+  }
+  .typography-prose pre {
+    margin-block: calc(var(--spacing) * 4);
+    overflow-x: auto;
+    border-radius: calc(var(--radius) * 1.5);
+    background-color: var(--default);
+    padding: calc(var(--spacing) * 4);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    line-height: var(--leading-relaxed);
+  }
+  .typography-prose strong {
+    font-weight: var(--font-weight-semibold);
+    color: var(--foreground);
+  }
+  .typography-prose em {
+    font-style: italic;
+  }
+  .typography-prose img:not(.emoji, .sticker) {
+    margin-block: calc(var(--spacing) * 4);
+    border-radius: calc(var(--radius) * 1.5);
+  }
+  .typography--h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--text-4xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography--h2 {
+    font-size: var(--text-3xl);
+    line-height: var(--text-3xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography--h3 {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography--h4 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography--h5 {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography--h6 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+  }
+  .typography--body {
+    font-size: var(--text-base);
+    line-height: calc(var(--spacing) * 7);
+    line-height: calc(var(--spacing) * 7);
+  }
+  .typography--body-sm {
+    font-size: var(--text-sm);
+    line-height: calc(var(--spacing) * 6);
+    line-height: calc(var(--spacing) * 6);
+  }
+  .typography--body-xs {
+    font-size: var(--text-xs);
+    line-height: calc(var(--spacing) * 5);
+    line-height: calc(var(--spacing) * 5);
+  }
+  .typography--code {
+    border-radius: calc(var(--radius) * 0.75);
+    background-color: var(--default);
+    padding-inline: calc(var(--spacing) * 1.5);
+    padding-block: calc(var(--spacing) * 0.5);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--foreground);
+  }
+  .typography--align-start {
+    text-align: left;
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      text-align: right;
+    }
+  }
+  .typography--align-center {
+    text-align: center;
+  }
+  .typography--align-end {
+    text-align: right;
+    &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      text-align: left;
+    }
+  }
+  .typography--align-justify {
+    text-align: justify;
+  }
+  .typography--color-default {
+    color: var(--foreground);
+  }
+  .typography--color-muted {
+    color: var(--muted);
+  }
+  .typography--truncate {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .typography--weight-normal {
+    font-weight: var(--font-weight-normal);
+  }
+  .typography--weight-medium {
+    font-weight: var(--font-weight-medium);
+  }
+  .typography--weight-semibold {
+    font-weight: var(--font-weight-semibold);
+  }
+  .typography--weight-bold {
+    font-weight: var(--font-weight-bold);
+  }
+}

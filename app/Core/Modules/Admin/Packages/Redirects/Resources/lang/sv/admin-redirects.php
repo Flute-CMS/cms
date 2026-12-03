@@ -3,111 +3,123 @@
 return [
     'title' => 'Omdirigeringar',
     'description' => 'Hantera URL-omdirigeringar med villkor',
-
     'fields' => [
+        'status_code' => [
+            'label' => 'Hur länge',
+            'temporary' => 'Tillfällig',
+            'permanent' => 'Permanent',
+            'help' => 'Permanent talar om för sökmotorer att sidan har flyttats för gott och för vidare dess rankning. Tillfällig när du planerar att byta tillbaka.',
+        ],
+        'conditions_toggle' => 'Endast i vissa fall (villkor)',
         'from_url' => [
             'label' => 'Från URL',
-            'placeholder' => '/gammal-sida',
-            'help' => 'URL-sökvägen att omdirigera från (t.ex. /gammal-sida)',
+            'placeholder' => '/old-page',
+            'help' => 'URL-sökvägen som ska omdirigeras (t.ex. /old-page)',
         ],
         'to_url' => [
             'label' => 'Till URL',
-            'placeholder' => '/ny-sida',
-            'help' => 'Mål-URL att omdirigera till',
+            'placeholder' => '/new-page',
+            'help' => 'En sökväg på den här webbplatsen eller en fullständig extern adress',
         ],
         'conditions' => [
             'label' => 'Villkor',
-            'help' => 'Valfria villkor som måste uppfyllas för att omdirigeringen ska aktiveras',
         ],
         'condition_type' => [
             'label' => 'Typ',
-            'placeholder' => 'Välj villkorstyp',
         ],
         'condition_operator' => [
             'label' => 'Operator',
-            'placeholder' => 'Välj operator',
         ],
         'condition_value' => [
             'label' => 'Värde',
-            'placeholder' => 'Ange värde',
+            'placeholder' => 'Värde att jämföra',
+        ],
+        'condition_name' => [
+            'label' => 'Namn',
+            'placeholder' => 'Rubrik / cookie / parameter',
         ],
     ],
-
     'condition_types' => [
         'ip' => 'IP-adress',
         'cookie' => 'Cookie',
-        'referer' => 'Hänvisare',
+        'referer' => 'Referer',
         'request_method' => 'HTTP-metod',
         'user_agent' => 'User Agent',
-        'header' => 'HTTP-huvud',
+        'header' => 'HTTP-rubrik',
         'lang' => 'Språk',
+        'query' => 'Frågeparameter',
     ],
-
     'operators' => [
         'equals' => 'Lika med',
         'not_equals' => 'Inte lika med',
         'contains' => 'Innehåller',
         'not_contains' => 'Innehåller inte',
     ],
-
+    'conditions' => [
+        'help' => 'Omdirigeringen körs när någon grupp matchar. Varje villkor behöver ett värde.',
+        'empty' => 'Inga villkor — omdirigeringen körs alltid.',
+        'group_title' => 'Alla dessa måste matcha',
+        'always' => 'Alltid',
+        'and' => 'och',
+        'or' => 'eller',
+        'groups' => 'grupper: :count',
+    ],
     'buttons' => [
         'add' => 'Lägg till omdirigering',
-        'save' => 'Spara',
         'edit' => 'Redigera',
         'delete' => 'Ta bort',
-        'actions' => 'Åtgärder',
         'add_condition_group' => 'Lägg till villkorsgrupp',
         'add_condition' => 'Lägg till villkor',
-        'remove_condition' => 'Ta bort',
+        'remove_condition' => 'Ta bort villkor',
+        'remove_group' => 'Ta bort grupp',
         'clear_cache' => 'Rensa cache',
     ],
-
     'messages' => [
-        'save_success' => 'Omdirigeringen har sparats.',
-        'update_success' => 'Omdirigeringen har uppdaterats.',
-        'delete_success' => 'Omdirigeringen har tagits bort.',
+        'save_success' => 'Omdirigeringen sparades.',
+        'update_success' => 'Omdirigeringen uppdaterades.',
+        'delete_success' => 'Omdirigeringen togs bort.',
         'not_found' => 'Omdirigeringen hittades inte.',
-        'cache_cleared' => 'Omdirigerings-cachen har rensats.',
-        'route_conflict' => 'Varning: URL:en ":url" står i konflikt med en befintlig rutt ":route". Omdirigeringen kanske inte fungerar eftersom rutten har prioritet.',
-        'from_url_required' => 'Fältet "Från URL" är obligatoriskt.',
-        'to_url_required' => 'Fältet "Till URL" är obligatoriskt.',
-        'same_urls' => '"Från URL" och "Till URL" kan inte vara samma.',
+        'cache_cleared' => 'Omdirigeringscachen rensades.',
+        'from_url_required' => 'Fältet ”Från URL” är obligatoriskt.',
+        'to_url_required' => 'Fältet ”Till URL” är obligatoriskt.',
+        'same_urls' => '”Från URL” och ”Till URL” får inte vara samma.',
+        'condition_incomplete' => 'Fyll i ett värde för varje villkor, eller ta bort de rader som inte används.',
+        'condition_value_invalid' => '”:value” är inte ett giltigt värde för ”:type”.',
+        'condition_contradiction' => '”:type” kan inte vara både ”:first” och ”:second” i samma grupp.',
     ],
-
+    'tabs' => [
+        'conditional' => 'Med villkor',
+        'always' => 'Utan villkor',
+        'issues' => 'Kräver åtgärd',
+    ],
+    'status' => [
+        'ok' => 'Aktiv',
+        'relative' => 'Sökväg utan inledande snedstreck',
+        'relative_help' => 'Adressen jämförs ordagrant, så en sökväg utan inledande snedstreck matchar aldrig.',
+        'self' => 'Pekar på sig själv',
+        'self_help' => 'Källa och mål är samma adress, vilket får webbläsaren att loopa.',
+        'duplicate' => 'Körs aldrig',
+        'duplicate_help' => 'En tidigare regel på samma adress körs utan villkor, så den här nås aldrig.',
+        'loop' => 'Omdirigeringsloop',
+        'loop_help' => 'Kedjan av omdirigeringar leder tillbaka till den här adressen.',
+        'shadow' => 'Ersätter en sida',
+        'shadow_help' => 'Det finns en riktig sida på adressen; vid vanliga besök ersätter omdirigeringen den.',
+    ],
     'empty' => [
         'title' => 'Inga omdirigeringar ännu',
-        'sub' => 'Skapa din första omdirigering för att börja hantera URL-vidarebefordran',
+        'sub' => 'Skapa din första omdirigering för att börja styra URL-adresser',
+        'docs' => 'Så fungerar omdirigeringar',
     ],
-
     'confirms' => [
-        'delete' => 'Är du säker på att du vill ta bort denna omdirigering? Åtgärden kan inte ångras.',
+        'delete' => 'Är du säker på att du vill ta bort den här omdirigeringen? Åtgärden kan inte ångras.',
     ],
-
     'table' => [
-        'from' => 'Från',
-        'to' => 'Till',
+        'rule' => 'Regel',
         'conditions' => 'Villkor',
-        'actions' => 'Åtgärder',
+        'status' => 'Status',
     ],
-
     'modal' => [
         'create_title' => 'Skapa omdirigering',
         'edit_title' => 'Redigera omdirigering',
-        'conditions_title' => 'Omdirigeringsvillkor',
-        'conditions_help' => 'Mellan villkorsgrupper används ELLER-logik, inom en grupp — OCH-logik.',
-        'group_label' => 'Grupp :number',
-    ],
-
-    'settings' => [
-        'title' => 'Inställningar',
-        'cache_time' => [
-            'label' => 'Cache-tid (sekunder)',
-            'help' => 'Hur länge omdirigeringsregler cachelagras. Ange 0 för att inaktivera.',
-            'placeholder' => '3600',
-        ],
-    ],
-
-    'alert' => [
-        'route_conflict_title' => 'Ruttkonflikt upptäckt',
     ],
 ];

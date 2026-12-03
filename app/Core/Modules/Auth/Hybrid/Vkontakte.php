@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Hybridauth\Provider;
 
 use Hybridauth\Adapter\OAuth2;
@@ -28,20 +30,26 @@ class Vkontakte extends OAuth2
 
     protected $apiDocumentation = 'https://id.vk.com/about/business/go/docs/ru/vkid/latest/vk-id/connection/api-description';
 
-    protected $codeVerifier = null;
+    protected ?string $codeVerifier = null;
 
-    protected $deviceId = null;
-
-    protected function initialize()
+    protected function initialize(): void
     {
         parent::initialize();
 
         $this->scope = $this->config->exists('scope') ? $this->config->get('scope') : $this->scope;
 
-        $this->codeVerifier = $this->generateCodeVerifier();
+        // initialize() runs on BOTH OAuth legs (the adapter constructor calls
+        // it). Regenerating here would overwrite the begin-leg state/verifier
+        // right before authenticateFinish() compares them — always failing the
+        // state check and the PKCE exchange. Reuse stored values when present.
+        $storedVerifier = $this->getStoredData('code_verifier');
+        $this->codeVerifier = is_string($storedVerifier) && $storedVerifier !== ''
+            ? $storedVerifier
+            : $this->generateCodeVerifier();
         $this->storeData('code_verifier', $this->codeVerifier);
 
-        $state = $this->generateState();
+        $storedState = $this->getStoredData('authorization_state');
+        $state = is_string($storedState) && $storedState !== '' ? $storedState : $this->generateState();
         $this->storeData('authorization_state', $state);
 
         $this->AuthorizeUrlParameters = [
@@ -68,10 +76,7 @@ class Vkontakte extends OAuth2
         ];
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function authenticateFinish()
+    protected function authenticateFinish(): void
     {
         $inputType = $_SERVER['REQUEST_METHOD'] === 'POST' ? INPUT_POST : INPUT_GET;
 
@@ -79,11 +84,11 @@ class Vkontakte extends OAuth2
         $code = $this->filterInput($inputType, 'code');
         $deviceId = $this->filterInput($inputType, 'device_id');
 
-        if ($this->supportRequestState && ( !$state || $this->getStoredData('authorization_state') != $state )) {
+        if ($this->supportRequestState && ( !$state || $this->getStoredData('authorization_state') !== $state )) {
             $this->deleteStoredData('authorization_state');
             throw new \Hybridauth\Exception\InvalidAuthorizationStateException(
                 'The authorization state [state='
-                . substr(htmlentities($state), 0, 100)
+                . substr(htmlentities((string) $state), 0, 100)
                 . '] '
                 . 'of this page is either invalid or has already been consumed.',
             );
@@ -114,9 +119,6 @@ class Vkontakte extends OAuth2
         $this->initialize();
     }
 
-    /**
-     * {@inheritdoc}
-     */
     protected function validateAccessTokenExchange($response)
     {
         $data = ( new Data\Parser() )->parse($response);
@@ -157,13 +159,11 @@ class Vkontakte extends OAuth2
         }
 
         $this->deleteStoredData('authorization_state');
+        $this->deleteStoredData('code_verifier');
 
         return $collection;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getUserProfile()
     {
         $accessToken = $this->getStoredData('access_token');
@@ -195,13 +195,15 @@ class Vkontakte extends OAuth2
             $userData = (object) $data['user'];
         }
 
-        if (!$userData) {
+        $identifier = $userData->user_id ?? $this->getStoredData('user_id');
+        // An empty id would match every other account that also came without one.
+        if (!$userData || !is_scalar($identifier) || (string) $identifier === '') {
             throw new UnexpectedApiResponseException('Provider API returned an unexpected response.');
         }
 
         $userProfile = new User\Profile();
 
-        $userProfile->identifier = $userData->user_id ?? $this->getStoredData('user_id');
+        $userProfile->identifier = (string) $identifier;
         $userProfile->firstName = $userData->first_name ?? null;
         $userProfile->lastName = $userData->last_name ?? null;
         $userProfile->displayName = trim(( $userData->first_name ?? '' ) . ' ' . ( $userData->last_name ?? '' ));
@@ -223,10 +225,7 @@ class Vkontakte extends OAuth2
         return $userProfile;
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    protected function configure()
+    protected function configure(): void
     {
         $this->clientId = $this->config->filter('keys')->get('id') ?: $this->config->filter('keys')->get('key');
         $this->clientSecret = $this->config->filter('keys')->get('secret');

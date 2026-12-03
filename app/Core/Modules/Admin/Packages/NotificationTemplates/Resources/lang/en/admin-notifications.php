@@ -2,13 +2,16 @@
 
 return [
     'menu' => [
+        'preferences' => 'Delivery preferences',
         'templates' => 'Templates',
         'broadcast' => 'Broadcast',
+        'journal' => 'Broadcast log',
     ],
 
     'broadcast' => [
         'title' => 'Notification Broadcast',
         'description' => 'Send notifications to users',
+        'send_action' => 'Send broadcast',
         'target' => 'Recipients',
         'target_all' => 'All users',
         'target_roles' => 'By roles',
@@ -36,14 +39,14 @@ return [
 
     'title' => [
         'list' => 'Notification Templates',
-        'description' => 'Manage notification templates for modules',
+        'description' => 'What the site tells players and where each message is delivered',
         'edit' => 'Edit Template',
         'edit_description' => 'Configure notification content and settings',
     ],
 
     'fields' => [
         'key' => 'Template Key',
-        'module' => 'Module',
+        'module' => 'Sent by',
         'title' => 'Title',
         'content' => 'Content',
         'icon' => 'Icon',
@@ -53,6 +56,7 @@ return [
         'enabled' => 'Status',
         'status' => 'Status',
         'components' => 'Components (JSON)',
+        'enabled_long' => 'Send this notification',
     ],
 
     'placeholders' => [
@@ -62,14 +66,16 @@ return [
 
     'hints' => [
         'key' => 'Unique template key used by modules to send notifications',
-        'title' => 'Use {variables} for data substitution. Example: {user_name}, {amount}',
-        'content' => 'Main notification text. Supports {variables}',
-        'icon' => 'Phosphor icon, e.g.: ph.bold.bell-bold',
+        'title' => 'Type { to insert a value that is filled in for each recipient, for example :example.',
+        'title_required' => 'Write the title.',
+        'content_required' => 'Write the text.',
+        'icon' => 'An icon, e.g.: sl.linear.bell',
         'priority' => 'Lower number = higher sort priority',
         'components' => 'JSON structure for additional components (buttons, progress bar, etc.)',
         'no_variables' => 'No variables available for this template',
         'usage' => 'Usage',
         'variables_usage' => 'Insert variable into title or content text, e.g.: "Hello, {user_name}!"',
+        'enabled' => 'When off, nobody receives it, whatever the channels below.',
     ],
 
     'tabs' => [
@@ -100,8 +106,36 @@ return [
         'compact' => 'Compact',
     ],
 
+    'prefs' => [
+        'title' => 'My notifications',
+        'description' => 'What the panel sends to you personally, and where. Players are not affected',
+        'saved' => 'Notification preferences saved',
+        'no_channels' => 'No delivery channel is available: configure SMTP to receive email.',
+        'personal_scope' => 'These preferences apply to your account only. Every admin keeps their own.',
+        'email_unavailable' => 'The email channel is hidden until SMTP is configured in the mail settings.',
+        'telegram_unlinked' => 'Your Telegram isn\'t linked, so notifications won\'t reach it.',
+        'groups' => [
+            'channels' => 'Delivery channels',
+            'channels_description' => 'Where notifications reach you',
+            'alerts' => 'Panel alerts',
+            'alerts_description' => 'What the panel itself tells you about',
+            'templates_description' => 'Which of these are sent to you',
+            'core' => 'Core',
+        ],
+        'channel_help' => [
+            'inapp' => 'Notifications in the panel bell and on the site',
+            'email' => 'Messages sent to your inbox',
+            'telegram' => 'Messages from the site bot. Press “Connect Telegram” in your profile',
+            'discord' => 'Direct messages from the site bot in Discord. Needs a linked Discord account',
+        ],
+        'alerts' => [
+            'updates' => 'Available core and add-on updates',
+            'attention' => 'Needs attention (dashboard items)',
+        ],
+    ],
+
     'channels' => [
-        'inapp' => 'In-App',
+        'inapp' => 'On the site',
         'email' => 'Email',
         'telegram' => 'Telegram',
         'push' => 'Push Notifications',
@@ -111,6 +145,9 @@ return [
         'enabled' => 'Enabled',
         'disabled' => 'Disabled',
         'unavailable' => 'Unavailable',
+        'unavailable_email' => 'Not delivered yet. <a href=":url">Set up mail</a>',
+        'unavailable_setup' => 'Not set up yet, so nothing is delivered here. <a href=":url">Set up</a>',
+        'unavailable_other' => 'Not set up yet, so nothing is delivered here.',
     ],
 
     'status' => [
@@ -160,12 +197,19 @@ return [
     'preview' => [
         'title' => 'Preview',
         'just_now' => 'Just now',
+        'hint' => 'How it looks in the bell. Highlighted parts are filled in for each person.',
+        'variables_hint' => 'Click to insert where the cursor is.',
     ],
 
     'enable' => 'Enable',
     'disable' => 'Disable',
     'reset' => 'Reset',
     'customized' => 'Customized',
+    'sources' => [
+        'core' => 'Site',
+        'staff_kpi' => 'Staff performance',
+        'studio' => 'Studio',
+    ],
 
     'bulk' => [
         'enable' => 'Enable Selected',
@@ -180,10 +224,11 @@ return [
     'errors' => [
         'not_found' => 'Template not found',
         'invalid_json' => 'Invalid JSON format',
+        'not_found_text' => 'It may have been removed together with its module.',
     ],
 
     'messages' => [
-        'saved' => 'Template saved successfully',
+        'saved' => 'Template saved',
         'deleted' => 'Template deleted',
         'toggled' => 'Template status changed',
         'reset' => 'Template reset to defaults',
@@ -195,7 +240,15 @@ return [
     'metrics' => [
         'total_templates' => 'Total Templates',
         'active_templates' => 'Active',
+        'customized' => 'Customized',
         'modules' => 'Modules',
+        'channels_ready' => 'Channels available',
+    ],
+
+    'alerts' => [
+        'email_off' => 'Email delivery is unavailable',
+        'email_off_text' => 'Templates may list the email channel, but nothing leaves the site until SMTP is configured.',
+        'mail_settings' => 'Mail settings',
     ],
 
     'filters' => [
@@ -204,4 +257,179 @@ return [
         'inactive' => 'Inactive',
         'customized' => 'Customized',
     ],
+
+    'edit' => [
+        'back' => 'All templates',
+        'reset' => 'Reset to default',
+        'subtitle' => 'Sent by :module · :key',
+    ],
+
+    'buttons' => [
+        'empty' => 'No buttons. Add one to let people act right from the notification.',
+        'add' => 'Add button',
+        'remove' => 'Remove button',
+        'label' => 'Text',
+        'label_placeholder' => 'e.g. Open history',
+        'style' => 'Look',
+        'action' => 'On click',
+        'url' => 'Link',
+        'new_tab' => 'Open in a new tab',
+        'needs_link' => 'The button “:label” needs a link.',
+        'styles' => [
+            'primary' => 'Main',
+            'secondary' => 'Secondary',
+            'outline' => 'Outline',
+            'danger' => 'Warning',
+        ],
+        'actions' => [
+            'navigate' => 'Open a link',
+            'dismiss' => 'Close the notification',
+            'api' => 'Call a URL in the background',
+        ],
+    ],
+
+    'wizard' => [
+        'title' => 'Send a broadcast',
+        'steps' => [
+            'audience' => 'Audience',
+            'message' => 'Message',
+            'channels' => 'Channels',
+            'review' => 'Review',
+            'done' => 'Sent',
+        ],
+        'audience' => [
+            'title' => 'Who should get it, and how?',
+            'lead' => 'Everyone, by role, people on the site right now, payers or players of a server, and through which channels.',
+            'count' => 'Will reach: :people',
+            'people' => ':count person|:count people',
+            'all' => 'Everyone',
+            'roles' => 'By role',
+            'users' => 'Picked people',
+            'users_help' => 'Search by name, login or e-mail.',
+            'online' => 'On the site now',
+            'active' => 'Active',
+            'buyers' => 'Payers',
+            'players' => 'Server players',
+            'server' => 'Server',
+            'any_server' => 'Any server',
+            'days' => 'Period',
+            'days_suffix' => 'days',
+            'days_help' => 'How many recent days count.',
+            'active_for' => 'Visited the site in the last :days days',
+            'buyers_for' => 'Paid in the last :days days',
+            'players_for' => 'Players: :server, last :days days',
+        ],
+        'message' => [
+            'title' => 'What do you want to say?',
+            'lead' => 'A short title and a sentence or two. People see it in the bell.',
+            'link' => 'Link (optional)',
+            'link_help' => 'Where a click on the notification leads: a site path like /shop or a full https:// address.',
+            'variables_help' => 'Each recipient gets their own value in place of a variable.',
+            'timing' => 'When and how fast',
+            'when' => 'When to send',
+            'now' => 'Right away',
+            'later' => 'Schedule',
+            'at' => 'Date and time',
+            'at_future' => 'Pick a time in the future.',
+            'rate' => 'Speed',
+            'rate_suffix' => 'people per minute',
+            'rate_placeholder' => 'No limit',
+            'rate_help' => 'Spread a large broadcast out so it does not load the site and the mail service.',
+            'rate_invalid' => 'Enter a whole number above zero or leave the field empty.',
+        ],
+        'variables' => [
+            'name' => 'Recipient name',
+            'login' => 'Login',
+            'balance' => 'Balance',
+            'site_name' => 'Site name',
+            'site_url' => 'Site address',
+        ],
+        'channels' => [
+            'title' => 'Deliver through',
+            'lead' => 'Only channels that can deliver right now are listed.',
+            'inapp' => 'In the bell on the site and in the panel.',
+            'email' => 'An email to everyone who has an address.',
+            'telegram' => 'A message from the site bot to people who connected Telegram in their profile.',
+            'push' => 'A push notification on devices that allowed them.',
+            'discord' => 'A direct message from the site bot to people who linked Discord.',
+            'telegram_off' => 'The Telegram bot is not connected.',
+            'mail_off' => 'Mail isn\'t set up, so emails won\'t go out.',
+            'mail_setup' => 'Set up mail',
+            'telegram_setup' => 'Connect the bot',
+        ],
+        'review' => [
+            'title' => 'Check and send',
+            'lead' => 'Send yourself a copy first if you want to see it for real.',
+            'people' => ':count person|:count people',
+            'test' => 'Send a test to me',
+            'send' => 'Send to :people',
+            'confirm' => 'Send this notification to :people? It cannot be taken back.',
+            'at' => 'scheduled, :at',
+            'rate' => ':rate per minute',
+            'no_rate' => 'everyone at once',
+            'cron_off' => 'The task scheduler is not running: the broadcast starts once it does.',
+            'cron_setup' => 'Check',
+            'schedule' => 'Schedule for :people',
+            'confirm_at' => 'Schedule the notification for :people at :at? You can cancel it in the log until it starts.',
+        ],
+        'done' => [
+            'title' => 'Done',
+            'again' => 'Send another',
+            'scheduled' => 'The broadcast is scheduled for :at. You can cancel it in the log.',
+            'gradual' => ':sent of :total sent, the rest go out at :rate per minute. Progress and cancelling are in the log.',
+            'journal' => 'Open the log',
+        ],
+        'pick_roles' => 'Pick at least one role.',
+        'pick_users' => 'Enter at least one user ID.',
+        'need_title' => 'Write a title.',
+        'need_content' => 'Write the message.',
+        'pick_channel' => 'Pick at least one channel.',
+        'test_sent' => 'The test message was sent to you. The broadcast is untouched.',
+        'test_failed' => 'The test message did not go out through any channel.',
+        'test' => [
+            'sent' => 'sent',
+            'failed' => 'not sent, see the error log',
+            'unavailable' => 'this channel is not working on the site right now',
+            'unavailable_email' => 'mail is not set up on the site',
+            'unavailable_telegram' => 'the Telegram bot is not connected',
+            'no_address' => 'your account is not linked',
+            'no_address_email' => 'your profile has no email address',
+            'no_address_telegram' => 'you have not linked Telegram',
+            'no_address_discord' => 'you have not linked Discord',
+        ],
+    ],
+
+    'journal' => [
+        'title' => 'Broadcast log',
+        'description' => 'Who, when and how many people have received it so far. A scheduled or running broadcast can be stopped.',
+        'new' => 'New broadcast',
+        'table' => [
+            'message' => 'Message',
+            'audience' => 'To',
+            'progress' => 'Delivery',
+            'when' => 'When',
+        ],
+        'status' => [
+            'scheduled' => 'Scheduled',
+            'sending' => 'Sending',
+            'done' => 'Finished',
+            'cancelled' => 'Stopped',
+        ],
+        'progress' => ':processed of :total',
+        'reached' => ':reached reached',
+        'rate' => ':rate per minute',
+        'author' => 'By :name',
+        'finished' => 'finished :at',
+        'cancel' => 'Stop',
+        'cancel_confirm' => 'Stop the broadcast? People who already got it keep the notification.',
+        'cancelled' => 'The broadcast is stopped.',
+        'not_open' => 'The broadcast has already finished.',
+        'empty' => 'No broadcasts yet.',
+        'empty_filtered' => 'No broadcasts with this status.',
+        'cron_off' => 'Broadcasts aren\'t going out',
+        'cron_off_text' => 'The task scheduler isn\'t running, so scheduled and gradual broadcasts are stuck.',
+        'cron_check' => 'Open scheduler',
+    ],
+
+    'list_empty' => 'No notification templates',
 ];

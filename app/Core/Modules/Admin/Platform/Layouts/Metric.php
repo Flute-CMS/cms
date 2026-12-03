@@ -1,14 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
-use Illuminate\Contracts\View\Factory;
 
-/**
- * Class Metric.
- */
 class Metric extends Layout
 {
     /**
@@ -39,19 +37,11 @@ class Metric extends Layout
         ];
     }
 
-    /**
-     * Create a new Metric instance
-     */
     public function __construct(array $labels)
     {
         $this->labels = $labels;
     }
 
-    /**
-     * Set icon for specific metric
-     *
-     * @return $this
-     */
     public function setIcon(string $label, string $icon): self
     {
         $this->icons[$label] = $icon;
@@ -59,11 +49,6 @@ class Metric extends Layout
         return $this;
     }
 
-    /**
-     * Set multiple icons at once
-     *
-     * @return $this
-     */
     public function setIcons(array $icons): self
     {
         $this->icons = array_merge($this->icons, $icons);
@@ -71,11 +56,6 @@ class Metric extends Layout
         return $this;
     }
 
-    /**
-     * Build the layout
-     *
-     * @return Factory|\Illuminate\View\View|void
-     */
     public function build(Repository $repository)
     {
         $this->query = $repository;
@@ -98,11 +78,6 @@ class Metric extends Layout
         ]);
     }
 
-    /**
-     * Set title for metrics group
-     *
-     * @return $this
-     */
     public function title(string $title): self
     {
         $this->title = $title;
@@ -110,9 +85,6 @@ class Metric extends Layout
         return $this;
     }
 
-    /**
-     * Get icon for metric
-     */
     protected function getIcon(string $label): ?string
     {
         return $this->icons[$label] ?? null;

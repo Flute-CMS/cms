@@ -1,0 +1,314 @@
+/*
+ * Toasts (kit/toast.js). The region is a popover="manual" in the top layer; toast.js
+ * lays the stack out with inline transform/height/opacity, CSS owns everything else.
+ *
+ * Offsets are inherited custom properties so other surfaces can clear their corner
+ * without the kit knowing them: set --toast-inset-bottom / --toast-inset-top on :root
+ * (the admin savebar and the dev toolbar do). Width: --toast-width.
+ */
+@layer components {
+  .toast-region {
+    position: fixed;
+    inset: auto;
+    z-index: var(--z-toast, 10750);
+    box-sizing: border-box;
+    width: min(var(--toast-width, 356px), calc(100vw - 32px));
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    outline: none;
+    transition:
+      bottom var(--motion-duration-slow) var(--ease-out, var(--motion-ease-out)),
+      top var(--motion-duration-slow) var(--ease-out, var(--motion-ease-out));
+  }
+  .toast-region--bottom,
+  .toast-region--bottom-start,
+  .toast-region--bottom-end {
+    bottom: calc(var(--toast-inset-bottom, 16px) + env(safe-area-inset-bottom, 0px));
+  }
+  .toast-region--top,
+  .toast-region--top-start,
+  .toast-region--top-end {
+    top: calc(var(--toast-inset-top, 16px) + env(safe-area-inset-top, 0px));
+  }
+  .toast-region--bottom-end,
+  .toast-region--top-end {
+    right: 16px;
+  }
+  .toast-region--bottom-start,
+  .toast-region--top-start {
+    left: 16px;
+  }
+  .toast-region--bottom,
+  .toast-region--top {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  @media (width < 40rem) {
+    .toast-region {
+      left: 16px;
+      right: 16px;
+      width: auto;
+      transform: none;
+    }
+  }
+
+  .toast {
+    position: absolute;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--toast-radius, 12px);
+    background: var(--overlay, var(--surface));
+    color: var(--overlay-foreground, var(--foreground));
+    box-shadow: var(--overlay-shadow);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    touch-action: pan-y;
+    transition:
+      transform var(--motion-duration-slower) var(--motion-ease-pop),
+      height var(--motion-duration-slow) var(--ease-out, var(--motion-ease-out)),
+      opacity var(--motion-duration-moderate) var(--motion-ease-standard),
+      translate var(--motion-duration-moderate) var(--ease-out, var(--motion-ease-out));
+    will-change: transform, opacity;
+  }
+  .toast--bottom,
+  .toast--bottom-start,
+  .toast--bottom-end {
+    bottom: 0;
+    transform-origin: center bottom;
+  }
+  .toast--top,
+  .toast--top-start,
+  .toast--top-end {
+    top: 0;
+    transform-origin: center top;
+  }
+  :not(.toast-region) > .toast,
+  .toast-region:not([popover]) > .toast {
+    position: relative;
+  }
+
+  /* Collapsed deck: cards behind the front are clipped to its height and show only
+     their edge — their text fades out instead of peeking through garbled. */
+  .toast-region:not([data-expanded]) .toast[data-frontmost="false"] {
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .toast > * {
+    transition: opacity var(--motion-duration-moderate) var(--motion-ease-standard);
+  }
+  .toast-region:not([data-expanded]) .toast[data-frontmost="false"] > * {
+    opacity: 0;
+  }
+
+  /* Exit: fade and ease toward the edge; swipe keeps its own inline translate. */
+  .toast[data-hidden="true"] {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition:
+      transform var(--motion-duration-slow) var(--ease-out, var(--motion-ease-out)),
+      opacity var(--motion-duration-base) var(--ease-exit, var(--motion-ease-in)),
+      translate var(--motion-duration-moderate) var(--ease-exit, var(--motion-ease-in));
+  }
+  .toast--bottom[data-hidden="true"]:not([style*="translate:"]),
+  .toast--bottom-start[data-hidden="true"]:not([style*="translate:"]),
+  .toast--bottom-end[data-hidden="true"]:not([style*="translate:"]) {
+    translate: 0 6px;
+  }
+  .toast--top[data-hidden="true"]:not([style*="translate:"]),
+  .toast--top-start[data-hidden="true"]:not([style*="translate:"]),
+  .toast--top-end[data-hidden="true"]:not([style*="translate:"]) {
+    translate: 0 -6px;
+  }
+  .toast[data-swiping="true"] {
+    transition: none;
+  }
+  @keyframes toast-bump {
+    from {
+      scale: 1.03;
+    }
+  }
+  .toast[data-bump="true"] {
+    animation: toast-bump var(--motion-duration-moderate) var(--ease-out, var(--motion-ease-out));
+  }
+
+  .toast:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .toast__indicator {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 20px;
+    color: var(--muted);
+  }
+  .toast__indicator svg {
+    width: 16px;
+    height: 16px;
+  }
+  .toast--success .toast__indicator {
+    color: var(--success);
+  }
+  .toast--danger .toast__indicator {
+    color: var(--danger);
+  }
+  .toast--warning .toast__indicator {
+    color: var(--warning);
+  }
+  .toast--accent .toast__indicator {
+    color: var(--accent);
+  }
+  @keyframes toast-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .toast__spinner {
+    animation: toast-spin 700ms linear infinite;
+  }
+
+  .toast__content {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    align-self: center;
+  }
+  .toast__title {
+    font-weight: var(--font-weight-medium, 500);
+    color: var(--overlay-foreground, var(--foreground));
+  }
+  .toast__description {
+    color: var(--muted);
+  }
+  .toast__content > .toast__description:first-child {
+    color: var(--overlay-foreground, var(--foreground));
+  }
+  .toast__count {
+    margin-left: 6px;
+    color: var(--muted);
+    font-weight: var(--font-weight-medium, 500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toast__action {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: center;
+    height: 28px;
+    /* Taller than a text line: the overhang goes into the card's padding, so the row keeps the icon's height. */
+    margin-block: -4px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    /* Tinted from the card's own text colour: --default equals --overlay in the dark scheme. */
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    color: var(--overlay-foreground, var(--foreground));
+    font: inherit;
+    font-weight: var(--font-weight-medium, 500);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  .toast:has(> .toast__action ~ .toast__action) {
+    flex-wrap: wrap;
+  }
+  .toast:has(> .toast__action ~ .toast__action) > .toast__content {
+    flex-basis: calc(100% - 40px);
+  }
+  .toast__action:has(~ .toast__action),
+  .toast__action ~ .toast__action {
+    margin-block: 0;
+  }
+  .toast__action:hover {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .toast__action:focus-visible,
+  .toast__close-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .toast__close-button {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--overlay, var(--surface));
+    color: var(--overlay-foreground, var(--foreground));
+    box-shadow: var(--overlay-shadow);
+    cursor: pointer;
+    opacity: 0;
+    scale: 0.9;
+    pointer-events: none;
+    transition:
+      opacity var(--motion-duration-base) var(--motion-ease-standard),
+      scale var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  .toast__close-button svg {
+    width: 10px;
+    height: 10px;
+  }
+  .toast[data-frontmost="true"]:hover .toast__close-button,
+  .toast[data-frontmost="true"]:focus-within .toast__close-button,
+  .toast-region[data-expanded] .toast:hover .toast__close-button,
+  .toast-region[data-expanded] .toast:focus-within .toast__close-button {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+  }
+  @media (hover: none) {
+    .toast[data-frontmost="true"] .toast__close-button {
+      opacity: 1;
+      scale: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast[data-hidden="true"] {
+      transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+    }
+    .toast[data-hidden="true"] {
+      translate: none !important;
+    }
+    .toast[data-bump="true"] {
+      animation: none;
+    }
+    .toast-region {
+      transition: none;
+    }
+  }
+  :root[data-reduce-motion="true"] .toast,
+  :root[data-reduce-motion="true"] .toast[data-hidden="true"] {
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  }
+  :root[data-reduce-motion="true"] .toast[data-hidden="true"] {
+    translate: none !important;
+  }
+}

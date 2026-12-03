@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Concerns\Multipliable;
@@ -16,7 +18,6 @@ class Input extends Field
 
     /**
      * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -43,8 +44,6 @@ class Input extends Field
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -81,9 +80,6 @@ class Input extends Field
         'multiple',
     ];
 
-    /**
-     * Input constructor.
-     */
     public function __construct()
     {
         $this->addBeforeRender(function () {
@@ -94,22 +90,16 @@ class Input extends Field
             }
 
             if (is_null($this->get('value')) && !$this->get('disableFromRequest')) {
-                $this->set('value', request()->input($this->get('name')));
+                $this->set('value', $this->requestInput($this->get('name')));
             }
         });
     }
 
-    /**
-     * Sets the input type.
-     */
     public function type(string $type): self
     {
         return $this->set('type', $type);
     }
 
-    /**
-     * Sets the input name.
-     */
     public function name(string $name): self
     {
         return $this->set('name', $name);
@@ -120,82 +110,49 @@ class Input extends Field
         return $this->set('disableFromRequest', true);
     }
 
-    /**
-     * Sets the input value.
-     *
-     * @param mixed $value
-     */
-    public function value($value): self
+    public function value(mixed $value): self
     {
         return $this->set(
             'value',
-            $this->get('disableFromRequest') ? $value : request()->input($this->get('name'), $value),
+            $this->get('disableFromRequest') ? $value : $this->requestInput($this->get('name'), $value),
         );
     }
 
-    /**
-     * Sets the prefix text.
-     */
     public function prefix(string $prefix): self
     {
         return $this->set('prefix', $prefix);
     }
 
-    /**
-     * Sets the input mask.
-     *
-     * @param mixed $mask
-     */
-    public function mask($mask): self
+    public function mask(mixed $mask): self
     {
         return $this->set('mask', $mask);
     }
 
-    /**
-     * Sets the read-only attribute.
-     */
     public function readOnly(bool $readOnly = true): self
     {
         return $this->set('readOnly', $readOnly);
     }
 
-    /**
-     * Sets the post-prefix content.
-     *
-     * @param string $postPrefix
-     */
-    public function postPrefix($postPrefix): self
+    public function postPrefix(mixed $postPrefix): self
     {
         return $this->set('postPrefix', $postPrefix);
     }
 
-    /**
-     * Enables or disables the toggle functionality (for password fields).
-     */
     public function toggle(bool $toggle = true): self
     {
         return $this->set('toggle', $toggle);
     }
 
-    /**
-     * Removes the bottom border or margin.
-     */
     public function withoutBottom(bool $withoutBottom = true): self
     {
         return $this->set('withoutBottom', $withoutBottom);
     }
 
-    /**
-     * Enables or disables FilePond integration for file inputs.
-     */
     public function filePond(bool $filePond = true): self
     {
         return $this->set('filePond', $filePond);
     }
 
-    /**
-     * Sets options for FilePond.
-     */
     public function filePondOptions(array $options): self
     {
         return $this->set('filePondOptions', $options);
@@ -230,9 +187,6 @@ class Input extends Field
         return $this;
     }
 
-    /**
-     * Sets the datalist options.
-     */
     public function datalist(array $datalist): self
     {
         if (!empty($datalist)) {
@@ -243,21 +197,11 @@ class Input extends Field
         return $this;
     }
 
-    /**
-     * Sets the default file for file inputs.
-     *
-     * @param mixed $defaultFile
-     */
-    public function defaultFile($defaultFile): self
+    public function defaultFile(mixed $defaultFile): self
     {
         return $this->set('defaultFile', $defaultFile);
     }
 
-    /**
-     * Sets default files for FilePond file inputs.
-     *
-     * @param array $files Массив URL файлов
-     */
     public function defaultFiles(array $files): self
     {
         $items = [];
@@ -270,11 +214,6 @@ class Input extends Field
         return $this->filePondOptions($options);
     }
 
-    /**
-     * Sets a custom attribute.
-     *
-     * @param mixed $value
-     */
     public function set(string $key, $value = true): self
     {
         if (in_array($key, $this->inlineAttributes)) {
@@ -286,12 +225,7 @@ class Input extends Field
         return $this;
     }
 
-    /**
-     * Adds CSS classes to the input.
-     *
-     * @param string|array $classes
-     */
-    public function addClass($classes): self
+    public function addClass(mixed $classes): self
     {
         if (is_array($classes)) {
             $classes = implode(' ', $classes);
@@ -303,51 +237,38 @@ class Input extends Field
         return $this;
     }
 
-    /**
-     * Enables or disables the input.
-     */
     public function disabled(bool $disabled = true): self
     {
         return $this->set('disabled', $disabled);
     }
 
-    /**
-     * Sets the placeholder text.
-     */
     public function placeholder(string $placeholder): self
     {
         return $this->set('placeholder', $placeholder);
     }
 
-    /**
-     * Sets the input size.
-     */
     public function size(string $size): self
     {
         return $this->set('size', $size);
     }
 
-    /**
-     * Sets a tooltip for the input.
-     */
     public function tooltip(string $tooltip): self
     {
         return $this->set('tooltip', $tooltip);
     }
 
-    /**
-     * Enables multiple file uploads.
-     */
     public function multiple(bool $multiple = true): self
     {
         return $this->set('multiple', $multiple);
     }
 
-    /**
-     * Устанавливает доступные пакеты иконок для выбора.
-     */
     public function iconPacks(array $packs): self
     {
         return $this->set('iconPacks', $packs);
+    }
+
+    protected function requestInput(string $name, mixed $default = null): mixed
+    {
+        return request()->input($name, $default);
     }
 }

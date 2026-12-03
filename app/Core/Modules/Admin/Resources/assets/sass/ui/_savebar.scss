@@ -1,0 +1,153 @@
+// Unsaved-changes strip (admin-savebar.js): hangs from a zero-height sticky anchor at the end of #admin-content.
+// The page reserves the strip's height while it shows, so the last field is never under it.
+
+.flute-savebar {
+    --savebar-h: 52px;
+
+    position: sticky;
+    bottom: 0;
+    z-index: var(--ui-z-sticky);
+    height: 0;
+
+    &__strip {
+        position: absolute;
+        inset: auto 0 0;
+        height: var(--savebar-h);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-sizing: content-box;
+        background: var(--ui-tone-0);
+        box-shadow: 0 -1px 0 var(--ui-line);
+        opacity: 0;
+        transform: translateY(100%);
+        transition:
+            opacity var(--dur-2) var(--ease-exit),
+            transform var(--dur-2) var(--ease-exit);
+    }
+
+    &.is-visible &__strip {
+        opacity: 1;
+        transform: none;
+        transition-duration: var(--dur-3);
+        transition-timing-function: var(--ease-out);
+    }
+
+    &__inner {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-3);
+        box-sizing: border-box;
+        height: 100%;
+        max-width: var(--shell-wrap-max, 1120px);
+        margin: 0 auto;
+        padding: 0 var(--ui-space-5);
+    }
+
+    &__status {
+        display: flex;
+        align-items: baseline;
+        gap: var(--ui-space-2);
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        font-size: var(--ui-font-size-sm);
+        white-space: nowrap;
+    }
+
+    &__text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: var(--ui-font-weight-medium);
+        color: var(--fui-text);
+    }
+
+    & button#{&}__count {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: var(--fui-muted);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition: color var(--dur-1) var(--ease-out);
+
+        &::before {
+            content: '·';
+            margin-right: var(--ui-space-2);
+        }
+
+        &:hover {
+            color: var(--fui-text);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+            border-radius: var(--fui-radius-xs);
+        }
+    }
+
+    // Also `.flute-ui-page` (for the kit button styles), which makes it a column.
+    &__actions {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--ui-space-2);
+        flex: none;
+
+        [aria-busy='true'] {
+            opacity: .6;
+            pointer-events: none;
+        }
+    }
+
+    // Outside the product shell (no #admin-content): pinned to the viewport.
+    &.is-fixed {
+        position: fixed;
+        inset: auto 0 0;
+    }
+}
+
+// Keep keyboard focus from scrolling a field under the strip.
+html[data-savebar] .flute-shell__main {
+    scroll-padding-bottom: calc(52px + var(--ui-space-4));
+
+    > .flute-shell__wrap {
+        --shell-wrap-pad-b: calc(52px + var(--ui-space-10));
+    }
+}
+
+.flute-field[data-changed] > .flute-field__label::after {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .55;
+    vertical-align: middle;
+}
+
+.flute-savebar-note {
+    margin-right: auto;
+    font-size: var(--ui-font-size-sm);
+    color: var(--fui-muted);
+}
+
+@media (max-width: 640px) {
+    .flute-savebar {
+        &__inner {
+            padding: 0 var(--ui-space-4);
+        }
+
+        & button#{&}__count {
+            display: none;
+        }
+    }
+}
+
+// The dev indicator (Debug/Profiler/View/devbar) reads this lift in its shadow
+// root, so a bottom-corner pill never covers the Save button.
+:root:has(.flute-savebar.is-visible) {
+    --flute-devbar-lift: 52px;
+}

@@ -1,27 +1,27 @@
+// Exit transition lives on the base state: the transition of the state being entered is the one that runs.
 [data-dropdown] {
-    background-color: var(--secondary);
+    background-color: var(--ui-color-surface-raised);
     visibility: hidden;
     opacity: 0;
     position: absolute;
-    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    transition:
+        opacity var(--dur-1) var(--ease-exit),
+        transform var(--dur-1) var(--ease-exit),
+        visibility 0s var(--dur-1);
     transform-origin: top center;
-    transform: scale(0.96);
+    transform: translateY(-4px) scale(var(--pop-scale));
     z-index: 1000000;
     display: flex;
     flex-direction: column;
     pointer-events: none;
-    border-radius: var(--border1);
-    border: 1px solid var(--transp-1);
-    box-shadow: var(--shadow-small);
+    border-radius: var(--fui-radius);
+    box-shadow: var(--ui-elev-float);
     padding: 0.375rem;
     min-width: 180px;
-    overflow: hidden;
-
-    :root[data-theme=light] & {
-        background-color: #ffffff;
-        border-color: rgba(0, 0, 0, 0.1);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
-    }
+    max-width: min(360px, calc(100vw - 16px));
+    max-height: min(480px, calc(100vh - 16px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
 
     > * {
         display: flex;
@@ -37,10 +37,10 @@
         align-items: center;
         padding: 0.5rem;
         border-radius: var(--border05);
-        transition: all 0.1s ease;
+        transition: color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
         color: var(--text-200);
         font-size: var(--p-small);
-        font-weight: 500;
+        font-weight: var(--weight-medium);
 
         svg {
             font-size: var(--p);
@@ -60,8 +60,12 @@
     &.active {
         opacity: 1;
         visibility: visible;
-        transform: translateY(0) scale(1);
+        transform: none;
         pointer-events: auto;
+        transition:
+            opacity var(--dur-2) var(--ease-out),
+            transform var(--dur-2) var(--ease-out),
+            visibility 0s;
     }
 
     .arrow {
@@ -93,5 +97,19 @@
         height: 1px;
         background-color: var(--transp-1);
         margin: 0.25rem 0;
+    }
+}
+
+@media (max-width: 640px) {
+    [data-dropdown] {
+        max-width: calc(100vw - 24px);
+        max-height: min(60dvh, calc(100dvh - 24px));
+        -webkit-overflow-scrolling: touch;
+
+        a,
+        button {
+            min-height: 40px;
+            overflow-wrap: anywhere;
+        }
     }
 }

@@ -1,0 +1,356 @@
+/* Content blocks part 2. Tokens come from axes.css. */
+
+/* Up to --fs-cols columns; fewer when a column would drop below --fs-col-min
+   (container width, not viewport). Fewer cards than columns share the row. */
+.fs-feature-cards__grid {
+    --fs-col-min: 13.5rem;
+    display: grid;
+    gap: var(--fs-grid-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--fs-col-min), (100% - (var(--fs-cols, 3) - 1) * var(--fs-grid-gap)) / var(--fs-cols, 3))), 1fr));
+}
+
+@container (min-width: 40rem) {
+    .fs[data-align="center"] .fs-feature-cards__grid:not([data-fs-track]) {
+        --fs-col: calc((100% - (var(--fs-cols, 3) - 1) * var(--fs-grid-gap)) / var(--fs-cols, 3));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--fs-col-min), var(--fs-col))), var(--fs-col)));
+        justify-content: center;
+    }
+}
+
+@container (min-width: 46rem) {
+    .fs-feature-cards__grid--2:not([data-fs-track]) > :last-child:nth-child(2n + 1):not(.fs-feature-cards__card--art),
+    .fs-feature-cards__grid--3:not([data-fs-track]) > :last-child:nth-child(3n + 1):not(.fs-feature-cards__card--art),
+    .fs-feature-cards__grid--4:not([data-fs-track]) > :last-child:nth-child(4n + 1):not(.fs-feature-cards__card--art) { grid-column: 1 / -1; }
+}
+
+.fs-feature-cards__grid--4 { --fs-cols: 4; --fs-col-min: 13rem; }
+.fs-feature-cards__grid--2 { --fs-cols: 2; --fs-col-min: 18rem; }
+.fs-feature-cards.fs-v-compact .fs-feature-cards__grid { --fs-col-min: 12rem; }
+.fs-feature-cards__grid:has(.fs-feature-cards__card--art) { --fs-col-min: 9.5rem; }
+
+.fs-feature-cards__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: var(--fs-card-pad);
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background: var(--fs-card-bg);
+    color: inherit;
+    text-decoration: none;
+    text-align: start;
+    transition: background-color var(--duration-fast, 120ms) ease;
+}
+
+a.fs-feature-cards__card:hover { background: var(--fs-card-hover); }
+a.fs-feature-cards__card:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+
+.fs-feature-cards__card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: calc(1.0625rem * var(--fs-type));
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.fs-feature-cards__icon { width: 1.125rem; height: 1.125rem; flex: none; color: inherit; }
+
+/* A roomy card: the icon leads on its own line. */
+.fs-feature-cards:not(.fs-v-compact) .fs-feature-cards__card:not(.fs-feature-cards__card--art) .fs-feature-cards__card-title { flex-direction: column; align-items: flex-start; gap: 0.875rem; }
+.fs-feature-cards:not(.fs-v-compact) .fs-feature-cards__card:not(.fs-feature-cards__card--art) .fs-feature-cards__icon { width: 1.625rem; height: 1.625rem; color: var(--accent); }
+.fs-feature-cards[data-surface="accent"]:not(.fs-v-compact) .fs-feature-cards__card:not(.fs-feature-cards__card--art) .fs-feature-cards__icon { color: inherit; }
+
+/* A linked card says so on hover: an arrow in the corner, the title underlined. */
+a.fs-feature-cards__card:not(.fs-feature-cards__card--art)::after {
+    content: "\2192";
+    position: absolute;
+    top: var(--fs-card-pad);
+    right: var(--fs-card-pad);
+    color: var(--fs-muted);
+    font-size: 1.125rem;
+    line-height: 1;
+    opacity: 0;
+    transform: translateX(-0.25rem);
+    transition: opacity var(--duration-fast, 120ms) ease, transform var(--duration-fast, 120ms) ease;
+}
+a.fs-feature-cards__card:not(.fs-feature-cards__card--art):is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+a.fs-feature-cards__card:hover .fs-feature-cards__card-title > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.fs-feature-cards__card-text {
+    margin: 0.375rem 0 0;
+    color: var(--fs-muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+.fs-feature-cards.fs-v-compact .fs-feature-cards__card { padding: 0.875rem 1rem; }
+.fs-feature-cards.fs-v-compact .fs-feature-cards__card-title { font-size: 0.9375rem; }
+.fs-feature-cards.fs-v-compact .fs-feature-cards__card-text { font-size: 0.875rem; }
+
+.fs-feature-cards__card--art {
+    justify-content: flex-end;
+    aspect-ratio: 4 / 5;
+    padding: clamp(0.875rem, 1.6vw, 1.25rem);
+    background: #0c0d10;
+    color: #fff;
+    isolation: isolate;
+}
+
+.fs-feature-cards__img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--fs-fx, 50%) var(--fs-fy, 50%);
+    transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fs-feature-cards__card--art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.3) 45%, transparent 70%);
+}
+
+.fs-feature-cards__card--art:hover .fs-feature-cards__img { transform: scale(1.06) translateY(-1.5%); }
+.fs-feature-cards__card--art .fs-feature-cards__card-title {
+    font-family: var(--fs-font-display);
+    font-size: calc(clamp(1.0625rem, 1.6vw, 1.375rem) * var(--fs-type));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+.fs-feature-cards__card--art .fs-feature-cards__card-text { color: rgb(255 255 255 / 0.78); font-size: 0.875rem; }
+
+@container (max-width: 30rem) {
+    .fs-feature-cards__card--art { padding: 0.75rem; }
+    .fs-feature-cards__card--art .fs-feature-cards__card-title { font-size: 0.9375rem; }
+    .fs-feature-cards__card--art .fs-feature-cards__card-text { font-size: 0.75rem; line-height: 1.4; }
+}
+.fs-feature-cards.fs-v-compact .fs-feature-cards__card--art { aspect-ratio: 1; }
+
+[data-fs-scroller] { position: relative; }
+
+[data-fs-scroller] [data-fs-track] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - (var(--fs-cols, 3) - 1) * var(--fs-grid-gap, 1rem)) / var(--fs-cols, 3));
+    gap: var(--fs-grid-gap, 1rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+[data-fs-scroller] [data-fs-track]::-webkit-scrollbar { display: none; }
+[data-fs-scroller] [data-fs-track] > * { scroll-snap-align: start; }
+
+@container (max-width: 40rem) {
+    /* A block look's own columns would sit before the 78% ones and squeeze the first card to 0 px. */
+    [data-fs-scroller] [data-fs-track] { grid-template-columns: none !important; grid-auto-columns: 78%; }
+}
+
+.fs-arrows { display: flex; justify-content: flex-end; gap: 0.375rem; margin-top: 0.75rem; }
+.fs-arrows[hidden] { display: none; }
+
+.fs-arrows__btn {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fs-card-bg);
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--duration-fast, 120ms) ease, opacity var(--duration-fast, 120ms) ease;
+}
+
+.fs-arrows__btn:hover { background: var(--fs-card-hover); }
+.fs-arrows__btn:disabled { opacity: 0.35; cursor: default; }
+.fs-arrows__btn svg { width: 1rem; height: 1rem; }
+
+
+.fs-faq__body { display: grid; gap: 0.75rem; min-width: 0; }
+.fs[data-align="center"] .fs-faq__body { width: min(56rem, 100%); margin-inline: auto; text-align: start; }
+
+.fs-faq__search {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.875rem;
+    border-radius: var(--decor-radius, var(--fs-radius-inner));
+    background: var(--fs-card-bg);
+    color: var(--fs-muted);
+}
+
+.fs-faq__search:focus-within { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; color: inherit; }
+.fs-faq__search :is(svg, i[data-icon]) { flex: none; width: 1.125rem; height: 1.125rem; }
+.fs-faq__search i[data-icon] { display: inline-flex; }
+.fs-faq__search i[data-icon] > svg { width: 100%; height: 100%; }
+.fs-faq__search input { flex: 1; min-width: 0; height: 2.75rem; padding: 0; border: 0; outline: 0; background: none; color: var(--text, inherit); font: inherit; }
+.fs-faq__search input::placeholder { color: var(--fs-muted); }
+.fs-faq__item[hidden] { display: none; }
+.fs-faq__none { margin: 0; padding: 1rem 0.25rem; color: var(--fs-muted); }
+
+.fs-faq__list { display: grid; gap: 0.375rem; counter-reset: fs-faq; }
+
+.fs-faq__item {
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background: var(--fs-card-bg);
+    counter-increment: fs-faq;
+    transition: background-color var(--duration-fast, 120ms) ease;
+}
+.fs-faq__item:not([open]):hover { background: var(--fs-card-hover); }
+
+.fs-faq__question {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.875rem;
+    padding: 1rem 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+}
+.fs-faq__question::before {
+    content: counter(fs-faq, decimal-leading-zero);
+    color: var(--fs-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+.fs-faq__item[open] .fs-faq__question::before { color: var(--accent); }
+.fs-faq__question:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; border-radius: inherit; }
+
+.fs-faq__question::-webkit-details-marker { display: none; }
+.fs-faq__mark { align-self: center; flex: none; width: 1.25rem; height: 1.25rem; color: var(--fs-muted); transition: transform var(--duration-200, 200ms) ease; }
+.fs-faq__item[open] .fs-faq__mark { transform: rotate(45deg); }
+/* The answer lines up with the question, past the number column. */
+.fs-faq__answer { box-sizing: border-box; max-width: 52rem; padding: 0 3rem 1.125rem calc(1.125rem + 1.25rem + 0.875rem); color: var(--fs-muted); line-height: 1.6; white-space: pre-line; }
+
+.fs-faq.fs-v-compact .fs-faq__list { gap: 2px; }
+.fs-faq.fs-v-compact .fs-faq__item { background: none; }
+.fs-faq.fs-v-compact .fs-faq__item:is([open], :hover) { background: var(--fs-card-bg); }
+.fs-faq.fs-v-compact .fs-faq__question { padding: 0.6875rem 0.875rem; font-size: 0.9375rem; }
+.fs-faq.fs-v-compact .fs-faq__answer { padding: 0 2.5rem 0.875rem calc(0.875rem + 1.25rem + 0.875rem); font-size: 0.9375rem; }
+
+@container (max-width: 26rem) {
+    .fs-faq__question { gap: 0.625rem; padding-inline: 0.875rem; }
+    .fs-faq__answer, .fs-faq.fs-v-compact .fs-faq__answer { padding-inline: calc(0.875rem + 1.25rem + 0.625rem) 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fs-feature-cards__card, .fs-feature-cards__img, .fs-socials__link, .fs-faq__mark, .fs-faq__item, .fs-calendar__row, .fs-arrows__btn { transition: none; }
+}
+
+.fs-calendar__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fs-calendar__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    border-radius: var(--decor-radius, var(--fs-radius));
+    background: var(--fs-card-bg);
+    text-align: start;
+    transition: background-color var(--duration-fast, 120ms) ease;
+}
+.fs-calendar__row:has(a.fs-calendar__title):hover { background: var(--fs-card-hover); }
+
+/* The nearest event leads the list. */
+.fs-calendar__row:first-child { grid-column: 1 / -1; padding-block: 0.625rem; }
+.fs-calendar__row:first-child .fs-calendar__title { font-size: 1.125rem; }
+.fs-calendar__row:first-child .fs-calendar__in:not(.is-running) { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+
+.fs-calendar__when {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 6rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--fs-radius-inner);
+    background: var(--fs-btn-soft);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.fs-calendar__day { color: var(--fs-muted); font-size: 0.8125rem; white-space: nowrap; }
+.fs-calendar__time { font-size: 1.0625rem; font-weight: 650; line-height: 1.2; }
+
+.fs-calendar__what { display: grid; gap: 0.125rem; min-width: 0; }
+.fs-calendar__row .fs-calendar__title { color: inherit; font-weight: 600; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
+/* The whole row is the link. */
+.fs-calendar__row { position: relative; }
+a.fs-calendar__title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+a.fs-calendar__title:focus-visible { outline: none; }
+a.fs-calendar__title:focus-visible::after { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; }
+.fs-calendar__meta { color: var(--fs-muted); font-size: 0.8125rem; }
+.fs-calendar__in {
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--fs-btn-soft);
+    color: var(--fs-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.fs-calendar__in.is-running { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+.fs-calendar__empty { margin: 0; padding: 1.5rem; border-radius: var(--decor-radius, var(--fs-radius)); background: var(--fs-card-bg); color: var(--fs-muted); }
+
+@container (max-width: 30rem) {
+    .fs-calendar__row { grid-template-columns: minmax(0, 1fr) auto; padding: 0.5rem 0.75rem 0.75rem 0.5rem; }
+    .fs-calendar__when { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; align-items: baseline; text-align: start; }
+    .fs-calendar__what { padding-inline-start: 0.25rem; }
+}
+
+.fs-feature-cards.fs-v-steps .fs-feature-cards__grid { counter-reset: fs-step; }
+.fs-feature-cards.fs-v-steps .fs-feature-cards__card { counter-increment: fs-step; }
+.fs-feature-cards.fs-v-steps .fs-feature-cards__icon { display: none; }
+.fs-feature-cards.fs-v-steps .fs-feature-cards__card-title { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+.fs-feature-cards.fs-v-steps .fs-feature-cards__card-title::before {
+    content: counter(fs-step, decimal-leading-zero);
+    color: var(--accent);
+    font-family: var(--fs-font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.fs-calendar__month-title { margin: 0 0 0.75rem; font-weight: 600; text-transform: capitalize; }
+.fs-calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.fs-calendar__weekday { padding: 0.25rem; color: var(--fs-muted); font-size: 0.75rem; text-align: center; text-transform: capitalize; }
+.fs-calendar__cell { display: flex; flex-direction: column; gap: 2px; min-height: 5.5rem; min-width: 0; padding: 0.375rem; border-radius: 0.375rem; background: var(--fs-btn-soft); }
+.fs-calendar__cell.is-out { opacity: 0.45; }
+.fs-calendar__cell.is-today .fs-calendar__date { color: var(--accent); font-weight: 700; }
+.fs-calendar__date { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--fs-muted); }
+.fs-calendar__chip { overflow: hidden; padding: 1px 0.375rem; border-radius: 0.25rem; background: color-mix(in srgb, var(--accent) 16%, transparent); color: inherit; font-size: 0.75rem; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; }
+.fs-calendar__chip.is-ended { opacity: 0.6; }
+.fs-calendar__more { color: var(--fs-muted); font-size: 0.75rem; }
+@media (max-width: 640px) {
+    .fs-calendar__cell { min-height: 3rem; padding: 0.25rem; }
+    .fs-calendar__chip { padding: 0; background: none; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--accent); font-size: 0; }
+}
+
+.fs-download__file { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem; border-radius: 0.75rem; background: var(--fs-btn-soft); }
+.fs-download__file > svg { width: 1.75rem; height: 1.75rem; color: var(--accent); }
+.fs-download__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.fs-download__size { color: var(--fs-muted); font-variant-numeric: tabular-nums; }
+.fs-download__empty { color: var(--fs-muted); }

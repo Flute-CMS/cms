@@ -1,0 +1,8 @@
+<div class="fs-cta-banner__inner {{accent_class}}" data-fs-slot="panel">
+  {{#has_head}}<header class="fs-head fs-cta-banner__head">
+    {{#eyebrow}}<p class="fs-head__eyebrow" data-fs-slot="eyebrow">{{eyebrow}}</p>{{/eyebrow}}
+    {{#title}}<h2 class="fs-head__title fs-cta-banner__title" data-fs-slot="title">{{title}}</h2>{{/title}}
+    {{#subtitle}}<p class="fs-head__subtitle fs-cta-banner__subtitle" data-fs-slot="text">{{subtitle}}</p>{{/subtitle}}
+  </header>{{/has_head}}
+  {{#has_cta}}<div class="fs-cta-banner__actions" data-fs-slot="actions"><a class="fs-cta-banner__cta" href="{{cta_url}}">{{cta_label}}</a></div>{{/has_cta}}
+</div>

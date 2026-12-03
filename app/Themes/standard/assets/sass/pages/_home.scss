@@ -31,7 +31,7 @@
 
 .splide__pagination li {
     display: inline-block;
-    line-height: 1;
+    line-height: var(--leading-none);
     list-style-type: none;
     margin: 0;
     pointer-events: auto
@@ -63,7 +63,7 @@
     list-style-type: none !important;
     margin: 0;
     height: 250px;
-    background-color: var(--transp-1);
+    background-color: var(--border);
     position: relative
 }
 
@@ -73,7 +73,7 @@
 
 .splide__spinner {
     animation: splide-loading 1s linear infinite;
-    border: 2px solid #999;
+    border: 2px solid var(--border-secondary);
     border-left-color: transparent;
     border-radius: 50%;
     bottom: 0;
@@ -153,7 +153,7 @@
 .splide__arrow {
     -ms-flex-align: center;
     align-items: center;
-    background: #ccc;
+    background: var(--default);
     border: 0;
     border-radius: 50%;
     cursor: pointer;
@@ -172,7 +172,7 @@
 }
 
 .splide__arrow svg {
-    fill: #000;
+    fill: var(--default-foreground);
     height: 1.2em;
     width: 1.2em
 }
@@ -186,7 +186,7 @@
 }
 
 .splide__arrow:focus-visible {
-    outline: 3px solid #0bf;
+    outline: 3px solid var(--focus);
     outline-offset: 3px
 }
 
@@ -203,7 +203,7 @@
 }
 
 .splide.is-focus-in .splide__arrow:focus {
-    outline: 3px solid #0bf;
+    outline: 3px solid var(--focus);
     outline-offset: 3px
 }
 
@@ -217,7 +217,7 @@
 }
 
 .splide__pagination__page {
-    background: #ccc;
+    background: var(--default);
     border: 0;
     border-radius: 50%;
     display: inline-block;
@@ -226,12 +226,12 @@
     opacity: .7;
     padding: 0;
     position: relative;
-    transition: transform .2s linear;
+    transition: transform var(--motion-duration-moderate) linear;
     width: 8px
 }
 
 .splide__pagination__page.is-active {
-    background: #fff;
+    background: var(--accent-foreground);
     transform: scale(1.4);
     z-index: 1
 }
@@ -242,17 +242,17 @@
 }
 
 .splide__pagination__page:focus-visible {
-    outline: 3px solid #0bf;
+    outline: 3px solid var(--focus);
     outline-offset: 3px
 }
 
 .splide.is-focus-in .splide__pagination__page:focus {
-    outline: 3px solid #0bf;
+    outline: 3px solid var(--focus);
     outline-offset: 3px
 }
 
 .splide__progress__bar {
-    background: #ccc;
+    background: var(--default);
     height: 3px
 }
 
@@ -266,31 +266,31 @@
 
 @supports(outline-offset:-3px) {
     .splide__slide:focus-visible {
-        outline: 3px solid #0bf;
+        outline: 3px solid var(--focus);
         outline-offset: -3px
     }
 }
 
 @media screen and (-ms-high-contrast:none) {
     .splide__slide:focus-visible {
-        border: 3px solid #0bf
+        border: 3px solid var(--focus)
     }
 }
 
 @supports(outline-offset:-3px) {
     .splide.is-focus-in .splide__slide:focus {
-        outline: 3px solid #0bf;
+        outline: 3px solid var(--focus);
         outline-offset: -3px
     }
 }
 
 @media screen and (-ms-high-contrast:none) {
     .splide.is-focus-in .splide__slide:focus {
-        border: 3px solid #0bf
+        border: 3px solid var(--focus)
     }
 
     .splide.is-focus-in .splide__track>.splide__list>.splide__slide:focus {
-        border-color: #0bf
+        border-color: var(--focus)
     }
 }
 
@@ -299,12 +299,12 @@
 }
 
 .splide__toggle:focus-visible {
-    outline: 3px solid #0bf;
+    outline: 3px solid var(--focus);
     outline-offset: 3px
 }
 
 .splide.is-focus-in .splide__toggle:focus {
-    outline: 3px solid #0bf;
+    outline: 3px solid var(--focus);
     outline-offset: 3px
 }
 
@@ -314,7 +314,7 @@
 }
 
 .splide__track--nav>.splide__list>.splide__slide.is-active {
-    border: 3px solid #000
+    border: 3px solid var(--foreground)
 }
 
 .splide__arrows--rtl .splide__arrow--prev {

@@ -1,0 +1,46 @@
+@layer components {
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    .breadcrumbs__link {
+      position: relative;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      padding-inline: calc(var(--spacing) * 0.5);
+      font-size: var(--text-sm);
+      line-height: calc(var(--spacing) * 5);
+      line-height: calc(var(--spacing) * 5);
+      font-weight: var(--font-weight-medium);
+      color: var(--muted);
+      text-decoration-line: none;
+      opacity: 100%;
+      &:hover, &[data-hovered="true"] {
+        text-decoration-line: underline;
+      }
+      &[data-current="true"] {
+        color: var(--link);
+        opacity: 100%;
+      }
+    }
+    .breadcrumbs__item {
+      display: flex;
+      min-width: 0;
+      max-width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--spacing) * 0.5);
+      padding-inline: calc(var(--spacing) * 0.5);
+    }
+    .breadcrumbs__separator {
+      flex: none;
+      width: calc(var(--spacing) * 3);
+      height: calc(var(--spacing) * 3);
+      color: var(--muted);
+      &:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+        rotate: 180deg;
+      }
+    }
+  }
+}

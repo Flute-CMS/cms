@@ -4,29 +4,18 @@ declare(strict_types = 1);
 
 namespace Flute\Core\ModulesManager\Actions\Concerns;
 
+use Flute\Core\Template\Template;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
 
 /**
- * Flushes compiled Symfony translation catalogues, translation discovery
- * caches and compiled asset caches so that newly installed/updated/removed
- * module translations and styles take effect immediately.
+ * Flushes translation and asset caches so module install, update or removal takes effect now. The action restarts
+ * the server workers after it, once everything is written (a resident worker keeps the module's old classes).
  */
 trait FlushesTranslationCache
 {
     protected function flushCompiledTranslations(): void
     {
-        $dir = storage_path('app/translations');
-
-        if (is_dir($dir)) {
-            $files = glob($dir . '/catalogue.*.php*');
-
-            if ($files) {
-                foreach ($files as $file) {
-                    @unlink($file);
-                }
-            }
-        }
-
         \Flute\Core\Cache\SWRQueue::flush();
 
         if (function_exists('cache_bump_epoch')) {
@@ -35,16 +24,12 @@ trait FlushesTranslationCache
 
         if (function_exists('cache')) {
             try {
-                $cache = cache();
-
-                $cache->deleteImmediately('translation.known_dirs.v2');
-                $cache->deleteImmediately('translation.core.files');
-
-                $availableLangs = (array) config('lang.available', []);
-                foreach ($availableLangs as $locale) {
-                    $cache->deleteImmediately('translation.core.files.' . $locale);
-                }
-            } catch (\Throwable) { // @mago-expect no-empty-catch-clause
+                $translationCache = new \Flute\Core\Modules\Translation\Services\TranslationCache(
+                    new \Flute\Core\Modules\Translation\Services\TranslationFilesystem(),
+                );
+                $translationCache->flushAll((array) config('lang.available', []));
+            } catch (\Throwable $e) {
+                logs()->warning($e);
             }
         }
 
@@ -61,21 +46,18 @@ trait FlushesTranslationCache
     {
         $filesystem = new Filesystem();
 
-        $dirs = [
-            public_path('assets/css/cache'),
-            public_path('assets/css/cache_stale'),
-            public_path('assets/js/cache'),
-            public_path('assets/js/cache_stale'),
-        ];
+        // Outdated, never deleted: pages already sent still name these files, and a 404 there is an unstyled site.
+        foreach (['assets/css/cache', 'assets/js/cache'] as $dir) {
+            if (!is_dir(public_path($dir))) {
+                continue;
+            }
 
-        foreach ($dirs as $dir) {
-            if (is_dir($dir)) {
-                $filesystem->remove($dir);
-                @mkdir($dir, 0o775, true);
+            foreach (Finder::create()->files()->in(public_path($dir))->ignoreUnreadableDirs() as $file) {
+                @touch($file->getPathname(), 1);
             }
         }
 
-        $viewFiles = glob(storage_path('app/views/*'));
+        $viewFiles = glob(Template::compiledDirectory() . '/*');
         if ($viewFiles) {
             $filesystem->remove($viewFiles);
         }

@@ -1,0 +1,125 @@
+<?php
+
+return [
+    'title' => 'Redirections',
+    'description' => 'Une page a été déplacée ou renommée ? Redirigez les visiteurs et les moteurs de recherche de l\'ancienne adresse vers la nouvelle.',
+    'fields' => [
+        'status_code' => [
+            'label' => 'Durée',
+            'temporary' => 'Temporaire',
+            'permanent' => 'Permanente',
+            'help' => 'Permanente indique aux moteurs de recherche que la page a définitivement déménagé et transmet son classement. Temporaire si vous prévoyez de revenir en arrière.',
+        ],
+        'conditions_toggle' => 'Uniquement dans certains cas (conditions)',
+        'from_url' => [
+            'label' => 'Ancienne adresse',
+            'placeholder' => '/ancienne-page',
+            'help' => 'Le chemin à rediriger, par ex. /ancienne-page. Après ?, un + représente un espace ; écrivez un signe plus sous la forme %2B.',
+        ],
+        'to_url' => [
+            'label' => 'Nouvelle adresse',
+            'placeholder' => '/nouvelle-page',
+            'help' => 'Un chemin sur ce site ou une adresse externe complète',
+        ],
+        'conditions' => [
+            'label' => 'Conditions',
+        ],
+        'condition_type' => [
+            'label' => 'Type',
+        ],
+        'condition_operator' => [
+            'label' => 'Opérateur',
+        ],
+        'condition_value' => [
+            'label' => 'Valeur',
+            'placeholder' => 'Valeur à comparer',
+        ],
+        'condition_name' => [
+            'label' => 'Nom',
+            'placeholder' => 'En-tête / cookie / paramètre',
+        ],
+    ],
+    'condition_types' => [
+        'ip' => 'Adresse IP',
+        'cookie' => 'Cookie',
+        'referer' => 'Référent',
+        'request_method' => 'Méthode HTTP',
+        'user_agent' => 'User agent',
+        'header' => 'En-tête HTTP',
+        'lang' => 'Langue',
+        'query' => 'Paramètre de requête',
+    ],
+    'operators' => [
+        'equals' => 'Égal à',
+        'not_equals' => 'Différent de',
+        'contains' => 'Contient',
+        'not_contains' => 'Ne contient pas',
+    ],
+    'conditions' => [
+        'help' => 'La redirection se déclenche lorsqu\'un groupe correspond. Chaque condition doit avoir une valeur.',
+        'empty' => 'Aucune condition, la redirection se déclenche donc toujours.',
+        'group_title' => 'Toutes ces conditions doivent correspondre',
+        'always' => 'Toujours',
+        'and' => 'et',
+        'or' => 'ou',
+        'groups' => ':count groupes',
+    ],
+    'buttons' => [
+        'add' => 'Ajouter une redirection',
+        'edit' => 'Modifier',
+        'delete' => 'Supprimer',
+        'add_condition_group' => 'Ajouter un groupe de conditions',
+        'add_condition' => 'Ajouter une condition',
+        'remove_condition' => 'Supprimer la condition',
+        'remove_group' => 'Supprimer le groupe',
+        'clear_cache' => 'Vider le cache',
+    ],
+    'messages' => [
+        'save_success' => 'Redirection enregistrée.',
+        'update_success' => 'Redirection mise à jour.',
+        'delete_success' => 'Redirection supprimée.',
+        'not_found' => 'Redirection introuvable.',
+        'cache_cleared' => 'Cache des redirections vidé.',
+        'from_url_required' => 'Saisissez l\'ancienne adresse.',
+        'to_url_required' => 'Saisissez la nouvelle adresse.',
+        'same_urls' => 'L\'ancienne et la nouvelle adresse ne peuvent pas être identiques.',
+        'condition_incomplete' => 'Renseignez la valeur de chaque condition ou supprimez les lignes inutilisées.',
+        'condition_value_invalid' => '«:value» n\'est pas une valeur valide pour «:type».',
+        'condition_contradiction' => '«:type» ne peut pas être à la fois «:first» et «:second» dans le même groupe.',
+    ],
+    'tabs' => [
+        'conditional' => 'Avec conditions',
+        'always' => 'Sans condition',
+        'issues' => 'À vérifier',
+    ],
+    'status' => [
+        'ok' => 'Actif',
+        'relative' => 'Chemin non absolu',
+        'relative_help' => 'L\'adresse est comparée littéralement : un chemin sans barre oblique initiale ne correspondra jamais.',
+        'self' => 'Pointe vers lui-même',
+        'self_help' => 'La source et la cible sont identiques, ce qui crée une boucle dans le navigateur.',
+        'duplicate' => 'Ne s\'exécute jamais',
+        'duplicate_help' => 'Une règle précédente sur la même adresse s\'applique sans condition, cette règle n\'est donc jamais atteinte.',
+        'loop' => 'Boucle de redirection',
+        'loop_help' => 'Suivre la cible ramène à cette adresse.',
+        'shadow' => 'Remplace une page',
+        'shadow_help' => 'Une page réelle existe à cette adresse ; la redirection la remplace pour les visites habituelles.',
+    ],
+    'empty' => [
+        'title' => 'Aucune redirection pour l\'instant',
+        'sub' => 'Page déplacée ou renommée ? Une redirection guide les visiteurs et les moteurs de recherche de l\'ancienne adresse vers la nouvelle.',
+        'docs' => 'Fonctionnement des redirections',
+    ],
+    'confirms' => [
+        'delete' => 'Voulez-vous vraiment supprimer cette redirection ? Cette action est irréversible.',
+    ],
+    'table' => [
+        'rule' => 'Règle',
+        'conditions' => 'Conditions',
+        'status' => 'Statut',
+    ],
+    'modal' => [
+        'create_title' => 'Créer une redirection',
+        'edit_title' => 'Modifier la redirection',
+    ],
+];

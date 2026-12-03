@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Traits;
 
 use BadMethodCallException;
@@ -8,32 +10,19 @@ use ReflectionFunction;
 
 trait MacroableTrait
 {
-    /**
-     * The registered string macros.
-     */
     protected static array $macros = [];
 
-    /**
-     * Register a custom macro.
-     *
-     * @param object|callable $macro
-     */
-    public static function macro(string $name, $macro): void
+    public static function macro(string $name, callable $macro): void
     {
         static::$macros[$name] = $macro;
     }
 
-    /**
-     * Checks if macro is registered.
-     */
     public static function hasMacro(string $name): bool
     {
         return isset(static::$macros[$name]);
     }
 
     /**
-     * Dynamically handle calls to the class.
-     *
      * @throws BadMethodCallException
      * @return mixed
      */
@@ -59,8 +48,6 @@ trait MacroableTrait
     }
 
     /**
-     * Dynamically handle static calls to the class.
-     *
      * @throws BadMethodCallException
      * @return mixed
      */

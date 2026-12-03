@@ -1,0 +1,152 @@
+{
+  "name": {
+    "ru": "Звания CS",
+    "en": "CS skill groups"
+  },
+  "style": "images",
+  "format": "webp",
+  "ranks": [
+    {
+      "key": "0",
+      "unranked": true,
+      "title": {
+        "ru": "Ранг истёк",
+        "en": "Rank expired"
+      }
+    },
+    {
+      "key": "00",
+      "unranked": true,
+      "title": {
+        "ru": "Без ранга",
+        "en": "Unranked"
+      }
+    },
+    {
+      "key": "1",
+      "title": {
+        "ru": "Серебро I",
+        "en": "Silver I"
+      }
+    },
+    {
+      "key": "2",
+      "title": {
+        "ru": "Серебро II",
+        "en": "Silver II"
+      }
+    },
+    {
+      "key": "3",
+      "title": {
+        "ru": "Серебро III",
+        "en": "Silver III"
+      }
+    },
+    {
+      "key": "4",
+      "title": {
+        "ru": "Серебро IV",
+        "en": "Silver IV"
+      }
+    },
+    {
+      "key": "5",
+      "title": {
+        "ru": "Серебро — элита",
+        "en": "Silver Elite"
+      }
+    },
+    {
+      "key": "6",
+      "title": {
+        "ru": "Серебро — великий магистр",
+        "en": "Silver Elite Master"
+      }
+    },
+    {
+      "key": "7",
+      "title": {
+        "ru": "Золотая звезда I",
+        "en": "Gold Nova I"
+      }
+    },
+    {
+      "key": "8",
+      "title": {
+        "ru": "Золотая звезда II",
+        "en": "Gold Nova II"
+      }
+    },
+    {
+      "key": "9",
+      "title": {
+        "ru": "Золотая звезда III",
+        "en": "Gold Nova III"
+      }
+    },
+    {
+      "key": "10",
+      "title": {
+        "ru": "Золотая звезда — магистр",
+        "en": "Gold Nova Master"
+      }
+    },
+    {
+      "key": "11",
+      "title": {
+        "ru": "Магистр-хранитель I",
+        "en": "Master Guardian I"
+      }
+    },
+    {
+      "key": "12",
+      "title": {
+        "ru": "Магистр-хранитель II",
+        "en": "Master Guardian II"
+      }
+    },
+    {
+      "key": "13",
+      "title": {
+        "ru": "Магистр-хранитель — элита",
+        "en": "Master Guardian Elite"
+      }
+    },
+    {
+      "key": "14",
+      "title": {
+        "ru": "Заслуженный магистр-хранитель",
+        "en": "Distinguished Master Guardian"
+      }
+    },
+    {
+      "key": "15",
+      "title": {
+        "ru": "Легендарный беркут",
+        "en": "Legendary Eagle"
+      }
+    },
+    {
+      "key": "16",
+      "title": {
+        "ru": "Легендарный беркут-магистр",
+        "en": "Legendary Eagle Master"
+      }
+    },
+    {
+      "key": "17",
+      "title": {
+        "ru": "Великий магистр высшего ранга",
+        "en": "Supreme Master First Class"
+      }
+    },
+    {
+      "key": "18",
+      "title": {
+        "ru": "Всемирная элита",
+        "en": "The Global Elite"
+      }
+    }
+  ]
+}

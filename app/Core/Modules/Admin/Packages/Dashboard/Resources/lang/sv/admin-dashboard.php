@@ -86,10 +86,69 @@ return [
         'daily_revenue' => 'Daglig intäkt',
         'daily_payments' => 'Antal betalningar',
     ],
+    'widgets' => [
+        'recent_users' => 'Senaste registreringarna',
+        'no_recent_users' => 'Inga registrerade användare ännu',
+        'system_info' => 'Systeminformation',
+    ],
     'tabs' => [
         'main' => 'Grundläggande information',
         'activity' => 'Aktivitet',
         'payments' => 'Betalningar',
+    ],
+    'attention' => [
+        'domain_moved' => 'The site\'s domain on the platform is now :domain. Change the site address in settings and paid modules will download again. Until :date they keep working as before.',
+        'domain_mismatch' => 'The site runs on :host, but the platform lists the domain :domain. Check the site address in settings or the domain in your account.',
+        'errors' => ':count olöst fel på webbplatsen|:count olösta fel på webbplatsen',
+        'servers_offline' => ':count server svarar inte|:count servrar svarar inte',
+        'chargebacks' => ':count öppen chargeback, köparen kan inte spendera|:count öppna chargebacks, köparna kan inte spendera',
+        'updates' => ':count uppdatering tillgänglig|:count uppdateringar tillgängliga',
+        'debug' => 'Felsökningsläget är på. Stäng av det på en live-webbplats',
+        'cron' => 'Bakgrundsjobb har inte körts på över 5 minuter',
+        'performance' => ':count hastighetsförbättring rekommenderas|:count hastighetsförbättringar rekommenderas',
+        'permissions' => 'Webbplatsen kan inte skriva till :count mapp|Webbplatsen kan inte skriva till :count mappar',
+        'disk' => 'Lågt diskutrymme: :count MB ledigt. Rensa cachen',
+        'translations' => ':count text väntar på översättning|:count texter väntar på översättning',
+        'payment_events' => ':count betalningsavisering bearbetades inte|:count betalningsaviseringar bearbetades inte',
+    ],
+    'onboarding' => [
+        'next' => 'Nästa',
+        'prev' => 'Tillbaka',
+        'finish' => 'Uppfattat!',
+        'welcome' => [
+            'title' => 'Välkommen till Flute!',
+            'text' => 'Låt oss ta en snabb rundtur i adminpanelen så att du vet var allt finns.',
+        ],
+        'sidebar' => [
+            'title' => 'Navigering',
+            'text' => 'Sidofältet är din huvudnavigering. Alla sektioner (servrar, moduler, teman, användare) finns här.',
+        ],
+        'search' => [
+            'title' => 'Snabbsök',
+            'text' => 'Tryck på <kbd>Ctrl+K</kbd> för att direkt söka bland inställningar, sidor och moduler.',
+        ],
+        'settings' => [
+            'title' => 'Inställningar',
+            'text' => 'Webbplatsnamn, e-post, inloggningsleverantörer, språk: alla allmänna inställningar är samlade här.',
+        ],
+        'servers' => [
+            'title' => 'Servrar',
+            'text' => 'Anslut spelservrar för onlinemonitorering, statistik och hantering.',
+        ],
+        'marketplace' => [
+            'title' => 'Marknadsplats',
+            'text' => 'Installera moduler och teman från marknadsplatsen med ett klick och lägg till funktioner utan kod.',
+        ],
+        'checklist' => [
+            'title' => 'Checklista för installation',
+            'text' => 'Följ den här checklistan för att slutföra den initiala konfigurationen. Punkterna blir gröna när de är klara.',
+        ],
+        'done' => [
+            'title' => 'Allt är klart!',
+            'text' => 'Börja med checklistan på instrumentpanelen och utforska i din egen takt. Du hittar alltid hjälp i dokumentationen.',
+        ],
+        'restart' => 'Ta en rundtur',
+        'restart_success' => 'Rundturen startar nästa gång sidan laddas',
     ],
     'ioncube' => [
         'perf_title' => 'Gör detta för att kraftigt öka prestandan',
@@ -108,5 +167,20 @@ return [
         'step3_title' => 'Lägg till i php.ini',
         'step4_title' => 'Starta om PHP',
         'step5_title' => 'Verifiera',
+    ],
+    'analytics' => [
+        'title' => 'Analys',
+        'description' => 'Försäljning, spelare och servrar under en period, med jämförelse och export till ett kalkylark.',
+        'aggregate' => [
+            'sum' => 'Totalt för perioden',
+            'avg' => 'Genomsnitt för perioden',
+            'max' => 'Topp för perioden',
+        ],
+        'all' => 'All analys',
+        'previous' => 'Föregående period',
+        'compare' => 'Jämför med föregående period',
+        'export' => 'Ladda ner CSV',
+        'empty_title' => 'Inga diagram ännu',
+        'empty_text' => 'Diagram över de sektioner du har åtkomst till visas här.',
     ],
 ];

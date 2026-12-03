@@ -1,39 +1,169 @@
 <?php
 
 return [
-    // General
     'placeholder' => 'Pesquisar...',
+    'try_different' => 'Tente um termo de pesquisa diferente',
+    'no_results_for' => 'Nada encontrado para “:query”',
+    'scope_empty' => 'Ainda não há nada aqui',
+    'category_other' => 'Outros',
+    'hint_nav' => 'Navegar',
+    'hint_open' => 'Abrir',
+    'hint_close' => 'Fechar',
+    'suggestions' => 'Sugerido',
+    'recent' => 'Recente',
+    'scopes' => 'Pesquisar em',
+    'scope' => [
+        'players' => 'Jogadores: nome, SteamID, e-mail',
+        'actions' => 'Ações',
+        'navigation' => 'Ecrãs e definições',
+        'invoices' => 'Faturas por número',
+    ],
+    'user_roles' => 'Cargos',
+    'invoice_title' => 'Fatura n.º :id',
+    'meta' => [
+        'status' => 'Estado',
+        'balance' => 'Saldo',
+        'last_seen' => 'Visto pela última vez',
+        'disabled' => 'Desativado',
+        'paid' => 'Pago',
+        'unpaid' => 'Não pago',
+        'module_active' => 'Ativo',
+        'module_inactive' => 'Desativado',
+    ],
+    'category_actions' => 'Ações',
+    'category_navigation' => 'Navegação',
+    'category_players' => 'Jogadores',
+    'category_pages' => 'Páginas',
+    'category_servers' => 'Servidores',
+    'category_settings' => 'Configurações',
+    'category_invoices' => 'Faturas',
+    'category_roles' => 'Cargos',
+    'category_modules' => 'Módulos',
+    'nav' => [
+        'pages' => 'página regras documentos termos',
+        'structure' => 'menu cabeçalho rodapé links navegação redes sociais',
+        'announcements' => 'anúncio banner popup wipe promoção',
+        'stickers' => 'autocolantes pacote de autocolantes reações emoji telegram',
+        'translations' => 'tradução idioma textos localização',
+        'players' => 'jogador utilizador banimento saldo conta',
+        'roles' => 'cargo permissões acesso moderador admin staff vip',
+        'servers' => 'servidor plugin entrega rcon alojamento painel token',
+        'inbox' => 'denúncias recursos tickets moderação pedidos',
+        'payments' => 'pagamentos pagar moeda taxa gateway fornecedor doar',
+        'sales' => 'pagamentos faturas compras receita reembolso doações',
+        'promo_codes' => 'promo cupão bónus carregamento',
+        'avatar_frames' => 'molduras efeitos alcunhas pacotes',
+        'extensions' => 'módulo plugin tema template marketplace extensão',
+        'settings' => 'nome logótipo endereço idioma mail smtp captcha registo',
+        'socials' => 'iniciar sessão entrar autenticação steam discord telegram google',
+        'studio' => 'estúdio design aspeto aparência tema cores editor do site',
+        'bots' => 'bot bots telegram discord comandos botfather token',
+        'notifications' => 'notificação e-mails transmissão template mail sino',
+        'diagnostics' => 'erro falha registos avariado',
+        'scheduler' => 'cron agendamento tarefas em segundo plano',
+        'backups' => 'cópia de segurança restaurar reverter copiar',
+        'update' => 'atualização versão upgrade',
+        'journal' => 'diário histórico auditoria quem alterou',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'Adicionar um servidor',
+            'keywords' => 'novo servidor criar jogo adicionar',
+        ],
+        'server_import' => [
+            'title' => 'Importar servidores de um painel de alojamento',
+            'keywords' => 'importar painel pterodactyl alojamento servidores',
+        ],
+        'gateway_add' => [
+            'title' => 'Ligar um fornecedor de pagamentos',
+            'keywords' => 'gateway de pagamento fornecedor adicionar dinheiro doar',
+        ],
+        'balance_give' => [
+            'title' => 'Atribuir saldo…',
+            'keywords' => 'saldo dinheiro crédito carregamento adicionar fundos',
+        ],
+        'role_assign' => [
+            'title' => 'Atribuir um cargo…',
+            'keywords' => 'cargo atribuir conceder jogador vip admin',
+        ],
+        'player_ban' => [
+            'title' => 'Bloquear um jogador…',
+            'keywords' => 'banir bloquear jogador utilizador',
+        ],
+        'role_create' => [
+            'title' => 'Criar um cargo',
+            'keywords' => 'novo cargo grupo permissões',
+        ],
+        'page_create' => [
+            'title' => 'Criar uma página',
+            'keywords' => 'nova página conteúdo do site',
+        ],
+        'announcement_create' => [
+            'title' => 'Criar um anúncio',
+            'keywords' => 'anúncio banner aviso',
+        ],
+        'promo_create' => [
+            'title' => 'Criar um código promocional',
+            'keywords' => 'código promocional desconto cupão novo',
+        ],
+        'broadcast' => [
+            'title' => 'Enviar uma notificação a todos',
+            'keywords' => 'difundir notificar anúncio mensagem',
+        ],
+        'module_install' => [
+            'title' => 'Instalar um módulo',
+            'keywords' => 'módulo extensão marketplace plugin instalar',
+        ],
+        'cache_clear' => [
+            'title' => 'Limpar a cache',
+            'keywords' => 'cache limpar repor',
+        ],
+        'login_provider' => [
+            'title' => 'Configurar início de sessão (Steam, Discord…)',
+            'keywords' => 'início de sessão steam discord telegram social autenticação entrar',
+        ],
+        'theme_toggle' => [
+            'title' => 'Alternar tema',
+            'keywords' => 'tema escuro claro modo noturno aparência',
+        ],
+        'theme_dark' => [
+            'title' => 'Tema escuro',
+            'keywords' => 'tema escuro noturno',
+        ],
+        'theme_light' => [
+            'title' => 'Tema claro',
+            'keywords' => 'tema claro diurno',
+        ],
+        'ai_open' => [
+            'title' => 'Abrir o Flute AI',
+            'keywords' => 'ia assistente chat ajudante',
+        ],
+        'site_open' => [
+            'title' => 'Abrir o site',
+            'keywords' => 'site frontend início visitar',
+        ],
+        'width_toggle' => [
+            'title' => 'Alternar largura do conteúdo',
+            'keywords' => 'largura amplo contentor estreito',
+        ],
+        'motion_toggle' => [
+            'title' => 'Alternar movimento reduzido',
+            'keywords' => 'animações movimento desempenho transições',
+        ],
+    ],
     'search_input' => 'Campo de pesquisa',
-
-    // Quick actions
     'quick_actions' => 'Ações rápidas',
     'tip_users' => 'Pesquisar usuários',
     'tip_settings' => 'Ir para configurações',
     'tip_pages' => 'Pesquisar páginas',
     'tip_servers' => 'Pesquisar servidores',
-
-    // Hints
     'hint_navigate' => 'Navegar',
     'hint_select' => 'Selecionar',
     'hint_commands' => 'Comandos',
-
-    // Commands
     'available_commands' => 'Comandos disponíveis',
     'no_commands' => 'Nenhum comando encontrado',
-
-    // Results
     'no_results' => 'Nada encontrado',
-    'try_different' => 'Tente um termo de pesquisa diferente',
-    'category_other' => 'Outros',
-
-    // Categories
-    'category_navigation' => 'Navegação',
     'category_users' => 'Usuários',
-    'category_pages' => 'Páginas',
-    'category_servers' => 'Servidores',
-    'category_settings' => 'Configurações',
-
-    // Commands descriptions
     'search_users' => 'Pesquisar usuários',
     'settings' => 'Configurações',
     'help' => 'Ajuda',

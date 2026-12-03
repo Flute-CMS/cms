@@ -45,8 +45,8 @@
                 height: $checkbox-size;
 
                 box-shadow: inset 0 0 0 1px var(--transp-5);
-                border-radius: 6px;
-                @include transition(all);
+                border-radius: var(--fui-radius-xs);
+                transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 
                 :root[data-theme=light] & {
                     background-color: #ffffff;
@@ -65,7 +65,7 @@
                 border-bottom: 1px solid transparent;
                 transform: translateY(-55%) rotate(45deg);
 
-                @include transition(all);
+                transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
             }
 
             a {
@@ -115,5 +115,14 @@
                 opacity: .5;
             }
         }
+    }
+}
+
+// Padding, not min-height: the label is inline-block and the box is centred
+// on it with translateY(-50%).
+@media (hover: none) {
+    .checkbox__field + label {
+        padding-top: 11px;
+        padding-bottom: 11px;
     }
 }

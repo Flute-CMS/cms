@@ -17,20 +17,20 @@
     <div class="d-flex justify-content-end ms-auto gap-2">
         @if ($exportable ?? false)
             <button type="button" class="btn btn-outline-primary" data-dropdown-open="export-{{ $tableId }}">
-                <x-icon path="ph.regular.export" />
+                <x-icon path="sl.linear.export" />
                 <span>{{ __('admin.export.title') }}</span>
-                <x-icon path="ph.regular.caret-down" class="ms-1" />
+                <x-icon path="sl.linear.alt-arrow-down" class="ms-1" />
             </button>
             <div data-dropdown="export-{{ $tableId }}">
                 <div>
                     <a href="{{ url()->withGet()->addParams(['export' => 'csv', 'table' => $tableId])->get() }}"
-                       class="dropdown-item">
-                        <x-icon path="ph.regular.file-csv" />
+                       class="dropdown-item" hx-boost="false" download>
+                        <x-icon path="sl.linear.file-text" />
                         {{ __('admin.export.csv') }}
                     </a>
                     <a href="{{ url()->withGet()->addParams(['export' => 'excel', 'table' => $tableId])->get() }}"
-                       class="dropdown-item">
-                        <x-icon path="ph.regular.file-xls" />
+                       class="dropdown-item" hx-boost="false" download>
+                        <x-icon path="sl.linear.file-text" />
                         {{ __('admin.export.excel') }}
                     </a>
                 </div>
@@ -63,7 +63,7 @@
                 aria-label="{{ __('admin.bulk.clear_selection') }}"
                 data-tooltip="{{ __('admin.bulk.clear_selection') }}"
                 data-table-id="{{ $tableId ?? '' }}">
-                <x-icon path="ph.regular.x" />
+                <x-icon path="sl.linear.close-circle" />
             </button>
         </div>
     </div>
@@ -104,15 +104,16 @@
                                     </div>
                                 @endisset
                                 <h3 class="table-empty-state__title">
-                                    {!! $textNotFound !!}
+                                    {{ $textNotFound }}
                                 </h3>
                                 @if (!empty($subNotFound))
                                     <p class="table-empty-state__sub">
-                                        {!! $subNotFound !!}
+                                        {{ $subNotFound }}
                                     </p>
                                 @endif
                                 @if ($buttonNotFound)
                                     <div class="mt-2">
+                                        {{-- Action::__toString() renders server-built markup; text/sub are plain strings and stay escaped. --}}
                                         {!! $buttonNotFound !!}
                                     </div>
                                 @endif

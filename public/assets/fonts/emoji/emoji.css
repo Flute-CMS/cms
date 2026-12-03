@@ -1,0 +1,10 @@
+/* Twemoji 15 (COLRv0, renders in every engine): one emoji look on every OS. The range leaves out
+   digits, #, *, ©, ®, ™ and arrows, which stay plain text unless written as emoji sequences. */
+@font-face {
+    font-family: 'Flute Emoji';
+    font-style: normal;
+    font-display: swap;
+    src: url('twemoji.woff2') format('woff2');
+    unicode-range: U+200D, U+20E3, U+FE0F, U+231A-231B, U+23E9-23FA, U+2600-27BF, U+2934-2935, U+2B05-2B55,
+        U+3030, U+303D, U+3297, U+3299, U+1F000-1FAFF, U+E0020-E007F;
+}

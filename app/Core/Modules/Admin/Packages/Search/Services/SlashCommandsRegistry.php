@@ -1,20 +1,24 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Search\Services;
+
+use InvalidArgumentException;
 
 class SlashCommandsRegistry
 {
     private static array $commands = [];
 
     /**
-     * Register a slash command
-     *
      * @param string $command Command without the leading slash (e.g. 'user')
      * @param string $description Description of the command
      * @param string $icon Icon path
      */
     public static function register(string $command, string $description, string $icon = ''): void
     {
+        $command = self::normalizeCommand($command);
+
         self::$commands[$command] = [
             'command' => '/' . $command,
             'description' => $description,
@@ -22,21 +26,36 @@ class SlashCommandsRegistry
         ];
     }
 
-    /**
-     * Get all registered commands
-     */
     public static function all(): array
     {
         return array_values(self::$commands);
     }
 
-    /**
-     * Get a specific command
-     *
-     * @param string $command Command without the leading slash
-     */
+    public static function has(string $command): bool
+    {
+        return self::get($command) !== null;
+    }
+
     public static function get(string $command): ?array
     {
+        $command = self::normalizeCommand($command);
+
         return self::$commands[$command] ?? null;
+    }
+
+    public static function clear(): void
+    {
+        self::$commands = [];
+    }
+
+    private static function normalizeCommand(string $command): string
+    {
+        $command = ltrim(trim($command), '/');
+
+        if ($command === '') {
+            throw new InvalidArgumentException('Slash command name cannot be empty.');
+        }
+
+        return $command;
     }
 }

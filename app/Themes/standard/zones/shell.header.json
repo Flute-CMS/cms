@@ -1,0 +1,17 @@
+{
+    "version": 3,
+    "sections": [
+        {"id": "hd-logo", "type": "shell.logo", "variant": "default", "settings": {"region": "start", "show": "header.layout=top"}},
+        {"id": "hd-logo-widgets", "type": "shell.widgets", "variant": "default", "settings": {"slot": "logo", "region": "start", "show": "header.layout=top"}},
+        {"id": "hd-strip", "type": "shell.logo", "variant": "strip", "settings": {"region": "start", "show": "header.layout=side"}},
+        {"id": "hd-crumbs", "type": "shell.crumbs", "variant": "default", "settings": {"region": "start", "show": "header.layout=side"}},
+        {"id": "hd-strip-widgets", "type": "shell.widgets", "variant": "default", "settings": {"slot": "logo-bare", "region": "start", "show": "header.layout=side"}},
+        {"id": "hd-menu", "type": "shell.nav-menu", "variant": "default", "settings": {"region": "center", "show": "header.layout=top"}},
+        {"id": "hd-widgets", "type": "shell.widgets", "variant": "default", "settings": {"slot": "actions", "region": "end"}},
+        {"id": "hd-topup-guest", "type": "shell.balance", "variant": "guest", "settings": {"region": "end"}},
+        {"id": "hd-lang", "type": "shell.language", "variant": "default", "settings": {"placement": "bottom-end", "region": "end"}},
+        {"id": "hd-wallet", "type": "shell.balance", "variant": "default", "settings": {"region": "end"}},
+        {"id": "hd-bell", "type": "shell.notifications", "variant": "default", "settings": {"region": "end"}},
+        {"id": "hd-profile", "type": "shell.profile", "variant": "default", "settings": {"region": "end"}}
+    ]
+}

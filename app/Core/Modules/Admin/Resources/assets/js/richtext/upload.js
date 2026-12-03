@@ -1,82 +1,71 @@
+// @ts-check
 window.FluteRichText = window.FluteRichText || {};
 
-window.FluteRichText.ImageUploader = class {
-    setup(editor, wrapper, uploadUrl) {
+/**
+ * Images go through the media library; without it (outside the admin shell) the button asks for a URL.
+ */
+/** @type {FluteRtNs} */ (window.FluteRichText).ImageUploader = class {
+    /** @param {FluteRtEditor} editor */
+    setup(editor) {
         editor.view.dom.addEventListener('paste', (e) => {
-            if (e.clipboardData?.items) {
-                for (const item of e.clipboardData.items) {
-                    if (item.type.startsWith('image/')) {
-                        const file = item.getAsFile();
-                        if (file) {
-                            e.preventDefault();
-                            this.upload(file, editor, uploadUrl);
-                        }
-                        return;
-                    }
+            for (const item of e.clipboardData?.items || []) {
+                if (item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    if (file && this.upload(file, editor)) e.preventDefault();
+                    return;
                 }
             }
         });
 
         editor.view.dom.addEventListener('drop', (e) => {
             const file = e.dataTransfer?.files[0];
-            if (file?.type.startsWith('image/')) {
-                e.preventDefault();
-                this.upload(file, editor, uploadUrl);
-            }
+            if (file?.type.startsWith('image/') && this.upload(file, editor)) e.preventDefault();
         });
     }
 
-    trigger(editor, toolbar, uploadUrl) {
-        const input = toolbar.querySelector('.tiptap-file-input');
-        if (!input) {
-            const url = prompt('Image URL:');
-            if (url?.trim())
-                editor
-                    .chain()
-                    .focus()
-                    .setImage({ src: url.trim() })
-                    .run();
+    /** @param {FluteRtEditor} editor */
+    trigger(editor) {
+        if (window.FluteMediaLibrary) {
+            window.FluteMediaLibrary.pick({}).then((item) => {
+                if (item) editor.chain().focus().setImage({ src: item.url, alt: item.alt || '' }).run();
+            });
             return;
         }
-        input.onchange = (e) => {
-            const file = e.target.files[0];
-            if (file) this.upload(file, editor, uploadUrl);
-            input.value = '';
-        };
-        input.click();
+        const url = prompt('Image URL:');
+        if (url?.trim()) editor.chain().focus().setImage({ src: url.trim() }).run();
     }
 
-    upload(file, editor, uploadUrl) {
+    /**
+     * @param {File} file
+     * @param {FluteRtEditor} editor
+     * @returns {boolean} whether the library took the file
+     */
+    upload(file, editor) {
+        const M = window.__fluteMedia;
+        if (!M) return false;
+        const problem = M.validate(file, M.acceptList());
+        if (problem) {
+            window.ToastKit?.show({ message: problem, type: 'error' });
+            return true;
+        }
+
         const wrapper = editor.view.dom.closest('.tiptap-editor');
         const overlay = document.createElement('div');
         overlay.className = 'tiptap-upload-overlay';
-        overlay.innerHTML =
-            '<div class="upload-spinner"></div><span>Uploading...</span>';
+        const spinner = document.createElement('div');
+        spinner.className = 'upload-spinner';
+        const label = document.createElement('span');
+        label.textContent = M.t('uploading') + '…';
+        overlay.append(spinner, label);
         wrapper?.appendChild(overlay);
 
-        const form = new FormData();
-        form.append('image', file);
-        const csrf = document.querySelector(
-            'meta[name="csrf-token"]',
-        )?.content;
-        if (csrf) form.append('flute_csrf_token', csrf);
-
-        fetch(uploadUrl, {
-            method: 'POST',
-            body: form,
-            credentials: 'same-origin',
-        })
-            .then((r) => r.json())
-            .then((data) => {
-                overlay?.remove();
-                if (data.success && data.url) {
-                    editor
-                        .chain()
-                        .focus()
-                        .setImage({ src: data.url, alt: file.name })
-                        .run();
-                }
+        M.api
+            .upload(file, M.acceptList())
+            .then((/** @type {{ url: string, alt?: string }} */ item) => {
+                editor.chain().focus().setImage({ src: item.url, alt: item.alt || '' }).run();
             })
-            .catch(() => overlay?.remove());
+            .catch((/** @type {Error} */ err) => window.ToastKit?.show({ message: err.message, type: 'error' }))
+            .finally(() => overlay.remove());
+        return true;
     }
 };

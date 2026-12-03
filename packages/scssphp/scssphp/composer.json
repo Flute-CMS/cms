@@ -1,0 +1,43 @@
+{
+    "name": "scssphp/scssphp",
+    "version": "2.1.0",
+    "type": "library",
+    "description": "scssphp is a compiler for SCSS written in PHP.",
+    "keywords": ["css", "stylesheet", "scss", "sass", "less"],
+    "homepage": "https://scssphp.github.io/scssphp/",
+    "license": [
+        "MIT"
+    ],
+    "authors": [
+        {
+            "name": "Anthon Pang",
+            "email": "apang@softwaredevelopment.ca",
+            "homepage": "https://github.com/robocoder"
+        },
+        {
+            "name": "Cédric Morin",
+            "email": "cedric@yterium.com",
+            "homepage": "https://github.com/Cerdic"
+        }
+    ],
+    "autoload": {
+        "psr-4": { "ScssPhp\\ScssPhp\\": "src/" }
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-ctype": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "league/uri": "^7.6",
+        "league/uri-interfaces": "^7.6",
+        "scssphp/source-span": "^1.1",
+        "symfony/filesystem": "^5.4 || ^6.0 || ^7.0 || ^8.0"
+    },
+    "extra": {
+        "flute-fork": {
+            "upstream": "https://github.com/scssphp/scssphp",
+            "base": "v2.1.0",
+            "commit": "d8450c2baf5fb07d00374999d0ea51276974d1b6"
+        }
+    }
+}

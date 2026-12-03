@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services;
 
+use Flute\Core\Http\CspNonce;
 use Flute\Core\Modules\Page\Widgets\ActivePromoCodesWidget;
 use Flute\Core\Modules\Page\Widgets\ContentWidget;
 use Flute\Core\Modules\Page\Widgets\Contracts\WidgetInterface;
@@ -26,8 +29,6 @@ class WidgetManager
     protected ContainerInterface $container;
 
     /**
-     * Constructor method.
-     *
      * @param ContainerInterface $container The DI container.
      */
     public function __construct(ContainerInterface $container)
@@ -35,16 +36,17 @@ class WidgetManager
         $this->container = $container;
     }
 
-    /**
-     * Registers a widget class by name.
-     */
     public function registerWidget(string $name, string $class): void
     {
+        if ($name === '' || $name !== trim($name) || !preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/', $name)) {
+            throw new InvalidArgumentException("Widget name '{$name}' is invalid.");
+        }
+
         if (!class_exists($class)) {
             throw new InvalidArgumentException("Class {$class} does not exist.");
         }
 
-        if (!in_array(WidgetInterface::class, class_implements($class ?? []))) {
+        if (!in_array(WidgetInterface::class, class_implements($class))) {
             throw new InvalidArgumentException("Class {$class} must implement WidgetInterface.");
         }
 
@@ -71,7 +73,7 @@ class WidgetManager
     }
 
     /**
-     * Returns all registered widgets as name->instance.
+     * @return array<string, WidgetInterface>
      */
     public function getWidgets(): array
     {
@@ -88,7 +90,10 @@ class WidgetManager
             try {
                 $instance = $this->container->get($class);
 
-                if (method_exists($instance, 'isVisible') && !$instance->isVisible()) {
+                if (
+                    !$instance instanceof WidgetInterface
+                    || method_exists($instance, 'isVisible') && !$instance->isVisible()
+                ) {
                     continue;
                 }
 
@@ -109,9 +114,6 @@ class WidgetManager
         return $instances;
     }
 
-    /**
-     * Returns a single widget instance by name.
-     */
     public function getWidget(string $name): ?WidgetInterface
     {
         if (!isset($this->widgets[$name])) {
@@ -139,9 +141,6 @@ class WidgetManager
         }
     }
 
-    /**
-     * Registers default widgets.
-     */
     public function registerDefaultWidgets(): void
     {
         $this->registerWidget('UsersNew', UsersNewWidget::class);
@@ -156,9 +155,6 @@ class WidgetManager
         $this->registerWidget('Content', ContentWidget::class);
     }
 
-    /**
-     * Returns widgets grouped by their categories.
-     */
     public function getWidgetsByCategory(): array
     {
         $categories = [];
@@ -171,5 +167,38 @@ class WidgetManager
         }
 
         return $categories;
+    }
+
+    /** The widget's markup, kept for its cache time; the CSP nonce it used travels with the kept copy. */
+    public function renderCached(WidgetInterface $widget, string $widgetName, array $settings): ?string
+    {
+        $cacheTime = method_exists($widget, 'getCacheTime') ? $widget->getCacheTime() : 0;
+
+        if ($cacheTime > 0) {
+            $cacheKey =
+                'widget.markup.' . $widgetName . '.' . app()->getLang() . '.' . md5((string) json_encode($settings));
+
+            $kept = cache()->callback(
+                $cacheKey,
+                static function () use ($widget, $widgetName, $settings): array {
+                    $startTime = microtime(true);
+                    $html = $widget->render($settings);
+                    WidgetRenderTiming::add($widgetName, microtime(true) - $startTime);
+
+                    return ['html' => $html, 'nonce' => CspNonce::used()];
+                },
+                $cacheTime,
+            );
+
+            return is_array($kept) && is_string($kept['html'] ?? null)
+                ? CspNonce::carry($kept['html'], is_string($kept['nonce'] ?? null) ? $kept['nonce'] : null)
+                : null;
+        }
+
+        $startTime = microtime(true);
+        $html = $widget->render($settings);
+        WidgetRenderTiming::add($widgetName, microtime(true) - $startTime);
+
+        return $html;
     }
 }

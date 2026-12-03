@@ -1,0 +1,90 @@
+{
+    "key": "flute.neutral",
+    "version": "1.0.0",
+    "label": "studio.presets.neutral.label",
+    "meta": {
+        "description": "studio.presets.neutral.description",
+        "group": "product"
+    },
+    "values": {
+        "background": {
+            "light": "#fafafb",
+            "dark": "#0e0f10"
+        },
+        "foreground": {
+            "light": "#1f2124",
+            "dark": "#f2f3f4"
+        },
+        "surface": {
+            "light": "#ffffff",
+            "dark": "#151618"
+        },
+        "surface.secondary": {
+            "light": "#f1f2f3",
+            "dark": "#1a1b1d"
+        },
+        "muted": {
+            "light": "#62656b",
+            "dark": "#a5a8ad"
+        },
+        "border": {
+            "light": "#e0e2e5",
+            "dark": "#26272a"
+        },
+        "separator": {
+            "light": "#ecedef",
+            "dark": "#1e1f22"
+        },
+        "accent": {
+            "light": "#f2621a",
+            "dark": "#fb691e"
+        },
+        "accent.foreground": "#17181a",
+        "success": {
+            "light": "#15843d",
+            "dark": "#3cbb72"
+        },
+        "success.foreground": {
+            "light": "#ffffff",
+            "dark": "#1f1f1e"
+        },
+        "warning": {
+            "light": "#ef720d",
+            "dark": "#f68f3c"
+        },
+        "warning.foreground": "#17181a",
+        "danger": {
+            "light": "#d8343a",
+            "dark": "#ee5c61"
+        },
+        "danger.foreground": {
+            "light": "#ffffff",
+            "dark": "#1f1f1e"
+        },
+        "background.type": "solid",
+        "background.gradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+                {
+                    "color": "var(--background)",
+                    "pos": 0
+                },
+                {
+                    "color": "var(--surface)",
+                    "pos": 100
+                }
+            ]
+        },
+        "radius.scale": "m",
+        "density": "normal",
+        "surface.style": "flat",
+        "shape": "rounded",
+        "elevation": "soft",
+        "font.body": "'Geist', system-ui, sans-serif",
+        "font.display": "'Geist', system-ui, sans-serif",
+        "type.scale": "normal",
+        "motion": "subtle",
+        "motion.speed": "normal"
+    }
+}

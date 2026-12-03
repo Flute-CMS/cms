@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Contracts;
 
 use Flute\Core\Support\FluteRequest;
@@ -26,6 +28,8 @@ interface RouterInterface
 
     public function getRoutes(): RouteCollection;
 
+    public function hasNamedRoute(string $name): bool;
+
     public function middlewareGroup(string $name, array $middleware): void;
 
     public function dispatch(FluteRequest $request): Response;
@@ -33,4 +37,10 @@ interface RouterInterface
     public function getCurrentRoute(): ?RouteInterface;
 
     public function hasRoute(string $uri, array|string $methods = []): bool;
+
+    public function registerAttributeRoutes(array $directories, string $namespace): int;
+
+    public function registerAttributeRoutesFromClass(string $controllerClass): int;
+
+    public function redirect(string $path, string $destination, int $status = 302): RouteInterface;
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Console\Command;
 
 use Symfony\Component\Console\Command\Command;
@@ -11,8 +13,6 @@ use Symfony\Component\Filesystem\Filesystem;
 
 class LogsClearCommand extends Command
 {
-    protected static $defaultName = 'logs:clear';
-
     protected function configure()
     {
         $this
@@ -29,7 +29,7 @@ class LogsClearCommand extends Command
 
         try {
             $filesystem = new Filesystem();
-            $filesystem->remove(glob($folderPath));
+            $filesystem->remove(glob($folderPath) ?: []);
 
             $io->success('Logs have been deleted successfully.');
 

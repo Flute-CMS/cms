@@ -1,21 +1,39 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template;
 
 use Illuminate\Container\Container;
 
 class FluteBladeApplication extends Container
 {
-    protected $terminatingCallbacks = [];
+    /** @var list<callable|string> */
+    protected array $terminatingCallbacks = [];
 
-    public function getNamespace()
+    public function getNamespace(): string
     {
         return '';
     }
 
+    /** Whether an unannotated component can use its own defaults without skipping a container extension. */
+    public function usesComponentDefaults(string $component): bool
+    {
+        return (
+            !$this->bound($component)
+            && !isset($this->contextual[$component])
+            && $this->getContextualConcrete($component) === null
+            && $this->getExtenders($component) === []
+            && $this->globalBeforeResolvingCallbacks === []
+            && $this->globalResolvingCallbacks === []
+            && $this->globalAfterResolvingCallbacks === []
+            && $this->beforeResolvingCallbacks === []
+            && $this->resolvingCallbacks === []
+            && $this->afterResolvingCallbacks === []
+        );
+    }
+
     /**
-     * Register a terminating callback with the application.
-     *
      * @param  callable|string  $callback
      * @return $this
      */
@@ -27,14 +45,12 @@ class FluteBladeApplication extends Container
     }
 
     /**
-     * Terminate the application.
-     *
      * @return void
      */
     public function terminate()
     {
         foreach ($this->terminatingCallbacks as $callback) {
-            call_user_func($callback);
+            $this->call($callback);
         }
     }
 }

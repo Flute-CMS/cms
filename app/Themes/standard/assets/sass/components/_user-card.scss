@@ -1,4 +1,4 @@
-﻿.user-card-overlay {
+.user-card-overlay {
     position: fixed;
     top: 0;
     left: 0;
@@ -7,7 +7,7 @@
     z-index: 999;
     display: none;
     background-color: rgba(0, 0, 0, 0.08);
-    transition: opacity 0.15s ease;
+    transition: opacity var(--duration-150) var(--motion-ease-standard);
     opacity: 0;
 
     &.active {
@@ -17,25 +17,18 @@
 }
 
 .user-card {
-    position: absolute;
-    width: 280px;
+    /* fixed + Floating UI strategy:fixed — absolute pinned top-left of wrong CB */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    max-width: 90vw;
     color: var(--text);
     border-radius: 14px;
     pointer-events: none;
     opacity: 0;
-    z-index: 1000;
+    z-index: var(--z-popover, 10650);
     will-change: transform, opacity;
-    transition: background var(--transition), border var(--transition),
-        opacity var(--transition), box-shadow var(--transition),
-        transform var(--transition);
-    background: var(--dynamic-bg, var(--background));
-    border: 1px solid var(--dynamic-border, var(--transp-1));
-    overflow: hidden;
-    max-width: 90vw;
-    box-shadow:
-        0 4px 24px rgba(0, 0, 0, 0.2),
-        0 0 0 1px var(--transp-05),
-        inset 0 1px 0 var(--transp-05);
 
     &::before {
         display: none;
@@ -54,271 +47,444 @@
     }
 }
 
-.user-card-content.enhanced {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 0;
-    isolation: isolate;
-}
+.dc-card {
+    --dc-bg: var(--secondary, #232428);
+    --dc-well: color-mix(in srgb, #000 32%, var(--secondary, #232428));
+    --dc-theme-primary: var(--profile-theme-primary, var(--dc-role, var(--accent)));
+    --dc-theme-surface: var(--profile-theme-surface-dark, var(--dc-bg));
+    --dc-theme-surface2: var(--profile-theme-surface2-dark, var(--dc-bg));
 
-.user-card-header {
     position: relative;
-    height: 80px;
+    width: 300px;
+    max-width: 88vw;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--dc-bg);
+    border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5);
+    color: var(--text);
 
-    .user-card-banner {
-        position: absolute;
-        inset: 0;
+    &--themed {
+        --dc-bg: var(--dc-theme-surface);
+        background: linear-gradient(
+            180deg,
+            var(--dc-theme-surface) 0%,
+            var(--dc-theme-surface2) 100%
+        );
 
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: brightness(0.7) saturate(1.15);
-        }
-
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                180deg,
-                transparent 20%,
-                var(--background) 100%
-            );
-            pointer-events: none;
+        // Bannerless top lets the card gradient show through; an uploaded banner
+        // image still covers it (inline background-image on the element).
+        .dc-card__banner {
+            background-color: transparent;
         }
     }
 
-    .user-card-avatar {
-        position: absolute;
-        left: 50%;
-        bottom: -30px;
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        border: 3px solid var(--background);
-        background: var(--secondary);
-        z-index: 2;
-        pointer-events: auto;
-        transform: translateX(-50%);
-        transition: box-shadow 0.2s ease, border var(--transition);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    :root[data-theme='light'] &--themed {
+        --dc-theme-surface: var(--profile-theme-surface-light, var(--dc-bg));
+        --dc-theme-surface2: var(--profile-theme-surface2-light, var(--dc-bg));
+    }
+
+    &__banner {
+        height: 105px;
+        // Longhands only — a `background` shorthand here would reset background-size
+        // and make inline banner images render at natural size instead of cover.
+        background-color: var(--dc-role, var(--accent));
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
 
         img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
-            border-radius: 50%;
-        }
-
-        &:hover {
-            box-shadow:
-                0 2px 16px rgba(0, 0, 0, 0.35),
-                0 0 0 2px var(--role-color, var(--accent));
-        }
-
-        .uc-status-dot {
-            position: absolute;
-            right: 1px;
-            bottom: 1px;
-            width: 13px;
-            height: 13px;
-            border-radius: 50%;
-            border: 2.5px solid var(--background);
-            background-color: var(--text-600);
-            transition: background-color 0.2s ease;
-            z-index: 3;
-        }
-
-        .uc-status-dot.online {
-            background-color: #2ecc71;
-            box-shadow: 0 0 6px rgba(46, 204, 113, 0.5);
         }
     }
-}
 
-.user-card-body {
-    padding: 38px 16px 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    background: var(--background);
-}
+    &__effect {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        overflow: hidden;
+        border-radius: inherit;
 
-.user-card-identity {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    width: 100%;
+        // Effect assets are 450x900 portrait card overlays: keep the asset's own
+        // aspect anchored to the top — cover would rescale to the card box and
+        // show a hard crop line mid-card.
+        img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+    }
 
-    .user-card-name-row {
+    &__avatar {
+        position: absolute;
+        top: 61px;
+        left: 14px;
+        z-index: 4;
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: var(--dc-bg);
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        max-width: 100%;
+
+        .avatar,
+        .avatar-cos {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+        }
+
+        .avatar__image {
+            border-radius: 50%;
+        }
     }
 
-    .user-card-name {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        overflow: hidden;
-        text-align: center;
-        line-height: 1.3;
+    &__status {
+        position: absolute;
+        right: 1px;
+        bottom: 1px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 5px solid var(--dc-bg);
+        background: #80848e;
+        z-index: 5;
+
+        &.online {
+            background: #23a55a;
+        }
     }
 
-    .user-card-presence {
+    &__body {
+        position: relative;
+        z-index: 1;
+        padding: 52px 16px 16px;
+    }
+
+    &__name-row {
         display: flex;
         align-items: center;
-        gap: 5px;
-        margin-top: 2px;
-        font-size: 11px;
-        color: var(--text-500);
-        font-weight: 500;
+        gap: 6px;
+    }
 
-        .uc-presence-dot {
-            width: 6px;
-            height: 6px;
+    &__name {
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.2;
+        margin: 0;
+        letter-spacing: -0.01em;
+        color: var(--text);
+    }
+
+    &__nick {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.3;
+        color: color-mix(in srgb, var(--text) 78%, transparent);
+    }
+
+    &__presence {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        color: color-mix(in srgb, var(--text) 60%, transparent);
+        margin-top: 12px;
+
+        .dot {
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
-            background: var(--text-600);
-            flex-shrink: 0;
-            transition: background-color 0.2s ease;
+            background: #80848e;
+            flex: 0 0 auto;
 
             &.online {
-                background: #2ecc71;
-                box-shadow: 0 0 4px rgba(46, 204, 113, 0.45);
+                background: #23a55a;
             }
         }
     }
 }
 
-.uc-roles {
-    padding: 0 10px;
-}
-
-.uc-card-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: 100%;
-    padding-top: 6px;
-    border-top: 1px solid var(--transp-05);
-    flex-wrap: wrap;
-}
-
-.uc-socials {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-}
-
-.uc-social-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    color: var(--text-500);
-    background: transparent;
-    pointer-events: auto;
-    transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
-
-    svg {
-        width: 15px;
-        height: 15px;
-    }
-
-    &:hover {
-        color: var(--text);
-        background: var(--transp-05);
-        transform: translateY(-1px);
-    }
-}
-
-.uc-profile-btn {
+.dc-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    color: var(--dc-role, var(--accent));
+    font-size: 15px;
+}
+
+.dc-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 12px;
+}
+
+.dc-role {
+    display: inline-flex;
+    align-items: center;
     gap: 6px;
-    padding: 5px 16px;
-    border-radius: 7px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 500;
-    text-decoration: none;
-    color: var(--text-400);
-    background: var(--transp-05);
-    transition: background 0.15s ease, color 0.15s ease;
-    pointer-events: auto;
+    background: var(--dc-well);
+    border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
 
-    svg {
-        width: 11px;
-        height: 11px;
-        opacity: 0.5;
-        transition: opacity 0.15s ease, transform 0.15s ease;
+    &--more {
+        padding: 4px 10px;
     }
 
-    &:hover {
-        background: var(--transp-1);
-        color: var(--text);
+    &__dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: 0 0 auto;
+    }
+}
 
-        svg {
-            opacity: 0.8;
-            transform: translateX(2px);
+.dc-integrations {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.dc-integrations__title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--text) 48%, transparent);
+    margin: 0 0 8px;
+}
+
+.dc-integrations__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dc-integration {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 4px 6px 4px 4px;
+    margin: 0 -4px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: background var(--motion-duration-base) var(--motion-ease-standard);
+
+    &:hover {
+        background: color-mix(in srgb, var(--text) 6%, transparent);
+
+        .dc-integration__go {
+            opacity: 1;
         }
     }
 }
 
-.user-card .uc-sk-banner {
-    height: 80px;
-    width: 100%;
-    border-radius: 0;
+.dc-integration__icon {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dc-well);
+    color: color-mix(in srgb, var(--text) 85%, transparent);
+    overflow: hidden;
+    position: relative;
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
 }
-.user-card .uc-sk-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
+
+.dc-integration__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.user-card .uc-sk-name {
-    width: 50%;
-    height: 13px;
-    border-radius: 7px;
-    margin: 0 auto;
+
+.dc-integration__go {
+    flex: 0 0 auto;
+    display: inline-flex;
+    opacity: 0.45;
+    color: color-mix(in srgb, var(--text) 70%, transparent);
+    transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
 }
-.user-card .uc-sk-sub {
-    width: 30%;
-    height: 10px;
-    border-radius: 5px;
-    margin: 4px auto 0;
+
+.dc-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
 }
-.user-card .uc-sk-roles {
+
+.dc-social {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--dc-well);
+    border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+    color: color-mix(in srgb, var(--text) 80%, transparent);
+    font-size: 17px;
+    transition: color var(--motion-duration-base) var(--motion-ease-standard), background-color var(--motion-duration-base) var(--motion-ease-standard), border-color var(--motion-duration-base) var(--motion-ease-standard);
+
+    &:hover {
+        color: var(--text);
+        border-color: color-mix(in srgb, var(--dc-role, var(--accent)) 60%, transparent);
+    }
+}
+
+.dc-lines.card-lines {
+    gap: 2px;
+    margin-top: 12px;
+    padding: 6px 0;
+    border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    font-size: 13px;
+
+    .card-lines__row {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        min-height: 26px;
+    }
+
+    .card-lines__label {
+        white-space: nowrap;
+
+        svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+    }
+
+    .card-lines__value {
+        overflow: hidden;
+        color: var(--text);
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
+        font-variant-numeric: tabular-nums;
+
+        // The kit link is inline-flex, which would clip without the ellipsis.
+        > .link {
+            display: inline;
+        }
+    }
+}
+
+.dc-card__foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+
+    .dc-card__open {
+        flex: 1;
+        min-width: 0;
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+    }
+}
+
+.dc-card__actions.quick-actions {
     display: flex;
     gap: 4px;
-    justify-content: center;
+    margin-top: 10px;
+
+    .button--tertiary {
+        background: color-mix(in srgb, var(--text) 8%, transparent);
+    }
 }
-.user-card .uc-sk-role-pill {
-    width: 60px;
-    height: 20px;
-    border-radius: 6px;
-}
-.user-card .uc-sk-role-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-}
-.user-card .uc-sk-button {
-    width: 80px;
-    height: 14px;
-    border-radius: 7px;
+
+// .skeleton.dc-sk-* (0,3,0): the theme's base `.skeleton:not([class*='skeleton--'])`
+// (0,2,0) sits later in the bundle and would win at equal specificity.
+.dc-skeleton {
+    .skeleton.dc-sk-banner {
+        height: 105px;
+        width: 100%;
+        border-radius: 0;
+    }
+
+    .skeleton.dc-sk-avatar {
+        position: absolute;
+        top: 61px;
+        left: 20px;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        border: 6px solid var(--dc-bg, var(--secondary));
+        box-sizing: content-box;
+    }
+
+    .skeleton.dc-sk-name {
+        display: block;
+        width: 55%;
+        height: 18px;
+        border-radius: 7px;
+    }
+
+    .skeleton.dc-sk-sub {
+        display: block;
+        width: 35%;
+        height: 11px;
+        border-radius: 5px;
+        margin-top: 6px;
+    }
+
+    .dc-sk-roles {
+        display: flex;
+        gap: 5px;
+        margin-top: 14px;
+    }
+
+    .skeleton.dc-sk-role-pill {
+        width: 72px;
+        height: 24px;
+        border-radius: 8px;
+    }
+
+    .skeleton.dc-sk-msg {
+        height: 32px;
+        width: 100%;
+        border-radius: 10px;
+        margin-top: 12px;
+    }
 }
 
 @keyframes uc-in-right {
@@ -360,36 +526,12 @@
     pointer-events: auto;
 }
 
-.user-card.active.from-right { animation: uc-in-right 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.user-card.active.from-left { animation: uc-in-left 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.user-card.active.from-top { animation: uc-in-top 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-.user-card.active.from-bottom { animation: uc-in-bottom 0.16s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.user-card.active.from-right { animation: uc-in-right var(--duration-base) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.user-card.active.from-left { animation: uc-in-left var(--duration-base) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.user-card.active.from-top { animation: uc-in-top var(--duration-base) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.user-card.active.from-bottom { animation: uc-in-bottom var(--duration-base) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 
-.user-card.hide.from-right { animation: uc-out-right 0.12s ease-in both; }
-.user-card.hide.from-left { animation: uc-out-left 0.12s ease-in both; }
-.user-card.hide.from-top { animation: uc-out-top 0.12s ease-in both; }
-.user-card.hide.from-bottom { animation: uc-out-bottom 0.12s ease-in both; }
-
-@media (max-width: 480px) {
-    .user-card-header {
-        height: 64px;
-
-        .user-card-avatar {
-            width: 52px;
-            height: 52px;
-            bottom: -26px;
-        }
-    }
-
-    .user-card-body {
-        padding: 32px 12px 12px;
-    }
-
-    .user-card-identity .user-card-name {
-        font-size: 14px;
-    }
-
-    .uc-roles {
-        padding: 0 6px;
-    }
-}
+.user-card.hide.from-right { animation: uc-out-right var(--duration-fast) var(--motion-ease-in) both; }
+.user-card.hide.from-left { animation: uc-out-left var(--duration-fast) var(--motion-ease-in) both; }
+.user-card.hide.from-top { animation: uc-out-top var(--duration-fast) var(--motion-ease-in) both; }
+.user-card.hide.from-bottom { animation: uc-out-bottom var(--duration-fast) var(--motion-ease-in) both; }

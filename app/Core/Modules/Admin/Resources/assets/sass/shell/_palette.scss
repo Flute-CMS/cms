@@ -1,0 +1,199 @@
+// ⌘K palette (admin-palette.js): appears at once and only fades out; opened many times a day.
+// Selection is a neutral tone step: the accent is not 'you are here'.
+
+.flute-cb {
+    position: fixed; inset: 0; z-index: var(--ui-z-modal);
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 12vh 16px 24px;
+    background: var(--ui-color-overlay);
+    opacity: 0;
+    transition: opacity var(--dur-1) var(--ease-exit), display var(--dur-1) allow-discrete;
+
+    &.is-open { display: flex; opacity: 1; transition: none; }
+}
+
+.flute-cmdk {
+    position: relative;
+    display: flex; flex-direction: column;
+    width: 640px; max-width: 100%; max-height: min(520px, 76vh);
+    background: var(--ui-color-surface-raised);
+    color: var(--ui-color-text);
+    border-radius: var(--fui-radius);
+    box-shadow: var(--ui-elev-modal);
+    overflow: hidden;
+    font-family: var(--ui-font-sans);
+
+    &.has-preview { width: 880px; }
+
+    &__in {
+        position: relative;
+        display: flex; align-items: center; gap: 10px;
+        flex: 0 0 auto; padding: 0 16px; height: 52px;
+        border-bottom: 1px solid var(--ui-color-hairline-faint);
+
+        > svg { width: 17px; height: 17px; flex: 0 0 17px; color: var(--ui-color-text-muted); }
+
+        input {
+            flex: 1; min-width: 0;
+            border: none; background: none; outline: none;
+            font: inherit; font-size: 15px; color: var(--ui-color-text);
+            caret-color: var(--ui-color-accent);
+
+            &::placeholder { color: var(--ui-color-text-muted); }
+        }
+    }
+
+    // A thin progress line only while a request runs longer than a blink.
+    &.is-loading &__in::after {
+        content: "";
+        position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--ui-color-text-muted), transparent) no-repeat;
+        background-size: 40% 100%;
+        animation: flute-cmdk-load 0.9s linear infinite 0.2s both;
+    }
+
+    &__body { display: flex; flex: 1; min-height: 0; }
+
+    &__list {
+        flex: 1; min-width: 0; min-height: 96px;
+        overflow-y: auto; overscroll-behavior: contain;
+        padding: 4px 6px 6px;
+        scrollbar-width: thin;
+    }
+
+    &__foot {
+        display: flex; align-items: center; gap: 16px;
+        flex: 0 0 auto; padding: 0 14px; height: 36px;
+        border-top: 1px solid var(--ui-color-hairline-faint);
+        font-size: 11.5px; color: var(--ui-color-text-muted);
+
+        span { display: inline-flex; align-items: center; gap: 6px; }
+        span:last-child { margin-left: auto; }
+    }
+
+    kbd {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 18px; height: 18px; padding: 0 4px;
+        border-radius: var(--ui-radius-sm);
+        background: var(--ui-color-fill);
+        font-family: inherit; font-size: 10.5px; font-weight: 600; line-height: 1;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+@keyframes flute-cmdk-load {
+    from { background-position: -40% 0; }
+    to { background-position: 140% 0; }
+}
+
+.flute-cmdk .search-group {
+    + .search-group { margin-top: 4px; }
+
+    &__header {
+        display: flex; align-items: center;
+        height: 28px; padding: 0 10px;
+        font-size: 11.5px; font-weight: 500; color: var(--ui-color-text-muted);
+    }
+
+    &__list { list-style: none; margin: 0; padding: 0; }
+}
+
+.flute-cmdk .search-result-item {
+    > a {
+        display: flex; align-items: center; gap: 10px;
+        min-height: 36px; padding: 5px 10px;
+        border-radius: var(--fui-radius-xs);
+        color: var(--ui-color-text); text-decoration: none;
+        font-size: 13.5px; cursor: pointer;
+        scroll-margin: 6px;
+
+        &.is-selected { background: var(--ui-color-fill); }
+    }
+
+    &__icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 20px; height: 20px; flex: 0 0 20px;
+        color: var(--ui-color-text-muted);
+
+        svg { width: 16px; height: 16px; }
+
+        &.is-image img {
+            width: 22px; height: 22px;
+            border-radius: var(--ui-radius-full); object-fit: cover;
+            box-shadow: var(--ui-shadow-hairline);
+        }
+
+        &--key kbd { min-width: 20px; height: 20px; font-size: 12px; color: var(--ui-color-text); }
+    }
+
+    > a.is-selected .search-result-item__icon { color: var(--ui-color-text); }
+
+    &__content { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+    &__title, &__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    &__sub { font-size: 12px; color: var(--ui-color-text-muted); }
+
+    &__hint {
+        flex: 0 0 auto; margin-left: 12px;
+        font-size: 12px; color: var(--ui-color-text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.flute-cmdk mark.search-highlight {
+    background: none; color: inherit; font-weight: 600;
+}
+
+.flute-cmdk .search-no-results {
+    padding: 28px 12px 20px; text-align: center;
+
+    p { margin: 0 0 4px; font-size: 13.5px; color: var(--ui-color-text); }
+    span { font-size: 12.5px; color: var(--ui-color-text-muted); }
+}
+
+// The Flute AI row closes the list; the hairline says "this leaves search".
+.flute-cmdk .flute-cmdk__ask {
+    margin-top: 4px; padding-top: 4px;
+    border-top: 1px solid var(--ui-color-hairline-faint);
+}
+
+// Preview lane: only rows that ship detail (players) earn it.
+.flute-cmdk__preview {
+    display: none;
+    flex: 0 0 260px;
+    padding: 18px 16px;
+    border-left: 1px solid var(--ui-color-hairline-faint);
+    overflow-y: auto;
+
+    .flute-cmdk.has-preview & { display: block; }
+
+    &-img {
+        width: 48px; height: 48px; margin-bottom: 12px;
+        border-radius: var(--ui-radius-full); object-fit: cover;
+        box-shadow: var(--ui-shadow-hairline);
+    }
+
+    &-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+
+    &-sub { margin-top: 2px; font-size: 12.5px; color: var(--ui-color-text-muted); overflow-wrap: anywhere; }
+
+    &-meta {
+        display: grid; grid-template-columns: auto 1fr; gap: 8px 12px;
+        margin: 16px 0 0; font-size: 12.5px;
+
+        dt { color: var(--ui-color-text-muted); }
+        dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    }
+}
+
+@media (max-width: 980px) {
+    .flute-cmdk.has-preview { width: 640px; }
+    .flute-cmdk.has-preview .flute-cmdk__preview { display: none; }
+}
+
+@media (max-width: 640px) {
+    .flute-cb { padding: 8px; }
+    .flute-cmdk { max-height: calc(100dvh - 16px); }
+    .flute-cmdk__foot span:not(:last-child) { display: none; }
+}

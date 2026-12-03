@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Services\Concerns;
 
 use Flute\Core\Database\Entities\GlobalPageBlock;
@@ -9,20 +11,20 @@ use Throwable;
 
 trait HandlesGlobalBlocks
 {
+    /** Per instance: a function static would outlive the request in a worker and keep serving the old layout. */
+    private ?array $globalBlocks = null;
+
     public function getGlobalBlocks(): array
     {
-        static $cached = null;
-        if ($cached !== null) {
-            return $cached;
+        if ($this->globalBlocks !== null) {
+            return $this->globalBlocks;
         }
         try {
-            $cached = cache()->callback(
+            return $this->globalBlocks = cache()->callback(
                 self::GLOBAL_LAYOUT_CACHE_KEY,
                 static fn() => GlobalPageBlock::query()->orderBy('sortOrder', 'ASC')->fetchAll(),
                 is_performance() ? self::GLOBAL_LAYOUT_CACHE_TIME : 30,
             );
-
-            return $cached;
         } catch (Throwable $e) {
             $this->logger->error('Failed to load global blocks: ' . $e->getMessage());
 
@@ -138,6 +140,7 @@ trait HandlesGlobalBlocks
         }
 
         cache()->delete(self::GLOBAL_LAYOUT_CACHE_KEY);
+        $this->globalBlocks = null;
         $this->clearRenderedPageCache();
     }
 

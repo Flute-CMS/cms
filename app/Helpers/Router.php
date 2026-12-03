@@ -4,122 +4,87 @@ use Flute\Core\Router\ActiveRouter\ActiveRouter;
 use Flute\Core\Router\Router;
 use Illuminate\Support\Str;
 
-if (! function_exists('route')) {
-    /**
-     * Returns the URL for the given route name with optional parameters.
-     * 
-     * @param string $name The route name.
-     * @param array $parameters Parameters for the route.
-     * 
-     * @return string The generated URL.
-     */
-    function route(string $name, array $parameters = []) : string
+if (!function_exists('route')) {
+    function route(string $name, array $parameters = []): string
     {
         return router()->url($name, $parameters);
     }
 }
 
-if (! function_exists("router")) {
-    /**
-     * Returns the router instance
-     * 
-     * @return Router
-     */
-    function router() : Router
+if (!function_exists('router')) {
+    function router(): Router
     {
         return app(Router::class);
     }
 }
 
-if (! function_exists('active_router')) {
-    /**
-     * Получить экземпляр ActiveRouter.
-     *
-     * @return ActiveRouter
-     */
-    function active_router() : ActiveRouter
+if (!function_exists('active_router')) {
+    function active_router(): ActiveRouter
     {
         return app(ActiveRouter::class);
     }
 }
 
-if (! function_exists('controller_name')) {
-    /**
-     * Получить имя контроллера текущего маршрута.
-     *
-     * @param string|null $separator
-     * @param bool $includeNamespace
-     * @param string $trimNamespace
-     * @return string|null
-     */
-    function controller_name($separator = null, $includeNamespace = true, $trimNamespace = 'App\Http\Controllers\\')
-    {
-        $currentRoute = active_router()->getRouter()->getCurrentRoute();
+if (!function_exists('controller_name')) {
+    /** @deprecated Unused by the engine; kept for third-party modules. */
+    function controller_name(
+        ?string $separator = null,
+        bool $includeNamespace = true,
+        string $trimNamespace = 'App\Http\Controllers\\',
+    ): ?string {
+        $callback = active_router()->currentCallback();
 
-        if ($currentRoute) {
-            $action = $currentRoute->getAction(); // Предполагается, что RouteInterface имеет метод getAction()
-
-            $separator = is_null($separator) ? ' ' : $separator;
-
-            $controller = head(Str::parseCallback($action, null));
-
-            if (substr($controller, 0, strlen($trimNamespace)) === $trimNamespace) {
-                $controller = substr($controller, strlen($trimNamespace));
-            }
-
-            if (substr($controller, -strlen('Controller')) === 'Controller') {
-                $controller = substr($controller, 0, -strlen('Controller'));
-            }
-
-            $controller = str_replace('_', $separator, Str::snake($controller));
-
-            $controller = $includeNamespace ? str_replace('\\', '', $controller) : substr(strrchr($controller, '\\'), 1);
-
-            return trim($controller);
+        if ($callback === null) {
+            return null;
         }
 
-        return null;
+        $controller = $callback[0];
+
+        if (str_starts_with($controller, $trimNamespace)) {
+            $controller = substr($controller, strlen($trimNamespace));
+        }
+
+        if (str_ends_with($controller, 'Controller')) {
+            $controller = substr($controller, 0, -strlen('Controller'));
+        }
+
+        $controller = str_replace('_', $separator ?? ' ', Str::snake($controller));
+        $lastSeparator = strrpos($controller, '\\');
+
+        if ($includeNamespace) {
+            $controller = str_replace('\\', '', $controller);
+        } elseif ($lastSeparator !== false) {
+            $controller = substr($controller, $lastSeparator + 1);
+        }
+
+        return trim($controller);
     }
 }
 
-if (! function_exists('action_name')) {
-    /**
-     * Получить имя действия текущего маршрута.
-     *
-     * @param bool $removeHttpMethod
-     * @return string|null
-     */
-    function action_name($removeHttpMethod = true)
+if (!function_exists('action_name')) {
+    /** @deprecated Unused by the engine; kept for third-party modules. */
+    function action_name(bool $removeHttpMethod = true): ?string
     {
-        $currentRoute = active_router()->getRouter()->getCurrentRoute();
+        $action = active_router()->currentCallback()[1] ?? null;
 
-        if ($currentRoute) {
-            $action = $currentRoute->getAction();
-
-            $action = last(Str::parseCallback($action, null));
-
-            if ($removeHttpMethod) {
-                $action = preg_replace('/^(get|post|patch|put|delete)_/', '', $action);
-            }
-
-            return Str::snake($action, '-');
+        if ($action === null) {
+            return null;
         }
 
-        return null;
+        if ($removeHttpMethod) {
+            $action = preg_replace('/^(get|post|patch|put|delete)_/', '', $action) ?? $action;
+        }
+
+        return Str::snake($action, '-');
     }
 }
 
-if (! function_exists('active')) {
-    /**
-     * Получить класс активности, если маршрут активен.
-     *
-     * @param mixed $routes
-     * @param string|null $class
-     * @param string|null $fallbackClass
-     * @return string|null
-     */
-    function active($routes = null, $class = null, $fallbackClass = null) : ActiveRouter|string|null
-    {
+if (!function_exists('active')) {
+    function active(
+        string|array|null $routes = null,
+        ?string $class = null,
+        ?string $fallbackClass = null,
+    ): ActiveRouter|string|null {
         if (is_null($routes)) {
             return active_router();
         }
@@ -130,14 +95,8 @@ if (! function_exists('active')) {
     }
 }
 
-if (! function_exists('is_active')) {
-    /**
-     * Определить, активен ли один из предоставленных маршрутов.
-     *
-     * @param mixed $routes
-     * @return bool
-     */
-    function is_active($routes)
+if (!function_exists('is_active')) {
+    function is_active(string|array $routes): bool
     {
         $routes = is_array($routes) ? $routes : func_get_args();
 

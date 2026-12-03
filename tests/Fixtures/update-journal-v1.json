@@ -1,0 +1,47 @@
+{
+    "format": 1,
+    "id": "b7e2c4d1-5f3a-4e8b-9c2d-0a1b2c3d4e5f",
+    "from": "2.0.0",
+    "to": "2.0.1",
+    "mode": "update",
+    "phase": "migrate",
+    "step": "migrations",
+    "attempt": 1,
+    "started_at": 1795000000,
+    "heartbeat_at": 1795000120,
+    "holder": null,
+    "token_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "from_cli": false,
+    "skip_dump": false,
+    "drain_until": 1795000035,
+    "maintenance_since": 1795000005,
+    "rollback_since": null,
+    "not_before": null,
+    "paths": {
+        "stage": "storage/app/update/stage/b7e2c4d1-5f3a-4e8b-9c2d-0a1b2c3d4e5f",
+        "archive": "storage/app/update/b7e2c4d1-5f3a-4e8b-9c2d-0a1b2c3d4e5f/package.zip",
+        "runner": "storage/app/update/runner-b7e2c4d1-5f3a-4e8b-9c2d-0a1b2c3d4e5f"
+    },
+    "dirs": {
+        "app/Core": "swapped",
+        "vendor": "parked"
+    },
+    "files_new": ["public/update.php"],
+    "tree_cursor": 1840,
+    "migrations_applied": ["0_default_add_page_visibility_flags"],
+    "db_dump": {
+        "file": "storage/backups/db/b7e2c4d1-5f3a-4e8b-9c2d-0a1b2c3d4e5f.sql.gz",
+        "tables": ["flute_users", "flute_pages"],
+        "index": 1,
+        "lastKey": "4000",
+        "done": false
+    },
+    "local_changes": ["public/sw.js"],
+    "error": {
+        "code": "",
+        "message": ""
+    },
+    "log": [
+        {"at": 1795000035, "phase": "switch", "step": "drain", "code": "drained", "message": ""}
+    ]
+}

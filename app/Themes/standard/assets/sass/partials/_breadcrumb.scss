@@ -1,4 +1,4 @@
-﻿.breadcrumb {
+.breadcrumb {
     display: flex;
     border-radius: 35px;
     margin: var(--space-lg) 0;
@@ -52,7 +52,7 @@ html[data-nav-style="sidebar"] .breadcrumb {
 .breadcrumb-text {
     font-size: 0.875rem;
     line-height: 1.25rem;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     color: var(--primary-400);
 }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Flute\Core\Services\CrashReportService;
@@ -7,6 +9,8 @@ use Throwable;
 
 final class ExceptionReporter
 {
+    private const SENSITIVE = 'password|passwd|pwd|passphrase|secret|token|csrf|key|auth|cookie|session|credential|dsn|signature|sign|otp|recovery';
+
     private const MAX_MESSAGE_LENGTH = 2000;
     private const MAX_BODY_LENGTH = 8000;
     private const MAX_ARRAY_ITEMS = 80;
@@ -29,6 +33,15 @@ final class ExceptionReporter
         string $level = 'error',
         bool $sendRemote = true,
     ): void {
+        // Debug-bar recording is best-effort: a failure there must not mask the real exception.
+        if (class_exists(\Flute\Core\Debug\FluteDebugErrors::class)) {
+            try {
+                \Flute\Core\Debug\FluteDebugErrors::record($exception, $level);
+            } catch (Throwable) {
+                // @mago-expect lint:no-empty-catch-clause — debug-bar recording must not mask the exception being reported.
+            }
+        }
+
         $fingerprint = self::fingerprint($exception, $source);
         $context = self::buildContext($exception, $source, $fingerprint, $context);
 
@@ -68,15 +81,14 @@ final class ExceptionReporter
             return;
         }
 
-        $fingerprint = md5(
-            'HttpFailure:' . $status . ':' . self::requestInfo()['method'] . ':' . self::requestInfo()['uri'],
-        );
+        $request = self::requestInfo();
+        $fingerprint = md5('HttpFailure:' . $status . ':' . $request['method'] . ':' . $request['uri']);
         $payload = [
             'source' => $source,
             'fingerprint' => $fingerprint,
             'status' => $status,
             'message' => self::scrub((string) ( $message ?? 'HTTP ' . $status )),
-            'request' => self::requestInfo(),
+            'request' => $request,
             'crash_report' => false,
         ];
 
@@ -198,17 +210,17 @@ final class ExceptionReporter
     {
         $basic = [
             'method' => $_SERVER['REQUEST_METHOD'] ?? 'CLI',
-            'uri' => self::scrub((string) ( $_SERVER['REQUEST_URI'] ?? '' )),
+            'uri' => self::scrub(self::redactUri((string) ( $_SERVER['REQUEST_URI'] ?? '' ))),
             'host' => self::scrub((string) ( $_SERVER['HTTP_HOST'] ?? '' )),
             'ip' => self::scrub((string) ( $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '' )),
         ];
 
-        if (( $basic['method'] ?? 'CLI' ) === 'CLI') {
+        if ($basic['method'] === 'CLI') {
             return $basic;
         }
 
         $contentType = (string) ( $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '' );
-        $rawBody = self::readRawBody();
+        $rawBody = self::readRawBody($contentType);
         $jsonBody = self::decodeJsonBody($rawBody, $contentType);
         $headers = self::requestHeaders();
 
@@ -228,7 +240,7 @@ final class ExceptionReporter
         ];
     }
 
-    private static function readRawBody(): ?string
+    private static function readRawBody(string $contentType): ?string
     {
         if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'OPTIONS'], true)) {
             return null;
@@ -239,7 +251,27 @@ final class ExceptionReporter
             return null;
         }
 
-        return self::scrub(self::truncateBody($body));
+        return self::redactBody($body, $contentType);
+    }
+
+    /** Form and JSON bodies are redacted by key at any depth; anything else only by the patterns of scrub(). */
+    private static function redactBody(string $body, string $contentType): string
+    {
+        $contentType = strtolower($contentType);
+
+        if (str_contains($contentType, 'json')) {
+            $decoded = json_decode($body, true);
+            if (is_array($decoded)) {
+                $body = (string) json_encode(
+                    self::sanitizeValue($decoded),
+                    JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+                );
+            }
+        }
+
+        $body = self::truncateBody($body);
+
+        return self::scrub(str_contains($contentType, 'x-www-form-urlencoded') ? self::redactPairs($body) : $body);
     }
 
     private static function decodeJsonBody(?string $rawBody, string $contentType): mixed
@@ -264,7 +296,15 @@ final class ExceptionReporter
 
             if ($key === 'CONTENT_TYPE' || $key === 'CONTENT_LENGTH' || str_starts_with($key, 'HTTP_')) {
                 $name = strtolower(str_replace('_', '-', preg_replace('/^HTTP_/', '', $key)));
-                $headers[$name] = self::isSensitiveKey($name) ? '[REDACTED]' : self::sanitizeValue((string) $value);
+                $headers[$name] = match (true) {
+                    self::isSensitiveKey($name) => '[REDACTED]',
+                    // Referer, HX-Current-URL and the like name the page the visitor is on: a reset link carries its
+                    // token in the path.
+                    preg_match('#^(https?://|/)#i', (string) $value) === 1 => self::scrub(self::redactUri(
+                        (string) $value,
+                    )),
+                    default => self::sanitizeValue((string) $value),
+                };
             }
         }
 
@@ -333,7 +373,66 @@ final class ExceptionReporter
         $host = (string) ( $_SERVER['HTTP_HOST'] ?? 'localhost' );
         $uri = (string) ( $_SERVER['REQUEST_URI'] ?? '/' );
 
-        return self::requestScheme() . '://' . $host . $uri;
+        return self::scrub(self::requestScheme() . '://' . $host . self::redactUri($uri));
+    }
+
+    /**
+     * Keys and segments are compared decoded: `t%6fken=` is still `token=`, and a one-time
+     * token in the path (`/reset/{token}`) has no key to match at all.
+     */
+    public static function redactUri(string $uri): string
+    {
+        [$path, $query] = array_pad(explode('?', $uri, 2), 2, null);
+
+        $segments = array_map(
+            static fn(string $segment): string => self::looksLikeToken(rawurldecode($segment))
+                ? '[REDACTED]'
+                : $segment,
+            explode('/', $path),
+        );
+        $path = implode('/', $segments);
+
+        return $query === null ? $path : $path . '?' . self::redactPairs($query);
+    }
+
+    /** `a=1&b=2` with each value redacted when its decoded key is sensitive (`user%5Bpassword%5D`) or it looks like a secret. */
+    private static function redactPairs(string $query): string
+    {
+        $pairs = array_map(
+            static function (string $pair): string {
+                [$key, $value] = array_pad(explode('=', $pair, 2), 2, null);
+                if ($value === null) {
+                    return $pair;
+                }
+                if (self::isSensitiveKey(urldecode($key))) {
+                    return $key . '=[REDACTED]';
+                }
+                $decoded = urldecode($value);
+                $scrubbed = self::scrub($decoded);
+
+                return (
+                    $key . '=' . ( $scrubbed === $decoded && !self::looksLikeToken($decoded) ? $value : '[REDACTED]' )
+                );
+            },
+            explode('&', $query),
+        );
+
+        return implode('&', $pairs);
+    }
+
+    /** Hex ids and base64url secrets, also as dot-separated parts of one segment (a signed download link). */
+    private static function looksLikeToken(string $value): bool
+    {
+        foreach (explode('.', $value) as $part) {
+            if (
+                preg_match('/^[A-Fa-f0-9]{24,}$/', $part) === 1
+                || preg_match('/^(?=.*[a-z])(?=.*[A-Z])[A-Za-z0-9_-]{32,}$/', $part) === 1
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function sanitizeValue(mixed $value, int $depth = 0): mixed
@@ -389,10 +488,7 @@ final class ExceptionReporter
 
     private static function isSensitiveKey(string $key): bool
     {
-        return (bool) preg_match(
-            '/password|passwd|pwd|secret|token|csrf|key|auth|cookie|session|credential|dsn|api_key|authorization|signature|sign/i',
-            $key,
-        );
+        return (bool) preg_match('/' . self::SENSITIVE . '/i', $key);
     }
 
     private static function relativePath(string $path): string
@@ -438,14 +534,10 @@ final class ExceptionReporter
     {
         $value = self::truncate($value);
 
-        $value = (string) preg_replace(
-            '/(password|passwd|pwd|secret|token|csrf|key|auth|cookie|session|credential|dsn|api_key|authorization|signature|sign)\s*[=:]\s*[^\s,;&]+/i',
-            '$1=[REDACTED]',
-            $value,
-        );
+        $value = (string) preg_replace('/(' . self::SENSITIVE . ')\s*[=:]\s*[^\s,;&]+/i', '$1=[REDACTED]', $value);
 
         return (string) preg_replace(
-            '/("(?:password|passwd|pwd|secret|token|csrf|key|auth|cookie|session|credential|dsn|api_key|authorization|signature|sign)"\s*:\s*)"[^"]*"/i',
+            '/("[^"]*(?:' . self::SENSITIVE . ')[^"]*"\s*:\s*)"(?:\\\\.|[^"\\\\])*"/i',
             '$1"[REDACTED]"',
             $value,
         );

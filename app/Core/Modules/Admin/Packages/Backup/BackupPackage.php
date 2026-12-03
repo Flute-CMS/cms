@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Backup;
 
+use Flute\Admin\Packages\Backup\Surfaces\CreateBackupSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class BackupPackage extends AbstractAdminPackage
 {
@@ -16,6 +20,8 @@ class BackupPackage extends AbstractAdminPackage
         $this->loadRoutesFromFile('routes.php');
 
         $this->loadTranslations('Resources/lang');
+
+        app(AdminSurfaceRegistry::class)->register(new CreateBackupSurface());
     }
 
     /**
@@ -24,21 +30,6 @@ class BackupPackage extends AbstractAdminPackage
     public function getPermissions(): array
     {
         return ['admin', 'admin.system'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'backups',
-                'title' => __('admin-backup.title'),
-                'icon' => 'ph.regular.cloud-arrow-down',
-                'url' => url('/admin/backups'),
-            ],
-        ];
     }
 
     public function getPriority(): int

@@ -2,20 +2,17 @@
 
 use Flute\Core\Services\CookieService;
 
-if (!function_exists("cookie")) {
+if (!function_exists('cookie')) {
     /**
-     * Returns the cookie instance
-     * 
-     * @param string $key
-     * 
-     * @return CookieService|mixed
+     * @return ($key is null ? CookieService : mixed)
      */
-    function cookie($key = null, $default = null)
+    function cookie(?string $key = null, mixed $default = null): mixed
     {
-        /** @var CookieService $instance */
+        /** @var CookieService|null $instance */
         static $instance = null;
 
-        if ($instance === null) {
+        // A worker rebuilds this service for every request; the copy kept here would be the first visitor's.
+        if ($instance === null || defined('FLUTE_WORKER') && FLUTE_WORKER) {
             $instance = app(CookieService::class);
         }
 

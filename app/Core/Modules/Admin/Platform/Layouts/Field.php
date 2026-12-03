@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 
 /**
- * Class Field.
- *
  * Represents a form field layout that includes a label, input, and optional small text or right-side content.
  */
 class Field extends Layout
@@ -18,7 +18,7 @@ class Field extends Layout
     protected $template = 'admin::components.forms.field';
 
     /**
-     * @var array
+     * @var array<Layout>
      */
     protected $layouts = [];
 
@@ -48,9 +48,6 @@ class Field extends Layout
         }
     }
 
-    /**
-     * Sets the label text.
-     */
     public function label(string $label): self
     {
         $this->attributes['label'] = $label;
@@ -72,9 +69,6 @@ class Field extends Layout
         return $this;
     }
 
-    /**
-     * Sets the small/help text.
-     */
     public function small(string $small): self
     {
         $this->attributes['small'] = $small;
@@ -82,9 +76,6 @@ class Field extends Layout
         return $this;
     }
 
-    /**
-     * Sets the right-side content.
-     */
     public function right(string $right): self
     {
         $this->attributes['right'] = $right;
@@ -92,9 +83,6 @@ class Field extends Layout
         return $this;
     }
 
-    /**
-     * Sets the Input component.
-     */
     public function field(\Flute\Admin\Platform\Field $field): self
     {
         $this->attributes['slot'] = $field;
@@ -102,12 +90,7 @@ class Field extends Layout
         return $this;
     }
 
-    /**
-     * Adds CSS classes to the field.
-     *
-     * @param string|array $classes
-     */
-    public function addClass($classes): self
+    public function addClass(mixed $classes): self
     {
         if (is_array($classes)) {
             $classes = implode(' ', $classes);
@@ -119,12 +102,7 @@ class Field extends Layout
         return $this;
     }
 
-    /**
-     * Sets a custom attribute.
-     *
-     * @param mixed  $value
-     */
-    public function setAttribute(string $key, $value): self
+    public function setAttribute(string $key, mixed $value): self
     {
         $this->attributes[$key] = $value;
 
@@ -139,11 +117,6 @@ class Field extends Layout
         ];
     }
 
-    /**
-     * Builds the field layout.
-     *
-     * @return \Illuminate\Contracts\View\View|null
-     */
     public function build(Repository $repository)
     {
         $this->query = $repository;

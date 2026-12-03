@@ -10,20 +10,18 @@ use Cycle\Annotated\Annotation\Table;
 use Cycle\Annotated\Annotation\Table\Index;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["page_id"]),
-        new Index(columns: ["permission_id"])
-    ]
-)]
+#[Table(indexes: [
+    new Index(columns: ['page_id']),
+    new Index(columns: ['permission_id']),
+])]
 class PagePermission extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "Page", nullable: false)]
+    #[BelongsTo(target: 'Page', nullable: false)]
     public Page $page;
 
-    #[BelongsTo(target: "Permission", nullable: false)]
+    #[BelongsTo(target: 'Permission', nullable: false)]
     public Permission $permission;
 }

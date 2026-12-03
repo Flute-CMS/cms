@@ -30,7 +30,6 @@
 @if ($type === 'hidden')
     <input type="hidden" name="{{ $name }}" id="{{ $inputId }}" value="{{ $value }}" />
 @elseif ($isDateType)
-    {{-- DatePicker: standalone wrapper, not inside input__field-container --}}
     @php
         $isDateOnly     = $type === 'date';
         $isDatetimeLocal = $type === 'datetime-local';
@@ -51,7 +50,7 @@
             'is-disabled' => $readOnly,
         ])>
             <span class="datepicker-field__icon">
-                <x-icon path="ph.regular.calendar-blank" />
+                <x-icon path="sl.linear.calendar-minimalistic" />
             </span>
             <input type="text" name="{{ $name }}" id="{{ $inputId }}"
                 value="{{ $value }}" class="datepicker-field__input"
@@ -61,7 +60,7 @@
                 @if ($yoyo) hx-swap="morph:outerHTML transition:true" yoyo yoyo:trigger="input changed delay:500ms" @endif
                 autocomplete="off" readonly />
             <button type="button" class="datepicker-field__clear" aria-label="Clear" style="display:none">
-                <x-icon path="ph.bold.x-bold" />
+                <x-icon path="sl.linear.close-circle" />
             </button>
         </div>
 
@@ -137,7 +136,7 @@
 
                     <button type="button" class="input__icon-picker-btn"
                         aria-label="{{ __('def.select_icon') }}">
-                        <x-icon path="ph.regular.magnifying-glass" />
+                        <x-icon path="sl.linear.magnifer" />
                     </button>
                 </div>
             @else
@@ -151,10 +150,10 @@
             @endif
 
             @if ($type === 'password' && $toggle)
-                <button type="button" onclick="togglePassword(event)" class="input__toggle-btn"
-                    aria-label="Toggle Password Visibility">
-                    <x-icon class="icon-eye" path="ph.regular.eye" />
-                    <x-icon class="icon-eye-slash" path="ph.regular.eye-slash" style="display: none;" />
+                <button type="button" data-password-toggle class="input__toggle-btn"
+                    aria-label="{{ __('def.show_password') }}">
+                    <x-icon class="icon-eye" path="sl.linear.eye" />
+                    <x-icon class="icon-eye-slash" path="sl.linear.eye-closed" style="display: none;" />
                 </button>
             @endif
 

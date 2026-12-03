@@ -1,0 +1,43 @@
+// A phone: one column, thumb-sized targets, text fields that do not make iOS zoom, room for the notch and the home bar.
+@media (max-width: 640px) {
+    .brand, .topbar { position: absolute; }
+    .brand { top: max(18px, env(safe-area-inset-top)); font-size: 21px; &__mark { height: 34px; } }
+    .topbar { top: max(22px, env(safe-area-inset-top)); }
+    .left { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+
+    h1 { font-size: 28px; }
+    .is-solo h1 { font-size: 32px; }
+    .is-solo .lead { font-size: 16px; }
+    .lead { margin-bottom: 20px; }
+    .input { height: 52px; font-size: 16px; }
+    .inp__btn { top: 8px; height: 36px; }
+    .link { padding: 12px 0; }
+    .facts > div { padding: 2px 0; }
+
+    .actions { gap: 10px; }
+    .actions .btn { height: 52px; font-size: 16px; justify-content: center; }
+    .actions .btn:not(.btn--quiet) { flex: 1; order: 2; }
+    .step[data-step='lang'] .btn { width: 100%; }
+
+    .wheel { --h: 52px; --wh: 300px; li { font-size: 24px; } img { width: 36px; height: 25px; } }
+    .host { height: 116px; padding: 14px; border-radius: 16px; b { font-size: 16px; } small { font-size: 12px; } img, svg { width: 84px; height: 84px; } }
+    .host[data-panel='own'] svg { opacity: .2; }
+
+    .stage { margin: 0 16px max(40px, env(safe-area-inset-bottom)); border-radius: 18px; }
+    .guide li { padding: 6px 0; }
+    .pass__card { width: 100%; padding: 20px; border-radius: 20px; }
+    .pass__mark { font-size: 180px; bottom: -46px; }
+    .pass__rows { left: 20px; bottom: 18px; }
+    .pass__role { right: 20px; top: 20px; }
+
+    .shelf { gap: 12px; padding: 16px calc(50% - 75px) 20px; .game { width: 150px; } }
+    .meter b { font-size: 104px; }
+    .mods__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .is-done h1 { font-size: 36px; }
+    .is-done .lead { font-size: 16px; }
+    .is-done .actions { flex-direction: column; align-items: stretch; .btn { flex: none; order: 0; } }
+}
+
+// Light pages take far less of the game's colour before it turns to mud.
+@media (prefers-color-scheme: light) { .backdrop img.is-on { opacity: .16; } }

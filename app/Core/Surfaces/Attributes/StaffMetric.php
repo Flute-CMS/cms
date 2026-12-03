@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace Flute\Core\Surfaces\Attributes;
+
+use Attribute;
+use Flute\Core\Surfaces\SurfaceKeys;
+
+#[Attribute(Attribute::TARGET_CLASS)]
+final class StaffMetric extends Surface
+{
+    public function key(): string
+    {
+        return SurfaceKeys::STAFF_METRIC;
+    }
+}

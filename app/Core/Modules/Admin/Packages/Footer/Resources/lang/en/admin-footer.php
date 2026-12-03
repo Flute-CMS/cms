@@ -40,7 +40,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Icon',
-                    'placeholder' => 'Enter icon (e.g., ph.regular.home)',
+                    'placeholder' => 'Enter icon (e.g., sl.linear.home)',
                     'help' => 'Icon identifier (optional)',
                 ],
                 'url' => [
@@ -65,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Icon',
-                    'placeholder' => 'Enter icon (e.g., ph.regular.discord-logo)',
-                    'help' => 'Icon identifier, e.g. "ph.bold.discord-logo-bold"',
+                    'placeholder' => 'Enter icon (e.g., si.brands.discord)',
+                    'help' => 'Icon identifier, e.g. "si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -81,14 +81,16 @@ return [
         'delete_social' => 'Are you sure you want to delete this social network?',
     ],
     'messages' => [
+        'url_invalid' => 'A link starts with /, # or https://',
+        'url_required' => 'A link is required',
         'invalid_sort_data' => 'Invalid sort data.',
-        'item_created' => 'Footer item created successfully.',
-        'item_updated' => 'Footer item updated successfully.',
-        'item_deleted' => 'Footer item deleted successfully.',
+        'item_created' => 'Footer item created.',
+        'item_updated' => 'Footer item updated.',
+        'item_deleted' => 'Footer item deleted.',
         'item_not_found' => 'Footer item not found.',
-        'social_created' => 'Social network created successfully.',
-        'social_updated' => 'Social network updated successfully.',
-        'social_deleted' => 'Social network deleted successfully.',
+        'social_created' => 'Social network created.',
+        'social_updated' => 'Social network updated.',
+        'social_deleted' => 'Social network deleted.',
         'social_not_found' => 'Social network not found.',
         'item_has_children' => 'Cannot delete footer item because it has child elements.',
     ],
@@ -100,5 +102,18 @@ return [
             'title' => 'No social links',
             'sub' => 'Add links to your social networks',
         ],
+    ],
+
+    'position' => 'Order',
+    'nothing_selected' => 'Nothing selected.',
+    'items_tab' => 'Main Items',
+    'socials_tab' => 'Social Networks',
+    'add_item' => 'Add Item',
+    'add_social' => 'Add Social',
+    'reorder_note_title' => 'Drag to reorder',
+    'reorder_note_text' => 'Drag items by the grip to change their order, or drop one onto another to nest it (up to two levels). Changes save automatically.',
+    'tree_empty' => 'No footer items yet. Use "Add Item" to create one.',
+    'preview' => [
+        'title' => 'Footer preview',
     ],
 ];

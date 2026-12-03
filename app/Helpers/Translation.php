@@ -1,21 +1,14 @@
 <?php
 
+use Flute\Core\Localization\LocaleText;
 use Flute\Core\Modules\Translation\Services\TranslationService;
 
 if (!function_exists('__')) {
-    /**
-     * Get the translation for a given key.
-     *
-     * @param  string  $key
-     * @param  array|string  $replacements
-     * @param  string|null  $locale
-     * @return string
-     */
     function __(string $key, array|string $replacements = [], ?string $locale = null): string
     {
         static $translator = null;
 
-        if ($translator === null) {
+        if ($translator === null || defined('FLUTE_WORKER') && FLUTE_WORKER) {
             $translator = translation();
         }
 
@@ -35,14 +28,6 @@ if (!function_exists('__')) {
 }
 
 if (!function_exists('t')) {
-    /**
-     * Get the translation for a given key.
-     *
-     * @param  string  $key
-     * @param  array|string  $replacements
-     * @param  string|null  $locale
-     * @return string
-     */
     function t(string $key, array|string $replacements = [], ?string $locale = null): string
     {
         return __($key, $replacements, $locale);
@@ -50,15 +35,7 @@ if (!function_exists('t')) {
 }
 
 if (!function_exists('trans')) {
-    /**
-     * Get the translation for a given key.
-     * Alias of __ function.
-     *
-     * @param  string  $key
-     * @param  array  $replacements
-     * @param  string|null  $locale
-     * @return string
-     */
+    /** Alias of {@see __()}. */
     function trans(string $key, array $replacements = [], ?string $locale = null): string
     {
         return __($key, $replacements, $locale);
@@ -108,27 +85,25 @@ if (!function_exists('normalize_translation_replacements')) {
 if (!function_exists('trans_choice')) {
     function trans_choice(string $key, int|float $number, array $replacements = [], ?string $locale = null): string
     {
-        $replacements['count'] = $number;
-        $line = __($key, $replacements, $locale);
+        unset($replacements['count']);
 
-        if (str_contains($line, '|')) {
-            $parts = explode('|', $line);
-            $line = $number == 1 ? $parts[0] ?? $line : ( end($parts) ?: $line );
-        }
+        $line = \Flute\Core\Modules\Translation\Services\PluralForms::oneOrRest(
+            __($key, ['count' => $number] + $replacements, $locale),
+            $number,
+        );
 
         return str_replace([':count', '%count%'], (string) $number, $line);
     }
 }
 
 if (!function_exists('transValue')) {
+    // @mago-expect lint:function-name — a public helper themes and modules call by this name.
     /**
      * Resolve a translatable value (JSON or plain string) for the current locale.
+     * JSON is an object keyed by locale, e.g. {"en":"Home","de":"Startseite"}; a plain string is returned as is.
      *
-     * Accepts either a plain string (returned as-is for backward compat)
-     * or a JSON-encoded object / PHP array keyed by locale codes, e.g.
-     *   {"ru":"Главная","en":"Home"}
-     *
-     * Fallback chain: requested locale → site default locale → first available → ''
+     * Fallback chain: requested locale → site default → site languages in lang.available order → any → ''
+     * (an empty per-locale entry counts as missing)
      *
      * @param  mixed        $value   Raw DB value (string, array, or null)
      * @param  string|null  $locale  Override locale (null = current)
@@ -167,32 +142,39 @@ if (!function_exists('transValue')) {
             return (string) $value;
         }
 
-        // Empty array
-        if (empty($value)) {
-            return '';
-        }
+        return LocaleText::pick($value, $locale);
+    }
+}
 
-        $locale ??= app()->getLang();
-        $defaultLocale = config('lang.locale', 'en');
-
-        return $value[$locale] ?? $value[$defaultLocale] ?? reset($value) ?: '';
+if (!function_exists('transConfig')) {
+    // @mago-expect lint:function-name — a public helper themes and modules call by this name.
+    /**
+     * Admin-translated config text in the visitor's language, falling back to the default-language value.
+     */
+    function transConfig(string $key, ?string $locale = null): string
+    {
+        return LocaleText::configText($key, $locale);
     }
 }
 
 if (!function_exists('translation')) {
-    /**
-     * Get the translation service instance.
-     *
-     * @return TranslationService
-     */
     function translation(): TranslationService
     {
         static $service = null;
 
-        if ($service === null) {
+        // A worker rebuilds this service for every request; the copy kept here would be the first visitor's.
+        if ($service === null || defined('FLUTE_WORKER') && FLUTE_WORKER) {
             $service = app(TranslationService::class);
         }
 
         return $service;
+    }
+}
+
+if (!function_exists('getLocale')) {
+    // @mago-expect lint:function-name — a public helper themes and modules call by this name.
+    function getLocale(): string
+    {
+        return translation()->getLocale();
     }
 }

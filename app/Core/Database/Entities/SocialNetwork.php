@@ -5,61 +5,55 @@ namespace Flute\Core\Database\Entities;
 use Cycle\ActiveRecord\ActiveRecord;
 use Cycle\Annotated\Annotation\Column;
 use Cycle\Annotated\Annotation\Entity;
-use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\Annotated\Annotation\Table;
+use Cycle\Annotated\Annotation\Table\Index;
 use Cycle\ORM\Entity\Behavior;
+use Flute\Core\Resilience\ProxyUrl;
 
 #[Entity]
-#[Table(
-    indexes: [
-        new Index(columns: ["key"], unique: true)
-    ]
-)]
-#[Behavior\CreatedAt(
-    field: 'createdAt',
-    column: 'created_at'
-)]
-#[Behavior\UpdatedAt(
-    field: 'updatedAt',
-    column: 'updated_at'
-)]
+#[Table(indexes: [
+    new Index(columns: ['key'], unique: true),
+])]
+#[Behavior\CreatedAt(field: 'createdAt', column: 'created_at')]
+#[Behavior\UpdatedAt(field: 'updatedAt', column: 'updated_at')]
 class SocialNetwork extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[Column(type: "string")]
+    #[Column(type: 'string')]
     public string $key;
 
-    #[Column(type: "text")]
-    public string $settings;
+    /** @var array<string, mixed> Decoded transparently by the JSON typecast. */
+    #[Column(type: 'text', typecast: 'json')]
+    public array $settings = [];
 
-    #[Column(type: "integer", default: 0)]
+    #[Column(type: 'integer', default: 0)]
     public int $cooldownTime = 0;
 
-    #[Column(type: "boolean", default: true)]
+    #[Column(type: 'boolean', default: true)]
     public bool $allowToRegister;
 
-    #[Column(type: "text")]
+    #[Column(type: 'text')]
     public string $icon; // svg or png or icon
 
-    #[Column(type: "boolean", default: false)]
+    #[Column(type: 'boolean', default: false)]
     public bool $enabled;
 
-    #[Column(type: "datetime")]
+    #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 
-    #[Column(type: "datetime", nullable: true)]
+    #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
-    public function getSettings() : array
+    public function getSettings(): array
     {
-        if (empty($this->settings)) {
+        $decoded = $this->settings;
+        if (empty($decoded)) {
             return [];
         }
 
-        $decoded = json_decode($this->settings, true) ?? [];
-        $keys = $decoded['keys'] ?? [];
+        $keys = isset($decoded['keys']) && is_array($decoded['keys']) ? $decoded['keys'] : [];
 
         if (isset($decoded['keys'])) {
             unset($decoded['keys']);
@@ -68,61 +62,22 @@ class SocialNetwork extends ActiveRecord
         return array_merge($keys, $decoded);
     }
 
-    /**
-     * Get the proxy URL from provider settings, or null if not set.
-     */
     public function getProxy(): ?string
     {
-        $settings = json_decode($this->settings, true) ?? [];
+        $settings = $this->settings;
 
-        return !empty($settings['proxy']) ? $settings['proxy'] : null;
+        return isset($settings['proxy']) && is_string($settings['proxy']) && $settings['proxy'] !== ''
+            ? $settings['proxy']
+            : null;
     }
 
-    /**
-     * Get Guzzle-compatible proxy config array.
-     * Returns [] if no proxy is configured.
-     */
     public function getGuzzleProxyConfig(): array
     {
-        $proxy = $this->getProxy();
-
-        if ($proxy === null) {
-            return [];
-        }
-
-        return ['proxy' => $proxy];
+        return ProxyUrl::guzzle($this->getProxy());
     }
 
-    /**
-     * Get curl options array for proxy.
-     * Returns [] if no proxy is configured.
-     */
     public function getCurlProxyOptions(): array
     {
-        $proxy = $this->getProxy();
-
-        if ($proxy === null) {
-            return [];
-        }
-
-        $parsed = parse_url($proxy);
-        $options = [];
-
-        if (!empty($parsed['user'])) {
-            $credentials = $parsed['user'];
-            if (!empty($parsed['pass'])) {
-                $credentials .= ':' . $parsed['pass'];
-            }
-            $options[CURLOPT_PROXYUSERPWD] = $credentials;
-
-            $scheme = !empty($parsed['scheme']) ? $parsed['scheme'] . '://' : '';
-            $host = $parsed['host'] ?? '';
-            $port = !empty($parsed['port']) ? ':' . $parsed['port'] : '';
-            $proxy = $scheme . $host . $port;
-        }
-
-        $options[CURLOPT_PROXY] = $proxy;
-
-        return $options;
+        return ProxyUrl::curl($this->getProxy());
     }
 }

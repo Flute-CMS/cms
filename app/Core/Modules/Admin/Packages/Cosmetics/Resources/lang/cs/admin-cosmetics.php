@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Balíčky kosmetiky',
+        'description' => 'Sady rámečků a efektů z vlastního repozitáře nebo archivu; cenu určujete vy. Za práva k obrázkům odpovídá vlastník webu. Když ve zdroji přibudou nové položky, stiskněte „Aktualizovat balíček“.',
+    ],
+    'types' => [
+        'profile-frames' => 'Rámy profilu',
+        'frames' => 'Rámy',
+        'effects' => 'Efekty',
+    ],
+    'stats' => [
+        'files' => 'Soubory na disku',
+        'seeded' => 'V katalogu',
+    ],
+    'status' => [
+        'installed' => 'Nainstalováno',
+        'not_installed' => 'Nenainstalováno',
+        'summary' => '%seeded% položek v katalogu (staženo %files% souborů)',
+        'summary_new' => 'Zatím nenainstalováno',
+    ],
+    'buttons' => [
+        'install' => 'Nainstalovat',
+        'sync' => 'Aktualizovat balíček',
+        'items' => 'Otevřít položky',
+    ],
+    'url' => [
+        'title' => 'Vlastní balíček z odkazu na .zip',
+        'submit' => 'Stáhnout a nainstalovat',
+        'fields' => [
+            'type' => 'Co je uvnitř',
+            'name' => 'Název balíčku',
+            'name_placeholder' => 'Moje rámy',
+            'url' => 'Odkaz na archiv',
+            'url_help' => 'Veřejný odkaz na .zip archiv s obrázky.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Ceny položek',
+        'keep' => 'Zachovat ceny',
+        'free' => 'Zdarma',
+        'set' => 'Nastavit cenu',
+        'amount' => 'Cena za každou položku',
+        'invalid' => 'Zadejte cenu jako číslo.',
+        'updated' => 'Cena aktualizována u %count% položek.',
+    ],
+    'messages' => [
+        'installed' => 'Balíček aktualizován: přidáno %added%, přeskočeno %skipped%.',
+        'url_required' => 'Název balíčku a URL jsou povinné.',
+        'synced' => 'Balíček aktualizován: staženo %downloaded%, přidáno %added%, již existovalo %skipped%, selhalo %failed%.',
+        'source_error' => 'Zdroj se nepodařilo načíst: %error%',
+    ],
+    'source' => [
+        'repo' => 'Git repozitář',
+        'repo_help' => 'https repozitář na GitHubu, GitLabu nebo Gitea/Codeberg. Obrázky se berou z níže uvedené složky; soukromý repozitář vyžaduje přístupový token.',
+        'branch' => 'Větev',
+        'path' => 'Složka v repozitáři',
+        'save' => 'Uložit',
+        'reset' => 'Obnovit výchozí',
+        'token' => 'Přístupový token (pro soukromé repozitáře)',
+        'token_help' => 'Uloženo šifrovaně, už se nikdy nezobrazí. Ponechte prázdné pro zachování stávajícího.',
+        'token_set' => 'Token je nastaven',
+        'token_remove' => 'Odstranit token',
+        'hint' => 'Odkud obrázky pocházejí',
+        'invalid_token' => 'Přístupový token obsahuje neplatné znaky.',
+        'saved' => 'Zdroj balíčku uložen.',
+        'invalid_repo' => 'URL repozitáře musí být veřejný https odkaz jako https://github.com/owner/repo.',
+        'invalid_ref' => 'Větev nebo složka obsahuje zakázané znaky.',
+        'unresolvable' => 'Hostitele repozitáře nelze přeložit.',
+        'private_address' => 'Hostitel repozitáře se překládá na soukromou adresu.',
+        'bad_archive' => 'Stažený archiv repozitáře není platný zip.',
+        'too_large' => 'Archiv repozitáře je příliš velký.',
+        'download_failed' => 'Stažení repozitáře selhalo: %error%',
+    ],
+];

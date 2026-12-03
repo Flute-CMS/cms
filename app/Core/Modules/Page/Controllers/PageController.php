@@ -1,101 +1,39 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Controllers;
 
-use Flute\Core\Database\Entities\Page;
 use Flute\Core\Modules\Page\Services\PageManager;
+use Flute\Core\Router\Annotations\Get;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
-use Flute\Core\Validator\FluteValidator;
-use Throwable;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class PageController extends BaseController
 {
-    /**
-     * Render a dynamic page by current path.
-     */
-    public function index(FluteRequest $request, PageManager $pageManager)
+    public function index(FluteRequest $request, PageManager $pageManager): Response
     {
         $path = $request->getPathInfo();
         $page = $pageManager->getPage($path);
 
+        if ($page->id ?? null) {
+            if (!$page->isAccessibleBy(user()->isLoggedIn())) {
+                if (!user()->isLoggedIn() && $page->visibleOnlyForLoggedIn) {
+                    return redirect((string) url(route('login')));
+                }
+
+                return $this->error(__('def.access_denied'), 403);
+            }
+        }
+
         return $pageManager->renderPageContent($page);
     }
 
-    public function offline()
+    #[Get('offline', name: 'pages.offline')]
+    public function offline(): View
     {
         return view('flute::pages.offline');
-    }
-
-    public function seo(FluteRequest $request, PageManager $pageManager)
-    {
-        $page = $pageManager->getPage($request->input('route'));
-
-        return view('flute::partials.seo-form', [
-            'page' => $page,
-            'route' => $request->input('route'),
-        ]);
-    }
-
-    /**
-     * Save SEO information for the current page.
-     *
-     * @param FluteRequest  $request      The request instance.
-     * @param PageManager   $pageManager  The page manager service.
-     * @param FluteValidator $validator    The validator service.
-     */
-    public function saveSEO(FluteRequest $request, PageManager $pageManager, FluteValidator $validator)
-    {
-        $rules = [
-            'title' => 'required|string|max-str-len:255',
-            'description' => 'nullable|string|max-str-len:500',
-            'keywords' => 'nullable|string|max-str-len:500',
-            'robots' => 'nullable|string|max-str-len:255',
-            'og_image' => 'nullable|string|max-str-len:500',
-            'route' => 'required|string|max-str-len:255',
-        ];
-
-        if (!$validator->validate($request->input(), $rules)) {
-            $errors = collect($validator->getErrors()->getMessages());
-            $firstError = $errors->first()[0] ?? 'Invalid input.';
-
-            return $this->json([
-                'error' => $firstError,
-                'errors' => $errors->toArray(),
-            ], 422);
-        }
-
-        try {
-            $page = Page::findOne(['route' => $request->input('route')]);
-
-            if (!$page) {
-                $page = new Page();
-            }
-
-            $page->title = $request->input('title');
-            $page->description = $request->input('description');
-            $page->keywords = $request->input('keywords');
-            $page->robots = $request->input('robots');
-            $page->og_image = $request->input('og_image');
-            $page->route = $request->input('route');
-
-            $page->save();
-
-            $this->toast(__('page.seo.saved'), 'success');
-
-            return response()->htmx()->setTriggers(['close-modal' => 'page-seo-dialog']);
-        } catch (Throwable $e) {
-            logs()->error('Failed to save SEO settings: ' . $e->getMessage());
-            $this->toast(__('page.seo.error'), 'error');
-
-            return $this->json([
-                'error' => __('page.seo.error'),
-                'debug' => is_debug()
-                    ? [
-                        'message' => $e->getMessage(),
-                        'file' => basename($e->getFile()) . ':' . $e->getLine(),
-                    ] : null,
-            ], 500);
-        }
     }
 }

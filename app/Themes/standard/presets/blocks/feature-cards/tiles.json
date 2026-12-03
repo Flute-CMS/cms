@@ -1,0 +1,21 @@
+{
+    "key": "feature-cards.tiles",
+    "version": "1.0.0",
+    "type": "feature-cards",
+    "label": "studio.blocks.feature_cards.tiles",
+    "layout": {
+        "width": "normal",
+        "rhythm": "xl",
+        "align": "start"
+    },
+    "style": {
+        "surface": "soft",
+        "radius": "l",
+        "titleScale": "l",
+        "divider": "none",
+        "effect": "none"
+    },
+    "settings": {
+        "columns": "2"
+    }
+}

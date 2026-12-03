@@ -1,0 +1,514 @@
+// Class hooks are owned by assets/js/sortable.js; renaming them breaks drag.
+
+.flute-tree {
+	--tree-indent: 22px;
+	--tree-row: 38px;
+
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--fui-border);
+	border-radius: var(--fui-radius);
+	background: var(--ui-color-surface);
+	overflow: hidden;
+
+	&__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 10px;
+		padding: 9px 12px;
+		border-bottom: 1px solid var(--fui-border);
+	}
+
+	&__hint {
+		display: inline-flex;
+		flex: 1 1 16rem;
+		align-items: center;
+		gap: 7px;
+		margin: 0;
+		min-width: 0;
+		font-size: 0.78rem;
+		line-height: 1.4;
+		color: var(--fui-muted);
+
+		svg {
+			flex: 0 0 auto;
+			width: 14px;
+			height: 14px;
+			opacity: 0.8;
+		}
+	}
+
+	&__bar-gap {
+		flex: 1 1 auto;
+	}
+
+	&__barbtn {
+		flex: 0 0 auto;
+		padding: 4px 8px;
+		border: 0;
+		border-radius: var(--fui-radius-xs);
+		background: transparent;
+		font-family: inherit;
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--fui-muted);
+		cursor: pointer;
+		transition: background var(--dur-2), color var(--dur-2);
+
+		&:hover {
+			background: color-mix(in srgb, var(--fui-text) 7%, transparent);
+			color: var(--fui-text);
+		}
+	}
+
+	&__body {
+		padding: 6px;
+	}
+
+	&__empty {
+		padding: 32px 16px;
+	}
+
+	&__list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__list &__list {
+		position: relative;
+		margin-left: var(--tree-indent);
+		padding-left: 10px;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: 2px;
+			bottom: 6px;
+			left: 0;
+			width: 1px;
+			background: color-mix(in srgb, var(--fui-border) 85%, transparent);
+		}
+	}
+
+	&__item {
+		position: relative;
+	}
+
+	&__row {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--tree-row);
+		padding: 4px 6px 4px 4px;
+		border-radius: var(--fui-radius-sm);
+		cursor: grab;
+		transition: background var(--dur-1);
+
+		&:hover {
+			background: color-mix(in srgb, var(--fui-text) 5%, transparent);
+		}
+
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
+	&__grip {
+		flex: 0 0 auto;
+		display: inline-flex;
+		width: 16px;
+		color: var(--fui-muted);
+		opacity: 0.4;
+		transition: opacity var(--dur-1);
+
+		svg {
+			width: 15px;
+			height: 15px;
+		}
+	}
+
+	&__row:hover &__grip,
+	&__row:focus-within &__grip {
+		opacity: 0.75;
+	}
+
+	&__toggle {
+		flex: 0 0 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--fui-radius-xs);
+		background: transparent;
+		color: var(--fui-muted);
+		cursor: pointer;
+
+		svg {
+			width: 13px;
+			height: 13px;
+		}
+
+		&:hover {
+			background: color-mix(in srgb, var(--fui-text) 9%, transparent);
+			color: var(--fui-text);
+		}
+	}
+
+	&__toggle-spacer {
+		flex: 0 0 auto;
+		width: 20px;
+	}
+
+	&__icon {
+		flex: 0 0 auto;
+		width: 16px;
+		height: 16px;
+		color: var(--fui-muted);
+	}
+
+	&__label {
+		min-width: 0;
+		font-size: 0.86rem;
+		font-weight: 560;
+		color: var(--fui-text);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__meta {
+		min-width: 0;
+		font-size: 0.76rem;
+		color: color-mix(in srgb, var(--fui-muted) 90%, transparent);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__count {
+		flex: 0 0 auto;
+		padding: 0 7px;
+		border-radius: var(--fui-radius-pill);
+		background: color-mix(in srgb, var(--fui-text) 8%, transparent);
+		font-size: 0.7rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		color: var(--fui-muted);
+	}
+
+	&__badges {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		flex: 0 0 auto;
+	}
+
+	&__gap {
+		flex: 1 1 auto;
+	}
+
+	&__moves,
+	&__actions {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		flex: 0 0 auto;
+		opacity: 0.45;
+		transition: opacity var(--dur-1);
+	}
+
+	&__row:hover &__moves,
+	&__row:hover &__actions,
+	&__row:focus-within &__moves,
+	&__row:focus-within &__actions {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		&__grip {
+			opacity: 0.75;
+		}
+
+		&__moves,
+		&__actions {
+			opacity: 1;
+		}
+	}
+
+	&__move,
+	&__action {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 26px;
+		height: 26px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--fui-radius-xs);
+		background: transparent;
+		color: var(--fui-muted);
+		cursor: pointer;
+		transition: background var(--dur-1), color var(--dur-1);
+
+		svg {
+			width: 14px;
+			height: 14px;
+		}
+
+		&:hover {
+			background: color-mix(in srgb, var(--fui-text) 9%, transparent);
+			color: var(--fui-text);
+		}
+	}
+
+	&__action--danger:hover {
+		background: color-mix(in oklab, var(--fui-danger) 15%, transparent);
+		color: color-mix(in oklab, var(--fui-danger) 88%, white);
+	}
+
+	&__item--zone > &__row {
+		cursor: default;
+		margin-top: 6px;
+		border-radius: var(--fui-radius-sm);
+		background: color-mix(in srgb, var(--fui-text) 4%, transparent);
+
+		&:hover {
+			background: color-mix(in srgb, var(--fui-text) 6%, transparent);
+		}
+	}
+
+	&__item--zone:first-child > &__row {
+		margin-top: 0;
+	}
+
+	&__item--zone > &__row &__label {
+		font-weight: 640;
+	}
+
+	&__add {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		width: 100%;
+		padding: 10px 14px;
+		border: 0;
+		border-top: 1px solid var(--fui-border);
+		background: transparent;
+		font-family: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
+		color: var(--fui-accent);
+		cursor: pointer;
+		transition: background var(--dur-2);
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+
+		&:hover {
+			background: color-mix(in oklab, var(--fui-accent) 10%, transparent);
+		}
+	}
+
+	li.collapsed > &__list {
+		display: none;
+	}
+
+	li:not(.collapsed) > &__row .icon-collapsed,
+	li.collapsed > &__row .icon-expanded {
+		display: none;
+	}
+
+	.sortable-ghost > &__row {
+		background: color-mix(in oklab, var(--fui-accent) 14%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fui-accent) 45%, transparent);
+	}
+
+	.sortable-chosen > &__row {
+		background: color-mix(in srgb, var(--fui-text) 8%, transparent);
+	}
+
+	.insert-before > &__row::before,
+	.insert-after > &__row::after {
+		content: '';
+		position: absolute;
+		left: 4px;
+		right: 4px;
+		height: 2px;
+		border-radius: var(--fui-radius-pill);
+		background: var(--fui-accent);
+	}
+
+	.insert-before > &__row::before {
+		top: -2px;
+	}
+
+	.insert-after > &__row::after {
+		bottom: -2px;
+	}
+
+	.just-changed > &__row {
+		animation: flute-tree-flash 1.1s var(--ease-out);
+	}
+}
+
+// Not nested under .flute-tree.is-dragging: scssphp 1.13 drops ancestors of an attr+:empty selector.
+.flute-tree.is-dragging .flute-tree__list[data-drop-hint]:empty {
+	position: relative;
+	min-height: 30px;
+	margin-left: var(--tree-indent);
+	border: 1px dashed color-mix(in oklab, var(--fui-accent) 40%, transparent);
+	border-radius: var(--fui-radius-sm);
+	background: color-mix(in oklab, var(--fui-accent) 6%, transparent);
+
+	&::before {
+		content: attr(data-drop-hint);
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		padding-left: 10px;
+		font-size: 0.74rem;
+		color: color-mix(in oklab, var(--fui-accent) 85%, white);
+	}
+}
+
+@keyframes flute-tree-flash {
+	0% {
+		background: color-mix(in oklab, var(--fui-accent) 22%, transparent);
+	}
+
+	100% {
+		background: transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.flute-tree__row,
+	.flute-tree__grip,
+	.flute-tree__moves,
+	.flute-tree__actions,
+	.flute-tree__add {
+		transition: none;
+	}
+
+	.flute-tree .just-changed > .flute-tree__row {
+		animation: none;
+	}
+}
+
+// Overrides components/_sortable.scss: inside the tree the row is the handle.
+.flute-tree {
+	.reorder-handle {
+		border: 0;
+		background-color: transparent;
+	}
+
+	.sortable-chosen .reorder-handle {
+		background-color: transparent;
+	}
+
+	li.sortable-list-item.insert-before::before,
+	li.sortable-list-item.insert-after::after {
+		content: none;
+	}
+}
+
+.flute-tree {
+	&__zone + &__zone {
+		border-top: 1px solid var(--fui-border);
+	}
+
+	&__zonehead {
+		cursor: default;
+		padding: 10px 12px;
+		border-radius: 0;
+		background: color-mix(in srgb, var(--fui-text) 3%, transparent);
+
+		&:hover {
+			background: color-mix(in srgb, var(--fui-text) 4%, transparent);
+		}
+
+		.flute-tree__label {
+			font-weight: 640;
+		}
+	}
+
+	&__zoneadd {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 9px;
+		border: 0;
+		border-radius: var(--fui-radius-xs);
+		background: transparent;
+		font-family: inherit;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--fui-accent);
+		cursor: pointer;
+		transition: background var(--dur-2);
+
+		svg {
+			width: 15px;
+			height: 15px;
+		}
+
+		&:hover {
+			background: color-mix(in oklab, var(--fui-accent) 12%, transparent);
+		}
+	}
+
+	&__zoneempty {
+		margin: 0;
+		padding: 14px 12px;
+		font-size: 0.8rem;
+		color: var(--fui-muted);
+	}
+
+	&__list--static &__row {
+		cursor: default;
+	}
+}
+
+@media (max-width: 640px) {
+	.flute-tree {
+		--tree-indent: 10px;
+	}
+
+	.flute-tree__list .flute-tree__list {
+		padding-left: 4px;
+	}
+
+// Touch drags the row itself, so the up/down fallback goes.
+	.flute-tree__gap,
+	.flute-tree__moves {
+		display: none;
+	}
+
+	// Badges and actions drop under the title instead of squeezing it into a column of letters.
+	.flute-tree__row {
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+
+	.flute-tree__label {
+		flex: 1 1 10rem;
+		white-space: normal;
+		overflow-wrap: break-word;
+	}
+
+	.flute-tree__badges {
+		margin-inline-start: auto;
+		flex: 0 1 auto;
+		flex-wrap: wrap;
+		min-width: 0;
+	}
+}

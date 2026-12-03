@@ -1,0 +1,138 @@
+.autocomplete,
+.combo-box,
+.combo-box__input-group,
+.select {
+    position: relative;
+}
+.autocomplete__popover,
+.combo-box__popover,
+.select__popover {
+    position: absolute;
+    z-index: var(--z-popover, 10650);
+    top: calc(100% + 0.375rem);
+    left: 0;
+    width: max-content;
+    min-width: var(--trigger-width, 100%);
+    max-width: min(max(var(--trigger-width, 0px), 24rem), calc(100vw - 16px));
+    overflow-x: hidden;
+}
+/* Top-layer list (choice.js): undo the UA popover box, FlutePosition sets the coordinates. */
+.autocomplete__popover[popover],
+.combo-box__popover[popover],
+.select__popover[popover] {
+    inset: auto;
+    margin: 0;
+    border: 0;
+    color: inherit;
+}
+.select__popover,
+.combo-box__popover {
+    max-height: min(20rem, var(--popover-available-height, 20rem));
+}
+.autocomplete__popover [data-slot="list-box"] {
+    max-height: min(320px, calc(var(--popover-available-height, 400px) - 4rem));
+    overflow-x: hidden;
+}
+.autocomplete__popover[hidden],
+.combo-box__popover[hidden],
+.select__popover[hidden],
+[data-choice-empty][hidden] {
+    display: none;
+}
+.select__trigger-wrap {
+    position: relative;
+}
+.select__trigger {
+    width: 100%;
+}
+button.select__trigger {
+    display: inline-flex;
+    align-items: center;
+    text-align: start;
+}
+.select__native-wrap {
+    position: relative;
+    display: block;
+}
+.select__native-wrap > select.select__trigger {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    font-size: var(--text-field);
+    min-height: calc(var(--spacing) * 10);
+}
+.select__native-wrap > select.select__trigger[multiple] {
+    padding: var(--spacing);
+}
+.select__native-wrap > select.select__trigger[multiple] option {
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    border-radius: calc(var(--radius) * 0.75);
+}
+.select__native-wrap > select.select__trigger[multiple] option:checked {
+    background: color-mix(in srgb, var(--field-foreground, var(--foreground)) 12%, transparent);
+    color: var(--field-foreground, var(--foreground));
+    font-weight: var(--font-weight-medium);
+}
+@media (width >= 40rem) {
+    .select__native-wrap > select.select__trigger {
+        min-height: calc(var(--spacing) * 9);
+    }
+    padding-inline-end: 1.75rem;
+}
+/* No scripts: the native select inside <noscript> is the control, the dead trigger goes. */
+@media (scripting: none) {
+    [data-ui-choice="select"] > .select__trigger-wrap {
+        display: none;
+    }
+}
+.list-box-item:not([data-selected="true"]) > .list-box-item__indicator {
+    opacity: 0;
+}
+.list-box-item {
+    text-align: start;
+}
+.list-box-item[data-focused="true"] {
+    background-color: var(--default);
+}
+/* In a choice list the pointer drives data-focused (choice.js), so it is the only
+   highlight: a raw :hover would light a second row under a resting mouse. */
+[data-choice-popover] .list-box-item:hover:not([data-focused="true"]) {
+    background-color: transparent;
+}
+.list-box-item > [data-slot="label"],
+.list-box-item__content [data-slot="label"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    overflow-wrap: anywhere;
+}
+.list-box-item:has(> .list-box-item__indicator) {
+    padding-inline-end: calc(var(--spacing) * 2);
+}
+.list-box-item > .list-box-item__indicator {
+    position: static;
+    translate: none;
+    margin-inline-start: auto;
+}
+.autocomplete__trigger {
+    display: flex;
+    align-items: center;
+}
+.autocomplete__filter {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-field);
+    outline: none;
+}
+.combo-box__input-group {
+    display: flex;
+    align-items: stretch;
+}
+.combo-box__input-group [data-slot="input"] {
+    min-width: 0;
+    flex: 1;
+}

@@ -11,16 +11,16 @@ use Cycle\Annotated\Annotation\Table\Index;
 
 #[Entity]
 #[Table(indexes: [
-    new Index(columns: ["role_id", "permission_id"], unique: true),
+    new Index(columns: ['role_id', 'permission_id'], unique: true),
 ])]
 class RolePermission extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "Role", nullable: false)]
+    #[BelongsTo(target: 'Role', nullable: false)]
     public Role $role;
 
-    #[BelongsTo(target: "Permission", nullable: false)]
+    #[BelongsTo(target: 'Permission', nullable: false)]
     public Permission $permission;
 }

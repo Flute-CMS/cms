@@ -1,0 +1,26 @@
+.toast-region,
+.toast {
+    --toast-width: 360px;
+    --toast-radius: var(--ui-radius-lg, 12px);
+    --text-sm: var(--ui-font-size-sm, 0.8125rem);
+    --font-weight-medium: 500;
+
+    --overlay: var(--ui-menu-bg);
+    --overlay-foreground: var(--ui-color-text);
+    --overlay-shadow: var(--ui-elev-float);
+    --muted: var(--ui-color-text-muted);
+    --focus: var(--ui-color-focus-ring);
+    --default: var(--ui-color-fill);
+    --default-hover: var(--ui-color-fill-hover);
+    --default-foreground: var(--ui-color-text);
+
+    --accent: var(--ui-color-text-muted);
+    --success: var(--ui-color-positive);
+    --warning: var(--ui-color-caution);
+    --danger: var(--ui-color-negative);
+}
+
+// Clear the unsaved-changes strip while it shows (admin-savebar.js sets the flag).
+:root[data-savebar] {
+    --toast-inset-bottom: calc(52px + var(--ui-space-3, 12px));
+}

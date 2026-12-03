@@ -1,0 +1,39 @@
+/* ===========================================================================
+ * HeroUI kit — Tailwind v4 compile entry (dev-only, one-shot).
+ * Output: app/Core/UI/Resources/assets/third-party/heroui.css (committed static CSS).
+ *
+ * Faithful to @heroui/styles/dist/index.css EXCEPT the theme layer:
+ *   - KEEP  themes/shared/theme.css  — the `@theme inline` bridge that maps
+ *           Tailwind theme keys to our custom props (--color-accent:var(--accent)).
+ *           Without it `bg-accent` / `@apply ...-accent` never resolve to var(--accent).
+ *   - DROP  themes/default/variables.css — the default OKLCH token VALUES.
+ *           Our Flute theme supplies these at runtime (PR-K slot 2 / next task).
+ *           `@theme inline` emits no :root vars, so dropping the values is safe:
+ *           utilities still reference var(--accent), the theme fills it in.
+ *   - themes/default/components/index.css is empty upstream → not imported.
+ *
+ * source(none): never scan the repo for standalone utility classes. `@apply`
+ * inside component CSS still expands (it does not need content detection); only
+ * the component/base/utility CSS lands in the output — Blade utility usage is a
+ * Task 3 concern, out of scope here.
+ * ======================================================================== */
+
+@layer theme, base, components, utilities;
+
+/* Tailwind v4 engine + the animation utilities HeroUI components @apply. */
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+
+/* Base styles (raw CSS, no token values baked in). */
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+
+/* Unstyled BEM component structures (83 modules). */
+@import "@heroui/styles/components/index.css" layer(components);
+
+/* Theme bridge ONLY — default token values intentionally excluded (see header). */
+@import "@heroui/styles/themes/shared/theme.css";
+
+/* Custom @utility (focus-ring, status-*, scrollbar-*) + @custom-variant (dark, motion-*). */
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";

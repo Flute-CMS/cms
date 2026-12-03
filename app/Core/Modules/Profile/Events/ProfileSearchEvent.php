@@ -1,12 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Events;
 
 use Flute\Core\Database\Entities\User;
-
-/**
- * Event for searching a user by request value.
- */
 
 class ProfileSearchEvent
 {

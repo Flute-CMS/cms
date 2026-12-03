@@ -1,138 +1,129 @@
-@if (config('auth.only_modal'))
-    <x-modal id="auth-modal" title="{{ __('auth.header.login') }}" loadUrl="{{ '/login' }}" :inline="true">
+{{-- The shared sheet anchored popovers borrow on a phone (FluteSheet.present). --}}
+<x-modal id="flute-sheet" title=" " :inline="true"><div data-sheet-slot></div></x-modal>
+
+{{-- Guests only: a signed-in user would hit the guest-gated /login. --}}
+@if (config('auth.only_modal') && !user()->isLoggedIn())
+    @php
+        $authSocialOnly = config('auth.only_social', false) && !empty(social()->getAll());
+    @endphp
+
+    <x-modal id="auth-modal" class="auth-modal {{ $authSocialOnly ? 'auth-modal--social' : '' }}"
+        aria-label="{{ __('auth.header.login') }}" loadUrl="{{ '/login' }}" :inline="true">
         <x-slot:skeleton>
-            <div class="modal-skeleton modal-skeleton--auth">
-                {{-- Social buttons --}}
-                <div class="modal-skeleton__socials">
-                    <div class="skeleton modal-skeleton__social-btn"></div>
-                </div>
+            @if ($authSocialOnly)
+                <div class="modal-skeleton modal-skeleton--auth-social">
+                    <div class="skeleton modal-skeleton__auth-logo"></div>
+                    <div class="skeleton modal-skeleton__auth-title"></div>
+                    <div class="skeleton modal-skeleton__auth-subtitle"></div>
 
-                {{-- Divider --}}
-                <div class="modal-skeleton__divider">
-                    <span class="skeleton modal-skeleton__divider-text"></span>
-                </div>
-
-                {{-- Login/email field --}}
-                <div class="modal-skeleton__field">
-                    <div class="skeleton modal-skeleton__label"></div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
-
-                {{-- Password field --}}
-                <div class="modal-skeleton__field">
-                    <div class="modal-skeleton__label-row">
-                        <div class="skeleton modal-skeleton__label"></div>
-                        <div class="skeleton modal-skeleton__label modal-skeleton__label--link"></div>
+                    <div class="modal-skeleton__social-stack">
+                        <div class="skeleton modal-skeleton__social-btn"></div>
+                        <div class="skeleton modal-skeleton__social-btn"></div>
                     </div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
 
-                {{-- Remember me --}}
-                <div class="modal-skeleton__checkbox">
-                    <div class="skeleton modal-skeleton__checkbox-box"></div>
-                    <div class="skeleton modal-skeleton__checkbox-label"></div>
+                    <div class="skeleton modal-skeleton__auth-note"></div>
                 </div>
+            @else
+                <div class="modal-skeleton modal-skeleton--auth-combined">
+                    <div class="skeleton modal-skeleton__auth-logo"></div>
+                    <div class="skeleton modal-skeleton__auth-title"></div>
+                    <div class="skeleton modal-skeleton__auth-subtitle"></div>
 
-                {{-- Submit --}}
-                <div class="skeleton modal-skeleton__submit"></div>
+                    @for ($i = 0; $i < 2; $i++)
+                        <div class="skeleton modal-skeleton__input"></div>
+                    @endfor
 
-                {{-- Footer --}}
-                <div class="modal-skeleton__footer">
-                    <div class="skeleton modal-skeleton__footer-text"></div>
+                    <div class="skeleton modal-skeleton__submit"></div>
                 </div>
-            </div>
+            @endif
         </x-slot:skeleton>
     </x-modal>
+@endif
 
-    <x-modal id="register-modal" title="{{ __('auth.header.register') }}" loadUrl="{{ '/register' }}" :inline="true">
+@if (config('lk.only_modal'))
+    <x-modal id="lk-modal" size="lk" loadUrl="{{ '/lk' }}" :inline="true">
         <x-slot:skeleton>
-            <div class="modal-skeleton modal-skeleton--register">
-                {{-- Social buttons --}}
-                <div class="modal-skeleton__socials">
-                    <div class="skeleton modal-skeleton__social-btn"></div>
+            <div class="modal-skeleton modal-skeleton--lk">
+                <div class="skeleton modal-skeleton__lk-title"></div>
+
+                <div class="modal-skeleton__lk-main">
+                    <div class="modal-skeleton__lk-gw">
+                        @for ($i = 0; $i < 4; $i++)
+                            <div class="skeleton modal-skeleton__lk-gw-card"></div>
+                        @endfor
+                    </div>
                 </div>
 
-                {{-- Divider --}}
-                <div class="modal-skeleton__divider">
-                    <span class="skeleton modal-skeleton__divider-text"></span>
-                </div>
-
-                {{-- Name --}}
-                <div class="modal-skeleton__field">
-                    <div class="skeleton modal-skeleton__label"></div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
-
-                {{-- Login --}}
-                <div class="modal-skeleton__field">
-                    <div class="skeleton modal-skeleton__label"></div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
-
-                {{-- Email --}}
-                <div class="modal-skeleton__field">
-                    <div class="skeleton modal-skeleton__label"></div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
-
-                {{-- Password --}}
-                <div class="modal-skeleton__field">
-                    <div class="skeleton modal-skeleton__label"></div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
-
-                {{-- Password confirm --}}
-                <div class="modal-skeleton__field">
-                    <div class="skeleton modal-skeleton__label"></div>
-                    <div class="skeleton modal-skeleton__input"></div>
-                </div>
-
-                {{-- Submit --}}
-                <div class="skeleton modal-skeleton__submit"></div>
-
-                {{-- Footer --}}
-                <div class="modal-skeleton__footer">
-                    <div class="skeleton modal-skeleton__footer-text"></div>
+                <div class="modal-skeleton__lk-aside">
+                    <div class="modal-skeleton__lk-presets">
+                        @for ($i = 0; $i < 5; $i++)
+                            <div class="skeleton modal-skeleton__lk-preset"></div>
+                        @endfor
+                    </div>
+                    <div class="skeleton modal-skeleton__lk-amount"></div>
+                    <div class="skeleton modal-skeleton__lk-submit"></div>
                 </div>
             </div>
         </x-slot:skeleton>
     </x-modal>
 @endif
 
-@if (config('lk.only_modal'))
-    <x-modal id="lk-modal" title="{{ __('lk.title') }}" loadUrl="{{ '/lk' }}" :inline="true">
+@if (user()->isLoggedIn() && config('app.profile_enabled', true))
+    <x-modal id="user-settings-modal" size="settings" class="user-settings-modal"
+        loadUrl="{{ url('profile/settings') }}" :inline="true">
         <x-slot:skeleton>
-            <div class="modal-skeleton modal-skeleton--lk">
-                {{-- Currency bar --}}
-                <div class="modal-skeleton__currency-bar">
-                    <div class="skeleton modal-skeleton__currency-item"></div>
-                    <div class="skeleton modal-skeleton__currency-item"></div>
-                    <div class="skeleton modal-skeleton__currency-item"></div>
+            <div class="modal-skeleton modal-skeleton--settings" aria-hidden="true">
+                <div class="modal-skeleton__settings-sidebar">
+                    <div class="skeleton modal-skeleton__settings-title"></div>
+                    @foreach ([3, 3, 1] as $navCount)
+                        <div class="skeleton modal-skeleton__settings-group"></div>
+                        @for ($i = 0; $i < $navCount; $i++)
+                            <div class="skeleton modal-skeleton__settings-navitem"></div>
+                        @endfor
+                    @endforeach
                 </div>
-
-                {{-- Amount input --}}
-                <div class="skeleton modal-skeleton__amount-input"></div>
-
-                {{-- Presets --}}
-                <div class="modal-skeleton__presets">
-                    <div class="skeleton modal-skeleton__preset"></div>
-                    <div class="skeleton modal-skeleton__preset"></div>
-                    <div class="skeleton modal-skeleton__preset"></div>
-                    <div class="skeleton modal-skeleton__preset"></div>
+                <div class="modal-skeleton__settings-content">
+                    <div class="modal-skeleton__settings-head">
+                        <div class="skeleton modal-skeleton__settings-heading"></div>
+                        <div class="skeleton modal-skeleton__settings-sub"></div>
+                    </div>
+                    <div class="us-skel">
+                        @foreach ([2, 2] as $rowCount)
+                            <div class="us-skel__group">
+                                <div class="skeleton us-skel__title"></div>
+                                @for ($i = 0; $i < $rowCount; $i++)
+                                    <div class="us-skel__row">
+                                        <div class="us-skel__label">
+                                            <div class="skeleton us-skel__name"></div>
+                                            <div class="skeleton us-skel__hint"></div>
+                                        </div>
+                                        <div class="skeleton us-skel__control"></div>
+                                    </div>
+                                @endfor
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-
-                {{-- Gateway cards --}}
-                <div class="modal-skeleton__gateways">
-                    <div class="skeleton modal-skeleton__gateway-card"></div>
-                    <div class="skeleton modal-skeleton__gateway-card"></div>
-                </div>
-
-                {{-- Promo --}}
-                <div class="skeleton modal-skeleton__promo"></div>
-
-                {{-- Submit --}}
-                <div class="skeleton modal-skeleton__submit"></div>
             </div>
         </x-slot:skeleton>
     </x-modal>
+
+    {{-- Profile editor: opened from the Cosmetics tab and the profile card; body lazy-loads. --}}
+    <x-modal id="profile-editor-modal" class="profile-editor-modal" loadUrl="{{ url('profile/editor') }}" :inline="true">
+        <x-slot:skeleton>
+            @include('flute::partials.profile-editor.skeleton')
+        </x-slot:skeleton>
+    </x-modal>
+
+    @if (\Flute\Core\Modules\Payments\Services\BalanceTransferService::enabled())
+        <x-modal id="wallet-transfer-modal" :title="__('wallet.transfer.title')" size="small"
+            loadUrl="{{ url('wallet/transfer') }}" :inline="true" />
+    @endif
+
+    @push('scripts')
+        @at(tt('assets/scripts/ui/user-settings.js'))
+        @at(tt('assets/scripts/pages/profile-edit.js'))
+        @at(tt('assets/scripts/pages/cosmetics-picker.js'))
+        @at(tt('assets/scripts/pages/profile-editor.js'))
+    @endpush
 @endif

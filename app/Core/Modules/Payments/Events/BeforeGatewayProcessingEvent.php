@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Events;
 
 use Flute\Core\Database\Entities\PaymentGateway;
@@ -11,13 +13,13 @@ class BeforeGatewayProcessingEvent extends Event
 {
     public const NAME = 'gateway.before_processing';
 
-    protected $invoice;
+    protected PaymentInvoice $invoice;
 
-    protected $gateway;
+    protected ?GatewayInterface $gateway;
 
-    protected $paymentGateway;
+    protected PaymentGateway $paymentGateway;
 
-    protected $paymentData;
+    protected array $paymentData;
 
     public function __construct(
         PaymentInvoice $invoice,
@@ -41,7 +43,7 @@ class BeforeGatewayProcessingEvent extends Event
         return $this->paymentGateway;
     }
 
-    public function getGateway(): GatewayInterface
+    public function getGateway(): ?GatewayInterface
     {
         return $this->gateway;
     }
@@ -51,7 +53,7 @@ class BeforeGatewayProcessingEvent extends Event
         return $this->paymentData;
     }
 
-    public function setPaymentData(array $data)
+    public function setPaymentData(array $data): void
     {
         $this->paymentData = $data;
     }

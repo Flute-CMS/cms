@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Concerns;
 
 use Flute\Admin\AdminPanel;
@@ -47,27 +49,9 @@ trait HandlesModuleResources
         }
 
         try {
-            $entDir = $this->getModulePath('database/Entities');
-            if (!is_dir($entDir)) {
-                return;
-            }
-
-            $cacheKey = "module.{$this->getModuleName()}.entities_dir";
-            cache()->tagKey("module.{$this->getModuleName()}", $cacheKey);
-            $hasEntities = cache()->callback(
-                $cacheKey,
-                static function () use ($entDir) {
-                    $finder = finder();
-                    $finder->files()->in($entDir)->name('*.php');
-
-                    return $finder->count() > 0;
-                },
-                $this->defaultCacheDuration,
-            );
-
-            if ($hasEntities) {
-                $db = app(DatabaseConnection::class);
-                $db->addDir($entDir);
+            $layout = $this->layout();
+            if ($layout->hasEntities()) {
+                app(DatabaseConnection::class)->addDir($this->getModulePath('database/Entities'), $layout->entities());
                 $this->loadedStatus[$entitiesCacheKey] = true;
             }
         } catch (DirectoryNotFoundException $e) {
@@ -101,18 +85,29 @@ trait HandlesModuleResources
 
     public function loadTranslations(): void
     {
+        if ($this->shouldSkipModuleTranslations()) {
+            return;
+        }
+
         $translationsCacheKey = "module.{$this->getModuleName()}.translations_loaded";
         if (isset($this->loadedStatus[$translationsCacheKey])) {
             return;
         }
 
-        $translationsDir = $this->getModulePath('Resources/lang');
-        if (!is_dir($translationsDir)) {
+        if (!$this->layout()->hasDir('Resources/lang')) {
             return;
         }
 
-        translation()->loadTranslationsFromDirectory($translationsDir, $this->defaultCacheDuration);
+        translation()->loadTranslationsFromDirectory(
+            $this->getModulePath('Resources/lang'),
+            $this->defaultCacheDuration,
+        );
         $this->loadedStatus[$translationsCacheKey] = true;
+    }
+
+    protected function shouldSkipModuleTranslations(): bool
+    {
+        return $this->isInfrastructureCliCommand();
     }
 
     public function loadConfigs(): void
@@ -123,30 +118,7 @@ trait HandlesModuleResources
         }
 
         $configDir = $this->getModulePath('Resources/config');
-        if (!is_dir($configDir)) {
-            return;
-        }
-
-        $cacheKey = "module.{$this->getModuleName()}.configs.v2." . md5($configDir);
-        cache()->tagKey("module.{$this->getModuleName()}", $cacheKey);
-        $configFiles = cache()->callback(
-            $cacheKey,
-            static function () use ($configDir) {
-                $finder = finder();
-                $finder->files()->in($configDir)->name('*.php');
-
-                $files = [];
-                foreach ($finder as $file) {
-                    $files[] = [
-                        'relative' => $file->getRelativePathname(),
-                        'name' => basename($file->getFilename(), '.php'),
-                    ];
-                }
-
-                return $files;
-            },
-            $this->defaultCacheDuration,
-        );
+        $configFiles = $this->layout()->configs();
 
         if (!empty($configFiles)) {
             $configService = app(ConfigurationService::class);

@@ -1,13 +1,39 @@
-function initSelectionForTable(table) {
+// @ts-check
+
+/** @typedef {HTMLInputElement & { _selectionBound?: () => void }} AdminSelectAll */
+/** @typedef {HTMLElement & { _selectionDelegated?: boolean }} AdminSelectableTable */
+
+// Storage can be blocked or hold junk: the selection then simply starts empty.
+/**
+ * @param {string} key
+ * @returns {unknown[]}
+ */
+function readTableSelection(key) {
+    try {
+        const ids = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(ids) ? ids : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+/** @param {Element} el */
+function initSelectionForTable(el) {
+    const table = /** @type {AdminSelectableTable} */ (el);
     const tableId = table.id;
-    const selectAll = document.querySelector(`#select-all-${tableId}`);
+    const selectAll = /** @type {AdminSelectAll|null} */ (document.querySelector(`#select-all-${tableId}`));
     if (!selectAll) return;
 
-    const bulkBar = document.querySelector(`#bulk-actions-${tableId}`);
+    const bulkBar = /** @type {HTMLElement|null} */ (document.querySelector(`#bulk-actions-${tableId}`));
     const storageKey = `tableSelection-${tableId}`;
 
-    const getSelection = () => JSON.parse(localStorage.getItem(storageKey) || "[]");
-    const saveSelection = (ids) => localStorage.setItem(storageKey, JSON.stringify(Array.from(new Set(ids))));
+    const getSelection = () => readTableSelection(storageKey);
+    /** @param {unknown[]} ids */
+    const saveSelection = (ids) => {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(Array.from(new Set(ids))));
+        } catch (e) {}
+    };
 
     const updateBulkUI = () => {
         if (!bulkBar) return;
@@ -37,7 +63,7 @@ function initSelectionForTable(table) {
         }
 
         if (bulkCount) {
-            bulkCount.textContent = selectedIds.length;
+            bulkCount.textContent = String(selectedIds.length);
         }
 
         bulkBar.querySelectorAll('input[type="hidden"][name="selected[]"]').forEach(n => n.remove());
@@ -59,11 +85,12 @@ function initSelectionForTable(table) {
             }
         });
 
-        const checkboxes = table.querySelectorAll('tbody input[name="selected[]"]');
+        const checkboxes = /** @type {NodeListOf<HTMLInputElement>} */ (table.querySelectorAll('tbody input[name="selected[]"]'));
         const allOnPageChecked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
         selectAll.checked = allOnPageChecked;
     };
 
+    /** @param {HTMLInputElement} cb */
     const setRowHighlight = (cb) => {
         const tr = cb.closest("tr");
         if (tr) {
@@ -76,7 +103,7 @@ function initSelectionForTable(table) {
     }
     selectAll._selectionBound = () => {
         const selectedIds = new Set(getSelection());
-        const checkboxes = table.querySelectorAll('tbody input[name="selected[]"]');
+        const checkboxes = /** @type {NodeListOf<HTMLInputElement>} */ (table.querySelectorAll('tbody input[name="selected[]"]'));
 
         checkboxes.forEach(cb => {
             cb.checked = selectAll.checked;
@@ -94,7 +121,7 @@ function initSelectionForTable(table) {
     };
     selectAll.addEventListener("change", selectAll._selectionBound);
 
-    const checkboxes = table.querySelectorAll('tbody input[name="selected[]"]');
+    const checkboxes = /** @type {NodeListOf<HTMLInputElement>} */ (table.querySelectorAll('tbody input[name="selected[]"]'));
     checkboxes.forEach(cb => {
         cb.checked = new Set(getSelection()).has(String(cb.value));
         setRowHighlight(cb);
@@ -103,7 +130,7 @@ function initSelectionForTable(table) {
     if (!table._selectionDelegated) {
         table._selectionDelegated = true;
         table.addEventListener("change", (e) => {
-            const cb = e.target.closest('tbody input[name="selected[]"]');
+            const cb = e.target instanceof Element ? /** @type {HTMLInputElement|null} */ (e.target.closest('tbody input[name="selected[]"]')) : null;
             if (!cb) return;
             const id = String(cb.value);
             const selectedIds = new Set(getSelection());
@@ -118,11 +145,11 @@ function initSelectionForTable(table) {
         });
     }
 
-    const clearBtn = bulkBar?.querySelector('.bulk-clear-btn');
+    const clearBtn = /** @type {HTMLElement|null|undefined} */ (bulkBar?.querySelector('.bulk-clear-btn'));
     if (clearBtn) {
         clearBtn.onclick = () => {
             saveSelection([]);
-            table.querySelectorAll('tbody input[name="selected[]"]').forEach(cb => {
+            /** @type {NodeListOf<HTMLInputElement>} */ (table.querySelectorAll('tbody input[name="selected[]"]')).forEach(cb => {
                 cb.checked = false;
                 setRowHighlight(cb);
             });
@@ -135,12 +162,12 @@ function initSelectionForTable(table) {
 
 function updateAllBulkBars() {
     const ANIM_MS = 200;
-    document.querySelectorAll('div[data-bulk-table]').forEach(bar => {
+    /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('div[data-bulk-table]')).forEach(bar => {
         const tableId = bar.dataset.bulkTable;
         if (!tableId) return;
 
         const storageKey = `tableSelection-${tableId}`;
-        const selectedIds = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        const selectedIds = readTableSelection(storageKey);
 
         const wantShow = selectedIds.length > 0;
         const isVisible = bar.classList.contains('is-visible');
@@ -164,7 +191,7 @@ function updateAllBulkBars() {
         }
 
         const bulkCount = bar.querySelector(".bulk-selected-count");
-        if (bulkCount) bulkCount.textContent = selectedIds.length;
+        if (bulkCount) bulkCount.textContent = String(selectedIds.length);
 
         bar.querySelectorAll('input[type="hidden"][name="selected[]"]').forEach(n => n.remove());
         selectedIds.forEach(id => {
@@ -175,7 +202,6 @@ function updateAllBulkBars() {
             bar.appendChild(input);
         });
 
-        // Ensure icon-only buttons expose a tooltip
         bar.querySelectorAll('.btn').forEach(btn => {
             const label = (btn.getAttribute('aria-label') || btn.textContent || '').trim();
             if (label && !btn.getAttribute('aria-label')) {
@@ -188,18 +214,19 @@ function updateAllBulkBars() {
     });
 }
 
+/** @param {string|null|undefined} tableId */
 function clearSelectionByTableId(tableId) {
     if (!tableId) return;
     const storageKey = `tableSelection-${tableId}`;
     try { localStorage.removeItem(storageKey); } catch (e) {}
     const table = document.getElementById(tableId);
     if (table) {
-        table.querySelectorAll('tbody input[name="selected[]"]').forEach(cb => {
+        /** @type {NodeListOf<HTMLInputElement>} */ (table.querySelectorAll('tbody input[name="selected[]"]')).forEach(cb => {
             cb.checked = false;
             const tr = cb.closest('tr');
             if (tr) tr.classList.remove('row-selected');
         });
-        const selectAll = document.querySelector(`#select-all-${tableId}`);
+        const selectAll = /** @type {HTMLInputElement|null} */ (document.querySelector(`#select-all-${tableId}`));
         if (selectAll) selectAll.checked = false;
     }
     const bar = document.getElementById(`bulk-actions-${tableId}`);
@@ -214,7 +241,8 @@ function clearSelectionByTableId(tableId) {
 
 const observer = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
-        mutation.addedNodes.forEach((node) => {
+        mutation.addedNodes.forEach((added) => {
+            const node = /** @type {Element} */ (added);
             if (node.nodeType === 1 && node.matches('table[id]')) {
                 initSelectionForTable(node);
             }
@@ -232,7 +260,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener('click', (e) => {
-    const bar = e.target.closest('div[data-bulk-table]');
+    if (!(e.target instanceof Element)) return;
+    const bar = /** @type {HTMLElement|null} */ (e.target.closest('div[data-bulk-table]'));
     if (!bar) return;
     const isBulkActionBtn = e.target.closest('[hx-post], [hx-get], [hx-put], [hx-delete], [yoyo\\:post], button, a');
     if (!isBulkActionBtn) return;
@@ -243,7 +272,7 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('htmx:afterRequest', () => {
     if (window.__flute_pending_bulk_clear) {
-        clearSelectionByTableId(window.__flute_pending_bulk_clear);
+        clearSelectionByTableId(/** @type {string} */ (window.__flute_pending_bulk_clear));
         window.__flute_pending_bulk_clear = null;
     }
 });
@@ -251,18 +280,21 @@ document.addEventListener('htmx:afterRequest', () => {
 document.addEventListener("htmx:afterSettle", (evt) => {
     updateAllBulkBars();
 
-    const root = evt.detail.target || document;
+    const detail = /** @type {CustomEvent<AdminHtmxDetail>} */ (evt).detail;
+    const root = (detail && detail.target) || document;
     root.querySelectorAll('table[id]').forEach(initSelectionForTable);
 
-    const target = evt.detail.target;
+    const target = detail && detail.target;
     if (target && target.id === 'main') {
         const currentPath = window.location.pathname;
         if (window.__flute_last_pathname !== currentPath) {
-            Object.keys(localStorage).forEach((k) => {
-                if (k.startsWith("tableSelection-")) {
-                    localStorage.removeItem(k);
-                }
-            });
+            try {
+                Object.keys(localStorage).forEach((k) => {
+                    if (k.startsWith("tableSelection-")) {
+                        localStorage.removeItem(k);
+                    }
+                });
+            } catch (e) {}
             updateAllBulkBars();
         }
         window.__flute_last_pathname = currentPath;

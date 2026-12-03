@@ -1,0 +1,7 @@
+.color-area__thumb {
+    position: absolute;
+    translate: -50% -50%;
+}
+.color-swatch {
+    display: inline-block;
+}

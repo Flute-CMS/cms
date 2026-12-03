@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Console\Command;
 
 use Flute\Core\Services\LoggerService;
@@ -31,8 +33,17 @@ class LogsCleanupCommand extends Command
         $output->writeln('<info>Cleaning up old log files...</info>');
 
         try {
-            $this->loggerService->cleanupOldLogs();
-            $output->writeln('<info>Log files have been cleaned up successfully.</info>');
+            $freed = $this->loggerService->cleanupOldLogs();
+
+            $output->writeln(
+                $freed > 0
+                    ? sprintf(
+                        '<info>Freed %s (logs older than %d days removed, oversized ones trimmed).</info>',
+                        LoggerService::formatBytes($freed),
+                        LoggerService::retentionDays(),
+                    )
+                    : '<info>Nothing to do — every log is inside the retention window and under the size ceiling.</info>',
+            );
 
             return Command::SUCCESS;
         } catch (Throwable $e) {

@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'Registro de Log',
-    'description' => 'Visualizar e gerenciar registros do sistema',
-
+    'title' => 'Arquivos de log',
+    'description' => 'Arquivos de log brutos de storage/logs: visualização, tamanho e limpeza',
+    'back_to_errors' => 'Voltar aos erros',
+    'stats' => [
+        'files' => 'Arquivos',
+        'entries' => 'Entradas',
+        'errors' => 'Erros',
+    ],
     'labels' => [
         'select_file' => 'Selecionar arquivo de log',
         'log_file' => 'Arquivo',
@@ -24,7 +29,6 @@ return [
         'search_placeholder' => 'Buscar nos logs...',
         'of' => 'de',
     ],
-
     'level_labels' => [
         'debug' => 'Depuração',
         'info' => 'Informação',
@@ -35,22 +39,18 @@ return [
         'alert' => 'Alerta',
         'emergency' => 'Emergência',
     ],
-
     'refresh' => 'Atualizar',
     'download' => 'Download com detalhes',
     'all_levels' => 'Todos os níveis',
     'show_context' => 'Contexto',
     'show_more' => 'Mostrar mais',
     'show_less' => 'Mostrar menos',
-
     'clear_log' => 'Limpar log',
     'clear_confirm' => 'Tem certeza de que deseja limpar este arquivo de log?',
     'cleared_success' => 'Arquivo de log limpo com sucesso',
     'cleared_error' => 'Erro ao limpar o arquivo de log',
-
     'export_error' => 'Erro ao exportar o arquivo de log',
     'export_success' => 'Arquivo de log preparado para download',
-
     'no_log_selected' => 'Nenhum arquivo de log selecionado',
     'auto_refresh_enabled' => 'Atualização automática ativada',
     'auto_refresh_disabled' => 'Atualização automática desativada',
@@ -59,4 +59,7 @@ return [
     'page' => 'Página',
     'previous' => 'Anterior',
     'next' => 'Próxima',
+    'file_view' => [
+        'empty' => 'O arquivo não tem entradas',
+    ],
 ];

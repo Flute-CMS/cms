@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Symfony\Component\HttpFoundation\Response;
 
 class ErrorHandler
 {
-    protected $middleware;
+    protected BaseMiddleware|BaseController $middleware;
 
     public function __construct(BaseMiddleware|BaseController $middleware)
     {

@@ -1,0 +1,47 @@
+.brand {
+    position: fixed; left: 28px; top: 20px; z-index: 6; display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 24px; letter-spacing: -.03em; transform-origin: left top;
+    transition: transform .8s cubic-bezier(.7, 0, .15, 1);
+
+    &__mark { height: 40px; width: auto; flex: none; }
+    &__word { display: inline-flex; i { font-style: normal; display: inline-block; } }
+}
+
+.intro {
+    position: fixed; left: 0; right: 0; top: calc(38vh + 150px); z-index: 6; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px;
+    margin: 0; padding: 0 16px; list-style: none; color: var(--muted); font-size: 14px; pointer-events: none;
+    opacity: 0; transition: opacity .35s ease, transform .5s var(--ease);
+
+    &__item { display: inline-flex; align-items: center; gap: 7px; opacity: 0; svg { width: 17px; height: 17px; color: var(--ok); } }
+    &__item.is-bad svg { color: var(--bad); }
+}
+
+.is-intro {
+    cursor: pointer;
+
+    .brand { transform: translate(var(--ix, 40vw), var(--iy, 38vh)) scale(2.8); }
+    .brand__word i { animation: intro-letter .7s var(--spring) calc(.95s + var(--i) * .055s) both; }
+    .intro { opacity: 1; }
+    .intro__item { animation: intro-item .5s var(--ease) calc(1.5s + var(--i) * .28s) both; }
+    .intro__item svg { animation: intro-tick .45s var(--spring) calc(1.62s + var(--i) * .28s) both; }
+}
+// Nothing of the page shows until the logo has landed in its corner.
+.is-intro, .is-settling { .app, .topbar { visibility: hidden; } }
+.is-instant .brand { transition: none; }
+
+.is-leaving .intro { opacity: 0; transform: translateY(-8px); transition: opacity .25s ease, transform .3s var(--ease); }
+
+@keyframes intro-letter { from { opacity: 0; transform: translateY(.45em); } to { opacity: 1; transform: none; } }
+@keyframes intro-item { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes intro-tick { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+
+.installer-app:not(.is-intro) .rail li, .step.is-on > *, .installer-app:not(.is-solo) .stage, .topbar { animation: arrive .55s var(--ease) both; }
+.app .rail li { @for $i from 1 through 4 { &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 60}ms; } } }
+.step.is-on > * { @for $i from 1 through 12 { &:nth-child(#{$i}) { animation-delay: #{40 + ($i - 1) * 45}ms; } } }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 980px) {
+    .brand { left: 16px; }
+    .is-intro .brand { transform: translate(var(--ix, 20vw), var(--iy, 38vh)) scale(2); }
+    .intro { top: calc(38vh + 110px); flex-direction: column; align-items: center; }
+}

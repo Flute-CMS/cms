@@ -1,11 +1,16 @@
 .card {
-    background-color: var(--background);
-    border: 1px solid var(--transp-1);
-    border-radius: 0.875rem;
+    background-color: var(--surface-1);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-6);
+    box-shadow: var(--shadow-small);
     z-index: 1;
+    contain: layout style;
+    transition: box-shadow var(--duration-base) var(--ease-out),
+                border-color var(--duration-base) var(--ease-out),
+                transform var(--duration-base) var(--ease-out);
 
-    :root[data-theme=light] & {
-        border-color: rgba(0, 0, 0, 0.08);
+    :root[data-theme=dark] & {
+        background-color: var(--surface-2);
     }
 
     &:hover,
@@ -13,15 +18,40 @@
         z-index: 5;
     }
 
+    &.card--interactive {
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--border-default);
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        &:active {
+            transform: translateY(0);
+            transition-duration: var(--duration-fast);
+        }
+    }
+
+    &.card--ghost {
+        background-color: transparent;
+        border-color: var(--border-subtle);
+        box-shadow: none;
+
+        :root[data-theme=dark] & {
+            background-color: transparent;
+        }
+    }
+
     &-img-top {
         width: 100%;
         height: auto;
-        border-radius: 0.875rem 0.875rem 0 0;
+        border-radius: var(--radius-6) var(--radius-6) 0 0;
     }
 
     &-header {
         padding: 1rem 1.25rem;
-        border-bottom: 1px solid var(--transp-1);
+        border-bottom: 1px solid var(--border-subtle);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -30,7 +60,7 @@
         .card-title {
             margin: 0;
             font-size: 0.9375rem;
-            font-weight: 600;
+            font-weight: var(--weight-semibold);
             color: var(--text);
         }
 
@@ -49,11 +79,40 @@
 
     &-footer {
         padding: 0.75rem 1.25rem;
-        border-top: 1px solid var(--transp-1);
-        border-radius: 0 0 0.875rem 0.875rem;
+        border-top: 1px solid var(--border-subtle);
+        border-radius: 0 0 var(--radius-6) var(--radius-6);
+        background-color: var(--surface-2);
+    }
+}
 
-        :root[data-theme=light] & {
-            background-color: #fafafa;
+@media (max-width: 640px) {
+    .card {
+        border-radius: var(--radius-4);
+
+        &-img-top {
+            border-radius: var(--radius-4) var(--radius-4) 0 0;
+        }
+
+        &-header {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.75rem 0.875rem;
+
+            .card-title {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        &-body:not(.withoutPadding) {
+            padding: 0.875rem;
+        }
+
+        &-footer {
+            padding: 0.625rem 0.875rem;
+            border-radius: 0 0 var(--radius-4) var(--radius-4);
         }
     }
 }
+
+.img-card-wrap { display: contents; }

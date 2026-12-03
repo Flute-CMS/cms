@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Router\Middlewares;
 
 use Closure;
@@ -11,15 +13,17 @@ use Symfony\Component\HttpFoundation\Response;
 class CanMiddleware extends BaseMiddleware
 {
     /**
-     * Handle an incoming request.
-     *
      * @param mixed ...$args
      */
-    public function handle(FluteRequest $request, Closure $next, ...$args): Response
+    public function handle(FluteRequest $request, Closure $next, mixed ...$args): Response
     {
-        $permission = $args[0] ?? null;
+        // `can:a,b` requires all listed permissions, so each one is checked.
+        $permissions = array_values(array_filter(
+            array_map(static fn(mixed $arg): string => is_string($arg) ? trim($arg) : '', $args),
+            static fn(string $permission): bool => $permission !== '',
+        ));
 
-        if (!$permission) {
+        if ($permissions === []) {
             throw new InvalidArgumentException('Permission parameter is required.');
         }
 
@@ -27,8 +31,18 @@ class CanMiddleware extends BaseMiddleware
             return $this->error()->unauthorized();
         }
 
-        if (!user()->can($permission)) {
-            return $this->error()->forbidden(__('def.access_denied'));
+        foreach ($permissions as $permission) {
+            if (!user()->can($permission)) {
+                // A logged-in account walking admin surface it cannot enter is the one signal
+                // the success-only audit never records.
+                logs('security')->warning('Access denied', [
+                    'user' => user()->getCurrentUser()?->id,
+                    'permission' => $permission,
+                    'path' => (string) $request->getPathInfo(),
+                ]);
+
+                return $this->error()->forbidden(__('def.access_denied'));
+            }
         }
 
         return $next($request);

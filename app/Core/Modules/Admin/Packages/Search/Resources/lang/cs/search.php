@@ -1,45 +1,173 @@
 <?php
 
 return [
-    // General
     'placeholder' => 'Hledat...',
+    'try_different' => 'Zkuste jiný vyhledávací výraz',
+    'no_results_for' => 'Pro „:query“ nebylo nic nalezeno',
+    'scope_empty' => 'Zatím je tu prázdno',
+    'category_other' => 'Ostatní',
+    'hint_nav' => 'Přejít',
+    'hint_open' => 'Otevřít',
+    'hint_close' => 'Zavřít',
+    'suggestions' => 'Doporučené',
+    'recent' => 'Nedávné',
+    'scopes' => 'Hledat v',
+    'scope' => [
+        'players' => 'Hráči: jméno, SteamID, e-mail',
+        'actions' => 'Akce',
+        'navigation' => 'Obrazovky a nastavení',
+        'invoices' => 'Faktury podle čísla',
+    ],
+    'user_roles' => 'Role',
+    'invoice_title' => 'Faktura č. :id',
+    'meta' => [
+        'status' => 'Stav',
+        'balance' => 'Zůstatek',
+        'last_seen' => 'Naposledy viděn',
+        'disabled' => 'Zakázáno',
+        'paid' => 'Zaplaceno',
+        'unpaid' => 'Nezaplaceno',
+        'module_active' => 'Aktivní',
+        'module_inactive' => 'Vypnuto',
+    ],
+    'category_actions' => 'Akce',
+    'category_navigation' => 'Navigace',
+    'category_players' => 'Hráči',
+    'category_pages' => 'Stránky',
+    'category_servers' => 'Servery',
+    'category_settings' => 'Nastavení',
+    'category_invoices' => 'Faktury',
+    'category_roles' => 'Role',
+    'category_modules' => 'Moduly',
+    'nav' => [
+        'pages' => 'stránky pravidla dokumenty podmínky',
+        'structure' => 'menu záhlaví zápatí odkazy navigace sociální sítě',
+        'announcements' => 'oznámení banner popup wipe výprodej',
+        'stickers' => 'samolepky balíček samolepek reakce emoji telegram',
+        'translations' => 'překlad jazyk texty lokalizace',
+        'players' => 'hráč uživatel ban zůstatek účet',
+        'roles' => 'role oprávnění přístup moderátor admin personál vip',
+        'servers' => 'server plugin doručení rcon hosting panel token',
+        'inbox' => 'nahlášení odvolání tikety moderace žádosti',
+        'payments' => 'platby pay měna kurz brána poskytovatel darovat',
+        'sales' => 'platby faktury nákupy příjmy refundace dary',
+        'promo_codes' => 'promo kupón bonus dobití',
+        'avatar_frames' => 'rámečky efekty přezdívky balíčky',
+        'extensions' => 'modul plugin téma šablona marketplace rozšíření',
+        'settings' => 'název logo adresa jazyk mail smtp captcha registrace',
+        'socials' => 'přihlášení login auth steam discord telegram google',
+        'studio' => 'studio design vzhled appearance téma barvy editor webu',
+        'bots' => 'bot boti telegram discord příkazy botfather token',
+        'notifications' => 'oznámení e-maily broadcast šablona mail zvonek',
+        'diagnostics' => 'chyba selhání logy rozbité',
+        'scheduler' => 'cron plán úlohy na pozadí',
+        'backups' => 'záloha obnovení rollback kopie',
+        'update' => 'aktualizace verze upgrade',
+        'journal' => 'deník historie audit kdo změnil',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'Přidat server',
+            'keywords' => 'nový server vytvořit hra přidat',
+        ],
+        'server_import' => [
+            'title' => 'Importovat servery z hostingového panelu',
+            'keywords' => 'import panel pterodactyl hosting servery',
+        ],
+        'gateway_add' => [
+            'title' => 'Připojit poskytovatele plateb',
+            'keywords' => 'platební brána poskytovatel přidat peníze darovat',
+        ],
+        'balance_give' => [
+            'title' => 'Přidat zůstatek…',
+            'keywords' => 'zůstatek peníze kredit dobití přidat prostředky',
+        ],
+        'role_assign' => [
+            'title' => 'Přiřadit roli…',
+            'keywords' => 'role dát udělit hráč vip admin',
+        ],
+        'player_ban' => [
+            'title' => 'Zablokovat hráče…',
+            'keywords' => 'ban blokace hráč uživatel',
+        ],
+        'role_create' => [
+            'title' => 'Vytvořit roli',
+            'keywords' => 'nová role skupina oprávnění',
+        ],
+        'page_create' => [
+            'title' => 'Vytvořit stránku',
+            'keywords' => 'nová stránka obsah webu',
+        ],
+        'announcement_create' => [
+            'title' => 'Vytvořit oznámení',
+            'keywords' => 'oznámení banner upozornění',
+        ],
+        'promo_create' => [
+            'title' => 'Vytvořit promo kód',
+            'keywords' => 'promo kód sleva kupón nový',
+        ],
+        'broadcast' => [
+            'title' => 'Odeslat oznámení všem',
+            'keywords' => 'rozeslat upozornit oznámení zpráva',
+        ],
+        'module_install' => [
+            'title' => 'Nainstalovat modul',
+            'keywords' => 'modul rozšíření marketplace plugin instalace',
+        ],
+        'cache_clear' => [
+            'title' => 'Vymazat mezipaměť',
+            'keywords' => 'cache mezipaměť vymazat',
+        ],
+        'login_provider' => [
+            'title' => 'Nastavit přihlášení (Steam, Discord…)',
+            'keywords' => 'přihlášení steam discord telegram sociální auth přihlásit se',
+        ],
+        'theme_toggle' => [
+            'title' => 'Přepnout motiv',
+            'keywords' => 'motiv tmavý světlý noční režim vzhled',
+        ],
+        'theme_dark' => [
+            'title' => 'Tmavý motiv',
+            'keywords' => 'motiv tmavý noc',
+        ],
+        'theme_light' => [
+            'title' => 'Světlý motiv',
+            'keywords' => 'motiv světlý den',
+        ],
+        'ai_open' => [
+            'title' => 'Otevřít Flute AI',
+            'keywords' => 'ai asistent chat pomocník',
+        ],
+        'site_open' => [
+            'title' => 'Otevřít web',
+            'keywords' => 'web frontend domů návštěva',
+        ],
+        'width_toggle' => [
+            'title' => 'Přepnout šířku obsahu',
+            'keywords' => 'šířka široký kontejner úzký',
+        ],
+        'motion_toggle' => [
+            'title' => 'Přepnout omezení animací',
+            'keywords' => 'animace pohyb výkon přechody',
+        ],
+    ],
     'search_input' => 'Vyhledávací pole',
     'commands' => 'Příkazy',
     'results' => 'Výsledky vyhledávání',
-
-    // Quick actions
     'quick_actions' => 'Rychlé akce',
     'tip_users' => 'Hledat uživatele',
     'tip_settings' => 'Přejít do nastavení',
     'tip_pages' => 'Hledat stránky',
     'tip_servers' => 'Hledat servery',
-
-    // Hints
     'hint_navigate' => 'Navigovat',
     'hint_select' => 'Vybrat',
     'hint_commands' => 'Příkazy',
-
-    // Commands
     'available_commands' => 'Dostupné příkazy',
     'no_commands' => 'Nebyly nalezeny žádné příkazy',
-
-    // Results
     'no_results' => 'Nic nenalezeno',
-    'try_different' => 'Zkuste jiný vyhledávací výraz',
-    'category_other' => 'Ostatní',
-
-    // Error states
     'search_error' => 'Došlo k chybě vyhledávání',
     'try_again' => 'Zkuste to prosím znovu',
-
-    // Categories
-    'category_navigation' => 'Navigace',
     'category_users' => 'Uživatelé',
-    'category_pages' => 'Stránky',
-    'category_servers' => 'Servery',
-    'category_settings' => 'Nastavení',
-
-    // Commands descriptions
     'search_users' => 'Hledat uživatele',
     'settings' => 'Nastavení',
     'help' => 'Nápověda',

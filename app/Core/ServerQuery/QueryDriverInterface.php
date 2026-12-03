@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServerQuery;
 
 interface QueryDriverInterface
 {
     /**
      * Query a game server and return standardized result.
-     *
      * @param string $ip Server IP address
      * @param int $port Server port (game port)
      * @param int $timeout Connection timeout in seconds

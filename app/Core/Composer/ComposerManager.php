@@ -1,39 +1,29 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Composer;
 
 use Composer\Console\Application;
 use Exception;
-use FilesystemIterator;
 use GuzzleHttp\Client;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Throwable;
 
 /**
- * Class ComposerManager
- *
  * Manages Composer package installation, removal, and retrieval.
  */
 class ComposerManager
 {
     private const DEFAULT_TIMEOUT = 600;
 
-    private const MAINTENANCE_FLAG = 'storage/app/.maintenance-composer';
+    private ?MaintenanceFlag $maintenanceFlag = null;
 
-    private const MAINTENANCE_FLAG_PUBLIC = 'public/.maintenance-composer';
-
-    /** @see enableMaintenanceFlag() */
-    private const MAINTENANCE_COMPOSER_MESSAGE = 'Update in progress, please try again shortly.';
-
-    private const MAINTENANCE_SOURCE_COMPOSER = 'composer';
+    private ?WorkspaceBackup $workspaceBackup = null;
 
     /**
-     * Installs a Composer package.
-     *
      * @param string $package The name of the package to install.
      *
      * @throws Exception If the installation fails.
@@ -46,19 +36,60 @@ class ComposerManager
         ]);
     }
 
-    public function install()
+    public function install(): string
     {
         return $this->runComposer('install', []);
     }
 
-    public function update()
+    public function update(): string
     {
         return $this->runComposer('update', []);
     }
 
     /**
-     * Removes a Composer package.
+     * Packages a composer.json requires that the lock file does not hold yet; `install` refuses to run until they are locked.
+     * An unreadable lock holds nothing. `$withDev: false` for a vendor installed with --no-dev, as a release's is.
      *
+     * @return list<string>
+     */
+    public static function unlockedRequirements(string $composerJsonPath, string $lockPath, bool $withDev = true): array
+    {
+        $require = json_decode((string) @file_get_contents($composerJsonPath), true)['require'] ?? [];
+        $lock = json_decode((string) @file_get_contents($lockPath), true);
+        $locked = array_map(static fn(array $package): string => strtolower((string) ( $package['name'] ?? '' )), [
+            ...( $lock['packages'] ?? [] ),
+            ...( $withDev ? $lock['packages-dev'] ?? [] : [] ),
+        ]);
+
+        return array_values(array_filter(
+            is_array($require) ? array_map('strval', array_keys($require)) : [],
+            static fn(string $name): bool => str_contains($name, '/') && !in_array(strtolower($name), $locked, true),
+        ));
+    }
+
+    /**
+     * Updates only the given packages (and their dependencies), refreshing composer.lock.
+     *
+     * @param list<string> $packages
+     *
+     * @throws Exception If the update fails.
+     * @return string The output of the Composer command.
+     */
+    public function updatePackages(array $packages)
+    {
+        $packages = array_values(array_filter(array_map('strval', $packages)));
+
+        if ($packages === []) {
+            return $this->install();
+        }
+
+        return $this->runComposer('update', [
+            'packages' => $packages,
+            '--with-all-dependencies' => true,
+        ]);
+    }
+
+    /**
      * @param string $package The name of the package to remove.
      *
      * @throws Exception If the removal fails.
@@ -69,19 +100,6 @@ class ComposerManager
         return $this->runComposer('remove', [
             'packages' => [$package],
         ]);
-    }
-
-    /**
-     * Retrieves the list of Composer packages.
-     *
-     * @return array The array of required packages from composer.json.
-     */
-    public function getPackages()
-    {
-        $this->bootstrapEnv();
-        $packages = json_decode(file_get_contents($this->workingDir() . '/composer.json'), true);
-
-        return $packages['require'];
     }
 
     /**
@@ -96,10 +114,18 @@ class ComposerManager
     public function getPackagistItems(?int $page, ?string $search, ?int $length)
     {
         set_time_limit(0);
-        $guzzle = new Client();
+        // Bounded: set_time_limit(0) above means a hung Packagist would pin the worker forever.
+        $guzzle = new Client(['connect_timeout' => 5, 'timeout' => 15]);
 
         if (!empty($search)) {
-            $res = $guzzle->get("https://packagist.org/search.json?q={$search}&per_page={$length}&page={$page}");
+            $res = $guzzle->get(
+                'https://packagist.org/search.json?'
+                    . http_build_query([
+                        'q' => $search,
+                        'per_page' => $length,
+                        'page' => $page,
+                    ]),
+            );
 
             return json_decode($res->getBody()->getContents(), true);
         }
@@ -138,7 +164,7 @@ class ComposerManager
             return $this->runComposerSafely($app, $input, $output, $command);
         } catch (RuntimeException $e) {
             $message = $e->getMessage();
-            if (str_contains($message, 'Could not delete ') || str_contains($message, 'Could not delete')) {
+            if (str_contains($message, 'Could not delete')) {
                 $message .= ' (check permissions/ownership for "vendor/" and "composer.lock")';
             }
 
@@ -163,10 +189,10 @@ class ComposerManager
 
         try {
             $lockHandle = $this->acquireComposerLock();
-            $hadMaintenanceFlag = is_file($this->maintenanceFlagPath());
-            $maintenancePayload = $this->enableMaintenanceFlag();
-            $rollback = $this->createRollbackState();
-            $vendorBackup = $this->createVendorBackupIfEnabled();
+            $hadMaintenanceFlag = $this->maintenanceFlag()->exists();
+            $maintenancePayload = $this->maintenanceFlag()->enable();
+            $rollback = $this->workspaceBackup()->createRollbackState();
+            $vendorBackup = $this->workspaceBackup()->createVendorBackupIfEnabled();
 
             [$exitCode, $outputContent] = $this->suppressDeprecationsDuring(static function () use (
                 $app,
@@ -189,22 +215,21 @@ class ComposerManager
                 );
             }
 
-            $this->cleanupRollbackState($rollback);
-            $this->cleanupVendorBackup($vendorBackup);
+            $this->workspaceBackup()->cleanupRollbackState($rollback);
 
             return $outputContent;
         } catch (Throwable $e) {
             $vendorRestoreMessage = null;
             if (is_array($vendorBackup) && !empty($vendorBackup['path'])) {
-                $vendorRestoreMessage = $this->restoreVendorBackup($vendorBackup['path']);
+                $vendorRestoreMessage = $this->workspaceBackup()->restoreVendorBackup($vendorBackup['path']);
                 if ($vendorRestoreMessage !== 'vendor restored') {
                     $shouldDisableMaintenanceFlag = false;
-                    $this->markMaintenanceAsForced($maintenancePayload, 'vendor rollback failed');
+                    $this->maintenanceFlag()->markAsForced($maintenancePayload, 'vendor rollback failed');
                 }
             }
 
             if ($rollback !== null) {
-                $restoreMessage = $this->restoreRollbackState($rollback);
+                $restoreMessage = $this->workspaceBackup()->restoreRollbackState($rollback);
                 $repairMessage = null;
                 if ($vendorRestoreMessage === null || $vendorRestoreMessage !== 'vendor restored') {
                     $repairMessage = $this->attemptRepairInstall($rollback);
@@ -227,8 +252,13 @@ class ComposerManager
 
             throw $e;
         } finally {
-            if ($shouldDisableMaintenanceFlag && $this->shouldClearMaintenanceAfterComposerRun($hadMaintenanceFlag)) {
-                $this->disableMaintenanceFlag();
+            // A run that never got the lock must not lift the flag of the run that holds it.
+            if (
+                is_resource($lockHandle)
+                && $shouldDisableMaintenanceFlag
+                && $this->maintenanceFlag()->shouldClearAfterComposerRun($hadMaintenanceFlag)
+            ) {
+                $this->maintenanceFlag()->disable();
             }
 
             if (is_resource($lockHandle)) {
@@ -331,365 +361,24 @@ class ComposerManager
         }
     }
 
-    private function maintenanceFlagPath(): string
+    private function maintenanceFlag(): MaintenanceFlag
     {
-        $base = rtrim(str_replace('\\', '/', $this->workingDir()), '/');
-
-        return $base . '/' . self::MAINTENANCE_FLAG;
+        return $this->maintenanceFlag ??= new MaintenanceFlag($this->workingDir());
     }
 
-    private function publicMaintenanceFlagPath(): string
+    private function workspaceBackup(): WorkspaceBackup
     {
-        $base = rtrim(str_replace('\\', '/', $this->workingDir()), '/');
-
-        return $base . '/' . self::MAINTENANCE_FLAG_PUBLIC;
+        return $this->workspaceBackup ??= new WorkspaceBackup($this->workingDir());
     }
 
-    private function enableMaintenanceFlag(): array
-    {
-        $path = $this->maintenanceFlagPath();
-        $publicPath = $this->publicMaintenanceFlagPath();
-        $dir = dirname($path);
-        $publicDir = dirname($publicPath);
-
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0o775, true);
-        }
-        if (!is_dir($publicDir)) {
-            @mkdir($publicDir, 0o775, true);
-        }
-
-        if (is_file($path)) {
-            $existing = $this->readMaintenancePayload($path);
-            if ($this->shouldAdoptOrphanComposerMaintenance($existing)) {
-                $existing['source'] = self::MAINTENANCE_SOURCE_COMPOSER;
-                @file_put_contents($path, json_encode($existing, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            }
-            @file_put_contents($publicPath, '1');
-
-            return $existing;
-        }
-
-        $payload = [
-            'title' => 'Maintenance',
-            'message' => self::MAINTENANCE_COMPOSER_MESSAGE,
-            'started_at' => date(DATE_ATOM),
-            'pid' => getmypid(),
-            'force' => false,
-            'source' => self::MAINTENANCE_SOURCE_COMPOSER,
-        ];
-
-        @file_put_contents($path, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        @file_put_contents($publicPath, '1');
-
-        return $payload;
-    }
-
-    private function disableMaintenanceFlag(): void
-    {
-        $path = $this->maintenanceFlagPath();
-        if (is_file($path)) {
-            $payload = $this->readMaintenancePayload($path);
-            if (!empty($payload['force'])) {
-                return;
-            }
-
-            @unlink($path);
-        }
-
-        $publicPath = $this->publicMaintenanceFlagPath();
-        if (is_file($publicPath)) {
-            @unlink($publicPath);
-        }
-    }
-
-    private function readMaintenancePayload(string $path): array
-    {
-        $raw = @file_get_contents($path);
-        if (!is_string($raw) || $raw === '') {
-            return [];
-        }
-
-        $decoded = json_decode($raw, true);
-
-        return is_array($decoded) ? $decoded : [];
-    }
-
-    /**
-     * When a composer run finishes, clear maintenance if this run owned the flag or left a composer orphan.
-     * If another layer (e.g. admin update screen) created the flag first, do not clear here.
-     */
-    private function shouldClearMaintenanceAfterComposerRun(bool $hadMaintenanceFlag): bool
-    {
-        if (!$hadMaintenanceFlag) {
-            return true;
-        }
-
-        $payload = $this->readMaintenancePayload($this->maintenanceFlagPath());
-        if (!empty($payload['force'])) {
-            return false;
-        }
-
-        if (( $payload['source'] ?? '' ) === self::MAINTENANCE_SOURCE_COMPOSER) {
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * Legacy flags had no "source". If the PHP process that created the flag is gone, treat it as a
-     * crashed composer maintenance so this run can clear it in finally (avoids indefinite lock).
-     * Active admin-update requests keep the same PID alive, so they are not adopted.
-     */
-    private function shouldAdoptOrphanComposerMaintenance(array $payload): bool
-    {
-        if (!empty($payload['force'])) {
-            return false;
-        }
-        if (( $payload['source'] ?? '' ) !== '') {
-            return false;
-        }
-        if (( $payload['message'] ?? '' ) !== self::MAINTENANCE_COMPOSER_MESSAGE) {
-            return false;
-        }
-        $pid = (int) ( $payload['pid'] ?? 0 );
-        if ($pid <= 0) {
-            return true;
-        }
-        if (function_exists('posix_kill')) {
-            return !@posix_kill($pid, 0);
-        }
-
-        return false;
-    }
-
-    private function markMaintenanceAsForced(array $payload, string $reason): void
-    {
-        $payload['force'] = true;
-        $payload['force_reason'] = $reason;
-        $payload['updated_at'] = date(DATE_ATOM);
-
-        @file_put_contents($this->maintenanceFlagPath(), json_encode(
-            $payload,
-            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
-        ));
-        @file_put_contents($this->publicMaintenanceFlagPath(), '1');
-    }
-
-    private function createVendorBackupIfEnabled(): ?array
-    {
-        if (!config('app.create_backup') || !config('app.backup_vendor_on_composer')) {
-            return null;
-        }
-
-        $workingDir = $this->workingDir();
-        $vendorDir = $workingDir . '/vendor';
-        if (!is_dir($vendorDir)) {
-            return null;
-        }
-
-        $backupDir = storage_path('backup/vendor/' . date('Y-m-d-His') . '-' . bin2hex(random_bytes(4)));
-        $vendorBackupDir = $backupDir . '/vendor';
-
-        if (!is_dir($vendorBackupDir)) {
-            @mkdir($vendorBackupDir, 0o775, true);
-        }
-
-        $this->copyDirectory($vendorDir, $vendorBackupDir);
-        $this->pruneVendorBackups(1);
-
-        return [
-            'dir' => $backupDir,
-            'path' => $vendorBackupDir,
-        ];
-    }
-
-    private function cleanupVendorBackup(?array $vendorBackup): void
-    {
-        if (!is_array($vendorBackup) || empty($vendorBackup['dir']) || !is_string($vendorBackup['dir'])) {
-            return;
-        }
-    }
-
-    private function restoreVendorBackup(string $backupVendorDir): string
-    {
-        $workingDir = $this->workingDir();
-        $vendorDir = $workingDir . '/vendor';
-
-        if (!is_dir($backupVendorDir)) {
-            return 'backup missing';
-        }
-
-        $this->removeDirectory($vendorDir);
-
-        if (is_dir($vendorDir)) {
-            return 'failed to remove current vendor';
-        }
-
-        @mkdir($vendorDir, 0o775, true);
-        $this->copyDirectory($backupVendorDir, $vendorDir);
-
-        if (!is_file($vendorDir . '/autoload.php')) {
-            return 'restore incomplete';
-        }
-
-        return 'vendor restored';
-    }
-
-    private function pruneVendorBackups(int $keep): void
-    {
-        $base = storage_path('backup/vendor');
-        if (!is_dir($base)) {
-            return;
-        }
-
-        $dirs = [];
-        $items = @scandir($base);
-        if (!is_array($items)) {
-            return;
-        }
-
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-
-            $full = $base . '/' . $item;
-            if (is_dir($full)) {
-                $dirs[] = $full;
-            }
-        }
-
-        usort($dirs, static fn(string $a, string $b): int => filemtime($b) <=> filemtime($a));
-
-        $toDelete = array_slice($dirs, $keep);
-        foreach ($toDelete as $dir) {
-            $this->removeDirectory($dir);
-        }
-    }
-
-    private function copyDirectory(string $source, string $destination): void
-    {
-        $source = rtrim($source, '/');
-        $destination = rtrim($destination, '/');
-
-        if (!is_dir($destination)) {
-            @mkdir($destination, 0o775, true);
-        }
-
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::SELF_FIRST,
-        );
-
-        foreach ($iterator as $item) {
-            $relative = substr(
-                str_replace('\\', '/', $item->getPathname()),
-                strlen(str_replace('\\', '/', $source)) + 1,
-            );
-            $target = $destination . '/' . $relative;
-
-            if ($item->isDir()) {
-                if (!is_dir($target)) {
-                    @mkdir($target, 0o775, true);
-                }
-
-                continue;
-            }
-
-            $targetDir = dirname($target);
-            if (!is_dir($targetDir)) {
-                @mkdir($targetDir, 0o775, true);
-            }
-
-            @copy($item->getPathname(), $target);
-        }
-    }
-
-    /**
-     * Create rollback state for composer.json / composer.lock.
-     *
-     * @return array{dir:string,composer_json:?string,composer_lock:?string,composer_lock_existed:bool}
-     */
-    private function createRollbackState(): array
-    {
-        $workingDir = $this->workingDir();
-        $backupDir = storage_path('backup/composer/' . date('Y-m-d-His') . '-' . bin2hex(random_bytes(4)));
-
-        if (!is_dir($backupDir)) {
-            @mkdir($backupDir, 0o775, true);
-        }
-
-        $composerJson = $workingDir . '/composer.json';
-        $composerLock = $workingDir . '/composer.lock';
-
-        $composerJsonBackup = null;
-        $composerLockBackup = null;
-        $composerLockExisted = is_file($composerLock);
-
-        if (is_file($composerJson)) {
-            $composerJsonBackup = $backupDir . '/composer.json';
-            @copy($composerJson, $composerJsonBackup);
-        }
-
-        if ($composerLockExisted) {
-            $composerLockBackup = $backupDir . '/composer.lock';
-            @copy($composerLock, $composerLockBackup);
-        }
-
-        return [
-            'dir' => $backupDir,
-            'composer_json' => $composerJsonBackup,
-            'composer_lock' => $composerLockBackup,
-            'composer_lock_existed' => $composerLockExisted,
-        ];
-    }
-
-    private function restoreRollbackState(array $rollback): ?string
-    {
-        $workingDir = $this->workingDir();
-        $messages = [];
-
-        if (!empty($rollback['composer_json']) && is_file($rollback['composer_json'])) {
-            $ok = @copy($rollback['composer_json'], $workingDir . '/composer.json');
-            $messages[] = $ok ? 'composer.json restored' : 'composer.json restore failed';
-        }
-
-        if (!empty($rollback['composer_lock']) && is_file($rollback['composer_lock'])) {
-            $ok = @copy($rollback['composer_lock'], $workingDir . '/composer.lock');
-            $messages[] = $ok ? 'composer.lock restored' : 'composer.lock restore failed';
-        } elseif (( $rollback['composer_lock_existed'] ?? true ) === false) {
-            $path = $workingDir . '/composer.lock';
-            if (is_file($path)) {
-                $ok = @unlink($path);
-                $messages[] = $ok ? 'composer.lock removed' : 'composer.lock remove failed';
-            }
-        }
-
-        if ($messages === []) {
-            return null;
-        }
-
-        return implode(', ', $messages);
-    }
-
-    private function cleanupRollbackState(array $rollback): void
-    {
-        $dir = $rollback['dir'] ?? null;
-        if (!is_string($dir) || $dir === '' || !is_dir($dir)) {
-            return;
-        }
-
-        $this->removeDirectory($dir);
-    }
-
+    /** @return resource */
     private function acquireComposerLock()
     {
         $lockPath = storage_path('composer/lock');
         $handle = @fopen($lockPath, 'c+');
+        // Two composer runs at once leave vendor/ half written: no lock, no run.
         if ($handle === false) {
-            return null;
+            throw new Exception('Composer lock cannot be opened: ' . $lockPath);
         }
 
         $start = microtime(true);
@@ -708,43 +397,8 @@ class ComposerManager
 
             usleep(200000);
         }
-
-        // Unreachable.
     }
 
-    private function removeDirectory(string $directory): void
-    {
-        if (!is_dir($directory)) {
-            return;
-        }
-
-        $items = @scandir($directory);
-        if (!is_array($items)) {
-            return;
-        }
-
-        foreach ($items as $item) {
-            if ($item === '.' || $item === '..') {
-                continue;
-            }
-
-            $path = $directory . '/' . $item;
-
-            if (is_dir($path)) {
-                $this->removeDirectory($path);
-
-                continue;
-            }
-
-            @unlink($path);
-        }
-
-        @rmdir($directory);
-    }
-
-    /**
-     * Bootstrap the environment for Composer (once before calls).
-     */
     private function bootstrapEnv(): void
     {
         static $initialized = false;

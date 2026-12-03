@@ -1,0 +1,61 @@
+.flute-shell {
+    // Shell metrics live only here: topbar, nav and sticky offsets line up with them.
+    --shell-top-h: 52px;
+    --shell-nav-w: 240px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--ui-color-bg);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    // `clip`, not `hidden`: hidden makes the shell a scroll container and scrolls the chrome sideways on focus.
+    overflow: clip;
+}
+.flute-shell ::selection { background: var(--ui-color-accent-soft); color: var(--ui-color-accent-ink); }
+.flute-shell button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+// A text field shows focus its own way: a border (ui/_forms.scss) or the box that wraps it. The ring made for
+// buttons never lands on one; a field nobody styled gets a hairline that any rule of its own outweighs.
+$text-fields: "input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset']), textarea";
+.flute-shell :focus-visible:not(:where(#{$text-fields})) { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+:where(.flute-shell) :where(#{$text-fields}):focus-visible { outline: 1px solid var(--ui-color-focus-ring); outline-offset: 0; }
+.flute-shell__spring { flex: 1; }
+
+.flute-shell__body { flex: 1; display: flex; min-height: 0; }
+
+.flute-shell[data-container-width="wide"] { --shell-wrap-max: 1360px; }
+// zoom scales past 100vh — divide height so the shell still fits the viewport.
+.flute-shell[data-ui-scale="compact"] { zoom: 0.92; height: calc(100vh / 0.92); }
+.flute-shell[data-ui-scale="large"] { zoom: 1.08; height: calc(100vh / 1.08); }
+body:has(> .flute-shell) { overflow: hidden; }
+// Removed on load: otherwise the first open animates deltas from late bundle changes.
+.flute-shell--booting *,
+.flute-shell--booting *::before,
+.flute-shell--booting *::after {
+    transition: none !important;
+}
+.flute-shell, .flute-shell input, .flute-shell button, .flute-shell textarea, .flute-shell select,
+.flute-shell h4, .flute-shell h5,
+.flute-ui-page, .flute-ui-page h4,
+.flute-ui-page input, .flute-ui-page button, .flute-ui-page textarea, .flute-ui-page select,
+.flute-ui-page * {
+    font-family: var(--ui-font-sans);
+}
+.flute-shell { line-height: var(--ui-line-height-normal); }
+.flute-shell h1, .flute-shell h2, .flute-shell h3,
+.flute-ui-page h1, .flute-ui-page h2, .flute-ui-page h3 {
+    line-height: var(--ui-line-height-tight);
+}
+.flute-hero__title, .flute-ui-page-header__title {
+    font-family: var(--ui-font-display);
+}
+.flute-shell .mono, .flute-ui-page .mono, .flute-shell code, .flute-ui-page code,
+.flute-shell kbd, .flute-ui-page kbd {
+    font-family: var(--ui-font-mono);
+}
+.flute-shell__main::-webkit-scrollbar { width: 10px; }
+.flute-shell__main::-webkit-scrollbar-thumb {
+    background: var(--ui-color-border-strong); border-radius: var(--fui-radius-md); border: 3px solid var(--ui-color-bg);
+}

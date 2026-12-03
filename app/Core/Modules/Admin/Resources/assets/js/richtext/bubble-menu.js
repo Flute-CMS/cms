@@ -1,6 +1,7 @@
+// @ts-check
 window.FluteRichText = window.FluteRichText || {};
 
-window.FluteRichText.BubbleManager = class {
+/** @type {FluteRtNs} */ (window.FluteRichText).BubbleManager = /** @type {new () => FluteRtBubble} */ (/** @type {unknown} */ (class {
     constructor() {
         this.elements = {};
         this._cleanups = {};
@@ -10,13 +11,23 @@ window.FluteRichText.BubbleManager = class {
         this._modals = null;
     }
 
+    /** @param {string} key @param {string} [fallback] */
     _t(key, fallback) {
-        var i18n = window.FluteRichText && window.FluteRichText.i18n;
+        var i18n = /** @type {FluteRtNs | undefined} */ (window.FluteRichText)?.i18n;
         return (i18n && i18n[key]) || fallback || key;
     }
 
+    /** The same text, escaped for the HTML templates below. */
+    /** @this {FluteRtBubble} @param {string} key @param {string} [fallback] */
+    _h(key, fallback) {
+        return String(this._t(key, fallback)).replace(/[&<>"']/g, function (c) {
+            return '&#' + c.charCodeAt(0) + ';';
+        });
+    }
+
+    /** @this {FluteRtBubble} @param {HTMLElement} wrapper */
     createElements(wrapper) {
-        var icon = window.FluteRichText.icon;
+        var icon = /** @type {FluteRtNs} */ (window.FluteRichText).icon;
         this._wrapper = wrapper;
 
         this.elements.text = this._createTextBubble(wrapper, icon);
@@ -26,6 +37,7 @@ window.FluteRichText.BubbleManager = class {
         return this.elements;
     }
 
+    /** @this {FluteRtBubble} @param {FluteRtEditor} editor @param {FluteRtModals} modals */
     bindEvents(editor, modals) {
         this._editor = editor;
         this._modals = modals;
@@ -37,10 +49,10 @@ window.FluteRichText.BubbleManager = class {
         // Prevent selection loss on mousedown for all bubble menus
         // — but allow Pickr widgets and inputs to capture focus / drag
         var self = this;
-        Object.keys(this.elements).forEach(function (key) {
+        /** @type {FluteRtBubbleType[]} */ (Object.keys(this.elements)).forEach(function (key) {
             var el = self.elements[key];
             if (el) el.addEventListener('mousedown', function (e) {
-                var t = e.target;
+                var t = /** @type {HTMLElement | null} */ (e.target);
                 if (t && (t.closest('.pcr-app') || t.closest('.rt-pickr-host') ||
                           t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) {
                     return;
@@ -59,13 +71,15 @@ window.FluteRichText.BubbleManager = class {
         editor.on('transaction', delayedUpdate);
     }
 
+    /** @this {FluteRtBubble} */
     destroy() {
         var self = this;
         Object.keys(this._cleanups).forEach(function (key) {
-            if (typeof self._cleanups[key] === 'function') self._cleanups[key]();
+            var cleanup = self._cleanups[key];
+            if (typeof cleanup === 'function') cleanup();
         });
         this._cleanups = {};
-        Object.keys(this.elements).forEach(function (key) {
+        /** @type {FluteRtBubbleType[]} */ (Object.keys(this.elements)).forEach(function (key) {
             var el = self.elements[key];
             if (el && el.parentNode) el.remove();
         });
@@ -73,6 +87,7 @@ window.FluteRichText.BubbleManager = class {
         this._visible = {};
     }
 
+    /** @param {string} className */
     _el(className) {
         var el = document.createElement('div');
         el.className = 'tiptap-bubble-menu ' + className;
@@ -80,9 +95,9 @@ window.FluteRichText.BubbleManager = class {
         return el;
     }
 
-    // ========= TEXT SELECTION BUBBLE =========
+    /** @this {FluteRtBubble} @param {HTMLElement} wrapper @param {FluteRtIconFn} icon */
     _createTextBubble(wrapper, icon) {
-        var t = this._t.bind(this);
+        var t = this._h.bind(this);
         var bubble = this._el('tiptap-bubble-text');
         bubble.innerHTML =
             '<div class="bubble-heading-dropdown">' +
@@ -115,8 +130,9 @@ window.FluteRichText.BubbleManager = class {
         return bubble;
     }
 
+    /** @this {FluteRtBubble} @param {string} mode @param {string} label @param {FluteRtIconFn} icon */
     _colorDropdownHtml(mode, label, icon) {
-        var t = this._t.bind(this);
+        var t = this._h.bind(this);
         var iconName = mode === 'highlight' ? 'highlight' : 'text-color';
         return '<div class="bubble-color-dropdown toolbar-color-picker" data-color-mode="' + mode + '">' +
                 '<button type="button" class="bubble-btn bubble-color-toggle" data-tooltip="' + label + '">' +
@@ -134,48 +150,54 @@ window.FluteRichText.BubbleManager = class {
             '</div>';
     }
 
+    /** @this {FluteRtBubble} @param {FluteRtEditor} editor @param {FluteRtModals} modals */
     _bindTextEvents(editor, modals) {
         var bubble = this.elements.text;
         if (!bubble) return;
+        var textBubble = bubble;
 
-        // Heading dropdown
         var headingToggle = bubble.querySelector('.bubble-heading-toggle');
         var headingMenu = bubble.querySelector('.bubble-heading-menu');
         if (headingToggle && headingMenu) {
+            var toggleEl = headingToggle, menuEl = headingMenu;
             headingToggle.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
-                bubble.querySelectorAll('.bubble-color-dropdown.is-open').forEach(function (dd) { dd.classList.remove('is-open'); });
-                headingMenu.classList.toggle('is-open');
+                textBubble.querySelectorAll('.bubble-color-dropdown.is-open').forEach(function (dd) { dd.classList.remove('is-open'); });
+                menuEl.classList.toggle('is-open');
             });
-            headingMenu.querySelectorAll('[data-heading]').forEach(function (item) {
+            /** @type {NodeListOf<HTMLElement>} */ (headingMenu.querySelectorAll('[data-heading]')).forEach(function (item) {
                 item.addEventListener('click', function (e) {
                     e.preventDefault();
-                    var h = item.dataset.heading;
+                    var h = item.dataset.heading || '';
                     if (h === 'p') {
                         editor.chain().focus().setParagraph().run();
                     } else {
                         editor.chain().focus().toggleHeading({ level: parseInt(h) }).run();
                     }
-                    headingMenu.classList.remove('is-open');
+                    menuEl.classList.remove('is-open');
                 });
             });
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function (e) {
-                if (!headingToggle.contains(e.target) && !headingMenu.contains(e.target)) {
-                    headingMenu.classList.remove('is-open');
+            var outside = function (/** @type {MouseEvent} */ e) {
+                var target = /** @type {Node | null} */ (e.target);
+                if (!toggleEl.contains(target) && !menuEl.contains(target)) {
+                    menuEl.classList.remove('is-open');
                 }
-            });
+            };
+            document.addEventListener('click', outside);
+            this._cleanups.headingOutside = function () {
+                document.removeEventListener('click', outside);
+            };
         }
 
-        // Color dropdowns (text color + bg color) — shared Pickr helper
         bubble.querySelectorAll('.bubble-color-dropdown').forEach(function (dd) {
-            if (window.FluteRichText && window.FluteRichText.bindColorPicker) {
-                window.FluteRichText.bindColorPicker(dd, editor);
+            var RT = /** @type {FluteRtNs | undefined} */ (window.FluteRichText);
+            if (RT && RT.bindColorPicker) {
+                RT.bindColorPicker(dd, editor);
             }
         });
 
-        bubble.querySelectorAll('[data-cmd]').forEach(function (btn) {
+        /** @type {NodeListOf<HTMLElement>} */ (bubble.querySelectorAll('[data-cmd]')).forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 var cmd = btn.dataset.cmd;
@@ -194,12 +216,13 @@ window.FluteRichText.BubbleManager = class {
         });
     }
 
+    /** @this {FluteRtBubble} */
     _updateTextState() {
         var editor = this._editor;
         var bubble = this.elements.text;
         if (!bubble || !editor) return;
+        var ed = editor;
 
-        // Update heading dropdown label
         var label = bubble.querySelector('.bubble-heading-label');
         if (label) {
             var t = this._t.bind(this);
@@ -208,16 +231,16 @@ window.FluteRichText.BubbleManager = class {
             else if (editor.isActive('heading', { level: 3 })) label.textContent = 'H3';
             else label.textContent = t('paragraph', 'P');
         }
-        // Update heading dropdown active item
         var headingMenu = bubble.querySelector('.bubble-heading-menu');
         if (headingMenu) {
-            headingMenu.querySelectorAll('[data-heading]').forEach(function (item) {
-                var h = item.dataset.heading;
-                var active = h === 'p' ? !editor.isActive('heading') : editor.isActive('heading', { level: parseInt(h) });
+            /** @type {NodeListOf<HTMLElement>} */ (headingMenu.querySelectorAll('[data-heading]')).forEach(function (item) {
+                var h = item.dataset.heading || '';
+                var active = h === 'p' ? !ed.isActive('heading') : ed.isActive('heading', { level: parseInt(h) });
                 item.classList.toggle('is-active', active);
             });
         }
 
+        /** @type {Record<string, boolean | undefined>} */
         var states = {
             'bold': editor.isActive('bold'),
             'italic': editor.isActive('italic'),
@@ -230,19 +253,18 @@ window.FluteRichText.BubbleManager = class {
             'align-right': editor.isActive({ textAlign: 'right' }),
         };
 
-        bubble.querySelectorAll('[data-cmd]').forEach(function (btn) {
-            btn.classList.toggle('is-active', !!states[btn.dataset.cmd]);
+        /** @type {NodeListOf<HTMLElement>} */ (bubble.querySelectorAll('[data-cmd]')).forEach(function (btn) {
+            btn.classList.toggle('is-active', !!states[btn.dataset.cmd || '']);
         });
 
-        // Color indicators
         try {
             var colorAttr = editor.getAttributes('textStyle');
             var hlAttr = editor.getAttributes('highlight');
             var curColor = (colorAttr && colorAttr.color) || '';
             var curBg = (hlAttr && hlAttr.color) || '';
-            bubble.querySelectorAll('.bubble-color-dropdown').forEach(function (dd) {
+            /** @type {NodeListOf<HTMLElement>} */ (bubble.querySelectorAll('.bubble-color-dropdown')).forEach(function (dd) {
                 var mode = dd.dataset.colorMode;
-                var ind = dd.querySelector('[data-color-indicator]');
+                var ind = /** @type {HTMLElement | null} */ (dd.querySelector('[data-color-indicator]'));
                 var val = mode === 'highlight' ? curBg : curColor;
                 if (ind) ind.style.backgroundColor = val || 'transparent';
                 dd.classList.toggle('has-color', !!val);
@@ -250,9 +272,9 @@ window.FluteRichText.BubbleManager = class {
         } catch (e) {}
     }
 
-    // ========= LINK BUBBLE =========
+    /** @this {FluteRtBubble} @param {HTMLElement} wrapper @param {FluteRtIconFn} icon */
     _createLinkBubble(wrapper, icon) {
-        var t = this._t.bind(this);
+        var t = this._h.bind(this);
         var bubble = this._el('tiptap-bubble-link');
         bubble.innerHTML =
             '<span class="bubble-link-url" data-bubble-href></span>' +
@@ -263,37 +285,40 @@ window.FluteRichText.BubbleManager = class {
         return bubble;
     }
 
+    /** @this {FluteRtBubble} @param {FluteRtEditor} editor @param {FluteRtModals} modals */
     _bindLinkEvents(editor, modals) {
         var bubble = this.elements.link;
         if (!bubble) return;
 
-        var urlEl = bubble.querySelector('[data-bubble-href]');
+        var urlEl = /** @type {HTMLElement | null} */ (bubble.querySelector('[data-bubble-href]'));
         if (urlEl) {
+            var hrefEl = urlEl;
             urlEl.style.cursor = 'pointer';
             urlEl.addEventListener('click', function () {
-                var href = urlEl.dataset.href;
-                if (href) window.open(href, '_blank');
+                var href = hrefEl.dataset.href;
+                if (href) window.open(href, '_blank', 'noopener');
             });
         }
 
-        bubble.querySelector('[data-bubble="edit"]').addEventListener('click', function () {
+        /** @type {Element} */ (bubble.querySelector('[data-bubble="edit"]')).addEventListener('click', function () {
             if (modals) modals.showLink(editor);
         });
-        bubble.querySelector('[data-bubble="open"]').addEventListener('click', function () {
+        /** @type {Element} */ (bubble.querySelector('[data-bubble="open"]')).addEventListener('click', function () {
             var attrs = editor.getAttributes('link');
-            if (attrs.href) window.open(attrs.href, '_blank');
+            if (attrs.href) window.open(attrs.href, '_blank', 'noopener');
         });
-        bubble.querySelector('[data-bubble="unlink"]').addEventListener('click', function () {
+        /** @type {Element} */ (bubble.querySelector('[data-bubble="unlink"]')).addEventListener('click', function () {
             editor.chain().focus().unsetLink().run();
         });
     }
 
+    /** @this {FluteRtBubble} */
     _updateLinkDisplay() {
         var editor = this._editor;
         var bubble = this.elements.link;
         if (!bubble || !editor) return;
 
-        var urlEl = bubble.querySelector('[data-bubble-href]');
+        var urlEl = /** @type {HTMLElement | null} */ (bubble.querySelector('[data-bubble-href]'));
         if (!urlEl) return;
         var attrs = editor.getAttributes('link');
         var href = attrs.href || '';
@@ -302,9 +327,9 @@ window.FluteRichText.BubbleManager = class {
         urlEl.dataset.href = href;
     }
 
-    // ========= IMAGE BUBBLE =========
+    /** @this {FluteRtBubble} @param {HTMLElement} wrapper @param {FluteRtIconFn} icon */
     _createImageBubble(wrapper, icon) {
-        var t = this._t.bind(this);
+        var t = this._h.bind(this);
         var bubble = this._el('tiptap-bubble-image');
         bubble.innerHTML =
             '<button type="button" class="bubble-btn" data-size="small" data-tooltip="' + t('small', 'Small') + '">S</button>' +
@@ -321,13 +346,14 @@ window.FluteRichText.BubbleManager = class {
         return bubble;
     }
 
+    /** @this {FluteRtBubble} @param {FluteRtEditor} editor @param {FluteRtModals} modals */
     _bindImageEvents(editor, modals) {
         var bubble = this.elements.image;
         var self = this;
         if (!bubble) return;
 
         // Size buttons: direct transaction to avoid focus() losing NodeSelection
-        bubble.querySelectorAll('[data-size]').forEach(function (btn) {
+        /** @type {NodeListOf<HTMLElement>} */ (bubble.querySelectorAll('[data-size]')).forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -335,23 +361,25 @@ window.FluteRichText.BubbleManager = class {
                     var ed = self._editor;
                     if (!ed) return;
                     var sel = ed.state.selection;
-                    var isNodeSel = sel.node && sel.node.type.name === 'image';
+                    var node = sel.node;
+                    var isNodeSel = node && node.type.name === 'image';
                     if (!isNodeSel && !ed.isActive('image')) return;
 
+                    /** @type {Record<string, number | undefined>} */
                     var ratios = { small: 0.33, medium: 0.5, full: 1 };
-                    var ratio = ratios[btn.dataset.size] || 1;
+                    var ratio = ratios[btn.dataset.size || ''] || 1;
 
                     var container = self._getImageContainer();
                     if (!container) return;
-                    var parentEl = container.parentElement;
+                    var parentEl = /** @type {HTMLElement | null} */ (container.parentElement);
                     if (!parentEl || !parentEl.offsetWidth) return;
 
                     var newWidth = Math.round(parentEl.offsetWidth * ratio);
 
-                    if (isNodeSel) {
+                    if (isNodeSel && node) {
                         // Direct transaction preserves NodeSelection
                         var tr = ed.state.tr.setNodeMarkup(sel.from, undefined,
-                            Object.assign({}, sel.node.attrs, { width: newWidth }));
+                            Object.assign({}, node.attrs, { width: newWidth }));
                         ed.view.dispatch(tr);
                     } else {
                         ed.commands.updateAttributes('image', { width: newWidth });
@@ -362,8 +390,7 @@ window.FluteRichText.BubbleManager = class {
             });
         });
 
-        // Alignment buttons: set textAlign on parent paragraph via transaction
-        bubble.querySelectorAll('[data-img-align]').forEach(function (btn) {
+        /** @type {NodeListOf<HTMLElement>} */ (bubble.querySelectorAll('[data-img-align]')).forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -379,7 +406,7 @@ window.FluteRichText.BubbleManager = class {
         if (altBtn) altBtn.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (modals) modals.showImageAlt(self._editor);
+            if (modals && self._editor) modals.showImageAlt(self._editor);
         });
 
         var delBtn = bubble.querySelector('[data-bubble="delete"]');
@@ -398,23 +425,23 @@ window.FluteRichText.BubbleManager = class {
         });
     }
 
+    /** @this {FluteRtBubble} @returns {Element | null} */
     _getImageContainer() {
         var ed = this._editor;
         if (!ed) return null;
         var view = ed.view;
         var sel = ed.state.selection;
-        // Best: use nodeDOM for NodeSelection
         if (sel.node && sel.node.type.name === 'image') {
             try {
                 var dom = view.nodeDOM(sel.from);
-                if (dom) return dom;
+                if (dom) return /** @type {Element} */ (dom);
             } catch (e) {}
         }
-        // Fallback: ProseMirror-selectednode class or any resize container
         return view.dom.querySelector('.ProseMirror-selectednode') ||
                view.dom.querySelector('[data-resize-container]');
     }
 
+    /** @param {FluteRtEditor | null} editor @param {string | undefined} align */
     _setImageParentAlign(editor, align) {
         if (!editor) return;
         var state = editor.state;
@@ -422,7 +449,6 @@ window.FluteRichText.BubbleManager = class {
         var pos = sel.from;
         var resolved = state.doc.resolve(pos);
 
-        // Case 1: image inside a paragraph/heading — set textAlign on the block parent
         for (var d = resolved.depth; d >= 0; d--) {
             var node = resolved.node(d);
             if (node.type.name === 'paragraph' || node.type.name === 'heading') {
@@ -434,199 +460,13 @@ window.FluteRichText.BubbleManager = class {
             }
         }
     }
+}));
 
-    // ========= POSITIONING & VISIBILITY =========
-    _updateBubbles() {
-        var editor = this._editor;
-        if (!editor || editor.isDestroyed) return;
-
-        var sel = editor.state.selection;
-        var isLink = editor.isActive('link');
-        // TipTap v3 ResizableNodeView: isActive may fail, also check NodeSelection
-        var isImage = editor.isActive('image') || !!(sel.node && sel.node.type.name === 'image');
-        var hasTextSelection = !sel.empty;
-        // CellSelection: prosemirror-tables sets $anchorCell on cell selections
-        var isCellSelection = !!(sel.$anchorCell);
-
-        // Priority: image > link (cursor on link, no selection) > text (text selection, not in cell selection)
-        // Table controls are handled by TableControls overlay, not bubble
-        var showImage = isImage;
-        var showLink = isLink && !hasTextSelection && !isImage;
-        var showText = hasTextSelection && !isCellSelection && !isImage;
-
-        this._toggleBubble('text', showText);
-        this._toggleBubble('link', showLink);
-        this._toggleBubble('image', showImage);
-    }
-
-    _toggleBubble(type, show) {
-        var el = this.elements[type];
-        if (!el) return;
-
-        if (show) {
-            if (type === 'link') this._updateLinkDisplay();
-            if (type === 'text') this._updateTextState();
-
-            var ref = this._getRefElement(type);
-            if (!ref) {
-                this._hideBubble(type);
-                return;
-            }
-
-            // Text bubble: virtual element, position once per update
-            if (type === 'text') {
-                this._stopPositioning(type);
-                this._positionOnce(el, ref);
-                this._visible[type] = true;
-                return;
-            }
-
-            // DOM-based bubbles: check visibility, use autoUpdate
-            if (!this._isRefVisible(ref)) {
-                this._hideBubble(type);
-                return;
-            }
-
-            el.style.display = 'flex';
-            this._startPositioning(type, ref);
-            this._visible[type] = true;
-        } else {
-            this._hideBubble(type);
-        }
-    }
-
-    _hideBubble(type) {
-        var el = this.elements[type];
-        if (!el) return;
-        el.style.display = 'none';
-        // Close any open color dropdowns
-        el.querySelectorAll('.bubble-color-dropdown.is-open, .toolbar-color-picker.is-open').forEach(function (dd) {
-            dd.classList.remove('is-open');
-        });
-        this._visible[type] = false;
-        this._stopPositioning(type);
-    }
-
-    _getRefElement(type) {
-        var editor = this._editor;
-        if (!editor) return null;
-        var view = editor.view;
-        var from = editor.state.selection.from;
-
-        try {
-            if (type === 'text') {
-                var sel = window.getSelection();
-                if (!sel || sel.isCollapsed || sel.rangeCount === 0) return null;
-                var range = sel.getRangeAt(0);
-                var rect = range.getBoundingClientRect();
-                if (rect.width === 0 && rect.height === 0) return null;
-                return { getBoundingClientRect: function () { return rect; } };
-            }
-            if (type === 'link') {
-                var domAtPos = view.domAtPos(from);
-                var node = domAtPos.node;
-                if (node.nodeType === 3) node = node.parentElement;
-                return node ? node.closest('a') : null;
-            }
-            if (type === 'image') {
-                var imgSel = editor.state.selection;
-                // NodeSelection: use view.nodeDOM for reliable DOM lookup
-                if (imgSel.node && imgSel.node.type.name === 'image') {
-                    try {
-                        var nodeDom = view.nodeDOM(imgSel.from);
-                        if (nodeDom) return nodeDom;
-                    } catch (e2) {}
-                }
-                // Fallback: ProseMirror-selectednode class
-                var selected = view.dom.querySelector('.ProseMirror-selectednode');
-                if (selected) return selected;
-                // Fallback: domAtPos
-                var domAtPos2 = view.domAtPos(from);
-                var node2 = domAtPos2.node;
-                if (node2.nodeType === 3) node2 = node2.parentElement;
-                return node2 ? (node2.closest('[data-resize-container]') || node2.closest('img')) : null;
-            }
-        } catch (e) {}
-        return null;
-    }
-
-    _isRefVisible(refEl) {
-        var contentArea = this._wrapper ? this._wrapper.querySelector('.tiptap-content-area') : null;
-        if (!contentArea || !refEl) return false;
-        var caRect = contentArea.getBoundingClientRect();
-        var refRect = refEl.getBoundingClientRect();
-        return refRect.bottom > caRect.top && refRect.top < caRect.bottom;
-    }
-
-    _positionOnce(el, refEl) {
-        if (!el || !refEl) return;
-        var FUI = window.FloatingUIDOM;
-        if (!FUI) return;
-
-        el.style.display = 'flex';
-
-        FUI.computePosition(refEl, el, {
-            placement: 'top',
-            strategy: 'absolute',
-            middleware: [
-                FUI.offset(8),
-                FUI.flip({ fallbackPlacements: ['bottom'] }),
-                FUI.shift({ padding: 8 }),
-            ],
-        }).then(function (data) {
-            Object.assign(el.style, {
-                left: Math.round(data.x) + 'px',
-                top: Math.round(data.y) + 'px',
-            });
-        });
-    }
-
-    _startPositioning(type, refEl) {
-        this._stopPositioning(type);
-
-        var el = this.elements[type];
-        if (!el || !refEl) return;
-
-        var FUI = window.FloatingUIDOM;
-        if (!FUI) return;
-
-        var placement = type === 'link' ? 'bottom' : 'top';
-        var self = this;
-
-        var updatePosition = function () {
-            if (!self._isRefVisible(refEl)) {
-                el.style.display = 'none';
-                return;
-            }
-            el.style.display = 'flex';
-
-            FUI.computePosition(refEl, el, {
-                placement: placement,
-                strategy: 'absolute',
-                middleware: [
-                    FUI.offset(8),
-                    FUI.flip({ fallbackPlacements: ['top', 'bottom'] }),
-                    FUI.shift({ padding: 8 }),
-                ],
-            }).then(function (data) {
-                Object.assign(el.style, {
-                    left: Math.round(data.x) + 'px',
-                    top: Math.round(data.y) + 'px',
-                });
-            });
-        };
-
-        this._cleanups[type] = FUI.autoUpdate(refEl, el, updatePosition, {
-            ancestorScroll: true,
-            ancestorResize: true,
-            elementResize: true,
-        });
-    }
-
-    _stopPositioning(type) {
-        if (typeof this._cleanups[type] === 'function') {
-            this._cleanups[type]();
-            delete this._cleanups[type];
-        }
-    }
-};
+(function () {
+    var RT = /** @type {FluteRtNs} */ (window.FluteRichText);
+    var from = /** @type {Record<string, unknown>} */ (/** @type {{ prototype: object }} */ (RT.BubblePositionMixin).prototype);
+    var to = /** @type {Record<string, unknown>} */ (RT.BubbleManager.prototype);
+    Object.getOwnPropertyNames(from).forEach((key) => {
+        if (key !== 'constructor') to[key] = from[key];
+    });
+})();

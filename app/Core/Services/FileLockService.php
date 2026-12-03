@@ -4,15 +4,8 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Services;
 
+use Flute\Core\Support\ProjectPath;
 use RuntimeException;
-
-/**
- * Exception thrown when lock acquisition times out due to contention.
- * This is a separate class to distinguish from directory/file errors.
- */
-class LockAcquireTimeoutException extends RuntimeException
-{
-}
 
 /**
  * Service for handling file locks using flock().
@@ -39,9 +32,6 @@ class LockAcquireTimeoutException extends RuntimeException
  */
 class FileLockService
 {
-    /**
-     * Default lock timeout in seconds.
-     */
     public const DEFAULT_TIMEOUT = 15.0;
 
     /**
@@ -69,6 +59,12 @@ class FileLockService
      */
     private static array $manualLockPathSet = [];
 
+    /** Beside the configured cache, so a test worker never contends with its neighbours or a running site. */
+    public static function directory(): string
+    {
+        return ProjectPath::resolve(getenv('CACHE_DIRECTORY') ?: 'storage/app/cache') . '/locks';
+    }
+
     /**
      * Execute callback with exclusive lock (reentrant-safe).
      *
@@ -90,9 +86,8 @@ class FileLockService
         callable $callback,
         float $timeoutSeconds = self::DEFAULT_TIMEOUT,
     ): mixed {
-        // Create directory first (needed for normalization)
         $dir = dirname($lockFile);
-        if (!is_dir($dir) && !mkdir($dir, 0o755, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0o755, true) && !is_dir($dir)) { // @: a concurrent request may create it first
             throw new RuntimeException("Cannot create lock directory: {$dir}");
         }
 
@@ -113,8 +108,8 @@ class FileLockService
 
         $handle = @fopen($lockFile, 'c+');
         if (!$handle && is_file($lockFile)) {
-            @unlink($lockFile);
-            $handle = @fopen($lockFile, 'c+');
+            // Another account's lock file: deleting it would hand out a second lock on a new inode.
+            $handle = @fopen($lockFile, 'r');
         }
         if (!$handle) {
             throw new RuntimeException("Cannot open lock file: {$lockFile}");
@@ -124,25 +119,7 @@ class FileLockService
         $locked = false;
 
         try {
-            // Try to acquire lock with timeout (using monotonic clock)
-            $startNs = hrtime(true);
-            $timeoutNs = (int) ( $timeoutSeconds * 1_000_000_000 );
-
-            while (true) {
-                if (flock($handle, LOCK_EX | LOCK_NB)) {
-                    $locked = true;
-
-                    break;
-                }
-
-                $elapsedNs = hrtime(true) - $startNs;
-                if ($elapsedNs >= $timeoutNs) {
-                    break;
-                }
-
-                usleep(100_000); // 100ms
-            }
-
+            $locked = self::waitForLock($handle, $timeoutSeconds);
             if (!$locked) {
                 fclose($handle);
 
@@ -152,9 +129,9 @@ class FileLockService
             }
 
             // Write PID for debugging
-            ftruncate($handle, 0);
+            @ftruncate($handle, 0);
             rewind($handle);
-            $written = fwrite($handle, (string) getmypid());
+            $written = @fwrite($handle, (string) getmypid());
             if ($written !== false) {
                 fflush($handle);
             }
@@ -176,7 +153,7 @@ class FileLockService
                         fclose($h);
                     }
                 }
-            } elseif (!$locked && isset($handle) && is_resource($handle)) {
+            } elseif (!$locked && is_resource($handle)) {
                 // Lock failed, close handle
                 fclose($handle);
             }
@@ -231,14 +208,13 @@ class FileLockService
     public static function acquireLock(string $lockFile)
     {
         $dir = dirname($lockFile);
-        if (!is_dir($dir) && !mkdir($dir, 0o755, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0o755, true) && !is_dir($dir)) { // @: a concurrent request may create it first
             return false;
         }
 
         $handle = @fopen($lockFile, 'c+');
         if ($handle === false && is_file($lockFile)) {
-            @unlink($lockFile);
-            $handle = @fopen($lockFile, 'c+');
+            $handle = @fopen($lockFile, 'r');
         }
         if ($handle === false) {
             return false;
@@ -247,9 +223,9 @@ class FileLockService
 
         if (flock($handle, LOCK_EX | LOCK_NB)) {
             // Write PID for debugging
-            ftruncate($handle, 0);
+            @ftruncate($handle, 0);
             rewind($handle);
-            $written = fwrite($handle, (string) getmypid());
+            $written = @fwrite($handle, (string) getmypid());
             if ($written !== false) {
                 fflush($handle);
             }
@@ -283,53 +259,60 @@ class FileLockService
     public static function acquireLockWithWait(string $lockFile, float $timeoutSeconds = self::DEFAULT_TIMEOUT)
     {
         $dir = dirname($lockFile);
-        if (!is_dir($dir) && !mkdir($dir, 0o755, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !@mkdir($dir, 0o755, true) && !is_dir($dir)) { // @: a concurrent request may create it first
             return false;
         }
 
         $handle = @fopen($lockFile, 'c+');
         if ($handle === false && is_file($lockFile)) {
-            @unlink($lockFile);
-            $handle = @fopen($lockFile, 'c+');
+            $handle = @fopen($lockFile, 'r');
         }
         if ($handle === false) {
             return false;
         }
         self::ensureGroupWritable($lockFile);
 
-        $startNs = hrtime(true);
-        $timeoutNs = (int) ( $timeoutSeconds * 1_000_000_000 );
+        if (!self::waitForLock($handle, $timeoutSeconds)) {
+            fclose($handle);
 
-        while (true) {
-            if (flock($handle, LOCK_EX | LOCK_NB)) {
-                // Write PID for debugging
-                ftruncate($handle, 0);
-                rewind($handle);
-                $written = fwrite($handle, (string) getmypid());
-                if ($written !== false) {
-                    fflush($handle);
-                }
-
-                // Track for O(1) lookup
-                $normalizedPath = self::normalizePathViaDirname($lockFile);
-                $resourceId = get_resource_id($handle);
-                self::$manualLockResourceMap[$resourceId] = $normalizedPath;
-                self::$manualLockPathSet[$normalizedPath] = true;
-
-                return $handle;
-            }
-
-            $elapsedNs = hrtime(true) - $startNs;
-            if ($elapsedNs >= $timeoutNs) {
-                break;
-            }
-
-            usleep(100_000); // 100ms
+            return false;
         }
 
-        fclose($handle);
+        @ftruncate($handle, 0);
+        rewind($handle);
+        $written = @fwrite($handle, (string) getmypid());
+        if ($written !== false) {
+            fflush($handle);
+        }
 
-        return false;
+        $normalizedPath = self::normalizePathViaDirname($lockFile);
+        self::$manualLockResourceMap[get_resource_id($handle)] = $normalizedPath;
+        self::$manualLockPathSet[$normalizedPath] = true;
+
+        return $handle;
+    }
+
+    /** @param resource $handle */
+    private static function waitForLock($handle, float $timeoutSeconds): bool
+    {
+        $deadline = hrtime(true) + (int) ( $timeoutSeconds * 1_000_000_000 );
+        $delayUs = 1_000;
+
+        while (!flock($handle, LOCK_EX | LOCK_NB)) {
+            $remainingUs = (int) ceil(( $deadline - hrtime(true) ) / 1_000);
+            if ($remainingUs <= 0) {
+                return false;
+            }
+
+            usleep(min($delayUs, $remainingUs));
+            if (hrtime(true) >= $deadline) {
+                return false;
+            }
+
+            $delayUs = min($delayUs * 2, 10_000);
+        }
+
+        return true;
     }
 
     /**
@@ -399,7 +382,6 @@ class FileLockService
 
         // Try to acquire a non-blocking lock
         if (flock($handle, LOCK_EX | LOCK_NB)) {
-            // We got the lock, so it wasn't locked
             flock($handle, LOCK_UN);
             fclose($handle);
 
@@ -428,10 +410,7 @@ class FileLockService
     }
 
     /**
-     * Get the reentrancy depth for a lock file (withLock API only).
-     *
-     * @param string $lockFile Path to the lock file
-     * @return int Depth (0 = not held, 1+ = held with nesting level)
+     * Reentrancy depth for withLock API only (0 = not held).
      */
     public static function getWithLockDepth(string $lockFile): int
     {

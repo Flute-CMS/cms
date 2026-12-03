@@ -40,7 +40,7 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ícone',
-                    'placeholder' => 'Digite o ícone (ex.: ph.regular.home)',
+                    'placeholder' => 'Digite o ícone (ex.: sl.linear.home)',
                     'help' => 'Identificador do ícone (opcional)',
                 ],
                 'url' => [
@@ -65,8 +65,8 @@ return [
                 ],
                 'icon' => [
                     'label' => 'Ícone',
-                    'placeholder' => 'Digite o ícone (ex.: ph.regular.discord-logo)',
-                    'help' => 'Identificador do ícone, ex.: "ph.bold.discord-logo-bold"',
+                    'placeholder' => 'Digite o ícone (ex.: si.brands.discord)',
+                    'help' => 'Identificador do ícone, ex.: "si.brands.discord"',
                 ],
                 'url' => [
                     'label' => 'URL',
@@ -81,6 +81,8 @@ return [
         'delete_social' => 'Tem certeza de que deseja excluir esta rede social?',
     ],
     'messages' => [
+        'url_invalid' => 'Um link começa com /, # ou https://',
+        'url_required' => 'Um link é obrigatório',
         'invalid_sort_data' => 'Dados de ordenação inválidos.',
         'item_created' => 'Item de rodapé criado com sucesso.',
         'item_updated' => 'Item de rodapé atualizado com sucesso.',
@@ -90,5 +92,26 @@ return [
         'social_updated' => 'Rede social atualizada com sucesso.',
         'social_deleted' => 'Rede social excluída com sucesso.',
         'social_not_found' => 'Rede social não encontrada.',
+        'item_has_children' => 'Não é possível excluir o item do rodapé porque ele tem elementos filhos.',
+    ],
+    'empty' => [
+        'title' => 'Nenhum item no rodapé',
+        'sub' => 'Crie itens para exibir no rodapé do site',
+        'socials' => [
+            'title' => 'Nenhum link social',
+            'sub' => 'Adicione links para suas redes sociais',
+        ],
+    ],
+    'position' => 'Ordem',
+    'nothing_selected' => 'Nada selecionado.',
+    'items_tab' => 'Itens principais',
+    'socials_tab' => 'Redes sociais',
+    'add_item' => 'Adicionar item',
+    'add_social' => 'Adicionar rede social',
+    'reorder_note_title' => 'Arraste para reordenar',
+    'reorder_note_text' => 'Arraste os itens pela alça para alterar a ordem ou solte um sobre outro para aninhá-lo (até dois níveis). As alterações são salvas automaticamente.',
+    'tree_empty' => 'Ainda não há itens no rodapé. Use "Adicionar item" para criar um.',
+    'preview' => [
+        'title' => 'Pré-visualização do rodapé',
     ],
 ];

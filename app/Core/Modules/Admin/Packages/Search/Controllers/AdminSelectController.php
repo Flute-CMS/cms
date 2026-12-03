@@ -1,10 +1,15 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Search\Controllers;
 
 use Cycle\ORM\ORMInterface;
 use Cycle\ORM\Select\Repository;
 use Flute\Admin\Packages\Search\SelectRegistry;
+use Flute\Admin\UI\Support\SelectOptionsBuilder;
+use Flute\Core\Database\Entities\Player;
+use Flute\Core\Players\PlayerService;
 use Flute\Core\Support\FluteRequest;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,17 +32,23 @@ class AdminSelectController
 
     public function search(FluteRequest $request): JsonResponse
     {
-        $alias = $request->input('entity');
-        $query = trim($request->input('query', ''));
+        $text = static fn(string $key): string => is_string($value = $request->input($key)) ? $value : '';
+        $alias = $text('entity');
+        $query = trim($text('query'));
         $page = max(1, (int) $request->input('page', 1));
 
-        $config = $this->registry->getEntityConfig($alias);
+        $config = $this->registry->get($alias);
         if (!$config) {
             return response()->json(['error' => 'Unknown entity'], Response::HTTP_FORBIDDEN);
         }
 
         if (!$this->registry->canUserAccessAlias($alias)) {
             return response()->json(['error' => 'Forbidden'], Response::HTTP_FORBIDDEN);
+        }
+
+        // A source that finds its rows itself: what it matches lives outside the entity's own columns.
+        if (isset($config['rows']) && is_callable($config['rows'])) {
+            return response()->json(array_values($config['rows']($query, $page)));
         }
 
         $class = $config['class'];
@@ -48,29 +59,31 @@ class AdminSelectController
         $optionView = $config['optionView'] ?? null;
         $itemView = $config['itemView'] ?? null;
 
-        $requestExtraFields = $request->input('extraFields');
-        if ($requestExtraFields) {
-            try {
-                $parsed = json_decode($requestExtraFields, true);
-                if (is_array($parsed)) {
-                    $extraFields = array_unique(array_merge($extraFields, $parsed));
-                }
-            } catch (Throwable $e) {
-                // ignore
+        $requestExtraFields = $text('extraFields');
+        if ($requestExtraFields !== '') {
+            $parsed = json_decode($requestExtraFields, true);
+            if (is_array($parsed)) {
+                // The request may only narrow the allow-list: public entity properties would leak hashes and secrets otherwise.
+                $extraFields = array_values(array_intersect($extraFields, $parsed));
             }
         }
 
-        $requestOptionView = $request->input('optionView');
-        $requestItemView = $request->input('itemView');
-        if ($requestOptionView && $this->isAllowedView($requestOptionView)) {
+        $requestOptionView = $text('optionView');
+        $requestItemView = $text('itemView');
+        if ($requestOptionView !== '' && $this->isAllowedView($requestOptionView)) {
             $optionView = $requestOptionView;
         }
-        if ($requestItemView && $this->isAllowedView($requestItemView)) {
+        if ($requestItemView !== '' && $this->isAllowedView($requestItemView)) {
             $itemView = $requestItemView;
         }
 
         if (mb_strlen($query) < 2 && $query !== '') {
             return response()->json([]);
+        }
+
+        // A source that finds its rows itself: what it matches lives outside the entity's own columns.
+        if (isset($config['rows']) && is_callable($config['rows'])) {
+            return response()->json(array_values($config['rows']($query, $page)));
         }
 
         /** @var Repository $repository */
@@ -84,9 +97,10 @@ class AdminSelectController
         $searchFields = $config['searchFields'] ?? [];
         if ($query !== '') {
             $escapedQuery = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $query);
-            $select->where(static function ($q) use ($searchFields, $escapedQuery) {
+            $pattern = empty($config['prefix']) ? "%{$escapedQuery}%" : "{$escapedQuery}%";
+            $select->where(static function ($q) use ($searchFields, $pattern) {
                 foreach ($searchFields as $field) {
-                    $q->orWhere($field, 'LIKE', "%{$escapedQuery}%");
+                    $q->orWhere($field, 'LIKE', $pattern);
                 }
             });
         }
@@ -106,7 +120,19 @@ class AdminSelectController
             }
         }
 
+        if ($class === Player::class) {
+            $select->load('identities');
+        }
+
         $items = $select->fetchAll();
+
+        if ($class === Player::class) {
+            // Warms the linked-account memo the option views read: one query for the page, not one per row.
+            PlayerService::linkedUsers(array_values(array_filter(
+                $items,
+                static fn(object $item): bool => $item instanceof Player,
+            )));
+        }
 
         $results = [];
 
@@ -121,7 +147,7 @@ class AdminSelectController
 
             foreach ($extraFields as $field) {
                 if (isset($item->{$field})) {
-                    $row[$field] = $item->{$field};
+                    $row[$field] = SelectOptionsBuilder::metaValue($field, $item->{$field});
                 }
             }
 
@@ -142,7 +168,7 @@ class AdminSelectController
                     ])->render();
                 }
             } catch (Throwable $e) {
-                // View rendering failed — return text-only option
+                logs()->warning($e);
             }
 
             $results[] = $row;
@@ -156,6 +182,18 @@ class AdminSelectController
      */
     protected function isAllowedView(string $view): bool
     {
-        return str_starts_with($view, 'admin::');
+        if (!str_starts_with($view, 'admin::')) {
+            return false;
+        }
+
+        $name = substr($view, strlen('admin::'));
+
+        return (
+            $name !== ''
+            && !str_contains($name, '..')
+            && !str_contains($name, '\\')
+            && !str_contains($name, '//')
+            && preg_match('/^[A-Za-z0-9_\/.-]+$/', $name) === 1
+        );
     }
 }

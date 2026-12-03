@@ -1,8 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Concerns;
 
 use Exception;
+use Flute\Core\ModulesManager\ModuleRegister;
+use Flute\Core\Surfaces\SurfaceRegistry;
+use Flute\Core\Surfaces\SurfaceScanner;
 
 trait HandlesModuleBootstrap
 {
@@ -40,10 +45,43 @@ trait HandlesModuleBootstrap
             if ($manifest['hasWidgets']) {
                 $this->loadWidgets();
             }
+            if ($manifest['hasSurfaces']) {
+                $this->loadSurfaces();
+            }
 
             $this->loadedStatus[$bootstrapCacheKey] = true;
         } catch (\Throwable $e) {
-            logs('modules')->error("Error bootstrapping module {$this->getModuleName()}: " . $e->getMessage());
+            logs('modules')->error("Error bootstrapping module {$this->getModuleName()}: " . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+            ModuleRegister::markDegraded($this->getModuleName(), $e);
+
+            if (is_debug()) {
+                throw $e;
+            }
+        }
+    }
+
+    public function loadSurfaces(): void
+    {
+        $surfacesCacheKey = "module.{$this->getModuleName()}.surfaces_loaded";
+        if (isset($this->loadedStatus[$surfacesCacheKey])) {
+            return;
+        }
+
+        try {
+            app(SurfaceScanner::class)->scanCached(
+                app(SurfaceRegistry::class),
+                [$this->getModulePath('Surfaces')],
+                "Flute\\Modules\\{$this->getModuleName()}\\Surfaces",
+            );
+
+            $this->loadedStatus[$surfacesCacheKey] = true;
+        } catch (\Throwable $e) {
+            logs('modules')->error("Error loading surfaces in module {$this->getModuleName()}: " . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+            ModuleRegister::markDegraded($this->getModuleName(), $e);
 
             if (is_debug()) {
                 throw $e;
@@ -53,66 +91,19 @@ trait HandlesModuleBootstrap
 
     protected function getModuleManifest(): array
     {
-        $base = $this->getModulePath();
-        if (!is_dir($base)) {
-            return [
-                'hasEntities' => false,
-                'hasConfigs' => false,
-                'hasTranslations' => false,
-                'hasViewPages' => false,
-                'hasControllers' => false,
-                'hasComponents' => false,
-                'hasWidgets' => false,
-            ];
-        }
+        $layout = $this->layout();
+        $exists = $layout->exists();
 
-        if (is_debug()) {
-            return [
-                'hasEntities' => is_dir($base . '/database/Entities'),
-                'hasConfigs' => is_dir($base . '/Resources/config'),
-                'hasTranslations' => is_dir($base . '/Resources/lang'),
-                'hasViewPages' => is_dir($base . '/Resources/pages'),
-                'hasControllers' => is_dir($base . '/Http/Controllers') || is_dir($base . '/Controllers'),
-                'hasComponents' => is_dir($base . '/Components'),
-                'hasWidgets' => is_dir($base . '/Widgets'),
-            ];
-        }
-
-        $cacheKey = "module.{$this->getModuleName()}.manifest.v2";
-        cache()->tagKey("module.{$this->getModuleName()}", $cacheKey);
-
-        $manifest = cache()->callback(
-            $cacheKey,
-            static function () use ($base) {
-                return [
-                    'hasEntities' => is_dir($base . '/database/Entities'),
-                    'hasConfigs' => is_dir($base . '/Resources/config'),
-                    'hasTranslations' => is_dir($base . '/Resources/lang'),
-                    'hasViewPages' => is_dir($base . '/Resources/pages'),
-                    'hasControllers' => is_dir($base . '/Http/Controllers') || is_dir($base . '/Controllers'),
-                    'hasComponents' => is_dir($base . '/Components'),
-                    'hasWidgets' => is_dir($base . '/Widgets'),
-                    '_v' => 2,
-                ];
-            },
-            $this->defaultCacheDuration,
-        );
-
-        if (!isset($manifest['_v']) || $manifest['_v'] < 2) {
-            cache()->delete($cacheKey);
-
-            return [
-                'hasEntities' => true,
-                'hasConfigs' => true,
-                'hasTranslations' => true,
-                'hasViewPages' => true,
-                'hasControllers' => true,
-                'hasComponents' => true,
-                'hasWidgets' => true,
-            ];
-        }
-
-        return $manifest;
+        return [
+            'hasEntities' => $exists && $layout->hasDir('database/Entities'),
+            'hasConfigs' => $exists && $layout->hasDir('Resources/config'),
+            'hasTranslations' => $exists && $layout->hasDir('Resources/lang'),
+            'hasViewPages' => $exists && $layout->hasDir('Resources/pages'),
+            'hasControllers' => $exists && ( $layout->hasDir('Http/Controllers') || $layout->hasDir('Controllers') ),
+            'hasComponents' => $exists && $layout->hasDir('Components'),
+            'hasWidgets' => $exists && $layout->hasDir('Widgets'),
+            'hasSurfaces' => $exists && $layout->hasDir('Surfaces'),
+        ];
     }
 
     public function register(\DI\Container $container): void

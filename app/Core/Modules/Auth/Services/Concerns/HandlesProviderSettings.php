@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services\Concerns;
 
 use Exception;
+use Flute\Core\Resilience\ProxyUrl;
 
 trait HandlesProviderSettings
 {
@@ -14,30 +17,17 @@ trait HandlesProviderSettings
             $settings['scope'] ??= 'vkid.personal_info email';
         }
 
-        if (!empty($settings['proxy'])) {
-            $proxyUrl = $settings['proxy'];
-            $parsed = parse_url($proxyUrl);
-
-            $curlProxy = [];
-
-            if (!empty($parsed['user'])) {
-                $credentials = $parsed['user'];
-                if (!empty($parsed['pass'])) {
-                    $credentials .= ':' . $parsed['pass'];
-                }
-                $curlProxy[CURLOPT_PROXYUSERPWD] = $credentials;
-
-                $scheme = !empty($parsed['scheme']) ? $parsed['scheme'] . '://' : '';
-                $host = $parsed['host'] ?? '';
-                $port = !empty($parsed['port']) ? ':' . $parsed['port'] : '';
-                $proxyUrl = $scheme . $host . $port;
-            }
-
-            $curlProxy[CURLOPT_PROXY] = $proxyUrl;
-
-            $settings['curl_options'] = array_replace($settings['curl_options'] ?? [], $curlProxy);
-            unset($settings['proxy']);
+        if ($providerKey === 'Telegram' && empty($settings['proxy'])) {
+            $settings['proxy'] = (string) config('app.telegram_proxy', '');
         }
+
+        if (!empty($settings['proxy'])) {
+            $settings['curl_options'] = array_replace(
+                $settings['curl_options'] ?? [],
+                ProxyUrl::curl((string) $settings['proxy']),
+            );
+        }
+        unset($settings['proxy']);
 
         return $settings;
     }
@@ -47,6 +37,11 @@ trait HandlesProviderSettings
         $lower = strtolower($providerName);
         if ($lower === 'steam') {
             return 'HttpsSteam';
+        }
+
+        // Hybridauth has no `Twitch`: its adapter is `TwitchTV`, while the network is saved as Twitch.
+        if ($lower === 'twitch') {
+            return 'TwitchTV';
         }
 
         if (isset($this->registeredProviders[$providerName])) {

@@ -1,0 +1,24 @@
+@layer components {
+  .error-message {
+    height: auto;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    overflow-wrap: break-word;
+    color: var(--danger);
+    transition: opacity var(--motion-duration-base) var(--ease-out), height var(--motion-duration-slower) var(--ease-smooth);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+  }
+}

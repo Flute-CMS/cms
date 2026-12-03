@@ -1,22 +1,22 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Notifications\Listeners;
 
+use DateTimeImmutable;
+use Flute\Core\Database\Entities\User;
 use Flute\Core\Database\Entities\UserDevice;
+use Flute\Core\Events\GrantExpiredEvent;
+use Flute\Core\Events\GrantExpiringEvent;
 use Flute\Core\Modules\Auth\Events\UserLoggedInEvent;
 use Flute\Core\Modules\Auth\Events\UserRegisteredEvent;
 use Flute\Core\Modules\Auth\Events\UserVerifiedEvent;
 use Flute\Core\Modules\Payments\Events\PaymentSuccessEvent;
 use Throwable;
 
-/**
- * Listens to core events and sends notifications via templates.
- */
 class CoreNotificationListener
 {
-    /**
-     * Handle user registration — send welcome notification.
-     */
     public static function onUserRegistered(UserRegisteredEvent $event): void
     {
         try {
@@ -30,9 +30,6 @@ class CoreNotificationListener
         }
     }
 
-    /**
-     * Handle login — detect new device and notify.
-     */
     public static function onUserLoggedIn(UserLoggedInEvent $event): void
     {
         try {
@@ -61,9 +58,6 @@ class CoreNotificationListener
         }
     }
 
-    /**
-     * Handle successful payment.
-     */
     public static function onPaymentSuccess(PaymentSuccessEvent $event): void
     {
         try {
@@ -80,9 +74,6 @@ class CoreNotificationListener
         }
     }
 
-    /**
-     * Handle email verified.
-     */
     public static function onUserVerified(UserVerifiedEvent $event): void
     {
         try {
@@ -92,15 +83,30 @@ class CoreNotificationListener
         }
     }
 
-    /**
-     * Parse a readable device name from User-Agent string.
-     */
+    public static function onGrantExpiring(GrantExpiringEvent $event): void
+    {
+        self::notifyGrant('core.grant_expiring', $event->user, $event->label, $event->expiresAt);
+    }
+
+    public static function onGrantExpired(GrantExpiredEvent $event): void
+    {
+        self::notifyGrant('core.grant_expired', $event->user, $event->label, $event->expiresAt);
+    }
+
+    protected static function notifyGrant(string $key, User $user, string $item, DateTimeImmutable $at): void
+    {
+        try {
+            notify($key, $user, ['item' => $item, 'date' => $at->format('d.m.Y H:i')]);
+        } catch (Throwable $e) {
+            logs()->error("Notification [{$key}] failed: " . $e->getMessage());
+        }
+    }
+
     protected static function parseDeviceName(string $userAgent): string
     {
         $browser = 'Unknown';
         $os = 'Unknown';
 
-        // Detect browser
         if (str_contains($userAgent, 'Firefox')) {
             $browser = 'Firefox';
         } elseif (str_contains($userAgent, 'Edg')) {
@@ -113,7 +119,6 @@ class CoreNotificationListener
             $browser = 'Safari';
         }
 
-        // Detect OS
         if (str_contains($userAgent, 'Windows')) {
             $os = 'Windows';
         } elseif (str_contains($userAgent, 'Mac OS')) {

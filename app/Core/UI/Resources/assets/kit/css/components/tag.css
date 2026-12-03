@@ -1,0 +1,109 @@
+@layer components {
+  .tag {
+    --optical-offset: 0.031em;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing);
+    border-radius: calc(var(--radius) * 1.5);
+    font-weight: var(--font-weight-medium);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--motion-duration-fast) var(--ease-smooth), scale var(--motion-duration-fast) var(--ease-smooth), opacity var(--motion-duration-fast) var(--ease-smooth), background-color var(--motion-duration-fast) var(--ease-smooth), box-shadow var(--motion-duration-fast) var(--ease-out);
+    transform-origin: center;
+    transform: translateZ(0);
+    &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+      transition-property: none;
+      &::before, &::after {
+        transition-property: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+    }
+    cursor: var(--cursor-interactive);
+    & svg {
+      pointer-events: none;
+      width: calc(var(--spacing) * 3);
+      height: calc(var(--spacing) * 3);
+      flex-shrink: 0;
+      align-self: center;
+      color: currentcolor;
+    }
+  }
+  .tag:is([data-disabled="true"], [aria-disabled="true"]) {
+    opacity: var(--disabled-opacity);
+    cursor: var(--cursor-disabled);
+    pointer-events: none;
+  }
+  .tag:is(:focus-visible, [data-focus-visible]) {
+    box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
+    outline-style: none;
+  }
+  .tag:is([data-selected="true"], [aria-selected="true"]) {
+    background-color: var(--accent-soft);
+    color: var(--accent-soft-foreground);
+    @media (hover: hover) {
+      &:is(:hover, [data-hovered="true"]) {
+        background-color: var(--accent-soft-hover);
+      }
+    }
+  }
+  .tag--sm {
+    padding-inline: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 0.5);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .tag--md {
+    padding-inline: calc(var(--spacing) * 2);
+    padding-block: var(--spacing);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+  .tag--lg {
+    border-radius: calc(var(--radius) * 2);
+    padding-inline: calc(var(--spacing) * 2.5);
+    padding-block: calc(var(--spacing) * 1.5);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  .tag--default {
+    background-color: var(--default);
+    color: var(--default-foreground);
+    @media (hover: hover) {
+      &:is(:hover, [data-hovered="true"]):not([data-selected="true"]):not([data-disabled="true"]) {
+        background-color: var(--default-hover);
+      }
+    }
+  }
+  .tag--surface {
+    background-color: var(--surface);
+    color: var(--surface-foreground);
+    @media (hover: hover) {
+      &:is(:hover, [data-hovered="true"]):not([data-selected="true"]):not([data-disabled="true"]) {
+        background-color: var(--surface-hover);
+      }
+    }
+  }
+  .tag__remove-button {
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    color: inherit;
+    & svg {
+      width: inherit;
+      height: inherit;
+      flex-shrink: 0;
+      align-self: center;
+      color: currentcolor;
+    }
+  }
+}

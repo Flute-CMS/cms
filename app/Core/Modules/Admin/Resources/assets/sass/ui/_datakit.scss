@@ -1,0 +1,114 @@
+.facts,
+.timeline,
+.relative-time,
+.copy-value,
+.applied-filters,
+.duration-field,
+.bot-say {
+    --spacing: var(--ui-space-1);
+    --radius: var(--ui-radius-lg);
+    --ring-offset-width: 2px;
+    --cursor-interactive: pointer;
+    --font-weight-medium: 500;
+    --text-xs: var(--ui-font-size-xs);
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: var(--ui-font-size-sm);
+    --text-sm--line-height: calc(1.25 / 0.875);
+
+    --foreground: var(--ui-color-text);
+    --muted: var(--ui-color-text-muted);
+    --focus: var(--ui-color-focus-ring);
+    --default-hover: var(--ui-color-fill-hover);
+    --success-soft-foreground: var(--ui-color-positive);
+}
+
+.bot-say {
+    --default: var(--ui-color-fill);
+}
+
+// The admin loads the chip row without the kit's chip sheet: the applied filters get their pill here.
+.applied-filters__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--ui-color-fill-hover);
+    color: var(--ui-color-text);
+    font-size: var(--ui-font-size-sm);
+}
+
+.duration-field {
+    .label {
+        color: var(--ui-color-text);
+        font-size: 13.5px;
+        font-weight: 450;
+    }
+
+    .duration-field__presets {
+        align-self: flex-start;
+        flex-wrap: nowrap;
+        gap: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 3px;
+
+        > * {
+            flex: none;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 480px) {
+            flex-wrap: wrap;
+        }
+        border: 1px solid var(--ui-color-border);
+        border-radius: var(--fui-radius-md);
+        background: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+    }
+
+    .toggle-button {
+        min-height: calc(var(--ui-control-h) - 8px);
+        padding: 0 0.75rem;
+        border: 0;
+        border-radius: var(--fui-radius-sm);
+        background: transparent;
+        color: var(--ui-color-text-muted);
+        font: inherit;
+        font-size: var(--ui-control-font);
+        cursor: pointer;
+
+        &:hover {
+            background: color-mix(in srgb, var(--ui-color-text) 6%, transparent);
+            color: var(--ui-color-text);
+        }
+
+        &[data-selected="true"] {
+            background: var(--ui-color-surface-raised);
+            color: var(--ui-color-text);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 1px;
+        }
+    }
+
+    .duration-field__amount {
+        max-width: 6rem;
+    }
+
+    .select__indicator {
+        display: none;
+    }
+
+    .description {
+        color: var(--ui-color-text-muted);
+        font-size: var(--ui-font-size-xs);
+    }
+
+    // The field's own script marks its message with `data-visible`; the server's arrives with `data-has-error`.
+    .field-error[data-visible] {
+        display: block;
+    }
+}

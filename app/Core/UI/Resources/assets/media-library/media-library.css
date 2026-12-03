@@ -1,0 +1,1307 @@
+/*
+ * Plain CSS, not admin SCSS: the admin and Studio shells both host the dialog. Each rule reads --ml-* locals that the host maps.
+ */
+.flute-mlib {
+    --ml-bg: var(--ui-color-surface-raised);
+    --ml-sunken: var(--ui-tone-1);
+    --ml-fill: var(--ui-color-fill);
+    --ml-fill-hover: var(--ui-color-fill-hover);
+    --ml-control: var(--ui-color-control);
+    --ml-text: var(--ui-color-text);
+    --ml-muted: var(--ui-color-text-muted);
+    --ml-line: var(--ui-line);
+    --ml-accent: var(--ui-color-accent);
+    --ml-on-accent: var(--ui-color-accent-contrast);
+    --ml-danger: var(--ui-color-negative);
+    --ml-focus: var(--ui-color-focus-ring);
+    --ml-overlay: var(--ui-color-overlay);
+    --ml-shadow: var(--ui-elev-modal);
+    --ml-radius: var(--fui-radius);
+    --ml-radius-sm: var(--fui-radius-xs);
+    --ml-h: var(--ui-control-h);
+    --ml-font: var(--ui-font-sans);
+    --ml-in: var(--dur-3);
+    --ml-fast: var(--dur-2);
+    --ml-ease: var(--ease-out);
+    --ml-btn-shadow: var(--ui-shadow-btn);
+    --ml-press: var(--press-scale);
+    --ml-check: color-mix(in oklab, var(--ml-text) 7%, transparent);
+}
+
+/* Studio shell: the dialog also carries .studio-chrome, which declares --studio-*. */
+.studio-chrome.flute-mlib {
+    --ml-bg: var(--studio-bg);
+    --ml-sunken: var(--studio-sunken);
+    --ml-fill: var(--studio-field);
+    --ml-fill-hover: var(--studio-field-hover);
+    --ml-control: var(--studio-raised);
+    --ml-text: var(--studio-text);
+    --ml-muted: var(--studio-muted);
+    --ml-line: var(--studio-border);
+    --ml-accent: var(--studio-accent);
+    --ml-on-accent: var(--studio-on-accent);
+    --ml-danger: var(--studio-danger);
+    --ml-focus: var(--studio-focus);
+    --ml-overlay: rgb(0 0 0 / 0.5);
+    --ml-shadow: 0 24px 64px rgb(0 0 0 / 0.28);
+    --ml-radius: 12px;
+    --ml-radius-sm: var(--studio-radius-sm);
+    --ml-h: 32px;
+    --ml-font: var(--font, system-ui, sans-serif);
+    --ml-in: 200ms;
+    --ml-fast: var(--studio-motion);
+    --ml-ease: var(--studio-ease);
+    --ml-btn-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+    --ml-press: 0.97;
+}
+
+.flute-mlib {
+    width: min(1120px, calc(100vw - 48px));
+    height: min(780px, calc(100dvh - 48px));
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ml-radius);
+    background: var(--ml-bg);
+    color: var(--ml-text);
+    font-family: var(--ml-font);
+    font-size: 13px;
+    box-shadow: var(--ml-shadow);
+    overflow: hidden;
+    visibility: visible;
+}
+
+.flute-mlib[open] {
+    animation: flute-mlib-in var(--ml-in) var(--ml-ease);
+}
+
+.flute-mlib::backdrop {
+    background: var(--ml-overlay);
+}
+
+@keyframes flute-mlib-in {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+}
+
+.flute-mlib__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Zero specificity: component rules below always win over this reset. */
+:where(.flute-mlib) :where(button, input, select, textarea, a) {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Host shells style bare buttons/inputs; the picker pins its own type scale. */
+.flute-mlib__btn,
+.flute-mlib__input,
+.flute-mlib__select select,
+.flute-mlib__textarea {
+    font-family: var(--ml-font);
+    font-size: 13px;
+    line-height: 1.3;
+    letter-spacing: normal;
+}
+
+.flute-mlib__icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+}
+
+.flute-mlib__icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.flute-mlib__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 14px 0 18px;
+}
+
+.flute-mlib__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.flute-mlib__count {
+    color: var(--ml-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-mlib__x {
+    margin-left: auto;
+}
+
+.flute-mlib__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+}
+
+.flute-mlib__search {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.flute-mlib__search .flute-mlib__icon {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    color: var(--ml-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.flute-mlib__input,
+.flute-mlib__select select,
+.flute-mlib__textarea {
+    width: 100%;
+    height: var(--ml-h);
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--ml-radius-sm);
+    background: var(--ml-fill);
+    outline: none;
+    transition: background var(--ml-fast) var(--ml-ease);
+}
+
+.flute-mlib__search .flute-mlib__input {
+    padding-left: 32px;
+}
+
+.flute-mlib__input:hover,
+.flute-mlib__select select:hover,
+.flute-mlib__textarea:hover {
+    background: var(--ml-fill-hover);
+}
+
+.flute-mlib__input:focus,
+.flute-mlib__select select:focus,
+.flute-mlib__textarea:focus {
+    background: var(--ml-fill-hover);
+    border-color: var(--ml-focus);
+    outline: none;
+}
+
+.flute-mlib__textarea {
+    height: auto;
+    min-height: 64px;
+    padding: 8px 10px;
+    line-height: 1.55;
+    resize: vertical;
+}
+
+.flute-mlib__select {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.flute-mlib__select select {
+    width: auto;
+    padding-right: 30px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.flute-mlib__select .flute-mlib__icon {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    width: 14px;
+    height: 14px;
+    color: var(--ml-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.flute-mlib__seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--ml-radius-sm);
+    background: var(--ml-fill);
+}
+
+.flute-mlib__seg button {
+    display: inline-grid;
+    place-items: center;
+    width: calc(var(--ml-h) - 4px);
+    height: calc(var(--ml-h) - 4px);
+    border: 0;
+    border-radius: calc(var(--ml-radius-sm) - 2px);
+    background: none;
+    color: var(--ml-muted);
+    cursor: pointer;
+}
+
+.flute-mlib__seg button[aria-pressed='true'] {
+    background: var(--ml-control);
+    color: var(--ml-text);
+    box-shadow: var(--ml-btn-shadow);
+}
+
+.flute-mlib__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ml-h);
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ml-radius-sm);
+    background: var(--ml-fill);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--ml-fast) var(--ml-ease), transform var(--ml-fast) var(--ml-ease);
+}
+
+.flute-mlib__btn:hover {
+    background: var(--ml-fill-hover);
+}
+
+.flute-mlib__btn:active:not(:disabled) {
+    transform: scale(var(--ml-press));
+}
+
+.flute-mlib__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.flute-mlib__btn--primary {
+    background: var(--ml-accent);
+    color: var(--ml-on-accent);
+}
+
+.flute-mlib__btn--primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ml-accent) 88%, black);
+}
+
+.flute-mlib__btn--ghost {
+    background: none;
+}
+
+.flute-mlib__btn--icon {
+    width: var(--ml-h);
+    padding: 0;
+    color: var(--ml-muted);
+}
+
+.flute-mlib__btn--danger {
+    color: var(--ml-danger);
+}
+
+.flute-mlib__btn--danger.is-solid {
+    background: var(--ml-danger);
+    color: var(--ml-on-accent);
+}
+
+:where(.flute-mlib) :focus-visible {
+    outline: 2px solid var(--ml-focus);
+    outline-offset: 2px;
+}
+
+.flute-mlib__url {
+    display: flex;
+    gap: 8px;
+    padding: 0 18px 12px;
+}
+
+.flute-mlib__url[hidden] {
+    display: none;
+}
+
+.flute-mlib__url .flute-mlib__input {
+    flex: 1 1 auto;
+}
+
+.flute-mlib__places {
+    padding: 0 18px 12px;
+}
+
+.flute-mlib__path {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--ml-h);
+}
+
+.flute-mlib__path [hidden],
+.flute-mlib__folders[hidden],
+.flute-mlib__folder-form[hidden] {
+    display: none;
+}
+
+.flute-mlib__crumbs {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    margin-left: -8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.flute-mlib__crumbs .flute-mlib__icon {
+    width: 12px;
+    height: 12px;
+    color: var(--ml-muted);
+}
+
+.flute-mlib__crumb,
+.flute-mlib__folder {
+    border: 0;
+    border-radius: var(--ml-radius-sm);
+    font-family: var(--ml-font);
+    font-size: 13px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background var(--ml-fast) var(--ml-ease);
+}
+
+.flute-mlib__crumb {
+    flex: none;
+    padding: 6px 8px;
+    background: none;
+    color: var(--ml-muted);
+    white-space: nowrap;
+}
+
+.flute-mlib__crumb[aria-current] {
+    color: var(--ml-text);
+    font-weight: 500;
+    cursor: default;
+}
+
+.flute-mlib__crumb:not([aria-current]):hover {
+    background: var(--ml-fill);
+    color: var(--ml-text);
+}
+
+.flute-mlib__folder-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+}
+
+.flute-mlib__folder-form .flute-mlib__input {
+    max-width: 320px;
+}
+
+.flute-mlib__folder-ask {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.4;
+}
+
+.flute-mlib__folders {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 8px;
+    max-height: 148px;
+    padding-top: 8px;
+    overflow-y: auto;
+}
+
+.flute-mlib__folder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    background: var(--ml-fill);
+    text-align: left;
+}
+
+.flute-mlib__folder .flute-mlib__icon {
+    width: 18px;
+    height: 18px;
+    color: var(--ml-muted);
+}
+
+.flute-mlib__folder:hover {
+    background: var(--ml-fill-hover);
+}
+
+.flute-mlib__folder-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-mlib__folder-count {
+    color: var(--ml-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-mlib__folder.is-over,
+.flute-mlib__crumb.is-over {
+    background: color-mix(in oklab, var(--ml-accent) 22%, transparent);
+    color: var(--ml-text);
+    box-shadow: inset 0 0 0 1.5px var(--ml-accent);
+}
+
+.flute-mlib__label .flute-mlib__select select {
+    width: 100%;
+    text-overflow: ellipsis;
+}
+
+.flute-mlib__main {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    border-top: 1px solid var(--ml-line);
+}
+
+.flute-mlib__scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 18px 24px;
+}
+
+.flute-mlib__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 14px 12px;
+    align-content: start;
+    outline: none;
+}
+
+.flute-mlib__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.flute-mlib__thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--ml-radius-sm);
+    overflow: hidden;
+    background-color: var(--ml-sunken);
+    background-image: repeating-conic-gradient(var(--ml-check) 0% 25%, transparent 0% 50%);
+    background-size: 14px 14px;
+    transition: box-shadow var(--ml-fast) var(--ml-ease);
+}
+
+.flute-mlib__thumb img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.flute-mlib__tile:hover .flute-mlib__thumb {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ml-text) 16%, transparent);
+}
+
+.flute-mlib__tile[aria-selected='true'] .flute-mlib__thumb {
+    box-shadow: 0 0 0 2px var(--ml-accent);
+}
+
+.flute-mlib__tile.is-active .flute-mlib__thumb {
+    box-shadow: 0 0 0 2px var(--ml-accent), 0 0 0 5px color-mix(in oklab, var(--ml-accent) 22%, transparent);
+}
+
+.flute-mlib__tile:focus-visible {
+    outline: none;
+}
+
+.flute-mlib__tile:focus-visible .flute-mlib__thumb {
+    outline: 2px solid var(--ml-focus);
+    outline-offset: 3px;
+}
+
+.flute-mlib__check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ml-accent);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity var(--ml-fast) var(--ml-ease), transform var(--ml-fast) var(--ml-ease);
+}
+
+.flute-mlib__check::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--ml-on-accent);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.flute-mlib__tile[aria-selected='true'] .flute-mlib__check {
+    opacity: 1;
+    transform: none;
+}
+
+.flute-mlib__cap {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: 0 2px;
+}
+
+.flute-mlib__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.flute-mlib__meta {
+    color: var(--ml-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.flute-mlib__grid.is-list {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.flute-mlib__grid.is-list .flute-mlib__tile {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: var(--ml-radius-sm);
+}
+
+.flute-mlib__grid.is-list .flute-mlib__tile + .flute-mlib__tile {
+    box-shadow: 0 -1px 0 var(--ml-line);
+}
+
+.flute-mlib__grid.is-list .flute-mlib__tile:hover,
+.flute-mlib__grid.is-list .flute-mlib__tile[aria-selected='true'] {
+    background: var(--ml-fill);
+}
+
+.flute-mlib__grid.is-list .flute-mlib__thumb {
+    flex: 0 0 44px;
+    width: 44px;
+    box-shadow: none;
+}
+
+.flute-mlib__grid.is-list .flute-mlib__cap {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+
+.flute-mlib__grid.is-list .flute-mlib__name {
+    flex: 1 1 auto;
+}
+
+.flute-mlib__grid.is-list .flute-mlib__check {
+    position: static;
+    flex: 0 0 auto;
+    order: 2;
+}
+
+.flute-mlib__progress {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    height: 4px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--ml-text) 12%, transparent);
+    overflow: hidden;
+}
+
+.flute-mlib__progress i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ml-accent);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0.04));
+    transition: transform var(--ml-fast) linear;
+}
+
+.flute-mlib__tile.is-failed .flute-mlib__thumb {
+    color: var(--ml-danger);
+}
+
+.flute-mlib__tile.is-failed .flute-mlib__meta {
+    color: var(--ml-danger);
+    white-space: normal;
+}
+
+.flute-mlib__skeleton .flute-mlib__thumb {
+    background-image: none;
+    animation: flute-mlib-pulse 1.4s ease-in-out infinite;
+}
+
+.flute-mlib__skeleton .flute-mlib__name {
+    width: 70%;
+    height: 10px;
+    margin-top: 4px;
+    border-radius: 4px;
+    background: var(--ml-sunken);
+}
+
+@keyframes flute-mlib-pulse {
+    50% {
+        opacity: 0.55;
+    }
+}
+
+.flute-mlib__sentinel {
+    height: 1px;
+}
+
+.flute-mlib__state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 100%;
+    padding: 32px 16px;
+    text-align: center;
+}
+
+.flute-mlib__state > .flute-mlib__icon {
+    width: 22px;
+    height: 22px;
+    color: var(--ml-muted);
+}
+
+.flute-mlib__state-title {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.flute-mlib__state-text {
+    max-width: 380px;
+    margin: 0 0 8px;
+    color: var(--ml-muted);
+    line-height: 1.5;
+}
+
+.flute-mlib__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 0 0 320px;
+    width: 320px;
+    padding: 16px 18px 24px;
+    background: var(--ml-sunken);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.flute-mlib__detail > * {
+    flex-shrink: 0;
+}
+
+.flute-mlib__detail[hidden] {
+    display: none;
+}
+
+.flute-mlib__back {
+    display: none;
+}
+
+.flute-mlib__preview {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    container-type: size;
+    border-radius: var(--ml-radius-sm);
+    background-color: var(--ml-bg);
+    background-image: repeating-conic-gradient(var(--ml-check) 0% 25%, transparent 0% 50%);
+    background-size: 16px 16px;
+    overflow: hidden;
+}
+
+.flute-mlib__preview img {
+    display: block;
+    max-width: 100cqw;
+    max-height: 100cqh;
+    object-fit: contain;
+    user-select: none;
+}
+
+/* The image itself is the focal-point target: the dot sits in its own box. */
+.flute-mlib__spot {
+    position: relative;
+    display: block;
+}
+
+.flute-mlib__focus {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.flute-mlib__focus-dot {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 2px solid rgb(255 255 255 / 0.7);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45);
+    pointer-events: none;
+}
+
+.flute-mlib__focus-dot.is-set {
+    border-color: #fff;
+    background: color-mix(in oklab, var(--ml-accent) 70%, transparent);
+}
+
+.flute-mlib__focus-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: -6px;
+}
+
+.flute-mlib__note {
+    margin-top: -10px;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.flute-mlib__btn--sm {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+.flute-mlib__btn[hidden] {
+    display: none;
+}
+
+.flute-mlib__facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 0;
+}
+
+.flute-mlib__facts dt {
+    color: var(--ml-muted);
+}
+
+.flute-mlib__facts dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-mlib__label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 500;
+}
+
+.flute-mlib__label small {
+    color: var(--ml-muted);
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.flute-mlib__usage {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.flute-mlib__usage-title {
+    font-weight: 500;
+}
+
+.flute-mlib__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.flute-mlib__chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ml-fill);
+    font-size: 12px;
+}
+
+.flute-mlib__muted {
+    color: var(--ml-muted);
+}
+
+.flute-mlib__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.flute-mlib__actions .flute-mlib__btn {
+    justify-content: flex-start;
+}
+
+.flute-mlib__confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: var(--ml-radius-sm);
+    background: color-mix(in oklab, var(--ml-danger) 10%, transparent);
+}
+
+.flute-mlib__confirm[hidden] {
+    display: none;
+}
+
+.flute-mlib__confirm p {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.flute-mlib__confirm div {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.flute-mlib__foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--ml-line);
+}
+
+.flute-mlib__status {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ml-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flute-mlib__status.is-error {
+    color: var(--ml-danger);
+}
+
+.flute-mlib__info {
+    display: none;
+}
+
+.flute-mlib__drop {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklab, var(--ml-bg) 86%, transparent);
+    backdrop-filter: blur(2px);
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--ml-fast) var(--ml-ease);
+}
+
+.flute-mlib.is-dragging .flute-mlib__drop {
+    opacity: 1;
+}
+
+.flute-mlib__drop span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 720px) {
+    .flute-mlib {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+    }
+
+    .flute-mlib__head {
+        padding: 12px 8px 0 16px;
+    }
+
+    .flute-mlib__bar {
+        padding: 10px 16px;
+    }
+
+    .flute-mlib__search {
+        flex-basis: 100%;
+    }
+
+    .flute-mlib__bar .flute-mlib__btn span:not(.flute-mlib__icon) {
+        display: none;
+    }
+
+    .flute-mlib__places {
+        padding: 0 16px 10px;
+    }
+
+    .flute-mlib__path .flute-mlib__btn span:not(.flute-mlib__icon) {
+        display: none;
+    }
+
+    .flute-mlib__folders {
+        grid-template-columns: 1fr 1fr;
+        max-height: 104px;
+    }
+
+    .flute-mlib__folder-form {
+        flex-wrap: wrap;
+    }
+
+    .flute-mlib__folder-form .flute-mlib__input {
+        max-width: none;
+    }
+
+    .flute-mlib__scroll {
+        padding: 12px 16px 20px;
+    }
+
+    .flute-mlib__grid {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 12px 10px;
+    }
+
+    .flute-mlib__detail {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 4;
+        width: auto;
+        max-height: 82%;
+        border-radius: var(--ml-radius) var(--ml-radius) 0 0;
+        background: var(--ml-bg);
+        box-shadow: var(--ml-shadow);
+        animation: flute-mlib-sheet var(--ml-in) var(--ml-ease);
+    }
+
+    .flute-mlib__detail:not(.is-sheet) {
+        display: none;
+    }
+
+    .flute-mlib__back {
+        display: inline-flex;
+        align-self: flex-start;
+    }
+
+    .flute-mlib__info:not([hidden]) {
+        display: inline-flex;
+    }
+
+    .flute-mlib__foot .flute-mlib__status {
+        display: none;
+    }
+
+    .flute-mlib__foot .flute-mlib__btn--cancel {
+        margin-left: auto;
+    }
+}
+
+@keyframes flute-mlib-sheet {
+    from {
+        transform: translateY(24px);
+        opacity: 0.6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-mlib[open],
+    .flute-mlib__detail {
+        animation: none;
+    }
+}
+
+.flute-mlib__panel.is-cropping :is(.flute-mlib__bar, .flute-mlib__places, .flute-mlib__url, .flute-mlib__foot) {
+    display: none;
+}
+
+.flute-mlib__crop {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    background: var(--ml-bg);
+}
+
+.flute-mlib__crop-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 12px 18px;
+}
+
+.flute-mlib__crop-intro {
+    margin: 0;
+    font-weight: 500;
+}
+
+.flute-mlib__seg--text button {
+    width: auto;
+    padding: 0 10px;
+    font-family: var(--ml-font);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.flute-mlib__crop-stage {
+    display: grid;
+    flex: 1 1 auto;
+    place-items: center;
+    min-height: 0;
+    padding: 16px 18px;
+    background: var(--ml-sunken);
+    overflow: hidden;
+    container-type: size;
+}
+
+.flute-mlib__crop-frame {
+    position: relative;
+    width: min(100cqw, 100cqh * var(--crop-ratio));
+    aspect-ratio: var(--crop-ratio);
+    user-select: none;
+}
+
+.flute-mlib__crop-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.flute-mlib__crop-box {
+    position: absolute;
+    outline: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+    cursor: move;
+    touch-action: none;
+}
+
+.flute-mlib__crop-box:focus-visible {
+    outline: 2px solid var(--ml-focus);
+    outline-offset: 0;
+}
+
+.flute-mlib__crop-handle {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+}
+
+.flute-mlib__crop-handle[data-corner='nw'] { top: 0; left: 0; cursor: nwse-resize; }
+.flute-mlib__crop-handle[data-corner='ne'] { top: 0; right: 0; cursor: nesw-resize; }
+.flute-mlib__crop-handle[data-corner='sw'] { bottom: 0; left: 0; cursor: nesw-resize; }
+.flute-mlib__crop-handle[data-corner='se'] { right: 0; bottom: 0; cursor: nwse-resize; }
+
+@media (pointer: coarse) {
+    .flute-mlib__crop-handle {
+        width: 22px;
+        height: 22px;
+        margin: -11px;
+    }
+}
+
+.flute-mlib__crop-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--ml-line);
+}
+
+.flute-mlib__crop-hint {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.flute-mlib__crop-hint.is-error {
+    color: var(--ml-danger);
+}
+
+.flute-mlib__crop-size {
+    color: var(--ml-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+    .flute-mlib__crop-head,
+    .flute-mlib__crop-stage,
+    .flute-mlib__crop-foot {
+        padding-inline: 16px;
+    }
+
+    .flute-mlib__crop-hint {
+        flex-basis: 100%;
+    }
+
+    .flute-mlib__crop-foot .flute-mlib__btn--ghost {
+        margin-left: auto;
+    }
+}
+
+.flute-media {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 6px 6px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-fill);
+    transition: background var(--dur-2) var(--ease-out);
+}
+
+.flute-media:hover {
+    background: var(--ui-color-fill-hover);
+}
+
+.flute-media__preview {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--fui-radius-xs);
+    background-color: var(--ui-tone-1);
+    background-image: repeating-conic-gradient(color-mix(in oklab, var(--ui-color-text) 7%, transparent) 0% 25%, transparent 0% 50%);
+    background-size: 10px 10px;
+    color: var(--ui-color-text-muted);
+    overflow: hidden;
+}
+
+.flute-media__preview img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.flute-media__preview svg {
+    width: 18px;
+    height: 18px;
+}
+
+.flute-media__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.flute-media__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ui-color-text-muted);
+    font-size: 13px;
+}
+
+.flute-media--filled .flute-media__name {
+    color: var(--ui-color-text);
+}
+
+.flute-media__row {
+    display: flex;
+    gap: 4px;
+}
+
+.flute-media__pick,
+.flute-media__clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-control);
+    color: var(--ui-color-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: var(--ui-shadow-btn);
+}
+
+.flute-media__clear {
+    background: none;
+    box-shadow: none;
+    color: var(--ui-color-text-muted);
+}
+
+.flute-media__clear:hover {
+    color: var(--ui-color-text);
+}
+
+.flute-media__pick svg {
+    width: 14px;
+    height: 14px;
+}
+
+.flute-media__clear[hidden] {
+    display: none;
+}

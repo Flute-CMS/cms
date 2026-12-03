@@ -1,8 +1,8 @@
 <?php
 
-use Flute\Admin\Packages\Redirects\Screens\EditRedirectScreen;
-use Flute\Admin\Packages\Redirects\Screens\RedirectsScreen;
+declare(strict_types = 1);
+
+use Flute\Admin\Packages\Redirects\Pages\RedirectListPage;
 use Flute\Core\Router\Router;
 
-Router::screen('/admin/redirects', RedirectsScreen::class);
-Router::screen('/admin/redirects/edit', EditRedirectScreen::class);
+Router::page('/admin/redirects', RedirectListPage::class);

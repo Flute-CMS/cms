@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 /*!
  * Hybridauth
  * https://hybridauth.github.io | https://github.com/hybridauth/hybridauth
@@ -41,7 +43,6 @@ class Minecraft extends OAuth2
             throw new UnexpectedApiResponseException('Missing Microsoft access token.');
         }
 
-        // Step 1: Authenticate with Xbox Live
         $xblResponse = $this->httpPost('https://user.auth.xboxlive.com/user/authenticate', [
             'Properties' => [
                 'AuthMethod' => 'RPS',
@@ -63,7 +64,6 @@ class Minecraft extends OAuth2
             throw new UnexpectedApiResponseException('Xbox Live user hash not found.');
         }
 
-        // Step 2: Get XSTS token
         $xstsResponse = $this->httpPost('https://xsts.auth.xboxlive.com/xsts/authorize', [
             'Properties' => [
                 'SandboxId' => 'RETAIL',
@@ -81,7 +81,6 @@ class Minecraft extends OAuth2
 
         $xstsToken = $xstsResponse['Token'];
 
-        // Step 3: Login with Xbox to Minecraft Services
         $mcLoginResponse = $this->httpPost('https://api.minecraftservices.com/authentication/login_with_xbox', [
             'identityToken' => "XBL3.0 x={$userHash};{$xstsToken}",
         ]);
@@ -92,7 +91,6 @@ class Minecraft extends OAuth2
 
         $mcAccessToken = $mcLoginResponse['access_token'];
 
-        // Step 4: Get Minecraft profile
         $mcProfile = $this->httpGet('https://api.minecraftservices.com/minecraft/profile', $mcAccessToken);
 
         if (!isset($mcProfile['id'])) {
@@ -104,17 +102,17 @@ class Minecraft extends OAuth2
         $uuid = $mcProfile['id'];
         $username = $mcProfile['name'];
 
-        // Format UUID with dashes: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
         $formattedUuid = $this->formatUuid($uuid);
 
         $userProfile = new User\Profile();
         $userProfile->identifier = $formattedUuid;
         $userProfile->displayName = $username;
         $userProfile->profileURL = 'https://namemc.com/profile/' . $uuid;
-        $userProfile->photoURL = 'https://crafatar.com/avatars/' . $uuid . '?overlay&size=128';
+        // Crafatar has been answering 521 for every UUID; mc-heads serves the same
+        // overlaid head for a licensed account and stays up.
+        $userProfile->photoURL = 'https://mc-heads.net/avatar/' . $uuid . '/128';
 
-        // Store raw UUID and skin data
-        $existingData = is_array($userProfile->data ?? null) ? $userProfile->data : [];
+        $existingData = $userProfile->data;
         $existingData['uuid_raw'] = $uuid;
         $existingData['username'] = $username;
 
@@ -138,7 +136,7 @@ class Minecraft extends OAuth2
         return $userProfile;
     }
 
-    protected function initialize()
+    protected function initialize(): void
     {
         parent::initialize();
 
@@ -150,9 +148,6 @@ class Minecraft extends OAuth2
         }
     }
 
-    /**
-     * Get proxy curl options from provider config (if set).
-     */
     private function getProxyCurlOptions(): array
     {
         if ($this->config->exists('curl_options')) {
@@ -164,9 +159,6 @@ class Minecraft extends OAuth2
         return [];
     }
 
-    /**
-     * POST JSON to an external API and return decoded response.
-     */
     private function httpPost(string $url, array $data): array
     {
         $json = json_encode($data);
@@ -181,15 +173,15 @@ class Minecraft extends OAuth2
                 'Accept: application/json',
             ],
             CURLOPT_TIMEOUT => 30,
+            CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_SSL_VERIFYPEER => true,
         ], $this->getProxyCurlOptions()));
 
         $response = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $error = curl_error($curl);
-        curl_close($curl);
 
-        if ($response === false) {
+        if (!is_string($response)) {
             throw new UnexpectedApiResponseException("HTTP request failed: {$error}");
         }
 
@@ -202,9 +194,6 @@ class Minecraft extends OAuth2
         return $decoded;
     }
 
-    /**
-     * GET from an external API with Bearer token.
-     */
     private function httpGet(string $url, string $bearerToken): array
     {
         $curl = curl_init($url);
@@ -215,15 +204,15 @@ class Minecraft extends OAuth2
                 'Accept: application/json',
             ],
             CURLOPT_TIMEOUT => 30,
+            CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_SSL_VERIFYPEER => true,
         ], $this->getProxyCurlOptions()));
 
         $response = curl_exec($curl);
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $error = curl_error($curl);
-        curl_close($curl);
 
-        if ($response === false) {
+        if (!is_string($response)) {
             throw new UnexpectedApiResponseException("HTTP request failed: {$error}");
         }
 
@@ -236,9 +225,6 @@ class Minecraft extends OAuth2
         return $decoded;
     }
 
-    /**
-     * Format a raw UUID (no dashes) into standard UUID format.
-     */
     private function formatUuid(string $uuid): string
     {
         $uuid = str_replace('-', '', $uuid);

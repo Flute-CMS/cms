@@ -1,0 +1,17 @@
+@layer components {
+  .switch-group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+  }
+  .switch-group__items {
+    display: flex;
+    gap: calc(var(--spacing) * 4);
+  }
+  .switch-group--horizontal .switch-group__items {
+    flex-direction: row;
+  }
+  .switch-group--vertical .switch-group__items {
+    flex-direction: column;
+  }
+}

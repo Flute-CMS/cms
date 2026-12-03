@@ -1,0 +1,589 @@
+
+.flute-ui-page,
+#flute-admin-overlay,
+.flute-shell {
+    .richtext-editor-wrapper {
+        margin-bottom: 0;
+    }
+
+    .tiptap-editor {
+        // Focus draws a neutral 1px edge, never an accent ring.
+        --rt-bg: var(--ui-color-fill);
+        --rt-bg-bar: transparent;
+        --rt-border: transparent;
+        --rt-fg: var(--ui-color-text);
+        --rt-muted: var(--ui-color-text-muted);
+        --rt-accent: var(--ui-color-accent);
+        background: var(--rt-bg);
+        border: 1px solid var(--rt-border);
+        border-radius: var(--fui-radius);
+        overflow: hidden;
+        box-shadow: none;
+        transition: border-color var(--dur-2), box-shadow var(--dur-2), background var(--dur-2);
+
+        &:focus-within {
+            border-color: var(--border-strong);
+            box-shadow: none;
+            background: var(--ui-color-fill-hover);
+        }
+
+        // The frame is the focus state: the inner editable's global ring is square and cuts the rounded field.
+        .ProseMirror:is(:focus, :focus-visible) {
+            outline: none;
+        }
+    }
+
+    // Compact (data-toolbar="compact"): one row that sticks under the top bar
+    // while the page scrolls; the document grows instead of scrolling inside.
+    .tiptap-editor--compact {
+        overflow: visible;
+
+        .tiptap-toolbar {
+            position: sticky;
+            top: var(--shell-sticky-top, 0px);
+            z-index: 3;
+            gap: 1px;
+            padding: 5px 6px;
+            border-radius: var(--fui-radius) var(--fui-radius) 0 0;
+            background: linear-gradient(var(--rt-bg), var(--rt-bg)), var(--ui-tone-0);
+        }
+
+        &:focus-within .tiptap-toolbar {
+            background: linear-gradient(var(--ui-color-fill-hover), var(--ui-color-fill-hover)), var(--ui-tone-0);
+        }
+
+        .ProseMirror {
+            padding: 16px 20px 20px;
+            line-height: 1.65;
+        }
+
+        .tiptap-statusbar {
+            border-radius: 0 0 var(--fui-radius) var(--fui-radius);
+        }
+    }
+
+    .tiptap-toolbar .toolbar-spacer {
+        flex: 1;
+    }
+
+    .tiptap-toolbar .toolbar-overflow {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .tiptap-toolbar .toolbar-overflow__panel {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 220px;
+        padding: var(--ui-menu-pad);
+        border-radius: var(--ui-menu-radius);
+        background: var(--ui-menu-bg);
+        box-shadow: var(--ui-menu-shadow);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .tiptap-toolbar .toolbar-overflow__icons {
+        display: flex;
+        gap: 1px;
+        padding-bottom: 4px;
+        margin-bottom: 3px;
+        border-bottom: 1px solid var(--ui-menu-sep);
+    }
+
+    .tiptap-toolbar .toolbar-overflow__item,
+    .tiptap-toolbar .toolbar-overflow__color .toolbar-color-toggle {
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        height: var(--ui-menu-item-h);
+        padding: 0 8px;
+        border-radius: var(--ui-menu-item-radius);
+        color: var(--ui-color-text);
+        font-size: 13px;
+        text-align: left;
+    }
+
+    .tiptap-toolbar .toolbar-overflow__color {
+        display: flex;
+
+        .toolbar-color-toggle {
+            flex: 1;
+        }
+    }
+
+    .tiptap-toolbar .toolbar-overflow__color .toolbar-color-toggle .toolbar-color-caret {
+        margin-left: auto;
+        color: var(--rt-muted);
+    }
+
+    .tiptap-toolbar .toolbar-overflow__label {
+        white-space: nowrap;
+    }
+
+    .richtext-editor-wrapper.is-invalid .tiptap-editor {
+        border-color: var(--ui-color-negative);
+        box-shadow: none;
+    }
+
+    .tiptap-content-area {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tiptap-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px;
+        padding: 6px 7px;
+        background: var(--rt-bg-bar, color-mix(in srgb, var(--ui-color-surface) 62%, transparent));
+        border-bottom: 1px solid var(--ui-line);
+    }
+
+    .tiptap-toolbar button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        padding: 0;
+        color: var(--rt-muted, color-mix(in srgb, var(--fui-text) 55%, transparent));
+        background: none;
+        border: none;
+        border-radius: var(--fui-radius-sm);
+        cursor: pointer;
+        transition: background var(--dur-1), color var(--dur-1);
+    }
+
+    .tiptap-toolbar button svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+    }
+
+    .tiptap-toolbar button:hover {
+        background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+        color: var(--rt-fg, #f0eee6);
+    }
+
+    .tiptap-toolbar button.is-active {
+        background: color-mix(in srgb, var(--ui-color-text) 12%, transparent);
+        color: var(--rt-fg, #f0eee6);
+    }
+
+    .tiptap-toolbar .toolbar-group {
+        display: flex;
+        align-items: center;
+        gap: 1px;
+    }
+
+    .tiptap-toolbar .toolbar-separator {
+        width: 1px;
+        height: 18px;
+        margin: 0 4px;
+        background: var(--rt-border, var(--transp-1));
+        opacity: 1;
+    }
+
+    .toolbar-dropdown {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .toolbar-dropdown .toolbar-dropdown-toggle {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        width: auto;
+        padding: 0 6px;
+    }
+
+    .toolbar-dropdown .toolbar-dropdown-chevron svg {
+        width: 12px;
+        height: 12px;
+        transition: transform var(--dur-2);
+    }
+
+    .toolbar-dropdown.is-open .toolbar-dropdown-chevron svg,
+    .toolbar-dropdown-toggle[aria-expanded='true'] .toolbar-dropdown-chevron svg {
+        transform: rotate(180deg);
+    }
+
+    // Portaled to body — global styles below
+    .toolbar-dropdown-menu {
+        display: none;
+    }
+
+    .toolbar-color-menu {
+        display: none;
+    }
+
+    .toolbar-color-picker.is-open .toolbar-color-menu {
+        // when still in-tree (bubble); portaled uses .is-open on menu itself
+        display: block;
+    }
+
+    .toolbar-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 10px;
+        color: var(--ui-color-text);
+        background: none;
+        border: none;
+        border-radius: var(--fui-radius-sm);
+        cursor: pointer;
+        font-size: 13px;
+        text-align: left;
+        transition: background var(--dur-1), color var(--dur-1);
+    }
+
+    .toolbar-dropdown-item .dropdown-item-icon svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .toolbar-dropdown-item:hover {
+        background: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+        color: var(--ui-color-text);
+    }
+
+    .toolbar-dropdown-item.is-active {
+        background: color-mix(in srgb, var(--ui-color-accent) 18%, transparent);
+        color: var(--ui-color-text);
+    }
+
+    .toolbar-color-picker {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .toolbar-color-menu {
+        background: var(--ui-color-surface-raised);
+        border-radius: var(--fui-radius-md);
+        padding: 10px;
+        width: 280px;
+        box-shadow: var(--ui-elev-float);
+    }
+
+    .ProseMirror {
+        min-height: 140px;
+        flex: 1 1 auto;
+        padding: 12px 14px;
+        color: var(--ui-color-text);
+        background: transparent;
+        line-height: 1.6;
+        outline: none;
+    }
+
+    .ProseMirror p.is-editor-empty:first-child::before {
+        color: var(--ui-color-text-muted);
+    }
+
+    .ProseMirror ::selection {
+        background: color-mix(in srgb, var(--ui-color-accent) 32%, transparent);
+    }
+
+    .ProseMirror a {
+        color: var(--ui-color-accent);
+    }
+
+    .ProseMirror code {
+        color: var(--ui-color-text);
+        background: color-mix(in srgb, #000 28%, transparent);
+        border-radius: var(--fui-radius-xs);
+        padding: 0.1em 0.35em;
+    }
+
+    .ProseMirror pre {
+        background: color-mix(in srgb, #000 28%, transparent);
+        border-radius: var(--fui-radius-sm);
+        padding: 10px 12px;
+    }
+
+    .ProseMirror pre code {
+        background: none;
+        padding: 0;
+    }
+
+    .ProseMirror blockquote {
+        background: color-mix(in srgb, var(--ui-color-accent) 6%, transparent);
+        border-radius: var(--ui-radius-sm);
+        color: var(--ui-color-text-muted);
+        margin: 0.6em 0;
+        padding: 8px 12px;
+    }
+
+    .ProseMirror hr {
+        border: none;
+        border-top: 1px solid var(--ui-color-border);
+    }
+
+    .tiptap-statusbar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 5px 12px;
+        color: var(--ui-color-text-muted);
+        background: color-mix(in srgb, var(--ui-color-surface) 55%, transparent);
+        border-top: 1px solid var(--ui-color-border);
+        font-size: 11.5px;
+        letter-spacing: -0.01em;
+        user-select: none;
+    }
+
+}
+
+.toolbar-dropdown-menu.is-open,
+.toolbar-dropdown-menu:not([hidden]).is-open {
+    display: flex !important;
+    flex-direction: column;
+    gap: 1px;
+    box-sizing: border-box;
+    padding: 4px;
+    min-width: 160px;
+    max-height: min(320px, 50vh);
+    overflow: auto;
+    background: var(--ui-color-surface-raised);
+    border-radius: var(--fui-radius-md);
+    box-shadow: var(--ui-elev-float);
+    color: var(--ui-color-text);
+    font-family: var(--ui-font-sans);
+    font-size: 13px;
+    z-index: 1900;
+}
+
+.toolbar-dropdown-menu .toolbar-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    padding: 7px 10px;
+    border: none;
+    border-radius: var(--fui-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease-out);
+
+    &:hover,
+    &.is-active {
+        background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+    }
+
+    .dropdown-item-icon {
+        display: inline-flex;
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        color: var(--ui-color-text-muted);
+
+        svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+    }
+}
+
+.toolbar-color-menu.is-open,
+.toolbar-color-menu:not([hidden]).is-open {
+    display: block !important;
+    box-sizing: border-box;
+    padding: 10px;
+    width: 280px;
+    max-width: calc(100vw - 16px);
+    background: var(--ui-color-surface-raised);
+    border-radius: var(--fui-radius-md);
+    box-shadow: var(--ui-elev-float);
+    z-index: 1900;
+}
+
+html.tiptap-fs-open,
+html.tiptap-fs-open body {
+    overflow: hidden !important;
+}
+
+// Class lives on .tiptap-editor (or wrapper); may be re-parented to body.
+.tiptap-fullscreen,
+.tiptap-editor.tiptap-fullscreen,
+.richtext-editor-wrapper.tiptap-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1800 !important; // above the unsaved-changes strip and the shell AI modal (1300)
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    // Opaque — glass would show settings cards underneath
+    background: var(--ui-color-bg) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+}
+
+.tiptap-fullscreen .tiptap-toolbar,
+.tiptap-editor.tiptap-fullscreen .tiptap-toolbar {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    background: var(--ui-color-surface) !important;
+    border-bottom: 1px solid var(--ui-color-border);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.tiptap-fullscreen .tiptap-content-area,
+.tiptap-editor.tiptap-fullscreen .tiptap-content-area {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    background: var(--ui-color-bg);
+}
+
+.tiptap-fullscreen .ProseMirror,
+.tiptap-editor.tiptap-fullscreen .ProseMirror {
+    min-height: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    background: transparent;
+}
+
+// Table chrome can leave accent “column lines” in FS — keep handles quiet
+.tiptap-fullscreen .column-resize-handle {
+    opacity: 0;
+    transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.tiptap-fullscreen .ProseMirror.resize-cursor .column-resize-handle,
+.tiptap-fullscreen .column-resize-handle:hover {
+    opacity: 1;
+}
+
+.tiptap-fullscreen .tiptap-statusbar,
+.tiptap-editor.tiptap-fullscreen .tiptap-statusbar {
+    flex: 0 0 auto;
+    padding: 6px 16px;
+    background: var(--ui-color-surface) !important;
+    border-top: 1px solid var(--ui-color-border);
+    backdrop-filter: none !important;
+}
+
+.tiptap-bubble-menu {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    background: var(--ui-color-surface-raised);
+    border-radius: var(--fui-radius-md);
+    box-shadow: var(--ui-elev-float);
+    white-space: nowrap;
+    flex-wrap: wrap;
+    max-width: calc(100% - 16px);
+}
+
+.tiptap-bubble-menu .bubble-link-url {
+    padding: 4px 8px;
+    color: var(--ui-color-accent);
+    font-size: 12px;
+    text-decoration: none;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tiptap-bubble-menu .bubble-link-url:hover {
+    text-decoration: underline;
+}
+
+.tiptap-bubble-menu .bubble-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--ui-color-text-muted);
+    background: none;
+    border: none;
+    border-radius: var(--fui-radius-sm);
+    cursor: pointer;
+    transition: background var(--dur-1), color var(--dur-1);
+}
+
+.tiptap-bubble-menu .bubble-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+}
+
+.tiptap-bubble-menu .bubble-btn:hover {
+    background: color-mix(in srgb, var(--ui-color-text) 8%, transparent);
+    color: var(--ui-color-text);
+}
+
+.tiptap-bubble-menu .bubble-btn.is-active {
+    background: color-mix(in srgb, var(--ui-color-accent) 18%, transparent);
+    color: var(--ui-color-text);
+}
+
+.tiptap-bubble-menu .bubble-btn-danger:hover {
+    background: color-mix(in srgb, var(--fui-danger) 10%, transparent);
+    color: var(--ui-color-negative);
+}
+
+.tiptap-bubble-menu .bubble-sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 2px;
+    background: var(--ui-color-border);
+}
+
+.tiptap-bubble-menu .bubble-heading-menu,
+.tiptap-bubble-menu .bubble-color-menu {
+    background: var(--ui-color-surface-raised);
+    border-radius: var(--fui-radius-md);
+    box-shadow: var(--ui-elev-float);
+}
+
+.tiptap-bubble-menu .bubble-heading-item {
+    color: var(--ui-color-text);
+    transition: background var(--dur-1), color var(--dur-1);
+}
+
+.tiptap-bubble-menu .bubble-heading-item svg {
+    fill: currentColor;
+}
+
+.tiptap-bubble-menu .bubble-heading-item:hover {
+    background: color-mix(in srgb, var(--ui-color-text) 7%, transparent);
+}
+
+.tiptap-bubble-menu .bubble-heading-item.is-active {
+    background: color-mix(in srgb, var(--ui-color-accent) 18%, transparent);
+    color: var(--ui-color-text);
+}

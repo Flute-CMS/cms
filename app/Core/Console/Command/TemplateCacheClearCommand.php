@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Console\Command;
 
+use Flute\Core\Template\Template;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -11,8 +14,6 @@ use Symfony\Component\Filesystem\Filesystem;
 
 class TemplateCacheClearCommand extends Command
 {
-    protected static $defaultName = 'template:clear';
-
     protected function configure()
     {
         $this
@@ -25,11 +26,11 @@ class TemplateCacheClearCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $folderPath = BASE_PATH . '/storage/app/views/*';
+        $folderPath = Template::compiledDirectory() . '/*';
 
         try {
             $filesystem = new Filesystem();
-            $filesystem->remove(glob($folderPath));
+            $filesystem->remove(glob($folderPath) ?: []);
 
             $io->success('Template cache have been deleted successfully.');
 

@@ -2,15 +2,11 @@
 
 use Flute\Core\Services\SessionService;
 
-if (!function_exists("session")) {
+if (!function_exists('session')) {
     /**
-     * Returns the session instance
-     * 
-     * @param string $key
-     * 
-     * @return SessionService|mixed
+     * @return ($key is null ? SessionService : mixed)
      */
-    function session($key = null, $default = null)
+    function session(?string $key = null, mixed $default = null): mixed
     {
         /** @var SessionService */
         $sessionService = app(SessionService::class);

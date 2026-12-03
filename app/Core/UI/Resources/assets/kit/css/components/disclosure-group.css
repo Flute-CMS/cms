@@ -1,0 +1,6 @@
+@layer components {
+  .disclosure-group {
+    width: 100%;
+    contain: layout style;
+  }
+}

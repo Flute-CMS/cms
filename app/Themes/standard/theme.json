@@ -2,5 +2,197 @@
 	"name": "Standard",
 	"version": "1.0.0",
 	"author": "Flames",
-	"description": "A standard Flute theme."
+	"description": "",
+	"frame": {
+		"header.layout": {
+			"type": "choice",
+			"label": {"en": "Navigation", "ru": "Навигация"},
+			"options": [
+				{"value": "top", "icon": "tb.outline.layout-navbar", "label": {"en": "Top", "ru": "Сверху"}},
+				{"value": "side", "icon": "tb.outline.layout-sidebar", "label": {"en": "Side", "ru": "Сбоку"}}
+			],
+			"default": "top"
+		},
+		"sidebar.header": {
+			"type": "choice",
+			"label": {"en": "Sidebar top", "ru": "Верх боковой панели"},
+			"when": {"header.layout": "side"},
+			"options": [
+				{"value": "logo", "icon": "tb.outline.photo", "label": {"en": "Logo", "ru": "Логотип"}},
+				{"value": "title", "icon": "tb.outline.layout-sidebar-left-collapse", "label": {"en": "Title and collapse button", "ru": "Заголовок и кнопка сворачивания"}}
+			],
+			"default": "logo"
+		},
+		"header.sticky": {
+			"type": "toggle",
+			"label": {"en": "Sticky header", "ru": "Липкая шапка"},
+			"default": true
+		},
+		"header.transparent": {
+			"type": "toggle",
+			"label": {"en": "Header over a full-width first block", "ru": "Шапка поверх широкого первого блока", "uk": "Шапка поверх широкого першого блоку"},
+			"when": {"header.layout": "top"},
+			"default": false
+		},
+		"content.width": {
+			"type": "choice",
+			"label": {"en": "Content width", "ru": "Ширина контента"},
+			"options": [
+				{"value": "normal", "icon": "tb.outline.container", "label": {"en": "Normal", "ru": "Обычная"}},
+				{"value": "wide", "icon": "tb.outline.viewport-wide", "label": {"en": "Wide", "ru": "Широкая"}},
+				{"value": "full", "icon": "tb.outline.arrow-autofit-width", "label": {"en": "Full width", "ru": "Во всю ширину"}}
+			],
+			"default": "normal"
+		},
+		"content.surface": {
+			"type": "choice",
+			"label": {"en": "Background under content", "ru": "Фон под контентом", "uk": "Фон під контентом"},
+			"when": {"header.layout": "side"},
+			"options": [
+				{"value": "contained", "icon": "tb.outline.app-window", "label": {"en": "Separate panel", "ru": "Отдельной панелью", "uk": "Окремою панеллю"}},
+				{"value": "flat", "icon": "tb.outline.border-none", "label": {"en": "No panel", "ru": "Без панели", "uk": "Без панелі"}}
+			],
+			"default": "contained"
+		},
+		"footer.layout": {
+			"type": "choice",
+			"label": {"en": "Footer", "ru": "Подвал"},
+			"options": [
+				{"value": "simple", "icon": "tb.outline.layout-bottombar", "label": {"en": "Simple", "ru": "Простой"}},
+				{"value": "columns", "icon": "tb.outline.layout-columns", "label": {"en": "Columns", "ru": "Колонки"}}
+			],
+			"default": "simple"
+		},
+		"mobile.nav": {
+			"type": "choice",
+			"label": {"en": "On a phone", "ru": "На телефоне"},
+			"options": [
+				{"value": "tabbar", "icon": "tb.outline.layout-bottombar", "label": {"en": "Bottom bar", "ru": "Панель снизу"}},
+				{"value": "drawer", "icon": "tb.outline.layout-sidebar-left-expand", "label": {"en": "Slide-out menu", "ru": "Выезжающее меню", "uk": "Висувне меню"}}
+			],
+			"default": "tabbar"
+		}
+	},
+	"layout": {
+		"page": {"selector": "body", "about": "page background (skin background token first)"},
+		"panel": {"selector": "html[data-nav-style='sidebar']", "about": "side layout: content in a rounded panel inset in a frame; vars --shell-inset (gap, 0 = edge to edge), --shell-radius, --shell-frame (frame and sidebar colour); content.surface=flat drops it"},
+		"main": {"selector": "#main", "about": "content column"},
+		"sidebar": {"selector": ".sidebar-nav", "about": "width only via html{--sidebar-w}"},
+		"header": {"selector": ".flute_header .navbar", "about": "top bar"},
+		"footer": {"selector": ".footer", "about": ""},
+		"cards": {"selector": ".card", "about": "skin surface token first"}
+	},
+	"skeleton": {
+		"template": "skeleton.html",
+		"parts": {
+			"sidebar": {"view": "flute::components.sidebar-nav", "zones": ["shell.sidebar"], "keep": true, "about": {"en": "side navigation aside (#sidebar-nav); also the phone drawer", "ru": "боковое меню (#sidebar-nav), на телефоне оно же выезжает сбоку", "uk": "бічне меню (#sidebar-nav), на телефоні воно ж висувається збоку"}},
+			"header": {"view": "flute::layouts.header", "zones": ["shell.header"], "about": {"en": "top bar", "ru": "шапка сайта", "uk": "шапка сайту"}},
+			"main": {"view": "flute::layouts.main", "about": {"en": "content column (#main), replaced on every page change", "ru": "колонка с содержимым (#main), меняется при каждом переходе", "uk": "колонка із вмістом (#main), змінюється під час кожного переходу"}},
+			"footer": {"view": "flute::layouts.footer", "zones": ["shell.footer", "footer.blocks"], "about": {"en": "site footer", "ru": "подвал сайта", "uk": "підвал сайту"}}
+		},
+		"ids": ["sidebar-nav", "sidebar-overlay", "mobile-sidebar-toggle", "sidebar-mobile-close", "sidebar-toggle"],
+		"hooks": ["data-sidebar"],
+		"requires": [["main"], ["sidebar", "#sidebar-nav"]],
+		"checks": {
+			"no_navigation": {"any": ["header", "sidebar", "zone:shell.header", "zone:shell.sidebar"]},
+			"no_phone_menu": {"when": {"mobile.nav": "drawer"}, "any": ["header", "sidebar", "#mobile-sidebar-toggle"]},
+			"side_styles_on": {"when": {"header.layout": "side"}, "any": ["sidebar"]}
+		}
+	},
+	"zones": {
+		"footer.blocks": {"en": "Footer blocks", "ru": "Блоки подвала", "uk": "Блоки підвалу"},
+		"shell.header": {"en": "Header", "ru": "Шапка", "uk": "Шапка"},
+		"shell.sidebar": {"en": "Sidebar", "ru": "Сайдбар", "uk": "Сайдбар"},
+		"shell.footer": {"en": "Footer", "ru": "Подвал", "uk": "Підвал"}
+	},
+	"scoped_styles": {
+		"account": {
+			"views": [
+				"flute::partials.profile-editor.skeleton",
+				"flute::partials.profile-editor.index",
+				"flute::pages.profile.index",
+				"flute::pages.profile.settings-modal",
+				"flute::pages.player.index",
+				"flute::pages.player.unknown"
+			],
+			"scss": [
+				"Themes/standard/assets/sass/components/_user-settings.scss",
+				"Themes/standard/assets/sass/components/_user-settings-tabs.scss",
+				"Themes/standard/assets/sass/components/_profile-editor.scss",
+				"Themes/standard/assets/sass/pages/_profile.scss"
+			]
+		},
+		"payments": {
+			"views": [
+				"flute::pages.lk.index",
+				"flute::pages.lk.pay",
+				"flute::pages.lk.fail",
+				"flute::pages.lk.success",
+				"flute::pages.lk.code",
+				"flute::partials.payments.form",
+				"flute::partials.payments.amount",
+				"flute::partials.payments.methods",
+				"flute::partials.payments.recipient",
+				"flute::partials.payments.summary",
+				"flute::partials.payments.status-details",
+				"flute::partials.payments.status-retry",
+				"flute::components.payments.payment-form",
+				"flute::components.payments.payment-form-modal"
+			],
+			"scss": [
+				"Themes/standard/assets/sass/components/_payment-form.scss",
+				"Themes/standard/assets/sass/pages/_lk.scss",
+				"Themes/standard/assets/sass/pages/_lk-status.scss"
+			]
+		},
+		"auth": {
+			"views": [
+				"flute::pages.login",
+				"flute::pages.register",
+				"flute::pages.reset",
+				"flute::pages.reset-token",
+				"flute::pages.social-supplement",
+				"flute::partials.auth-combined",
+				"flute::components.auth.login-native",
+				"flute::components.auth.register-native",
+				"flute::components.auth.social-supplement-native",
+				"flute::components.reset.reset-native",
+				"flute::components.reset.reset-token-native",
+				"flute::pages.owner-recovery",
+				"flute::components.owner-recovery.card"
+			],
+			"scss": [
+				"Themes/standard/assets/sass/pages/_login.scss",
+				"Themes/standard/assets/sass/pages/_reset.scss"
+			]
+		},
+		"staff": {
+			"views": [
+				"flute::pages.staff.index",
+				"flute::pages.staff.panel",
+				"flute::partials.staff.peek",
+				"flute::partials.staff.notes"
+			],
+			"scss": [
+				"Themes/standard/assets/sass/pages/_staff.scss"
+			]
+		},
+		"editor": {
+			"views": [
+				"flute::components.editor"
+			],
+			"scss": [
+				"Themes/standard/assets/sass/components/_editor.scss",
+				"Themes/standard/assets/sass/components/_pickr.scss"
+			]
+		},
+		"legal": {
+			"views": [
+				"flute::pages.legal"
+			],
+			"scss": [
+				"Themes/standard/assets/sass/pages/_legal.scss"
+			]
+		}
+	}
 }

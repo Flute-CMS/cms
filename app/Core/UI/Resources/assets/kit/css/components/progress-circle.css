@@ -1,0 +1,82 @@
+@layer components {
+  .progress-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    --progress-circle-stroke: var(--accent);
+    --progress-circle-track-stroke: var(--default);
+    .progress-circle__track {
+      width: calc(var(--spacing) * 7);
+      height: calc(var(--spacing) * 7);
+    }
+    .progress-circle__track-circle {
+      stroke: var(--progress-circle-track-stroke);
+    }
+    .progress-circle__fill-circle {
+      stroke: var(--progress-circle-stroke);
+      transition: stroke-dashoffset var(--motion-duration-slow) var(--ease-out);
+      &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+        transition-property: none;
+        &::before, &::after {
+          transition-property: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+          transition-property: none;
+          &::before, &::after {
+            transition-property: none;
+          }
+        }
+      }
+    }
+    &:not([aria-valuenow]) {
+      .progress-circle__track {
+        animation: progress-circle-spin 1s linear infinite;
+        &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
+          animation: none;
+          &::before, &::after {
+            animation: none;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          &:not(:is([data-reduce-motion="true"], [data-reduce-motion="true"] *)) {
+            animation: none;
+            &::before, &::after {
+              animation: none;
+            }
+          }
+        }
+      }
+    }
+    &:disabled, &[data-disabled="true"], &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+      cursor: var(--cursor-disabled);
+      pointer-events: none;
+    }
+  }
+  
+  .progress-circle--sm .progress-circle__track {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+  .progress-circle--lg .progress-circle__track {
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+  }
+  .progress-circle--default {
+    --progress-circle-stroke: var(--default-foreground);
+  }
+  .progress-circle--accent {
+    --progress-circle-stroke: var(--accent);
+  }
+  .progress-circle--success {
+    --progress-circle-stroke: var(--success);
+  }
+  .progress-circle--warning {
+    --progress-circle-stroke: var(--warning);
+  }
+  .progress-circle--danger {
+    --progress-circle-stroke: var(--danger);
+  }
+}

@@ -86,10 +86,69 @@ return [
         'daily_revenue' => 'Denní příjem',
         'daily_payments' => 'Počet plateb',
     ],
+    'widgets' => [
+        'recent_users' => 'Nedávné registrace',
+        'no_recent_users' => 'Zatím žádní registrovaní uživatelé',
+        'system_info' => 'Informace o systému',
+    ],
     'tabs' => [
         'main' => 'Základní informace',
         'activity' => 'Aktivita',
         'payments' => 'Platby',
+    ],
+    'attention' => [
+        'domain_moved' => 'The site\'s domain on the platform is now :domain. Change the site address in settings and paid modules will download again. Until :date they keep working as before.',
+        'domain_mismatch' => 'The site runs on :host, but the platform lists the domain :domain. Check the site address in settings or the domain in your account.',
+        'errors' => ':count nevyřešená chyba na webu|:count nevyřešené chyby na webu|:count nevyřešených chyb na webu',
+        'servers_offline' => ':count server neodpovídá|:count servery neodpovídají|:count serverů neodpovídá',
+        'chargebacks' => ':count otevřený chargeback, kupující nemůže utrácet|:count otevřené chargebacky, kupující nemohou utrácet|:count otevřených chargebacků, kupující nemohou utrácet',
+        'updates' => ':count dostupná aktualizace|:count dostupné aktualizace|:count dostupných aktualizací',
+        'debug' => 'Ladící režim je zapnutý. Vypněte ho na ostrém webu',
+        'cron' => 'Úlohy na pozadí neběžely více než 5 minut',
+        'performance' => ':count doporučené zrychlení|:count doporučená zrychlení|:count doporučených zrychlení',
+        'permissions' => 'Web nemůže zapisovat do :count složky|Web nemůže zapisovat do :count složek',
+        'disk' => 'Málo místa na disku: :count MB volných. Vymažte cache',
+        'translations' => ':count text čeká na překlad|:count texty čekají na překlad|:count textů čeká na překlad',
+        'payment_events' => ':count platební oznámení nebylo zpracováno|:count platební oznámení nebyla zpracována|:count platebních oznámení nebylo zpracováno',
+    ],
+    'onboarding' => [
+        'next' => 'Další',
+        'prev' => 'Zpět',
+        'finish' => 'Rozumím!',
+        'welcome' => [
+            'title' => 'Vítejte ve Flute!',
+            'text' => 'Provedeme vás rychle administrací, abyste věděli, kde co je.',
+        ],
+        'sidebar' => [
+            'title' => 'Navigace',
+            'text' => 'Postranní panel je vaše hlavní navigace. Najdete tu všechny sekce (servery, moduly, šablony, uživatele).',
+        ],
+        'search' => [
+            'title' => 'Rychlé hledání',
+            'text' => 'Stiskněte <kbd>Ctrl+K</kbd> pro okamžité hledání v nastavení, stránkách a modulech.',
+        ],
+        'settings' => [
+            'title' => 'Nastavení',
+            'text' => 'Název webu, pošta, přihlašovací služby, jazyky: všechny obecné možnosti najdete tady.',
+        ],
+        'servers' => [
+            'title' => 'Servery',
+            'text' => 'Připojte herní servery pro online monitoring, statistiky a správu.',
+        ],
+        'marketplace' => [
+            'title' => 'Tržiště',
+            'text' => 'Instalujte moduly a šablony z tržiště jedním kliknutím a přidávejte funkce bez kódu.',
+        ],
+        'checklist' => [
+            'title' => 'Kontrolní seznam nastavení',
+            'text' => 'Projděte tento seznam a dokončete počáteční konfiguraci. Splněné položky zezelenají.',
+        ],
+        'done' => [
+            'title' => 'Vše je hotovo!',
+            'text' => 'Začněte kontrolním seznamem na nástěnce a objevujte vlastním tempem. Pomoc vždy najdete v dokumentaci.',
+        ],
+        'restart' => 'Spustit prohlídku',
+        'restart_success' => 'Prohlídka se spustí při dalším načtení stránky',
     ],
     'ioncube' => [
         'perf_title' => 'Udělejte to pro násobné zvýšení výkonu',
@@ -108,5 +167,20 @@ return [
         'step3_title' => 'Přidejte do php.ini',
         'step4_title' => 'Restartujte PHP',
         'step5_title' => 'Ověřte',
+    ],
+    'analytics' => [
+        'title' => 'Analytika',
+        'description' => 'Prodeje, hráči a servery za jedno období, s porovnáním a exportem do tabulky.',
+        'aggregate' => [
+            'sum' => 'Celkem za období',
+            'avg' => 'Průměr za období',
+            'max' => 'Maximum za období',
+        ],
+        'all' => 'Všechna analytika',
+        'previous' => 'Předchozí období',
+        'compare' => 'Porovnat s předchozím obdobím',
+        'export' => 'Stáhnout CSV',
+        'empty_title' => 'Zatím žádné grafy',
+        'empty_text' => 'Zde se zobrazí grafy sekcí, ke kterým máte přístup.',
     ],
 ];

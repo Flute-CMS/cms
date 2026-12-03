@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Actions;
 
 use Flute\Admin\Platform\Action;
+use Flute\Admin\UI\Support\UrlSanitizer;
+use InvalidArgumentException;
 
 class Button extends Action
 {
@@ -12,8 +16,6 @@ class Button extends Action
     protected $view = 'admin::components.button';
 
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -40,8 +42,6 @@ class Button extends Action
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -60,15 +60,10 @@ class Button extends Action
     ];
 
     /**
-     * Slot content for the button.
-     *
      * @var string
      */
     protected $slot = '';
 
-    /**
-     * Set the content of the button.
-     */
     public function slot(string $content): self
     {
         $this->slot = $content;
@@ -81,11 +76,6 @@ class Button extends Action
         return $this->set('baseClasses', $classes);
     }
 
-    /**
-     * Set the attributes.
-     *
-     * @param mixed $value
-     */
     public function set(string $key, $value = true): self
     {
         if (in_array($key, $this->inlineAttributes)) {
@@ -97,17 +87,11 @@ class Button extends Action
         return $this;
     }
 
-    /**
-     * Disable the form validation.
-     */
     public function novalidate(bool $novalidate = true): self
     {
         return $this->set('formnovalidate', $novalidate ? 'formnovalidate' : null);
     }
 
-    /**
-     * Set the action method.
-     */
     public function method(string $name, array $parameters = []): self
     {
         $this->set('yoyo:post', $name);
@@ -153,56 +137,36 @@ class Button extends Action
         return $this;
     }
 
-    /**
-     * Set the parameters for the action.
-     */
     public function parameters(array|object $parameters): self
     {
         $parameters = is_array($parameters)
-            ? array_filter($parameters, static fn($value) => !empty($value))
+            ? array_filter($parameters, static fn($value) => $value !== null && $value !== '')
             : $parameters;
 
         return $this->set('yoyo:vals', json_encode($parameters));
     }
 
-    /**
-     * Set the icon for the button.
-     */
     public function icon(string $icon): self
     {
         return $this->set('icon', $icon);
     }
 
-    /**
-     * Set the action (URL) for the button.
-     */
     public function action(string $action): self
     {
         return $this->set('action', $action);
     }
 
-    /**
-     * Set the confirmation message.
-     */
     public function confirm(string $message, string $type = 'error'): self
     {
         return $this->set('confirm', $message)->set('yoyo:on', 'confirmed')->set('confirmType', $type);
     }
 
-    /**
-     * Enable or disable the loading state.
-     */
     public function withLoading(bool $withLoading = true): self
     {
         return $this->set('withLoading', $withLoading);
     }
 
-    /**
-     * Add CSS classes to the button.
-     *
-     * @param string|array $classes
-     */
-    public function addClass($classes): self
+    public function addClass(mixed $classes): self
     {
         if (is_array($classes)) {
             $classes = implode(' ', $classes);
@@ -214,33 +178,23 @@ class Button extends Action
         return $this;
     }
 
-    /**
-     * Enable or disable the button.
-     */
     public function disabled(bool $disabled = true): self
     {
         return $this->set('disabled', $disabled);
     }
 
-    /**
-     * Set the link for the button, turning it into an <a>.
-     */
     public function href(string $href): self
     {
+        $this->assertSafeHref($href);
+
         return $this->set('href', $href)->set('target', '_blank')->yoyoIgnore(true)->set('isLink', true);
     }
 
-    /**
-     * Set the size of the button.
-     */
     public function size(string $size): self
     {
         return $this->set('size', $size);
     }
 
-    /**
-     * Set the tooltip for the button.
-     */
     public function tooltip(string $tooltip): self
     {
         return $this->set('tooltip', $tooltip);
@@ -249,5 +203,12 @@ class Button extends Action
     public function fullWidth(): self
     {
         return $this->addClass('w-100');
+    }
+
+    private function assertSafeHref(string $href): void
+    {
+        if (trim($href) !== '' && !UrlSanitizer::isSafe($href)) {
+            throw new InvalidArgumentException('Unsafe button href scheme.');
+        }
     }
 }

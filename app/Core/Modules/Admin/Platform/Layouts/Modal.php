@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Commander;
@@ -7,9 +9,6 @@ use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 use Flute\Core\Support\FluteStr;
 
-/**
- * Class Modal.
- */
 class Modal extends Layout
 {
     use Commander;
@@ -25,17 +24,11 @@ class Modal extends Layout
     public const TYPE_RIGHT = 'right';
 
     /**
-     * The modal window variation key,
-     * for example, on the right, in the center.
-     *
      * @var string
      */
     protected $type = self::TYPE_CENTER;
 
     /**
-     * The size of the modal window,
-     * for example, large or small.
-     *
      * @var string
      */
     protected $size;
@@ -45,11 +38,9 @@ class Modal extends Layout
      */
     protected $template = 'admin::partials.layouts.modal';
 
+    /** @var Repository */
     protected $repository;
 
-    /**
-     * Modal constructor.
-     */
     public function __construct(Repository $repository, array $layouts = [])
     {
         $this->variables = [
@@ -93,9 +84,6 @@ class Modal extends Layout
         return $this->buildAsDeep($repository);
     }
 
-    /**
-     * Set the text button for apply action.
-     */
     public function applyButton(string $text): self
     {
         $this->variables['apply'] = $text;
@@ -110,9 +98,6 @@ class Modal extends Layout
         return $this;
     }
 
-    /**
-     * Whether to disable the applied button or not.
-     */
     public function withoutApplyButton(bool $withoutApplyButton = true): self
     {
         $this->variables['withoutApplyButton'] = $withoutApplyButton;
@@ -120,9 +105,6 @@ class Modal extends Layout
         return $this;
     }
 
-    /**
-     * Whether to disable the close button or not.
-     */
     public function withoutCloseButton(bool $withoutCloseButton = true): self
     {
         $this->variables['withoutCloseButton'] = $withoutCloseButton;
@@ -130,9 +112,6 @@ class Modal extends Layout
         return $this;
     }
 
-    /**
-     * Set the text button for cancel action.
-     */
     public function closeButton(string $text): self
     {
         $this->variables['close'] = $text;
@@ -140,9 +119,6 @@ class Modal extends Layout
         return $this;
     }
 
-    /**
-     * Set CSS class for size modal.
-     */
     public function size(string $class): self
     {
         $this->variables['size'] = $class;
@@ -164,9 +140,6 @@ class Modal extends Layout
         return $this;
     }
 
-    /**
-     * Set title for header modal.
-     */
     public function title(string $title): self
     {
         $this->variables['title'] = $title;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem;
 
 use Flute\Admin\Support\AbstractAdminPackage;
@@ -27,17 +29,5 @@ class AboutSystemPackage extends AbstractAdminPackage
     public function getPriority(): int
     {
         return 0;
-    }
-
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'about',
-                'title' => __('admin-about-system.labels.home'),
-                'icon' => 'ph.regular.question',
-                'url' => url('/admin/about-system'),
-            ],
-        ];
     }
 }

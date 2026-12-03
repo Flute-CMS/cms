@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Validator\Rules;
 
 use Flute\Core\Validator\FluteValidator;
 
 trait RulesArray
 {
-    public static function arrayRule(FluteValidator $validator, $data, $pattern, $rule)
+    public static function arrayRule(FluteValidator $validator, mixed $data, string $pattern, string $rule): void
     {
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
             if (is_array($value)) {
@@ -17,8 +19,13 @@ trait RulesArray
         }
     }
 
-    public static function minArrCount(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function minArrCount(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $min = $parameters[0];
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
@@ -27,15 +34,20 @@ trait RulesArray
             }
 
             if (is_countable($value) && count($value) >= $min) {
-                break;
+                continue;
             }
 
             $validator->addError($attribute, $rule, [':min' => $min]);
         }
     }
 
-    public static function maxArrCount(FluteValidator $validator, $data, $pattern, $rule, $parameters)
-    {
+    public static function maxArrCount(
+        FluteValidator $validator,
+        mixed $data,
+        string $pattern,
+        string $rule,
+        array $parameters,
+    ): void {
         $max = $parameters[0];
 
         foreach (FluteValidator::getValues($data, $pattern) as $attribute => $value) {
@@ -44,7 +56,7 @@ trait RulesArray
             }
 
             if (is_countable($value) && count($value) <= $max) {
-                break;
+                continue;
             }
 
             $validator->addError($attribute, $rule, [':max' => $max]);

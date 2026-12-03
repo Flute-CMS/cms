@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Events;
 
 use Flute\Core\Router\Contracts\RouteInterface;
@@ -12,9 +14,9 @@ class OnRouteFoundEvent extends Event
 
     protected ?RouteInterface $route;
 
-    protected $errorCode = 404;
+    protected int $errorCode = 404;
 
-    protected $errorMessage = 'Not Found';
+    protected string $errorMessage = 'Not Found';
 
     private FluteRequest $request;
 

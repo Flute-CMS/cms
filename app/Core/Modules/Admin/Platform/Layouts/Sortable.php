@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Fields\Sight;
@@ -15,8 +17,6 @@ abstract class Sortable extends Layout
     protected $template = 'admin::layouts.sortable';
 
     /**
-     * Used to create the title of a group of form elements.
-     *
      * @var string|null
      */
     protected $title;
@@ -26,16 +26,10 @@ abstract class Sortable extends Layout
      */
     protected $query;
 
-    /**
-     * Flag indicating whether block headers are hidden or shown.
-     */
     protected bool $showBlockHeaders = false;
 
     /**
-     * Data source.
-     *
-     * The name of the key to fetch it from the query.
-     * The results of which will be elements of the table.
+     * Query result key whose rows become the list elements.
      *
      * @var string
      */
@@ -61,10 +55,6 @@ abstract class Sortable extends Layout
      */
     protected $popover;
 
-    /**
-     * Maximum nesting depth for sortable items.
-     * Default is 2 (parent + one level of children).
-     */
     protected int $maxLevels = 1;
 
     protected ?string $emptyIcon = null;
@@ -90,12 +80,13 @@ abstract class Sortable extends Layout
         $this->query = $repository;
 
         if (!$this->isVisible()) {
-            return;
+            return null;
         }
 
         $columns = collect($this->columns())->filter(static fn(Sight $sight) => $sight->isVisible());
 
-        $rows = collect()->merge($repository->getContent($this->target));
+        $content = $repository->getContent($this->target);
+        $rows = collect(is_iterable($content) ? $content : []);
 
         return view($this->template, [
             'rows' => $rows,
@@ -142,9 +133,6 @@ abstract class Sortable extends Layout
         return $this;
     }
 
-    /**
-     * @return Rows
-     */
     public function title(?string $title = null): self
     {
         $this->title = $title;
@@ -153,8 +141,6 @@ abstract class Sortable extends Layout
     }
 
     /**
-     * Show or hide block headers.
-     *
      * @param bool $showHeaders Whether to show block headers or not. Default is false.
      *
      * @return $this
@@ -167,11 +153,7 @@ abstract class Sortable extends Layout
     }
 
     /**
-     * Set maximum nesting depth for sortable items.
-     *
-     * @param int $levels Maximum nesting levels (1 = no nesting, 2 = one level of children, etc.)
-     *
-     * @return $this
+     * 1 = no nesting, 2 = one level of children, etc.
      */
     public function maxLevels(int $levels): self
     {
@@ -196,7 +178,7 @@ abstract class Sortable extends Layout
 
     protected function iconNotFound(): string
     {
-        return $this->emptyIcon ?? 'ph.bold.smiley-melting-bold';
+        return $this->emptyIcon ?? 'sl.linear.sad-circle';
     }
 
     protected function textNotFound(): string

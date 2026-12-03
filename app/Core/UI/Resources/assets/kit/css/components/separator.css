@@ -1,0 +1,64 @@
+@layer components {
+  .separator {
+    flex-shrink: 0;
+    border-radius: calc(var(--radius) * 0.5);
+    border-top-style: solid;
+    border-top-width: 0px;
+    border-bottom-style: solid;
+    border-bottom-width: 0px;
+    background-color: var(--separator);
+    height: 1px;
+    width: 100%;
+  }
+  .separator--horizontal {
+    height: 1px;
+    width: 100%;
+  }
+  .separator--vertical {
+    height: auto;
+    min-height: calc(var(--spacing) * 2);
+    width: 1px;
+    align-self: stretch;
+  }
+  .separator--default {
+    background-color: var(--separator);
+  }
+  .separator--secondary {
+    background-color: var(--separator-secondary);
+  }
+  .separator--tertiary {
+    background-color: var(--separator-tertiary);
+  }
+  .separator__container {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+  }
+  .separator__container--horizontal {
+    width: 100%;
+    flex-direction: row;
+  }
+  .separator__container--vertical {
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .separator__line {
+    flex-shrink: 0;
+    flex-grow: 1;
+  }
+  .separator__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .separator__content--horizontal {
+    text-align: center;
+  }
+  .separator__content--vertical {
+    text-align: center;
+  }
+}

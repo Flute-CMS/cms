@@ -3,7 +3,7 @@
         <div class="col">
             <legend>
                 <h5>{{ __($title ?? '') }} @if ($popover)
-                        <x-popover :content="$popover" />
+                        <x-help-tip :content="$popover" />
                     @endif
                 </h5>
 
@@ -26,17 +26,5 @@
     </div>
 @endif
 
-<div class="position-relative w-100">
-    @if (!empty($chart->labels()))
-        {!! $chart->container() !!}
-    @else
-        <div class="mt-3 d-flex justify-content-center align-items-center flex-column">
-            <h1 style="line-height: 1.3"><x-icon path="ph.regular.chart-line" class="icon-container text-muted" /></h1>
-            <p class="text-muted">No data available</p>
-        </div>
-    @endif
-</div>
-@if (!empty($chart->labels()))
-    {!! $chart->script() !!}
-@endif
+<x-admin::chart :config="$chart->toViz()" :height="$chart->height()" />
 </x-card>

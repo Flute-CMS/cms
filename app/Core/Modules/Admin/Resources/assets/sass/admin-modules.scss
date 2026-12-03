@@ -1,0 +1,5 @@
+// Part 4 of the admin stylesheet: module contributions, loaded last so they override core rules.
+// Module SCSS (AdminPackage::registerScss) is appended to this entry by TemplateAssets, and only this one.
+// Extend targets: `@extend` cannot cross a part boundary; the components modules extend are imported here.
+@import 'components/card';
+@import 'components/badge';

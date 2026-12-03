@@ -1,0 +1,21 @@
+@layer components {
+  .label {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-medium);
+    color: var(--foreground);
+  }
+  :is(.label--required, [data-required="true"]:not([role="group"]):not([role="radiogroup"]):not([role="checkboxgroup"]) > .label, [data-required="true"]:not([data-slot="radio"]):not([data-slot="checkbox"]) > .label)::after {
+    margin-left: calc(var(--spacing) * 0.5);
+    color: var(--danger);
+    content: '*';
+  }
+  .label--disabled, [data-disabled="true"] .label {
+    opacity: var(--disabled-opacity);
+    cursor: var(--cursor-disabled);
+    pointer-events: none;
+  }
+  .label--invalid, [data-invalid="true"] .label, [aria-invalid="true"] .label {
+    color: var(--danger);
+  }
+}

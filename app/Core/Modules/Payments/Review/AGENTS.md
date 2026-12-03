@@ -1,0 +1,21 @@
+# Payments/Review — top-up by transfer, confirmed by staff
+
+For a site with no merchant account: the payer transfers to the owner's own details and sends a proof; staff credit by hand. Money rules: `../AGENTS.md` (single credit path, `InvoiceStates`, audit).
+
+| Piece | Owns |
+|---|---|
+| `TransferGateway` (id `ManualTransfer`, registered in `PaymentServiceProvider`) | settings (`methods` = `Field::rows` repeater: kind / bank / details / holder / min / max; `instructions`, `pay_minutes`, `tail`, `max_open`, `per_day`, `max_file_mb`, `members_only`, `review_hours` → the record's `dueAt`, `proof_days` — how long a decided receipt is kept); `start()` → `Checkout::instructions(lines with copy)->review(ProofReview)`; `parse()` always rejects — nothing from outside reports a transfer paid |
+| `Gateway\ProofReview` + `GatewayDefinition::reviewedByStaff()` | the generic seam: any driver may declare it; `GatewayCheckout::start` then sets the deadline from the invoice's `createdAt + payMinutes` (never from the page load) and pulls `expires_at` forward (`InvoiceStates::deadline`) |
+| `TransferReviews` | `submit()` (proof → `status=review`), `confirm()` / `reject()`, `proof()`, `open()` |
+| `ReviewQueue` (`payments.review`, right `admin.payments.confirm`) | the record on `/staff` and `/admin/inbox`: facts (sum with tail, credit, gateway, open count), the proof as evidence, actions confirm / reject (reason) |
+| `Controllers/TransferProofController` | `POST /payment/{tx}/proof`; `GET /payment/{tx}/proof` for the owner/payer/guest session, the right's holders, or a signed link (`signedUrl()`, a day — what the bots get) |
+
+Rules:
+
+- **Proof**: type by content (`finfo`): an image is re-encoded by `FileUploader::sanitizeImage` (`.img`), a PDF stored as sent; anything else refused. Private disk `payments/proofs/<tx>.*`, served by `PrivateFiles::respond`.
+- **Limits** before the file is stored: open requests of the credited account ≤ `max_open`; `per_day` through `throttler()` forced, key `(payments.proof, user)`; size `max_file_mb`. `members_only` refuses a guest invoice (`PaymentRequest::$signedIn`).
+- **Tail** (`TransferTails::reserve`, called by `GatewayCheckout::start` when `ProofReview::$tail`): 1–99 minor units drawn once per invoice under `SELECT … FOR UPDATE` on the gateway's row, never a sum another open request of the gateway transfers (`additional.due_minor`); all 99 taken → `lk.transfer.tails_busy`. The core puts the «amount to pay» line first. The invoice amount is credited, not the tail.
+- **One decision**: `InvoiceStates::claim()` locks the row (`SELECT … FOR UPDATE`, READ COMMITTED) and moves `review` → `deciding` for one caller only (a `deciding` older than two minutes may be taken over); then confirm (`setInvoiceAsPaidManually` + audit `admin.payment.invoice_marked_paid`, staff as actor; on the site it asks for sudo first, a bot button does not — `../AGENTS.md`) or reject (`InvoiceStates::rejected` from `deciding`, audit `payment.invoice.rejected`, notification). A failure gives the claim back (`release`). Nobody decides their own or a paid-for-them invoice. The queue and the pages show `deciding` as `review`.
+- **Receipts are personal data**: a decision writes `keep_until` (= `proof_days`); `purgeExpiredProofs()` runs in `payments.expire` (`PaymentsCleaner`); `TransferReviews::forget()` before every invoice delete (cleaner, admin single/bulk); `TransferData` (`PRIVACY_CONTRIBUTOR` `payment_transfers`) exports the requests; erasure deletes the receipt files only after its commit (`ErasesAfterCommit`, files found by invoice number — the core empties `additional`). `InvoiceCreator` stores no request input in `additional`: only what a `BeforeInvoiceCreatedEvent` listener sets on purpose.
+- The payment page of a `review` / `failed` invoice of such a gateway shows where it stands (reason), never the details again.
+- Tests: `tests/Integration/Core/TransferReviewIntegrationTest` (unique sums and a full set, retention / forget / export / erase, bots through the queue, details and tail, repeater rows, guest refusal, proof readers and signed link, refused file, open limit, single credit, own-confirm refusal, race of three staff in processes — `Fixtures/transfer-review-race-worker.php`, rejection, bot buttons).

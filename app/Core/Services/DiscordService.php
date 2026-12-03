@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
-use DateInterval;
-use DateTime;
+use Flute\Core\Auth\SocialTokens;
 use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Resilience\OutboundHttp;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 
@@ -13,7 +15,7 @@ class DiscordService
 {
     protected const BASE_URL = 'https://discord.com/api/v10';
 
-    private $client;
+    private Client $client;
 
     public function __construct(?Client $client = null)
     {
@@ -26,40 +28,21 @@ class DiscordService
             }
         }
 
-        $this->client = $client ?? new Client(array_merge([
-            'timeout' => 10.0,
-            'connect_timeout' => 3.0,
-        ], $proxyConfig));
+        // Budgets and the shared circuit breaker come from config/resilience.php
+        // ('discord_bot'); an open breaker surfaces as a ConnectException — the
+        // same failure mode as a network timeout today.
+        $this->client = $client ?? OutboundHttp::client('discord_bot', $proxyConfig);
     }
 
-    public function clearRoles(User $user)
+    public function clearRoles(User $user): void
     {
         $this->linkRoles($user, []);
     }
 
-    public function linkRoles(User $user, array $roles = [])
+    public function linkRoles(User $user, array $roles = []): bool
     {
         if (!config('app.discord_link_roles')) {
-            return;
-        }
-
-        $discordInfo = $this->getDiscordInfo();
-
-        if (!$discordInfo) {
-            return false;
-        }
-
-        if (!empty($discordInfo['token']) && !empty($discordInfo['guild_id'])) {
-            return $this->linkRolesViaBot($user, $roles, $discordInfo);
-        }
-
-        return $this->linkRolesViaRoleConnections($user, $roles, $discordInfo);
-    }
-
-    public function refreshAccessToken(string $refreshToken, int $userId)
-    {
-        if (!config('app.discord_link_roles')) {
-            return;
+            return true;
         }
 
         $discordInfo = $this->getDiscordInfo();
@@ -69,47 +52,30 @@ class DiscordService
         }
 
         try {
-            $response = $this->client->request('POST', self::BASE_URL . '/oauth2/token', [
-                'form_params' => [
-                    'client_id' => $discordInfo['id'],
-                    'client_secret' => $discordInfo['secret'],
-                    'grant_type' => 'refresh_token',
-                    'refresh_token' => $refreshToken,
-                ],
-            ]);
-        } catch (ClientException $e) {
+            if (!empty($discordInfo['token']) && !empty($discordInfo['guild_id'])) {
+                return $this->linkRolesViaBot($user, $roles, $discordInfo);
+            }
+
+            return $this->linkRolesViaRoleConnections($user, $roles, $discordInfo);
+        } catch (\Throwable $e) {
+            // Role sync is a fire-and-forget side effect: a Discord outage or an
+            // open circuit breaker (ConnectException, uncaught by the helpers'
+            // ClientException clauses) must not break a login/registration that
+            // has already been committed.
             logs()->error($e);
 
             return false;
         }
-
-        $data = json_decode($response->getBody()->getContents(), true);
-
-        $user = user()->get($userId);
-
-        if ($user) {
-            if ($social = $user->getSocialNetwork('Discord')) {
-                $social->additional = json_encode([
-                    'access_token' => $data['access_token'],
-                    'refresh_token' => $data['refresh_token'],
-                    'expires_at' => ( new DateTime() )->add(new DateInterval('PT' . $data['expires_in'] . 'S')),
-                ]);
-
-                transaction($user)->run();
-            }
-        }
-
-        return $data['access_token'];
     }
 
-    public function registerMetadata()
+    public function registerMetadata(): bool
     {
         if (!config('app.discord_link_roles')) {
             return false;
         }
 
         if (cache()->has('flute.discord_roles_metadata')) {
-            return;
+            return true;
         }
 
         $discordInfo = $this->getDiscordInfo();
@@ -149,7 +115,7 @@ class DiscordService
     /**
      * Sync roles using Discord Role Connections (user OAuth access token)
      */
-    protected function linkRolesViaRoleConnections(User $user, array $roles, array $discordInfo)
+    protected function linkRolesViaRoleConnections(User $user, array $roles, array $discordInfo): bool
     {
         $clientId = $discordInfo['id'];
         $url = self::BASE_URL . "/users/@me/applications/{$clientId}/role-connection";
@@ -191,7 +157,7 @@ class DiscordService
     /**
      * Sync roles using Bot token at Guild level
      */
-    protected function linkRolesViaBot(User $user, array $roles, array $discordInfo)
+    protected function linkRolesViaBot(User $user, array $roles, array $discordInfo): bool
     {
         $guildId = $discordInfo['guild_id'];
         $botToken = $discordInfo['token'];
@@ -229,7 +195,7 @@ class DiscordService
             $data = json_decode($response->getBody()->getContents(), true);
             $currentRoles = isset($data['roles']) && is_array($data['roles']) ? $data['roles'] : [];
         } catch (ClientException $e) {
-            if (method_exists($e, 'getResponse') && $e->getResponse() && $e->getResponse()->getStatusCode() === 404) {
+            if ($e->getResponse()->getStatusCode() === 404) {
                 logs()->warning(
                     'Discord member not found in guild for user #'
                     . $user->id
@@ -296,42 +262,26 @@ class DiscordService
         return true;
     }
 
-    protected function getDiscordInfo()
+    protected function getDiscordInfo(): ?array
     {
         $socialNetwork = $this->getSocialNetworkByKey('Discord');
 
         if (!$socialNetwork) {
-            return false;
+            return null;
         }
 
         $settings = $socialNetwork->getSettings();
 
         if (!isset($settings['token'])) {
-            return false;
+            return null;
         }
 
         return $settings;
     }
 
-    protected function getUserAccessToken(User $user)
+    protected function getUserAccessToken(User $user): ?string
     {
-        if (!$user->getSocialNetwork('Discord')) {
-            return false;
-        }
-
-        $additional = json_decode($user->getSocialNetwork('Discord')->additional, true);
-
-        if (is_int($additional['expires_at'])) {
-            if (( new DateTime() )->getTimestamp() > (int) $additional['expires_at']) {
-                return $this->refreshAccessToken($additional['refresh_token'], $user->id);
-            }
-        } else {
-            if (new DateTime() > new DateTime($additional['expires_at']['date'])) {
-                return $this->refreshAccessToken($additional['refresh_token'], $user->id);
-            }
-        }
-
-        return $additional['access_token'];
+        return app(SocialTokens::class)->accessToken($user, 'Discord');
     }
 
     protected function getSocialNetworkByKey(string $key): ?SocialNetwork

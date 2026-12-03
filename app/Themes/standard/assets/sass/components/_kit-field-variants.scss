@@ -1,0 +1,22 @@
+// Unlayered on purpose: it must set the fill the vendor declares inside its own `.--secondary` rule.
+// Search and number fields carry the variant on their root: the fill goes on the inner group, or a square frame shows around the pill.
+.search-field--secondary .search-field__group,
+.number-field--secondary .number-field__group {
+    --search-field-group-bg: var(--surface-secondary);
+    --search-field-group-bg-hover: color-mix(in oklab, var(--surface-secondary) 94%, var(--foreground) 6%);
+    --search-field-group-bg-focus: var(--surface-secondary);
+    --number-field-group-bg: var(--surface-secondary);
+    --number-field-group-bg-hover: color-mix(in oklab, var(--surface-secondary) 94%, var(--foreground) 6%);
+    --number-field-group-bg-focus: var(--surface-secondary);
+    border: 1px solid var(--border-secondary);
+}
+
+.input-group--secondary,
+.date-input-group--secondary,
+.textarea--secondary {
+    --input-group-bg: var(--surface-secondary);
+    --input-group-bg-hover: color-mix(in oklab, var(--surface-secondary) 94%, var(--foreground) 6%);
+    --input-group-bg-focus: var(--surface-secondary);
+    background-color: var(--surface-secondary);
+    border: 1px solid var(--border-secondary);
+}

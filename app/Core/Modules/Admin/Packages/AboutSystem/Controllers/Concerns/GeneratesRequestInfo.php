@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\AboutSystem\Controllers\Concerns;
 
 use Throwable;
@@ -13,9 +15,9 @@ trait GeneratesRequestInfo
         ];
 
         try {
-            $lines[] = $this->formatKeyValue('Session Handler', ini_get('session.save_handler'));
+            $lines[] = $this->formatKeyValue('Session Handler', ini_get('session.save_handler') ?: 'N/A');
             $lines[] = $this->formatKeyValue('Session Path', '***');
-            $lines[] = $this->formatKeyValue('Session Name', ini_get('session.name'));
+            $lines[] = $this->formatKeyValue('Session Name', ini_get('session.name') ?: 'N/A');
             $lines[] = $this->formatKeyValue('Session Lifetime', ini_get('session.gc_maxlifetime') . 's');
             $lines[] = $this->formatKeyValue('Cookie Lifetime', ini_get('session.cookie_lifetime') . 's');
             $lines[] = $this->formatKeyValue('Cookie Secure', ini_get('session.cookie_secure') ? 'Yes' : 'No');
@@ -109,11 +111,17 @@ trait GeneratesRequestInfo
 
                 $logPath = path('storage/logs/' . $fileName);
                 if (file_exists($logPath)) {
-                    $content = file_get_contents($logPath);
-
                     $maxSize = 50 * 1024;
-                    if (strlen($content) > $maxSize) {
-                        $content = "[TRUNCATED - last 50KB]\n" . substr($content, -$maxSize);
+                    $size = filesize($logPath);
+                    $content = $size === false
+                        ? false
+                        : file_get_contents($logPath, false, null, max(0, $size - $maxSize));
+                    if ($content === false) {
+                        continue;
+                    }
+
+                    if ($size > $maxSize) {
+                        $content = "[TRUNCATED - last 50KB]\n" . $content;
                     }
 
                     $lines[] = $this->sanitizeLogContent($content);

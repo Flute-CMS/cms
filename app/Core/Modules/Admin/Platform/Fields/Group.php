@@ -1,16 +1,19 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Fields;
 
 use Flute\Admin\Platform\Contracts\Fieldable;
 use Flute\Admin\Platform\Contracts\Groupable;
 use Flute\Admin\Platform\Field;
 
+/**
+ * @phpstan-consistent-constructor
+ */
 class Group implements Fieldable, Groupable
 {
     /**
-     * Default attributes value.
-     *
      * @var array
      */
     protected $attributes = [
@@ -21,8 +24,6 @@ class Group implements Fieldable, Groupable
     ];
 
     /**
-     * Required Attributes.
-     *
      * @var array
      */
     protected $required = [];
@@ -64,17 +65,11 @@ class Group implements Fieldable, Groupable
         return view($this->view, $this->attributes);
     }
 
-    /**
-     * Columns only take up as much space as needed.
-     */
     public function autoWidth(): self
     {
         return $this->set('class', 'col-auto');
     }
 
-    /**
-     * Columns occupy the entire width of the screen.
-     */
     public function fullWidth(): self
     {
         return $this->set('class', 'col');
@@ -83,7 +78,7 @@ class Group implements Fieldable, Groupable
     /**
      * @param mixed $value
      *
-     * @return static
+     * @return $this
      */
     public function set(string $key, $value = true): self
     {
@@ -112,7 +107,7 @@ class Group implements Fieldable, Groupable
      */
     public function form(string $name): self
     {
-        $group = array_map(static fn($field) => $field->form($name), $this->getGroup());
+        $group = array_map(static fn(Field $field) => $field->set('form', $name), $this->getGroup());
 
         return $this->setGroup($group);
     }

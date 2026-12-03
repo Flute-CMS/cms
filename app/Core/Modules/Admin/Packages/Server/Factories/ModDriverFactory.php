@@ -1,23 +1,20 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Server\Factories;
 
 use Flute\Admin\Packages\Server\Contracts\ModDriverInterface;
-use Flute\Admin\Packages\Server\Drivers\CustomModDriver;
 use InvalidArgumentException;
 
+/**
+ * Registry for module-supplied mod drivers; no raw JSON settings in admin.
+ */
 class ModDriverFactory
 {
-    /**
-     * Registered drivers (class string or instance).
-     */
-    protected array $drivers = [
-        'custom' => CustomModDriver::class,
-    ];
+    /** @var array<string, class-string<ModDriverInterface>|ModDriverInterface> */
+    protected array $drivers = [];
 
-    /**
-     * Register a new mod driver by class name.
-     */
     public function register(string $key, string $driverClass): void
     {
         if (!is_subclass_of($driverClass, ModDriverInterface::class)) {
@@ -35,17 +32,11 @@ class ModDriverFactory
         $this->drivers[$key] = $driverClass;
     }
 
-    /**
-     * Register a pre-built driver instance.
-     */
     public function registerInstance(string $key, ModDriverInterface $instance): void
     {
         $this->drivers[$key] = $instance;
     }
 
-    /**
-     * Create a new driver instance.
-     */
     public function make(string $key): ModDriverInterface
     {
         if (!isset($this->drivers[$key])) {
@@ -61,17 +52,11 @@ class ModDriverFactory
         return new $driver();
     }
 
-    /**
-     * Get all registered drivers.
-     */
     public function getDrivers(): array
     {
         return $this->drivers;
     }
 
-    /**
-     * Check if driver exists.
-     */
     public function hasDriver(string $key): bool
     {
         return isset($this->drivers[$key]);

@@ -1,0 +1,46 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Trait Flute\\Admin\\Platform\\Concerns\\AuthorizesRecords is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: app/Core/Modules/Admin/Platform/Concerns/AuthorizesRecords.php
+
+		-
+			message: '#^Call to an undefined method Flute\\Admin\\Platform\\Field\:\:name\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Core/Modules/Admin/Platform/Field.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: app/Core/Modules/Admin/Platform/Field.php
+
+		-
+			message: '''
+				#^Call to deprecated method setType\(\) of class Flute\\Core\\Charts\\FluteChart\:
+				deprecated since version 2\.0$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: app/Core/Modules/Admin/Platform/Layouts/Chart.php
+
+		-
+			message: '#^Property Flute\\Core\\Modules\\Translation\\Services\\TranslationService\:\:\$observer \(\(Closure\(string, string, string\|null\)\: void\)\|null\) does not accept \(Closure\(string, string, string\|null\)\: void\)\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Core/Modules/Translation/Services/TranslationService.php
+
+		-
+			message: '#^Method Flute\\Core\\Servers\\CommandDeliveryQueue\:\:claimBatch\(\) should return list\<array\<string, mixed\>\> but returns array\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Core/Servers/CommandDeliveryQueue.php
+
+		-
+			message: '#^Dead catch \- Throwable is never thrown in the try block\.$#'
+			identifier: catch.neverThrown
+			count: 1
+			path: app/Core/Services/UserService.php

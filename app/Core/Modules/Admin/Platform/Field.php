@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Closure;
@@ -23,16 +25,11 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * View template show.
-     *
      * @var string
      */
     protected $view;
 
     /**
-     * An array containing all attributes available to the field.
-     * Attributes are used to configure the HTML form element.
-     *
      * @var array
      */
     protected $attributes = [
@@ -41,8 +38,6 @@ class Field implements Fieldable, Htmlable
     ];
 
     /**
-     * Required Attributes.
-     *
      * @var array
      */
     protected $required = [
@@ -50,17 +45,11 @@ class Field implements Fieldable, Htmlable
     ];
 
     /**
-     * Vertical or Horizontal
-     * bootstrap forms.
-     *
      * @var Closure|string|null
      */
     protected $typeForm;
 
     /**
-     * A set of attributes for the assignment
-     * of which will automatically translate them.
-     *
      * @var array
      */
     protected $translations = [
@@ -70,9 +59,6 @@ class Field implements Fieldable, Htmlable
     ];
 
     /**
-     * Universal attributes are applied to almost all tags,
-     * so they are allocated to a separate group so that they do not repeat for all tags.
-     *
      * @var array
      */
     protected $universalAttributes = [
@@ -96,16 +82,11 @@ class Field implements Fieldable, Htmlable
     ];
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [];
 
     /**
-     * A set of closure functions
-     * that must be executed before data is displayed.
-     *
      * @var Closure[]
      */
     private $beforeRender = [];
@@ -130,24 +111,11 @@ class Field implements Fieldable, Htmlable
         return $this->set($method, $arguments->first() ?? true);
     }
 
-    /**
-     * Sets the 'value' attribute of the field.
-     *
-     * @param mixed $value The value to be set for the 'value' attribute.
-     */
     public function value(mixed $value): self
     {
         return $this->set('value', $value);
     }
 
-    /**
-     * Sets the value for the specified attribute of the field.
-     *
-     * @param string $key   The name of the attribute to set.
-     * @param mixed  $value The value of the attribute. Defaults to true.
-     *
-     * @return static Returns the current instance for method chaining.
-     */
     public function set(string $key, $value = true): self
     {
         $this->attributes[$key] = $value;
@@ -174,7 +142,6 @@ class Field implements Fieldable, Htmlable
             ->updateFieldValue()
             ->runBeforeRender()
             ->translateAttributes()
-            ->markFieldWithError()
             ->generateId();
 
         return view($this->view, array_merge($this->getAttributes(), [
@@ -184,9 +151,6 @@ class Field implements Fieldable, Htmlable
         ]));
     }
 
-    /**
-     * Gets the field's attributes.
-     */
     public function getAttributes(): array
     {
         return $this->attributes;
@@ -207,7 +171,7 @@ class Field implements Fieldable, Htmlable
             'field',
             $this->get('lang'),
             $this->get('name'),
-            sha1(json_encode($this->getAttributes())),
+            sha1((string) json_encode($this->getAttributes())),
         ])->implode('-');
 
         return $this->set('id', Str::slug($slug));
@@ -224,8 +188,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Use vertical layout for the field.
-     *
      * @return static
      */
     public function vertical(): self
@@ -237,7 +199,6 @@ class Field implements Fieldable, Htmlable
 
     /**
      * Use clear layout for the field.
-     *
      * @return static
      */
     public function clear(): self
@@ -249,7 +210,6 @@ class Field implements Fieldable, Htmlable
 
     /**
      * Use horizontal layout for the field.
-     *
      * @return static
      */
     public function horizontal(): self
@@ -271,11 +231,6 @@ class Field implements Fieldable, Htmlable
         return $this;
     }
 
-    /**
-     * Create separate line after the field.
-     *
-     * @return static
-     */
     public function hr(): self
     {
         $this->set('hr');
@@ -284,8 +239,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Adds a closure to be executed before rendering the field.
-     *
      * @param Closure $closure The closure to be executed before rendering.
      *
      * @return static
@@ -298,10 +251,7 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Performs all tasks added to be executed before rendering the field.
-     *
-     * This method iterates over each closure added via addBeforeRender() method
-     * and executes them in the context of the current field instance.
+     * Runs the addBeforeRender() closures, bound to this field.
      */
     public function runBeforeRender(): self
     {
@@ -319,6 +269,7 @@ class Field implements Fieldable, Htmlable
         return $this;
     }
 
+    /** @return $this */
     public function yoyo()
     {
         $this->set('yoyo', true);
@@ -327,8 +278,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Converts the field to a string by rendering it.
-     *
      * @throws Throwable
      */
     public function __toString(): string
@@ -347,8 +296,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Converts the field to an HTML string.
-     *
      * @throws Throwable
      *
      * @return string
@@ -359,8 +306,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Validates that all required attributes are present in the field.
-     *
      * @throws FieldRequiredAttributeException if any required attribute is missing.
      *
      * @return static Returns the current instance for method chaining.
@@ -377,51 +322,36 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Memoized results of the allow-list match, keyed by pattern set + attribute.
-     *
-     * Str::is() runs preg_quote()+preg_match() for every (attribute, pattern)
-     * pair, and a listing screen renders the same handful of field types
-     * hundreds of times — so without this the same regexes are rebuilt over and
-     * over. On a 203-product screen this was ~31% of the whole request.
+     * Memoized allow-list matches: Str::is() compiles a regex per call, and listing screens repeat the same pairs hundreds of times.
      *
      * @var array<string, bool>
      */
     private static array $allowAttributeCache = [];
 
-    /**
-     * Gets the allowed attributes for the field.
-     */
     protected function getAllowAttributes(): ComponentAttributeBag
     {
         $allow = array_merge($this->universalAttributes, $this->inlineAttributes);
         $allowKey = implode('|', $allow);
 
-        $attributes = collect($this->getAttributes())->filter(static function ($value, $attribute) use (
-            $allow,
-            $allowKey,
-        ): bool {
-            $key = $allowKey . "\0" . $attribute;
-
-            return self::$allowAttributeCache[$key] ??= Str::is($allow, $attribute);
-        })->toArray();
+        $attributes = collect($this->getAttributes())
+            ->filter(
+                static fn($value, $attribute) => self::$allowAttributeCache[$allowKey . "\0" . $attribute] ??= Str::is(
+                    $allow,
+                    $attribute,
+                ),
+            )
+            ->toArray();
 
         return ( new ComponentAttributeBag() )->merge($attributes);
     }
 
-    /**
-     * Gets the allowed data attributes for the field.
-     */
     protected function getAllowDataAttributes(): ComponentAttributeBag
     {
         return $this->getAllowAttributes()->filter(static fn($value, $key) => Str::startsWith($key, 'data-'));
     }
 
     /**
-     * Modifies the 'name' attribute of the field by adding a prefix and/or language identifier if they are set.
-     *
-     * If both prefix and language are set, the name will be modified as "prefix[lang]name".
-     * If only the prefix is set, the name will be modified as "prefixname".
-     * If only the language is set, the name will be modified as "lang[name]".
+     * Name becomes "prefix[lang]name", "prefixname" or "lang[name]", depending on which of prefix and language are set.
      *
      * @return static Returns the current instance for method chaining.
      */
@@ -447,11 +377,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Modifies the 'value' attribute of the field.
-     *
-     * Retrieves the old value using the getOldValue() method, falling back to the current 'value' attribute if no old value is found.
-     * If the value is a Closure, it will be executed with the current attributes and its result will be used as the value.
-     *
      * @return static Returns the current instance for method chaining.
      */
     protected function updateFieldValue(): self
@@ -466,8 +391,6 @@ class Field implements Fieldable, Htmlable
     }
 
     /**
-     * Translates the field's attributes if necessary.
-     *
      * @return static
      */
     private function translateAttributes(): self

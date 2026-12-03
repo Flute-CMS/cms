@@ -1,48 +1,31 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Navigation;
 
+use Flute\Admin\Packages\Navigation\Surfaces\NavigationFormSurface;
 use Flute\Admin\Support\AbstractAdminPackage;
+use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 
 class NavigationPackage extends AbstractAdminPackage
 {
-    /**
-     * {@inheritdoc}
-     */
     public function initialize(): void
     {
         parent::initialize();
 
         $this->loadRoutesFromFile('routes.php');
 
-        $this->loadViews('Resources/views', 'admin-navigation');
-
         $this->loadTranslations('Resources/lang');
 
         $this->registerScss('Resources/assets/sass/navigation.scss');
+
+        app(AdminSurfaceRegistry::class)->register(new NavigationFormSurface());
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function getPermissions(): array
     {
         return ['admin', 'admin.navigation'];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'navigation',
-                'title' => __('admin-navigation.title'),
-                'icon' => 'ph.regular.list',
-                'url' => url('/admin/navigation'),
-            ],
-        ];
     }
 
     public function getPriority(): int

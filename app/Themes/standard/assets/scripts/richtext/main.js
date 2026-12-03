@@ -1,49 +1,57 @@
-window.FluteRichText = window.FluteRichText || {};
+// @ts-check
 
-class FluteRichTextEditor {
-    constructor() {
-        this.instances = {};
-        this.toolbarBuilder = new window.FluteRichText.ToolbarBuilder();
-        this.modals = new window.FluteRichText.Modals();
-        this.uploader = new window.FluteRichText.ImageUploader();
-        window.FluteRichText._modals = this.modals;
-        this._setupThemeObserver();
-        this._setupEventListeners();
-        this._setupEditorObserver();
-    }
+(function () {
+    'use strict';
 
-    isMarkdown(content) {
-        if (!content || !content.trim()) return false;
-        if (
-            /<(?:p|div|h[1-6]|ul|ol|li|table|br|img|a|strong|em|blockquote|pre|hr)\b/i.test(
-                content,
+    window.FluteRichText = window.FluteRichText || {};
+
+    class FluteRichTextEditor {
+        constructor() {
+            var RT = /** @type {FluteRtNs} */ (window.FluteRichText);
+            /** @type {Record<string, FluteRtInstance | undefined>} */
+            this.instances = {};
+            this.toolbarBuilder = new RT.ToolbarBuilder();
+            this.modals = new RT.Modals();
+            this.uploader = new RT.ImageUploader();
+            RT._modals = this.modals;
+            this._setupThemeObserver();
+            this._setupEventListeners();
+            this._setupEditorObserver();
+        }
+
+        /** @param {string} content */
+        isMarkdown(content) {
+            if (!content || !content.trim()) return false;
+            if (
+                /<(?:p|div|h[1-6]|ul|ol|li|table|br|img|a|strong|em|blockquote|pre|hr)\b/i.test(
+                    content,
+                )
             )
-        )
-            return false;
-        return /(?:^#{1,6}\s|^\*\s|^-\s|^\d+\.\s|\*\*|__|~~|!\[|\[.*\]\(|```)/m.test(
+                return false;
+            return /(?:^#{1,6}\s|^\*\s|^-\s|^\d+\.\s|\*\*|__|~~|!\[|\[.*\]\(|```)/m.test(
             content,
         );
     }
 
+    /** @param {FluteRtTarget | NodeListOf<Element>} [target] */
     initialize(target) {
         if (target === undefined) target = '[data-editor="richtext"]';
+        /** @type {ArrayLike<FluteRtField>} */
         var textareas;
         if (typeof target === 'string')
-            textareas = document.querySelectorAll(target);
+            textareas = /** @type {NodeListOf<FluteRtField>} */ (document.querySelectorAll(target));
         else if (target instanceof NodeList || Array.isArray(target))
-            textareas = target;
-        else if (target instanceof Element) textareas = [target];
-        else textareas = document.querySelectorAll('[data-editor="richtext"]');
+            textareas = /** @type {ArrayLike<FluteRtField>} */ (/** @type {unknown} */ (target));
+        else if (target instanceof Element) textareas = [/** @type {FluteRtField} */ (target)];
+        else textareas = /** @type {NodeListOf<FluteRtField>} */ (document.querySelectorAll('[data-editor="richtext"]'));
 
         var self = this;
         var editorsToInit = Array.from(textareas).filter(function (textarea) {
             if (!textarea.id)
                 textarea.id =
                     'editor-' + Math.random().toString(36).substring(2, 9);
-            if (
-                self.instances[textarea.id] &&
-                self.instances[textarea.id].textarea !== textarea
-            ) {
+            var inst = self.instances[textarea.id];
+            if (inst && inst.textarea !== textarea) {
                 self.destroyInstance(textarea.id);
             }
             if (
@@ -81,6 +89,7 @@ class FluteRichTextEditor {
         });
     }
 
+    /** @param {FluteRtField} textarea */
     _initEditor(textarea) {
         if (!textarea.id || this.instances[textarea.id]) return;
 
@@ -101,13 +110,11 @@ class FluteRichTextEditor {
             '/admin/api/upload-image';
         var toolbarConfig = this.toolbarBuilder.getConfig(textarea);
 
-        // Wrapper
         var wrapper = document.createElement('div');
         wrapper.className = 'tiptap-editor';
-        textarea.parentNode.insertBefore(wrapper, textarea);
+        /** @type {ParentNode} */ (textarea.parentNode).insertBefore(wrapper, textarea);
         textarea.style.display = 'none';
 
-        // Toolbar
         var toolbarEl = this.toolbarBuilder.build(
             toolbarConfig,
             uploadEnabled,
@@ -115,7 +122,6 @@ class FluteRichTextEditor {
         );
         wrapper.appendChild(toolbarEl);
 
-        // Content area
         var editorEl = document.createElement('div');
         editorEl.className = 'tiptap-content-area';
         editorEl.style.minHeight = height + 'px';
@@ -123,7 +129,6 @@ class FluteRichTextEditor {
         editorEl.style.overflowY = 'auto';
         wrapper.appendChild(editorEl);
 
-        // Markdown conversion
         var content = textarea.value || '';
         if (this.isMarkdown(content)) {
             try {
@@ -131,8 +136,8 @@ class FluteRichTextEditor {
             } catch (e) {}
         }
 
-        // Context for toolbar actions
         var self = this;
+        var RT = /** @type {FluteRtNs} */ (window.FluteRichText);
         var ctx = {
             modals: this.modals,
             uploader: this.uploader,
@@ -144,9 +149,8 @@ class FluteRichTextEditor {
         };
 
         // Extensions (no BubbleMenu — managed via FloatingUI in BubbleManager)
-        var extensions = window.FluteRichText.createExtensions(textarea, T);
+        var extensions = RT.createExtensions(textarea, T);
 
-        // Create editor
         var editor = new T.Editor({
             element: editorEl,
             extensions: extensions,
@@ -157,8 +161,8 @@ class FluteRichTextEditor {
                 !textarea.hasAttribute('disabled'),
             editorProps: {
                 handleDOMEvents: {
-                    click: function (view, event) {
-                        var anchor = event.target.closest('a');
+                    click: function (/** @type {FluteRtView} */ view, /** @type {MouseEvent} */ event) {
+                        var anchor = /** @type {Element} */ (event.target).closest('a');
                         if (anchor) {
                             event.preventDefault();
                             event.stopPropagation();
@@ -166,7 +170,7 @@ class FluteRichTextEditor {
                     },
                 },
             },
-            onUpdate: function (params) {
+            onUpdate: function (/** @type {{ editor: FluteRtEditor }} */ params) {
                 textarea.value = params.editor.getHTML();
                 self.toolbarBuilder.updateState(params.editor, toolbarEl);
             },
@@ -181,41 +185,36 @@ class FluteRichTextEditor {
             },
         });
 
-        // Bubble menus (created after editor, positioned via FloatingUI)
-        var bubble = new window.FluteRichText.BubbleManager();
+        var bubble = new RT.BubbleManager();
         bubble.createElements(wrapper);
         bubble.bindEvents(editor, this.modals);
 
-        // Notion-like table controls (+ buttons, grips, context menu)
         var tableControls = null;
-        if (window.FluteRichText.TableControls) {
-            tableControls = new window.FluteRichText.TableControls(editor, wrapper);
+        if (RT.TableControls) {
+            tableControls = new RT.TableControls(editor, wrapper);
         }
 
-        // Image upload handlers
         if (uploadEnabled) this.uploader.setup(editor, wrapper, uploadUrl);
 
-        // Status bar
         var statusbar = document.createElement('div');
         statusbar.className = 'tiptap-statusbar';
-        var _t = function(key, fallback) {
-            var i18n = window.FluteRichText && window.FluteRichText.i18n;
+        var _t = function(/** @type {string} */ key, /** @type {string} */ fallback) {
+            var i18n = RT.i18n;
             return (i18n && i18n[key]) || fallback || key;
         };
         var updateStatus = function () {
             var text = editor.getText();
             var words = text.trim() ? text.trim().split(/\s+/).length : 0;
             statusbar.textContent =
-                words + ' ' + _t('words', 'words') + ' \u00B7 ' + text.length + ' ' + _t('chars', 'chars');
+                _t('words', 'words') + ': ' + words + ' \u00B7 ' + _t('chars', 'chars') + ': ' + text.length;
         };
         updateStatus();
         editor.on('update', updateStatus);
         wrapper.appendChild(statusbar);
 
-        // Bind toolbar buttons
         var tb = this.toolbarBuilder;
-        toolbarEl
-            .querySelectorAll('button[data-action]')
+        /** @type {NodeListOf<HTMLElement>} */ (toolbarEl
+            .querySelectorAll('button[data-action]'))
             .forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
                     e.preventDefault();
@@ -226,20 +225,19 @@ class FluteRichTextEditor {
                 });
             });
 
-        // Bind toolbar color pickers (Pickr-based, lazy init on first open)
         toolbarEl
             .querySelectorAll('.toolbar-color-picker')
             .forEach(function (picker) {
-                window.FluteRichText.bindColorPicker(picker, editor);
+                RT.bindColorPicker(picker, editor);
             });
 
-        // Close color dropdowns on outside click
-        var outsideClick = function (e) {
+        var outsideClick = function (/** @type {MouseEvent} */ e) {
             toolbarEl.querySelectorAll('.toolbar-color-picker.is-open').forEach(function (p) {
-                if (!p.contains(e.target)) p.classList.remove('is-open');
+                if (!p.contains(/** @type {Node} */ (e.target))) p.classList.remove('is-open');
             });
         };
-        document.addEventListener('mousedown', outsideClick);
+        toolbarEl._rtAc = new AbortController();
+        document.addEventListener('mousedown', outsideClick, { signal: toolbarEl._rtAc.signal });
 
         this.instances[id] = {
             editor: editor,
@@ -258,19 +256,22 @@ class FluteRichTextEditor {
         textarea.value = editor.getHTML();
     }
 
+    /** @param {HTMLElement} wrapper */
     _toggleFullscreen(wrapper) {
-        var icon = window.FluteRichText.icon;
+        var icon = /** @type {FluteRtNs} */ (window.FluteRichText).icon;
         var isFs = wrapper.classList.toggle('tiptap-fullscreen');
         var btn = wrapper.querySelector('[data-action="fullscreen"]');
         if (btn)
             btn.innerHTML = icon(isFs ? 'exit-fullscreen' : 'fullscreen');
     }
 
+    /** @param {string} id */
     destroyInstance(id) {
         var inst = this.instances[id];
         if (!inst) return;
         try {
             inst.textarea.value = inst.editor.getHTML();
+            if (inst.toolbar && inst.toolbar._rtAc) inst.toolbar._rtAc.abort();
             if (inst.tableControls) inst.tableControls.destroy();
             inst.bubble.destroy();
             inst.editor.destroy();
@@ -281,6 +282,7 @@ class FluteRichTextEditor {
         delete this.instances[id];
     }
 
+    /** @param {string | ParentNode | null} [container] */
     destroy(container) {
         try {
             if (container) {
@@ -292,7 +294,7 @@ class FluteRichTextEditor {
                     var self = this;
                     el.querySelectorAll(
                         '[data-editor="richtext"]',
-                    ).forEach(function (ta) {
+                    ).forEach(function (/** @type {Element} */ ta) {
                         if (ta.id && self.instances[ta.id])
                             self.destroyInstance(ta.id);
                     });
@@ -308,15 +310,17 @@ class FluteRichTextEditor {
 
     updateEditorsTheme() {}
 
+    /** @param {ParentNode | null | undefined} container */
     saveContent(container) {
         if (!container) return;
         var self = this;
-        container
-            .querySelectorAll('[data-editor="richtext"]')
+        /** @type {NodeListOf<FluteRtField>} */ (container
+            .querySelectorAll('[data-editor="richtext"]'))
             .forEach(function (ta) {
-                if (ta.id && self.instances[ta.id]) {
+                var inst = self.instances[ta.id];
+                if (ta.id && inst) {
                     try {
-                        var html = self.instances[ta.id].editor.getHTML();
+                        var html = inst.editor.getHTML();
                         ta.value = html;
                         ta.setAttribute('data-editor-content', html);
                     } catch (e) {}
@@ -346,30 +350,32 @@ class FluteRichTextEditor {
             self.initialize();
         });
 
-        document.addEventListener('htmx:configRequest', function (event) {
+        document.addEventListener('htmx:configRequest', function (e) {
+            var event = /** @type {CustomEvent<{ elt: Element, parameters: Record<string, string> }>} */ (e);
             var form = event.detail.elt.closest('form');
             if (form) {
                 self.saveContent(form);
-                form.querySelectorAll(
+                /** @type {NodeListOf<FluteRtField>} */ (form.querySelectorAll(
                     '[data-editor="richtext"]',
-                ).forEach(function (ta) {
+                )).forEach(function (ta) {
                     if (ta.name && ta.form)
                         event.detail.parameters[ta.name] = ta.value;
                 });
             }
         });
 
-        document.addEventListener('htmx:beforeSwap', function (event) {
-            var container = event.detail.target;
+        document.addEventListener('htmx:beforeSwap', function (e) {
+            var container = /** @type {CustomEvent<{ target: Element | null }>} */ (e).detail.target;
             if (container) {
                 container
                     .querySelectorAll('[data-editor="richtext"]')
                     .forEach(function (ta) {
-                        if (ta.id && self.instances[ta.id]) {
+                        var inst = self.instances[ta.id];
+                        if (ta.id && inst) {
                             try {
                                 ta.setAttribute(
                                     'data-editor-content',
-                                    self.instances[ta.id].editor.getHTML(),
+                                    inst.editor.getHTML(),
                                 );
                                 self.destroyInstance(ta.id);
                             } catch (e) {}
@@ -378,13 +384,13 @@ class FluteRichTextEditor {
             }
         });
 
-        document.addEventListener('htmx:afterSwap', function (event) {
-            var swapTarget = event.detail.target;
+        document.addEventListener('htmx:afterSwap', function (e) {
+            var swapTarget = /** @type {CustomEvent<{ target: Element | null }>} */ (e).detail.target;
             if (
                 swapTarget &&
                 typeof swapTarget.querySelectorAll === 'function'
             ) {
-                var editors = [];
+                var editors = /** @type {Element[]} */ ([]);
                 if (
                     swapTarget.matches &&
                     swapTarget.matches('[data-editor="richtext"]')
@@ -401,14 +407,13 @@ class FluteRichTextEditor {
                 if (editors.length > 0) {
                     self.initialize(editors);
                     editors.forEach(function (ta) {
-                        if (ta.id && self.instances[ta.id]) {
+                        var inst = self.instances[ta.id];
+                        if (ta.id && inst) {
                             var saved = ta.getAttribute(
                                 'data-editor-content',
                             );
                             if (saved) {
-                                self.instances[
-                                    ta.id
-                                ].editor.commands.setContent(saved);
+                                inst.editor.commands.setContent(saved);
                                 ta.removeAttribute('data-editor-content');
                             }
                         }
@@ -418,23 +423,24 @@ class FluteRichTextEditor {
         });
 
         document.addEventListener('submit', function (event) {
-            self.saveContent(event.target);
+            self.saveContent(/** @type {HTMLFormElement} */ (event.target));
         });
 
-        document.addEventListener('htmx:beforeRequest', function (event) {
+        document.addEventListener('htmx:beforeRequest', function (e) {
+            var event = /** @type {CustomEvent<{ elt: Element }>} */ (e);
             if (event.detail.elt.tagName === 'FORM')
                 self.saveContent(event.detail.elt);
         });
 
         document.addEventListener('click', function (event) {
-            var opener = event.target.closest('[data-modal-open]');
+            var opener = /** @type {Element} */ (event.target).closest('[data-modal-open]');
             if (!opener) return;
             var modal = document.getElementById(
-                opener.getAttribute('data-modal-open'),
+                opener.getAttribute('data-modal-open') || '',
             );
             if (modal)
                 setTimeout(function () {
-                    var eds = modal.querySelectorAll(
+                    var eds = /** @type {HTMLElement} */ (modal).querySelectorAll(
                         '[data-editor="richtext"]',
                     );
                     if (eds.length) self.initialize(eds);
@@ -462,9 +468,10 @@ class FluteRichTextEditor {
         var self = this;
         new MutationObserver(function (mutations) {
             mutations.forEach(function (m) {
-                m.addedNodes.forEach(function (node) {
-                    if (node.nodeType === Node.ELEMENT_NODE) {
-                        var eds = [];
+                m.addedNodes.forEach(function (added) {
+                    if (added.nodeType === Node.ELEMENT_NODE) {
+                        var node = /** @type {Element} */ (added);
+                        var eds = /** @type {Element[]} */ ([]);
                         if (
                             node.matches &&
                             node.matches('[data-editor="richtext"]')
@@ -488,3 +495,4 @@ class FluteRichTextEditor {
 }
 
 window.fluteRichTextEditor = new FluteRichTextEditor();
+})();

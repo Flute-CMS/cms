@@ -1,0 +1,638 @@
+
+.flute-wizard {
+    --wizard-col: 720px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-8);
+    width: 100%;
+    max-width: var(--wizard-col);
+    margin: 0 auto;
+    padding-top: var(--ui-space-2);
+    color: var(--fui-text);
+    container: flute-wizard / inline-size;
+    transition: max-width var(--dur-3) var(--ease-in-out);
+
+    &--wide {
+        --wizard-col: 960px;
+    }
+
+    &__head {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-5);
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ui-space-3);
+        min-height: var(--control-height-3);
+    }
+
+    &__title {
+        min-width: 0;
+        margin: 0;
+        color: var(--fui-muted);
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-medium);
+        overflow-wrap: anywhere;
+    }
+
+    // Ghost padding would inset the label from the column edge.
+    &__cancel {
+        flex: none;
+        margin-right: calc(-1 * var(--ui-space-3));
+    }
+
+    &__steps {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-3);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__step {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-2);
+        flex: none;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-muted);
+        white-space: nowrap;
+
+        & + & {
+            flex: 1 0 auto;
+
+            &::before {
+                content: '';
+                flex: 1 1 auto;
+                min-width: var(--ui-space-4);
+                height: 1px;
+                margin-right: var(--ui-space-1);
+                background: var(--ui-line-strong);
+                transition: background-color var(--dur-2) var(--ease-out);
+            }
+        }
+
+        &.is-done::before,
+        &.is-current::before {
+            background: var(--fui-text);
+        }
+
+        &.is-current {
+            color: var(--fui-text);
+            font-weight: var(--ui-font-weight-medium);
+        }
+
+        &.is-done {
+            color: var(--fui-text);
+        }
+    }
+
+    &__step-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ui-space-2);
+        margin: -4px -6px;
+        padding: 4px 6px;
+        border-radius: var(--fui-radius-xs);
+        color: inherit;
+        text-decoration: none;
+        transition: background-color var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--ui-color-fill);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &__dot {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px var(--ui-line-strong);
+        font-size: var(--ui-font-size-xs);
+        font-weight: var(--ui-font-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+        .is-current > & {
+            background: var(--fui-text);
+            box-shadow: none;
+            color: var(--ui-color-bg);
+        }
+
+        .is-done > &,
+        .is-done > .flute-wizard__step-link > & {
+            background: var(--ui-tone-2);
+            box-shadow: none;
+
+            &::after {
+                content: '';
+                width: 9px;
+                height: 5px;
+                margin-top: -2px;
+                border: solid var(--fui-text);
+                border-width: 0 0 1.75px 1.75px;
+                rotate: -45deg;
+            }
+        }
+
+        .is-error > & {
+            background: var(--ui-color-negative);
+            color: var(--ui-color-bg);
+        }
+    }
+
+    &:has(.flute-wizard-checks__row.is-fail, .flute-form-error:not([hidden]), .flute-field__error:not([hidden]):not(:empty)) .is-current > .flute-wizard__dot {
+        background: var(--ui-color-negative);
+        color: var(--ui-color-bg);
+    }
+
+    &__counter {
+        display: none;
+        margin: 0;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-muted);
+        font-variant-numeric: tabular-nums;
+
+        span {
+            color: var(--fui-text);
+            font-weight: var(--ui-font-weight-medium);
+        }
+    }
+
+    &__body,
+    &__ghost {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-5);
+        min-width: 0;
+    }
+
+    &__body {
+        position: relative;
+
+        > .flute-form {
+            display: flex;
+            flex-direction: column;
+
+            > .flute-form-error {
+                order: 1;
+            }
+
+            > .flute-wizard-footer {
+                order: 2;
+            }
+        }
+    }
+
+    &__ghost {
+        position: absolute;
+        inset: 0 0 auto;
+        pointer-events: none;
+    }
+
+    &__body.is-morphing > .flute-form {
+        flex: 1 1 auto;
+
+        > .flute-wizard-footer {
+            margin-top: auto;
+        }
+    }
+}
+
+@mixin flute-wizard-compact {
+    .flute-wizard__steps {
+        order: 2;
+        gap: 4px;
+    }
+
+    .flute-wizard__step,
+    .flute-wizard__step + .flute-wizard__step {
+        flex: 1 1 0;
+        height: 3px;
+        border-radius: var(--fui-radius-pill);
+        background: var(--ui-line-strong);
+        overflow: hidden;
+
+        &::before {
+            display: none;
+        }
+
+        &.is-done,
+        &.is-current {
+            background: var(--fui-text);
+        }
+    }
+
+    .flute-wizard__step-link {
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .flute-wizard__dot,
+    .flute-wizard__label {
+        display: none;
+    }
+
+    .flute-wizard__counter {
+        display: block;
+    }
+}
+
+.flute-wizard.is-compact {
+    @include flute-wizard-compact;
+}
+
+@container flute-wizard (max-width: 560px) {
+    .flute-wizard__head {
+        @include flute-wizard-compact;
+    }
+}
+
+.flute-wizard-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    margin-top: var(--ui-space-3);
+    padding-block: var(--ui-space-3);
+    background: var(--ui-color-bg);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: auto 0 100% 0;
+        height: var(--ui-space-4);
+        background: linear-gradient(to bottom, transparent, var(--ui-color-bg));
+        pointer-events: none;
+    }
+
+    &__end {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-2);
+        margin-left: auto;
+    }
+
+    &__back {
+        margin-left: calc(-1 * var(--ui-space-3));
+    }
+}
+
+@container flute-wizard (max-width: 420px) {
+    .flute-wizard-footer {
+        flex-wrap: nowrap;
+    }
+
+    .flute-wizard-footer__end {
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+
+        .flute-ui-button {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+    }
+}
+
+.flute-wizard-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    h1 {
+        margin: 0;
+        font-family: var(--ui-font-display);
+        font-size: var(--ui-font-size-xl);
+        font-weight: var(--ui-font-weight-semibold);
+        line-height: 1.2;
+        letter-spacing: -.01em;
+        text-wrap: balance;
+
+        &:focus,
+        .flute-shell &:focus-visible {
+            outline: none;
+        }
+    }
+
+    p {
+        margin: 0;
+        max-width: 64ch;
+        color: var(--fui-muted);
+        font-size: var(--ui-font-size-sm);
+        text-wrap: pretty;
+    }
+}
+
+.flute-wizard-checks {
+    &__list {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-radius: var(--fui-radius);
+        background: var(--fui-surface);
+        overflow: hidden;
+    }
+
+    &__row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0;
+        padding: 14px 16px;
+
+        & + & {
+            border-top: 1px solid var(--ui-line);
+        }
+
+        &.is-ok .flute-wizard-checks__icon { color: var(--fui-success); }
+        &.is-fail .flute-wizard-checks__icon { color: var(--fui-danger); }
+        &.is-warn .flute-wizard-checks__icon { color: var(--fui-warning); }
+        &.is-skip,
+        &.is-running { color: var(--fui-muted); }
+
+        &.is-running .flute-wizard-checks__icon svg {
+            animation: flute-wizard-spin 1s linear infinite;
+        }
+    }
+
+    &__icon {
+        display: inline-flex;
+        flex: none;
+        padding-top: 1px;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-medium);
+    }
+
+    &__detail {
+        font-size: var(--ui-font-size-xs);
+        color: var(--fui-muted);
+        overflow-wrap: anywhere;
+    }
+
+    &__retry {
+        display: flex;
+        margin-top: 12px;
+    }
+
+    > .flute-alert {
+        margin-top: 12px;
+    }
+}
+
+@keyframes flute-wizard-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flute-wizard-checks__row.is-running .flute-wizard-checks__icon svg {
+        animation: none;
+    }
+}
+
+.flute-wizard-done {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-6);
+    border-radius: var(--fui-radius);
+    background: var(--fui-surface);
+
+    &__title {
+        margin: 0;
+        font-family: var(--ui-font-display);
+        font-size: var(--ui-font-size-xl);
+        font-weight: var(--ui-font-weight-semibold);
+        line-height: 1.2;
+        text-wrap: balance;
+
+        &:focus,
+        .flute-shell &:focus-visible {
+            outline: none;
+        }
+    }
+
+    &__status {
+        display: flex;
+        align-items: baseline;
+        gap: var(--ui-space-2);
+        margin: 0;
+        color: var(--fui-muted);
+        font-size: var(--ui-font-size-sm);
+        text-wrap: pretty;
+
+        .flute-dot {
+            flex: none;
+            translate: 0 -1px;
+        }
+    }
+
+    &__action {
+        margin-left: var(--ui-space-1);
+        color: var(--fui-text);
+        font-weight: var(--ui-font-weight-medium);
+        text-decoration: underline;
+        text-decoration-color: var(--ui-line-strong);
+        text-underline-offset: 3px;
+        transition: text-decoration-color var(--dur-1) var(--ease-out);
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    .flute-facts {
+        margin-top: var(--ui-space-2);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--ui-space-2);
+        margin-top: var(--ui-space-3);
+    }
+}
+
+.flute-wizard-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+
+    &__caption {
+        margin: 8px 0 -8px;
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-medium);
+        color: var(--fui-muted);
+    }
+}
+
+.flute-wizard-choice {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'title' 'desc';
+    align-items: center;
+    align-content: start;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 18px;
+    border-radius: var(--fui-radius);
+    background: var(--fui-surface);
+    color: var(--fui-text);
+    text-decoration: none;
+    transition: background var(--dur-1) var(--ease-out), transform var(--dur-2) var(--ease-out);
+
+    &:hover {
+        background: var(--ui-tone-2);
+    }
+
+    &:active {
+        transform: scale(var(--press-scale));
+        transition-duration: var(--dur-1);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+        outline-offset: 2px;
+    }
+
+    &--logo {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas: 'glyph title go' 'glyph desc go';
+        align-content: center;
+        padding: 14px 16px;
+
+        .flute-wizard-choice__title,
+        .flute-wizard-choice__desc {
+            display: block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+
+    &__go {
+        grid-area: go;
+        width: 16px;
+        height: 16px;
+        color: var(--fui-muted);
+        opacity: 0.45;
+        transition: opacity var(--dur-1) var(--ease-out);
+    }
+
+    &:hover &__go,
+    &:focus-visible &__go {
+        opacity: 1;
+    }
+
+    &__glyph {
+        grid-area: glyph;
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        overflow: hidden;
+
+        svg,
+        img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+    }
+
+    &__ic {
+        display: inline-flex;
+        color: var(--fui-muted);
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &__title {
+        grid-area: title;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: var(--ui-font-weight-semibold);
+        font-size: var(--ui-font-size-md);
+    }
+
+    &__desc {
+        grid-area: desc;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-muted);
+        text-wrap: pretty;
+    }
+}
+
+// Reduced motion zeroes these with every other view transition.
+.flute-wizard__head { view-transition-name: flute-wizard-head; }
+.flute-wizard__body { view-transition-name: flute-wizard-step; }
+
+::view-transition-group(flute-wizard-head) {
+    animation: none;
+}
+
+::view-transition-old(flute-wizard-head) {
+    display: none;
+}
+
+::view-transition-new(flute-wizard-head) {
+    animation: none;
+}
+
+::view-transition-old(flute-wizard-step) {
+    animation: none;
+    opacity: 0;
+}
+
+::view-transition-new(flute-wizard-step) {
+    animation: flute-wizard-step-in var(--dur-2) var(--ease-pop) both;
+}
+
+@keyframes flute-wizard-step-in {
+    from {
+        opacity: .6;
+        transform: translateX(8px);
+    }
+}

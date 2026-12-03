@@ -1,9 +1,14 @@
 <?php
 
 return [
-    'title' => 'Händelselogg',
-    'description' => 'Visa och hantera systemloggar',
-
+    'title' => 'Loggfiler',
+    'description' => 'Råa loggfiler från storage/logs: visning, storlek och rensning',
+    'back_to_errors' => 'Tillbaka till fel',
+    'stats' => [
+        'files' => 'Filer',
+        'entries' => 'Poster',
+        'errors' => 'Fel',
+    ],
     'labels' => [
         'select_file' => 'Välj loggfil',
         'log_file' => 'Fil',
@@ -24,7 +29,6 @@ return [
         'search_placeholder' => 'Sök i loggar...',
         'of' => 'av',
     ],
-
     'level_labels' => [
         'debug' => 'Felsök',
         'info' => 'Info',
@@ -35,22 +39,18 @@ return [
         'alert' => 'Larm',
         'emergency' => 'Nödsituation',
     ],
-
     'refresh' => 'Uppdatera',
     'download' => 'Ladda ner med detaljer',
     'all_levels' => 'Alla nivåer',
     'show_context' => 'Kontext',
     'show_more' => 'Visa mer',
     'show_less' => 'Visa mindre',
-
     'clear_log' => 'Rensa logg',
     'clear_confirm' => 'Är du säker på att du vill rensa denna loggfil?',
     'cleared_success' => 'Loggfil rensad framgångsrikt',
     'cleared_error' => 'Fel vid rensning av loggfil',
-
     'export_error' => 'Fel vid export av loggfil',
     'export_success' => 'Loggfil förberedd för nedladdning',
-
     'no_log_selected' => 'Ingen loggfil vald',
     'auto_refresh_enabled' => 'Automatisk uppdatering aktiverad',
     'auto_refresh_disabled' => 'Automatisk uppdatering inaktiverad',
@@ -59,4 +59,7 @@ return [
     'page' => 'Sida',
     'previous' => 'Föregående',
     'next' => 'Nästa',
+    'file_view' => [
+        'empty' => 'Filen har inga poster',
+    ],
 ];

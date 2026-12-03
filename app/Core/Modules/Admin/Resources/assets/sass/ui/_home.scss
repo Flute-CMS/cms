@@ -1,0 +1,995 @@
+// No enter animation on sections: a staggered rise kept content invisible ~0.8s after first paint.
+// Content is painted in place; htmx swaps get the shell's view-transition cross-fade.
+
+.flute-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 56px 0 4px;
+    text-align: center;
+
+    &__title {
+        margin: 0;
+        font-size: clamp(24px, 3.2cqi, 34px);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: var(--ui-color-text);
+    }
+
+    &__pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 100%;
+        height: 32px;
+        padding: 0 8px 0 14px;
+        border-radius: 999px;
+        background: var(--ui-color-control);
+        box-shadow: var(--ui-shadow-btn);
+        color: var(--ui-color-text);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color var(--dur-2) var(--ease-out);
+
+        &:hover { background: var(--ui-color-fill); }
+        &:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+    }
+
+    &__pill-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__pill-icons {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+
+        svg { width: 15px; height: 15px; }
+    }
+
+    &__pill-go {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        color: var(--ui-color-text-muted);
+    }
+
+    & &__search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(100%, 640px);
+        height: 48px;
+        margin-top: 4px;
+        padding: 0 12px 0 16px;
+        border: 0;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-control);
+        box-shadow: var(--ui-shadow-btn);
+        color: var(--ui-color-text-muted);
+        font: inherit;
+        font-size: 14px;
+        text-align: left;
+        cursor: text;
+        transition: background-color var(--dur-2) var(--ease-out);
+
+        &:hover { background: var(--ui-color-fill); }
+        &:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+
+        > svg { flex: none; width: 18px; height: 18px; }
+
+        &::before,
+        &::after { transition: opacity var(--dur-3) var(--ease-out); }
+
+        &::after { opacity: 0.55; }
+        &::before { opacity: 0.25; }
+
+        &:is(:hover, :focus-visible)::after { opacity: 1; }
+        &:is(:hover, :focus-visible)::before { opacity: 0.6; }
+    }
+
+    &__search-label { flex: 1; min-width: 0; }
+
+    &__search-keys {
+        display: inline-flex;
+        gap: 4px;
+
+        kbd {
+            min-width: 22px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--ui-color-fill);
+            font-size: 11.5px;
+            line-height: 16px;
+            text-align: center;
+        }
+    }
+}
+
+// The page breathes: the hero and each band stand apart instead of stacking edge to edge.
+#screen-container.flute-ui-page:has(> .flute-hero) {
+    gap: 44px;
+
+    > .flute-hero + .flute-start {
+        margin-top: -28px;
+    }
+
+    @media (max-width: 640px) {
+        gap: 28px;
+
+        > .flute-hero + .flute-start {
+            margin-top: -16px;
+        }
+    }
+}
+
+.flute-start {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+
+    &__actions {
+        justify-content: center;
+    }
+
+    @media (max-width: 640px) {
+        gap: 28px;
+    }
+
+    &__next {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: var(--fui-radius);
+        background: var(--fui-surface);
+
+        .flute-setup__ring {
+            flex-basis: 28px;
+            width: 28px;
+            height: 28px;
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    &__progress,
+    &__desc {
+        font-size: 13px;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ui-color-text);
+    }
+
+    &__go,
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__go {
+        flex: none;
+        align-items: center;
+    }
+
+    @media (max-width: 640px) {
+        &__next {
+            flex-wrap: wrap;
+        }
+
+        &__text {
+            flex-basis: calc(100% - 42px);
+        }
+
+        &__go {
+            flex: 1 0 100%;
+            justify-content: flex-end;
+        }
+    }
+}
+
+// Equal-height KPI cells; daily bars sit on the cell floor so values line up across the row.
+.flute-statrow {
+    // Wrapping tiles that grow to fill their row: any count of cells closes the strip without a gap at the end.
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    &__cell {
+        display: flex;
+        flex: 1 1 200px;
+        flex-direction: column;
+        min-width: 0;
+        padding: 20px 22px 18px;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-surface);
+    }
+
+    &__label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-bottom: 10px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__label-text,
+    &__hint {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__valuerow {
+        display: flex;
+        align-items: baseline;
+        gap: 2px 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    &__value {
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+        color: var(--ui-color-text);
+        white-space: nowrap;
+    }
+
+    &__unit {
+        font-size: 13px;
+        font-weight: 450;
+        letter-spacing: 0;
+        color: var(--ui-color-text-muted);
+        margin-left: 5px;
+    }
+
+    &__sub {
+        font-variant-numeric: tabular-nums;
+
+        &--success {
+            font-weight: 600;
+            color: var(--ui-color-positive);
+        }
+
+        &--danger {
+            font-weight: 600;
+            color: var(--ui-color-negative);
+        }
+    }
+
+    &__hint {
+        min-height: 16px;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__spark {
+        height: 28px;
+        margin-top: auto;
+        padding-top: 12px;
+        box-sizing: content-box;
+    }
+
+    @media (max-width: 860px) {
+        gap: 6px;
+
+        &__cell {
+            flex-basis: 140px;
+            padding: 12px 14px 10px;
+        }
+
+        &__label {
+            margin-bottom: 6px;
+        }
+
+        &__value {
+            font-size: 22px;
+        }
+    }
+}
+
+.flute-attn {
+    border-radius: var(--fui-radius);
+    overflow: hidden;
+    background: var(--ui-color-surface);
+    container-type: inline-size;
+
+    // One sheet in two columns: every row draws its top and left hairline, the sheet's edge cuts the outer ones off.
+    &__list {
+        display: grid;
+        grid-template-columns: 1fr;
+        width: calc(100% + 1px);
+        margin: -1px 0 0 -1px;
+
+        @container (min-width: 760px) {
+            grid-template-columns: 1fr 1fr;
+
+            > :last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+
+    &__row,
+    &__clear {
+        border-top: 1px solid var(--ui-color-hairline-faint);
+        border-left: 1px solid var(--ui-color-hairline-faint);
+    }
+
+    &__row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 12px 18px;
+        color: inherit;
+        text-decoration: none;
+        transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+        &:hover {
+            background: var(--ui-color-panel);
+        }
+    }
+
+    &__more {
+        display: flex;
+        flex-direction: column-reverse;
+
+        &:not([open]) .flute-attn__toggle-close,
+        &[open] .flute-attn__toggle-open {
+            display: none;
+        }
+
+        &[open] .flute-attn__toggle svg {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 44px;
+        border-top: 1px solid var(--ui-color-hairline-faint);
+        color: var(--ui-color-text-muted);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        list-style: none;
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+
+        &::-webkit-details-marker { display: none; }
+        &:hover { color: var(--ui-color-text); background: var(--ui-color-panel); }
+        &:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
+
+        svg { width: 14px; height: 14px; }
+    }
+
+    &__row--link {
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: -2px;
+        }
+
+        &:hover .flute-attn__chev {
+            color: var(--ui-color-text);
+            opacity: 1;
+            transform: translateX(2px);
+        }
+    }
+
+    &__dot {
+        width: 8px;
+        height: 8px;
+        flex: 0 0 8px;
+        border-radius: 50%;
+        background: var(--ui-color-text-muted);
+        opacity: 0.6;
+    }
+
+    &__row--high &__dot {
+        background: var(--ui-color-negative);
+        opacity: 1;
+    }
+
+    &__dot--clear {
+        background: var(--ui-color-positive);
+        opacity: 1;
+    }
+
+    &__bd {
+        flex: 1;
+        min-width: 0;
+    }
+
+    &__title {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 550;
+        letter-spacing: -0.01em;
+        line-height: 1.35;
+        color: var(--ui-color-text);
+    }
+
+    &__desc {
+        margin: 3px 0 0;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__chev {
+        flex-shrink: 0;
+        display: inline-flex;
+        color: var(--ui-color-text-muted);
+        opacity: 0.45;
+        transition:
+            color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+            opacity var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+            transform var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &__clear {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__clear-bd {
+        b {
+            display: block;
+            font-size: 13px;
+            font-weight: 550;
+            color: var(--ui-color-text);
+        }
+
+        span {
+            font-size: 12px;
+        }
+    }
+
+}
+
+.flute-qa {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.flute-qc {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 14px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-surface);
+    color: inherit;
+    text-decoration: none;
+    transition:
+        background var(--dur-1) var(--ease-out),
+        transform var(--dur-2) var(--ease-out);
+
+    &:hover {
+        background: var(--ui-tone-2);
+    }
+
+    &:active {
+        transform: scale(var(--press-scale));
+        transition-duration: var(--dur-1);
+    }
+
+    &--link {
+        cursor: pointer;
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &__body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--ui-color-text);
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--ui-color-text-muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    &__go {
+        flex-shrink: 0;
+        display: inline-flex;
+        color: var(--ui-color-text-muted);
+        opacity: 0.45;
+        transition: opacity var(--dur-2) var(--ease-out);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    &--link:hover &__go {
+        opacity: 1;
+    }
+}
+
+.flute-feed {
+    border-radius: var(--fui-radius);
+    overflow: hidden;
+    background: var(--ui-color-surface);
+    padding: 4px 0;
+
+    &__day {
+        padding: 10px 16px 4px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 6px 16px;
+        color: inherit;
+        text-decoration: none;
+        transition: background var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--ui-color-panel);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: -2px;
+        }
+    }
+
+    &__ic {
+        width: 20px;
+        flex: 0 0 20px;
+        display: flex;
+        justify-content: center;
+        color: var(--ui-color-text-muted);
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+    }
+
+    &__avatar {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--ui-color-surface-sunken);
+    }
+
+    &__text {
+        flex: 1;
+        min-width: 0;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--ui-color-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        b {
+            color: var(--ui-color-text);
+            font-weight: 550;
+        }
+    }
+
+    &__time {
+        flex: none;
+        font-size: 11.5px;
+        color: var(--ui-color-text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    &__all {
+        display: block;
+        padding: 9px 16px 8px;
+        border-top: 1px solid var(--ui-color-hairline-faint);
+        font-size: 12px;
+        color: var(--ui-color-text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--ui-color-text);
+        }
+    }
+
+    &__empty {
+        padding: 16px;
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-tutorials {
+    display: grid;
+    gap: 12px;
+
+    &__head {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+    }
+
+    &__title {
+        margin: 0 auto 0 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    &__more {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--ui-color-text);
+        }
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+    }
+
+    &__card {
+        position: relative;
+        display: grid;
+        align-content: start;
+        gap: 4px;
+        padding: 8px 8px 14px;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-surface);
+        color: var(--ui-color-text);
+        transition: background var(--dur-2) var(--ease-out);
+
+        &:hover {
+            background: var(--ui-tone-2);
+        }
+
+        &:has(.flute-tutorials__label:focus-visible) {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &__media {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        margin-bottom: 10px;
+        border-radius: var(--fui-radius-2xs);
+        overflow: hidden;
+        clip-path: inset(0 round var(--fui-radius-2xs));
+        isolation: isolate;
+        transform: translateZ(0);
+
+        picture {
+            position: absolute;
+            top: 14%;
+            left: 8%;
+            z-index: 1;
+            display: block;
+            width: 125%;
+            max-width: none;
+            border-radius: var(--fui-radius-2xs) 0 0 0;
+            overflow: hidden;
+            transition: transform var(--dur-3) var(--ease-out);
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: var(--fui-radius-2xs) 0 0 0;
+        }
+    }
+
+    &__card:hover &__media picture {
+        transform: translateY(-4px);
+    }
+
+    &__label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px;
+        font-size: 14px;
+        color: inherit;
+        text-decoration: none;
+        outline: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+        }
+
+        b {
+            font-weight: 590;
+        }
+    }
+
+    &__docs {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        justify-self: start;
+        margin: 4px 8px 0;
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--ui-color-text);
+            text-decoration: underline;
+        }
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    &__glyph {
+        width: 14px;
+        height: 14px;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__text {
+        padding: 0 8px;
+        font-size: 12.5px;
+        line-height: 1.45;
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-shell__wrap {
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    .flute-ui-page-header__description {
+        color: var(--ui-color-text-muted);
+    }
+}
+
+.flute-ui-page [data-flute-component='home-feed'] {
+    position: relative;
+    z-index: 1;
+}
+
+.flute-ui-page [data-flute-component='home-feed'] .flute-feed {
+    max-width: none;
+}
+
+@media (max-width: 640px) {
+    .flute-shell__wrap .flute-ui-page > .flute-hero {
+        padding-top: 20px;
+    }
+
+    .flute-attn__row {
+        gap: 10px;
+        padding: 11px 12px;
+    }
+
+    .flute-qc {
+        gap: 11px;
+        padding: 11px 12px;
+    }
+
+    .flute-feed__row {
+        padding: 6px 12px;
+    }
+
+    .flute-tutorials__grid {
+        grid-auto-flow: column;
+        grid-auto-columns: 78%;
+        grid-template-columns: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .flute-tutorials__card {
+        scroll-snap-align: start;
+    }
+}
+
+.flute-hsrv {
+    &__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--ui-color-text);
+    }
+
+    &__all {
+        font-size: 12px;
+        color: var(--ui-color-text-muted);
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            color: var(--ui-color-text);
+        }
+    }
+
+    &__list {
+        border-radius: var(--fui-radius);
+        overflow: hidden;
+        background: var(--ui-color-surface);
+        padding: 4px 0;
+    }
+
+    &__summary {
+        padding: 6px 16px 4px;
+        font-size: 11.5px;
+        color: var(--ui-color-text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 6px 16px;
+        color: inherit;
+        text-decoration: none;
+        transition: background var(--dur-1) var(--ease-out);
+
+        &:hover {
+            background: var(--ui-color-panel);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: -2px;
+        }
+    }
+
+    &__dot {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        border-radius: 50%;
+        background: var(--ui-color-text-muted);
+        opacity: 0.5;
+
+        &--on {
+            background: var(--ui-color-positive);
+            opacity: 1;
+        }
+
+        &--off {
+            opacity: 0.3;
+        }
+    }
+
+    &__name {
+        font-size: 12.5px;
+        font-weight: 550;
+        color: var(--ui-color-text);
+        white-space: nowrap;
+    }
+
+    &__meta {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+        color: var(--ui-color-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__players {
+        flex: none;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ui-color-text);
+
+        &--off {
+            color: var(--ui-color-text-muted);
+        }
+    }
+}

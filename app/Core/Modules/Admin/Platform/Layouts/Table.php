@@ -1,117 +1,73 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Cycle\Database\Query\SelectQuery;
 use Cycle\ORM\Select;
-use Flute\Admin\Platform\Action;
 use Flute\Admin\Platform\Commander;
+use Flute\Admin\Platform\Concerns\ConfiguresEmptyState;
+use Flute\Admin\Platform\Concerns\FiltersTableContent;
+use Flute\Admin\Platform\Concerns\ManagesTableCommands;
 use Flute\Admin\Platform\Fields\TD;
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 use Illuminate\Contracts\View\Factory;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Spiral\Pagination\Paginator;
 
-/**
- * Class Table.
- */
 abstract class Table extends Layout
 {
-    use Commander;
+    private const EXPORT_ROW_LIMIT = 50000;
 
-    /**
-     * @var string
-     */
+    use Commander, ManagesTableCommands {
+        ManagesTableCommands::commandBar insteadof Commander;
+    }
+    use ConfiguresEmptyState;
+    use FiltersTableContent;
+
+    /** @var string */
     protected $template = 'admin::partials.layouts.table';
 
-    /**
-     * @var \Flute\Admin\Platform\Repository
-     */
+    /** @var \Flute\Admin\Platform\Repository */
     protected $query;
 
-    protected $searchable = false;
-
-    protected $searchQuery = '';
-
-    protected $searchableColumns = [];
-
     /**
-     * Button commands.
+     * Query result key whose rows become the table rows.
      *
-     * @var array
-     */
-    protected $commandBar = [];
-
-    /**
-     * Bulk actions for selected rows.
-     *
-     * @var array
-     */
-    protected $bulkActions = [];
-
-    /**
-     * Data source.
-     *
-     * The name of the key to fetch it from the query.
-     * The results of which will be elements of the table.
-     *
-     * @var string
+     * @var string|null
      */
     protected $target;
 
-    /**
-     * Table title.
-     *
-     * The string to be displayed on top of the table.
-     *
-     * @var string
-     */
+    /** @var string|null */
     protected $title;
 
-    /**
-     * @var string
-     */
+    /** @var string|null */
     protected $description;
 
+    /** @var positive-int */
     protected $perPage = 15;
 
+    /** @var string|null */
     protected $sortColumn;
 
+    /** @var string|null */
     protected $sortDirection;
 
+    /** @var string|null */
     protected $querySortColumn;
 
+    /** @var bool */
     protected $compact = false;
 
-    /**
-     * Enable export functionality.
-     *
-     * @var bool
-     */
+    /** @var bool */
     protected $exportable = false;
 
-    /**
-     * Export filename.
-     *
-     * @var string
-     */
+    /** @var string */
     protected $exportFilename = 'export';
 
-    protected ?string $emptyIcon = null;
-
-    protected ?string $emptyText = null;
-
-    protected ?string $emptySub = null;
-
-    protected ?Action $emptyAction = null;
-
-    /**
-     * Callback for processing each row before display.
-     *
-     * @var callable|null
-     */
+    /** @var callable|null */
     protected $rowCallback = null;
 
     /**
@@ -125,7 +81,7 @@ abstract class Table extends Layout
     {
         return [
             'type' => 'table',
-            'columns' => min(count($this->columns()), 6),
+            'columns' => min(iterator_count($this->columns()), 6),
             'rows' => 5,
             'title' => $this->title,
             'searchable' => $this->searchable,
@@ -143,13 +99,12 @@ abstract class Table extends Layout
             return;
         }
 
-        $tableId = $this->target ?? 'default';
+        $tableId = $this->getTarget();
 
         $allColumns = collect($this->columns());
 
         $columns = $allColumns->filter(static fn(TD $column) => $column->isVisible());
 
-        // Mark columns that should be hidden by user preference
         $columns->each(static function (TD $column) use ($tableId) {
             if ($column->isHiddenByUserPreference($tableId)) {
                 $column->setAttribute('hidden', true);
@@ -160,32 +115,9 @@ abstract class Table extends Layout
 
         $total = collect($this->total())->filter(static fn(TD $column) => $column->isVisible());
 
-        $content = $repository->getContent($this->target);
+        $content = $repository->getContent($tableId);
 
-        $requestSort = request()->input('sort', '');
-
-        if (empty($requestSort)) {
-            $defaultSortColumn = $columns->first(static fn(TD $column) => $column->getAttribute('defaultSort', false));
-            if ($defaultSortColumn) {
-                $this->sortColumn = $defaultSortColumn->getName();
-                $this->querySortColumn = $defaultSortColumn->getAttribute('sortField', $this->sortColumn);
-                $this->sortDirection = $defaultSortColumn->getAttribute('defaultSortDirection', 'asc');
-            } else {
-                $this->sortColumn = '';
-                $this->querySortColumn = '';
-                $this->sortDirection = 'asc';
-            }
-        } else {
-            $candidateColumn = ltrim($requestSort, '-');
-            $allowedColumns = $columns
-                ->map(static fn(TD $column) => $column->getName())
-                ->filter()
-                ->toArray();
-            $this->sortColumn = in_array($candidateColumn, $allowedColumns, true) ? $candidateColumn : '';
-            $sortColumn = $columns->first(fn(TD $column) => $column->getName() === $this->sortColumn);
-            $this->querySortColumn = $sortColumn?->getAttribute('sortField', $this->sortColumn) ?? $this->sortColumn;
-            $this->sortDirection = str_starts_with($requestSort, '-') ? 'desc' : 'asc';
-        }
+        $this->resolveSort($columns);
 
         if ($this->isSearchable() && $this->searchQuery) {
             $content = $this->applySearch($content);
@@ -199,10 +131,12 @@ abstract class Table extends Layout
         $currentPage = $repository->has('currentPage') ? $repository->get('currentPage') : $this->getCurrentPage();
 
         if ($content instanceof Select || $content instanceof SelectQuery) {
-            $runQuery = function ($query) use ($perPage, $currentPage) {
-                $paginator = new Paginator($perPage);
-                $paginator = $paginator->withPage($currentPage);
-                $paginator = $paginator->paginate($query);
+            $runQuery = static function (Select|SelectQuery $query) use ($perPage, $currentPage) {
+                $paginator = (new Paginator($perPage))
+                    ->withPage($currentPage)
+                    ->withCount($query->count());
+                $query->limit($paginator->getLimit());
+                $query->offset($paginator->getOffset());
 
                 return [
                     collect($query->fetchAll()),
@@ -226,10 +160,9 @@ abstract class Table extends Layout
                     'target' => $this->target,
                 ]);
 
-                // Rebuild content without sort
                 $this->sortColumn = '';
                 $this->querySortColumn = '';
-                $content = $repository->getContent($this->target);
+                $content = $repository->getContent($tableId);
                 if ($this->isSearchable() && $this->searchQuery) {
                     $content = $this->applySearch($content);
                 }
@@ -242,17 +175,7 @@ abstract class Table extends Layout
             $rows = $collection->slice(( $currentPage - 1 ) * $perPage, $perPage)->values();
         }
 
-        if ($this->dataCallback !== null) {
-            $rows = call_user_func($this->dataCallback, $rows, $content);
-
-            if (!$rows instanceof Collection) {
-                $rows = collect($rows);
-            }
-        }
-
-        if ($this->rowCallback !== null && $rows->isNotEmpty()) {
-            $rows = $rows->map(fn($row) => call_user_func($this->rowCallback, $row));
-        }
+        $rows = $this->applyRowCallbacks($rows, $content);
 
         return view($this->template, [
             'tableId' => $tableId,
@@ -287,53 +210,10 @@ abstract class Table extends Layout
         ]);
     }
 
-    public function commands($commands): self
-    {
-        $this->commandBar = Arr::wrap($commands);
-
-        return $this;
-    }
-
-    public function bulkActions($actions): self
-    {
-        $this->bulkActions = Arr::wrap($actions);
-
-        return $this;
-    }
-
-    public function searchable(?array $columns = null): self
-    {
-        if ($columns) {
-            $this->searchableColumns = $columns;
-        }
-
-        $this->searchQuery = request()->input('table-search', '');
-        $this->searchable = true;
-
-        return $this;
-    }
-
-    public function isSearchable(): bool
-    {
-        return $this->searchable;
-    }
-
-    /**
-     * Setting columns, by which search is allowed.
-     *
-     * @return $this
-     */
-    public function setSearchableColumns(array $columns): self
-    {
-        $this->searchableColumns = $columns;
-
-        return $this;
-    }
-
     public function perPage(?int $perPage = null): self
     {
         if ($perPage !== null) {
-            $this->perPage = $perPage;
+            $this->perPage = max(1, $perPage);
         }
 
         return $this;
@@ -360,12 +240,6 @@ abstract class Table extends Layout
         return $this;
     }
 
-    /**
-     * Enable export functionality for this table.
-     *
-     * @param bool $exportable Whether export is enabled
-     * @param string $filename The base filename for exports
-     */
     public function exportable(bool $exportable = true, string $filename = 'export'): self
     {
         $this->exportable = $exportable;
@@ -374,38 +248,57 @@ abstract class Table extends Layout
         return $this;
     }
 
-    /**
-     * Get the data source target key.
-     */
     public function getTarget(): string
     {
         return $this->target ?? 'default';
     }
 
-    /**
-     * Check if export is enabled.
-     */
     public function isExportable(): bool
     {
         return $this->exportable;
     }
 
-    /**
-     * Get the export filename.
-     */
+    /** The table's sort from `?sort=` (only a visible column), else the column marked defaultSort. */
+    protected function resolveSort(Collection $columns): void
+    {
+        $requestSort = request()->input('sort', '');
+
+        if (empty($requestSort) || !is_string($requestSort)) {
+            $defaultSortColumn = $columns->first(static fn(TD $column) => $column->getAttribute('defaultSort', false));
+            if ($defaultSortColumn) {
+                $this->sortColumn = $defaultSortColumn->getName();
+                $this->querySortColumn = $defaultSortColumn->getAttribute('sortField', $this->sortColumn);
+                $this->sortDirection = $defaultSortColumn->getAttribute('defaultSortDirection', 'asc');
+            } else {
+                $this->sortColumn = '';
+                $this->querySortColumn = '';
+                $this->sortDirection = 'asc';
+            }
+        } else {
+            $candidateColumn = ltrim($requestSort, '-');
+            $allowedColumns = $columns
+                ->map(static fn(TD $column) => $column->getName())
+                ->filter()
+                ->toArray();
+            $this->sortColumn = in_array($candidateColumn, $allowedColumns, true) ? $candidateColumn : '';
+            $sortColumn = $columns->first(fn(TD $column) => $column->getName() === $this->sortColumn);
+            $this->querySortColumn = $sortColumn?->getAttribute('sortField', $this->sortColumn) ?? $this->sortColumn;
+            $this->sortDirection = str_starts_with($requestSort, '-') ? 'desc' : 'asc';
+        }
+    }
+
     public function getExportFilename(): string
     {
         return $this->exportFilename;
     }
 
-    /**
-     * Get all exportable data (without pagination) for export.
-     */
     public function getExportData(Repository $repository): array
     {
-        $content = $repository->getContent($this->target);
+        $content = $repository->getContent($this->getTarget());
         $allColumns = collect($this->columns());
         $columns = $allColumns->filter(static fn(TD $column) => $column->isVisible());
+
+        $this->resolveSort($columns);
 
         if ($this->searchQuery) {
             $content = $this->applySearch($content);
@@ -415,23 +308,14 @@ abstract class Table extends Layout
             $content = $this->applySort($content);
         }
 
-        if ($content instanceof \Cycle\ORM\Select || $content instanceof \Cycle\Database\Query\SelectQuery) {
-            $rows = collect($content->fetchAll());
+        if ($content instanceof Select || $content instanceof SelectQuery) {
+            // The file is built in memory: a cap keeps one export from taking the worker down.
+            $rows = collect($content->limit(self::EXPORT_ROW_LIMIT)->fetchAll());
         } else {
             $rows = $this->getCollectionFromContent($content);
         }
 
-        if ($this->dataCallback !== null) {
-            $rows = call_user_func($this->dataCallback, $rows, $content);
-
-            if (!$rows instanceof \Illuminate\Support\Collection) {
-                $rows = collect($rows);
-            }
-        }
-
-        if ($this->rowCallback !== null && $rows->isNotEmpty()) {
-            $rows = $rows->map(fn($row) => call_user_func($this->rowCallback, $row));
-        }
+        $rows = $this->applyRowCallbacks($rows, $content);
 
         return [
             'rows' => $rows,
@@ -453,111 +337,54 @@ abstract class Table extends Layout
         return $this;
     }
 
-    public function empty(string $icon, string $text, string $sub = ''): self
+    /**
+     * @param Collection<array-key, mixed> $rows
+     * @return Collection<array-key, mixed>
+     */
+    private function applyRowCallbacks(Collection $rows, mixed $content): Collection
     {
-        $this->emptyIcon = $icon;
-        $this->emptyText = $text;
-        $this->emptySub = $sub;
+        if ($this->dataCallback !== null) {
+            $rows = call_user_func($this->dataCallback, $rows, $content);
 
-        return $this;
-    }
-
-    public function emptyButton(Action $action): self
-    {
-        $this->emptyAction = $action;
-
-        return $this;
-    }
-
-    protected function commandBar(): array
-    {
-        return $this->commandBar;
-    }
-
-    protected function buildBulkBar(Repository $repository, string $tableId): array
-    {
-        if (empty($this->bulkActions)) {
-            return [];
+            if (!$rows instanceof Collection) {
+                $rows = collect(is_iterable($rows) ? $rows : []);
+            }
         }
 
-        return collect($this->bulkActions)->map(function ($action) use ($tableId) {
-            if ($action instanceof Action) {
-                $selector =
-                    '#bulk-actions-'
-                    . $tableId
-                    . ', table#'
-                    . $tableId
-                    . ' .row-selector input, table#'
-                    . $tableId
-                    . ' .row-selector';
-                $action->set('hx-include', $selector);
-            }
+        if ($this->rowCallback !== null && $rows->isNotEmpty()) {
+            $rows = $rows->map(fn($row) => call_user_func($this->rowCallback, $row));
+        }
 
-            return $action->build($this->query);
-        })->filter()->all();
+        return $rows;
     }
 
+    /** @return int */
     protected function getCurrentPage()
     {
         return max(1, (int) request()->input('page', 1));
     }
 
-    protected function iconNotFound(): string
-    {
-        return $this->emptyIcon ?? 'ph.regular.smiley-x-eyes';
-    }
-
-    protected function textNotFound(): string
-    {
-        return $this->emptyText ?? __('def.no_results_found');
-    }
-
-    protected function subNotFound(): string
-    {
-        return $this->emptySub ?? __('def.import_or_create');
-    }
-
-    protected function buttonNotFound(): ?Action
-    {
-        return $this->emptyAction;
-    }
-
-    /**
-     * Usage for compact display of table rows.
-     */
     protected function isCompact(): bool
     {
         return $this->compact;
     }
 
-    /**
-     * Usage for borders on all sides of the table and cells.
-     */
     protected function bordered(): bool
     {
         return false;
     }
 
-    /**
-     * Enable a hover state on table rows.
-     */
     protected function hoverable(): bool
     {
         return false;
     }
 
-    /**
-     * The number of links to display on each side of the current page link.
-     */
     protected function onEachSide(): int
     {
         return 3;
     }
 
-    /**
-     * @param \Illuminate\Support\Collection|\Spiral\Pagination\Paginator $rows
-     */
-    protected function hasHeader(Collection $columns, $rows): bool
+    protected function hasHeader(Collection $columns, Collection $rows): bool
     {
         if ($columns->count() < 2) {
             return false;
@@ -567,160 +394,12 @@ abstract class Table extends Layout
     }
 
     /**
-     * @return array
+     * @return iterable<TD>
      */
     abstract protected function columns(): iterable;
 
     protected function total(): array
     {
         return [];
-    }
-
-    /**
-     * Applies search to the content based on its type.
-     *
-     * @param mixed $content
-     * @return mixed
-     */
-    protected function applySearch($content)
-    {
-        if (!$this->searchQuery) {
-            return $content;
-        }
-
-        $columns = $this->getSearchableColumns();
-
-        if ($content instanceof Select || $content instanceof SelectQuery) {
-            return $this->applySearchToSelect($content, $columns);
-        }
-
-        if ($content instanceof Repository) {
-            $collection = collect($content->toArray());
-        } elseif (is_array($content)) {
-            $collection = collect($content);
-        } elseif ($content instanceof Collection) {
-            $collection = $content;
-        } else {
-            // unknown content type, return as is
-            return $content;
-        }
-
-        return $this->applySearchToCollection($collection, $columns);
-    }
-
-    /**
-     * Gets searchable columns.
-     */
-    protected function getSearchableColumns(): array
-    {
-        if ($this->searchableColumns) {
-            return $this->searchableColumns;
-        }
-
-        return collect($this->columns())
-            ->filter(static fn(TD $TD) => $TD->isSearchable())
-            ->flatMap(static function (TD $TD) {
-                $searchFields = $TD->getAttribute('searchFields', []);
-
-                return !empty($searchFields) && is_array($searchFields) ? $searchFields : [$TD->getName()];
-            })
-            ->filter()
-            ->toArray();
-    }
-
-    /**
-     * Applies search to a Select instance.
-     */
-    protected function applySearchToSelect(Select|SelectQuery $select, array $columns): Select|SelectQuery
-    {
-        $searchQuery = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $this->searchQuery);
-
-        $select->andWhere(static function ($query) use ($columns, $searchQuery) {
-            foreach ($columns as $column) {
-                $query->orWhere($column, 'LIKE', '%' . $searchQuery . '%');
-            }
-        });
-
-        return $select;
-    }
-
-    /**
-     * Applies search to a Collection.
-     */
-    protected function applySearchToCollection(Collection $collection, array $columns): Collection
-    {
-        $searchQuery = $this->searchQuery;
-
-        return $collection->filter(static function ($item) use ($columns, $searchQuery) {
-            foreach ($columns as $column) {
-                $value = data_get($item, $column);
-
-                if (is_scalar($value) && stripos((string) $value, $searchQuery) !== false) {
-                    return true;
-                }
-            }
-
-            return false;
-        });
-    }
-
-    /**
-     * Converts content to a Collection.
-     *
-     * @param mixed $content
-     */
-    protected function getCollectionFromContent($content): Collection
-    {
-        if (is_array($content)) {
-            return collect($content);
-        }
-
-        if ($content instanceof Repository) {
-            return collect($content->toArray());
-        }
-
-        if ($content instanceof Collection) {
-            return $content;
-        }
-
-        // if the content type is not supported, return an empty collection
-        return collect();
-    }
-
-    /**
-     * Applies sorting to the content based on its type.
-     *
-     * @param mixed $content
-     * @return mixed
-     */
-    protected function applySort($content)
-    {
-        if (!$this->sortColumn) {
-            return $content;
-        }
-
-        if ($content instanceof Select || $content instanceof SelectQuery) {
-            return $this->applySortToSelect($content);
-        }
-
-        return $this->applySortToCollection($this->getCollectionFromContent($content));
-    }
-
-    /**
-     * Applies sorting to a Select query.
-     */
-    protected function applySortToSelect(Select|SelectQuery $select): Select|SelectQuery
-    {
-        $direction = $this->sortDirection === 'desc' ? 'DESC' : 'ASC';
-
-        return $select->orderBy($this->querySortColumn ?: $this->sortColumn, $direction);
-    }
-
-    /**
-     * Applies sorting to a Collection.
-     */
-    protected function applySortToCollection(Collection $collection): Collection
-    {
-        return $collection->sortBy($this->sortColumn, SORT_REGULAR, $this->sortDirection === 'desc');
     }
 }

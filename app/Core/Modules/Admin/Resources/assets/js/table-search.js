@@ -1,4 +1,11 @@
+// @ts-check
+
 (() => {
+    const globals = window;
+
+    /**
+     * @param {string} value
+     */
     const updateUrl = (value) => {
         try {
             const url = new URL(window.location.href);
@@ -21,9 +28,15 @@
         }
     };
 
+    /**
+     * @param {Document|Element|EventTarget|null} root
+     */
     const bind = (root) => {
-        const scope = root && root.querySelectorAll ? root : document;
+        const scope = root && 'querySelectorAll' in root
+            ? /** @type {Document|Element} */ (root)
+            : document;
         scope.querySelectorAll('input[name="table-search"]').forEach((input) => {
+            if (!(input instanceof HTMLInputElement)) return;
             if (input.dataset.tableSearchBound === '1') return;
             input.dataset.tableSearchBound = '1';
 
@@ -44,14 +57,14 @@
         bind(document);
     }
 
-    if (typeof window.htmx !== 'undefined') {
-        window.htmx.on('htmx:afterSwap', (evt) => {
+    if (typeof globals.htmx !== 'undefined') {
+        globals.htmx.on('htmx:afterSwap', (evt) => {
             try {
-                bind(evt.detail && evt.detail.target ? evt.detail.target : evt.target);
+                const customEvent = /** @type {CustomEvent<{ target?: EventTarget|null }>} */ (evt);
+                bind(customEvent.detail && customEvent.detail.target ? customEvent.detail.target : evt.target);
             } catch (_) {
                 // ignore
             }
         });
     }
 })();
-

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Packages\Dashboard;
 
 use Flute\Admin\Support\AbstractAdminPackage;
@@ -27,17 +29,5 @@ class DashboardPackage extends AbstractAdminPackage
     public function getPriority(): int
     {
         return 1;
-    }
-
-    public function getMenuItems(): array
-    {
-        return [
-            [
-                'key' => 'dashboard',
-                'title' => __('admin-dashboard.labels.home'),
-                'icon' => 'ph.regular.house',
-                'url' => url('/admin'),
-            ],
-        ];
     }
 }

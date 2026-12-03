@@ -27,7 +27,7 @@
     $progressValue = is_null($progress) ? null : max(0, min(100, (int) $progress));
 @endphp
 
-<article {{ $attributes->merge(['class' => 'metric' . ($size ? ' metric--' . $size : '') . ($color ? ' metric--' . $color : '')]) }}>
+<article {{ $attributes->merge(['class' => 'card card--default metric' . ($size ? ' metric--' . $size : '') . ($color ? ' metric--' . $color : '')]) }}>
     @if ($icon || $label)
         <header class="metric__header">
             @if ($icon)
@@ -60,9 +60,9 @@
                     'metric__trend--down' => $finalTrendDirection === 'down',
                 ])>
                     @if ($finalTrendDirection === 'down')
-                        <x-icon class="metric__trend-icon" path="ph.bold.arrow-down-right-bold" />
+                        <x-icon class="metric__trend-icon" path="sl.linear.arrow-right-down" />
                     @else
-                        <x-icon class="metric__trend-icon" path="ph.bold.arrow-up-right-bold" />
+                        <x-icon class="metric__trend-icon" path="sl.linear.arrow-right-up" />
                     @endif
                     <span>{{ $trendText }}</span>
                 </span>
@@ -70,10 +70,7 @@
         </div>
 
         @if (!is_null($progressValue))
-            <div class="metric__progress" role="progressbar" aria-valuenow="{{ $progressValue }}" aria-valuemin="0"
-                aria-valuemax="100">
-                <div class="metric__progress-fill" style="width: {{ $progressValue }}%"></div>
-            </div>
+            <x-progress-bar class="metric__progress" :value="$progressValue" />
         @endif
 
         @if ($hint || $trendLabel)

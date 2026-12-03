@@ -5,12 +5,7 @@ use Cycle\ORM\ORM;
 use Flute\Core\Database\DatabaseConnection;
 use Flute\Core\Database\DatabaseManager;
 
-if (!function_exists("dbal")) {
-    /**
-     * Get the spiral database manager
-     * 
-     * @return \Cycle\Database\DatabaseManager
-     */
+if (!function_exists('dbal')) {
     function dbal(): \Cycle\Database\DatabaseManager
     {
         static $instance = null;
@@ -23,16 +18,13 @@ if (!function_exists("dbal")) {
     }
 }
 
-
-if (!function_exists("db")) {
+if (!function_exists('db')) {
     /**
-     * Get the current database instance
-     * 
-     * @param string $connection
-     * 
-     * @return \Cycle\Database\DatabaseInterface
+     * Cycle's DBAL always hands out the concrete Database (variadic `select()`, `Table` with `select()`).
+     *
+     * @return \Cycle\Database\Database
      */
-    function db(string $connection = "default"): \Cycle\Database\DatabaseInterface
+    function db(string $connection = 'default'): \Cycle\Database\DatabaseInterface
     {
         static $database = null;
 
@@ -44,13 +36,9 @@ if (!function_exists("db")) {
     }
 }
 
-if (!function_exists("orm")) {
+if (!function_exists('orm')) {
     /**
-     * Get the ORM instance. Returns a fully initialized ORM object.
-     * In early bootstrap (installer) DatabaseConnection may not have the
-     * ORM initialized yet, so we guard and initialize lazily.
-     *
-     * @return ORM
+     * Early bootstrap (installer) may not have ORM ready yet — resolve lazily.
      */
     function orm(): ORM
     {
@@ -66,43 +54,56 @@ if (!function_exists("orm")) {
     }
 }
 
-
-if (!function_exists("ormdb")) {
+if (!function_exists('orm_release')) {
     /**
-     * Get the orm database instance
-     * 
-     * @param string|object $entity
-     * 
-     * @return \Cycle\Database\DatabaseInterface
+     * Between units of work in one long process (a scheduled task, a batch, a worker request): the identity map and
+     * the prepared statements a driver keeps per distinct SQL text would otherwise grow without bound.
      */
-    function ormdb($entity): \Cycle\Database\DatabaseInterface
+    function orm_release(): void
+    {
+        orm()->getHeap()->clean();
+
+        foreach (dbal()->getDrivers() as $driver) {
+            if ($driver instanceof \Cycle\Database\Driver\Driver) {
+                $driver->clearCache();
+            }
+        }
+    }
+}
+
+if (!function_exists('ormdb')) {
+    function ormdb(string $entity): \Cycle\Database\DatabaseInterface
     {
         return orm()->getSource($entity)->getDatabase();
     }
 }
 
-
-if (!function_exists("rep")) {
+if (!function_exists('rep')) {
     /**
-     * Get the ORM repository instance
-     *
-     * @param class-string|object $entity
-     * @return \Cycle\ORM\RepositoryInterface
+     * @template T of object
+     * @param class-string<T>|T $entity
+     * @return \Cycle\ORM\Select\Repository<T>
      */
-    function rep($entity): \Cycle\ORM\RepositoryInterface
+    function rep(string|object $entity): \Cycle\ORM\Select\Repository
     {
-        return orm()->getRepository($entity);
+        $repository = orm()->getRepository($entity);
+
+        if (!$repository instanceof \Cycle\ORM\Select\Repository) {
+            throw new LogicException($repository::class . ' does not extend ' . \Cycle\ORM\Select\Repository::class);
+        }
+
+        return $repository;
     }
 }
 
-if (!function_exists("transaction")) {
+if (!function_exists('transaction')) {
     /**
      * Run entity in transaction
-     * 
-     * @param object|array $entites
+     *
+     * @param object|array $entity
      * @param string $operation The operation to be performed (persist, delete).
      * @param bool $cascade
-     * 
+     *
      * @return EntityManager
      * @throws InvalidArgumentException If an unsupported operation is specified.
      */

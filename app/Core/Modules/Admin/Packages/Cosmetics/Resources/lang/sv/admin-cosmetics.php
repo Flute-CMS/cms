@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => 'Kosmetiska paket',
+        'description' => 'Uppsättningar med ramar och effekter från ditt eget repository eller arkiv; du bestämmer priset. Webbplatsens ägare ansvarar för rättigheterna till bilderna. Tryck på "Uppdatera paket" när källan får nya objekt.',
+    ],
+    'types' => [
+        'profile-frames' => 'Profilramar',
+        'frames' => 'Ramar',
+        'effects' => 'Effekter',
+    ],
+    'stats' => [
+        'files' => 'Filer på disk',
+        'seeded' => 'I katalogen',
+    ],
+    'status' => [
+        'installed' => 'Installerat',
+        'not_installed' => 'Inte installerat',
+        'summary' => '%seeded% föremål i katalogen (%files% filer nedladdade)',
+        'summary_new' => 'Inte installerat än',
+    ],
+    'buttons' => [
+        'install' => 'Installera',
+        'sync' => 'Uppdatera paket',
+        'items' => 'Öppna föremål',
+    ],
+    'url' => [
+        'title' => 'Ditt eget paket från en .zip-länk',
+        'submit' => 'Ladda ner och installera',
+        'fields' => [
+            'type' => 'Vad som ingår',
+            'name' => 'Paketnamn',
+            'name_placeholder' => 'Mina ramar',
+            'url' => 'Länk till arkivet',
+            'url_help' => 'En offentlig länk till ett .zip-arkiv med bilder.',
+        ],
+    ],
+    'price' => [
+        'label' => 'Föremålspriser',
+        'keep' => 'Behåll priser',
+        'free' => 'Gratis',
+        'set' => 'Sätt ett pris',
+        'amount' => 'Pris för varje föremål',
+        'invalid' => 'Ange priset som en siffra.',
+        'updated' => 'Priset uppdaterades för %count% föremål.',
+    ],
+    'messages' => [
+        'installed' => 'Paketet uppdaterades: %added% tillagda, %skipped% överhoppade.',
+        'url_required' => 'Ett paketnamn och en URL krävs.',
+        'synced' => 'Paketet uppdaterades: %downloaded% nedladdade, %added% tillagda, %skipped% fanns redan, %failed% misslyckades.',
+        'source_error' => 'Källan kunde inte nås: %error%',
+    ],
+    'source' => [
+        'repo' => 'Git-förråd',
+        'repo_help' => 'https-förråd på GitHub, GitLab eller Gitea/Codeberg. Bilder hämtas från mappen nedan; ett privat förråd kräver en åtkomsttoken.',
+        'branch' => 'Gren',
+        'path' => 'Mapp i förrådet',
+        'save' => 'Spara',
+        'reset' => 'Återställ till standard',
+        'token' => 'Åtkomsttoken (för privata förråd)',
+        'token_help' => 'Lagras krypterat och visas aldrig igen. Lämna tomt för att behålla den nuvarande.',
+        'token_set' => 'Token är inställd',
+        'token_remove' => 'Ta bort token',
+        'hint' => 'Var bilderna kommer från',
+        'invalid_token' => 'Åtkomsttoken innehåller ogiltiga tecken.',
+        'saved' => 'Paketkällan har sparats.',
+        'invalid_repo' => 'Förrådets URL måste vara en offentlig https-länk som https://github.com/owner/repo.',
+        'invalid_ref' => 'Grenen eller mappen innehåller otillåtna tecken.',
+        'unresolvable' => 'Förrådets värddator kan inte slås upp.',
+        'private_address' => 'Förrådets värddator pekar på en privat adress.',
+        'bad_archive' => 'Det nedladdade förrådsarkivet är inte en giltig zip.',
+        'too_large' => 'Förrådsarkivet är för stort.',
+        'download_failed' => 'Nedladdning av förrådet misslyckades: %error%',
+    ],
+];

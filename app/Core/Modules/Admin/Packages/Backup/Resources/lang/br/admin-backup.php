@@ -3,7 +3,7 @@
 return [
     'title' => 'Backups',
     'description' => 'Gerenciar backups de módulos, temas e CMS',
-
+    'summary' => 'Backups: :total, tamanho total :size. Baixe um para mantê-lo fora deste servidor.',
     'table' => [
         'type' => 'Tipo',
         'name' => 'Nome',
@@ -12,25 +12,24 @@ return [
         'date' => 'Criado',
         'actions' => 'Ações',
         'empty' => 'Ainda não há backups',
+        'empty_hint' => 'Faça um antes de atualizar o Flute ou instalar um módulo. A restauração leva um clique.',
     ],
-
     'types' => [
         'module' => 'Módulo',
         'theme' => 'Tema',
         'modules' => 'Todos os Módulos',
         'themes' => 'Todos os Temas',
         'cms' => 'CMS',
-        'full' => 'Backup Completo',
+        'full' => 'Arquivos e banco de dados',
         'vendor' => 'Vendor',
         'composer' => 'Composer',
     ],
-
     'metrics' => [
         'total_backups' => 'Total de Backups',
         'total_size' => 'Tamanho Total',
     ],
-
     'actions' => [
+        'create' => 'Criar um backup',
         'backup_module' => 'Fazer Backup do Módulo',
         'backup_theme' => 'Fazer Backup do Tema',
         'backup_all_modules' => 'Fazer Backup de Todos os Módulos',
@@ -43,25 +42,51 @@ return [
         'refresh' => 'Atualizar',
         'create_backup' => 'Criar Backup',
     ],
-
+    'targets' => [
+        'full' => 'O site inteiro: engine, módulos, temas, configurações, uploads privados e um dump do banco de dados',
+        'cms' => 'Apenas engine e configurações, sem módulos e temas',
+        'modules' => 'Todos os módulos',
+        'themes' => 'Todos os temas',
+        'module' => 'Um módulo',
+        'theme' => 'Um tema',
+    ],
+    'fields' => [
+        'target' => [
+            'label' => 'O que copiar',
+            'help' => 'O backup completo inclui o dump do banco database.sql, que você importa manualmente. Os backups do site e da engine contêm a chave de criptografia e a senha do banco: não entregue o arquivo a ninguém.',
+        ],
+        'module' => [
+            'label' => 'Módulo',
+        ],
+        'theme' => [
+            'label' => 'Tema',
+        ],
+    ],
+    'filters' => [
+        'storage' => 'Armazenamento',
+        'storage_zip' => 'Arquivo ZIP',
+        'storage_dir' => 'Diretório',
+    ],
     'modal' => [
         'backup_module_title' => 'Criar Backup do Módulo',
         'backup_theme_title' => 'Criar Backup do Tema',
         'select_module' => 'Selecionar Módulo',
         'select_theme' => 'Selecionar Tema',
     ],
-
     'confirmations' => [
         'backup_all_modules' => 'Tem certeza de que deseja fazer backup de todos os módulos?',
         'backup_all_themes' => 'Tem certeza de que deseja fazer backup de todos os temas?',
         'backup_cms' => 'Tem certeza de que deseja fazer backup do núcleo do CMS?',
         'backup_full' => 'Tem certeza de que deseja criar um backup completo? Isso pode levar algum tempo.',
         'delete' => 'Tem certeza de que deseja excluir este backup?',
+        'download' => 'Um backup completo ou da engine contém a senha do banco de dados e as chaves do site. Mantenha o arquivo privado.',
         'restore' => 'Tem certeza de que deseja restaurar a partir deste backup? Os arquivos atuais serão substituídos.',
     ],
-
     'messages' => [
         'backup_created' => 'Backup criado: :filename',
+        'backup_queued' => 'Backup iniciado. Ele aparecerá na lista em um minuto.',
+        'backup_done' => 'Backup criado.',
+        'restore_queued' => 'Restauração na fila. Ela será executada em segundo plano.',
         'backup_error' => 'Erro ao criar backup: :message',
         'backup_deleted' => 'Backup excluído',
         'delete_error' => 'Erro ao excluir: :message',
@@ -69,8 +94,9 @@ return [
         'list_refreshed' => 'Lista atualizada',
         'restore_success' => 'Backup restaurado com sucesso. Cache limpo.',
         'restore_error' => 'Erro ao restaurar: :message',
+        'nothing_selected' => 'Nada selecionado.',
+        'bulk_deleted' => 'Backups excluídos: :done, ignorados: :skipped.',
     ],
-
     'errors' => [
         'module_not_found' => 'Módulo não encontrado',
         'module_path_not_found' => 'Diretório do módulo não encontrado',
@@ -82,5 +108,6 @@ return [
         'backup_not_found' => 'Backup não encontrado',
         'cannot_determine_destination' => 'Não é possível determinar o destino de restauração',
         'unknown_backup_type' => 'Tipo de backup desconhecido',
+        'restore_swap_failed' => 'Não foi possível trocar a pasta: a versão atual foi mantida no lugar',
     ],
 ];

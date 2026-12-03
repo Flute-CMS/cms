@@ -1,0 +1,248 @@
+name: Release
+
+# From a version tag to what users install: the archives with their checksums,
+# an SBOM, the GitHub release and the Docker image. Started by a pushed tag,
+# called by promote-to-main (a tag pushed with GITHUB_TOKEN starts no
+# workflow), or run by hand to publish an existing tag again.
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish, e.g. v2.0.1.
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        description: Existing tag to publish, e.g. v2.0.1.
+        type: string
+        required: true
+      notes:
+        description: Release notes; the changelog entry of the version when empty.
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # A tag pushed by hand has seen no gate. promote-to-main ran it before
+  # tagging, and a manual run publishes a tag that is already released.
+  gate:
+    name: Gate
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  archives:
+    name: Archives and GitHub release
+    needs: gate
+    # Not the default success(): it is false when the gate was skipped.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 20
+    permissions:
+      contents: write
+
+    env:
+      SYFT_VERSION: 1.57.1
+      SYFT_SHA256: bf52519eb57f675d47c07d43213cb6dff6449f3d6d1147ff6701ed91f44eef0c
+
+    steps:
+      - name: Refuse a tag that is not a version
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Not a version tag: $TAG"
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Checkout the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          # Every tag: the notes link to the previous release.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse a tag that disagrees with the code
+        run: |
+          code=$(sed -n "s/.*const VERSION = '\([^']*\)';.*/\1/p" app/Core/App.php)
+          if [ "$code" != "$VERSION" ]; then
+            echo "::error::Tag $TAG is on a commit whose App::VERSION is '$code'."
+            exit 1
+          fi
+          # A host without vendor/ picks the dependency archive by this file.
+          meta=$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' public/meta.json)
+          if [ "$meta" != "$VERSION" ]; then
+            echo "::error::Tag $TAG is on a commit whose public/meta.json says '$meta'."
+            exit 1
+          fi
+
+      # The lowest supported PHP: packages installed here must load on every host.
+      - name: PHP and dependencies
+        uses: ./.github/actions/setup-php
+        with:
+          php-version: '8.2'
+
+      # The names are a contract: bootstrap/vendor-archive.php picks vendor-*.zip
+      # and reads its checksum from <name>.sha256, the Pterodactyl egg picks
+      # *with-vendor*.zip and unpacks it in place, so neither archive has a
+      # top-level directory. `git archive` leaves out what .gitattributes
+      # marks export-ignore. flute-release.json lists what the release owns;
+      # the owner signs the finished archive offline (scripts/release/sign.php):
+      # the engine key never reaches GitHub.
+      - name: Build the archives from the tagged tree
+        env:
+          MIN_FROM: 2.0.0
+        run: |
+          build="$RUNNER_TEMP/build"
+          out="$RUNNER_TEMP/release"
+          mkdir -p "$build" "$out"
+
+          channel=stable
+          if [[ "$VERSION" == *-* ]]; then
+            channel=beta
+          fi
+          git ls-files public/assets > "$RUNNER_TEMP/tracked-assets.txt"
+
+          git archive "$TAG" | tar -x -C "$build"
+          (cd "$build" && composer install --no-dev --prefer-dist --no-progress --no-interaction --optimize-autoloader)
+          php scripts/release/build-manifest.php "$build" "$VERSION" "$channel" "$MIN_FROM" "$RUNNER_TEMP/tracked-assets.txt"
+
+          cd "$build"
+          zip -qr "$out/flute-cms-with-vendor-$TAG.zip" .
+          zip -qr "$out/vendor-$TAG.zip" vendor
+
+      # What a shared-hosting user does first: unpack and open the site. No
+      # database and no dev packages here, so the page must be the wizard.
+      - name: The unpacked archive serves the install wizard
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          unzip -q "$RUNNER_TEMP/release/flute-cms-with-vendor-$TAG.zip" -d "$site"
+          cd "$site"
+          php -S 127.0.0.1:18081 -t public public/index.php > "$RUNNER_TEMP/site.log" 2>&1 &
+          server=$!
+          final=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+            --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:18081/) || {
+            cat "$RUNNER_TEMP/site.log"
+            exit 1
+          }
+          kill "$server"
+          if [ "$final" != http://127.0.0.1:18081/install ]; then
+            echo "::error::A fresh site opened $final, not the install wizard."
+            exit 1
+          fi
+          # Files left out of the archive (export-ignore) must not break the console.
+          php flute list > /dev/null
+          if php flute list --raw | grep -q '^demo:seed'; then
+            echo "::error::The release archive ships demo:seed."
+            exit 1
+          fi
+
+      - name: Checksums and SBOM
+        run: |
+          bash .github/scripts/fetch.sh \
+            "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz" \
+            "$SYFT_SHA256" "$RUNNER_TEMP/syft.tar.gz"
+          tar -xzf "$RUNNER_TEMP/syft.tar.gz" -C "$RUNNER_TEMP" syft
+          "$RUNNER_TEMP/syft" "dir:$RUNNER_TEMP/build" --source-name flute-cms --source-version "$VERSION" \
+            --output "cyclonedx-json=$RUNNER_TEMP/release/flute-cms-$TAG.cdx.json"
+
+          cd "$RUNNER_TEMP/release"
+          for archive in *.zip; do
+            sha256sum "$archive" | awk '{print $1}' > "$archive.sha256"
+          done
+          ls -l
+
+      - name: Release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          notes="$RUNNER_TEMP/release-notes.md"
+          previous=$(git tag --list 'v*' --sort=-version:refname | grep -vxF "$TAG" | head -n 1 || true)
+
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$notes"
+          else
+            awk -v heading="## [$VERSION]" '
+              index($0, heading) == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > "$notes"
+          fi
+          if ! grep -q '[^[:space:]]' "$notes"; then
+            git log "${previous:+$previous..}$TAG" --no-merges --pretty='- %s' -n 50 > "$notes"
+          fi
+
+          cat >> "$notes" <<EOF
+
+          ### Files
+
+          - \`flute-cms-with-vendor-$TAG.zip\`: the site with its dependencies. Unpack it into the site directory and open the site to run the setup wizard.
+          - \`vendor-$TAG.zip\`: the dependencies alone. A site deployed without \`vendor/\` downloads it by itself.
+          - \`*.sha256\`: the SHA-256 of the archive with the same name.
+          - \`*.sig.json\`: the release signature the engine checks before it updates itself (added once the release is signed).
+          - \`flute-cms-$TAG.cdx.json\`: the packages inside the archive (CycloneDX SBOM).
+
+          ### Upgrade
+
+          Back up the site, replace its files with the ones from the archive, then run \`php flute migrate\` and \`php flute cache:clear\`.
+
+          ### Requirements
+
+          PHP 8.2 or newer, MySQL 5.7+ or PostgreSQL 10+, a web server (Apache or Nginx).
+
+          [Documentation](https://docs.flute-cms.com) · [Issues]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues) · [Discord](https://discord.gg/BcBMeVJJsd)
+          EOF
+          if [ -n "$previous" ]; then
+            printf '\n**Full changelog**: %s/%s/compare/%s...%s\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$TAG" >> "$notes"
+          fi
+
+      # A second run for the same tag replaces the files of the release it finds.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" --clobber "$RUNNER_TEMP/release/"*
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+            exit 0
+          fi
+
+          kind=(--latest)
+          if [[ "$TAG" == *-* ]]; then
+            kind=(--prerelease)
+          fi
+          gh release create "$TAG" \
+            --verify-tag \
+            "${kind[@]}" \
+            --title "Flute CMS $VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "$RUNNER_TEMP/release/"*
+
+  image:
+    name: Docker image
+    needs: archives
+    if: ${{ !failure() && !cancelled() }}
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      version: ${{ inputs.tag || github.ref_name }}

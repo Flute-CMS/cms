@@ -10,9 +10,9 @@ use Cycle\Annotated\Annotation\Relation\BelongsTo;
 #[Entity]
 class PageBlockPermission extends ActiveRecord
 {
-    #[Column(type: "primary")]
+    #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: "Permission", nullable: false)]
+    #[BelongsTo(target: 'Permission', nullable: false)]
     public Permission $permission;
 }

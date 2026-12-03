@@ -1,45 +1,173 @@
 <?php
 
 return [
-    // General
     'placeholder' => 'Sök...',
+    'try_different' => 'Prova en annan sökterm',
+    'no_results_for' => 'Inget hittades för ”:query”',
+    'scope_empty' => 'Inget här ännu',
+    'category_other' => 'Övrigt',
+    'hint_nav' => 'Navigera',
+    'hint_open' => 'Öppna',
+    'hint_close' => 'Stäng',
+    'suggestions' => 'Föreslaget',
+    'recent' => 'Senaste',
+    'scopes' => 'Sök i',
+    'scope' => [
+        'players' => 'Spelare: namn, SteamID, e-post',
+        'actions' => 'Åtgärder',
+        'navigation' => 'Skärmar och inställningar',
+        'invoices' => 'Fakturor efter nummer',
+    ],
+    'user_roles' => 'Roller',
+    'invoice_title' => 'Faktura #:id',
+    'meta' => [
+        'status' => 'Status',
+        'balance' => 'Saldo',
+        'last_seen' => 'Senast sedd',
+        'disabled' => 'Inaktiverad',
+        'paid' => 'Betald',
+        'unpaid' => 'Ej betald',
+        'module_active' => 'Aktiv',
+        'module_inactive' => 'Av',
+    ],
+    'category_actions' => 'Åtgärder',
+    'category_navigation' => 'Navigering',
+    'category_players' => 'Spelare',
+    'category_pages' => 'Sidor',
+    'category_servers' => 'Servrar',
+    'category_settings' => 'Inställningar',
+    'category_invoices' => 'Fakturor',
+    'category_roles' => 'Roller',
+    'category_modules' => 'Moduler',
+    'nav' => [
+        'pages' => 'sidregler dokument villkor',
+        'structure' => 'meny sidhuvud sidfot länkar navigering sociala',
+        'announcements' => 'meddelande banner popup rea rensa',
+        'stickers' => 'klistermärken klistermärkespaket reaktioner emoji telegram',
+        'translations' => 'översättning språk texter lokalisering',
+        'players' => 'spelare användare ban saldo konto',
+        'roles' => 'roll behörigheter åtkomst moderator admin personal vip',
+        'servers' => 'server plugin leverans rcon hosting panel token',
+        'inbox' => 'rapporter överklaganden ärenden moderering förfrågningar',
+        'payments' => 'betalningar betalningsvaluta kurs gateway leverantör donera',
+        'sales' => 'betalningar fakturor köp intäkter återbetalning donationer',
+        'promo_codes' => 'rabattkupong bonus påfyllning',
+        'avatar_frames' => 'ramar effekter smeknamn paket',
+        'extensions' => 'modul plugin tema mall marknadsplats tillägg',
+        'settings' => 'namn logotyp adress språk mail smtp captcha registrering',
+        'socials' => 'inloggning logga in auth steam discord telegram google',
+        'studio' => 'studio design utseende tema färger webbplatsredigerare',
+        'bots' => 'bot bottar telegram discord kommandon botfather token',
+        'notifications' => 'avisering e-post utskick mall mail klocka',
+        'diagnostics' => 'fel misslyckande loggar trasig',
+        'scheduler' => 'cron schema bakgrundsuppgifter',
+        'backups' => 'säkerhetskopiering återställning återställ kopia',
+        'update' => 'uppdatering version uppgradera',
+        'journal' => 'journal historik granskning vem ändrade',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'Lägg till en server',
+            'keywords' => 'ny server skapa spel lägg till',
+        ],
+        'server_import' => [
+            'title' => 'Importera servrar från en hostingpanel',
+            'keywords' => 'import panel pterodactyl hosting servrar',
+        ],
+        'gateway_add' => [
+            'title' => 'Anslut en betalningsleverantör',
+            'keywords' => 'betalningsgateway leverantör lägg till pengar donera',
+        ],
+        'balance_give' => [
+            'title' => 'Ge saldo…',
+            'keywords' => 'saldo pengar kredit fylla på lägg till medel',
+        ],
+        'role_assign' => [
+            'title' => 'Tilldela en roll…',
+            'keywords' => 'roll ge bevilja spelare vip admin',
+        ],
+        'player_ban' => [
+            'title' => 'Blockera en spelare…',
+            'keywords' => 'bannlys blockera spelare användare',
+        ],
+        'role_create' => [
+            'title' => 'Skapa en roll',
+            'keywords' => 'ny roll grupp behörigheter',
+        ],
+        'page_create' => [
+            'title' => 'Skapa en sida',
+            'keywords' => 'ny sida webbplats innehåll',
+        ],
+        'announcement_create' => [
+            'title' => 'Skapa ett meddelande',
+            'keywords' => 'meddelande banner notis',
+        ],
+        'promo_create' => [
+            'title' => 'Skapa en rabattkod',
+            'keywords' => 'rabattkod rabatt kupong ny',
+        ],
+        'broadcast' => [
+            'title' => 'Skicka en avisering till alla',
+            'keywords' => 'utskick avisering meddelande',
+        ],
+        'module_install' => [
+            'title' => 'Installera en modul',
+            'keywords' => 'modul tillägg marknadsplats plugin installera',
+        ],
+        'cache_clear' => [
+            'title' => 'Rensa cachen',
+            'keywords' => 'cache rensa töm',
+        ],
+        'login_provider' => [
+            'title' => 'Ställ in inloggning (Steam, Discord…)',
+            'keywords' => 'inloggning steam discord telegram social auth logga in',
+        ],
+        'theme_toggle' => [
+            'title' => 'Växla tema',
+            'keywords' => 'tema mörkt ljust nattläge utseende',
+        ],
+        'theme_dark' => [
+            'title' => 'Mörkt tema',
+            'keywords' => 'tema mörkt natt',
+        ],
+        'theme_light' => [
+            'title' => 'Ljust tema',
+            'keywords' => 'tema ljust dag',
+        ],
+        'ai_open' => [
+            'title' => 'Öppna Flute AI',
+            'keywords' => 'ai assistent chatt hjälpare',
+        ],
+        'site_open' => [
+            'title' => 'Öppna webbplatsen',
+            'keywords' => 'webbplats frontend hem besök',
+        ],
+        'width_toggle' => [
+            'title' => 'Växla innehållsbredd',
+            'keywords' => 'bredd bred behållare smal',
+        ],
+        'motion_toggle' => [
+            'title' => 'Växla reducerad rörelse',
+            'keywords' => 'animationer rörelse prestanda övergångar',
+        ],
+    ],
     'search_input' => 'Sökfält',
     'commands' => 'Kommandon',
     'results' => 'Sökresultat',
-
-    // Quick actions
     'quick_actions' => 'Snabbåtgärder',
     'tip_users' => 'Sök användare',
     'tip_settings' => 'Gå till inställningar',
     'tip_pages' => 'Sök sidor',
     'tip_servers' => 'Sök servrar',
-
-    // Hints
     'hint_navigate' => 'Navigera',
     'hint_select' => 'Välj',
     'hint_commands' => 'Kommandon',
-
-    // Commands
     'available_commands' => 'Tillgängliga kommandon',
     'no_commands' => 'Inga kommandon hittades',
-
-    // Results
     'no_results' => 'Inget hittades',
-    'try_different' => 'Prova en annan sökterm',
-    'category_other' => 'Övrigt',
-
-    // Error states
     'search_error' => 'Sökfel uppstod',
     'try_again' => 'Försök igen',
-
-    // Categories
-    'category_navigation' => 'Navigering',
     'category_users' => 'Användare',
-    'category_pages' => 'Sidor',
-    'category_servers' => 'Servrar',
-    'category_settings' => 'Inställningar',
-
-    // Commands descriptions
     'search_users' => 'Sök användare',
     'settings' => 'Inställningar',
     'help' => 'Hjälp',

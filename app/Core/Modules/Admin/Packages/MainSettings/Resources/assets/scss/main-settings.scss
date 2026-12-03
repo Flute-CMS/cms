@@ -44,115 +44,767 @@
         height: 2rem;
         border-radius: 50%;
         object-fit: cover;
-        line-height: 1;
+        line-height: var(--leading-none);
     }
 
     &__name {
         font-size: var(--small);
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         color: var(--text);
         text-align: center;
     }
 
     &__code {
-        font-size: 0.6875rem;
-        font-weight: 600;
+        font-size: 0.75rem;
+        font-weight: var(--weight-semibold);
         color: var(--text-500);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
     }
 
     &__input:focus-visible + &__content {
-        outline: 2px solid var(--accent);
+        outline: 2px solid var(--ui-color-focus-ring);
         outline-offset: 2px;
     }
 }
 
-.cron-section {
-    background-color: var(--transp-05);
-    margin-bottom: 1rem;
-    border-radius: var(--border1);
-    border: 1px solid var(--transp-1);
-    padding: var(--space-sm) var(--space-md);
+// Key banner and modal hero: an ember mesh over a static gradient (reduced-motion fallback), under a 4.5:1 scrim.
 
-    &__header {
-        margin-bottom: 0.4rem;
+@mixin keybar-light {
+    --keybar-c1: #fff4ec;
+    --keybar-c2: #ffc9a3;
+    --keybar-c3: #fb691e;
+    --keybar-c4: #ffe2cc;
+    --keybar-ink: #1f130c;
+    --keybar-ink-soft: rgba(31, 19, 12, .78);
+    --keybar-scrim: linear-gradient(90deg, rgba(255, 250, 246, .8) 0%, rgba(255, 250, 246, .5) 60%, rgba(255, 250, 246, .15) 100%);
+    --keybar-scrim-v: linear-gradient(180deg, rgba(255, 250, 246, .15) 0%, rgba(255, 250, 246, .82) 100%);
+    --keybar-bg:
+        radial-gradient(120% 160% at 88% 10%, rgba(251, 105, 30, .75) 0%, transparent 55%),
+        radial-gradient(90% 140% at 20% 120%, #ffc9a3 0%, transparent 60%),
+        #fff1e6;
+}
+
+@mixin keybar-dark {
+    --keybar-c1: #140b07;
+    --keybar-c2: #7c2d0e;
+    --keybar-c3: #fb691e;
+    --keybar-c4: #2a1209;
+    --keybar-ink: #fff;
+    --keybar-ink-soft: rgba(255, 255, 255, .8);
+    --keybar-scrim: linear-gradient(90deg, rgba(12, 7, 5, .68) 0%, rgba(12, 7, 5, .42) 60%, rgba(12, 7, 5, .18) 100%);
+    --keybar-scrim-v: linear-gradient(180deg, rgba(12, 7, 5, .12) 0%, rgba(12, 7, 5, .72) 100%);
+    --keybar-bg:
+        radial-gradient(120% 160% at 88% 10%, rgba(251, 105, 30, .55) 0%, transparent 55%),
+        radial-gradient(90% 140% at 20% 120%, #7c2d0e 0%, transparent 60%),
+        #140b07;
+}
+
+// Custom properties only, so the overlay can read the same palette.
+.flute-keybar,
+#flute-admin-overlay { @include keybar-light; }
+
+:root[data-theme='dark'] :is(.flute-keybar, #flute-admin-overlay) { @include keybar-dark; }
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) :is(.flute-keybar, #flute-admin-overlay) { @include keybar-dark; }
+}
+
+// Height comes from --mark-h (set per placement).
+.flute-keymark {
+    display: inline-flex;
+    flex: none;
+
+    img { width: auto; height: var(--mark-h); }
+    &__on-dark { display: none; }
+}
+
+:root[data-theme='dark'] .flute-keymark__on-dark { display: block; }
+:root[data-theme='dark'] .flute-keymark__on-light { display: none; }
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .flute-keymark__on-dark { display: block; }
+    :root:not([data-theme]) .flute-keymark__on-light { display: none; }
+}
+
+// Shared shader stack: static gradient → canvas (fades in) → scrim → content.
+@mixin keybar-stack($shader, $scrim) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--keybar-bg);
+    color: var(--keybar-ink);
+
+    #{$shader} {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        opacity: 0;
+        transition: opacity var(--dur-5) var(--ease-out), transform var(--dur-5) var(--ease-out);
+
+        canvas { display: block; }
+    }
+
+    &.is-live #{$shader} { opacity: 1; }
+
+    #{$scrim} {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+    }
+}
+
+.flute-keybar {
+    @include keybar-stack('.flute-keybar__shader', '.flute-keybar__scrim');
+
+    min-height: 80px;
+    margin-bottom: .5rem;
+    border-radius: var(--fui-radius);
+    clip-path: inset(0 round var(--fui-radius));
+
+    &__shader,
+    &__shader canvas { border-radius: inherit; }
+
+    &[hidden] { display: none; }
+
+    &__scrim { background: var(--keybar-scrim); }
+
+    // Doubled class: `.flute-shell button` resets buttons at (0,1,1).
+    & &__main {
         display: flex;
         align-items: center;
+        gap: 1rem;
+        width: 100%;
+        min-height: inherit;
+        padding: 1rem 3.5rem 1rem 1.25rem;
+        border: 0;
+        border-radius: inherit;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--keybar-ink); }
+    }
+
+    .flute-keymark { --mark-h: 40px; }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        gap: .125rem;
+
+        b { font-size: 1rem; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+        > span { color: var(--keybar-ink-soft); font-size: .875rem; line-height: 1.45; }
+    }
+
+    &__arrow {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+        transition: transform var(--dur-2) var(--ease-out);
+    }
+
+    &:has(.flute-keybar__main:hover) &__shader { transform: scale(1.06); }
+    &:has(.flute-keybar__main:hover) &__arrow { transform: translateX(3px); }
+    &:has(.flute-keybar__main:active) &__main { transform: scale(.995); }
+
+    & &__close {
+        position: absolute;
+        top: .5rem;
+        right: .5rem;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--keybar-ink-soft);
+        cursor: pointer;
+        anchor-name: --flute-keybar-close;
+        transition: color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+
+        &:hover { color: var(--keybar-ink); background: color-mix(in srgb, var(--keybar-ink) 12%, transparent); }
+        &:focus-visible { outline: 2px solid var(--keybar-ink); outline-offset: 0; }
+        svg { width: 16px; height: 16px; fill: currentColor; }
+    }
+
+    // A phone keeps one line: the explanation waits in the window the bar opens.
+    @media (max-width: 640px) {
+        min-height: 0;
+
+        &__scrim { background: var(--keybar-scrim-v); }
+
+        & &__main { padding: .625rem 2.75rem .625rem .875rem; gap: .75rem; }
+        .flute-keymark { --mark-h: 24px; }
+        &__text > span { display: none; }
+        &__text b { font-size: .9375rem; }
+        &__arrow { display: none; }
+        & &__close { top: 50%; translate: 0 -50%; }
+    }
+}
+
+// Confirm before hiding: a popover off the ×; a centred dialog where anchor positioning is unsupported.
+.flute-keypop {
+    --keypop-from: translateY(-4px) scale(var(--pop-scale));
+
+    width: min(300px, calc(100vw - 32px));
+    margin: auto;
+    padding: .875rem 1rem;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-3);
+    color: var(--fui-text);
+    box-shadow: var(--ui-elev-float);
+    font-size: .875rem;
+    line-height: 1.45;
+    opacity: 0;
+    transform: var(--keypop-from);
+    transform-origin: top right;
+    transition:
+        opacity var(--dur-1) var(--ease-exit),
+        transform var(--dur-1) var(--ease-exit),
+        overlay var(--dur-1) allow-discrete,
+        display var(--dur-1) allow-discrete;
+
+    &:popover-open {
+        opacity: 1;
+        transform: none;
+        transition-duration: var(--dur-2);
+        transition-timing-function: var(--ease-out);
+    }
+
+    @starting-style {
+        &:popover-open { opacity: 0; transform: var(--keypop-from); }
+    }
+
+    @supports (position-anchor: --a) {
+        position-anchor: --flute-keybar-close;
+        inset: auto;
+        top: anchor(bottom);
+        right: anchor(right);
+        margin: .5rem 0 0;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: 9px;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px 0 0;
+            background: inherit;
+            transform: rotate(45deg);
+        }
+    }
+
+    &__title { margin: 0; font-weight: 600; }
+    &__text { margin: .125rem 0 0; color: var(--fui-muted); }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: .375rem;
+        margin-top: .75rem;
+    }
+
+    & &__btn {
+        height: 30px;
+        padding: 0 .75rem;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: transparent;
+        color: var(--fui-text);
+        font: inherit;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+        &:hover { background: var(--ui-color-fill-hover); }
+        &:active { transform: scale(var(--press-scale)); }
+        &:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+
+        &.is-primary { background: var(--fui-accent); color: var(--ui-color-accent-contrast); }
+        &.is-primary:hover { background: color-mix(in srgb, var(--fui-accent) 88%, #000); }
+    }
+}
+
+// A screen that already explains the missing key does not repeat it above.
+.flute-shell__wrap:has(
+    [data-platform-key-lock],
+    [data-flute-component='marketplace-no-key'],
+    [data-flute-component='update-no-key'],
+    .flute-aip [data-ai-paywall]:not([hidden])
+) .flute-keybar {
+    display: none;
+}
+
+// The overlay chrome steps aside for the hero: the title stays for screen
+// readers only, the close button floats over the shader.
+#flute-admin-overlay:has(.flute-key--hero) {
+    // The hero bleeds to the panel edge: it needs the body's inset and the panel's radius.
+    --key-pad: var(--ovl-pad);
+    --key-radius: var(--ovl-radius);
+
+    @media (max-width: 640px) {
+        --key-pad: 16px;
+        --key-radius: var(--fui-radius-2xl);
+    }
+
+    @media (min-width: 641px) {
+        .flute-admin-overlay__panel { width: min(480px, calc(100vw - 24px)); }
+    }
+
+    .flute-admin-overlay__header {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 2;
+        padding: .625rem;
+    }
+
+    .flute-admin-overlay__heading {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .flute-admin-overlay__close { color: var(--keybar-ink-soft); }
+    .flute-admin-overlay__close:hover { color: var(--keybar-ink); background: color-mix(in srgb, var(--keybar-ink) 12%, transparent); }
+    .flute-admin-overlay__body { padding-top: 0; }
+}
+
+.flute-key {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: .875rem;
+    line-height: 1.5;
+
+    &__lead { margin: 0; color: var(--fui-muted); }
+
+    &__hero {
+        @include keybar-stack('.flute-key__hero-shader', '.flute-key__hero-scrim');
+
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        margin: 0 calc(-1 * var(--key-pad)) .25rem;
+        padding: 1.5rem var(--key-pad) 1.25rem;
+        // Same radius as the panel that clips it: no seam at the top corners.
+        border-radius: var(--key-radius) var(--key-radius) 0 0;
+    }
+
+    &__hero-scrim { background: var(--keybar-scrim-v); }
+
+    &__hero-top {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        height: 48px;
+
+        .flute-keymark { --mark-h: 48px; }
+    }
+
+    &__tick {
+        position: relative;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border: 1.5px solid var(--keybar-ink);
+        border-radius: 999px;
+        mask: conic-gradient(#000 var(--key-sweep), transparent 0);
+        animation: flute-key-sweep calc(var(--dur-5) * 1.5) var(--ease-in-out) both;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 8.5px;
+            width: 6px;
+            height: 11px;
+            border: solid var(--keybar-ink);
+            border-width: 0 1.5px 1.5px 0;
+            transform: rotate(45deg);
+            animation: flute-key-draw var(--dur-4) var(--ease-out) calc(var(--dur-5) * 1.25) both;
+        }
+    }
+
+    &__hero.is-done &__hero-scrim { animation: flute-key-lift calc(var(--dur-5) * 4) var(--ease-in-out) both; }
+
+    &__meta {
+        margin: -.5rem 0 0;
+        color: var(--keybar-ink-soft);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
     }
 
     &__title {
         margin: 0;
-        font-size: var(--p);
-        color: var(--text);
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -.02em;
+        text-wrap: balance;
     }
 
-    &__command {
-        background-color: var(--background);
-        border-radius: var(--border05);
-        padding: 0.5rem;
-        font-family: monospace;
-        position: relative;
-        border: 1px solid var(--transp-2);
+    &__perks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .375rem 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--keybar-ink-soft);
+        font-weight: 500;
 
-        pre {
-            margin: 0;
-            overflow-x: auto;
-            padding-right: 2rem;
-            white-space: pre-wrap;
-            font-size: var(--small);
-            word-break: break-all;
+        li { display: inline-flex; align-items: center; gap: .375rem; }
+        svg { width: 16px; height: 16px; fill: currentColor; }
+    }
+
+    &__field { display: flex; flex-direction: column; gap: .5rem; }
+
+    &__label { font-weight: 500; }
+
+    &__control {
+        display: flex;
+        align-items: center;
+        gap: .375rem;
+        padding: .375rem .375rem .375rem 1rem;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-fill);
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        transition: outline-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+
+        // The ring is the control's own outline, so it follows the control's radius.
+        &:focus-within { outline-color: var(--ui-color-focus-ring); }
+    }
+
+    &__field:has([data-field-error]:not([hidden])) &__control { outline-color: var(--fui-danger); }
+
+    & &__input {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--fui-text);
+        font-family: var(--ai-font-code, ui-monospace, SFMono-Regular, Menlo, monospace);
+        font-size: 1rem;
+        letter-spacing: .02em;
+
+        &::placeholder { color: var(--fui-muted); font-family: var(--font); letter-spacing: 0; }
+        &:focus, &:focus-visible { outline: none; box-shadow: none; }
+    }
+
+    & &__paste {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        flex: none;
+        height: 36px;
+        padding: 0 .75rem;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-tone-1);
+        color: var(--fui-text);
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-1) var(--ease-out);
+
+        &:hover { background: var(--ui-tone-2); }
+        &:active { transform: scale(var(--press-scale)); }
+        svg { width: 16px; height: 16px; fill: currentColor; }
+    }
+
+    &__hint { margin: 0; color: var(--fui-muted); font-size: .8125rem; }
+
+    &__domain { display: block; }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: .2rem;
+        color: var(--fui-accent);
+        font-weight: 500;
+        text-decoration: none;
+
+        &:hover { text-decoration: underline; }
+        svg { width: 13px; height: 13px; fill: currentColor; }
+    }
+
+    &__checking {
+        display: none;
+        margin: 0;
+        color: var(--fui-muted);
+        font-size: .8125rem;
+    }
+
+    &:has(form[data-flute-submitting]) &__checking { display: block; animation: flute-key-breathe calc(var(--dur-5) * 4) var(--ease-in-out) infinite; }
+    &:has(form[data-flute-submitting]) [data-field-error] { display: none; }
+
+    // Held at the input view's height (script), the hero takes the spare room.
+    &--done &__hero { flex: 1 0 auto; }
+    &--done &__title { margin-top: auto; }
+    &--done &__lead { color: var(--fui-text); font-size: .9375rem; }
+
+    &--done :is(.flute-key__title, .flute-key__meta, .flute-key__lead) { animation: flute-content-in var(--dur-2) var(--ease-out) both; }
+
+    &__done-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+}
+
+@keyframes flute-key-sweep {
+    from { --key-sweep: 0deg; }
+}
+
+@keyframes flute-key-draw {
+    0% { clip-path: inset(calc(100% - 1.5px) 100% 0 0); }
+    40% { clip-path: inset(calc(100% - 1.5px) 0 0 0); }
+    100% { clip-path: inset(0); }
+}
+
+@keyframes flute-key-lift {
+    30% { opacity: .45; }
+}
+
+@keyframes flute-key-breathe {
+    50% { opacity: .55; }
+}
+
+.flute-keyrow {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    padding: 1rem;
+    border-radius: var(--fui-radius);
+    background: var(--ui-tone-1);
+
+    &__body { flex: 1; min-width: 0; }
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0;
+        font-size: .9375rem;
+        font-weight: 600;
+    }
+
+    &__state {
+        padding: .0625rem .5rem;
+        border-radius: 999px;
+        background: var(--ui-color-fill);
+        color: var(--fui-muted);
+        font-size: .75rem;
+        font-weight: 500;
+
+        &.is-on { background: color-mix(in srgb, var(--fui-success) 14%, transparent); color: var(--fui-success); }
+        &.is-warn { background: color-mix(in srgb, var(--fui-warning) 14%, transparent); color: var(--fui-warning); }
+        &.is-bad { background: color-mix(in srgb, var(--fui-danger) 14%, transparent); color: var(--fui-danger); }
+    }
+
+    &__note {
+        margin: 0;
+        padding: .5rem .625rem;
+        border-radius: var(--fui-radius-xs);
+        font-size: .8125rem;
+
+        &.is-warn { background: color-mix(in srgb, var(--fui-warning) 10%, transparent); color: var(--fui-warning); }
+        &.is-bad { background: color-mix(in srgb, var(--fui-danger) 10%, transparent); color: var(--fui-danger); }
+        &:not(.is-warn, .is-bad) { padding-inline: 0; }
+    }
+
+    &__ai {
+        display: grid;
+        gap: .5rem;
+    }
+
+    &__ai-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: .25rem 1rem;
+        font-size: .8125rem;
+
+        span:first-child { font-weight: 500; }
+        span:last-child { color: var(--fui-muted); }
+    }
+
+    &__meter {
+        height: .375rem;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--fui-muted) 18%, transparent);
+        overflow: hidden;
+
+        i {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--fui-accent);
         }
 
-        .copy-button {
-            position: absolute;
-            top: 0.25rem;
-            right: 0.25rem;
-            background-color: var(--transp-1);
-            border-radius: 4px;
-            padding: 0.2rem 0.4rem;
+        &.is-warn i { background: var(--fui-warning); }
+        &.is-bad i { background: var(--fui-danger); }
+    }
+
+    &__ai-hint {
+        color: var(--fui-muted);
+        font-size: .75rem;
+    }
+
+    &__ai-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    &__facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: .5rem 1rem;
+        margin: 0;
+        font-size: .8125rem;
+
+        dt { color: var(--fui-muted); }
+        dd { margin: .125rem 0 0; font-weight: 500; }
+        .is-bad { color: var(--fui-danger); }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .375rem;
+        margin: .125rem 0 0;
+        color: var(--fui-muted);
+        font-size: .8125rem;
+    }
+
+    &__mask { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+
+    &__code {
+        margin: .5rem 0 0;
+        padding: .5rem .625rem;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill);
+        font-family: var(--ui-font-mono);
+        font-size: .8125rem;
+        white-space: pre-wrap;
+        word-break: break-all;
+        user-select: all;
+    }
+
+    &__result {
+        margin: .375rem 0 0;
+        font-size: .8125rem;
+
+        &.is-ok { color: var(--fui-success); }
+        &.is-bad { color: var(--fui-danger); }
+    }
+
+    &__actions { display: flex; flex: none; gap: .5rem; }
+
+    &--stack { flex-direction: column; align-items: stretch; }
+
+    &__main { display: flex; align-items: center; gap: .875rem; }
+
+    &__more {
+        font-size: .8125rem;
+
+        > summary {
+            width: max-content;
+            color: var(--fui-muted);
             cursor: pointer;
-            transition: var(--transition);
 
-            &:hover {
-                background-color: var(--accent);
-                color: var(--accent-900);
-            }
+            &:hover { color: var(--fui-text); }
         }
     }
 
-    &__info {
-        font-size: var(--small);
-        color: var(--text-500);
-        margin-top: 1rem;
-    }
-
-    .input-group {
+    &__keys {
         display: flex;
+        flex-direction: column;
+        gap: .25rem;
+        margin: .625rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__key {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: .5rem;
+        padding: .375rem .625rem;
+        border-radius: var(--fui-radius-xs);
+        background: var(--ui-color-fill);
+    }
 
-        label {
-            margin: 0;
-            white-space: nowrap;
-        }
+    &__role { color: var(--fui-muted); }
 
-        input {
-            flex: 1;
-            padding: 0.3rem 0.5rem;
-            border-radius: 4px;
-            border: 1px solid var(--transp-2);
-            background-color: var(--background);
-            color: var(--text);
-            font-size: var(--small);
+    &__keystate {
+        margin-left: auto;
+        color: var(--fui-muted);
 
-            &:focus {
-                outline: none;
-                border-color: var(--accent);
-            }
-        }
+        &.is-working { color: var(--fui-success); }
+        &.is-resting { color: var(--fui-danger); }
+    }
+
+    &__current {
+        padding: .0625rem .5rem;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--fui-accent) 14%, transparent);
+        color: var(--fui-accent);
+        font-size: .75rem;
+    }
+
+    &__form {
+        display: flex;
+        flex-direction: column;
+        gap: .375rem;
+        margin-top: .75rem;
+    }
+
+    &__form .textarea__field { width: 100%; font-family: var(--ui-font-mono); }
+
+    &__help { margin: 0; color: var(--fui-muted); }
+
+    @media (max-width: 640px) {
+        flex-wrap: wrap;
+
+        &__main { flex-wrap: wrap; }
+
+        &__actions { width: 100%; }
+    }
+}
+
+// Keywords: one comma-separated string shown as chips (settings.js); the look is the picker's.
+.flute-settings-tags {
+    cursor: text;
+
+    // Beats the admin's base text-input look: the box is the picker field around it.
+    @at-root input#{&}__entry {
+        flex: 1;
+        min-width: 7rem;
+        height: calc(var(--ui-control-h) - 10px);
+        padding: 0 calc(var(--ui-control-px) - 8px);
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        color: inherit;
+        font: inherit;
+        outline: none;
     }
 }

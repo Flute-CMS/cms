@@ -2,6 +2,8 @@
 
 return [
     'labels' => [
+        'ioncube_loaded' => 'Načteno',
+        'ioncube_not_loaded' => 'Nenačteno',
         'home' => 'O systému',
         'other' => 'Ostatní',
         'main' => 'Informace o Flute CMS',
@@ -20,6 +22,7 @@ return [
         'operating_system' => 'Operační systém',
         'server_software' => 'Serverový software',
         'database' => 'Databáze',
+        'session_storage' => 'Úložiště relací',
         'server_protocol' => 'Serverový protokol',
         'server_name' => 'Název serveru',
         'server_port' => 'Port serveru',
@@ -62,6 +65,55 @@ return [
         'performance' => [
             'title' => 'Výkon',
         ],
+        'optimization' => [
+            'title' => 'Co opravit',
+        ],
+        'permissions' => [
+            'title' => 'Oprávnění adresářů',
+        ],
+    ],
+    'pulse' => [
+        'disk_free' => ':free volné',
+        'cpu_cores' => 'průměr za 5 min, jader: :cores',
+        'of_limit' => 'z :limit povoleno',
+        'no_limit' => 'Bez omezení',
+        'seconds' => ':count sekunda|:count sekundy|:count sekund',
+        'load_window' => '5m :five · 15m :fifteen',
+        'unavailable' => 'Tento hostitel neposkytuje',
+    ],
+    'advice' => [
+        'directory' => [
+            'title' => 'Do adresáře :path nelze zapisovat',
+        ],
+    ],
+    'extensions' => [
+        'installed' => ':loaded z :total nainstalováno.',
+        'missing' => 'Bez povinných rozšíření nebude web fungovat správně. Požádejte svého poskytovatele hostingu o jejich zapnutí.',
+        'optional_missing' => 'Web funguje i bez níže uvedených; některé funkce jsou pomalejší nebo vypnuté.',
+        'group' => [
+            'required' => 'Povinné',
+            'optional' => 'Volitelné',
+        ],
+        'items' => [
+            'pdo' => 'Přístup k databázi',
+            'pdo_mysql' => 'PDO ovladač pro MySQL',
+            'mbstring' => 'Zpracování řetězců UTF-8',
+            'json' => 'Kódování a parsování JSON',
+            'openssl' => 'Šifrování, HTTPS a podpisy',
+            'curl' => 'HTTP volání externích služeb',
+            'fileinfo' => 'Rozpoznávání typu nahraných souborů',
+            'ctype' => 'Kontroly typů znaků',
+            'tokenizer' => 'Parsování PHP kódu (šablony, cache)',
+            'zip' => 'Archivy: moduly, šablony, zálohy',
+            'gd' => 'Zpracování obrázků a náhledy',
+            'intl' => 'Lokalizace, formáty data a čísel',
+            'simplexml' => 'Parsování XML',
+            'xml' => 'Základní podpora XML',
+            'session' => 'Uživatelské relace',
+            'bcmath' => 'Přesná aritmetika (zůstatek, platby)',
+            'gmp' => 'Matematika s velkými celými čísly',
+            'opcache' => 'Cache bajtkódu PHP, hlavní zrychlení',
+        ],
     ],
     'support' => [
         'github_sponsors' => 'Staňte se sponzorem',
@@ -70,6 +122,55 @@ return [
     ],
     'requirements' => [
         'required_extension' => 'Toto rozšíření je vyžadováno pro správné fungování systému.',
+    ],
+    'permissions' => [
+        'fix_hint' => 'Oprava: chown -R www-data:www-data /path/to/flute/storage && chmod -R g+w /path/to/flute/storage',
+    ],
+    'dirs' => [
+        'hint' => [
+            'storage' => 'Cache, logy a nahrávky. Webový server sem musí mít právo zapisovat.',
+            'logs' => 'Logy aplikace',
+            'cache' => 'Zkompilovaná konfigurace, pomocné soubory a zámek schématu ORM',
+            'views' => 'Zkompilované šablony Blade',
+            'app' => 'Schéma ORM, souborová cache a dočasné soubory',
+            'config' => 'Konfigurační soubory, zapisované při instalaci a ukládání nastavení',
+        ],
+        'missing' => 'Složka neexistuje',
+        'not_writable' => 'Aktuální proces (:user) sem nemůže zapisovat',
+        'not_group_writable' => 'Skupina sem nemůže zapisovat: soubory vytvořené uživatelem :owner nelze měnit uživatelem :user',
+        'world_writable' => 'Zapisovat sem může jakýkoli uživatel na serveru. Nastavte :user jako vlastníka a poté režim na 775',
+    ],
+    'hero' => [
+        'copy_version' => 'Kopírovat',
+        'state' => [
+            'ok' => 'Všechny systémy v pořádku',
+            'warning' => 'Vyžaduje pozornost',
+            'danger' => 'Nutný zásah',
+        ],
+    ],
+    'storage' => [
+        'title' => 'Úložiště cache',
+        'summary' => ':size · souborů: :files · volné místo na disku: :free',
+        'free_disk' => 'Volné místo na disku',
+        'prune' => 'Vyčistit cache',
+        'prune_success' => 'Odstraněno souborů: :files, uvolněno :freed MB',
+        'files' => 'souborů: :count',
+        'empty_item' => 'prázdné',
+        'auto_gc' => 'Automaticky čištěno denně',
+        'items' => [
+            'serve-opcache' => 'Bajtkód FrankenPHP',
+            'app-cache' => 'Cache aplikace',
+            'app-cache-stale' => 'Cache aplikace (zastaralé kopie)',
+            'css-cache' => 'Cache CSS',
+            'css-cache-stale' => 'CSS cache (zastaralé kopie)',
+            'js-cache' => 'JS cache',
+            'js-cache-stale' => 'JS cache (zastaralé kopie)',
+            'blade-views' => 'Zkompilované šablony',
+            'js-bundle' => 'JS balíčky',
+            'css-bundle' => 'CSS balíčky',
+            'img-cache' => 'Cache obrázků',
+            'logs' => 'Logy',
+        ],
     ],
     'report' => [
         'title' => 'Systémová zpráva',
@@ -93,5 +194,32 @@ return [
         'slowest_providers' => 'Nejpomalejší providery',
         'no_data' => 'Zatím nebyla shromážděna žádná data o výkonu',
         'no_data_hint' => 'Statistiky jsou shromažďovány automaticky při návštěvě stránek. Zkontrolujte později.',
+    ],
+    'next' => [
+        'cpu_hint' => 'Průměrné zatížení za 1 min',
+        'table' => [
+            'description' => 'Popis',
+            'requirement' => 'Požadavek',
+            'status' => 'Stav',
+            'empty' => 'Vašim filtrům neodpovídají žádná rozšíření.',
+        ],
+        'status' => [
+            'loaded' => 'Načteno',
+            'missing' => 'Chybí',
+        ],
+        'requirement' => [
+            'required' => 'Vyžadováno',
+            'optional' => 'Volitelné',
+        ],
+        'alert' => [
+            'php_outdated_title' => 'Verze PHP je zastaralá',
+            'php_outdated_text' => 'Flute vyžaduje PHP 8.2 nebo novější. Aktualizujte běhové prostředí PHP, abyste zajistili plnou kompatibilitu a podporu zabezpečení.',
+            'warnings_title' => 'Upozornění ke konfiguraci PHP',
+        ],
+    ],
+    'session_drivers' => [
+        'file' => 'Soubory, bez zamykání',
+        'redis' => 'Redis',
+        'memcached' => 'Memcached',
     ],
 ];

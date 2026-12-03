@@ -1,28 +1,106 @@
-#page-error-container {
-    @extend .flex-center, .gap-4, .flex-row;
+.flute-shell__wrap:has(.flute-admin-error) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    min-height: 0;
+}
 
-    height: 100%;
+.flute-shell__wrap:has(.flute-admin-error) .flute-ui-page,
+.flute-ui-page:has(> .flute-admin-error) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 148px); // topbar + footer approx
+    gap: 0;
+}
+
+.flute-admin-error {
     position: relative;
-    margin-top: 30px;
-    height: calc(100vh - 400px);
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: min(70vh, 560px);
+    padding: 3rem 1.5rem 3.5rem;
+    text-align: center;
+    overflow: hidden;
+    isolation: isolate;
 
-    @include media(mobile) {
-        flex-direction: column;
-    }
-
-    >div:not(.not-found-image) {
-        align-items: center;
-        justify-content: center;
+    &__state {
+        position: relative;
+        z-index: 2;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 26rem;
+        width: 100%;
+        gap: .7rem;
+        padding: 0;
+        margin: 0 auto;
     }
 
-    h1 {
-        font-size: calc(var(--h1) * var(--font-scale));
+    &__code {
+        margin: .2rem 0 0;
+        font-size: clamp(2.75rem, 7vw, 3.75rem);
+        font-weight: 650;
+        letter-spacing: -0.045em;
+        line-height: 1;
+        color: var(--ui-color-text);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
     }
 
-    .not-found-image {
-        position: relative;
-        width: 250px;
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        margin-top: .95rem;
+        width: 100%;
     }
+
+    .flute-empty-state__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.65rem;
+        opacity: .55;
+        color: var(--ui-color-text-muted);
+
+        svg {
+            width: 1.65rem;
+            height: 1.65rem;
+        }
+    }
+
+    .flute-empty-state__title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--ui-color-text);
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    .flute-empty-state__desc {
+        margin: 0;
+        font-size: .9rem;
+        line-height: 1.55;
+        color: var(--ui-color-text-muted);
+        text-align: center;
+        text-wrap: pretty;
+        max-width: 22rem;
+    }
+}
+
+#page-error-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: min(70vh, 560px);
+    padding: 2.5rem 1.25rem 3rem;
+    text-align: center;
 }

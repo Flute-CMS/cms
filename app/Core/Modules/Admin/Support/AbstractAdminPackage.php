@@ -1,20 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Support;
 
 use Flute\Admin\Contracts\AdminPackageInterface;
 use InvalidArgumentException;
 use ReflectionClass;
 
-/**
- * Class AbstractAdminPackage
- *
- * Provides a base implementation for admin packages.
- */
 abstract class AbstractAdminPackage implements AdminPackageInterface
 {
     /**
-     * Already flushed locales in current request to avoid repeated cache deletion.
      * @var array<string,bool>
      */
     public static array $flushedLocales = [];
@@ -61,22 +57,13 @@ abstract class AbstractAdminPackage implements AdminPackageInterface
     {
     }
 
-    /**
-     * Returns the priority of the admin package.
-     *
-     * The priority defines the order in which the admin packages are loaded and
-     * executed. Lower numbers indicate a higher priority.
-     */
+    /** Lower numbers load first. */
     public function getPriority(): int
     {
         return 100;
     }
 
     /**
-     * Load routes from a specified file.
-     *
-     * This method allows the package to load its routes from a given PHP file.
-     *
      * @param string $file The path to the routes file relative to the package's base path.
      *
      * @throws InvalidArgumentException If the file does not exist.
@@ -85,20 +72,18 @@ abstract class AbstractAdminPackage implements AdminPackageInterface
     {
         $fullPath = $this->getBasePath() . DIRECTORY_SEPARATOR . $file;
 
-        if (!file_exists($fullPath) || !is_readable($fullPath)) {
-            throw new InvalidArgumentException("Routes file does not exist: {$fullPath}");
-        }
-
         $router = router();
+        // @mago-expect lint:prefer-static-closure — included routes inherit the package instance.
+        $router->reuseRouteRegistration($fullPath, function () use ($fullPath, $router): void {
+            if (!is_readable($fullPath) || !is_file($fullPath)) {
+                throw new InvalidArgumentException("Routes file does not exist: {$fullPath}");
+            }
 
-        require $fullPath;
+            require $fullPath;
+        });
     }
 
     /**
-     * Load an array of routes.
-     *
-     * This method allows the package to define its routes programmatically.
-     *
      * @param array $routes An array of routes to be loaded.
      */
     public function loadRoutes(array $routes): void
@@ -109,13 +94,8 @@ abstract class AbstractAdminPackage implements AdminPackageInterface
     }
 
     /**
-     * Load views from the package's view directory.
-     *
-     * This method registers the package's view namespace with the templating engine.
-     *
      * @param string $viewDirectory The directory where the package's views are located relative to the base path.
      * @param string $namespace The namespace to assign to the views.
-     *
      */
     public function loadViews(string $viewDirectory, string $namespace): void
     {
@@ -139,10 +119,6 @@ abstract class AbstractAdminPackage implements AdminPackageInterface
     }
 
     /**
-     * Load translations from the package's lang directory.
-     *
-     * This method registers the package's translation files with the localization system.
-     *
      * @param string $langDirectory The directory where the package's language files are located relative to the base path.
      *
      * @throws InvalidArgumentException If the language directory does not exist.
@@ -173,17 +149,15 @@ abstract class AbstractAdminPackage implements AdminPackageInterface
         template()->getTemplateAssets()->addScssFile($fullPath, 'admin');
     }
 
-    /**
-     * Get the base path of the package.
-     *
-     * This method determines the base directory of the package using reflection based on the class's file location.
-     *
-     * @return string The base path of the package.
-     */
     public function getBasePath(): string
     {
         $reflection = new ReflectionClass($this);
 
-        return dirname($reflection->getFileName());
+        $file = $reflection->getFileName();
+        if ($file === false) {
+            throw new \LogicException(static::class . ' has no source file');
+        }
+
+        return dirname($file);
     }
 }

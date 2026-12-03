@@ -1,4 +1,4 @@
-﻿.md-content {
+.md-content {
 	line-height: 1.55;
 	color: var(--text-100);
 	font-size: var(--p-small);
@@ -114,10 +114,10 @@ li input[type="checkbox"] {
 		text-decoration: underline;
 	}
 	blockquote {
-		border-left: 1px solid var(--transp-2);
+		background: var(--transp-1);
+		border-radius: var(--radius-sm);
 		margin: 0.6rem 0;
-		padding: 0.25rem 0.6rem;
-		padding-left: 0.8rem;
+		padding: 0.4rem 0.8rem;
 		color: var(--text-300);
 	}
 
@@ -129,7 +129,7 @@ li input[type="checkbox"] {
 	}
 
 	strong {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text);
 	}
 	em {
@@ -175,7 +175,7 @@ li input[type="checkbox"] {
 	}
 	thead th {
 		color: var(--text-300);
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		border-bottom: 1px solid var(--transp-2);
 	}
 	th,
@@ -231,7 +231,7 @@ dl {
 		margin: 0.5rem 0;
 	}
 	dt {
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-200);
 	}
 	dd {
@@ -248,7 +248,7 @@ details {
 	details > summary {
 		cursor: pointer;
 		list-style: none;
-		font-weight: 600;
+		font-weight: var(--weight-semibold);
 		color: var(--text-200);
 	}
 	details > summary::-webkit-details-marker {

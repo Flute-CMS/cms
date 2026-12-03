@@ -1,0 +1,23 @@
+{
+    "note": "Test vectors for the release contract. The key is derived from a public test seed: never trust it.",
+    "manifest_json": "{\n  \"version\": \"2.0.1\",\n  \"format\": 1,\n  \"channel\": \"stable\",\n  \"min_from\": \"2.0.0\",\n  \"php\": \">=8.2 <8.6\",\n  \"extensions\": [\"sodium\", \"ctype\"],\n  \"owned\": {\"trees\": [\"public/assets\"], \"dirs\": [\"app/Core\"], \"files\": [], \"seed_if_absent\": [], \"data\": []},\n  \"files\": {\n    \"public/assets/a&b<c>.css\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n    \"app/Core/Б.php\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n    \"app/Core/A.php\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n  },\n  \"migrations\": [],\n  \"extra\": {\"z\": {}, \"a\": [], \"text\": \"Привет / <>& \u2028 end\", \"n\": -7, \"nested\": {\"b\": 1, \"a\": {\"d\": true, \"c\": null}}}\n}",
+    "canonical_manifest": "{\"channel\":\"stable\",\"extensions\":[\"sodium\",\"ctype\"],\"extra\":{\"a\":[],\"n\":-7,\"nested\":{\"a\":{\"c\":null,\"d\":true},\"b\":1},\"text\":\"Привет / <>& \\u2028 end\",\"z\":{}},\"files\":{\"app/Core/A.php\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"app/Core/Б.php\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"public/assets/a&b<c>.css\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"},\"format\":1,\"migrations\":[],\"min_from\":\"2.0.0\",\"owned\":{\"data\":[],\"dirs\":[\"app/Core\"],\"files\":[],\"seed_if_absent\":[],\"trees\":[\"public/assets\"]},\"php\":\">=8.2 <8.6\",\"version\":\"2.0.1\"}",
+    "manifest_sha256": "10a88732ed5e82cbf98a0912a6cb71cfa340f30d7a5bca81eaf595d358355d39",
+    "signing": {
+        "seed_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+        "public_key": "GX9rI+FshTLGq8g4+s1ep4m+DHaykgM0A5v6iz02jWE=",
+        "slug": "flute-core",
+        "version": "2.0.1",
+        "channel": "stable",
+        "archive_sha256": "24ee5d3a6a87a986c487eea2f7a7c535c421269db4c9420d45f7172644bf1406",
+        "size": 26,
+        "canonical_string": "flute-sig-v2\nflute-core\n2.0.1\nstable\n24ee5d3a6a87a986c487eea2f7a7c535c421269db4c9420d45f7172644bf1406\n26\n10a88732ed5e82cbf98a0912a6cb71cfa340f30d7a5bca81eaf595d358355d39",
+        "signature": "EVFMaOWWiSXT2LwhDRDUIbstfDdHzGd7E7UlffCWqmfQKRdIxJpBJhx4xAxmn7lBSYCp6li7tu3W+9q5H5HhDw=="
+    },
+    "package": {
+        "note": "A module package manifest: an empty requires.modules stays {}, unknown fields are hashed.",
+        "manifest_json": "{\n  \"version\": \"3.0.0\",\n  \"type\": \"module\",\n  \"slug\": \"example\",\n  \"format\": 1,\n  \"key\": \"ExampleKey\",\n  \"channel\": \"stable\",\n  \"requires\": {\"php\": \">=8.2\", \"modules\": {}, \"flute\": \"^2.0\"},\n  \"files\": {\n    \"Resources/views/Пример.blade.php\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n    \"database/migrations/20260101.000000_0_0_x.php\": \"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\n    \"Providers/ExampleProvider.php\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"module.json\": \"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"\n  },\n  \"migrations\": [\"database/migrations/20260101.000000_0_0_x.php\"],\n  \"extra\": {\"z\": [], \"a\": {\"y\": null, \"b\": false}}\n}",
+        "canonical_manifest": "{\"channel\":\"stable\",\"extra\":{\"a\":{\"b\":false,\"y\":null},\"z\":[]},\"files\":{\"Providers/ExampleProvider.php\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"Resources/views/Пример.blade.php\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"database/migrations/20260101.000000_0_0_x.php\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"module.json\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\"},\"format\":1,\"key\":\"ExampleKey\",\"migrations\":[\"database/migrations/20260101.000000_0_0_x.php\"],\"requires\":{\"flute\":\"^2.0\",\"modules\":{},\"php\":\">=8.2\"},\"slug\":\"example\",\"type\":\"module\",\"version\":\"3.0.0\"}",
+        "manifest_sha256": "8116dc8f34a501666577c374419773ea9aee5db2a38ecdcb34ba9e72749eb025"
+    }
+}

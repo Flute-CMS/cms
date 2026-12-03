@@ -1,41 +1,15 @@
-﻿:root {
-    --font: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-header: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+// Element-wide rules stay in `@layer base`: the kit's components layer can override them, and unlayered theme rules still beat them.
+@layer base {
+    * {
+        box-sizing: border-box;
+        scroll-padding-top: 3em;
+        // The emoji face covers only emoji code points, so it goes first whatever font the site picked.
+        font-family: 'Flute Emoji', var(--font);
+    }
 
-    --font-scale: 1.15;
-
-    --p: clamp(0.8rem, 2vw, 0.9rem);
-    --p-small: clamp(0.7rem, 1.8vw, calc(var(--p) / 1.1));
-
-    --h6: clamp(1rem, 2vw, calc(var(--p) * var(--font-scale)));
-    --h5: clamp(1.2rem, 2.5vw, calc(var(--h6) * var(--font-scale)));
-    --h4: clamp(1.4rem, 3vw, calc(var(--h5) * var(--font-scale)));
-    --h3: clamp(1.6rem, 4vw, calc(var(--h4) * var(--font-scale)));
-    --h2: clamp(1.8rem, 5vw, calc(var(--h3) * var(--font-scale)));
-    --h1: clamp(2rem, 6vw, calc(var(--h2) * var(--font-scale)));
-
-    --small: clamp(0.7rem, 1.5vw, calc(var(--p) / var(--font-scale)));
-
-    --border1: 1rem;
-    --border05: 0.5rem;
-
-    --space-2xs: 0.25rem;
-    --space-xs: 0.5rem;
-    --space-sm: 0.75rem;
-    --space-md: 1rem;
-    --space-lg: 1.5rem;
-    --space-xl: 2rem;
-}
-
-* {
-    box-sizing: border-box;
-    scroll-padding-top: 3em;
-    font-family: var(--font);
-}
-
-code, kbd, samp, pre {
-    font-family: var(--font-mono);
+    code, kbd, samp, pre {
+        font-family: var(--font-mono);
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -48,6 +22,8 @@ html {
     scrollbar-gutter: stable;
     font-size: 100%;
     min-height: 100vh;
+    scrollbar-width: thin;
+    scrollbar-color: var(--transp-4) transparent;
 }
 
 body {
@@ -56,7 +32,7 @@ body {
     justify-content: space-between;
     height: 100%;
     min-height: 100vh;
-    font-family: var(--font);
+    font-family: 'Flute Emoji', var(--font);
     color: var(--text);
     background-color: var(--background);
     background-image: var(--page-gradient, none);
@@ -65,11 +41,14 @@ body {
     background-repeat: no-repeat;
     overflow-x: hidden;
     position: relative;
-    line-height: 1.75;
-    font-weight: 400;
+    line-height: var(--leading-body);
+    font-weight: var(--weight-regular);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color var(--transition), margin-left var(--transition) ease, margin-top var(--transition) ease;
+    transition:
+        background-color var(--transition),
+        margin-left var(--transition) ease,
+        margin-top var(--transition) ease;
 
     &.no-scroll {
         overflow: hidden;
@@ -82,6 +61,14 @@ body {
     }
 }
 
+html[data-container-width="fullwidth"] {
+    --max-content-width: 100vw;
+}
+
+html[data-container-width="wide"] {
+    --max-content-width: 1600px;
+}
+
 html[data-container-width="fullwidth"] .container:not(.keep-container) {
     max-width: none !important;
     width: 100% !important;
@@ -91,103 +78,105 @@ html[data-container-width="container"] .container:not(.keep-container) {
     max-width: var(--max-content-width) !important;
 }
 
+html[data-container-width="wide"] .container:not(.keep-container) {
+    max-width: 1600px !important;
+}
+
 .small {
     font-size: var(--small) !important;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-    line-height: 1.5;
-    margin: 0;
-    font-family: var(--font-header);
-    letter-spacing: -0.01em;
-}
+@layer base {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        line-height: var(--leading-headings);
+        margin: 0;
+        font-family: var(--font-header);
+        letter-spacing: var(--tracking-snug);
+    }
 
-p,
-small,
-a,
-li,
-table {
-    line-height: 2.25;
-    margin: 0;
-}
+    // No element-wide `a` rule: it would retype every anchor, including the ones inside kit controls.
+    p,
+    small,
+    li,
+    table {
+        line-height: var(--leading-prose);
+        margin: 0;
+    }
 
-h1 {
-    font-size: var(--h1);
-    font-weight: 700;
-}
+    h1 {
+        font-size: var(--h1);
+        font-weight: var(--weight-bold);
+    }
 
-h2 {
-    font-size: var(--h2);
-    font-weight: 700;
-}
+    h2 {
+        font-size: var(--h2);
+        font-weight: var(--weight-bold);
+    }
 
-h3 {
-    font-size: var(--h3);
-    font-weight: 600;
-}
+    h3 {
+        font-size: var(--h3);
+        font-weight: var(--weight-semibold);
+    }
 
-h4 {
-    font-size: var(--h4);
-    font-weight: 600;
-}
+    h4 {
+        font-size: var(--h4);
+        font-weight: var(--weight-semibold);
+    }
 
-h5 {
-    font-size: var(--h5);
-    font-weight: 600;
-}
+    h5 {
+        font-size: var(--h5);
+        font-weight: var(--weight-semibold);
+    }
 
-h6 {
-    font-size: var(--h6);
-    font-weight: 500;
-}
+    h6 {
+        font-size: var(--h6);
+        font-weight: var(--weight-medium);
+    }
 
-a {
-    font-size: inherit;
-    text-decoration: none;
-    color: inherit;
-    transition: color var(--transition);
-}
+    a {
+        font-size: inherit;
+        text-decoration: none;
+        color: inherit;
+        transition: color var(--transition);
+    }
 
-p {
-    font-size: var(--p);
-    letter-spacing: normal;
-    text-align: left;
+    p {
+        font-size: var(--p);
+        letter-spacing: var(--tracking-normal);
+    }
+
+    li {
+        font-size: var(--p);
+        margin-top: 0.2rem;
+    }
+
+    pre {
+        font-size: var(--p);
+    }
+
+    small {
+        font-size: var(--small);
+    }
+
+    // No element-wide `button` font-size: it would retype menu items and table headers; kit controls size themselves.
+    button,
+    a {
+        margin: 0;
+        padding: 0;
+        border: none;
+        outline: none;
+        background: none;
+        cursor: pointer;
+    }
 }
 
 ::selection {
     background-color: var(--transp-4);
-}
-
-li {
-    font-size: var(--p);
-    margin-top: 0.2rem;
-}
-
-pre {
-    font-size: var(--p);
-}
-
-small {
-    font-size: var(--small);
-}
-
-button {
-    font-size: var(--p);
-}
-
-button,
-a {
-    margin: 0;
-    padding: 0;
-    border: none;
-    outline: none;
-    background: none;
-    cursor: pointer;
 }
 
 ::-webkit-scrollbar {

@@ -3,20 +3,23 @@
     display: inline-flex;
     align-items: center;
     vertical-align: middle;
-    line-height: 1;
+    line-height: var(--leading-none);
     flex-shrink: 0;
 }
 
 .role-badge--full {
     gap: 5px;
-    padding: 7px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    border: 1px solid var(--transp-1);
-    transition: background 0.15s ease, border-color 0.15s ease;
+    padding: 4px 8px;
+    border-radius: var(--radius-full);
+    font-size: var(--small);
+    line-height: var(--leading-tight);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--transp-05);
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out);
 
     svg {
         width: 12px;
@@ -57,29 +60,29 @@
 }
 
 .role-badge--icon {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: var(--radius-3);
     color: var(--role-color);
-    background: color-mix(in srgb, var(--role-color) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--role-color) 18%, transparent);
-    transition: background 0.15s ease;
+    background: color-mix(in srgb, var(--role-color) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--role-color) 20%, transparent);
+    transition: background var(--duration-fast) var(--ease-out);
     cursor: default;
 
     svg {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
     }
 
     &:hover {
-        background: color-mix(in srgb, var(--role-color) 16%, transparent);
+        background: color-mix(in srgb, var(--role-color) 18%, transparent);
     }
 
     &.role-badge--small {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: var(--radius-2);
 
         svg {
             width: 13px;
@@ -114,12 +117,12 @@
     min-width: 22px;
     height: 22px;
     padding: 0 6px;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: var(--small);
+    font-weight: var(--weight-medium);
     color: var(--text-500);
-    background: transparent;
-    border: 1px solid var(--transp-2);
-    border-radius: 999px;
+    background: var(--transp-05);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
     cursor: default;
 }
 
@@ -128,14 +131,14 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
     background: none;
     border: none;
     padding: 0;
     margin: 0;
     font: inherit;
-    line-height: 1;
-    transition: opacity 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    line-height: var(--leading-none);
+    transition: opacity var(--transition) var(--motion-ease-standard), color var(--transition) var(--motion-ease-standard), transform var(--duration-150) var(--motion-ease-standard);
 
     svg {
         width: 16px;
@@ -151,18 +154,19 @@
         color: var(--text-400);
         opacity: 0.3;
     }
+}
 
-    @at-root button#{&} {
-        cursor: pointer;
+// Written out, not `@at-root button#{&}`: with that inside the block the compiler wraps the theme's @property rules in the block's last selector.
+button.verified-badge {
+    cursor: pointer;
 
-        &:hover {
-            transform: scale(1.15);
-            opacity: 1;
-            color: var(--accent);
-        }
+    &:hover {
+        transform: scale(1.15);
+        opacity: 1;
+        color: var(--accent-text, var(--accent));
+    }
 
-        &:active {
-            transform: scale(0.95);
-        }
+    &:active {
+        transform: scale(0.95);
     }
 }

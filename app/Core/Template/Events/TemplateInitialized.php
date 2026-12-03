@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template\Events;
 
 use Flute\Core\Template\Template;

@@ -1,54 +1,33 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Template;
 
 use ScssPhp\ScssPhp\Compiler;
+use ScssPhp\ScssPhp\Logger\QuietLogger;
+use ScssPhp\ScssPhp\OutputStyle;
 
 /**
- * Small wrapper over scssphp Compiler that lets TemplateAssets remember the "base" import paths
- * set by external callers (admin/installer). This prevents TemplateAssets from unintentionally
- * wiping import paths during compilation.
+ * The one place that talks to scssphp: a sheet in, CSS out.
  */
-class TemplateScssCompiler extends Compiler
+class TemplateScssCompiler
 {
     /**
-     * @var array<int, mixed>
-     */
-    private array $baseImportPaths = [];
-
-    /**
-     * Keep a copy of import paths provided by external code.
+     * @param array<int, string> $importPaths
      *
-     * Signature intentionally left untyped for compatibility with scssphp.
-     *
-     * @param mixed $importPaths
+     * @throws \ScssPhp\ScssPhp\Exception\SassException
      */
-    public function setImportPaths($importPaths)
+    public function compile(string $scss, array $importPaths = [], bool $compressed = false): string
     {
-        $this->baseImportPaths = is_array($importPaths) ? array_values($importPaths) : [$importPaths];
+        $compiler = new Compiler();
+        $compiler->setImportPaths($importPaths);
+        $compiler->setOutputStyle($compressed ? OutputStyle::COMPRESSED : OutputStyle::EXPANDED);
+        // Sheets are joined into bundles: a byte order mark or `@charset` in the middle becomes part of the next rule.
+        $compiler->setCharset(false);
+        // Sass deprecates `@import` and division by `/`, which every sheet here uses: unsilenced, each use prints a notice to stderr.
+        $compiler->setLogger(new QuietLogger());
 
-        parent::setImportPaths($importPaths);
-    }
-
-    /**
-     * Track appended import paths too (best-effort).
-     *
-     * Signature intentionally left untyped for compatibility with scssphp.
-     *
-     * @param mixed $path
-     */
-    public function addImportPath($path)
-    {
-        $this->baseImportPaths[] = $path;
-
-        parent::addImportPath($path);
-    }
-
-    /**
-     * @return array<int, mixed>
-     */
-    public function getBaseImportPaths(): array
-    {
-        return $this->baseImportPaths;
+        return $compiler->compileString($scss)->getCss();
     }
 }

@@ -25,7 +25,7 @@
     </div>
 
     <div class="{{ $type == 'right' ? 'right_sidebar__container' : 'modal__container' }} {{ $containerClass }}"
-        role="dialog" aria-modal="true" aria-labelledby="{{ $id }}-title">
+        role="dialog" aria-modal="true" aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-content">
         @if ($type != 'right')
             <div class="drag-handle"><span></span></div>
         @endif
@@ -60,12 +60,14 @@
         <form class="{{ $type == 'right' ? 'right_sidebar__content' : 'modal__content' }} {{ $contentClass }}"
             id="{{ $id }}-content">
             @if ($loadUrl)
+                {{-- data-no-prefetch: intersect lazy-loader is not navigation (prefetch would hit XHR-only endpoints). --}}
                 <div hx-get="{{ $loadUrl }}" hx-target="{{ $loadTarget ?? '#' . $id . '-content' }}"
-                    hx-trigger="intersect" hx-swap="innerHTML focus-scroll:false" hx-disinherit="*" yoyo:ignore>
+                    hx-trigger="intersect" hx-swap="innerHTML focus-scroll:false" hx-select="unset" hx-disinherit="*" yoyo:ignore
+                    data-no-prefetch>
                     @if ($skeleton)
                         {!! $skeleton !!}
                     @else
-                        <div class="modal__content-loading">
+                        <div class="modal__content-loading" aria-hidden="true">
                             <div class="skeleton modal__content-loading-box-large"></div>
                             <div class="skeleton modal__content-loading-box"></div>
                         </div>

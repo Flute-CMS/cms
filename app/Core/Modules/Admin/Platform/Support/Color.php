@@ -1,15 +1,11 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Support;
 
-/**
- * This class represents a list of colors.
- */
 enum Color
 {
-    /**
-     * This method returns the name of the given color.
-     */
     public function name(): string
     {
         return match ($this) {
@@ -30,7 +26,6 @@ enum Color
         };
     }
 
-    // All available colors
     case INFO;
     case SUCCESS;
     case WARNING;
@@ -41,7 +36,6 @@ enum Color
     case SECONDARY;
     case ERROR;
 
-    // New outline color cases
     case OUTLINE_INFO;
     case OUTLINE_SUCCESS;
     case OUTLINE_WARNING;

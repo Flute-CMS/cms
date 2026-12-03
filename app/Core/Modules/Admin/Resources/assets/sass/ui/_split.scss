@@ -1,0 +1,58 @@
+// Main + side column (`split` schema type): one layout for record pages, editors and settings-like forms.
+// Collapses on its own width, so an open sidebar or AI dock narrows it like a small window.
+.flute-ui-split {
+    container: flute-split / inline-size;
+    min-width: 0;
+
+    &__grid {
+        --split-side: 320px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--split-side);
+        gap: var(--ui-space-5);
+        align-items: start;
+
+        &--sm { --split-side: 280px; }
+        &--md { --split-side: 320px; }
+        &--lg { --split-side: 400px; }
+        &--half { --split-side: minmax(0, 1fr); }
+    }
+
+    &__main,
+    &__side {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ui-space-5);
+        min-width: 0;
+    }
+
+    // Sticky side only where it fits the viewport: a taller one would hide its own bottom.
+    &__grid.is-sticky > &__side {
+        position: sticky;
+        top: calc(var(--shell-sticky-top, 0px) + var(--ui-space-5));
+    }
+}
+
+@mixin split-folded {
+    grid-template-columns: minmax(0, 1fr);
+
+    &.is-sticky > .flute-ui-split__side { position: static; }
+    &.is-side-first > .flute-ui-split__side { order: -1; }
+}
+
+@container flute-split (max-width: 900px) {
+    .flute-ui-split__grid:not(.is-compact) { @include split-folded; }
+}
+
+// Inside a tab panel beside a rail the split never gets 900px: it keeps its side down to 760px; folded, the side
+// cards sit side by side instead of a tall narrow stack.
+@container flute-split (max-width: 760px) {
+    .flute-ui-split__grid.is-compact {
+        @include split-folded;
+
+        > .flute-ui-split__side {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+            align-items: start;
+        }
+    }
+}

@@ -1,9 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServiceProviders;
 
 use DI\Container;
 use DI\ContainerBuilder;
+use Flute\Core\Contracts\RequestBootableInterface;
+use Flute\Core\Debug\Exception\FluteExceptionPageRenderer;
+use Flute\Core\Http\ContentNegotiator;
+use Flute\Core\Http\DebugExceptionRenderer;
+use Flute\Core\Http\ExceptionHandler;
 use Flute\Core\Support\AbstractServiceProvider;
 use Flute\Core\Support\FluteRequest;
 use Psr\Http\Message\RequestInterface;
@@ -12,17 +19,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\RequestContext;
 
-class RequestServiceProvider extends AbstractServiceProvider
+class RequestServiceProvider extends AbstractServiceProvider implements RequestBootableInterface
 {
-    private const PRIVATE_SUBNET_CIDRS = [
-        '127.0.0.1',
-        '::1',
-        '10.0.0.0/8',
-        '172.16.0.0/12',
-        '192.168.0.0/16',
-        'fc00::/7',
-    ];
-
     private const DEFAULT_TRUSTED_HEADERS = [
         'X_FORWARDED_FOR',
         'X_FORWARDED_HOST',
@@ -53,6 +51,10 @@ class RequestServiceProvider extends AbstractServiceProvider
     public function register(ContainerBuilder $containerBuilder): void
     {
         $containerBuilder->addDefinitions([
+            ContentNegotiator::class => \DI\autowire(),
+            FluteExceptionPageRenderer::class => \DI\autowire(),
+            DebugExceptionRenderer::class => \DI\autowire(),
+            ExceptionHandler::class => \DI\autowire(),
             FluteRequest::class => \DI\factory(static fn() => FluteRequest::createFromGlobals()),
             Request::class => \DI\get(FluteRequest::class),
             RequestInterface::class => \DI\get(FluteRequest::class),
@@ -69,10 +71,23 @@ class RequestServiceProvider extends AbstractServiceProvider
 
     public function boot(Container $container): void
     {
-        if (is_cli()) {
+        if (is_cli() || defined('FLUTE_WORKER') && FLUTE_WORKER) {
             return;
         }
 
+        $this->trustProxiesAndHosts();
+    }
+
+    /** A resident worker boots once, before any request: which hop to trust is read from each request's own address. */
+    public function bootRequest(Container $container): void
+    {
+        if (defined('FLUTE_WORKER') && FLUTE_WORKER) {
+            $this->trustProxiesAndHosts();
+        }
+    }
+
+    private function trustProxiesAndHosts(): void
+    {
         $trustedProxyEntries = $this->readConfigStringList('app.trusted_proxies', ['AUTO']);
         $trustedHeaderEntries = $this->resolveTrustedHeaderEntries($trustedProxyEntries, $this->readConfigStringList(
             'app.trusted_headers',
@@ -218,6 +233,9 @@ class RequestServiceProvider extends AbstractServiceProvider
     /**
      * @param list<string> $entries
      */
+    /**
+     * @return int<0, 63>
+     */
     private function resolveTrustedHeaderSet(array $entries): int
     {
         if ($entries === []) {
@@ -252,7 +270,7 @@ class RequestServiceProvider extends AbstractServiceProvider
             }
         }
 
-        return $resolved !== 0 ? $resolved : self::HEADER_X_FORWARDED_FOR;
+        return $resolved !== 0 ? $resolved & 0b111111 : self::HEADER_X_FORWARDED_FOR;
     }
 
     private function isPrivateOrLocalAddress(string $ip): bool

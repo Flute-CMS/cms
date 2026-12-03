@@ -1,51 +1,73 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Services;
 
 use DateTimeImmutable;
+use Flute\Core\Database\Entities\Currency;
 use Flute\Core\Database\Entities\PromoCode;
 use Flute\Core\Database\Entities\PromoCodeUsage;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Modules\Payments\Enums\PromoType;
 use Flute\Core\Modules\Payments\Exceptions\PaymentPromoException;
 
 class PaymentPromo
 {
+    private const NO_AMOUNT_YET = 1.0e12;
+
+    /** A guest names any account: what the code says about that account's roles and past use is not theirs to read. */
+    public static function aboutAccount(PaymentPromoException $e): bool
+    {
+        return in_array(
+            $e->getMessage(),
+            [__('lk.promo_role_not_allowed'), __('lk.promo_user_limit'), __('lk.promo_used')],
+            true,
+        );
+    }
+
     /**
-     * Validates a promo code for a specific user.
-     *
      * @param ?string $code Promo code to validate.
      * @param int $userId User ID for whom the promo code is being validated.
-     * @param float $amount Amount of the purchase
+     * @param float $amount Amount the player pays, in the payment currency
+     * @param string $currency That payment currency's code: the minimum is kept in the site currency
      *
      * @throws PaymentPromoException
      */
-    public function validate(?string $code, int $userId = 0, float $amount = 0, bool $lock = false): array
-    {
-        if (empty($code)) {
+    public function validate(
+        ?string $code,
+        int $userId = 0,
+        float $amount = 0,
+        bool $lock = false,
+        string $currency = '',
+    ): array {
+        if ($code === null || trim($code) === '') {
             throw new PaymentPromoException(__('lk.promo_is_empty'));
         }
 
-        $promoCode = $lock
-            ? PromoCode::query()
-                ->forUpdate()
-                ->where(['code' => $code])
-                ->fetchOne()
-            : $this->get($code);
+        $code = trim($code);
+
+        $promoCode = $lock ? PromoCode::query()->forUpdate()->where(['code' => $code])->fetchOne() : $this->get($code);
 
         if ($promoCode === null) {
             throw new PaymentPromoException(__('lk.promo_not_found'));
         }
 
-        $currentDate = new DateTimeImmutable();
-        if ($promoCode->expires_at !== null && $promoCode->expires_at <= $currentDate) {
+        if ($promoCode->expires_at !== null && $promoCode->expires_at <= $this->now()) {
             throw new PaymentPromoException(__('lk.promo_expired'));
         }
 
-        if ($promoCode->minimum_amount !== null && $amount < $promoCode->minimum_amount) {
-            throw new PaymentPromoException(__('lk.promo_minimum_amount', [
-                ':amount' => $promoCode->minimum_amount,
-                ':currency' => config('lk.currency_view'),
-            ]));
+        // The threshold is in the site currency: one number means the same top-up whatever the player pays in.
+        // An amount that is not typed yet arrives as "more than any minimum" and is not money to convert.
+        if ($promoCode->minimum_amount !== null && $amount < self::NO_AMOUNT_YET) {
+            $rate = $this->rate($currency);
+            $minimum = Minor::of($promoCode->minimum_amount);
+            if (Minor::convert(Minor::of($amount), $rate) < $minimum) {
+                throw new PaymentPromoException(__('lk.promo_minimum_amount', [
+                    ':amount' => Minor::major((int) ceil($minimum / $rate)),
+                    ':currency' => $currency !== '' ? $currency : (string) config('lk.currency_view'),
+                ]));
+            }
         }
 
         if ($promoCode->type === 'percentage') {
@@ -63,7 +85,6 @@ class PaymentPromo
         }
         $totalUsages = (int) $usageQuery->count();
 
-        // Count per-user usages
         $userUsageQuery = PromoCodeUsage::query()
             ->where('promoCode_id', $promoCode->id)
             ->where('user_id', $currentUserId);
@@ -77,7 +98,7 @@ class PaymentPromo
         }
 
         if (!empty($promoCode->roles)) {
-            $currentUser = $userId === 0 ? user()->getCurrentUser() : ( $userId ? User::findByPK($userId) : null );
+            $currentUser = $userId === 0 ? user()->getCurrentUser() : User::findByPK($userId);
             if ($currentUser) {
                 $userRoleIds = array_map(static fn($role) => $role->id, $currentUser->roles);
                 $promoRoleIds = array_map(static fn($role) => $role->id, $promoCode->roles);
@@ -104,9 +125,19 @@ class PaymentPromo
         ];
     }
 
+    protected function now(): DateTimeImmutable
+    {
+        return new DateTimeImmutable();
+    }
+
+    protected function rate(string $currency): float
+    {
+        $paidIn = $currency !== '' ? Currency::findOne(['code' => $currency]) : null;
+
+        return $paidIn instanceof Currency && $paidIn->exchange_rate > 0 ? $paidIn->exchange_rate : 1.0;
+    }
+
     /**
-     * Retrieves a promo code entity.
-     *
      * @param string $code Promo code to retrieve.
      * @return PromoCode|null Returns the PromoCode entity or null if not found.
      */
@@ -115,17 +146,12 @@ class PaymentPromo
         return PromoCode::findOne(['code' => $code]);
     }
 
-    /**
-     * Exists the promo code
-     */
     public function exists(string $code): bool
     {
         return !empty(PromoCode::findOne(['code' => $code]));
     }
 
     /**
-     * Creates a new promo code.
-     *
      * @param string $code Promo code to create.
      * @param string $type Type of the promo (amount, percentage).
      * @param float $value Value of the promo.
@@ -146,8 +172,6 @@ class PaymentPromo
     }
 
     /**
-     * Deletes a promo code.
-     *
      * @param string $code Promo code to delete.
      */
     public function delete(string $code): void
@@ -160,29 +184,19 @@ class PaymentPromo
     }
 
     /**
-     * Get promo message
-     *
      * @throws PaymentPromoException
-     * @return string
      */
-    protected function getPromoMessage(PromoCode $promoCode)
+    protected function getPromoMessage(PromoCode $promoCode): string
     {
-        switch ($promoCode->type) {
-            case 'amount':
-                $message = __('lk.promo_amount', [
-                    ':value' => $promoCode->value,
-                    ':currency' => config('lk.currency_view'),
-                ]);
+        $promoType = PromoType::tryFromValue($promoCode->type);
 
-                break;
-            case 'percentage':
-                $message = __('lk.promo_percentage', [':percentage' => $promoCode->value]);
-
-                break;
-            default:
-                throw new PaymentPromoException(__('lk.promo_invalid_type'));
-        }
-
-        return $message;
+        return match ($promoType) {
+            PromoType::Amount => __('lk.promo_amount', [
+                ':value' => $promoCode->value,
+                ':currency' => config('lk.currency_view'),
+            ]),
+            PromoType::Percentage => __('lk.promo_percentage', [':percentage' => $promoCode->value]),
+            default => throw new PaymentPromoException(__('lk.promo_invalid_type')),
+        };
     }
 }

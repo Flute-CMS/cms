@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Flute\Core\Database\Entities\FooterSocial;
@@ -12,7 +14,8 @@ class FooterSocialService
 
     protected const CACHE_TIME = 24 * 60 * 60;
 
-    protected $footerSocial;
+    /** @var list<FooterSocial> */
+    protected array $footerSocial;
 
     protected bool $performance;
 
@@ -21,12 +24,13 @@ class FooterSocialService
         $this->performance = (bool) is_performance();
 
         if ($this->performance) {
-            cache()->tagKey(self::CACHE_TAG, self::CACHE_KEY);
-            $this->footerSocial = cache()->callback(
+            $cached = cache()->callback(
                 self::CACHE_KEY,
                 fn() => $this->getFooterSocial(),
                 self::CACHE_TIME,
+                [self::CACHE_TAG],
             );
+            $this->footerSocial = is_array($cached) ? array_values($cached) : $this->getFooterSocial();
         } else {
             $this->footerSocial = $this->getFooterSocial();
         }
@@ -39,13 +43,15 @@ class FooterSocialService
         return $this;
     }
 
-    public function all()
+    /** @return list<FooterSocial> */
+    public function all(): array
     {
         return $this->footerSocial;
     }
 
-    protected function getFooterSocial()
+    /** @return list<FooterSocial> */
+    protected function getFooterSocial(): array
     {
-        return FooterSocial::findAll();
+        return FooterSocial::query()->fetchAll();
     }
 }

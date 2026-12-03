@@ -3,7 +3,7 @@
 return [
     'title' => 'Zálohy',
     'description' => 'Správa záloh modulů, motivů a CMS',
-
+    'summary' => 'Zálohy: :total, celková velikost :size. Stáhněte si některou, ať ji máte mimo tento server.',
     'table' => [
         'type' => 'Typ',
         'name' => 'Název',
@@ -12,25 +12,24 @@ return [
         'date' => 'Vytvořeno',
         'actions' => 'Akce',
         'empty' => 'Zatím žádné zálohy',
+        'empty_hint' => 'Vytvořte zálohu před aktualizací Flute nebo instalací modulu. Obnovení zabere jedno kliknutí.',
     ],
-
     'types' => [
         'module' => 'Modul',
         'theme' => 'Motiv',
         'modules' => 'Všechny moduly',
         'themes' => 'Všechny motivy',
         'cms' => 'CMS',
-        'full' => 'Úplná záloha',
+        'full' => 'Soubory a databáze',
         'vendor' => 'Vendor',
         'composer' => 'Composer',
     ],
-
     'metrics' => [
         'total_backups' => 'Celkem záloh',
         'total_size' => 'Celková velikost',
     ],
-
     'actions' => [
+        'create' => 'Vytvořit zálohu',
         'backup_module' => 'Zálohovat modul',
         'backup_theme' => 'Zálohovat motiv',
         'backup_all_modules' => 'Zálohovat všechny moduly',
@@ -43,25 +42,51 @@ return [
         'refresh' => 'Aktualizovat',
         'create_backup' => 'Vytvořit zálohu',
     ],
-
+    'targets' => [
+        'full' => 'Celý web: jádro, moduly, šablony, nastavení, soukromá nahrávání a dump databáze',
+        'cms' => 'Pouze engine a nastavení, bez modulů a šablon',
+        'modules' => 'Všechny moduly',
+        'themes' => 'Všechny šablony',
+        'module' => 'Jeden modul',
+        'theme' => 'Jedna šablona',
+    ],
+    'fields' => [
+        'target' => [
+            'label' => 'Co zkopírovat',
+            'help' => 'Úplná záloha obsahuje dump databáze database.sql, který se importuje ručně. Zálohy webu a jádra obsahují šifrovací klíč a heslo k databázi: archiv nikomu nepředávejte.',
+        ],
+        'module' => [
+            'label' => 'Modul',
+        ],
+        'theme' => [
+            'label' => 'Šablona',
+        ],
+    ],
+    'filters' => [
+        'storage' => 'Úložiště',
+        'storage_zip' => 'Archiv ZIP',
+        'storage_dir' => 'Adresář',
+    ],
     'modal' => [
         'backup_module_title' => 'Vytvořit zálohu modulu',
         'backup_theme_title' => 'Vytvořit zálohu motivu',
         'select_module' => 'Vybrat modul',
         'select_theme' => 'Vybrat motiv',
     ],
-
     'confirmations' => [
         'backup_all_modules' => 'Opravdu chcete zálohovat všechny moduly?',
         'backup_all_themes' => 'Opravdu chcete zálohovat všechny motivy?',
         'backup_cms' => 'Opravdu chcete zálohovat jádro CMS?',
         'backup_full' => 'Opravdu chcete vytvořit úplnou zálohu? To může nějakou dobu trvat.',
         'delete' => 'Opravdu chcete tuto zálohu smazat?',
+        'download' => 'Úplná záloha nebo záloha jádra obsahuje heslo k databázi a klíče webu. Uchovávejte soubor v soukromí.',
         'restore' => 'Opravdu chcete obnovit z této zálohy? Aktuální soubory budou přepsány.',
     ],
-
     'messages' => [
         'backup_created' => 'Záloha vytvořena: :filename',
+        'backup_queued' => 'Záloha spuštěna. V seznamu se objeví za chvíli.',
+        'backup_done' => 'Záloha vytvořena.',
+        'restore_queued' => 'Obnovení zařazeno do fronty. Proběhne na pozadí.',
         'backup_error' => 'Chyba zálohy: :message',
         'backup_deleted' => 'Záloha smazána',
         'delete_error' => 'Chyba při mazání: :message',
@@ -69,8 +94,9 @@ return [
         'list_refreshed' => 'Seznam aktualizován',
         'restore_success' => 'Záloha úspěšně obnovena. Cache vymazána.',
         'restore_error' => 'Chyba při obnovení: :message',
+        'nothing_selected' => 'Nic není vybráno.',
+        'bulk_deleted' => 'Smazáno záloh: :done, přeskočeno: :skipped.',
     ],
-
     'errors' => [
         'module_not_found' => 'Modul nenalezen',
         'module_path_not_found' => 'Adresář modulu nenalezen',
@@ -82,5 +108,6 @@ return [
         'backup_not_found' => 'Záloha nenalezena',
         'cannot_determine_destination' => 'Nelze určit cíl obnovy',
         'unknown_backup_type' => 'Neznámý typ zálohy',
+        'restore_swap_failed' => 'Nepodařilo se vyměnit složku: aktuální verze zůstala na místě',
     ],
 ];

@@ -1,23 +1,18 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support\Concerns;
 
+use Flute\Core\Cache\CacheKeys;
 use SplFileInfo;
 
 trait HandlesModulePaths
 {
     protected function getModulePath(string $path = ''): string
     {
-        $cacheKey = $this->getModuleName() . ( $path ? '_' . md5($path) : '' );
-
-        if (isset($this->modulePathCache[$cacheKey])) {
-            return $this->modulePathCache[$cacheKey];
-        }
-
-        $result = path("app/Modules/{$this->getModuleName()}") . ( $path ? '/' . $path : '' );
-        $this->modulePathCache[$cacheKey] = $result;
-
-        return $result;
+        return $this->modulePathCache[$path] ??=
+            path("app/Modules/{$this->getModuleName()}") . ( $path ? '/' . $path : '' );
     }
 
     protected function kebabCase(string $string): string
@@ -42,8 +37,6 @@ trait HandlesModulePaths
         $cacheKey = "module.{$moduleName}.files." . $dirHash;
         $duration = $cacheDuration ?? $this->defaultCacheDuration;
 
-        cache()->tagKey("module.{$moduleName}", $cacheKey);
-
         $filePaths = cache()->callback(
             $cacheKey,
             static function () use ($directory) {
@@ -61,6 +54,7 @@ trait HandlesModulePaths
                 return $paths;
             },
             $duration,
+            [CacheKeys::moduleTag($moduleName)],
         );
 
         $result = array_map(static fn($path) => new SplFileInfo($path), $filePaths);

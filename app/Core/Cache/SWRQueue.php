@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Cache;
 
+use Flute\Core\Resilience\Locks;
 use Throwable;
 
 /**
@@ -15,18 +18,8 @@ final class SWRQueue
 
     private static bool $ran = false;
 
-    private static ?int $epochAtFlush = null;
-
     /** @var array<string,int> */
     private static array $taskEpochs = [];
-
-    /**
-     * Reset the per-request guard for persistent PHP workers.
-     */
-    public static function beginRequest(): void
-    {
-        self::$ran = false;
-    }
 
     public static function queue(string $id, callable $task): void
     {
@@ -49,9 +42,7 @@ final class SWRQueue
      */
     public static function flush(): void
     {
-        self::$tasks = [];
-        self::$taskEpochs = [];
-        self::$epochAtFlush = $GLOBALS['flute_cache_epoch'] ?? 0;
+        self::clearQueuedTasks();
         self::$ran = false;
     }
 
@@ -72,19 +63,13 @@ final class SWRQueue
             return;
         }
 
-        // Best-effort: only one worker should run SWR tasks at a time.
-        $lockFile = function_exists('storage_path')
-            ? storage_path('app/swr_queue.lock')
-            : ( defined('BASE_PATH') ? BASE_PATH . 'storage/app/swr_queue.lock' : 'swr_queue.lock' );
-
-        $handle = \Flute\Core\Services\FileLockService::acquireLock($lockFile);
-        if ($handle === false) {
-            return;
-        }
-
         try {
             @ignore_user_abort(true);
-            if (function_exists('set_time_limit')) {
+            // Not in a worker on macOS: the timer is the process's, see WorkerRuntime::serve(). Not on the command
+            // line either: the limit outlives this call and would kill the queue worker's next long job.
+            $noTimer = defined('FLUTE_WORKER') && FLUTE_WORKER && PHP_OS_FAMILY === 'Darwin' || PHP_SAPI === 'cli';
+
+            if (function_exists('set_time_limit') && !$noTimer) {
                 @set_time_limit($maxTotalSeconds + 10);
             }
 
@@ -101,7 +86,6 @@ final class SWRQueue
 
                 $taskEpoch = self::$taskEpochs[$id] ?? 0;
                 if ($taskEpoch < $currentEpoch) {
-                    unset(self::$tasks[$id], self::$taskEpochs[$id]);
                     $count++;
 
                     continue;
@@ -118,6 +102,15 @@ final class SWRQueue
                     }
 
                     break;
+                }
+
+                // One lock per task: only the same task running elsewhere is skipped. A lock store that cannot
+                // answer (null) does not stop revalidation.
+                $lock = Locks::claim('swr.' . $id, $maxTotalSeconds + 10);
+                if ($lock === false) {
+                    $count++;
+
+                    continue;
                 }
 
                 try {
@@ -137,9 +130,9 @@ final class SWRQueue
                     if (function_exists('logs')) {
                         logs()->warning($e);
                     }
+                } finally {
+                    $lock?->release();
                 }
-
-                unset(self::$tasks[$id], self::$taskEpochs[$id]);
 
                 $count++;
             }
@@ -154,7 +147,13 @@ final class SWRQueue
                 ]);
             }
         } finally {
-            \Flute\Core\Services\FileLockService::releaseLock($handle);
+            self::clearQueuedTasks();
         }
+    }
+
+    private static function clearQueuedTasks(): void
+    {
+        self::$tasks = [];
+        self::$taskEpochs = [];
     }
 }

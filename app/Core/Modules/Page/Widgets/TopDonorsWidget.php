@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use Cycle\Database\Injection\Parameter;
@@ -17,7 +19,7 @@ class TopDonorsWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.heart';
+        return 'sl.linear.heart';
     }
 
     public function render(array $settings): string

@@ -1,9 +1,4 @@
-/*
- * Flute CMS Helper Classes
- * A comprehensive collection of utility classes for rapid UI development
- */
 
-/* ===== Display & Visibility ===== */
 .hidden {
     display: none;
     visibility: hidden;
@@ -45,7 +40,6 @@
     visibility: visible;
 }
 
-/* ===== Sizing ===== */
 .w-full,
 .w-100 {
     width: 100% !important;
@@ -96,7 +90,6 @@
     max-height: 100vh !important;
 }
 
-/* ===== Positioning ===== */
 .p-relative,
 .position-relative {
     position: relative;
@@ -145,7 +138,6 @@
     left: 0 !important;
 }
 
-/* ===== Flex Layout ===== */
 .flex-center {
     @extend .d-flex;
     align-items: center;
@@ -293,7 +285,6 @@
     flex: none !important;
 }
 
-/* ===== Grid Layout ===== */
 .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
 }
@@ -346,7 +337,6 @@
     grid-template-rows: repeat(6, minmax(0, 1fr));
 }
 
-/* ===== Text Alignment ===== */
 .text-center {
     text-align: center !important;
 }
@@ -365,7 +355,6 @@
     text-align: justify !important;
 }
 
-/* ===== Text Styling ===== */
 .text-ellipsis {
     overflow: hidden;
     white-space: nowrap;
@@ -388,7 +377,7 @@
 
 .text-muted {
     color: var(--text-400);
-    line-height: 1.5;
+    line-height: var(--leading-normal);
 }
 
 .text-lowercase {
@@ -461,7 +450,6 @@
     overflow: hidden;
 }
 
-/* ===== Font Sizes ===== */
 .h1 {
     font-size: var(--h1);
 }
@@ -486,44 +474,42 @@
     font-size: var(--h6);
 }
 
-/* ===== Font Weights ===== */
 .font-thin {
-    font-weight: 100 !important;
+    font-weight: var(--weight-thin) !important;
 }
 
 .font-extralight {
-    font-weight: 200 !important;
+    font-weight: var(--weight-extralight) !important;
 }
 
 .font-light {
-    font-weight: 300 !important;
+    font-weight: var(--weight-light) !important;
 }
 
 .font-normal {
-    font-weight: 400 !important;
+    font-weight: var(--weight-regular) !important;
 }
 
 .font-medium {
-    font-weight: 500 !important;
+    font-weight: var(--weight-medium) !important;
 }
 
 .font-semibold {
-    font-weight: 600 !important;
+    font-weight: var(--weight-semibold) !important;
 }
 
 .font-bold {
-    font-weight: 700 !important;
+    font-weight: var(--weight-bold) !important;
 }
 
 .font-extrabold {
-    font-weight: 800 !important;
+    font-weight: var(--weight-extrabold) !important;
 }
 
 .font-black {
-    font-weight: 900 !important;
+    font-weight: var(--weight-black) !important;
 }
 
-/* ===== Colors ===== */
 .text-error {
     color: var(--error);
 }
@@ -545,11 +531,11 @@
 }
 
 .accent {
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
 }
 
 .hover-accent:hover {
-    color: var(--accent);
+    color: var(--accent-text, var(--accent));
 }
 
 .bg-primary {
@@ -580,7 +566,6 @@
     background-color: transparent !important;
 }
 
-/* ===== Cursors ===== */
 .cursor-move {
     cursor: move;
 }
@@ -629,7 +614,6 @@
     cursor: zoom-out;
 }
 
-/* ===== Opacity ===== */
 .opacity-0 {
     opacity: 0 !important;
 }
@@ -650,7 +634,6 @@
     opacity: 1 !important;
 }
 
-/* ===== Z-Index ===== */
 .z-index-0 {
     z-index: 0 !important;
 }
@@ -683,7 +666,6 @@
     z-index: auto !important;
 }
 
-/* ===== Borders ===== */
 .border {
     border: 1px solid var(--transp-1);
 }
@@ -732,7 +714,6 @@
     border-color: var(--info) !important;
 }
 
-/* ===== Border Radius ===== */
 .rounded {
     border-radius: var(--border05);
 }
@@ -778,7 +759,6 @@
     border-bottom-left-radius: var(--border05);
 }
 
-/* ===== Overflow ===== */
 .overflow-auto {
     overflow: auto;
 }
@@ -827,7 +807,6 @@
     overflow-y: scroll;
 }
 
-/* ===== Special Effects ===== */
 .blur-bg {
     position: relative;
     backdrop-filter: saturate(150%) blur(var(--blur-amount, 14px));
@@ -891,7 +870,6 @@
     box-shadow: none;
 }
 
-/* ===== Transitions ===== */
 .transition {
     transition: all 0.2s ease-in-out;
 }
@@ -912,7 +890,6 @@
     transition: transform 0.2s ease-in-out;
 }
 
-/* ===== Miscellaneous ===== */
 .clearfix::after {
     content: "";
     display: table;
@@ -1141,3 +1118,64 @@
 .translate-y-negative-half {
     transform: translateY(-50%);
 }
+
+.text-xs   { font-size: var(--text-xs)   !important; }
+.text-sm   { font-size: var(--text-sm)   !important; }
+.text-base { font-size: var(--text-base) !important; }
+.text-lg   { font-size: var(--text-lg)   !important; }
+.text-xl   { font-size: var(--text-xl)   !important; }
+.text-2xl  { font-size: var(--text-2xl)  !important; }
+.text-3xl  { font-size: var(--text-3xl)  !important; }
+.text-4xl  { font-size: var(--text-4xl)  !important; }
+.text-5xl  { font-size: var(--text-5xl)  !important; }
+.text-6xl  { font-size: var(--text-6xl)  !important; }
+.text-7xl  { font-size: var(--text-7xl)  !important; }
+
+.leading-none    { line-height: var(--leading-none)    !important; }
+.leading-tight   { line-height: var(--leading-tight)   !important; }
+.leading-snug    { line-height: var(--leading-snug)    !important; }
+.leading-normal  { line-height: var(--leading-normal)  !important; }
+.leading-relaxed { line-height: var(--leading-relaxed) !important; }
+.leading-loose   { line-height: var(--leading-loose)   !important; }
+
+.tracking-tighter { letter-spacing: var(--tracking-tighter) !important; }
+.tracking-tight   { letter-spacing: var(--tracking-tight)   !important; }
+.tracking-snug    { letter-spacing: var(--tracking-snug)    !important; }
+.tracking-normal  { letter-spacing: var(--tracking-normal)  !important; }
+.tracking-wide    { letter-spacing: var(--tracking-wide)    !important; }
+.tracking-wider   { letter-spacing: var(--tracking-wider)   !important; }
+.tracking-widest  { letter-spacing: var(--tracking-widest)  !important; }
+
+.z-below          { z-index: var(--z-below)          !important; }
+.z-base           { z-index: var(--z-base)           !important; }
+.z-raised         { z-index: var(--z-raised)         !important; }
+.z-dropdown       { z-index: var(--z-dropdown)       !important; }
+.z-sticky         { z-index: var(--z-sticky)         !important; }
+.z-fixed          { z-index: var(--z-fixed)          !important; }
+.z-overlay        { z-index: var(--z-overlay)        !important; }
+.z-modal-backdrop { z-index: var(--z-modal-backdrop) !important; }
+.z-modal          { z-index: var(--z-modal)          !important; }
+.z-popover        { z-index: var(--z-popover)        !important; }
+.z-tooltip        { z-index: var(--z-tooltip)        !important; }
+.z-toast          { z-index: var(--z-toast)          !important; }
+.z-max            { z-index: var(--z-max)            !important; }
+
+.opacity-disabled { opacity: var(--opacity-disabled) !important; }
+.opacity-muted    { opacity: var(--opacity-muted)    !important; }
+.opacity-subtle   { opacity: var(--opacity-subtle)   !important; }
+
+.aspect-square   { aspect-ratio: var(--aspect-square); }
+.aspect-video    { aspect-ratio: var(--aspect-video); }
+.aspect-portrait { aspect-ratio: var(--aspect-portrait); }
+.aspect-wide     { aspect-ratio: var(--aspect-wide); }
+
+.safe-top    { padding-top:    var(--safe-top); }
+.safe-bottom { padding-bottom: var(--safe-bottom); }
+.safe-left   { padding-left:   var(--safe-left); }
+.safe-right  { padding-right:  var(--safe-right); }
+.safe-x      { padding-left:   var(--safe-left);  padding-right:  var(--safe-right); }
+.safe-y      { padding-top:    var(--safe-top);   padding-bottom: var(--safe-bottom); }
+
+.focus-ring:focus-visible        { outline: none; box-shadow: var(--shadow-focus); }
+.focus-ring-accent:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.focus-ring-error:focus-visible  { outline: none; box-shadow: var(--shadow-focus-error); }

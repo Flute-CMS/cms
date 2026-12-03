@@ -1,45 +1,173 @@
 <?php
 
 return [
-    // General
     'placeholder' => 'Пошук...',
+    'try_different' => 'Спробуйте інший пошуковий запит',
+    'no_results_for' => 'За запитом «:query» нічого не знайдено',
+    'scope_empty' => 'Тут поки порожньо',
+    'category_other' => 'Інше',
+    'hint_nav' => 'Вибір',
+    'hint_open' => 'Відкрити',
+    'hint_close' => 'Закрити',
+    'suggestions' => 'Пропонуємо',
+    'recent' => 'Нещодавнє',
+    'scopes' => 'Шукати в',
+    'scope' => [
+        'players' => 'Гравці: нік, SteamID, e-mail',
+        'actions' => 'Дії',
+        'navigation' => 'Розділи та налаштування',
+        'invoices' => 'Рахунки за номером',
+    ],
+    'user_roles' => 'Ролі',
+    'invoice_title' => 'Рахунок №:id',
+    'meta' => [
+        'status' => 'Статус',
+        'balance' => 'Баланс',
+        'last_seen' => 'Був у мережі',
+        'disabled' => 'Вимкнено',
+        'paid' => 'Оплачено',
+        'unpaid' => 'Не оплачено',
+        'module_active' => 'Увімкнено',
+        'module_inactive' => 'Вимкнено',
+    ],
+    'category_actions' => 'Дії',
+    'category_navigation' => 'Навігація',
+    'category_players' => 'Гравці',
+    'category_pages' => 'Сторінки',
+    'category_servers' => 'Сервери',
+    'category_settings' => 'Налаштування',
+    'category_invoices' => 'Рахунки',
+    'category_roles' => 'Ролі',
+    'category_modules' => 'Модулі',
+    'nav' => [
+        'pages' => 'сторінка правила документи оферта угода',
+        'structure' => 'меню шапка підвал футер посилання навігація соцмережі',
+        'announcements' => 'оголошення банер попап вайп акція',
+        'stickers' => 'стікери набір стікерів реакції емодзі telegram',
+        'translations' => 'переклад мова тексти локалізація',
+        'players' => 'гравець користувач бан баланс акаунт юзер',
+        'roles' => 'роль права доступ модератор адмін персонал vip',
+        'servers' => 'сервер плагін доставка rcon хостинг панель ігрове меню токен',
+        'inbox' => 'скарги апеляції тікети модерація заявки',
+        'payments' => 'платежі оплата валюта курс каса донат платіжна система шлюз',
+        'sales' => 'платежі рахунки покупки виручка повернення чек донати',
+        'promo_codes' => 'промокод купон бонус поповнення',
+        'avatar_frames' => 'рамки ефекти ніки набори',
+        'extensions' => 'модуль плагін тема шаблон маркетплейс розширення',
+        'settings' => 'назва логотип адреса мова пошта smtp капча реєстрація',
+        'socials' => 'вхід авторизація steam discord telegram google',
+        'studio' => 'студія studio зовнішній вигляд дизайн оформлення тема кольори редактор сайту',
+        'bots' => 'бот боти telegram телеграм тг discord дискорд команди botfather токен',
+        'notifications' => 'сповіщення листи розсилка шаблон пошта дзвіночок',
+        'diagnostics' => 'помилка збій логи не працює зламалося',
+        'scheduler' => 'cron крон розклад фонові завдання',
+        'backups' => 'бекап резервна копія відновлення відкат',
+        'update' => 'оновлення версія апдейт',
+        'journal' => 'журнал історія аудит хто змінив',
+    ],
+    'actions' => [
+        'server_add' => [
+            'title' => 'Додати сервер',
+            'keywords' => 'новий сервер створити гра додати add server',
+        ],
+        'server_import' => [
+            'title' => 'Імпорт серверів із хостинг-панелі',
+            'keywords' => 'імпорт панель хостинг pterodactyl import',
+        ],
+        'gateway_add' => [
+            'title' => 'Підключити платіжну систему',
+            'keywords' => 'платіж оплата каса шлюз провайдер донат payment gateway',
+        ],
+        'balance_give' => [
+            'title' => 'Видати баланс…',
+            'keywords' => 'баланс гроші нарахувати поповнити balance',
+        ],
+        'role_assign' => [
+            'title' => 'Видати роль…',
+            'keywords' => 'роль видати гравцю vip адмін role',
+        ],
+        'player_ban' => [
+            'title' => 'Заблокувати гравця…',
+            'keywords' => 'бан блок заблокувати гравець ban',
+        ],
+        'role_create' => [
+            'title' => 'Створити роль',
+            'keywords' => 'нова роль група права create role',
+        ],
+        'page_create' => [
+            'title' => 'Створити сторінку',
+            'keywords' => 'нова сторінка сайт контент page',
+        ],
+        'announcement_create' => [
+            'title' => 'Створити оголошення',
+            'keywords' => 'оголошення банер анонс announcement',
+        ],
+        'promo_create' => [
+            'title' => 'Створити промокод',
+            'keywords' => 'промокод знижка купон новий promo',
+        ],
+        'broadcast' => [
+            'title' => 'Надіслати сповіщення всім',
+            'keywords' => 'розсилка сповіщення оголошення broadcast',
+        ],
+        'module_install' => [
+            'title' => 'Встановити модуль',
+            'keywords' => 'модуль розширення маркетплейс плагін встановити module',
+        ],
+        'cache_clear' => [
+            'title' => 'Очистити кеш',
+            'keywords' => 'кеш кэш cache скинути очищення',
+        ],
+        'login_provider' => [
+            'title' => 'Налаштувати вхід (Steam, Discord…)',
+            'keywords' => 'вхід логін steam discord telegram соцмережі авторизація',
+        ],
+        'theme_toggle' => [
+            'title' => 'Перемкнути тему',
+            'keywords' => 'тема theme dark light темна світла нічна режим',
+        ],
+        'theme_dark' => [
+            'title' => 'Темна тема',
+            'keywords' => 'тема dark нічна theme',
+        ],
+        'theme_light' => [
+            'title' => 'Світла тема',
+            'keywords' => 'тема light денна theme',
+        ],
+        'ai_open' => [
+            'title' => 'Відкрити Flute AI',
+            'keywords' => 'ai ШІ асистент чат помічник assistant',
+        ],
+        'site_open' => [
+            'title' => 'Відкрити сайт',
+            'keywords' => 'сайт site головна сторінка фронт перейти',
+        ],
+        'width_toggle' => [
+            'title' => 'Перемкнути ширину контенту',
+            'keywords' => 'ширина широкий wide контейнер вузький width',
+        ],
+        'motion_toggle' => [
+            'title' => 'Перемкнути «менше анімацій»',
+            'keywords' => 'анімації motion продуктивність reduce переходи',
+        ],
+    ],
     'search_input' => 'Поле пошуку',
     'commands' => 'Команди',
     'results' => 'Результати пошуку',
-
-    // Quick actions
     'quick_actions' => 'Швидкі дії',
     'tip_users' => 'Шукати користувачів',
     'tip_settings' => 'Перейти до налаштувань',
     'tip_pages' => 'Шукати сторінки',
     'tip_servers' => 'Шукати сервери',
-
-    // Hints
     'hint_navigate' => 'Навігація',
     'hint_select' => 'Вибрати',
     'hint_commands' => 'Команди',
-
-    // Commands
     'available_commands' => 'Доступні команди',
     'no_commands' => 'Команди не знайдено',
-
-    // Results
     'no_results' => 'Нічого не знайдено',
-    'try_different' => 'Спробуйте інший пошуковий запит',
-    'category_other' => 'Інше',
-
-    // Error states
     'search_error' => 'Виникла помилка пошуку',
     'try_again' => 'Будь ласка, спробуйте ще раз',
-
-    // Categories
-    'category_navigation' => 'Навігація',
     'category_users' => 'Користувачі',
-    'category_pages' => 'Сторінки',
-    'category_servers' => 'Сервери',
-    'category_settings' => 'Налаштування',
-
-    // Commands descriptions
     'search_users' => 'Шукати користувачів',
     'settings' => 'Налаштування',
     'help' => 'Допомога',

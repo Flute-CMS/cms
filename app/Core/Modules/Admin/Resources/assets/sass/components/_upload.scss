@@ -44,7 +44,7 @@
 .fu-dropzone {
     position: relative;
     border: 1px dashed var(--transp-3);
-    border-radius: 14px;
+    border-radius: var(--fui-radius-xl);
     min-height: 120px;
     display: flex;
     align-items: center;
@@ -53,23 +53,26 @@
     padding: 22px 20px;
     cursor: pointer;
     transition-property: border-color, background-color, color;
-    transition-duration: 0.12s;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-duration: var(--dur-1);
+    transition-timing-function: var(--ease-std);
     color: var(--text-500);
     font-size: 13px;
     text-align: left;
     outline: none;
 
     :root[data-theme=light] & {
-        border-color: rgba(0, 0, 0, 0.12);
+        border-color: rgba(var(--shadow-ink-rgb), 0.12);
     }
 
-    &:hover,
     &:focus-visible {
+        border-color: var(--ui-color-focus-ring);
+    }
+
+    &:hover {
         border-color: var(--transp-5);
 
         :root[data-theme=light] & {
-            border-color: rgba(0, 0, 0, 0.22);
+            border-color: rgba(var(--shadow-ink-rgb), 0.22);
         }
 
         .fu-dropzone__icon {
@@ -99,14 +102,14 @@
         width: 44px;
         height: 44px;
         flex-shrink: 0;
-        border-radius: 10px;
+        border-radius: var(--fui-radius-md);
         background-color: var(--transp-05);
         color: var(--text-400);
         transition-property: color, background-color;
-        transition-duration: 0.12s;
+        transition-duration: var(--dur-1);
 
         :root[data-theme=light] & {
-            background-color: rgba(0, 0, 0, 0.04);
+            background-color: rgba(var(--shadow-ink-rgb), 0.04);
         }
 
         svg { display: block; }
@@ -121,9 +124,9 @@
     }
 
     &__label {
-        line-height: 1.5;
+        line-height: var(--leading-normal);
         color: var(--text-300);
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         font-size: 13.5px;
         display: inline-block;
 
@@ -134,11 +137,11 @@
 
     &__action {
         color: var(--accent);
-        font-weight: 600;
+        font-weight: var(--weight-semibold);
         text-decoration: underline;
         text-underline-offset: 3px;
         text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-        transition: text-decoration-color 0.15s ease;
+        transition: text-decoration-color var(--dur-2) var(--ease-out);
 
         .fu-dropzone:hover & {
             text-decoration-color: var(--accent);
@@ -155,13 +158,13 @@
 .fu-error {
     margin-top: 8px;
     padding: 7px 11px;
-    border-radius: 9px;
+    border-radius: var(--fui-radius-md);
     background-color: color-mix(in srgb, var(--danger, #e5484d) 8%, transparent);
     color: var(--danger, #e5484d);
     font-size: 12.5px;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
     line-height: 1.4;
-    animation: fu-fade 0.12s ease-out;
+    animation: fu-fade var(--dur-2) var(--ease-out);
 
     &[hidden] { display: none; }
 }
@@ -196,7 +199,7 @@
     align-items: center;
     gap: 12px;
     padding: 8px 10px 8px 8px;
-    border-radius: 11px;
+    border-radius: var(--fui-radius);
     background-color: var(--transp-05);
     outline: 1px solid var(--transp-1);
     outline-offset: -1px;
@@ -205,11 +208,11 @@
     opacity: 0;
     transform: translateY(6px);
     transition-property: opacity, transform, background-color, outline-color;
-    transition-duration: 0.22s;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    transition-duration: var(--dur-3);
+    transition-timing-function: var(--ease-std);
 
     :root[data-theme=light] & {
-        background-color: rgba(0, 0, 0, 0.03);
+        background-color: rgba(var(--shadow-ink-rgb), 0.03);
     }
 
     &--in {
@@ -235,7 +238,7 @@
         background-color: var(--transp-1);
 
         :root[data-theme=light] & {
-            background-color: rgba(0, 0, 0, 0.05);
+            background-color: rgba(var(--shadow-ink-rgb), 0.05);
         }
     }
 
@@ -250,7 +253,7 @@
         width: 42px;
         height: 42px;
         flex-shrink: 0;
-        border-radius: 8px;
+        border-radius: var(--fui-radius-sm);
         overflow: hidden;
         display: flex;
         align-items: center;
@@ -262,7 +265,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            animation: fu-thumb-fade 0.35s cubic-bezier(0.2, 0, 0, 1) both;
+            animation: fu-thumb-fade var(--dur-5) var(--ease-std) both;
         }
 
         &--file {
@@ -273,11 +276,10 @@
     }
 
     &__ext {
-        font-size: 8.5px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
+        font-size: 9.5px;
+        font-weight: var(--weight-bold);
         color: var(--text-400);
-        line-height: 1;
+        line-height: var(--leading-none);
     }
 
     &__info {
@@ -292,7 +294,7 @@
 
     &__name {
         font-size: 13px;
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         color: var(--text);
         white-space: nowrap;
         overflow: hidden;
@@ -320,15 +322,52 @@
         border: none;
         background: transparent;
         color: var(--text-500);
-        border-radius: 7px;
+        border-radius: var(--fui-radius-sm);
         cursor: pointer;
         transition-property: background-color, color;
-        transition-duration: 0.12s;
+        transition-duration: var(--dur-1);
         padding: 0;
 
         &:hover {
             background-color: color-mix(in srgb, var(--danger, #e5484d) 12%, transparent);
             color: var(--danger, #e5484d);
         }
+    }
+}
+
+@media (max-width: 640px) {
+    .fu-dropzone {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+        min-height: 96px;
+        padding: 16px 14px;
+    }
+
+    .fu-dropzone__icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .fu-dropzone__body {
+        align-items: center;
+    }
+
+    .fu-item {
+        gap: 10px;
+        padding: 7px 8px;
+    }
+
+    .fu-item__thumb {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+@media (hover: none) {
+    .fu-item__remove {
+        width: 40px;
+        height: 40px;
     }
 }

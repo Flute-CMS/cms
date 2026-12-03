@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Support;
 
 use Flute\Core\Support\Htmx\Response\HtmxClientRedirectResponse;
@@ -24,29 +26,28 @@ class Response
         $this->response = new SymfonyResponse();
     }
 
-    /**
-     * Returns a successful JSON response.
-     *
-     * @param array|string $message
-     */
-    public function success($message = 'success', int $status = 200): JsonResponse
+    public function success(mixed $message = 'success', int $status = 200): JsonResponse
     {
         return $this->json([
             'success' => $message,
         ], $status);
     }
 
-    /**
-     * Returns an error page or JSON response based on the request type.
-     *
-     * @return SymfonyResponse
-     */
-    public function error(int $status = 404, ?string $message = null): JsonResponse|SymfonyResponse
-    {
-        ExceptionReporter::reportHttpFailure($status, $message);
+    public function error(
+        int $status = 404,
+        ?string $message = null,
+        bool $reportHttpFailure = true,
+    ): JsonResponse|SymfonyResponse {
+        if ($reportHttpFailure) {
+            ExceptionReporter::reportHttpFailure($status, $message);
+        }
 
         /** @var FluteRequest $request */
         $request = app(FluteRequest::class);
+
+        if ($status >= 500 && function_exists('is_debug') && !is_debug()) {
+            $message = __('def.internal_server_error');
+        }
 
         if ($request->expectsJson() || $request->isAjax()) {
             return $this->json([
@@ -54,14 +55,27 @@ class Response
             ], $status);
         }
 
-        return $this->make($this->template->renderError($status, [
-            'message' => $message,
-        ]), $status);
+        // Router-level 404/403 skips route middleware, so auth may not be
+        // hydrated yet when the error layout reads user()->isLoggedIn().
+        if (function_exists('user') && function_exists('is_installed') && is_installed()) {
+            try {
+                user()->authSession(true);
+            } catch (\Throwable) {
+                // @mago-expect lint:no-empty-catch-clause — an unhydrated session renders the error page as a guest.
+            }
+        }
+
+        return $this->make(
+            $this->template
+                ->renderError($status, [
+                    'message' => $message,
+                ])
+                ->render(),
+            $status,
+        );
     }
 
     /**
-     * Adds a single header to the response.
-     *
      * @return $this
      */
     public function header(string $key, string $value): self
@@ -72,8 +86,6 @@ class Response
     }
 
     /**
-     * Adds multiple headers to the response.
-     *
      * @return $this
      */
     public function withHeaders(array $headers): self
@@ -85,24 +97,31 @@ class Response
         return $this;
     }
 
-    /**
-     * Creates a response with the given content.
-     */
     public function make(string $content = '', int $status = 200, array $headers = []): SymfonyResponse
     {
-        if (request()->getMethod() === 'HEAD') {
+        $response = $this->response;
+
+        if ($this->currentRequestMethod() === 'HEAD') {
             $content = '';
         }
-        $this->response->setContent($content);
-        $this->response->setStatusCode($status);
+        $response->setContent($content);
+        $response->setStatusCode($status);
         $this->withHeaders($headers);
 
-        return $this->response;
+        $this->response = new SymfonyResponse();
+
+        return $response;
     }
 
-    /**
-     * Returns a view response with data.
-     */
+    protected function currentRequestMethod(): string
+    {
+        try {
+            return request()->getMethod();
+        } catch (\Throwable) {
+            return 'GET';
+        }
+    }
+
     public function view(string $view, array $data = [], int $status = 200, array $headers = []): SymfonyResponse
     {
         $content = view($view, $data)->toHtml();
@@ -110,21 +129,11 @@ class Response
         return $this->make($content, $status, $headers);
     }
 
-    /**
-     * Returns a JSON response.
-     *
-     * @param mixed $data
-     */
-    public function json($data, int $status = 200, array $headers = [], bool $json = false): JsonResponse
+    public function json(mixed $data, int $status = 200, array $headers = [], bool $json = false): JsonResponse
     {
         return new JsonResponse($data, $status, $headers, $json);
     }
 
-    /**
-     * Redirects the request to a different URL.
-     *
-     * @return HtmxResponse
-     */
     public function redirect(
         string $url,
         int $status = 302,
@@ -146,25 +155,16 @@ class Response
         exit();
     }
 
-    /**
-     * Sends a file to the client.
-     */
     public function file(string $file, int $status = 200, array $headers = []): BinaryFileResponse
     {
         return new BinaryFileResponse($file, $status, $headers);
     }
 
-    /**
-     * Streams content to the client.
-     */
     public function streamable(callable $callback, int $status = 200, array $headers = []): StreamedResponse
     {
         return new StreamedResponse($callback, $status, $headers);
     }
 
-    /**
-     * Returns a response with no content.
-     */
     public function noContent(int $status = 204, array $headers = []): SymfonyResponse
     {
         return $this->make('', $status, $headers);

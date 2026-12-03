@@ -1,0 +1,15 @@
+@layer components {
+  .menu {
+    position: relative;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--spacing);
+    overflow: clip;
+    padding: var(--spacing);
+    [data-slot="separator"] {
+      margin-left: 3%;
+      width: 94%;
+    }
+  }
+}

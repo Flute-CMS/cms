@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Services;
 
+use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Modules\Auth\Contracts\SocialServiceInterface;
 use Flute\Core\Modules\Auth\Services\Concerns\HandlesProviderInit;
 use Flute\Core\Modules\Auth\Services\Concerns\HandlesProviderLookup;
@@ -23,16 +26,14 @@ class SocialService implements SocialServiceInterface
     /** @var Hybridauth */
     private $hybridauth;
 
+    /** @var array<string, array{entity: SocialNetwork, ...}> */
     private array $registeredProviders = [];
 
-    /**
-     * Settings that should be stored on provider root level, not inside "keys".
-     */
     private array $nonKeySettingFields = ['scope', 'fields', 'display', 'version', 'service_token', 'proxy'];
 
     public function __construct()
     {
-        $this->initializeProviders();
+        $this->registerSocials();
         $this->overrideDefaultProviders();
     }
 }

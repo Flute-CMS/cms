@@ -7,7 +7,7 @@
 
     &__prefix {
         font-size: 0.8125rem;
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         color: var(--text-400);
         margin-bottom: 0.375rem;
     }
@@ -18,17 +18,17 @@
         gap: 8px;
         position: relative;
         width: 100%;
-        padding: 6px 12px;
-        font-size: 14px;
+        padding: calc((var(--ui-control-h) - var(--ui-control-lh)) / 2) var(--ui-control-px);
+        font-size: var(--ui-control-font);
         border: 1px solid var(--transp-2);
-        border-radius: 12px;
+        border-radius: var(--ui-control-radius);
         color: var(--text);
         background-color: var(--transp-05);
-        transition: border-color 0.15s, box-shadow 0.15s;
+        transition: border-color var(--dur-2), box-shadow var(--dur-2);
 
         :root[data-theme=light] & {
             background-color: var(--background);
-            border-color: rgba(0, 0, 0, 0.15);
+            border-color: rgba(var(--shadow-ink-rgb), 0.15);
         }
 
         &:hover:not(:focus-within):not(.has-error):not(.textarea__field-container-readonly) {
@@ -40,13 +40,8 @@
         }
 
         &:focus-within:not(.textarea__field-container-readonly):not(.has-error) {
-            border-color: #3f3f46;
-            box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.25);
-
-            :root[data-theme=light] & {
-                border-color: #a1a1aa;
-                box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
-            }
+            border-color: var(--ui-color-focus-ring);
+            box-shadow: none;
         }
 
         &.has-error {
@@ -72,7 +67,7 @@
         width: 100%;
         resize: vertical;
         min-height: 5em;
-        line-height: 1.5;
+        line-height: 1.55;
 
         &::placeholder {
             color: var(--text-500);
@@ -82,8 +77,15 @@
     &__error {
         color: var(--error);
         font-size: 0.75rem;
-        font-weight: 500;
+        font-weight: var(--weight-medium);
         margin-top: 0.375rem;
-        animation: fadeIn 0.2s ease;
+        animation: fieldErrorIn var(--dur-3) var(--ease-out);
+    }
+}
+
+@media (max-width: 640px) {
+    .textarea__field-container {
+        // iOS Safari zooms the viewport when a focused control is under 16px.
+        font-size: 16px;
     }
 }

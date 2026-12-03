@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Profile\Controllers;
 
 use Flute\Core\Database\Entities\UserSocialNetwork;
@@ -7,50 +9,29 @@ use Flute\Core\Modules\Profile\Events\ProfileSearchEvent;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Nette\Utils\Validators;
+use Symfony\Component\HttpFoundation\Response;
 
 class ProfileRedirectController extends BaseController
 {
-    /**
-     * Cached profile redirect resolution within one request to save DB round-trips.
-     */
-    private static array $resolveCache = [];
-
-    public function search(FluteRequest $request, $value)
+    public function search(FluteRequest $request, string|int $value): Response
     {
         $redirectUrl = $request->input('else-redirect', null);
+        $redirectUrl = is_string($redirectUrl) ? $redirectUrl : null;
         $stringValue = (string) $value;
-
-        $cacheKey = 'profile.search.resolve.' . sha1($stringValue);
-        $cachedTarget = cache()->get($cacheKey);
-        if (is_string($cachedTarget) && $cachedTarget !== '') {
-            return redirect(url('profile/' . $cachedTarget));
-        }
 
         if (preg_match('/^\d{1,9}$/', $stringValue) === 1) {
             $fastUser = user()->get((int) $stringValue);
             if ($this->isValidUser($fastUser)) {
-                cache()->set($cacheKey, $fastUser->getUrl(), 86400);
-
-                return redirect(url('profile/' . $fastUser->getUrl()));
+                return redirect((string) url(route('profile.show', ['id' => $fastUser->getUrl()])));
             }
         }
 
-        if (isset(self::$resolveCache[$value])) {
-            $user = self::$resolveCache[$value];
-        } else {
-            $event = events()->dispatch(new ProfileSearchEvent($stringValue), ProfileSearchEvent::NAME);
-            $candidate = $event->getUser();
-            $user = $this->isValidUser($candidate) ? $candidate : null;
+        $event = events()->dispatch(new ProfileSearchEvent($stringValue), ProfileSearchEvent::NAME);
+        $candidate = $event->getUser();
+        $user = $this->isValidUser($candidate) ? $candidate : null;
 
-            if (!$this->isValidUser($user)) {
-                $userNetwork = UserSocialNetwork::query()
-                    ->where('value', $stringValue)
-                    ->load('user')
-                    ->fetchOne();
-                $user = $userNetwork?->user;
-            }
-
-            self::$resolveCache[$value] = $user;
+        if (!$this->isValidUser($user)) {
+            $user = $this->onlyOwnerOf($stringValue);
         }
 
         $safeRedirectUrl = $this->sanitizeRedirectTarget($redirectUrl);
@@ -74,9 +55,7 @@ class ProfileRedirectController extends BaseController
             return $this->error(__('profile.profile_hidden'));
         }
 
-        cache()->set($cacheKey, $user->getUrl(), 86400);
-
-        return redirect(url('profile/' . $user->getUrl()));
+        return redirect((string) url(route('profile.show', ['id' => $user->getUrl()])));
     }
 
     private function sanitizeRedirectTarget(?string $target): ?string
@@ -85,7 +64,7 @@ class ProfileRedirectController extends BaseController
             return null;
         }
 
-        $target = preg_replace('/\A[\pZ\pC]+|[\pZ\pC]+\z/u', '', $target);
+        $target = (string) preg_replace('/\A[\pZ\pC]+|[\pZ\pC]+\z/u', '', $target);
 
         if ($target === '') {
             return null;
@@ -117,8 +96,13 @@ class ProfileRedirectController extends BaseController
         $appUrl = config('app.url');
         $appHost = parse_url($appUrl, PHP_URL_HOST);
         $appPort = parse_url($appUrl, PHP_URL_PORT);
+        $appScheme = strtolower((string) parse_url($appUrl, PHP_URL_SCHEME));
 
         if (!is_string($targetHost) || !is_string($appHost)) {
+            return null;
+        }
+
+        if ($scheme !== $appScheme) {
             return null;
         }
 
@@ -126,20 +110,74 @@ class ProfileRedirectController extends BaseController
             return null;
         }
 
-        if ($targetPort !== null && $appPort !== null && $targetPort !== $appPort) {
+        if (
+            $this->normalizePort($scheme, is_int($targetPort) ? $targetPort : null) !== $this->normalizePort(
+                $appScheme,
+                is_int($appPort) ? $appPort : null,
+            )
+        ) {
             return null;
         }
 
         return $target;
     }
 
-    private function isValidUser($user): bool
+    private function normalizePort(string $scheme, ?int $port): ?int
+    {
+        if ($port !== null) {
+            return $port;
+        }
+
+        return match ($scheme) {
+            'http' => 80,
+            'https' => 443,
+            default => null,
+        };
+    }
+
+    private function isValidUser(mixed $user): bool
     {
         return (
             $user instanceof \Flute\Core\Database\Entities\User
             && isset($user->id)
             && is_int($user->id)
             && $user->id > 0
+        );
+    }
+
+    /**
+     * Ids of different networks collide (a Discord id can equal a VK id): a value linked to more than one account
+     * finds nobody rather than a stranger's profile.
+     */
+    private function onlyOwnerOf(string $value): ?\Flute\Core\Database\Entities\User
+    {
+        $owners = [];
+        $usable = false;
+
+        foreach (UserSocialNetwork::query()->where('value', $value)->load('user')->limit(10)->fetchAll() as $network) {
+            $owner = $network->user ?? null;
+            if (!$this->isValidUser($owner)) {
+                continue;
+            }
+
+            $owners[$owner->id] = $owner;
+            $usable = $usable || $this->canUseSocialNetworkForLookup($network);
+        }
+
+        return count($owners) === 1 && $usable ? reset($owners) : null;
+    }
+
+    private function canUseSocialNetworkForLookup(UserSocialNetwork $network): bool
+    {
+        if (!$network->hidden) {
+            return true;
+        }
+
+        $owner = $network->user ?? null;
+
+        return (
+            $this->isValidUser($owner)
+            && ( user()->can('admin.users') || user()->can('admin.users.view') || $owner->id === user()->id )
         );
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform;
 
 use Flute\Admin\Platform\Contracts\Actionable;
@@ -9,15 +11,11 @@ use Throwable;
 class Action extends Field implements Actionable
 {
     /**
-     * Override the form view.
-     *
-     * @var string
+     * @var \Closure|string|null
      */
     protected $typeForm = 'admin::partials.fields.clear';
 
     /**
-     * Attributes available for a particular tag.
-     *
      * @var array
      */
     protected $inlineAttributes = [
@@ -29,9 +27,6 @@ class Action extends Field implements Actionable
     ];
 
     /**
-     * A set of attributes for the assignment
-     * of which will automatically translate them.
-     *
      * @var array
      */
     protected $translations = [
@@ -61,8 +56,6 @@ class Action extends Field implements Actionable
         return $this->render();
     }
 
-    /**
-     */
     protected function getId(): ?string
     {
         return $this->get('id');

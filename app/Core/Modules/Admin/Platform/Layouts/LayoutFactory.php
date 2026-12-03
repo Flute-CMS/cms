@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Field;
@@ -27,9 +29,6 @@ class LayoutFactory
              */
             protected $fields;
 
-            /**
-             *  constructor.
-             */
             public function __construct(array $fields = [])
             {
                 $this->fields = $fields;
@@ -42,25 +41,34 @@ class LayoutFactory
         };
     }
 
-    public static function block($layouts): Block
+    public static function block(mixed $layouts): Block
     {
         return new class(Arr::wrap($layouts)) extends Block {};
     }
 
+    /**
+     * @param array<\Flute\Admin\Platform\Fields\TD> $columns
+     */
     public static function table(string $target, array $columns): Table
     {
         return new class($target, $columns) extends Table {
             /**
-             * @var array
+             * @var array<\Flute\Admin\Platform\Fields\TD>
              */
             protected $columns;
 
+            /**
+             * @param array<\Flute\Admin\Platform\Fields\TD> $columns
+             */
             public function __construct(string $target, array $columns)
             {
                 $this->target = $target;
                 $this->columns = $columns;
             }
 
+            /**
+             * @return array<\Flute\Admin\Platform\Fields\TD>
+             */
             public function columns(): array
             {
                 return $this->columns;
@@ -108,68 +116,6 @@ class LayoutFactory
         return new class($template, $layouts) extends Wrapper {};
     }
 
-    // public static function accordion(array $layouts) : Accordion
-    // {
-    //     return new class ($layouts) extends Accordion {};
-    // }
-
-    // /**
-    //  * @param string[] $filters
-    //  */
-    // public static function selection(array $filters) : Selection
-    // {
-    //     return new class ($filters) extends Selection {
-    //         /**
-    //          * @var string[]
-    //          */
-    //         protected $filters;
-
-    //         /**
-    //          * Constructor.
-    //          *
-    //          * @param string[] $filters
-    //          */
-    //         public function __construct(array $filters = [])
-    //         {
-    //             $this->filters = $filters;
-    //         }
-
-    //         /**
-    //          * @return string[]
-    //          */
-    //         public function filters() : array
-    //         {
-    //             return $this->filters;
-    //         }
-    //     };
-    // }
-
-    // public static function legend(string $target, array $columns) : Legend
-    // {
-    //     return new class ($target, $columns) extends Legend {
-    //         /**
-    //          * @var array
-    //          */
-    //         protected $columns;
-
-    //         public function __construct(string $target, array $columns)
-    //         {
-    //             $this->target = $target;
-    //             $this->columns = $columns;
-    //         }
-
-    //         public function columns() : array
-    //         {
-    //             return $this->columns;
-    //         }
-    //     };
-    // }
-
-    // public static function browsing(string $src) : Browsing
-    // {
-    //     return new Browsing($src);
-    // }
-
     public static function metrics(array $labels): Metric
     {
         return new Metric($labels);
@@ -177,22 +123,9 @@ class LayoutFactory
 
     public static function chart(string $target, ?string $title = null): Chart
     {
-        $chart = new class($target, $title) extends Chart {
-            public function __construct(string $target, ?string $title)
-            {
-                $this->target($target);
-                if ($title) {
-                    $this->title($title);
-                }
-            }
-        };
-
-        return $chart;
+        return Chart::make($target, $title ?: null);
     }
 
-    /**
-     *
-     */
     public static function sortable(string $target, array $columns): Sortable
     {
         return new class($target, $columns) extends Sortable {

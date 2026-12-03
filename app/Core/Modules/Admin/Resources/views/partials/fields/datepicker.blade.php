@@ -37,9 +37,9 @@
             ])>
                 <span class="datepicker-field__icon">
                     @if ($noCalendar ?? false)
-                        <x-icon path="ph.regular.clock" />
+                        <x-icon path="sl.linear.clock-circle" />
                     @else
-                        <x-icon path="ph.regular.calendar-blank" />
+                        <x-icon path="sl.linear.calendar-minimalistic" />
                     @endif
                 </span>
                 <input
@@ -57,7 +57,7 @@
                 />
                 @if (!($inline ?? false))
                     <button type="button" class="datepicker-field__clear" aria-label="Clear" style="display:none">
-                        <x-icon path="ph.bold.x-bold" />
+                        <x-icon path="sl.linear.close-circle" />
                     </button>
                 @endif
             </div>

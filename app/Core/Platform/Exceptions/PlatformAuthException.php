@@ -1,0 +1,9 @@
+<?php
+
+declare(strict_types = 1);
+
+namespace Flute\Core\Platform\Exceptions;
+
+class PlatformAuthException extends PlatformException
+{
+}

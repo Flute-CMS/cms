@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Auth\Middlewares;
 
 use Closure;
@@ -8,8 +10,11 @@ use Flute\Core\Support\FluteRequest;
 
 class IsGuestMiddleware extends BaseMiddleware
 {
-    public function handle(FluteRequest $request, Closure $next, ...$args): \Symfony\Component\HttpFoundation\Response
-    {
+    public function handle(
+        FluteRequest $request,
+        Closure $next,
+        mixed ...$args,
+    ): \Symfony\Component\HttpFoundation\Response {
         if (!is_installed()) {
             return $next($request);
         }

@@ -3,7 +3,7 @@
         <div>
             <h4>{{ __($title ?? '') }} 
                 @if ($popover)
-                    <x-popover :content="$popover" />
+                    <x-help-tip :content="$popover" />
                 @endif
             </h4>
 
@@ -25,17 +25,8 @@
 
 <div class="sortable-container mb-3 rounded" data-container-key="{{$slug}}:sortable" data-max-levels="{{ $maxLevels }}"
     {{ $onSortEnd ? "yoyo:post=$onSortEnd" : '' }}
-    hx-swap="outerHTML" hx-vals='js:{sortableResult: event.detail.sortable}' yoyo:trigger='sortEnd'>
+    hx-swap="outerHTML" data-sortable-param="sortableResult" yoyo:trigger='sortEnd'>
     @if ($rows->isNotEmpty())
-        {{-- <div class="sortable-toolbar d-flex justify-content-end gap-2 px-2 py-2">
-            <button type="button" class="btn-link js-collapse-all" title="Свернуть все">
-                <x-icon path="ph.regular.arrows-in-line-vertical" />
-            </button>
-            <button type="button" class="btn-link js-expand-all" title="Развернуть все">
-                <x-icon path="ph.regular.arrows-out-line-vertical" />
-            </button>
-        </div> --}}
-
         @include('admin::partials.sortable-list', [
             'items' => $rows,
             'columns' => $columns,
@@ -54,10 +45,10 @@
 
             <div>
                 <h3 class="fw-light">
-                    {!! $textNotFound !!}
+                    {{ $textNotFound }}
                 </h3>
 
-                {!! $subNotFound !!}
+                {{ $subNotFound }}
             </div>
         </div>
     @endif

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 class EmptyWidget extends AbstractWidget
@@ -11,7 +13,7 @@ class EmptyWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.smiley-melting';
+        return 'sl.linear.confounded-circle';
     }
 
     public function hasSettings(): bool

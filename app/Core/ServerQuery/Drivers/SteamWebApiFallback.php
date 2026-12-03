@@ -1,180 +1,117 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\ServerQuery\Drivers;
 
+use Flute\Core\Integrations\ExternalApi;
 use Flute\Core\ServerQuery\QueryResult;
+use Throwable;
 
 /**
- * HTTP fallback for Valve servers when UDP is blocked.
- * Uses Steam Web API (IGameServersService/GetServerList) — no UDP needed.
- *
- * Requires a Steam Web API key.
- * Get one at: https://steamcommunity.com/dev/apikey
+ * HTTP fallback for Valve servers when UDP is blocked: the Steam master server
+ * list, read through the shared transport so it spends the site's one key budget.
  */
 class SteamWebApiFallback
 {
-    private const API_URL = 'https://api.steampowered.com/IGameServersService/GetServerList/v1/';
+    private const PATH = 'IGameServersService/GetServerList/v1/';
+
+    /** Live status: remembered briefly and never served once outdated. */
+    private const TTL = 60;
 
     /**
-     * Query a single server via Steam Web API.
-     */
-    public static function query(string $ip, int $port, ?string $apiKey): ?QueryResult
-    {
-        if (empty($apiKey)) {
-            return null;
-        }
-
-        $url = self::buildUrl($apiKey, $ip, $port);
-        $json = self::httpGet($url, 5);
-
-        return self::parseApiResponse($json);
-    }
-
-    /**
-     * Query multiple servers in parallel via curl_multi.
+     * Steam answers an address filter only next to the game's app id: alone it lists nothing.
      *
-     * @param array<string, array{ip: string, port: int}> $servers keyed by ID
-     * @return array<string, QueryResult> keyed by ID
+     * @return ?QueryResult null = no app id, Steam does not list the server, has no key or cannot be asked right now
      */
-    public static function queryBatch(array $servers, ?string $apiKey): array
+    public static function query(string $ip, int $port, ?string $appId, ?ExternalApi $api = null): ?QueryResult
     {
-        if (empty($apiKey) || empty($servers)) {
-            return [];
+        if ($appId === null || !ctype_digit($appId)) {
+            return null;
         }
 
-        // Use curl_multi for parallel HTTP requests
-        if (function_exists('curl_multi_init')) {
-            return self::queryBatchCurlMulti($servers, $apiKey);
-        }
+        $result = ( $api ?? app(ExternalApi::class) )->get(
+            'steam',
+            self::PATH,
+            ['filter' => "\\appid\\{$appId}\\addr\\{$ip}:{$port}", 'limit' => 1],
+            self::TTL,
+            negativeTtl: self::TTL,
+            staleTtl: 0,
+        );
 
-        // Fallback: sequential
-        $results = [];
-
-        foreach ($servers as $id => $cfg) {
-            $r = self::query($cfg['ip'], $cfg['port'], $apiKey);
-
-            if ($r !== null) {
-                $results[$id] = $r;
-            }
-        }
-
-        return $results;
+        return $result->ok() ? self::parseApiResponse($result->data) : null;
     }
 
-    private static function queryBatchCurlMulti(array $servers, string $apiKey): array
+    /**
+     * ponytail: one server after another; the breaker stops a dead Steam after a few. Parallel when the transport can.
+     *
+     * @param array<array-key, array{ip: string, port: int, app?: ?string}> $servers keyed by ID
+     * @param ?float $until no call starts after it; the last one started may run its own timeout past it
+     * @return array<array-key, QueryResult> keyed by ID
+     */
+    public static function queryBatch(array $servers, ?ExternalApi $api = null, ?float $until = null): array
     {
-        $mh = curl_multi_init();
-        $handles = [];
-
-        foreach ($servers as $id => $cfg) {
-            $url = self::buildUrl($apiKey, $cfg['ip'], $cfg['port']);
-            $ch = curl_init($url);
-            curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => 5,
-                CURLOPT_TIMEOUT => 5,
-                CURLOPT_FOLLOWLOCATION => true,
-            ]);
-            curl_multi_add_handle($mh, $ch);
-            $handles[$id] = $ch;
-        }
-
-        // Execute all requests in parallel
-        do {
-            $status = curl_multi_exec($mh, $active);
-
-            if ($active) {
-                curl_multi_select($mh, 1);
-            }
-        } while ($active && $status === CURLM_OK);
-
-        // Collect results
         $results = [];
 
-        foreach ($handles as $id => $ch) {
-            $json = curl_multi_getcontent($ch);
-            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        foreach ($servers as $id => $cfg) {
+            if ($until !== null && microtime(true) >= $until) {
+                break;
+            }
 
-            if ($json !== false && $code < 400) {
-                $r = self::parseApiResponse($json);
-
-                if ($r !== null) {
-                    $results[$id] = $r;
+            try {
+                $result = self::query($cfg['ip'], (int) $cfg['port'], $cfg['app'] ?? null, $api);
+            } catch (Throwable $e) {
+                if (function_exists('logs')) {
+                    logs()->warning("Steam server list failed for {$cfg['ip']}:{$cfg['port']}: {$e->getMessage()}");
                 }
+
+                continue;
             }
 
-            curl_multi_remove_handle($mh, $ch);
-            curl_close($ch);
+            if ($result !== null) {
+                $results[$id] = $result;
+            }
         }
-
-        curl_multi_close($mh);
 
         return $results;
     }
 
-    private static function buildUrl(string $apiKey, string $ip, int $port): string
+    /** @param array<array-key, mixed>|null $data */
+    private static function parseApiResponse(?array $data): ?QueryResult
     {
-        return self::API_URL
-        . '?'
-        . http_build_query([
-            'key' => $apiKey,
-            'filter' => "\\addr\\{$ip}:{$port}",
-            'limit' => 1,
-        ]);
-    }
-
-    private static function parseApiResponse(?string $json): ?QueryResult
-    {
-        if ($json === null) {
+        $response = $data['response'] ?? null;
+        $srv = is_array($response) && is_array($response['servers'] ?? null) ? $response['servers'][0] ?? null : null;
+        if (!is_array($srv)) {
             return null;
         }
 
-        $data = json_decode($json, true);
-        $servers = $data['response']['servers'] ?? [];
-
-        if (empty($servers)) {
-            return null;
-        }
-
-        $srv = $servers[0];
         $result = new QueryResult();
         $result->online = true;
-        $result->hostname = $srv['name'] ?? null;
-        $result->map = $srv['map'] ?? null;
-        $result->players = $srv['players'] ?? 0;
-        $result->maxPlayers = $srv['max_players'] ?? 0;
-        $result->game = isset($srv['appid']) ? (string) $srv['appid'] : null;
-        $result->version = $srv['version'] ?? null;
+        $result->hostname = self::text($srv['name'] ?? null);
+        $result->map = self::text($srv['map'] ?? null);
+        $result->bots = isset($srv['bots']) ? self::count($srv['bots']) : null;
+        $result->players = max(0, self::count($srv['players'] ?? null) - ( $result->bots ?? 0 ));
+        $result->maxPlayers = self::count($srv['max_players'] ?? null);
+        $appId = self::count($srv['appid'] ?? null);
+        $result->game = $appId > 0 ? (string) $appId : null;
+        $result->version = self::text($srv['version'] ?? null);
         $result->additional = [
-            'description' => $srv['gamedir'] ?? '',
-            'app_id' => $srv['appid'] ?? 0,
-            'vac' => $srv['secure'] ?? false ? 1 : 0,
+            'description' => self::text($srv['gamedir'] ?? null) ?? '',
+            'app_id' => $appId,
+            'vac' => filter_var($srv['secure'] ?? false, FILTER_VALIDATE_BOOL) ? 1 : 0,
             'steam_web_api' => true,
         ];
 
         return $result;
     }
 
-    private static function httpGet(string $url, int $timeout): ?string
+    private static function text(mixed $value): ?string
     {
-        if (function_exists('curl_init')) {
-            $ch = curl_init($url);
-            curl_setopt_array($ch, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => $timeout,
-                CURLOPT_TIMEOUT => $timeout,
-                CURLOPT_FOLLOWLOCATION => true,
-            ]);
-            $response = curl_exec($ch);
-            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+        return is_scalar($value) && !is_bool($value) ? (string) $value : null;
+    }
 
-            return $response !== false && $code < 400 ? $response : null;
-        }
-
-        $ctx = stream_context_create(['http' => ['timeout' => $timeout, 'ignore_errors' => true]]);
-        $response = @file_get_contents($url, false, $ctx);
-
-        return $response === false ? null : $response;
+    private static function count(mixed $value): int
+    {
+        return max(0, (int) filter_var($value, FILTER_VALIDATE_INT, ['options' => ['default' => 0]]));
     }
 }

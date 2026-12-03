@@ -1,0 +1,122 @@
+name: Publish Docker image
+
+# Called by the release workflow with the tag to build. A manual run without a
+# version publishes the branch it was started from under its name and commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag to build and publish, e.g. v1.2.3. Empty builds the selected branch.
+        type: string
+        default: ''
+  workflow_call:
+    inputs:
+      version:
+        description: Release tag to build and publish, e.g. v1.2.3.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.version || github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  # Empty unless a release is built. In a called run the github context is the
+  # caller's, so the ref and the commit are taken from here and from the checkout.
+  RELEASE_TAG: ${{ inputs.version }}
+
+jobs:
+  publish:
+    name: Build & push to GHCR
+    runs-on: ubuntu-latest
+    # The arm64 half compiles PHP extensions under emulation.
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.version }}
+          persist-credentials: false
+
+      - name: Resolve the commit being built
+        id: source
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "date=$(git log -1 --format=%cI)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # A semver tag gets `latest` from the action itself (not a pre-release),
+          # so a release needs no line of its own for it.
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.RELEASE_TAG }},enable=${{ env.RELEASE_TAG != '' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.RELEASE_TAG }},enable=${{ env.RELEASE_TAG != '' }}
+            type=semver,pattern={{major}},value=${{ env.RELEASE_TAG }},enable=${{ env.RELEASE_TAG != '' }}
+            type=ref,event=branch,enable=${{ env.RELEASE_TAG == '' }}
+            type=sha,format=short,enable=${{ env.RELEASE_TAG == '' }}
+          labels: |
+            org.opencontainers.image.title=Flute CMS
+            org.opencontainers.image.licenses=GPL-3.0-or-later
+            org.opencontainers.image.revision=${{ steps.source.outputs.sha }}
+
+      - name: Build & push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          # Explicit: without a target Docker builds the last stage of the file.
+          target: runtime
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+          build-args: |
+            APP_VERSION=${{ env.RELEASE_TAG || github.ref_name }}
+            VCS_REF=${{ steps.source.outputs.sha }}
+            BUILD_DATE=${{ steps.source.outputs.date }}
+
+      - name: Summary
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "### Published tags"
+            echo ''
+            echo '```'
+            echo "$TAGS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

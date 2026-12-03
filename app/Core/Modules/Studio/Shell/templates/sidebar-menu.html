@@ -1,0 +1,22 @@
+<nav class="sidebar-nav__nav" aria-label="{{label}}" data-sidebar-scroll>
+  <div class="sidebar-nav__items">
+    {{#items}}
+    {{^has_children}}<a class="sidebar-nav__item {{active_class}}" href="{{url}}" target="{{target}}" data-nav-link="side" data-sidebar-label="{{title}}">{{#icon}}<i class="sidebar-nav__item-icon" data-icon="{{icon}}"></i>{{/icon}}<span class="sidebar-nav__item-text">{{title}}</span></a>{{/has_children}}
+    {{#has_children}}<div class="sidebar-nav__group {{open_class}}" data-sidebar-group>
+      <button class="sidebar-nav__item {{trigger_class}}" data-sidebar-group-trigger aria-expanded="{{expanded}}" aria-controls="sidebar-group-{{id}}" data-sidebar-label="{{title}}">{{#icon}}<i class="sidebar-nav__item-icon" data-icon="{{icon}}"></i>{{/icon}}<span class="sidebar-nav__item-text">{{title}}</span><i class="sidebar-nav__chevron" data-icon="sl.linear.alt-arrow-right"></i></button>
+      <div class="sidebar-nav__submenu" id="sidebar-group-{{id}}" data-sidebar-submenu>
+        <div class="sidebar-nav__submenu-inner">
+          <div class="sidebar-nav__flyout-title" aria-hidden="true">{{title}}</div>
+          {{#children}}
+          {{#has_links}}<div class="sidebar-nav__sublabel">{{title}}</div>
+          {{#links}}<a class="sidebar-nav__subitem {{active_class}}" href="{{url}}" target="{{target}}" data-nav-link="side">{{#icon}}<i class="sidebar-nav__subitem-icon" data-icon="{{icon}}"></i>{{/icon}}<span class="sidebar-nav__subitem-text">{{title}}</span></a>
+          {{/links}}{{/has_links}}
+          {{^has_links}}<a class="sidebar-nav__subitem {{active_class}}" href="{{url}}" target="{{target}}" data-nav-link="side">{{#icon}}<i class="sidebar-nav__subitem-icon" data-icon="{{icon}}"></i>{{/icon}}<span class="sidebar-nav__subitem-text">{{title}}</span></a>{{/has_links}}
+          {{/children}}
+        </div>
+      </div>
+    </div>{{/has_children}}
+    {{/items}}
+  </div>
+  {{&extra}}
+</nav>

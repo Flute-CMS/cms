@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Factories;
 
 use Flute\Core\Modules\Payments\Contracts\PaymentDriverInterface;
@@ -7,14 +9,9 @@ use InvalidArgumentException;
 
 class PaymentDriverFactory
 {
-    /**
-     * Registered drivers.
-     */
+    /** @var array<string, class-string<PaymentDriverInterface>> */
     protected array $drivers = [];
 
-    /**
-     * Register a new payment driver.
-     */
     public function register(string $key, string $driverClass): void
     {
         if (!is_subclass_of($driverClass, PaymentDriverInterface::class)) {
@@ -32,9 +29,6 @@ class PaymentDriverFactory
         $this->drivers[$key] = $driverClass;
     }
 
-    /**
-     * Create a new driver instance.
-     */
     public function make(string $key): PaymentDriverInterface
     {
         if (!isset($this->drivers[$key])) {
@@ -46,17 +40,11 @@ class PaymentDriverFactory
         return new $driverClass();
     }
 
-    /**
-     * Get all registered drivers.
-     */
     public function getDrivers(): array
     {
         return $this->drivers;
     }
 
-    /**
-     * Check if driver exists.
-     */
     public function hasDriver(string $key): bool
     {
         return isset($this->drivers[$key]);

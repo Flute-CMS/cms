@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Providers;
 
 use DI\Container;
@@ -11,8 +13,6 @@ use Flute\Core\Support\AbstractServiceProvider;
 class PageServiceProvider extends AbstractServiceProvider
 {
     /**
-     * Registers definitions into the DI container.
-     *
      * @param ContainerBuilder $containerBuilder The container builder.
      */
     public function register(ContainerBuilder $containerBuilder): void
@@ -25,14 +25,15 @@ class PageServiceProvider extends AbstractServiceProvider
     }
 
     /**
-     * Boots the service provider.
-     *
      * @param Container $container The DI container.
      */
     public function boot(Container $container): void
     {
         if (is_installed()) {
-            $this->loadRoutesFrom(cms_path('Page/Routes/page.php'));
+            router()->registerAttributeRoutes([cms_path(
+                'Page/Controllers',
+                true,
+            )], 'Flute\\Core\\Modules\\Page\\Controllers');
 
             /** @var WidgetManager $widgetManager */
             $widgetManager = $container->get(WidgetManager::class);

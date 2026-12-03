@@ -1,0 +1,568 @@
+{
+    "data": {
+        "name": "a",
+        "nil": null,
+        "empty": [],
+        "zero": 0,
+        "a.b": "literal",
+        "user": {
+            "email": "e",
+            "tags": [
+                "x",
+                "y"
+            ],
+            "meta": {
+                "k": null
+            }
+        },
+        "items": [
+            {
+                "id": 1,
+                "sub": {
+                    "n": 1
+                }
+            },
+            {
+                "id": 2
+            },
+            {
+                "other": 3,
+                "sub": []
+            }
+        ],
+        "map": {
+            "one": {
+                "v": 1
+            },
+            "two": {
+                "v": 2
+            }
+        },
+        "scalars": [
+            1,
+            2,
+            3
+        ]
+    },
+    "has": {
+        "name": true,
+        "nil": true,
+        "empty": true,
+        "zero": true,
+        "a.b": true,
+        "missing": false,
+        "user.email": true,
+        "user.tags": true,
+        "user.tags.1": true,
+        "user.tags.5": false,
+        "user.meta.k": true,
+        "user.meta.z": false,
+        "items.*.id": true,
+        "items.*.sub.n": true,
+        "items.*.nope": false,
+        "items.*": true,
+        "map.*.v": true,
+        "map.*": true,
+        "scalars.*": true,
+        "empty.*": false,
+        "name.*": true,
+        "*": true,
+        "*.email": true,
+        "items.0.id": true,
+        "items.*.sub": true,
+        "items.*.sub.*": true,
+        "nil.x": false,
+        "user.*.k": true,
+        "*.*.id": true,
+        "missing.*": false
+    },
+    "hasPlain": {
+        "name": true,
+        "nil": true,
+        "empty": true,
+        "zero": true,
+        "a.b": true,
+        "missing": false,
+        "user.email": true,
+        "user.tags": true,
+        "user.tags.1": true,
+        "user.tags.5": false,
+        "user.meta.k": true,
+        "user.meta.z": false,
+        "items.*.id": false,
+        "items.*.sub.n": false,
+        "items.*.nope": false,
+        "items.*": false,
+        "map.*.v": false,
+        "map.*": false,
+        "scalars.*": false,
+        "empty.*": false,
+        "name.*": false,
+        "*": false,
+        "*.email": false,
+        "items.0.id": true,
+        "items.*.sub": false,
+        "items.*.sub.*": false,
+        "nil.x": false,
+        "user.*.k": false,
+        "*.*.id": false,
+        "missing.*": false
+    },
+    "get": {
+        "name": "a",
+        "nil": null,
+        "empty": [],
+        "zero": 0,
+        "a.b": "literal",
+        "missing": "DEF",
+        "user.email": "e",
+        "user.tags": [
+            "x",
+            "y"
+        ],
+        "user.tags.1": "y",
+        "user.tags.5": "DEF",
+        "user.meta.k": null,
+        "user.meta.z": "DEF",
+        "items.*.id": "DEF",
+        "items.*.sub.n": "DEF",
+        "items.*.nope": "DEF",
+        "items.*": "DEF",
+        "map.*.v": "DEF",
+        "map.*": "DEF",
+        "scalars.*": "DEF",
+        "empty.*": "DEF",
+        "name.*": "DEF",
+        "*": "DEF",
+        "*.email": "DEF",
+        "items.0.id": 1,
+        "items.*.sub": "DEF",
+        "items.*.sub.*": "DEF",
+        "nil.x": "DEF",
+        "user.*.k": "DEF",
+        "*.*.id": "DEF",
+        "missing.*": "DEF"
+    },
+    "collate": {
+        "name": {
+            "name": "a"
+        },
+        "nil": {
+            "nil": null
+        },
+        "empty": {
+            "empty": []
+        },
+        "zero": {
+            "zero": 0
+        },
+        "a.b": {
+            "a.b": "literal"
+        },
+        "missing": [],
+        "user.email": {
+            "user.email": "e"
+        },
+        "user.tags": {
+            "user.tags": [
+                "x",
+                "y"
+            ]
+        },
+        "user.tags.1": {
+            "user.tags.1": "y"
+        },
+        "user.tags.5": [],
+        "user.meta.k": {
+            "user.meta.k": null
+        },
+        "user.meta.z": [],
+        "items.*.id": {
+            "items.0.id": 1,
+            "items.1.id": 2
+        },
+        "items.*.sub.n": {
+            "items.0.sub.n": 1
+        },
+        "items.*.nope": [],
+        "items.*": {
+            "items.0": {
+                "id": 1,
+                "sub": {
+                    "n": 1
+                }
+            },
+            "items.1": {
+                "id": 2
+            },
+            "items.2": {
+                "other": 3,
+                "sub": []
+            }
+        },
+        "map.*.v": {
+            "map.one.v": 1,
+            "map.two.v": 2
+        },
+        "map.*": {
+            "map.one": {
+                "v": 1
+            },
+            "map.two": {
+                "v": 2
+            }
+        },
+        "scalars.*": {
+            "scalars.0": 1,
+            "scalars.1": 2,
+            "scalars.2": 3
+        },
+        "empty.*": [],
+        "name.*": [],
+        "*": {
+            "name": "a",
+            "nil": null,
+            "empty": [],
+            "zero": 0,
+            "a.b": "literal",
+            "user": {
+                "email": "e",
+                "tags": [
+                    "x",
+                    "y"
+                ],
+                "meta": {
+                    "k": null
+                }
+            },
+            "items": [
+                {
+                    "id": 1,
+                    "sub": {
+                        "n": 1
+                    }
+                },
+                {
+                    "id": 2
+                },
+                {
+                    "other": 3,
+                    "sub": []
+                }
+            ],
+            "map": {
+                "one": {
+                    "v": 1
+                },
+                "two": {
+                    "v": 2
+                }
+            },
+            "scalars": [
+                1,
+                2,
+                3
+            ]
+        },
+        "*.email": {
+            "user.email": "e"
+        },
+        "items.0.id": {
+            "items.0.id": 1
+        },
+        "items.*.sub": {
+            "items.0.sub": {
+                "n": 1
+            },
+            "items.2.sub": []
+        },
+        "items.*.sub.*": {
+            "items.0.sub.n": 1
+        },
+        "nil.x": [],
+        "user.*.k": {
+            "user.meta.k": null
+        },
+        "*.*.id": {
+            "items.0.id": 1,
+            "items.1.id": 2
+        },
+        "missing.*": []
+    },
+    "implode": {
+        "name": "a",
+        "nil": null,
+        "empty": [],
+        "zero": 0,
+        "a.b": "literal",
+        "user.email": "e",
+        "user.tags.0": "x",
+        "user.tags.1": "y",
+        "user.meta.k": null,
+        "items.0.id": 1,
+        "items.0.sub.n": 1,
+        "items.1.id": 2,
+        "items.2.other": 3,
+        "items.2.sub": [],
+        "map.one.v": 1,
+        "map.two.v": 2,
+        "scalars.0": 1,
+        "scalars.1": 2,
+        "scalars.2": 3
+    },
+    "set": {
+        "a": [
+            1,
+            {
+                "name": "a",
+                "nil": null,
+                "empty": [],
+                "zero": 0,
+                "a.b": "literal",
+                "user": {
+                    "email": "e",
+                    "tags": [
+                        "x",
+                        "y"
+                    ],
+                    "meta": {
+                        "k": null
+                    }
+                },
+                "items": [
+                    {
+                        "id": 1,
+                        "sub": {
+                            "n": 1
+                        }
+                    },
+                    {
+                        "id": 2
+                    },
+                    {
+                        "other": 3,
+                        "sub": []
+                    }
+                ],
+                "map": {
+                    "one": {
+                        "v": 1
+                    },
+                    "two": {
+                        "v": 2
+                    }
+                },
+                "scalars": [
+                    1,
+                    2,
+                    3
+                ],
+                "a": 1
+            }
+        ],
+        "a.b.c": [
+            2,
+            {
+                "name": "a",
+                "nil": null,
+                "empty": [],
+                "zero": 0,
+                "a.b": "literal",
+                "user": {
+                    "email": "e",
+                    "tags": [
+                        "x",
+                        "y"
+                    ],
+                    "meta": {
+                        "k": null
+                    }
+                },
+                "items": [
+                    {
+                        "id": 1,
+                        "sub": {
+                            "n": 1
+                        }
+                    },
+                    {
+                        "id": 2
+                    },
+                    {
+                        "other": 3,
+                        "sub": []
+                    }
+                ],
+                "map": {
+                    "one": {
+                        "v": 1
+                    },
+                    "two": {
+                        "v": 2
+                    }
+                },
+                "scalars": [
+                    1,
+                    2,
+                    3
+                ],
+                "a": {
+                    "b": {
+                        "c": 2
+                    }
+                }
+            }
+        ],
+        "user.email": [
+            "new",
+            {
+                "name": "a",
+                "nil": null,
+                "empty": [],
+                "zero": 0,
+                "a.b": "literal",
+                "user": {
+                    "email": "new",
+                    "tags": [
+                        "x",
+                        "y"
+                    ],
+                    "meta": {
+                        "k": null
+                    }
+                },
+                "items": [
+                    {
+                        "id": 1,
+                        "sub": {
+                            "n": 1
+                        }
+                    },
+                    {
+                        "id": 2
+                    },
+                    {
+                        "other": 3,
+                        "sub": []
+                    }
+                ],
+                "map": {
+                    "one": {
+                        "v": 1
+                    },
+                    "two": {
+                        "v": 2
+                    }
+                },
+                "scalars": [
+                    1,
+                    2,
+                    3
+                ]
+            }
+        ],
+        "name.deep": [
+            3,
+            {
+                "name": {
+                    "deep": 3
+                },
+                "nil": null,
+                "empty": [],
+                "zero": 0,
+                "a.b": "literal",
+                "user": {
+                    "email": "e",
+                    "tags": [
+                        "x",
+                        "y"
+                    ],
+                    "meta": {
+                        "k": null
+                    }
+                },
+                "items": [
+                    {
+                        "id": 1,
+                        "sub": {
+                            "n": 1
+                        }
+                    },
+                    {
+                        "id": 2
+                    },
+                    {
+                        "other": 3,
+                        "sub": []
+                    }
+                ],
+                "map": {
+                    "one": {
+                        "v": 1
+                    },
+                    "two": {
+                        "v": 2
+                    }
+                },
+                "scalars": [
+                    1,
+                    2,
+                    3
+                ]
+            }
+        ],
+        "items.5.id": [
+            9,
+            {
+                "name": "a",
+                "nil": null,
+                "empty": [],
+                "zero": 0,
+                "a.b": "literal",
+                "user": {
+                    "email": "e",
+                    "tags": [
+                        "x",
+                        "y"
+                    ],
+                    "meta": {
+                        "k": null
+                    }
+                },
+                "items": {
+                    "0": {
+                        "id": 1,
+                        "sub": {
+                            "n": 1
+                        }
+                    },
+                    "1": {
+                        "id": 2
+                    },
+                    "2": {
+                        "other": 3,
+                        "sub": []
+                    },
+                    "5": {
+                        "id": 9
+                    }
+                },
+                "map": {
+                    "one": {
+                        "v": 1
+                    },
+                    "two": {
+                        "v": 2
+                    }
+                },
+                "scalars": [
+                    1,
+                    2,
+                    3
+                ]
+            }
+        ]
+    },
+    "hasEmpty": false,
+    "getNonArray": "DEF"
+}

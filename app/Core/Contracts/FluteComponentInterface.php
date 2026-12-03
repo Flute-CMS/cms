@@ -1,8 +1,8 @@
 <?php
 
-namespace Flute\Core\Contracts;
+declare(strict_types = 1);
 
-use Clickfwd\Yoyo\Interfaces\ViewProviderInterface;
+namespace Flute\Core\Contracts;
 
 interface FluteComponentInterface
 {
@@ -15,25 +15,17 @@ interface FluteComponentInterface
      */
     public function boot(array $variables, array $attributes);
 
-    /**
-     * Render the component's view.
-     *
-     * @return ViewProviderInterface|string
-     */
+    /** @return mixed */
     public function render();
 
     /**
-     * Set data to be passed to the view.
-     *
-     * @param string|array $key   Key or associative array of data.
-     * @param mixed|null   $value Value if key is provided.
+     * @param string|array $key
+     * @param mixed|null $value
      * @return self
      */
     public function set($key, $value = null);
 
     /**
-     * Validate component data against rules.
-     *
      * @param array      $rules    Validation rules.
      * @param array|null $data     Data to validate.
      * @param array      $messages Custom error messages.
@@ -42,8 +34,6 @@ interface FluteComponentInterface
     public function validate(array $rules, ?array $data = null, array $messages = []);
 
     /**
-     * Dispatch a browser event.
-     *
      * @param string $event Event name.
      * @param mixed  $data  Data to pass with the event.
      * @return void

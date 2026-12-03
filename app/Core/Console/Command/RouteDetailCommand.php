@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Console\Command;
 
 use Closure;
@@ -12,10 +14,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class RouteDetailCommand extends Command
 {
-    protected static $defaultName = 'route:detail';
-
-    protected static $defaultDescription = 'Displays detailed information about a specified route';
-
     protected Router $router;
 
     public function __construct(Router $router)
@@ -26,68 +24,60 @@ class RouteDetailCommand extends Command
 
     protected function configure(): void
     {
-        $this->setName('route:detail')->addArgument('path', InputArgument::REQUIRED, 'Route path (URI)');
+        $this
+            ->setName('route:detail')
+            ->setDescription('Displays detailed information about a specified route')
+            ->addArgument('path', InputArgument::REQUIRED, 'Route path (URI)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $path = '/' . trim($input->getArgument('path'), '/');
 
-        $routes = $this->router->getRoutes();
-        $foundRoute = null;
-        $foundRouteName = null;
+        $matches = [];
 
-        foreach ($routes as $routeName => $symfonyRoute) {
+        foreach ($this->router->getRoutes() as $routeName => $symfonyRoute) {
             if ($symfonyRoute->getPath() === $path) {
-                $foundRoute = $symfonyRoute;
-                $foundRouteName = $routeName;
-
-                break;
+                $matches[$routeName] = $symfonyRoute;
             }
         }
 
-        if (!$foundRoute) {
+        if ($matches === []) {
             $output->writeln("<error>Route with path '{$path}' not found.</error>");
 
             return Command::FAILURE;
         }
 
-        /*
-         * @var \Symfony\Component\Routing\Route $foundRoute
-         */
+        if (count($matches) > 1) {
+            $output->writeln(sprintf("<comment>%d routes share the path '%s'.</comment>", count($matches), $path));
+        }
 
-        $output->writeln("<info>Information about route '{$foundRouteName}':</info>");
+        foreach ($matches as $routeName => $foundRoute) {
+            $output->writeln("<info>Information about route '{$routeName}':</info>");
 
-        $methods = implode(', ', $foundRoute->getMethods());
-        $uri = $foundRoute->getPath();
-        $action = $this->getActionRepresentation($foundRoute->getDefault('_controller'));
-        $middleware = implode(',', $foundRoute->getDefault('_middleware') ?? []);
-        $requirements = $foundRoute->getRequirements();
+            $table = new Table($output);
+            $table->setHeaders(['Parameter', 'Value']);
 
-        $table = new Table($output);
-        $table->setHeaders(['Parameter', 'Value']);
+            $table->addRow(['Name', $routeName]);
+            $table->addRow(['Methods', implode(', ', $foundRoute->getMethods())]);
+            $table->addRow(['URI', $foundRoute->getPath()]);
+            $table->addRow(['Action', $this->getActionRepresentation($foundRoute->getDefault('_controller'))]);
+            $table->addRow(['Middleware', implode(',', $foundRoute->getDefault('_middleware') ?? [])]);
 
-        $table->addRow(['Name', $foundRouteName]);
-        $table->addRow(['Methods', $methods]);
-        $table->addRow(['URI', $uri]);
-        $table->addRow(['Action', $action]);
-        $table->addRow(['Middleware', $middleware]);
-
-        if (!empty($requirements)) {
-            foreach ($requirements as $param => $regex) {
+            foreach ($foundRoute->getRequirements() as $param => $regex) {
                 if (in_array($param, ['_scheme', '_method'])) {
                     continue;
                 }
                 $table->addRow([$param, $regex]);
             }
-        }
 
-        $table->render();
+            $table->render();
+        }
 
         return Command::SUCCESS;
     }
 
-    private function getActionRepresentation($action): string
+    private function getActionRepresentation(mixed $action): string
     {
         if (is_string($action)) {
             return $action;

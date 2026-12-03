@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Cache\Adapters;
 
 use Flute\Core\Cache\AbstractCacheDriver;
@@ -18,5 +20,7 @@ class ArrayAdapterCacheDriver extends AbstractCacheDriver
             $config['maxLifetime'] ?? 0,
             $config['maxItems'] ?? 0,
         );
+
+        $this->enableTagAwareness();
     }
 }

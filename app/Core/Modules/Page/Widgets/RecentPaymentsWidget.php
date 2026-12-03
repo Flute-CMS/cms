@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Page\Widgets;
 
 use Flute\Core\Database\Entities\PaymentInvoice;
@@ -15,21 +17,19 @@ class RecentPaymentsWidget extends AbstractWidget
 
     public function getIcon(): string
     {
-        return 'ph.regular.currency-circle-dollar';
+        return 'sl.linear.dollar-minimalistic';
     }
 
     public function render(array $settings): string
     {
         $recentPayments = cache()->callback(
             'flute.widget.recent_payments',
-            static function () {
-                return PaymentInvoice::query()
-                    ->where('isPaid', true)
-                    ->orderBy('paidAt', 'DESC')
-                    ->limit(5)
-                    ->load(['user', 'currency'])
-                    ->fetchAll();
-            },
+            static fn() => PaymentInvoice::query()
+                ->where('isPaid', true)
+                ->orderBy('paidAt', 'DESC')
+                ->limit(5)
+                ->load(['user', 'currency'])
+                ->fetchAll(),
             self::CACHE_TIME,
         );
 

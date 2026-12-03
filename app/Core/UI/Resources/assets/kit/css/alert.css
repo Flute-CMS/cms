@@ -1,0 +1,17 @@
+.alert--outline {
+    background: transparent;
+    box-shadow: none;
+    border: 1px solid var(--border);
+}
+.alert--outline.alert--accent {
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.alert--outline.alert--success {
+    border-color: color-mix(in srgb, var(--success) 35%, transparent);
+}
+.alert--outline.alert--warning {
+    border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+}
+.alert--outline.alert--danger {
+    border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}

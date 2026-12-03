@@ -1,19 +1,16 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Admin\Platform\Layouts;
 
 use Flute\Admin\Platform\Layout;
 use Flute\Admin\Platform\Repository;
 use Illuminate\Support\Arr;
 
-/**
- * Class Wrapper.
- */
 abstract class Wrapper extends Layout
 {
     /**
-     * Wrapper constructor.
-     *
      * @param Layout[] $layouts
      */
     public function __construct(string $template, array $layouts = [])
@@ -36,8 +33,12 @@ abstract class Wrapper extends Layout
         $build = collect($this->layouts)
             ->map(function ($layout, $key) use ($repository) {
                 $items = $this->buildChild(Arr::wrap($layout), $key, $repository);
+                $first = reset($items);
+                if ($first === false) {
+                    return null;
+                }
 
-                return !is_array($layout) ? reset($items)[0] : reset($items);
+                return !is_array($layout) ? $first[0] : $first;
             })
             ->merge($repository->all())->all();
 

@@ -1,28 +1,23 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Services;
 
 use Exception;
-use Flute\Core\Cache\CacheManager;
-use Flute\Core\Database\Entities\SocialNetwork;
-use GuzzleHttp\Client;
+use Flute\Core\Integrations\ExternalApi;
+use Flute\Core\Integrations\ExternalResult;
+use Flute\Core\Integrations\Steam\SteamApi;
 use GuzzleHttp\Promise\FulfilledPromise;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Promise\Utils;
+use RuntimeException;
 use Throwable;
-use xPaw\SteamID\SteamID;
+use xPaw\Steam\SteamID;
 
-class SteamService
+class SteamService extends SteamApi
 {
     protected string $apiKey;
-
-    protected Client $httpClient;
-
-    protected int $cacheDuration;
-
-    protected CacheManager $cache;
-
-    protected static array $pendingSteamIds = [];
 
     protected static array $deferreds = [];
 
@@ -38,44 +33,26 @@ class SteamService
 
     protected static array $invalidSteamIds = [];
 
-    // Memory leak prevention limits
     protected static int $maxDeferredRequests = 100;
 
     protected static int $maxRequestCache = 500;
 
     protected static int $maxInvalidSteamIds = 500;
 
-    public function __construct(string $apiKey, CacheManager $cache)
+    /**
+     * @param array{ttl?: array<string, int>, negative_ttl?: array<string, int>, stale_ttl?: int} $config
+     */
+    public function __construct(string $apiKey, ExternalApi $api, array $config = [])
     {
+        parent::__construct($api, $config);
+
         $this->apiKey = $apiKey;
-        $this->cache = $cache;
-
-        $proxyConfig = (array) cache()->callback(
-            'flute.steam.proxy_config',
-            static function (): array {
-                $social = SocialNetwork::findOne(['key' => 'Steam']) ?? SocialNetwork::findOne(['key' => 'HttpsSteam']);
-
-                return $social ? (array) $social->getGuzzleProxyConfig() : [];
-            },
-            3600,
-        );
-
-        $this->httpClient = new Client(array_merge([
-            'base_uri' => 'https://api.steampowered.com/',
-            'timeout' => 10.0,
-            'connect_timeout' => 3.0,
-        ], $proxyConfig));
-        $this->cacheDuration = config('app.steam_cache_duration', 604800); // 7 days
 
         register_shutdown_function([$this, 'executeBatchRequest']);
     }
 
-    /**
-     * Clear all static caches to prevent memory leaks
-     */
     public static function clearStaticCaches(): void
     {
-        self::$pendingSteamIds = [];
         self::$deferreds = [];
         self::$collectedSteamIds = [];
         self::$requestCache = [];
@@ -83,9 +60,6 @@ class SteamService
         self::$isBatchScheduled = false;
     }
 
-    /**
-     * Get SteamID object
-     */
     public function steamid(string $steamId): SteamID
     {
         return new SteamID($steamId);
@@ -101,7 +75,7 @@ class SteamService
         try {
             return ( new SteamID($value) )->ConvertToUInt64();
         } catch (Throwable $e) {
-            logs()->debug('Direct Steam ID parse failed: ' . $e->getMessage());
+            $this->debug('Direct Steam ID parse failed: ' . $e->getMessage());
         }
 
         try {
@@ -110,25 +84,25 @@ class SteamService
                 $type,
             ))->ConvertToUInt64();
         } catch (Throwable $e) {
-            logs()->debug('Steam ID resolve failed: ' . $e->getMessage());
+            $this->debug('Steam ID resolve failed: ' . $e->getMessage());
 
             return null;
         }
     }
 
-    /**
-     * Get all available information about Steam user.
-     *
-     * @return PromiseInterface|\React\Promise\Promise
-     */
-    public function getUserInfo(string $steamId)
+    public function getUserInfo(string $steamId): PromiseInterface|\React\Promise\PromiseInterface
     {
         $steamID = new SteamID($steamId);
         $steam64 = $steamID->ConvertToUInt64();
-        $cacheKey = "steam_user_info_{$steam64}";
+        $cached = $this->api->cached(
+            'steam',
+            'ISteamUser/GetPlayerSummaries/v0002/',
+            ['steamids' => $steam64],
+            $this->ttl('summary'),
+        );
 
-        if ($cachedData = cache()->get($cacheKey)) {
-            return new FulfilledPromise($cachedData);
+        if ($cached !== null && $cached->status === ExternalResult::FRESH) {
+            return new FulfilledPromise(self::info((array) $cached->data));
         }
 
         if (isset(self::$deferreds[$steam64])) {
@@ -158,67 +132,39 @@ class SteamService
         return $deferred->promise();
     }
 
-    /**
-     * Execute batch request to get Steam users information.
-     */
     public function executeBatchRequest(): void
     {
+        // A long-lived worker must be able to schedule the next batch.
+        self::$isBatchScheduled = false;
+
         if (empty(self::$collectedSteamIds)) {
             return;
         }
 
-        $chunks = array_chunk(self::$collectedSteamIds, 100);
+        $steamIds = array_values(array_map('strval', self::$collectedSteamIds));
         self::$collectedSteamIds = [];
 
-        foreach ($chunks as $chunk) {
-            try {
-                $response = $this->httpClient->get('ISteamUser/GetPlayerSummaries/v0002/', [
-                    'query' => [
-                        'key' => $this->apiKey,
-                        'steamids' => implode(',', $chunk),
-                    ],
-                ]);
+        try {
+            $results = $this->rows('summary', $steamIds);
+        } catch (Throwable $e) {
+            logs()->error('Steam API Batch Request Failed: ' . $e::class);
+            $results = [];
+        }
 
-                $data = json_decode($response->getBody(), true);
+        foreach (self::$deferreds as $id64 => $deferred) {
+            $result = $results[$id64] ?? null;
+            unset(self::$deferreds[$id64]);
 
-                $playersData = [];
-                if (isset($data['response']['players'])) {
-                    foreach ($data['response']['players'] as $player) {
-                        $steamId = $player['steamid'];
-                        $normalizedId = $this->normalizeSteamId($steamId);
+            if ($result === null || $result->status === ExternalResult::UNAVAILABLE) {
+                $deferred->reject(new RuntimeException('Steam API is unavailable.'));
 
-                        $userInfo = [
-                            'steamid' => $steamId,
-                            'name' => $player['personaname'] ?? $player['personaname'] ?? '',
-                            'avatar' => $player['avatarfull'] ?? $player['avatar'] ?? '',
-                            'profile' => $player['profileurl'] ?? '',
-                        ];
-
-                        cache()->set("steam_user_info_{$normalizedId}", $userInfo, $this->cacheDuration);
-                        $playersData[$normalizedId] = $userInfo;
-                    }
-                }
-
-                foreach (self::$deferreds as $id64 => $deferred) {
-                    $norm = $this->normalizeSteamId((string) $id64);
-                    $info = $playersData[$norm] ?? cache()->get("steam_user_info_{$norm}") ?? [];
-                    $deferred->resolve($info);
-                    unset(self::$deferreds[$id64]);
-                }
-            } catch (Throwable $e) {
-                logs()->error('Steam API Batch Request Failed: ' . $e->getMessage());
-
-                foreach (self::$deferreds as $id64 => $deferred) {
-                    $deferred->reject($e);
-                    unset(self::$deferreds[$id64]);
-                }
+                continue;
             }
+
+            $deferred->resolve($result->ok() ? self::info((array) $result->data) : []);
         }
     }
 
-    /**
-     * Get information about multiple Steam users in one request
-     */
     public function getUsersInfo(array $steamIds): array
     {
         if (empty($steamIds) || empty($this->apiKey)) {
@@ -229,87 +175,70 @@ class SteamService
 
         $result = [];
         $uncachedIds = [];
-        $steamIdMap = [];
 
         foreach ($steamIds as $steamId) {
             if (isset(self::$invalidSteamIds[$steamId])) {
                 continue;
             }
 
+            if (isset(self::$requestCache[$steamId])) {
+                $result[$steamId] = self::$requestCache[$steamId];
+
+                continue;
+            }
+
             try {
-                $normalizedId = $this->normalizeSteamId($steamId);
-                $steamIdMap[$normalizedId] = $steamId;
-
-                if (isset(self::$requestCache[$steamId])) {
-                    $result[$steamId] = self::$requestCache[$steamId];
-
-                    continue;
-                }
-
-                $cached = cache()->get("steam_user_{$normalizedId}");
-                if ($cached !== null) {
-                    $result[$steamId] = $cached;
-                } else {
-                    $uncachedIds[$normalizedId] = $steamId;
-                }
+                $uncachedIds[$this->normalizeSteamId((string) $steamId)] = $steamId;
             } catch (Throwable $e) {
-                $this->rememberInvalidSteamId($steamId);
+                $this->rememberInvalidSteamId((string) $steamId);
             }
         }
 
-        if (!empty($uncachedIds)) {
-            // Запрашиваем пачками по 100 ID
-            $chunks = array_chunk(array_keys($uncachedIds), 100);
-            foreach ($chunks as $chunk) {
-                try {
-                    $response = $this->httpClient->get('ISteamUser/GetPlayerSummaries/v0002/', [
-                        'query' => [
-                            'key' => $this->apiKey,
-                            'steamids' => implode(',', $chunk),
-                        ],
-                    ]);
-
-                    $data = json_decode($response->getBody(), true);
-
-                    if (isset($data['response']['players'])) {
-                        foreach ($data['response']['players'] as $player) {
-                            $steamId64 = $player['steamid'];
-                            $normalizedId = $this->normalizeSteamId($steamId64);
-
-                            $userInfo = [
-                                'steamid' => $steamId64,
-                                'name' => $player['personaname'] ?? '',
-                                'avatar' => $player['avatarfull'] ?? '',
-                                'profile' => $player['profileurl'] ?? '',
-                            ];
-
-                            cache()->set("steam_user_{$normalizedId}", $userInfo, $this->cacheDuration);
-
-                            $originalId = $steamIdMap[$normalizedId] ?? $steamId64;
-
-                            if (count(self::$requestCache) >= self::$maxRequestCache) {
-                                $oldestKeys = array_slice(array_keys(self::$requestCache), 0, 50);
-                                foreach ($oldestKeys as $key) {
-                                    unset(self::$requestCache[$key]);
-                                }
-                            }
-
-                            self::$requestCache[$originalId] = $userInfo;
-                            $result[$originalId] = $userInfo;
-                            unset($uncachedIds[$normalizedId]);
-                        }
-                    }
-                } catch (Throwable $e) {
-                    logs()->error('Steam API Error: ' . $e->getMessage());
-                }
-            }
-        }
+        $rows = $uncachedIds === []
+            ? []
+            : $this->rows('summary', array_values(array_map('strval', array_keys($uncachedIds))));
 
         foreach ($uncachedIds as $normalizedId => $originalId) {
-            $result[$originalId] = [];
+            $row = $rows[$normalizedId] ?? null;
+
+            if ($row === null || !$row->ok()) {
+                $result[$originalId] = [];
+
+                continue;
+            }
+
+            if (count(self::$requestCache) >= self::$maxRequestCache) {
+                self::$requestCache = array_slice(self::$requestCache, 50, null, true);
+            }
+
+            $result[$originalId] = self::$requestCache[$originalId] = self::info((array) $row->data);
         }
 
         return $result;
+    }
+
+    private function debug(string $message): void
+    {
+        try {
+            logs()->debug($message);
+        } catch (Throwable) { // @mago-expect lint:no-empty-catch-clause
+            // A missing logger must not fail a lookup.
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $player a row of GetPlayerSummaries
+     *
+     * @return array{steamid: string, name: string, avatar: string, profile: string}
+     */
+    private static function info(array $player): array
+    {
+        return [
+            'steamid' => (string) ( $player['steamid'] ?? '' ),
+            'name' => (string) ( $player['personaname'] ?? '' ),
+            'avatar' => (string) ( $player['avatarfull'] ?? $player['avatar'] ?? '' ),
+            'profile' => (string) ( $player['profileurl'] ?? '' ),
+        ];
     }
 
     private function rememberInvalidSteamId(string $steamId): void
@@ -321,9 +250,6 @@ class SteamService
         self::$invalidSteamIds[$steamId] = true;
     }
 
-    /**
-     * Get Steam user information immediately
-     */
     public function getUserInfoImmediately(string $steamId): ?array
     {
         $result = $this->getUsersInfo([$steamId]);
@@ -331,36 +257,26 @@ class SteamService
         return $result[$steamId] ?? null;
     }
 
-    /**
-     * Get display name of Steam user.
-     */
-    public function getUserName(string $steamId): PromiseInterface
+    public function getUserName(string $steamId): PromiseInterface|\React\Promise\PromiseInterface
     {
         return $this->getUserInfo($steamId)->then(static fn($userInfo) => $userInfo['name'] ?? null);
     }
 
-    /**
-     * Get URL of Steam user avatar.
-     */
-    public function getUserAvatar(string $steamId): PromiseInterface
+    public function getUserAvatar(string $steamId): PromiseInterface|\React\Promise\PromiseInterface
     {
         return $this->getUserInfo($steamId)->then(static fn($userInfo) => $userInfo['avatar'] ?? null);
     }
 
-    /**
-     * Refresh cached user information
-     */
     public function refreshUserInfo(string $steamId): void
     {
         $normalizedId = $this->normalizeSteamId($steamId);
-        cache()->delete("steam_user_{$normalizedId}");
-        cache()->delete("steam_user_info_{$normalizedId}");
+        unset(self::$requestCache[$steamId], self::$requestCache[$normalizedId]);
+
+        $this->refresh('summary', $normalizedId);
     }
 
     /**
      * Immediately execute batch request and wait for its completion.
-     *
-     * This is useful when you need to get user information immediately.
      */
     public function flushBatch(): void
     {
@@ -370,9 +286,6 @@ class SteamService
         }
     }
 
-    /**
-     * Normalize Steam ID for cache key
-     */
     protected function normalizeSteamId(string $steamId): string
     {
         $steamID = new SteamID($steamId);
@@ -386,38 +299,16 @@ class SteamService
             return null;
         }
 
-        $cacheKey = 'steam_vanity_' . sha1($type . ':' . strtolower($url));
-        $cached = cache()->get($cacheKey);
-        if ($cached === '__missing__') {
-            return null;
-        }
-        if (is_string($cached) && $cached !== '') {
-            return $cached;
-        }
+        $steamId =
+            $this->api->get(
+                'steam',
+                'ISteamUser/ResolveVanityURL/v1/',
+                ['vanityurl' => strtolower($url), 'url_type' => $type],
+                $this->ttl('vanity'),
+                [],
+                $this->negativeTtl('vanity'),
+            )->data['response']['steamid'] ?? null;
 
-        try {
-            $response = $this->httpClient->get('ISteamUser/ResolveVanityURL/v1/', [
-                'query' => [
-                    'key' => $this->apiKey,
-                    'vanityurl' => $url,
-                    'url_type' => $type,
-                ],
-            ]);
-
-            $data = json_decode($response->getBody()->getContents(), true);
-            $steamId = $data['response']['steamid'] ?? null;
-
-            if (is_string($steamId) && $steamId !== '') {
-                cache()->set($cacheKey, $steamId, $this->cacheDuration);
-
-                return $steamId;
-            }
-
-            cache()->set($cacheKey, '__missing__', 300);
-        } catch (Throwable $e) {
-            logs()->debug('Steam vanity resolve failed: ' . $e->getMessage());
-        }
-
-        return null;
+        return is_string($steamId) && $steamId !== '' ? $steamId : null;
     }
 }

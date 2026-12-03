@@ -1,0 +1,39 @@
+# -----------------------------------------------------------------------------
+# Flute CMS — overlay for deployments behind an external reverse proxy
+# (Traefik, Cloudflare Tunnel, Caddy, host-nginx, …).
+#
+# Usage:
+#   docker compose -f compose.yaml -f docker/compose.proxy.yaml up -d
+#
+# The application container stops publishing :80 to the host and instead joins
+# the shared `web` network so the upstream proxy can reach it by name. nginx
+# starts taking the visitor's address from the proxy's X-Forwarded-For
+# (docker/nginx/trusted-proxies.conf): standalone it trusts no such header.
+# -----------------------------------------------------------------------------
+
+services:
+  php:
+    # Do NOT bind to host ports — the proxy handles ingress.
+    ports: !reset []
+    expose:
+      - "80"
+    networks:
+      - flute
+      - web
+    volumes:
+      - ./docker/nginx/trusted-proxies.conf:/etc/nginx/conf.d/00-trusted-proxies.conf:ro
+    labels:
+      # Traefik v2/v3 — uncomment + adapt:
+      # - "traefik.enable=true"
+      # - "traefik.http.routers.flute.rule=Host(`flute.example.com`)"
+      # - "traefik.http.routers.flute.entrypoints=websecure"
+      # - "traefik.http.routers.flute.tls.certresolver=letsencrypt"
+      # - "traefik.http.services.flute.loadbalancer.server.port=80"
+      - "flute.behind-proxy=true"
+
+networks:
+  # Pre-create with: `docker network create web`
+  # so multiple stacks (proxy, flute, others) share one bridge.
+  web:
+    external: true
+    name: ${PROXY_NETWORK:-web}

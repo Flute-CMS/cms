@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "ES2020",
+    "module": "none",
+    "lib": ["DOM", "DOM.Iterable", "ES2020"],
+    "strict": true,
+    "noImplicitAny": false
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "app/Core/**/*.js",
+    "app/Themes/standard/**/*.js",
+    "app/Modules/**/*.js",
+    "public/sw.js",
+    "public/assets/js/app.js",
+    "public/assets/js/app/**/*.js",
+    "public/assets/js/lk-payment/**/*.js",
+    "public/assets/js/lk-payment.js"
+  ],
+  "exclude": [
+    "vendor",
+    "node_modules",
+    "reference",
+    "public/assets/js/cache",
+    "public/assets/js/cache_stale",
+    "public/assets/js/libs",
+    "public/assets/js/htmx",
+    "public/assets/builder",
+    "app/Modules/.disabled",
+    "app/Modules/_themes"
+  ]
+}

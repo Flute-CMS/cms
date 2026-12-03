@@ -1,0 +1,2450 @@
+$flute-z-backdrop: 100000;
+$flute-z-surface: 100001;
+
+html.flute-surface-open,
+html.flute-surface-open body {
+    overflow: hidden;
+}
+
+.flute-surface-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: $flute-z-backdrop;
+    background: var(--ui-color-overlay);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-exit);
+
+    &.is-visible {
+        opacity: 1;
+        transition: opacity var(--dur-3) var(--ease-out);
+    }
+}
+
+// Transitions are per state: .is-visible carries the enter, the base the shorter exit.
+[data-flute-surface] {
+    --flute-surface-width: 520px;
+    position: fixed;
+    z-index: $flute-z-surface;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-height: 100vh;
+    background: var(--ui-color-surface);
+    color: var(--fui-text);
+    box-shadow: var(--ui-elev-modal);
+    outline: none;
+
+    &[hidden] {
+        display: none;
+    }
+
+    [data-surface-content] {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+}
+
+[data-flute-surface][data-surface-type='modal'] {
+    top: 50%;
+    left: 50%;
+    width: min(var(--flute-surface-width), calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    border-radius: var(--fui-radius);
+    transform: translate(-50%, -50%) scale(var(--press-scale));
+    opacity: 0;
+    transition:
+        opacity var(--dur-2) var(--ease-exit),
+        transform var(--dur-2) var(--ease-exit);
+
+    &.is-visible {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        transition:
+            opacity var(--dur-3) var(--ease-out),
+            transform var(--dur-3) var(--ease-out);
+    }
+}
+
+[data-flute-surface][data-surface-type='sidebar'] {
+    top: 0;
+    bottom: 0;
+    width: min(var(--flute-surface-width), 100vw);
+    max-height: 100vh;
+    transition: transform var(--dur-3) var(--ease-exit);
+}
+
+[data-flute-surface][data-surface-type='sidebar'] {
+    left: 0;
+    transform: translateX(-100%);
+}
+
+// After the placement rules: same specificity, so order decides.
+[data-flute-surface][data-surface-type='sidebar'].is-visible {
+    transform: translateX(0);
+    transition: transform var(--dur-4) var(--ease-drawer);
+}
+
+[data-flute-surface][data-surface-type='popover'] {
+    width: min(var(--flute-surface-width), calc(100vw - 1rem));
+    max-height: 70vh;
+    border-radius: var(--fui-radius);
+    box-shadow: var(--ui-elev-float);
+    transform-origin: var(--origin, top left);
+    opacity: 0;
+    transform: translateY(-4px) scale(var(--pop-scale));
+    transition:
+        opacity var(--dur-1) var(--ease-exit),
+        transform var(--dur-1) var(--ease-exit);
+
+    &.is-visible {
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity var(--dur-2) var(--ease-out),
+            transform var(--dur-2) var(--ease-out);
+    }
+}
+
+[data-flute-form][data-dirty='true'] {
+    [data-dirty-indicator] {
+        display: inline-flex;
+    }
+}
+
+[data-dirty-indicator] {
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--ui-color-caution);
+
+    &::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: var(--fui-radius-pill);
+        background: currentColor;
+    }
+}
+
+[data-field-error] {
+    display: none;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--fui-danger);
+
+    &[data-has-error] {
+        display: block;
+    }
+}
+
+// Form-level error: a persistent plate at the top of the form, so save failures do not vanish in a corner toast.
+// flute-ui.js writes the text into [data-form-error]; the glyph comes from the CSS mask.
+[data-form-error] {
+    display: none;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.75rem 0.9rem;
+    margin: 0 0 0.75rem;
+    border-radius: var(--fui-radius);
+    background: color-mix(in srgb, var(--fui-danger) 10%, transparent);
+    color: var(--fui-danger);
+    font-size: 0.875rem;
+    line-height: 1.5;
+
+    &[data-has-error] {
+        display: flex;
+    }
+
+    &::before {
+        content: '';
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin-top: 0.16rem;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3Cpath d='M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3Cpath d='M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+}
+
+[data-flute-component] {
+    .flute-table-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding: 0.5rem 0;
+
+        &__spacer {
+            flex: 1 1 auto;
+        }
+
+        [data-flute-search] {
+            min-width: min(280px, 100%);
+        }
+    }
+}
+
+// --fui-* aliases are declared in admin-ui-tokens.css, in the scope of the --ui-* tokens they point at.
+.flute-ui-page,
+#flute-admin-overlay {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    color: var(--fui-text);
+
+    .flute-ui-page-header {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem 1.5rem;
+        flex-wrap: wrap;
+        padding: 26px 24px 20px;
+        min-height: 0;
+        border-radius: var(--ui-radius-2xl);
+        background: var(--fui-surface);
+        isolation: isolate;
+        box-shadow: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 40%;
+            z-index: 0;
+            pointer-events: none;
+            background: linear-gradient(
+                180deg,
+                transparent 0%,
+                color-mix(in srgb, var(--fui-surface) 18%, transparent) 35%,
+                color-mix(in srgb, var(--fui-surface) 55%, transparent) 70%,
+                var(--fui-surface) 100%
+            );
+        }
+
+        &__heading {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        &__copy {
+            display: flex;
+            flex-direction: column;
+            gap: .25rem;
+            min-width: 0;
+        }
+
+        &__title {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: 1.375rem;
+            font-weight: 600;
+            letter-spacing: -0.022em;
+            line-height: 1.15;
+            margin: 0;
+            color: var(--fui-text);
+        }
+
+        &__glyph {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            color: var(--fui-muted);
+
+            svg {
+                width: 1.15em;
+                height: 1.15em;
+                stroke-width: 0;
+            }
+        }
+
+        &__label {
+            min-width: 0;
+        }
+
+        &__back {
+            display: inline-flex;
+            align-items: center;
+            gap: .25rem;
+            width: fit-content;
+            margin: 0 0 .25rem -.35rem;
+            padding: .1rem .45rem .1rem .25rem;
+            border-radius: var(--fui-radius-xs);
+            font-size: .8125rem;
+            font-weight: 500;
+            color: var(--fui-muted);
+            text-decoration: none;
+            transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+
+            svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            &:hover {
+                background: var(--ui-color-fill);
+                color: var(--fui-text);
+            }
+        }
+
+        &__titlerow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem .75rem;
+            min-width: 0;
+        }
+
+        &__status {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            gap: .375rem;
+            padding: .1rem .55rem .1rem .45rem;
+            border-radius: var(--fui-radius-pill);
+            background: var(--ui-color-fill);
+            font-size: .75rem;
+            font-weight: 520;
+            letter-spacing: 0;
+            line-height: 1.5;
+            color: var(--fui-text);
+
+            &::before {
+                content: '';
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--fui-muted);
+            }
+
+            &--success::before {
+                background: var(--fui-success);
+            }
+
+            &--warning::before {
+                background: var(--fui-warning);
+            }
+        }
+
+        // Flush with the title: a hanging indent only lines up while the glyph keeps its exact width.
+        &__description {
+            color: var(--fui-muted);
+            font-size: .875rem;
+            line-height: 1.5;
+            margin: 0;
+            max-width: 46rem;
+        }
+
+        &__actions {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: .5rem;
+            align-items: center;
+            align-self: flex-start;
+            padding-top: .1rem;
+            flex-wrap: wrap;
+        }
+    }
+
+    .flute-shell:not([data-theme="dark"]) & .flute-ui-page-header {
+        box-shadow: none;
+
+    }
+}
+
+.flute-shell__wrap .flute-ui-page > .flute-ui-page-header {
+    width: 100cqi;
+    max-width: none;
+    margin-left: calc(50% - 50cqi);
+    margin-bottom: 0;
+    padding-left: max(
+        var(--shell-wrap-pad-x, 24px),
+        calc((100cqi - var(--shell-wrap-max, 1120px)) / 2 + var(--shell-wrap-pad-x, 24px))
+    );
+    padding-right: max(
+        var(--shell-wrap-pad-x, 24px),
+        calc((100cqi - var(--shell-wrap-max, 1120px)) / 2 + var(--shell-wrap-pad-x, 24px))
+    );
+    padding-top: calc(var(--shell-wrap-pad-y, 28px) + 12px);
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    box-sizing: border-box;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+
+    .flute-ui-page-header__heading,
+    .flute-ui-page-header__actions {
+        position: relative;
+        z-index: 1;
+    }
+
+    &::after {
+        display: none;
+    }
+}
+
+.flute-shell:not([data-theme="dark"]) .flute-shell__wrap .flute-ui-page > .flute-ui-page-header {
+    box-shadow: none;
+}
+
+// Page content stacks above the header (wrap is already z-index: 1).
+.flute-shell__wrap .flute-ui-page > .flute-ui-page-header ~ * {
+    position: relative;
+    z-index: 1;
+}
+
+.flute-ui-page,
+#flute-admin-overlay {
+
+    .flute-ui-section {
+        display: flex;
+        flex-direction: column;
+        gap: .85rem;
+        position: relative;
+        z-index: 0;
+        isolation: isolate;
+
+        &__title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin: 0;
+        }
+    }
+
+    .flute-ui-grid {
+        display: grid;
+        gap: 1rem;
+        // Fluid auto-fill unless --flute-grid-columns (the grid's columns prop) locks the track count.
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+
+        &[style*='--flute-grid-columns'] {
+            grid-template-columns: repeat(var(--flute-grid-columns), minmax(0, 1fr));
+        }
+
+        &--gap-sm {
+            gap: .65rem;
+        }
+
+        &--gap-md {
+            gap: 1rem;
+        }
+
+        &--gap-lg {
+            gap: 1.25rem;
+        }
+
+        // Grids outside the shell measure the viewport; everything inside measures the page column.
+        @media (max-width: 960px) {
+            &[style*='--flute-grid-columns'] {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @container shell-main (max-width: 720px) {
+            &[style*='--flute-grid-columns'] {
+                grid-template-columns: 1fr;
+            }
+        }
+    }
+
+    .flute-ui-stack {
+        display: flex;
+        gap: 1rem;
+        min-width: 0;
+
+        &--vertical {
+            flex-direction: column;
+            align-items: var(--flute-stack-align, stretch);
+        }
+
+        &--horizontal {
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: var(--flute-stack-align, center);
+        }
+
+        &--gap-sm { gap: .5rem; }
+        &--gap-md { gap: 1rem; }
+        &--gap-lg { gap: 1.25rem; }
+    }
+
+    .flute-ui-card {
+        background: var(--fui-surface);
+        border-radius: var(--fui-radius);
+        padding: 1.1rem 1.2rem;
+
+        &__title {
+            font-size: .95rem;
+            font-weight: 600;
+            color: var(--fui-text);
+            margin: 0 0 .5rem;
+        }
+
+        &__desc {
+            margin: -.15rem 0 .65rem;
+            font-size: .82rem;
+            line-height: 1.45;
+            color: var(--fui-muted);
+            max-width: 68ch;
+        }
+
+        &__body {
+            display: flex;
+            flex-direction: column;
+            gap: .9rem;
+            min-width: 0;
+
+            > .flute-ui-button,
+            > .flute-ui-link {
+                align-self: flex-start;
+            }
+
+            // A table inside a card drops its own shell (surface, border, blur, padding): no plate on a plate.
+            .flute-table {
+                background: none;
+                border: 0;
+                border-radius: 0;
+                padding: 0;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+
+            .flute-empty-state {
+                padding: 26px 16px 28px;
+
+                &__icon {
+                    margin-bottom: 6px;
+
+                    svg,
+                    .icon {
+                        width: 22px;
+                        height: 22px;
+                    }
+                }
+            }
+
+            .flute-form [type='submit']:not([form]) {
+                align-self: flex-start;
+            }
+        }
+    }
+
+    .flute-ui-grid > .flute-ui-card {
+        display: flex;
+        flex-direction: column;
+
+        > .flute-ui-card__body {
+            flex: 1 1 auto;
+
+            > .flute-form {
+                flex: 1 1 auto;
+
+                > [type='submit']:not([form]) {
+                    margin-top: auto;
+                }
+            }
+        }
+    }
+
+    // The border stays transparent so toned and neutral variants share one box.
+    .flute-ui-button,
+    .flute-ui-link {
+        --btn-ease: var(--ease-out);
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        min-height: var(--ui-control-h);
+        padding: 0 calc(var(--ui-control-px) * 1.25);
+        border-radius: var(--ui-control-radius);
+        font-size: var(--ui-control-font);
+        font-weight: 500;
+        letter-spacing: -.005em;
+        line-height: var(--ui-control-lh);
+        white-space: nowrap;
+        cursor: pointer;
+        // Hairline at the field family's 11%: --fui-border-strong (26%) drew a hard outline on every neutral button.
+        border: 1px solid transparent;
+        background: var(--ui-color-fill);
+        color: var(--fui-text);
+        text-decoration: none;
+        transition:
+            background var(--dur-1) var(--btn-ease),
+            color var(--dur-1) var(--btn-ease),
+            transform var(--dur-3) var(--ease-in-out);
+
+        svg {
+            width: var(--ui-control-icon);
+            height: var(--ui-control-icon);
+            flex: none;
+        }
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+        }
+
+        &:active:not(:disabled):not([aria-disabled='true']) {
+            transform: scale(var(--press-scale));
+            transition-duration: var(--dur-1);
+            transition-timing-function: var(--ease-out);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+
+        &:disabled,
+        &[disabled],
+        &[aria-disabled='true'] {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        // Icon-only buttons stay square; matching on 'no label span' also caught bare-text labels, squeezing them to 32px.
+        &:has(> svg:only-child) {
+            width: var(--ui-control-h);
+            padding: 0;
+        }
+
+        &--primary {
+            background: var(--fui-accent);
+            border-color: transparent;
+            color: var(--fui-accent-contrast);
+            font-weight: 590;
+
+            // Border stays gone on hover: the neutral hover hairline would otherwise return around the accent fill.
+            &:hover {
+                background: color-mix(in srgb, var(--fui-accent) 88%, var(--fui-text));
+            }
+        }
+
+        // Toned variants carry their colour in the fill too: a red label on the neutral plate reads as disabled.
+        &--danger {
+            color: var(--fui-danger);
+            background: color-mix(in srgb, var(--fui-danger) 12%, transparent);
+
+            &:hover {
+                background: color-mix(in srgb, var(--fui-danger) 18%, transparent);
+            }
+        }
+
+        &--success {
+            color: var(--fui-success);
+            background: color-mix(in srgb, var(--fui-success) 12%, transparent);
+
+            &:hover {
+                background: color-mix(in srgb, var(--fui-success) 18%, transparent);
+            }
+        }
+
+        &--warning {
+            color: var(--fui-warning);
+            background: color-mix(in srgb, var(--fui-warning) 12%, transparent);
+
+            &:hover {
+                background: color-mix(in srgb, var(--fui-warning) 18%, transparent);
+            }
+        }
+
+        &--ghost {
+            background: transparent;
+            color: var(--fui-muted);
+
+            &:hover {
+                background: var(--ui-color-fill);
+                color: var(--fui-text);
+            }
+        }
+
+        &--danger-ghost {
+            background: transparent;
+            color: var(--fui-danger);
+
+            &:hover {
+                background: color-mix(in srgb, var(--fui-danger) 12%, transparent);
+            }
+        }
+
+    }
+
+    .flute-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .15rem .55rem;
+        border-radius: var(--fui-radius-pill);
+        font-size: .75rem;
+        font-weight: 550;
+        // A status word never breaks: a narrow column truncates around the badge instead.
+        white-space: nowrap;
+        background: var(--ui-color-fill);
+        color: var(--fui-text);
+
+        // Status label pulled 20% toward the page text: the bare hue on a 14% tint fails 4.5:1 on light.
+        &--success {
+            background: color-mix(in srgb, var(--fui-success) 14%, transparent);
+            color: color-mix(in oklab, var(--fui-success) 80%, var(--fui-text));
+        }
+
+        &--warning {
+            background: color-mix(in srgb, var(--fui-warning) 14%, transparent);
+            color: color-mix(in oklab, var(--fui-warning) 80%, var(--fui-text));
+        }
+
+        &--danger {
+            background: color-mix(in srgb, var(--fui-danger) 14%, transparent);
+            color: color-mix(in oklab, var(--fui-danger) 80%, var(--fui-text));
+        }
+
+        &--muted,
+        &--neutral {
+            color: var(--fui-muted);
+        }
+    }
+
+    .flute-chips {
+        display: inline-flex;
+        gap: .3rem;
+        flex-wrap: wrap;
+    }
+
+    .flute-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--fui-muted);
+        flex: none;
+
+        &--danger { background: var(--fui-danger); }
+        &--warning { background: var(--fui-warning); }
+        &--success { background: var(--fui-success); }
+        &--muted { background: var(--fui-muted); }
+    }
+
+    .flute-stat {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        background: var(--fui-surface);
+        border-radius: var(--fui-radius);
+        padding: 1rem 1.1rem;
+
+        &__body {
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            min-width: 0;
+        }
+
+        &__label {
+            font-size: .78rem;
+            color: var(--fui-muted);
+        }
+
+        &__value {
+            font-size: 1.5rem;
+            font-weight: 680;
+            line-height: 1.1;
+        }
+
+        &__meta {
+            display: flex;
+            gap: .5rem;
+            align-items: center;
+            font-size: .78rem;
+        }
+
+        &__trend--up {
+            color: var(--fui-success);
+        }
+
+        &__trend--down {
+            color: var(--fui-danger);
+        }
+
+        &__hint {
+            color: var(--fui-muted);
+        }
+    }
+
+    .flute-alert {
+        --alert-tone: var(--fui-accent);
+        display: flex;
+        align-items: flex-start;
+        gap: .65rem;
+        padding: .75rem .9rem;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-fill);
+        font-size: .875rem;
+        line-height: 1.5;
+        flex-wrap: wrap;
+
+        &__icon {
+            display: grid;
+            place-items: center;
+            flex: none;
+            width: 16px;
+            height: 16px;
+            margin-top: .16rem;
+            color: var(--alert-tone);
+
+            svg {
+                width: 16px;
+                height: 16px;
+                fill: currentColor;
+            }
+        }
+
+        &__body {
+            flex: 1 1 16rem;
+            min-width: 0;
+        }
+
+        &__title {
+            font-weight: 600;
+            font-size: .875rem;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        // Written out: a nested `&` would repeat the whole ancestor chain.
+        &__title + .flute-alert__text {
+            margin-top: .1rem;
+        }
+
+        &__text {
+            color: var(--fui-muted);
+            margin: 0;
+            font-size: .875rem;
+            line-height: 1.5;
+        }
+
+        &__actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem;
+            flex-basis: 100%;
+
+            @media (min-width: 34rem) {
+                flex-basis: auto;
+                margin: 0 0 0 auto;
+                align-self: center;
+            }
+
+            .flute-ui-button {
+                min-height: 30px;
+                padding-block: 0;
+                padding-inline: .75rem;
+                font-size: .8rem;
+                white-space: nowrap;
+            }
+        }
+
+        &--info { --alert-tone: var(--fui-accent); }
+        &--success { --alert-tone: var(--fui-success); }
+        &--warning { --alert-tone: var(--fui-warning); }
+        &--danger { --alert-tone: var(--fui-danger); }
+
+        &--warning,
+        &--danger {
+            background: color-mix(in srgb, var(--alert-tone) 10%, transparent);
+        }
+    }
+
+    .flute-hint__hide {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: none;
+        color: var(--fui-muted);
+        cursor: pointer;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+            color: var(--fui-text);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    .flute-tabs {
+        &__rail {
+            min-width: 0;
+        }
+
+        &__list {
+            position: relative;
+            display: flex;
+            align-self: stretch;
+            max-width: 100%;
+            gap: 2px;
+            // The scroll box clips: the plate's shadow and the focus ring need this room inside it.
+            padding: 2px;
+            margin: -2px -2px calc(1rem - 2px);
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            scroll-behavior: smooth;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+
+        // Thumb is moved by admin-tables-*.js on the compositor; ::after paints the shape.
+        &__ink {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            transform-origin: 0 0;
+            will-change: transform;
+            // admin-tables-tabs.js plays the travel (WAAPI); a CSS transform transition would run it twice.
+            transition: opacity var(--dur-2) linear;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: var(--fui-radius-sm);
+                background: var(--ui-color-control);
+                box-shadow: var(--ui-shadow-btn);
+            }
+        }
+
+        &__hover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+            transform-origin: 0 0;
+            will-change: transform;
+            transition: opacity var(--dur-2) linear;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: var(--fui-radius-sm);
+                background: var(--ui-color-fill);
+            }
+        }
+
+        &__tab {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: var(--ui-control-h);
+            padding: 0 12px;
+            cursor: pointer;
+            background: none;
+            border: 0;
+            border-radius: var(--fui-radius-sm);
+            color: var(--fui-muted);
+            font-size: var(--ui-control-font);
+            font-weight: 500;
+            letter-spacing: -.005em;
+            white-space: nowrap;
+            transition: color var(--dur-2) var(--ease-out);
+
+            svg {
+                width: 16px;
+                height: 16px;
+                flex: none;
+                opacity: .7;
+                transition: opacity var(--dur-2) var(--ease-out);
+            }
+
+            &:hover {
+                color: var(--fui-text);
+
+                svg {
+                    opacity: 1;
+                }
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ui-color-focus-ring);
+                outline-offset: -2px;
+            }
+
+            &.is-active {
+                color: var(--fui-text);
+
+                svg {
+                    opacity: 1;
+                }
+            }
+        }
+
+        // Fallback plate while the bar has no ink (JS not up yet / disabled).
+        &__list:not([data-has-ink]) .flute-tabs__tab.is-active {
+            background: var(--ui-color-control);
+            box-shadow: var(--ui-shadow-btn);
+        }
+
+        &__tab-count {
+            min-width: 20px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--ui-color-fill);
+            color: var(--fui-muted);
+            font-size: 11.5px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            transition: color var(--dur-2) var(--ease-out);
+        }
+
+        &__tab.is-active .flute-tabs__tab-count {
+            background: color-mix(in srgb, var(--fui-text) 10%, transparent);
+            color: var(--fui-text);
+        }
+
+        &__panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        &__panel.is-hidden {
+            display: none;
+        }
+
+        // The section rail sticks and scrolls on its own, so a long section list never pushes navigation off screen.
+        &--side {
+            display: grid;
+            grid-template-columns: 200px minmax(0, 1fr);
+            gap: 1.5rem;
+            align-items: start;
+
+            .flute-tabs__rail {
+                position: sticky;
+                top: 12px;
+                display: flex;
+                flex-direction: column;
+                gap: .75rem;
+                max-height: calc(100vh - 24px);
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: color-mix(in srgb, var(--fui-text) 18%, transparent) transparent;
+
+                // Blocks must not shrink inside the scrolling rail: a shrunk overflow:hidden card clipped its own buttons.
+                > * {
+                    flex-shrink: 0;
+                }
+            }
+
+            .flute-tabs__list {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                gap: 2px;
+                margin: 0;
+                padding: .35rem;
+                overflow: visible;
+                border-radius: var(--fui-radius);
+                background: var(--fui-surface);
+                box-shadow: none;
+            }
+
+            .flute-tabs__tab {
+                width: 100%;
+                height: auto;
+                justify-content: flex-start;
+                gap: .55rem;
+                padding: .5rem .65rem;
+                border-radius: var(--fui-radius-sm);
+                white-space: normal;
+                text-align: left;
+
+                + .flute-tabs__tab::before {
+                    display: none;
+                }
+
+                &.is-active {
+                    background: none;
+                    color: var(--fui-text);
+                }
+            }
+
+            .flute-tabs__ink::after,
+            .flute-tabs__hover::after {
+                inset: 0;
+                height: auto;
+                border-radius: var(--fui-radius-sm);
+            }
+
+            .flute-tabs__ink::after {
+                background: var(--ui-color-control);
+                box-shadow: var(--ui-shadow-btn);
+            }
+
+            .flute-tabs__list:not([data-has-ink]) .flute-tabs__tab.is-active {
+                background: var(--ui-color-control);
+                box-shadow: var(--ui-shadow-btn);
+            }
+
+            .flute-tabs__tab-label {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
+            .flute-tabs__group {
+                padding: 1.1rem .65rem .3rem;
+                font-size: 12px;
+                font-weight: 400;
+                line-height: 1.3;
+                color: var(--fui-muted);
+
+                &:first-child {
+                    padding-top: .4rem;
+                }
+
+                ~ .flute-tabs__tab {
+                    padding-left: 1.4rem;
+                }
+            }
+
+            .flute-tabs__tab-count {
+                margin-left: auto;
+            }
+
+            @media (max-width: 1080px) {
+                grid-template-columns: 1fr;
+
+                .flute-tabs__rail {
+                    position: static;
+                    max-height: none;
+                    overflow: visible;
+                }
+
+                .flute-tabs__list {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                }
+
+                .flute-tabs__tab {
+                    width: auto;
+                }
+
+                .flute-tabs__group {
+                    display: none;
+                }
+
+                &:not(.flute-tabs--pick) .flute-tabs__group ~ .flute-tabs__tab {
+                    padding-left: .65rem;
+                }
+            }
+
+            @container shell-main (max-width: 840px) {
+                grid-template-columns: 1fr;
+
+                .flute-tabs__rail {
+                    position: static;
+                    max-height: none;
+                    overflow: visible;
+                }
+
+                .flute-tabs__list {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                }
+
+                .flute-tabs__tab {
+                    width: auto;
+                }
+
+                .flute-tabs__group {
+                    display: none;
+                }
+
+                &:not(.flute-tabs--pick) .flute-tabs__group ~ .flute-tabs__tab {
+                    padding-left: .65rem;
+                }
+            }
+
+            // On a phone a long section list wrapped into rows pushes the content a screen down.
+            @container shell-main (max-width: 640px) {
+                gap: 1rem;
+
+                .flute-tabs__list {
+                    flex-wrap: nowrap;
+                    overflow-x: auto;
+                    scrollbar-width: none;
+                }
+
+                .flute-tabs__tab {
+                    flex: none;
+                    white-space: nowrap;
+                }
+            }
+        }
+
+        &--pick {
+            .flute-tabs__picker {
+                display: none;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                height: var(--ui-control-h);
+                padding: 0 var(--ui-control-px);
+                border: 0;
+                border-radius: var(--ui-control-radius);
+                background: var(--ui-tone-1);
+                color: var(--ui-color-text);
+                font: inherit;
+                font-size: var(--ui-control-font);
+                font-weight: 550;
+                text-align: left;
+                cursor: pointer;
+                transition: background var(--dur-2) var(--ease-out);
+
+                &:hover,
+                &[aria-expanded="true"] {
+                    background: var(--ui-tone-2);
+                }
+
+                svg {
+                    width: 16px;
+                    height: 16px;
+                    flex: 0 0 auto;
+                    color: var(--ui-color-text-muted);
+                    transition: rotate var(--dur-2) var(--ease-out);
+                }
+
+                &[aria-expanded="true"] svg {
+                    rotate: 180deg;
+                }
+            }
+
+            .flute-tabs__picker-label {
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .flute-tabs__search {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                height: var(--ui-control-h);
+                padding: 0 var(--ui-control-px);
+                border-radius: var(--fui-radius);
+                background: var(--ui-color-fill);
+                color: var(--ui-color-text-muted);
+
+                svg {
+                    width: 15px;
+                    height: 15px;
+                    flex: 0 0 auto;
+                }
+
+                input {
+                    flex: 1;
+                    min-width: 0;
+                    border: 0;
+                    outline: 0;
+                    background: none;
+                    font: inherit;
+                    font-size: 13px;
+                    color: var(--ui-color-text);
+                }
+
+                &:focus-within {
+                    background: var(--ui-color-fill-hover);
+                    box-shadow: inset 0 0 0 1px var(--ui-color-focus-ring);
+                    color: var(--ui-color-text);
+                }
+
+                input::-webkit-search-cancel-button {
+                    appearance: none;
+                }
+            }
+
+            .flute-tabs__tab[hidden],
+            .flute-tabs__group[hidden],
+            .flute-tabs__fold[hidden] {
+                display: none;
+            }
+
+            .flute-tabs__fold {
+                margin-top: .35rem;
+
+                .flute-tabs__tab {
+                    display: flex;
+                    margin-top: 2px;
+                    padding-left: 1.4rem;
+                }
+            }
+
+            .flute-tabs__fold-summary {
+                display: flex;
+                align-items: center;
+                gap: .55rem;
+                padding: .5rem .65rem;
+                border-radius: var(--fui-radius-sm);
+                color: var(--fui-muted);
+                font-size: var(--ui-control-font);
+                font-weight: 500;
+                list-style: none;
+                cursor: pointer;
+                transition: color var(--dur-2) var(--ease-out);
+
+                &::-webkit-details-marker {
+                    display: none;
+                }
+
+                &:hover {
+                    color: var(--fui-text);
+                }
+
+                svg {
+                    width: 14px;
+                    height: 14px;
+                    flex: none;
+                    transition: rotate var(--dur-2) var(--ease-out);
+                }
+            }
+
+            .flute-tabs__fold[open] .flute-tabs__fold-chev {
+                rotate: 180deg;
+            }
+
+            .flute-tabs__none {
+                margin: 0;
+                padding: .6rem .65rem;
+                font-size: 13px;
+                color: var(--fui-muted);
+            }
+
+            @media (max-width: 1080px) {
+                .flute-tabs__rail {
+                    gap: .5rem;
+                }
+
+                .flute-tabs__picker {
+                    display: flex;
+                }
+
+                .flute-tabs__search,
+                .flute-tabs__list {
+                    display: none;
+                }
+
+                &.is-picking .flute-tabs__search {
+                    display: flex;
+                }
+
+                &.is-picking .flute-tabs__list {
+                    display: flex;
+                    flex-direction: column;
+                    flex-wrap: nowrap;
+                    max-height: 60vh;
+                    overflow: hidden auto;
+                }
+
+                .flute-tabs__tab {
+                    flex: none;
+                    width: 100%;
+                    white-space: normal;
+                }
+
+                .flute-tabs__group {
+                    display: block;
+                }
+            }
+
+            @container shell-main (max-width: 840px) {
+                .flute-tabs__rail {
+                    gap: .5rem;
+                }
+
+                .flute-tabs__picker {
+                    display: flex;
+                }
+
+                .flute-tabs__search,
+                .flute-tabs__list {
+                    display: none;
+                }
+
+                &.is-picking .flute-tabs__search {
+                    display: flex;
+                }
+
+                &.is-picking .flute-tabs__list {
+                    display: flex;
+                    flex-direction: column;
+                    flex-wrap: nowrap;
+                    max-height: 60vh;
+                    overflow: hidden auto;
+                }
+
+                .flute-tabs__tab {
+                    flex: none;
+                    width: 100%;
+                    white-space: normal;
+                }
+
+                .flute-tabs__group {
+                    display: block;
+                }
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .flute-tabs {
+            &__panel {
+                animation: none;
+            }
+
+            &__ink,
+            &__hover,
+            &__tab {
+                transition-duration: var(--dur-1);
+            }
+
+            &__list {
+                scroll-behavior: auto;
+            }
+        }
+    }
+
+    .flute-user-cell {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+
+        &__avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            flex: none;
+            display: grid;
+            place-items: center;
+            // The <img> lives inside the span, so the span must clip it: a radius on the span alone leaves square avatars.
+            overflow: hidden;
+            background: color-mix(in oklab, var(--fui-text) 10%, transparent);
+            color: var(--fui-text);
+            font-weight: 600;
+            font-size: .85rem;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: inherit;
+            }
+        }
+
+        &__meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        // One line each: a table in auto layout otherwise squeezes the column down to a letter per line.
+        &__name,
+        &__login {
+            white-space: nowrap;
+        }
+
+        &__name {
+            font-weight: 550;
+        }
+
+        &__login {
+            font-size: .78rem;
+            color: var(--fui-muted);
+        }
+    }
+
+    .flute-identity {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        min-width: 0;
+
+        &__avatar {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: var(--fui-radius-sm);
+            background: var(--ui-color-fill);
+            color: var(--fui-muted);
+
+            svg {
+                width: 17px;
+                height: 17px;
+            }
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+
+        &__avatar--icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 0;
+            background: none;
+            color: var(--fui-muted);
+
+            svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        &__body {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        &__name {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            font-weight: 550;
+        }
+
+        &__meta {
+            font-size: .78rem;
+            color: var(--fui-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .flute-titledesc {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+
+        &__title {
+            font-weight: 550;
+        }
+
+        &__desc {
+            font-size: .78rem;
+            color: var(--fui-muted);
+        }
+    }
+
+    .flute-cell-clip {
+        display: block;
+        max-width: 16ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .flute-cell-code,
+    .flute-titledesc code {
+        font-family: var(--ui-font-sans);
+        font-size: .8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--fui-muted);
+        background: none;
+        padding: 0;
+    }
+
+    .flute-cell-muted {
+        color: var(--fui-muted);
+    }
+
+    .flute-status-cell {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .35rem;
+    }
+
+    .flute-module-cell {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        min-width: 0;
+
+        &__icon {
+            width: 34px;
+            height: 34px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            border-radius: var(--fui-radius-sm);
+            object-fit: cover;
+            background: var(--ui-color-fill);
+            color: var(--fui-muted);
+            font-weight: 600;
+        }
+
+        &__meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        &__name {
+            font-weight: 550;
+        }
+
+        &__author,
+        &__desc {
+            font-size: .78rem;
+            color: var(--fui-muted);
+        }
+    }
+
+    .flute-copyable {
+        cursor: copy;
+        border-bottom: 1px dashed var(--fui-border-strong);
+    }
+}
+
+.flute-ui-page .flute-table {
+    --tbl-field-bg: var(--ui-color-fill);
+    --tbl-field-bg-hover: var(--ui-color-fill-hover);
+    --tbl-field-border: transparent;
+    --tbl-field-border-hover: transparent;
+    --tbl-field-border-focus: var(--ui-color-focus-ring);
+    --tbl-ease: var(--fui-ease);
+
+    position: relative;
+    background: var(--fui-surface);
+    border-radius: var(--fui-radius);
+    padding: 0 .5rem .5rem;
+    // clip, not hidden: keeps the radius without making the card a scroll port; only &__scroll scrolls.
+    overflow: clip;
+
+    &__scroll {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        border-radius: var(--fui-radius-sm);
+        scrollbar-width: thin;
+        scrollbar-color: var(--fui-border-strong) transparent;
+
+        &::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: var(--fui-border-strong);
+            border-radius: var(--fui-radius-sm);
+
+            &:hover {
+                background: var(--fui-muted);
+            }
+        }
+    }
+
+    &__toolbar {
+        display: flex;
+        gap: .6rem;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        padding: .85rem .6rem .75rem;
+    }
+
+    &__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: 1.1rem .6rem 0;
+
+        &-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: .4rem;
+            margin-top: -.25rem;
+        }
+
+        + .flute-table__toolbar {
+            padding-top: .6rem;
+        }
+    }
+
+    &__header-title {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        color: var(--fui-text);
+    }
+
+    &__header-desc {
+        margin: .15rem 0 0;
+        font-size: .82rem;
+        line-height: 1.45;
+        color: var(--fui-muted);
+    }
+
+    &__search {
+        flex: 1 1 220px;
+        max-width: 320px;
+    }
+
+    &__search-control {
+        position: relative;
+        display: flex;
+    }
+
+    &__search-btn {
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        translate: 0 -50%;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: var(--fui-radius-sm);
+        background: none;
+        border: none;
+        color: var(--fui-muted);
+        cursor: pointer;
+        transition: background var(--dur-2) var(--tbl-ease), color var(--dur-2) var(--tbl-ease);
+
+        svg {
+            width: 13px;
+            height: 13px;
+            fill: currentColor;
+        }
+
+        &:hover {
+            background: var(--tbl-field-bg-hover);
+            color: var(--fui-text);
+        }
+    }
+
+    &__filters {
+        display: flex;
+        flex: 1;
+        gap: .55rem;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    &__filter {
+        display: inline-flex;
+        flex-direction: column;
+        gap: .28rem;
+        min-width: 148px;
+        font-size: .72rem;
+        color: var(--fui-muted);
+    }
+
+    &__filter-label {
+        font-size: .74rem;
+        font-weight: 500;
+        color: color-mix(in oklab, var(--fui-muted) 82%, transparent);
+    }
+
+    // Sits ABOVE the filter rules on purpose: both selectors weigh the same, so the later one wins.
+    // Text-ish controls only: padding and background would stretch checkboxes and hide the checked state.
+    input:not([type='checkbox']):not([type='radio']),
+    select {
+        background: var(--tbl-field-bg);
+        border: 1px solid transparent;
+        color: var(--fui-text);
+        border-radius: var(--fui-radius-sm);
+        padding: .45rem .6rem;
+        font-size: .85rem;
+        outline: none;
+
+        &:focus-visible {
+            border-color: var(--ui-color-focus-ring);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-color-focus-ring) 20%, transparent);
+        }
+    }
+
+    // Match the FluteSelect box (36px, 10px radius, 12px inset) so search and filters read as one row.
+    // Raised tone, not surface: a surface-toned control on the translucent card sinks into a dark well.
+    &__filter input:not([type='checkbox']):not([type='radio']) {
+        min-height: var(--ui-control-h);
+        border-radius: var(--ui-control-radius);
+        padding: 0 var(--ui-control-px);
+        background: var(--tbl-field-bg);
+        border-color: var(--tbl-field-border);
+        color: var(--fui-text);
+        font-size: var(--ui-control-font);
+        line-height: var(--ui-control-lh);
+        transition:
+            border-color var(--dur-2) var(--tbl-ease),
+            background var(--dur-2) var(--tbl-ease),
+            box-shadow var(--dur-2) var(--tbl-ease);
+
+        &::placeholder {
+            color: color-mix(in oklab, var(--fui-muted) 75%, transparent);
+            opacity: 1;
+        }
+
+        &:hover {
+            background: var(--tbl-field-bg-hover);
+            border-color: var(--tbl-field-border-hover);
+        }
+
+        &:focus {
+            background: var(--tbl-field-bg-hover);
+            border-color: var(--tbl-field-border-focus);
+            box-shadow: none;
+        }
+
+        &.flute-table__search-input {
+            flex: 1;
+            min-width: 0;
+            padding-right: var(--ui-control-h);
+
+            // UA clear button would sit under our magnifier glyph.
+            &::-webkit-search-cancel-button {
+                appearance: none;
+                -webkit-appearance: none;
+            }
+        }
+    }
+
+    &__filter .flute-sel__trigger,
+    &__filter input:not([type='checkbox']):not([type='radio']) {
+        min-height: var(--ui-control-h);
+        padding: 0 var(--ui-control-px);
+        border: 1px solid var(--tbl-field-border);
+        border-radius: var(--ui-control-radius);
+        background: var(--tbl-field-bg);
+        font-size: var(--ui-control-font);
+        line-height: var(--ui-control-lh);
+        box-shadow: none;
+    }
+
+    &__filter .flute-sel__trigger:hover,
+    &__filter input:not([type='checkbox']):not([type='radio']):hover {
+        border-color: var(--tbl-field-border-hover);
+        background: var(--tbl-field-bg-hover);
+    }
+
+    &__filter .flute-sel.is-open .flute-sel__trigger,
+    &__filter .flute-sel__trigger:focus-visible,
+    &__filter input:not([type='checkbox']):not([type='radio']):focus {
+        border-color: var(--tbl-field-border-focus);
+        background: var(--tbl-field-bg-hover);
+        box-shadow: none;
+    }
+
+    // FluteSelect sets --sel-* on itself, so the tone needs a stronger selector to stay level with the search box.
+    &__filter .flute-sel {
+        --sel-size: .84rem;
+        --sel-bg: var(--tbl-field-bg);
+        --sel-bg-open: var(--tbl-field-bg-hover);
+        --sel-bg-hover: var(--tbl-field-bg-hover);
+        --sel-border: var(--tbl-field-border);
+        --sel-border-hover: var(--tbl-field-border-hover);
+        --sel-border-focus: var(--tbl-field-border-focus);
+    }
+
+    // Selection boxes only: a switch cell keeps the field-kit chrome this rule would otherwise outweigh.
+    input[type='checkbox']:not(.flute-field__control--switch) {
+        appearance: none;
+        -webkit-appearance: none;
+        display: grid;
+        place-content: center;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        padding: 0;
+        // A 16px box needs its outline to be found (3:1 non-text contrast).
+        border: 1px solid #{'color-mix(in oklab, var(--fui-text) 28%, transparent)'};
+        border-radius: var(--fui-radius-xs);
+        background: transparent;
+        cursor: pointer;
+        transition: background var(--dur-2) var(--fui-ease), border-color var(--dur-2) var(--fui-ease);
+
+        &:hover {
+            border-color: color-mix(in oklab, var(--fui-text) 18%, transparent);
+        }
+
+        &::after {
+            content: '';
+            width: 9px;
+            height: 9px;
+            transform: scale(0);
+            transition: transform var(--dur-2) var(--fui-ease);
+            background: var(--fui-accent-contrast);
+            clip-path: polygon(14% 44%, 0 60%, 39% 100%, 100% 18%, 84% 3%, 39% 69%);
+        }
+
+        &:checked,
+        &:indeterminate {
+            background: var(--fui-accent);
+            border-color: var(--fui-accent);
+
+            &::after { transform: scale(1); }
+        }
+
+        &:indeterminate::after {
+            clip-path: inset(44% 12% 44% 12% round 1px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    // Fixed, so checking a row never shifts the grid; the offsets it clears live in ui/_bulkbar.scss.
+    &__bulk-bar {
+        position: fixed;
+        left: var(--bulkbar-x);
+        bottom: var(--bulkbar-bottom);
+        z-index: var(--ui-z-sticky);
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-1);
+        box-sizing: border-box;
+        max-width: calc(100vw - var(--shell-nav-w, 0px) - var(--ui-space-8));
+        min-height: var(--bulkbar-h);
+        padding: var(--ui-space-1) var(--ui-space-1) var(--ui-space-1) var(--ui-space-4);
+        border-radius: var(--fui-radius);
+        background: var(--ui-tone-3);
+        box-shadow: var(--ui-elev-float);
+        color: var(--fui-text);
+        translate: -50% 0;
+        transition:
+            opacity var(--dur-3) var(--ease-out),
+            translate var(--dur-3) var(--ease-out),
+            display var(--dur-3) allow-discrete;
+
+        // [hidden] stays the single source of truth; the discrete display transition animates show and hide.
+        @starting-style {
+            opacity: 0;
+            translate: -50% 12px;
+        }
+
+        &[hidden] {
+            display: none;
+            opacity: 0;
+            translate: -50% 12px;
+            transition-duration: var(--dur-2);
+            transition-timing-function: var(--ease-exit);
+        }
+    }
+
+    &__bulk-count {
+        padding-inline-end: var(--ui-space-3);
+        margin-inline-end: var(--ui-space-1);
+        box-shadow: 1px 0 0 var(--ui-line);
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-medium);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    &__bulk-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--ui-space-1);
+    }
+
+    &__bulk-action,
+    &__bulk-clear {
+        --ui-control-h: 32px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--ui-space-2);
+        flex: none;
+        height: var(--ui-control-h);
+        border: 0;
+        border-radius: var(--fui-radius-xs);
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+            background var(--dur-1) var(--ease-out),
+            color var(--dur-1) var(--ease-out),
+            scale var(--dur-1) var(--ease-out);
+
+        svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        &:hover {
+            background: var(--ui-color-fill-hover);
+        }
+
+        &:active {
+            scale: var(--press-scale);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ui-color-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    &__bulk-action {
+        padding: 0 var(--ui-space-3);
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-medium);
+
+        &--danger {
+            color: var(--ui-color-negative);
+
+            &:hover {
+                background: color-mix(in srgb, var(--ui-color-negative) 12%, transparent);
+            }
+        }
+    }
+
+    &__bulk-clear {
+        width: var(--ui-control-h);
+        margin-inline-start: auto;
+        color: var(--fui-muted);
+
+        &:hover {
+            color: var(--fui-text);
+        }
+    }
+
+    &__bulk-actions .flute-more .flute-table__row-action {
+        width: 32px;
+        height: 32px;
+        opacity: 1;
+    }
+
+    &__bulk-live {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    &__grid {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: .88rem;
+    }
+
+    &__th {
+        position: relative;
+        text-align: left;
+        padding: .5rem .9rem;
+        color: color-mix(in oklab, var(--fui-muted) 88%, transparent);
+        font-weight: 500;
+        font-size: .76rem;
+        white-space: nowrap;
+        background: transparent;
+
+        &--center { text-align: center; }
+
+        &--right,
+        &--actions { text-align: right; }
+
+        &--select { width: 1%; }
+
+        &--sortable:hover { color: var(--fui-text); }
+    }
+
+    &__sort {
+        display: inline-flex;
+        align-items: center;
+        gap: .3rem;
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            color: var(--fui-text);
+        }
+    }
+
+    &__td {
+        padding: .65rem .9rem;
+        vertical-align: middle;
+        background: var(--fui-surface-2);
+        border-bottom: 1px solid color-mix(in oklab, var(--fui-border) 45%, transparent);
+        overflow-wrap: anywhere;
+
+        &--center { text-align: center; }
+
+        &--right,
+        &--actions { text-align: right; }
+
+        &--select { width: 1%; }
+    }
+
+    // A nested & re-expands the full ancestor chain and matches nothing: that is why first/last rows lost their corners.
+    tbody tr:first-child .flute-table__td:first-child { border-start-start-radius: min(20px, var(--fui-radius)); }
+    tbody tr:first-child .flute-table__td:last-child { border-start-end-radius: min(20px, var(--fui-radius)); }
+    tbody tr:last-child .flute-table__td:first-child { border-end-start-radius: min(20px, var(--fui-radius)); }
+    tbody tr:last-child .flute-table__td:last-child { border-end-end-radius: min(20px, var(--fui-radius)); }
+
+    &__row {
+        .flute-table__td { transition: background var(--dur-1) var(--tbl-ease); }
+
+        &:hover .flute-table__td {
+            background: color-mix(in oklab, var(--fui-text) 5%, var(--fui-surface-2));
+        }
+
+        &:last-child .flute-table__td {
+            border-bottom: 0;
+        }
+    }
+
+    &__td--actions {
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    &__actions,
+    &__row-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
+        vertical-align: middle;
+    }
+
+    &__row-action {
+        display: inline-grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        margin-left: 2px;
+        border-radius: var(--fui-radius-sm);
+        background: none;
+        border: none;
+        color: var(--fui-muted);
+        cursor: pointer;
+        transition:
+            background var(--dur-1) var(--ease-out),
+            color var(--dur-1) var(--ease-out),
+            scale var(--dur-1) var(--ease-out);
+
+        svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        &:hover {
+            background: var(--transp-1);
+            color: var(--fui-text);
+        }
+
+        &:active {
+            scale: var(--press-scale);
+        }
+
+        &--danger:hover {
+            background: color-mix(in srgb, var(--fui-danger) 12%, transparent);
+            color: var(--fui-danger);
+        }
+
+        // Global [aria-busy] injects a spinner ::before as a second grid item, crushing the 28px box — hide icon, keep one spinner.
+        &[aria-busy="true"] {
+            pointer-events: none;
+            color: var(--fui-accent);
+
+            svg { display: none; }
+
+            &::before {
+                width: 14px;
+                height: 14px;
+                margin: 0;
+                margin-inline-end: 0;
+                border-width: 2px;
+                opacity: .85;
+            }
+        }
+    }
+
+    &__row-action-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    &__footer {
+        padding: 0 .6rem .3rem;
+        color: var(--fui-muted);
+        font-size: .82rem;
+    }
+
+    // Fragment reload fades the stale rows in place: no injected spinner, no reflow, and the toolbar stays live.
+    &[aria-busy='true'] {
+        cursor: progress;
+
+        .flute-table__scroll,
+        .flute-table__footer,
+        .flute-table__bulk-bar {
+            opacity: .4;
+            pointer-events: none;
+            transition: opacity var(--dur-2) var(--fui-ease);
+        }
+    }
+}
+
+// No enter motion on rows or cards: on first paint it hid content that was already there.
+
+#flute-admin-overlay {
+    .flute-form [type=submit]:not([form]) {
+        margin-top: .5rem;
+    }
+}
+
+.flute-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 56px 24px 60px;
+    text-align: center;
+
+    // base/_typography.scss sets p { text-align: left }, which beats the inherited centring.
+    p {
+        text-align: center;
+    }
+
+    &__icon {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--fui-muted);
+        opacity: .65;
+
+        svg,
+        .icon {
+            display: block;
+            width: 30px;
+            height: 30px;
+        }
+    }
+
+    &__title {
+        margin: 0;
+        font-size: .97rem;
+        font-weight: 600;
+        color: var(--fui-text);
+        letter-spacing: -.01em;
+        text-wrap: balance;
+    }
+
+    &__desc {
+        margin: 0;
+        max-width: 42ch;
+        font-size: .85rem;
+        line-height: 1.5;
+        color: var(--fui-muted);
+        text-wrap: pretty;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    &__brand-logo svg,
+    &__brand-logo img {
+        display: block;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.flute-empty-state--inline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    padding: 0;
+    text-align: center;
+
+    .flute-empty-state__icon {
+        font-size: 1.8rem;
+        color: var(--fui-muted);
+    }
+
+    .flute-empty-state__title {
+        margin: 0;
+        color: var(--fui-muted);
+        font-size: .9rem;
+    }
+}
+
+// Outside the .flute-ui-page scope on purpose: cards also render in inline row panels, where a scoped rule never matched.
+.flute-ui-card__header {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin-bottom: .5rem;
+    min-height: 1.5rem;
+
+    > .flute-ui-card__menu {
+        margin-left: auto;
+    }
+
+    // The icon is a raw <svg>: size it explicitly, since 1em resolves against the card, not the heading.
+    > svg,
+    > .flute-ui-card__icon > svg {
+        display: block;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--fui-muted);
+    }
+
+    > .flute-ui-card__icon {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+    }
+
+    .flute-ui-card__title {
+        margin: 0;
+        line-height: 1.4;
+    }
+}
+
+// Same specificity as the page-header rules above: order decides.
+@media (max-width: 640px) {
+    .flute-ui-page .flute-ui-page-header,
+    #flute-admin-overlay .flute-ui-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .75rem;
+        padding: 24px 16px 18px;
+    }
+
+    .flute-ui-page .flute-ui-page-header__heading,
+    #flute-admin-overlay .flute-ui-page-header__heading {
+        align-items: flex-start;
+    }
+
+    .flute-ui-page .flute-ui-page-header__title,
+    #flute-admin-overlay .flute-ui-page-header__title {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        font-size: 1.15rem;
+        overflow-wrap: anywhere;
+    }
+
+    .flute-ui-page .flute-ui-page-header__description,
+    #flute-admin-overlay .flute-ui-page-header__description {
+        font-size: .85rem;
+    }
+
+    // The glyph indent assumes a single-line title; a wrapped one loses its anchor.
+    .flute-ui-page .flute-ui-page-header__title:has(.flute-ui-page-header__glyph) + .flute-ui-page-header__description,
+    #flute-admin-overlay .flute-ui-page-header__title:has(.flute-ui-page-header__glyph) + .flute-ui-page-header__description {
+        padding-left: 0;
+    }
+
+    .flute-ui-page .flute-ui-page-header__actions,
+    #flute-admin-overlay .flute-ui-page-header__actions {
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .flute-shell__wrap .flute-ui-page > .flute-ui-page-header {
+        padding-top: calc(var(--shell-wrap-pad-y, 12px) + 14px);
+    }
+
+    .flute-empty-state {
+        padding: 36px 16px 40px;
+    }
+
+    .flute-empty-state__icon svg,
+    .flute-empty-state__icon .icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    .flute-empty-state__desc {
+        font-size: .84rem;
+    }
+
+    .flute-ui-card__header {
+        flex-wrap: wrap;
+        row-gap: .35rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-ui-page .flute-ui-card,
+    #flute-admin-overlay .flute-ui-card {
+        padding: .85rem .9rem;
+    }
+}
+
+.flute-licence-bar { margin-bottom: .5rem; }
+
+:root:has([data-flute-component='environment-platform-domain']) [data-module-licence-bar='domain'] { display: none; }

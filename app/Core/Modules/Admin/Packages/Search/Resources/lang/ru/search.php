@@ -1,47 +1,124 @@
 <?php
 
 return [
-    // General
-    'placeholder' => 'Поиск...',
-    'search_input' => 'Строка поиска',
-    'commands' => 'Команды',
-    'results' => 'Результаты поиска',
-
-    // Quick actions
-    'quick_actions' => 'Быстрые действия',
-    'tip_users' => 'Поиск пользователей',
-    'tip_settings' => 'Перейти к настройкам',
-    'tip_pages' => 'Поиск страниц',
-    'tip_servers' => 'Поиск серверов',
-
-    // Hints
-    'hint_navigate' => 'Навигация',
-    'hint_select' => 'Выбрать',
-    'hint_commands' => 'Команды',
-
-    // Commands
-    'available_commands' => 'Доступные команды',
-    'no_commands' => 'Команды не найдены',
-
-    // Results
-    'no_results' => 'Ничего не найдено',
-    'try_different' => 'Попробуйте изменить запрос',
+    'placeholder' => 'Поиск или команда…',
+    'try_different' => 'Попробуйте другое слово или спросите Flute AI.',
+    'no_results_for' => 'По запросу «:query» ничего нет',
+    'scope_empty' => 'Здесь пока пусто',
     'category_other' => 'Прочее',
+    'hint_nav' => 'Выбор',
+    'hint_open' => 'Открыть',
+    'hint_close' => 'Закрыть',
 
-    // Error states
-    'search_error' => 'Произошла ошибка поиска',
-    'try_again' => 'Попробуйте ещё раз',
+    'suggestions' => 'Советуем',
+    'recent' => 'Недавнее',
+    'scopes' => 'Искать в',
+    'scope' => [
+        'players' => 'Игроки: ник, SteamID, e-mail',
+        'actions' => 'Действия',
+        'navigation' => 'Разделы и настройки',
+        'invoices' => 'Счета по номеру',
+    ],
+    'user_roles' => 'Роли',
+    'invoice_title' => 'Счёт №:id',
+    'meta' => [
+        'status' => 'Статус',
+        'balance' => 'Баланс',
+        'last_seen' => 'Был в сети',
+        'disabled' => 'Выключен',
+        'paid' => 'Оплачен',
+        'unpaid' => 'Не оплачен',
+        'module_active' => 'Включён',
+        'module_inactive' => 'Выключен',
+    ],
 
-    // Categories
-    'category_navigation' => 'Навигация',
-    'category_users' => 'Пользователи',
-    'category_pages' => 'Страницы',
+    'category_actions' => 'Действия',
+    'category_navigation' => 'Перейти',
+    'category_players' => 'Игроки',
+    'category_pages' => 'Страницы сайта',
     'category_servers' => 'Серверы',
     'category_settings' => 'Настройки',
+    'category_invoices' => 'Счета',
+    'category_roles' => 'Роли',
+    'category_modules' => 'Модули',
 
-    // Commands descriptions
-    'search_users' => 'Поиск пользователей',
-    'settings' => 'Настройки',
-    'help' => 'Помощь',
-    'users' => 'Пользователи',
+    'nav' => [
+        'pages' => 'страница правила документы оферта соглашение',
+        'structure' => 'меню шапка подвал футер ссылки навигация соцсети',
+        'announcements' => 'объявление плашка баннер попап вайп акция',
+        'stickers' => 'стикеры наклейки реакции эмодзи смайлы стикерпак телеграм',
+        'translations' => 'перевод язык тексты локализация',
+        'players' => 'игрок пользователь бан баланс аккаунт юзер',
+        'roles' => 'роль права доступ модератор админ персонал вип',
+        'servers' => 'сервер плагин доставка rcon хостинг панель игровое меню токен',
+        'inbox' => 'жалобы репорты апелляции обращения модерация заявки',
+        'payments' => 'платежи оплата валюта курс касса донат платёжная система шлюз',
+        'sales' => 'платежи счета счёт покупки выручка возврат чек донаты',
+        'promo_codes' => 'промокод купон бонус пополнение',
+        'avatar_frames' => 'рамки эффекты ники наборы',
+        'extensions' => 'модуль плагин тема шаблон маркетплейс расширение',
+        'settings' => 'название логотип адрес язык почта smtp капча регистрация',
+        'socials' => 'вход авторизация steam стим discord дискорд telegram google вк',
+        'studio' => 'студия studio внешний вид дизайн оформление тема цвета редактор сайта',
+        'bots' => 'бот боты telegram телеграм тг discord дискорд команды botfather токен',
+        'notifications' => 'уведомление письма рассылка шаблон почта колокольчик',
+        'diagnostics' => 'ошибка сбой логи не работает сломалось',
+        'scheduler' => 'cron крон расписание фоновые задачи',
+        'backups' => 'бэкап резервная копия восстановление откат',
+        'update' => 'обновление версия апдейт',
+        'journal' => 'журнал история аудит кто изменил',
+    ],
+    'actions' => [
+        'server_add' => ['title' => 'Добавить сервер', 'keywords' => 'новый сервер создать добавить игра add server'],
+        'server_import' => [
+            'title' => 'Импорт серверов из хостинг-панели',
+            'keywords' => 'импорт панель хостинг pterodactyl import',
+        ],
+        'gateway_add' => [
+            'title' => 'Подключить платёжную систему',
+            'keywords' => 'платёж оплата касса шлюз провайдер донат payment gateway',
+        ],
+        'balance_give' => ['title' => 'Выдать баланс…', 'keywords' => 'баланс деньги начислить пополнить balance'],
+        'role_assign' => ['title' => 'Выдать роль…', 'keywords' => 'роль выдать игроку вип админ role'],
+        'player_ban' => ['title' => 'Заблокировать игрока…', 'keywords' => 'бан блок заблокировать игрок ban'],
+        'role_create' => ['title' => 'Создать роль', 'keywords' => 'новая роль группа права create role'],
+        'page_create' => ['title' => 'Создать страницу', 'keywords' => 'новая страница сайт контент page'],
+        'announcement_create' => [
+            'title' => 'Создать объявление',
+            'keywords' => 'объявление плашка баннер анонс announcement',
+        ],
+        'promo_create' => ['title' => 'Создать промокод', 'keywords' => 'промокод скидка купон promo'],
+        'broadcast' => [
+            'title' => 'Отправить уведомление всем',
+            'keywords' => 'рассылка уведомление объявление broadcast',
+        ],
+        'module_install' => [
+            'title' => 'Установить модуль',
+            'keywords' => 'модуль расширение маркетплейс плагин установить module',
+        ],
+        'cache_clear' => [
+            'title' => 'Очистить кэш',
+            'keywords' => 'кэш кеш cache сбросить очистка обновить ускорение',
+        ],
+        'login_provider' => [
+            'title' => 'Настроить вход (Steam, Discord…)',
+            'keywords' => 'вход логин steam discord telegram соцсети авторизация',
+        ],
+        'theme_toggle' => [
+            'title' => 'Переключить тему',
+            'keywords' => 'тема theme dark light тёмная светлая ночная режим',
+        ],
+        'theme_dark' => ['title' => 'Тёмная тема', 'keywords' => 'тема dark ночная theme'],
+        'theme_light' => ['title' => 'Светлая тема', 'keywords' => 'тема light дневная theme'],
+        'ai_open' => ['title' => 'Открыть Flute AI', 'keywords' => 'ai ии ассистент чат помощник assistant'],
+        'site_open' => ['title' => 'Открыть сайт', 'keywords' => 'сайт site главная страница фронт перейти'],
+        'width_toggle' => [
+            'title' => 'Переключить ширину контента',
+            'keywords' => 'ширина широкий wide контейнер узкий width',
+        ],
+        'motion_toggle' => [
+            'title' => 'Переключить «меньше анимаций»',
+            'keywords' => 'анимации motion производительность reduce переходы',
+        ],
+    ],
 ];

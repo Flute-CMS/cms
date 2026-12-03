@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Events;
 
 use Symfony\Component\HttpFoundation\Response;
@@ -9,7 +11,7 @@ class RoutingFinishedEvent extends Event
 {
     public const NAME = 'routing.finished';
 
-    private $response;
+    private Response $response;
 
     public function __construct(Response $response)
     {

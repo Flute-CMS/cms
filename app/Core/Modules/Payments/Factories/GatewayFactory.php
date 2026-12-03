@@ -1,26 +1,29 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace Flute\Core\Modules\Payments\Factories;
 
 use Flute\Core\Database\Entities\PaymentGateway as PaymentGatewayEntity;
 use Flute\Core\Modules\Payments\Exceptions\PaymentException;
+use GuzzleHttp\Client as GuzzleClient;
+use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
+use Omnipay\Common\GatewayInterface;
+use Omnipay\Common\Http\PsrClient;
 use Omnipay\Omnipay;
 use Throwable;
 
 class GatewayFactory
 {
     /**
-     * Creates a payment gateway instance.
-     *
      * @param PaymentGatewayEntity $gatewayEntity Payment gateway entity.
      *
      * @throws PaymentException
-     * @return mixed Gateway instance.
      */
-    public function create(PaymentGatewayEntity $gatewayEntity)
+    public function create(PaymentGatewayEntity $gatewayEntity): ?GatewayInterface
     {
         try {
-            $gateway = Omnipay::create($gatewayEntity->adapter);
+            $gateway = Omnipay::create($gatewayEntity->adapter, $this->buildHttpClient());
             $config = $this->decryptConfig($gatewayEntity);
             $gateway->initialize($config);
 
@@ -41,8 +44,7 @@ class GatewayFactory
     }
 
     /**
-     * Decrypts and decodes the gateway configuration.
-     * If the config is plaintext JSON, it will be auto-encrypted and saved.
+     * Read-only: a payment must never mutate the gateway row; a legacy plaintext row is read as-is.
      */
     private function decryptConfig(PaymentGatewayEntity $gatewayEntity): array
     {
@@ -50,13 +52,7 @@ class GatewayFactory
 
         $decoded = json_decode($raw, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-            try {
-                $gatewayEntity->additional = encrypt()->encryptString($raw);
-                $gatewayEntity->save();
-            } catch (Throwable) {
-            }
-
-            return $this->normalizeConfig($decoded);
+            return self::normalizeConfig($decoded);
         }
 
         try {
@@ -67,16 +63,17 @@ class GatewayFactory
             throw new PaymentException('Failed to decrypt gateway configuration');
         }
 
-        $config = \Nette\Utils\Json::decode($json, \Nette\Utils\Json::FORCE_ARRAY);
+        $config = \Nette\Utils\Json::decode($json, forceArrays: true);
 
         if (!is_array($config)) {
             throw new PaymentException('Invalid gateway configuration');
         }
 
-        return $this->normalizeConfig($config);
+        return self::normalizeConfig($config);
     }
 
-    private function normalizeConfig(array $config): array
+    /** Flattens the nested `keys` map and casts `testMode`; shared by every reader of gateway settings. */
+    public static function normalizeConfig(array $config): array
     {
         if (isset($config['keys']) && is_array($config['keys'])) {
             $keys = $config['keys'];
@@ -89,5 +86,13 @@ class GatewayFactory
         }
 
         return $config;
+    }
+
+    protected function buildHttpClient(): PsrClient
+    {
+        return new PsrClient(new GuzzleAdapter(new GuzzleClient([
+            'connect_timeout' => 3.0,
+            'timeout' => 10.0,
+        ])));
     }
 }

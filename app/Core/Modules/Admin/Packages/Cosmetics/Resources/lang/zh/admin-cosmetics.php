@@ -1,0 +1,76 @@
+<?php
+
+return [
+    'title' => [
+        'list' => '外观包',
+        'description' => '来自您自己的仓库或压缩包的边框与特效套装，价格由您设定。图片版权责任由站点所有者承担。当源有新内容时，请点击“更新包”。',
+    ],
+    'types' => [
+        'profile-frames' => '个人资料边框',
+        'frames' => '边框',
+        'effects' => '特效',
+    ],
+    'stats' => [
+        'files' => '磁盘上的文件',
+        'seeded' => '目录中',
+    ],
+    'status' => [
+        'installed' => '已安装',
+        'not_installed' => '未安装',
+        'summary' => '目录中有 %seeded% 个物品（已下载 %files% 个文件）',
+        'summary_new' => '尚未安装',
+    ],
+    'buttons' => [
+        'install' => '安装',
+        'sync' => '更新包',
+        'items' => '打开物品',
+    ],
+    'url' => [
+        'title' => '通过 .zip 链接使用你自己的包',
+        'submit' => '下载并安装',
+        'fields' => [
+            'type' => '包含内容',
+            'name' => '包名称',
+            'name_placeholder' => '我的边框',
+            'url' => '压缩包链接',
+            'url_help' => '指向图片 .zip 压缩包的公开链接。',
+        ],
+    ],
+    'price' => [
+        'label' => '物品价格',
+        'keep' => '保留价格',
+        'free' => '免费',
+        'set' => '设置价格',
+        'amount' => '每个物品的价格',
+        'invalid' => '请输入数字作为价格。',
+        'updated' => '已更新 %count% 个物品的价格。',
+    ],
+    'messages' => [
+        'installed' => '包已更新：新增 %added% 个，跳过 %skipped% 个。',
+        'url_required' => '包名称和 URL 为必填项。',
+        'synced' => '包已更新：已下载 %downloaded% 个，新增 %added% 个，已存在 %skipped% 个，失败 %failed% 个。',
+        'source_error' => '无法访问来源：%error%',
+    ],
+    'source' => [
+        'repo' => 'Git 仓库',
+        'repo_help' => 'GitHub、GitLab 或 Gitea/Codeberg 上的 https 仓库。图片取自下方文件夹；私有仓库需要访问令牌。',
+        'branch' => '分支',
+        'path' => '仓库中的文件夹',
+        'save' => '保存',
+        'reset' => '恢复默认',
+        'token' => '访问令牌（用于私有仓库）',
+        'token_help' => '加密存储，不再显示。留空则保留当前令牌。',
+        'token_set' => '已设置令牌',
+        'token_remove' => '移除令牌',
+        'hint' => '图片来源',
+        'invalid_token' => '访问令牌包含无效字符。',
+        'saved' => '包来源已保存。',
+        'invalid_repo' => '仓库 URL 必须是公开的 https 链接，例如 https://github.com/owner/repo。',
+        'invalid_ref' => '分支或文件夹包含禁止使用的字符。',
+        'unresolvable' => '无法解析仓库主机。',
+        'private_address' => '仓库主机解析为私有地址。',
+        'bad_archive' => '下载的仓库压缩包不是有效的 zip 文件。',
+        'too_large' => '仓库压缩包过大。',
+        'download_failed' => '仓库下载失败：%error%',
+    ],
+];

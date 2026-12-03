@@ -1,0 +1,970 @@
+// A settings page that is a tab of a module's screens keeps their header, so switching tabs does not resize it.
+.flute-ui-page:has(.flute-settings):not(:has(.flute-page-tabs)) .flute-ui-page-header {
+    align-items: center;
+
+    &__title {
+        font-size: 1.05rem;
+    }
+
+    &__description {
+        font-size: 0.83rem;
+    }
+}
+
+.flute-settings {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 1.1rem 1.5rem;
+    align-items: start;
+    padding-top: .15rem;
+
+    // admin-tables-*.js drops the tab ink into this rail, so the rail must be its positioning context.
+    &__side {
+        position: sticky;
+        top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        // A rail taller than the window scrolls inside itself; otherwise its last sections are unreachable.
+        max-height: calc(100dvh - var(--shell-top-h) - 48px);
+
+        > * {
+            flex: none;
+        }
+
+        > .flute-settings__nav {
+            flex: 0 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: color-mix(in srgb, var(--fui-text) 18%, transparent) transparent;
+        }
+    }
+
+    &__search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: var(--ui-control-h);
+        padding: 0 var(--ui-control-px);
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text-muted);
+
+        svg {
+            width: 15px;
+            height: 15px;
+            flex: 0 0 auto;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: none;
+            font: inherit;
+            font-size: 13px;
+            color: var(--ui-color-text);
+        }
+
+        &:focus-within {
+            background: var(--ui-color-fill-hover);
+            box-shadow: inset 0 0 0 1px var(--ui-color-focus-ring);
+            color: var(--ui-color-text);
+        }
+
+        input::-webkit-search-cancel-button {
+            appearance: none;
+        }
+    }
+
+    &__nav {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        // Filled plate, not the tab bar's 2px underline that this item would otherwise inherit.
+        .flute-tabs__ink::after,
+        .flute-tabs__hover::after {
+            inset: 0;
+            height: auto;
+            border-radius: var(--fui-radius);
+        }
+
+        .flute-tabs__ink::after {
+            background: var(--ui-color-control);
+        }
+    }
+
+    &__navgroup {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        & + & {
+            margin-top: 10px;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    // Description stays in the DOM for search but is not shown in the grouped rail.
+    &__navgroup:has(.flute-settings__navheading) > button.flute-settings__navitem {
+        align-items: center;
+        padding: 7px 12px;
+
+        svg {
+            margin-top: 0;
+        }
+
+        .flute-settings__navdesc {
+            display: none;
+        }
+    }
+
+    &__navheading {
+        padding: 4px 12px 2px;
+        font-size: 11.5px;
+        font-weight: 550;
+        color: var(--ui-color-text-muted);
+    }
+
+    &__noresults {
+        margin: 0;
+        padding: 8px 12px;
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+    }
+
+    & button#{&}__navitem {
+        // The thumb is a positioned sibling: the item needs its own layer or the fill paints over the label.
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: var(--fui-radius);
+        text-align: left;
+        color: var(--ui-color-text-muted);
+        cursor: pointer;
+        transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                    border-color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard),
+                    color var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+
+        svg {
+            width: 17px;
+            height: 17px;
+            flex: 0 0 auto;
+            margin-top: 2px;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+
+        &:hover {
+            color: var(--ui-color-text);
+            background: color-mix(in srgb, var(--ui-color-surface) 70%, transparent);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+        }
+
+        &:hover {
+            background: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+
+        &.is-active {
+            color: var(--ui-color-text);
+            border-color: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+
+            svg {
+                color: inherit;
+            }
+        }
+    }
+
+    // Fallback fill while the rail has no thumb (JS not up yet / disabled).
+    &__nav:not([data-has-ink]) &__navitem.is-active {
+        background: var(--ui-color-control);
+        box-shadow: var(--ui-shadow-btn);
+    }
+
+    &__navmeta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__navlabel {
+        font-size: 13px;
+        font-weight: 550;
+        line-height: 1.3;
+    }
+
+    &__navdesc {
+        font-size: 11px;
+        line-height: 1.35;
+        opacity: 0.75;
+    }
+
+    &__panels {
+        min-width: 0;
+        container: settingspanels / inline-size;
+    }
+
+    &__panel {
+        &.is-hidden {
+            display: none;
+        }
+
+        &--with-rail {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 1.5rem;
+            align-items: start;
+
+            // Preview gets a column only when the form beside it has room for label-left rows.
+            @container settingspanels (max-width: 1039px) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    }
+
+    &__content {
+        min-width: 0;
+        max-width: 880px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    &__panel:not(.flute-settings__panel--with-rail) > &__content {
+        @container settingspanels (min-width: 720px) {
+            max-width: 1180px;
+
+            .flute-settings-group__body {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 1.5rem;
+                align-items: start;
+
+                > * {
+                    grid-column: 1 / -1;
+                }
+
+                > .flute-field--media {
+                    grid-column: auto;
+                }
+            }
+        }
+    }
+
+    &__rail {
+        position: sticky;
+        top: 24px;
+
+        @container settingspanels (max-width: 1039px) {
+            position: static;
+            max-width: 880px;
+        }
+    }
+
+    &__rail-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border-radius: var(--fui-radius);
+        background: var(--ui-color-surface);
+    }
+
+    &__rail-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ui-color-text);
+    }
+
+    &__rail-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12.5px;
+        color: var(--ui-color-accent);
+        text-decoration: none;
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+
+        svg {
+            width: 15px;
+            height: 15px;
+            flex: 0 0 auto;
+        }
+
+        .flute-settings__check-on {
+            display: none;
+            color: var(--ui-color-positive);
+        }
+
+        &.is-ok {
+            color: var(--ui-color-text);
+
+            .flute-settings__check-on {
+                display: inline-block;
+            }
+
+            .flute-settings__check-off {
+                display: none;
+            }
+        }
+    }
+
+    &__stub {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        padding: 22px 14px;
+        border-radius: var(--fui-radius-md);
+        background: var(--ui-color-fill);
+        text-align: center;
+        color: var(--ui-color-text-muted);
+
+        svg {
+            width: 22px;
+            height: 22px;
+            opacity: 0.7;
+        }
+
+        strong {
+            color: var(--ui-color-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        span {
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+
+        &.is-enabled {
+            border-color: var(--ui-color-accent);
+
+            svg {
+                color: var(--ui-color-accent);
+                opacity: 1;
+            }
+        }
+    }
+
+    &__picker {
+        display: none;
+    }
+
+    &--single {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    // Measured on the page column, not the viewport, so opening the AI dock folds the rail too.
+    @container shell-main (max-width: 900px) {
+        // Keep the side static: a positioned side would pick up the shell's sticky top offset.
+        position: relative;
+        grid-template-columns: minmax(0, 1fr);
+
+        &__side {
+            position: static;
+        }
+
+        &__picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            height: var(--ui-control-h);
+            padding: 0 var(--ui-control-px);
+            border: 0;
+            border-radius: var(--ui-control-radius);
+            // Content tone, like the settings cards under it: a field fill
+            // vanished on the bare canvas in the light theme.
+            background: var(--ui-tone-1);
+            color: var(--ui-color-text);
+            font: inherit;
+            font-size: var(--ui-control-font);
+            font-weight: 550;
+            text-align: left;
+            cursor: pointer;
+            transition: background var(--dur-2) var(--ease-out);
+
+            &:hover,
+            &[aria-expanded="true"] {
+                background: var(--ui-tone-2);
+            }
+
+            svg {
+                width: 16px;
+                height: 16px;
+                flex: 0 0 auto;
+                color: var(--ui-color-text-muted);
+            }
+        }
+
+        &__picker-label {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &__picker-chev {
+            transition: rotate var(--dur-2) var(--ease-out);
+        }
+
+        &__picker[aria-expanded="true"] &__picker-chev {
+            rotate: 180deg;
+        }
+
+        &__search,
+        &__nav {
+            display: none;
+        }
+
+        &.is-picking &__search {
+            display: flex;
+        }
+
+        &.is-picking &__nav {
+            display: flex;
+            position: absolute;
+            top: calc(var(--ui-control-h) + 6px);
+            left: 0;
+            right: 0;
+            max-height: min(60vh, 520px);
+            z-index: 5;
+            overflow-y: auto;
+            padding: var(--ui-menu-pad);
+            border-radius: var(--ui-menu-radius);
+            background: var(--ui-menu-bg);
+            box-shadow: var(--ui-menu-shadow);
+            transform-origin: top center;
+            transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+
+            @starting-style {
+                opacity: 0;
+                transform: scale(var(--pop-scale));
+            }
+        }
+
+        &.is-picking &__search + &__nav {
+            top: calc(2 * var(--ui-control-h) + 16px);
+        }
+
+        &.is-picking &__navgroup:has(.flute-settings__navheading) > button.flute-settings__navitem {
+            padding: 6px 10px;
+        }
+    }
+}
+
+.flute-settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 18px 18px;
+    border-radius: var(--fui-radius);
+    background: var(--ui-color-surface);
+    // Rows pick label-left vs stacked from the card's own width, not the viewport or panel.
+    container: settingsgroup / inline-size;
+
+    &__title {
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 14px 0 13px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--ui-color-text);
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    &--advanced {
+        display: block;
+        padding: 0;
+        background: transparent;
+
+        > .flute-settings-group__summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            font-size: 12.5px;
+            font-weight: 550;
+            color: var(--ui-color-text-muted);
+            cursor: pointer;
+            list-style: none;
+            user-select: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &:hover {
+                color: var(--ui-color-text);
+            }
+        }
+
+        .flute-settings-group__chevron {
+            width: 13px;
+            height: 13px;
+            transition: rotate var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
+        }
+
+        &[open] .flute-settings-group__chevron {
+            rotate: 90deg;
+        }
+
+        > .flute-settings-group__body {
+            padding: 2px 16px 16px;
+        }
+    }
+}
+
+.flute-settings-group__title .flute-pill {
+    margin-left: auto;
+}
+
+.flute-settings-group__body {
+    --settings-row-rule: #{'color-mix(in srgb, var(--ui-color-border) 55%, transparent)'};
+
+    .flute-field--switch {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 1.5rem;
+        row-gap: 3px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--settings-row-rule);
+
+        > .flute-field__label {
+            grid-column: 1;
+            grid-row: 1;
+            font-size: 13.5px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: var(--ui-color-text);
+        }
+
+        > .flute-field__help {
+            grid-column: 1;
+            grid-row: 2;
+            max-width: 68ch;
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.45;
+            color: var(--ui-color-text-muted);
+        }
+
+        > .flute-field__switch {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            align-self: center;
+            justify-self: end;
+        }
+
+        > .flute-field__error {
+            grid-column: 1 / -1;
+            grid-row: 3;
+            justify-self: start;
+        }
+    }
+
+    > .flute-field--select,
+    > .flute-field--picker,
+    > .flute-field--buttongroup,
+    > .flute-field--input,
+    > .flute-field--date,
+    > .flute-field--textarea,
+    > .flute-field--media {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--settings-row-rule);
+    }
+
+    // Stacked rows read label, hint, then the control (DOM puts the hint last
+    // for the drawers); the error stays under the control.
+    .flute-field:not(.flute-field--switch) {
+        > .flute-field__label {
+            order: -2;
+        }
+
+        > .flute-field__help {
+            order: -1;
+            max-width: 68ch;
+        }
+    }
+
+    > .flute-field:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+    }
+}
+
+// A field with a companion control (a stored secret's «remove» box) is one row: the companion sits under the control.
+.flute-settings-group__body > .flute-ui-stack {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--settings-row-rule);
+
+    > :not(:first-child) {
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+    }
+
+    &:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+    }
+}
+
+// Short controls sit beside label + hint on wide panels; long text, rich text and media stay stacked.
+@container settingsgroup (min-width: 600px) {
+    .flute-settings-group__body > .flute-ui-stack {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) minmax(200px, 320px);
+        column-gap: 1.5rem;
+
+        > :first-child {
+            grid-column: 1 / -1;
+        }
+
+        > :not(:first-child) {
+            grid-column: 2;
+        }
+    }
+
+    .flute-settings-group__body .flute-field--input,
+    .flute-settings-group__body .flute-field--select,
+    .flute-settings-group__body .flute-field--picker,
+    .flute-settings-group__body .flute-field--date,
+    .flute-settings-group__body .flute-field--buttongroup {
+        display: grid;
+        grid-template-columns: minmax(180px, 1fr) minmax(200px, 320px);
+        align-items: center;
+        column-gap: 1.5rem;
+        row-gap: 3px;
+
+        > .flute-field__label {
+            grid-column: 1;
+            grid-row: 1;
+            margin: 0;
+        }
+
+        > .flute-field__help {
+            grid-column: 1;
+            grid-row: 2;
+            max-width: 68ch;
+            margin: 0;
+        }
+
+        > :not(.flute-field__label, .flute-field__help, .flute-field__error) {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            min-width: 0;
+        }
+
+        > .flute-field__error {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        &:not(:has(> .flute-field__help)) > .flute-field__label {
+            grid-row: 1 / span 2;
+        }
+    }
+
+    // A segmented control keeps its labels whole: its column grows to the options instead of cutting them.
+    .flute-settings-group__body .flute-field--buttongroup {
+        grid-template-columns: minmax(180px, 1fr) minmax(200px, max-content);
+    }
+}
+
+.flute-lock__action {
+    margin-left: 6px;
+    font-weight: 550;
+    color: var(--ui-color-accent);
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.flute-settings-mailtest__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 12px 0 0;
+}
+
+.flute-settings-mailtest__text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.flute-settings-mailtest__title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ui-color-text);
+}
+
+.flute-settings-mailtest__hint {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ui-color-text-muted);
+}
+
+@media (max-width: 480px) {
+    .flute-settings-mailtest__row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.flute-settings-group__body {
+    .flute-field:has(+ .flute-when.is-open, + .flute-when.is-closing) {
+        padding-bottom: 8px;
+        border-bottom-color: transparent;
+    }
+
+    > .flute-field:has(+ .flute-when:last-child:not(.is-open, .is-closing)) {
+        padding-bottom: 2px;
+        border-bottom: none;
+    }
+
+    .flute-when {
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--settings-row-rule);
+
+        &:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+    }
+
+    .flute-when__inner {
+        gap: 0;
+
+        > .flute-field {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--settings-row-rule);
+        }
+
+        > .flute-field:last-child {
+            border-bottom: none;
+        }
+
+        .flute-field__label {
+            font-size: 13px;
+            font-weight: 450;
+        }
+    }
+
+    .flute-when .flute-when {
+        border-bottom: none;
+    }
+}
+
+.flute-settings__status {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 2px;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.flute-structure-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__empty {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 10px;
+        border-radius: var(--fui-radius-md);
+        background: var(--ui-color-fill);
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        color: var(--ui-color-text);
+
+        svg {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 auto;
+        }
+    }
+
+    &__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__caret {
+        margin-inline-start: auto;
+        opacity: 0.6;
+    }
+
+    &__children {
+        margin: 0;
+        padding-inline-start: 21px;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        li {
+            font-size: 11.5px;
+            color: var(--ui-color-text-muted);
+        }
+    }
+
+    &__socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+    }
+
+    &__social {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--fui-radius-sm);
+        background: var(--ui-color-fill);
+        color: var(--ui-color-text-muted);
+        font-size: 12px;
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+    }
+}
+
+@media (max-width: 640px) {
+    .flute-settings {
+        gap: 0.9rem;
+    }
+
+    .flute-settings-group {
+        padding: 12px;
+        border-radius: var(--fui-radius);
+
+        &--advanced {
+            padding: 0;
+
+            > .flute-settings-group__summary {
+                padding: 10px 12px;
+            }
+
+            > .flute-settings-group__body {
+                padding: 2px 12px 12px;
+            }
+        }
+    }
+
+    .flute-settings-group__body .flute-field--switch {
+        column-gap: 0.9rem;
+    }
+
+    .flute-settings__rail-card {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .flute-settings {
+        & button#{&}__navitem {
+            padding: 8px 10px;
+            gap: 8px;
+        }
+    }
+
+    .flute-settings-group {
+        padding: 11px;
+
+        &__body {
+            gap: 0.25rem;
+        }
+    }
+
+    .flute-settings-group__body .flute-field--switch {
+        column-gap: 0.6rem;
+        padding: 10px 0;
+    }
+
+    .flute-structure-preview__children {
+        padding-inline-start: 14px;
+    }
+}

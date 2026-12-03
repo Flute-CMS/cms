@@ -2,6 +2,8 @@
 
 return [
     'labels' => [
+        'ioncube_loaded' => 'Laddad',
+        'ioncube_not_loaded' => 'Inte laddad',
         'home' => 'Om',
         'other' => 'Övrigt',
         'main' => 'Flute CMS information',
@@ -20,6 +22,7 @@ return [
         'operating_system' => 'Operativsystem',
         'server_software' => 'Serverprogramvara',
         'database' => 'Databas',
+        'session_storage' => 'Sessionslagring',
         'server_protocol' => 'Serverprotokoll',
         'server_name' => 'Servernamn',
         'server_port' => 'Serverport',
@@ -62,6 +65,55 @@ return [
         'performance' => [
             'title' => 'Prestanda',
         ],
+        'optimization' => [
+            'title' => 'Vad som behöver åtgärdas',
+        ],
+        'permissions' => [
+            'title' => 'Katalogbehörigheter',
+        ],
+    ],
+    'pulse' => [
+        'disk_free' => ':free ledigt',
+        'cpu_cores' => 'snitt över 5 min, :cores kärnor',
+        'of_limit' => 'av :limit tillåtet',
+        'no_limit' => 'Ingen gräns',
+        'seconds' => ':count sekund|:count sekunder',
+        'load_window' => '5m :five · 15m :fifteen',
+        'unavailable' => 'Exponeras inte av den här värden',
+    ],
+    'advice' => [
+        'directory' => [
+            'title' => 'Katalogen :path är inte skrivbar',
+        ],
+    ],
+    'extensions' => [
+        'installed' => ':loaded av :total installerade.',
+        'missing' => 'Webbplatsen fungerar inte korrekt utan de obligatoriska. Be ditt webbhotell att aktivera dem.',
+        'optional_missing' => 'Webbplatsen fungerar utan de nedan; vissa funktioner är långsammare eller avstängda.',
+        'group' => [
+            'required' => 'Obligatorisk',
+            'optional' => 'Valfri',
+        ],
+        'items' => [
+            'pdo' => 'Databasåtkomst',
+            'pdo_mysql' => 'PDO-drivrutin för MySQL',
+            'mbstring' => 'Hantering av UTF-8-strängar',
+            'json' => 'JSON-kodning och tolkning',
+            'openssl' => 'Kryptering, HTTPS och signaturer',
+            'curl' => 'HTTP-anrop till externa tjänster',
+            'fileinfo' => 'Identifiering av uppladdad filtyp',
+            'ctype' => 'Kontroll av teckentyper',
+            'tokenizer' => 'Tolkning av PHP-kod (mallar, cache)',
+            'zip' => 'Arkiv: moduler, teman, säkerhetskopior',
+            'gd' => 'Bildbehandling och miniatyrer',
+            'intl' => 'Lokaler, datum- och nummerformat',
+            'simplexml' => 'XML-tolkning',
+            'xml' => 'Grundläggande XML-stöd',
+            'session' => 'Användarsessioner',
+            'bcmath' => 'Exakt aritmetik (saldo, betalningar)',
+            'gmp' => 'Matematik med stora heltal',
+            'opcache' => 'PHP-bytecodecache, den största hastighetsvinsten',
+        ],
     ],
     'support' => [
         'github_sponsors' => 'Bli sponsor',
@@ -70,6 +122,55 @@ return [
     ],
     'requirements' => [
         'required_extension' => 'Detta tillägg krävs för att systemet ska fungera korrekt.',
+    ],
+    'permissions' => [
+        'fix_hint' => 'Åtgärd: chown -R www-data:www-data /path/to/flute/storage && chmod -R g+w /path/to/flute/storage',
+    ],
+    'dirs' => [
+        'hint' => [
+            'storage' => 'Cache, loggar och uppladdningar. Webbservern måste kunna skriva här.',
+            'logs' => 'Applikationsloggar',
+            'cache' => 'Kompilerad konfiguration, hjälpare och ORM-schemalåset',
+            'views' => 'Kompilerade Blade-mallar',
+            'app' => 'ORM-schema, filcache och temporära filer',
+            'config' => 'Konfigurationsfiler, skrivs av installationen och när inställningar sparas',
+        ],
+        'missing' => 'Mappen finns inte',
+        'not_writable' => 'Den aktuella processen (:user) kan inte skriva här',
+        'not_group_writable' => 'Gruppen kan inte skriva här: filer skapade av :owner kan inte ändras av :user',
+        'world_writable' => 'Alla användare på servern kan skriva här. Gör :user till ägare och sätt sedan behörigheten till 775',
+    ],
+    'hero' => [
+        'copy_version' => 'Kopiera',
+        'state' => [
+            'ok' => 'Alla system fungerar',
+            'warning' => 'Kräver uppmärksamhet',
+            'danger' => 'Åtgärd krävs',
+        ],
+    ],
+    'storage' => [
+        'title' => 'Cacheminne',
+        'summary' => ':size · :files filer · :free ledigt på disken',
+        'free_disk' => 'Ledigt diskutrymme',
+        'prune' => 'Rensa cache',
+        'prune_success' => 'Tog bort :files fil(er), frigjorde :freed MB',
+        'files' => ':count filer',
+        'empty_item' => 'tom',
+        'auto_gc' => 'Rensas automatiskt dagligen',
+        'items' => [
+            'serve-opcache' => 'FrankenPHP-bytekod',
+            'app-cache' => 'Appcache',
+            'app-cache-stale' => 'Appcache (föråldrade kopior)',
+            'css-cache' => 'CSS-cache',
+            'css-cache-stale' => 'CSS-cache (föråldrade kopior)',
+            'js-cache' => 'JS-cache',
+            'js-cache-stale' => 'JS-cache (föråldrade kopior)',
+            'blade-views' => 'Kompilerade vyer',
+            'js-bundle' => 'JS-paket',
+            'css-bundle' => 'CSS-paket',
+            'img-cache' => 'Bildcache',
+            'logs' => 'Loggar',
+        ],
     ],
     'report' => [
         'title' => 'Systemrapport',
@@ -93,5 +194,32 @@ return [
         'slowest_providers' => 'Långsammaste providers',
         'no_data' => 'Inga prestandadata har samlats in ännu',
         'no_data_hint' => 'Statistik samlas automatiskt när sidor besöks. Kontrollera igen senare.',
+    ],
+    'next' => [
+        'cpu_hint' => 'Genomsnittlig belastning senaste minuten',
+        'table' => [
+            'description' => 'Beskrivning',
+            'requirement' => 'Krav',
+            'status' => 'Status',
+            'empty' => 'Inga tillägg matchar dina filter.',
+        ],
+        'status' => [
+            'loaded' => 'Inläst',
+            'missing' => 'Saknas',
+        ],
+        'requirement' => [
+            'required' => 'Krävs',
+            'optional' => 'Valfritt',
+        ],
+        'alert' => [
+            'php_outdated_title' => 'PHP-versionen är föråldrad',
+            'php_outdated_text' => 'Flute kräver PHP 8.2 eller nyare. Uppgradera din PHP-runtime för full kompatibilitet och säkerhetsstöd.',
+            'warnings_title' => 'Varningar om PHP-konfiguration',
+        ],
+    ],
+    'session_drivers' => [
+        'file' => 'Filer, ingen låsning',
+        'redis' => 'Redis',
+        'memcached' => 'Memcached',
     ],
 ];

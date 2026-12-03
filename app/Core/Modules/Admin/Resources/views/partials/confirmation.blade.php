@@ -1,9 +1,9 @@
 <x-modal id="confirmation-dialog" :title="__('def.are_you_sure')" :closeOnOverlay="false">
     <div class="confirmation-dialog__icon" id="confirmation-dialog-icon">
-        <x-icon path="ph.regular.x-circle" class="icon-error" style="display: none;" />
-        <x-icon path="ph.regular.check-circle" class="icon-success" style="display: none;" />
-        <x-icon path="ph.regular.info" class="icon-info" style="display: none;" />
-        <x-icon path="ph.regular.warning-circle" class="icon-warning" style="display: none;" />
+        <x-icon path="sl.linear.close-circle" class="icon-error" style="display: none;" />
+        <x-icon path="sl.linear.check-circle" class="icon-success" style="display: none;" />
+        <x-icon path="sl.linear.info-circle" class="icon-info" style="display: none;" />
+        <x-icon path="sl.linear.danger-circle" class="icon-warning" style="display: none;" />
     </div>
 
     <div id="confirmation-dialog-message" class="text-center">
@@ -15,7 +15,7 @@
                 {{ __('def.cancel') }}
             </x-button>
             <x-button class="w-100" type="error" id="confirmation-dialog-confirm" hx-swap="morph">
-                {{ __('def.confirm') }}
+                {{ __('def.confirm_text') }}
             </x-button>
         </div>
     </x-slot:footer>
