@@ -64,12 +64,12 @@ final class SocialOidcAdaptersTest extends FluteTestCase
     public function test_apple_sends_an_older_ready_made_jwt_secret_as_is(): void
     {
         $apple = $this->apple([
-            'secret' => 'eyJhbGciOiJFUzI1NiJ9.e30.sig',
+            'secret' => 'eyJ.fixture.jwt',
             'team_id' => '',
             'key_id' => '',
         ], new QueuedHttpClient([]));
 
-        self::assertSame('eyJhbGciOiJFUzI1NiJ9.e30.sig', $this->prop($apple, 'clientSecret'));
+        self::assertSame('eyJ.fixture.jwt', $this->prop($apple, 'clientSecret'));
     }
 
     public function test_apple_asks_for_a_form_post_answer(): void
