@@ -17,7 +17,7 @@ const window = {
 const context = { window, Date: { now: () => now } };
 context.globalThis = context;
 vm.createContext(context);
-for (const f of ['vendor/marked.min.js', 'vendor/remend.js', 'shell-ai-smooth.js', 'shell-ai-md.js']) {
+for (const f of ['third-party/marked.min.js', 'third-party/remend.js', 'shell-ai-smooth.js', 'shell-ai-md.js']) {
     // marked's UMD build attaches to `this`/globalThis; the Flute files to `window`.
     vm.runInContext(fs.readFileSync(A + f, 'utf8'), context, { filename: f });
 }

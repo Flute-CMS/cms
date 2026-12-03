@@ -31,6 +31,18 @@ final class InstallerOwnerGateTest extends IntegrationTestCase
 
     private ?Session $session = null;
 
+    private ?string $marker = null;
+
+    protected function tearDown(): void
+    {
+        if ($this->marker !== null) {
+            file_put_contents(storage_path('.installed'), $this->marker);
+            $this->marker = null;
+        }
+
+        parent::tearDown();
+    }
+
     protected static function ownedTables(): array
     {
         return ['remember_tokens', 'user_devices', 'currencies', 'users'];
@@ -314,6 +326,13 @@ final class InstallerOwnerGateTest extends IntegrationTestCase
         $owner->password = password_hash(self::PASSWORD, PASSWORD_BCRYPT, ['cost' => 4]);
         $owner->verified = true;
         $owner->save();
+
+        // A test that finished an install leaves this marker, and with it an unfinished install reads as locked.
+        $marker = storage_path('.installed');
+        if (is_file($marker)) {
+            $this->marker = (string) file_get_contents($marker);
+            unlink($marker);
+        }
 
         config()->set('installer.finished', false);
         config()->set('installer.params', [
