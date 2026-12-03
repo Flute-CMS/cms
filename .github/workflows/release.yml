@@ -140,7 +140,13 @@ jobs:
           final=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
             --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:18081/) || {
             cat "$RUNNER_TEMP/site.log"
-            kill -0 "$server" 2>/dev/null && echo "server still running" || { wait "$server"; echo "server exited with $?"; }
+            if kill -0 "$server" 2>/dev/null; then
+              echo "server still running"
+            else
+              code=0
+              wait "$server" || code=$?
+              echo "server exited with $code"
+            fi
             tail -n 40 storage/logs/*.log 2>/dev/null || true
             php -v; php -m | tr '\n' ' '
             exit 1
