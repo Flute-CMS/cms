@@ -240,7 +240,7 @@ return [
                 '4' => 'Copiez le Client ID et le Client Secret et collez-les ci-dessous.',
             ],
             'twitter' => [
-                '1' => 'Ouvrez la X Developer Console, créez une application et activez OAuth 2.0 dans ses paramètres d\'authentification avec le type d\'application «Web App».',
+                '1' => 'Ouvrez la X Developer Console, créez une application et activez OAuth 2.0 dans ses paramètres d\'authentification avec le type d\'application «Web App». L\'application doit se trouver dans un projet (Project) : à une application hors projet, X répond par l\'erreur 403 «client-not-enrolled».',
                 '2' => 'Ajoutez les deux URL ci-dessous aux URL de callback.',
                 '3' => 'Dans «Keys and tokens», copiez l\'OAuth 2.0 Client ID et le Client Secret et collez-les ci-dessous. L\'API Key et le Secret (Consumer Keys) ne fonctionnent pas ici : X a désactivé OAuth 1.0a pour les nouvelles applications. L\'erreur «Could not authenticate you» (code 32) signifie que X n\'a pas accepté les clés.',
                 '4' => 'L\'API X est payante à la requête. Ajoutez des crédits dans la Developer Console, sinon la connexion échoue.',

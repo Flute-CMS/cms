@@ -246,7 +246,7 @@ return [
                 '4' => 'Client ID va Client Secret ni nusxalab, quyida kiriting.',
             ],
             'twitter' => [
-                '1' => 'X Developer Console ni oching, ilova yarating va autentifikatsiya sozlamalarida ilova turini «Web App» qilib OAuth 2.0 ni yoqing.',
+                '1' => 'X Developer Console ni oching, ilova yarating va autentifikatsiya sozlamalarida ilova turini «Web App» qilib OAuth 2.0 ni yoqing. Ilova loyiha (Project) ichida bo‘lishi kerak: loyihadan tashqaridagi ilovaga X 403 «client-not-enrolled» xatosi bilan javob beradi.',
                 '2' => 'Quyidagi ikkala URL manzilini callback URL manzillariga qo\'shing.',
                 '3' => '«Keys and tokens» bo\'limida OAuth 2.0 Client ID va Client Secret ni nusxalab, quyida kiriting. API Key va Secret (Consumer Keys) bu yerda ishlamaydi: X yangi ilovalar uchun OAuth 1.0a ni o\'chirgan. «Could not authenticate you» xatosi (kod 32) X kalitlarni qabul qilmaganini bildiradi.',
                 '4' => 'X API har bir so\'rov uchun pullik. Developer Console da kredit qo\'shing, aks holda kirish amalga oshmaydi.',

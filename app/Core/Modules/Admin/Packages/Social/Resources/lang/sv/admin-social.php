@@ -242,7 +242,7 @@ return [
                 '4' => 'Kopiera Client ID och Client Secret och klistra in dem nedan.',
             ],
             'twitter' => [
-                '1' => 'Öppna X Developer Console, skapa en app och slå på OAuth 2.0 i appens autentiseringsinställningar med apptypen «Web App».',
+                '1' => 'Öppna X Developer Console, skapa en app och slå på OAuth 2.0 i appens autentiseringsinställningar med apptypen «Web App». Appen måste ligga i ett projekt (Project): en app utanför ett projekt får felet 403 «client-not-enrolled» från X.',
                 '2' => 'Lägg till båda URL:erna nedan bland callback-URL:erna.',
                 '3' => 'Kopiera OAuth 2.0 Client ID och Client Secret under «Keys and tokens» och klistra in dem nedan. API Key och Secret (Consumer Keys) fungerar inte här: X har stängt av OAuth 1.0a för nya appar. Felet «Could not authenticate you» (kod 32) betyder att X inte godtog nycklarna.',
                 '4' => 'X API kostar per anrop. Lägg till krediter i Developer Console, annars misslyckas inloggningen.',

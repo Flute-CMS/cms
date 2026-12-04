@@ -240,7 +240,7 @@ return [
                 '4' => '复制 Client ID 和 Client Secret，并粘贴到下面。',
             ],
             'twitter' => [
-                '1' => '打开 X Developer Console，创建一个应用，并在其认证设置中将应用类型设为 «Web App» 并开启 OAuth 2.0。',
+                '1' => '打开 X Developer Console，创建一个应用，并在其认证设置中将应用类型设为 «Web App» 并开启 OAuth 2.0。应用必须位于项目（Project）中：对不在项目中的应用，X 会返回错误 403 «client-not-enrolled»。',
                 '2' => '将下面两个 URL 添加到回调 URL。',
                 '3' => '在 «Keys and tokens» 中复制 OAuth 2.0 Client ID 和 Client Secret，并粘贴到下面。API Key 和 Secret（Consumer Keys）在这里无法使用：X 已对新应用关闭 OAuth 1.0a。错误 «Could not authenticate you»（代码 32）表示 X 没有接受这些密钥。',
                 '4' => 'X API 按请求收费。请在 Developer Console 中添加余额，否则无法登录。',

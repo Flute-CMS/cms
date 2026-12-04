@@ -242,7 +242,7 @@ return [
                 '4' => 'Client ID と Client Secret をコピーして、以下に貼り付けます。',
             ],
             'twitter' => [
-                '1' => 'X Developer Console を開き、アプリを作成して、認証設定でアプリの種類を «Web App» にして OAuth 2.0 を有効にします。',
+                '1' => 'X Developer Console を開き、アプリを作成して、認証設定でアプリの種類を «Web App» にして OAuth 2.0 を有効にします。 アプリはプロジェクト（Project）の中に置く必要があります。プロジェクト外のアプリには X がエラー 403 «client-not-enrolled» を返します。',
                 '2' => '以下の 2 つの URL をコールバック URL に追加します。',
                 '3' => '«Keys and tokens» で OAuth 2.0 Client ID と Client Secret をコピーして、以下に貼り付けます。API Key と Secret（Consumer Keys）はここでは使えません。X は新しいアプリで OAuth 1.0a を無効にしました。エラー «Could not authenticate you»（コード 32）は、X がキーを受け付けなかったことを意味します。',
                 '4' => 'X API はリクエストごとに課金されます。Developer Console でクレジットを追加しないと、ログインに失敗します。',
