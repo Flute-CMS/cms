@@ -7,6 +7,7 @@ namespace Flute\Tests\Unit\Core\Admin;
 use Flute\Admin\Packages\Server\Integrations\IntegrationCatalog;
 use Flute\Admin\Packages\Server\Integrations\ServerFiles;
 use Flute\Admin\Packages\Server\Integrations\ServerFootprintScanner;
+use Flute\Admin\Packages\Server\Integrations\SwiftlyDatabases;
 use Flute\Tests\Support\FluteTestCase;
 
 /**
@@ -121,6 +122,75 @@ final class ServerFootprintScannerTest extends FluteTestCase
         self::assertSame(3306, $scan['suggestions'][0]['port'], 'detector rows get the scan defaults');
     }
 
+    public function test_swiftly_plugin_gets_the_connection_its_config_names(): void
+    {
+        $scan = $this->scan([
+            '/game/csgo/addons/swiftlys2/plugins/K4-LevelRanks/K4-LevelRanks.dll' => 'x',
+            '/game/csgo/addons/swiftlys2/plugins/NoDatabase/NoDatabase.dll' => 'x',
+            '/game/csgo/addons/swiftlys2/configs/database.jsonc' => <<<'JSONC'
+                {
+                    // the stock file
+                    "default_connection": "host",
+                    "connections": {
+                        "host": "mysql://lr_user:p@ss@db.example.com:3307/lr",
+                        /* a second server */
+                        "local": "sqlite://data/local.db",
+                    },
+                }
+                JSONC,
+            '/game/csgo/addons/swiftlys2/configs/plugins/K4-LevelRanks/config.json' => '{"K4Ranks": {"Database": {"Connection": "host", "PurgeDays": 30}}}',
+            '/game/csgo/addons/swiftlys2/configs/plugins/NoDatabase/config.jsonc' => '{"Main": {"Enabled": true}}',
+        ]);
+
+        self::assertNotNull($scan);
+        self::assertSame(['K4-LevelRanks', 'NoDatabase'], $scan['plugins']['SwiftlyS2']);
+        self::assertSame(['db:K4-LevelRanks'], array_column($scan['suggestions'], 'key'));
+
+        $lr = $scan['suggestions'][0];
+        self::assertSame(['LR', 'Levels Ranks', true], [$lr['integration'], $lr['title'], $lr['known']]);
+        self::assertSame(['db.example.com', 3307, 'lr', 'lr_user', 'p@ss'], [
+            $lr['host'],
+            $lr['port'],
+            $lr['database'],
+            $lr['user'],
+            $lr['password'],
+        ]);
+    }
+
+    public function test_swiftly_plugin_without_a_connection_setting_gets_the_one_named_after_it_or_the_default(): void
+    {
+        $tree = [
+            '/s/swiftlys2/configs/database.jsonc' => '{"default_connection": "host", "connections": {"host": "mysql://u:p@h/main", "admins": "mysql://a:p@h/adm"}}',
+            '/s/swiftlys2/configs/plugins/Admins/config.jsonc' => '{"Admins": {"Enabled": true}}',
+            '/s/swiftlys2/configs/plugins/Economy/config.jsonc' => '{"Main": {"DatabaseConnection": "host"}}',
+        ];
+        $files = new ServerFiles(
+            static fn(): array => [],
+            static fn(string $path): string => $tree[$path] ?? throw new \RuntimeException('not found'),
+        );
+
+        $found = SwiftlyDatabases::byPlugin($files, '/s', ['Admins', 'Economy', 'CS2_Admin']);
+
+        self::assertSame(
+            ['Admins' => ['adm', false], 'Economy' => ['main', false], 'CS2_Admin' => ['main', true]],
+            array_map(static fn(array $c): array => [$c['database'], $c['guessed']], $found),
+        );
+    }
+
+    public function test_swiftly_connection_forms(): void
+    {
+        self::assertSame(
+            ['host' => 'db', 'port' => 0, 'database' => 'stats', 'user' => 'u', 'password' => ''],
+            SwiftlyDatabases::parse('mysql://u@db/stats'),
+        );
+        self::assertSame(
+            ['host' => 'localhost', 'port' => 3310, 'database' => 'x', 'user' => 'u', 'password' => 'p'],
+            SwiftlyDatabases::parse(['database' => 'x', 'user' => 'u', 'pass' => 'p', 'port' => 3310]),
+        );
+        self::assertNull(SwiftlyDatabases::parse('postgresql://u:p@db:5432/x'));
+        self::assertNull(SwiftlyDatabases::parse(['driver' => 'sqlite', 'database' => 'x']));
+    }
+
     public function test_unrecognised_layout_is_null(): void
     {
         self::assertNull($this->scan(['/server.jar' => 'x', '/world/level.dat' => 'x']));
@@ -158,7 +228,7 @@ final class ServerFootprintScannerTest extends FluteTestCase
             'LR' => [
                 'label' => 'Levels Ranks',
                 'games' => ['730'],
-                'sections' => ['levels_ranks', 'lvl_ranks'],
+                'sections' => ['levels_ranks', 'lvl_ranks', 'k4-levelranks'],
                 'extras' => 'lr_table',
             ],
         ]);

@@ -120,10 +120,12 @@ final class PlayerService
             return;
         }
 
-        $player = $this->resolvePlayer(new IdentityRef(PlayerIdentity::TYPE_USER, (string) $user->id));
-        if ($player instanceof Player && $player->name === $previous) {
-            $player->name = $user->name;
-            $player->saveOrFail();
+        // Every player the account card can open, the one found through Steam as well.
+        foreach ($this->playersOf($user) as $player) {
+            if (isset($player->id) && $player->name === $previous) {
+                $player->name = $user->name;
+                $player->saveOrFail();
+            }
         }
     }
 

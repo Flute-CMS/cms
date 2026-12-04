@@ -12,6 +12,7 @@ use Flute\Core\Exceptions\TwoFactorRequiredException;
 use Flute\Core\Exceptions\UserNotFoundException;
 use Flute\Core\Http\CspNonce;
 use Flute\Core\Modules\Auth\Events\SocialLoggedInEvent;
+use Flute\Core\Modules\Auth\Services\SocialService;
 use Flute\Core\Modules\Auth\Wire\LoginFlow;
 use Flute\Core\Router\Annotations\Get;
 use Flute\Core\Router\Annotations\Post;
@@ -20,6 +21,7 @@ use Flute\Core\Services\TwoFactorService;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Hybridauth\Exception\AuthorizationDeniedException;
+use Hybridauth\Exception\HttpRequestFailedException;
 use Hybridauth\Exception\InvalidAuthorizationCodeException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -106,11 +108,12 @@ class SocialAuthController extends BaseController
             $back = user()->isLoggedIn() ? '/profile/settings?tab=social' : route('login');
 
             return $this->popupGoTo((string) url($back));
-        } catch (InvalidAuthorizationCodeException $e) {
-            // The provider sent ?error= back (invalid_scope, unauthorized_client…): the app is misconfigured.
+        } catch (InvalidAuthorizationCodeException|HttpRequestFailedException $e) {
+            // The provider sent ?error= back (invalid_scope, unauthorized_client…) or refused the app's own request:
+            // the app is misconfigured.
             logs()->warning($e->getMessage());
 
-            return $this->socialError(__('auth.errors.social_misconfigured'), $request);
+            return $this->socialError(SocialService::refusalMessage($e), $request);
         } catch (Throwable $e) {
             logs()->error($e);
 

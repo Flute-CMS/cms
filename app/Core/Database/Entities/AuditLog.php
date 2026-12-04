@@ -23,7 +23,9 @@ class AuditLog extends ActiveRecord
     #[Column(type: 'primary')]
     public int $id;
 
-    #[BelongsTo(target: User::class, nullable: true)]
+    // A reference only: cascading into the actor would write back their loaded relations, and a role or row
+    // deleted earlier in the request would be inserted again.
+    #[BelongsTo(target: User::class, nullable: true, cascade: false)]
     public ?User $actor = null;
 
     #[Column(type: 'string')]

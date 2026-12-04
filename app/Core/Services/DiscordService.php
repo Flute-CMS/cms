@@ -231,10 +231,7 @@ class DiscordService
                 );
                 usleep(250000);
             } catch (ClientException $e) {
-                logs()->error($e);
-                if (is_debug()) {
-                    throw $e;
-                }
+                $this->roleWriteFailed($e, $discordRoleId);
             }
         }
 
@@ -252,14 +249,30 @@ class DiscordService
                 );
                 usleep(250000);
             } catch (ClientException $e) {
-                logs()->error($e);
-                if (is_debug()) {
-                    throw $e;
-                }
+                $this->roleWriteFailed($e, $discordRoleId);
             }
         }
 
         return true;
+    }
+
+    /** A 403 is the server's setup, not a fault here: say what to change instead of logging a stack per role. */
+    private function roleWriteFailed(ClientException $e, string $discordRoleId): void
+    {
+        if ($e->getResponse()->getStatusCode() === 403) {
+            logs()->warning(
+                'Discord bot may not change role '
+                . $discordRoleId
+                . ': give it the Manage Roles permission and move its own role above the roles it hands out.',
+            );
+
+            return;
+        }
+
+        logs()->error($e);
+        if (is_debug()) {
+            throw $e;
+        }
     }
 
     protected function getDiscordInfo(): ?array

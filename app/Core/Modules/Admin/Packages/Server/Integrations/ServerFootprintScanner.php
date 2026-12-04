@@ -75,7 +75,11 @@ final class ServerFootprintScanner
         }
 
         $suggestions = $root !== null
-            ? array_merge($this->databasesCfg($files, $root), $this->amxSqlCfg($files, $root, $plugins))
+            ? array_merge(
+                $this->databasesCfg($files, $root),
+                $this->swiftlyDatabases($files, $root, $plugins['SwiftlyS2'] ?? []),
+                $this->amxSqlCfg($files, $root, $plugins),
+            )
             : [];
 
         foreach ($this->detectors as $detector) {
@@ -166,6 +170,36 @@ final class ServerFootprintScanner
             }
 
             $suggestions[] = $suggestion;
+        }
+
+        return $suggestions;
+    }
+
+    /**
+     * A SwiftlyS2 plugin's connection, named after its folder: that is what a module lists in its sections.
+     *
+     * @param list<string> $plugins
+     * @return list<array<string, mixed>>
+     */
+    private function swiftlyDatabases(ServerFiles $files, string $root, array $plugins): array
+    {
+        $suggestions = [];
+        foreach (SwiftlyDatabases::byPlugin($files, $root, $plugins) as $plugin => $db) {
+            // The default connection handed to a plugin that never named one is offered only to a plugin a module knows.
+            if ($db['guessed'] && $this->section($plugin) === null) {
+                continue;
+            }
+            $suggestion = $this->suggestion(
+                $plugin,
+                $db['host'],
+                $db['port'],
+                $db['database'],
+                $db['user'],
+                $db['password'],
+            );
+            if ($suggestion !== null) {
+                $suggestions[] = $suggestion;
+            }
         }
 
         return $suggestions;

@@ -8,6 +8,7 @@ use Flute\Core\Exceptions\SocialBindException;
 use Flute\Core\Exceptions\SocialNotFoundException;
 use Flute\Core\Exceptions\UserNotFoundException;
 use Flute\Core\Http\CspNonce;
+use Flute\Core\Modules\Auth\Services\SocialService;
 use Flute\Core\Router\Annotations\Get;
 use Flute\Core\Router\Annotations\Middleware;
 use Flute\Core\Router\Annotations\Route;
@@ -15,6 +16,7 @@ use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Support\LocalReturn;
 use Hybridauth\Exception\AuthorizationDeniedException;
+use Hybridauth\Exception\HttpRequestFailedException;
 use Hybridauth\Exception\InvalidAuthorizationCodeException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -55,10 +57,10 @@ class ProfileSocialBindController extends BaseController
                 200,
                 ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
             );
-        } catch (InvalidAuthorizationCodeException $e) {
+        } catch (InvalidAuthorizationCodeException|HttpRequestFailedException $e) {
             logs()->warning($e->getMessage());
 
-            return $this->socialError(__('auth.errors.social_misconfigured'));
+            return $this->socialError(SocialService::refusalMessage($e));
         } catch (Throwable $e) {
             logs()->error($e);
 

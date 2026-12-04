@@ -174,6 +174,29 @@ final class MiddlewareResolutionTest extends FluteTestCase
         self::assertSame(['named'], NamedMiddleware::$calls);
     }
 
+    public function test_game_link_routes_skip_the_closed_site_page(): void
+    {
+        NamedMiddleware::$calls = [];
+        SkippedMiddleware::$calls = [];
+
+        $container = new Container();
+        $container->set(NamedMiddleware::class, new NamedMiddleware());
+        $container->set(SkippedMiddleware::class, new SkippedMiddleware());
+
+        $route = new Route(['GET'], '/api/v1/link/sync', static fn(): Response => new Response('ok'));
+        $route->middleware('link.sign');
+
+        $resolver = new TestableMiddlewareResolver($container);
+        $resolver->setGroups(['default' => ['maintenance']]);
+
+        foreach ($resolver->resolve($route) as $middleware) {
+            $middleware(new FluteRequest(), static fn(): Response => new Response('ok'));
+        }
+
+        self::assertSame([], SkippedMiddleware::$calls);
+        self::assertSame(['named'], NamedMiddleware::$calls);
+    }
+
     public function test_resolution_cache_is_scoped_per_router_instance(): void
     {
         $container = new Container();
@@ -315,6 +338,8 @@ final class TestableMiddlewareResolver
         'csrf' => OrderedMiddleware::class,
         'named-order' => SecondOrderedMiddleware::class,
         'token' => SkippedMiddleware::class,
+        'maintenance' => SkippedMiddleware::class,
+        'link.sign' => NamedMiddleware::class,
     ];
 
     protected ?RouteInterface $currentRoute = null;
