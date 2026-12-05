@@ -90,6 +90,7 @@
             toolModule: {!! json_encode(__('admin.shell.ai.tool_module')) !!},
             allow: {!! json_encode(__('admin.shell.ai.allow')) !!},
             deny: {!! json_encode(__('admin.shell.ai.deny')) !!},
+            allowRest: {!! json_encode(__('admin.shell.ai.allow_rest')) !!},
             denied: {!! json_encode(__('admin.shell.ai.denied')) !!},
             needApproval: {!! json_encode(__('admin.shell.ai.need_approval')) !!},
             revert: {!! json_encode(__('admin.shell.ai.revert')) !!},

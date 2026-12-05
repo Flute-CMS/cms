@@ -795,6 +795,7 @@
 
 .flute-ai-confirm {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
     margin-top: 4px;
@@ -803,6 +804,7 @@
 .flute-shell button.flute-ai-confirm__allow,
 .flute-shell button.flute-ai-confirm__deny {
     height: var(--ai-h);
+    white-space: nowrap;
     padding: 0 12px;
     border-radius: var(--fui-radius-xs);
     font-size: var(--ai-fs);

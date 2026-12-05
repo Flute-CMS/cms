@@ -185,8 +185,8 @@
         }
 
         /** The decision sits inside what it is about, bottom-right, so it stays attached to the call once the run scrolls on. */
-        /** @param {Element} el @param {string} okLabel @param {string} noLabel @param {(ok: boolean) => void} decide */
-        function approvalButtons(el, okLabel, noLabel, decide) {
+        /** @param {Element} el @param {string} okLabel @param {string} noLabel @param {(ok: boolean, rest: boolean) => void} decide @param {string} [alwaysLabel] */
+        function approvalButtons(el, okLabel, noLabel, decide, alwaysLabel) {
             var body = /** @type {HTMLElement} */ (el.querySelector('.flute-ai-fold__body') || el);
             var box = doc.createElement('div');
             box.className = 'flute-ai-confirm';
@@ -199,18 +199,27 @@
             allow.className = 'flute-ai-confirm__allow';
             allow.textContent = okLabel;
             box.appendChild(deny);
+            // Optional: yes to this call and to every next call of the same tool in this answer.
+            if (alwaysLabel) {
+                var always = doc.createElement('button');
+                always.type = 'button';
+                always.className = 'flute-ai-confirm__deny';
+                always.textContent = alwaysLabel;
+                always.addEventListener('click', function () { settle(true, true); });
+                box.appendChild(always);
+            }
             box.appendChild(allow);
             body.appendChild(box);
             el.classList.remove('is-empty');
             var f = folds.get(el);
             if (f) { f.setOpen(true); } else if (el instanceof HTMLDetailsElement) { el.open = true; }
             var settled = false;
-            /** @param {boolean} ok */
-            function settle(ok) {
+            /** @param {boolean} ok @param {boolean} [rest] */
+            function settle(ok, rest) {
                 if (settled) { return; }
                 settled = true;
                 box.remove();
-                decide(ok);
+                decide(ok, !!rest);
             }
             allow.addEventListener('click', function () { settle(true); });
             deny.addEventListener('click', function () { settle(false); });
