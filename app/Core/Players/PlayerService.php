@@ -113,7 +113,10 @@ final class PlayerService
         return $this->resolveIdentity($ref)?->player;
     }
 
-    /** The player still carrying the account's old name took it at link time, so it follows the rename; a name of its own stays. */
+    /**
+     * The player still carrying the account's old name, or its login (taken at link time when the name was empty,
+     * and left behind by a rename made before players followed one), follows the rename; a name of its own stays.
+     */
     public function accountRenamed(User $user, string $previous): void
     {
         if ($previous === $user->name) {
@@ -122,7 +125,7 @@ final class PlayerService
 
         // Every player the account card can open, the one found through Steam as well.
         foreach ($this->playersOf($user) as $player) {
-            if (isset($player->id) && $player->name === $previous) {
+            if (isset($player->id) && in_array($player->name, [$previous, $user->login], true)) {
                 $player->name = $user->name;
                 $player->saveOrFail();
             }

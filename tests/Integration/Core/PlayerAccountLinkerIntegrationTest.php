@@ -102,6 +102,7 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
 
         $user = new User();
         $user->name = 'PHPUnit Rename Old';
+        $user->login = 'phpunit_rename_' . bin2hex(random_bytes(4));
         $user->save();
         $ref = new IdentityRef(PlayerIdentity::TYPE_USER, (string) $user->id);
 
@@ -117,6 +118,16 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
             $user->name = 'PHPUnit Rename Third';
             $players->accountRenamed($user, 'PHPUnit Rename New');
             self::assertSame('In game', Player::findByPK($player->id)?->name, 'a name of its own stays');
+
+            $player->name = $user->login;
+            $player->save();
+            $user->name = 'PHPUnit Rename Fourth';
+            $players->accountRenamed($user, 'PHPUnit Rename Third');
+            self::assertSame(
+                'PHPUnit Rename Fourth',
+                Player::findByPK($player->id)->name,
+                'a player named after the login follows',
+            );
         } finally {
             $identity = PlayerIdentity::findOne([
                 'type' => PlayerIdentity::TYPE_USER,
