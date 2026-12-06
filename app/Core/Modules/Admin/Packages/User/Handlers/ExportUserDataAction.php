@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\User\Handlers;
 
+use Flute\Admin\Packages\User\Controllers\UserDataExportController;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Database\Entities\User;
@@ -28,6 +29,7 @@ final class ExportUserDataAction
         GdprPaths::ensureExportDir();
         // Built right here so the admin gets the file now, not a queue run later; the job audits it as well.
         app(ExportUserDataJob::class)->handle(['user_id' => $user->id, 'token' => $token]);
+        session()->set(UserDataExportController::SESSION, $user->id . ':' . $token);
 
         return ActionResult::make()
             ->redirect(
