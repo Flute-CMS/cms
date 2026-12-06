@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => 'No puedes borrar los datos de tu propia cuenta',
         'gdpr_erase_queued' => 'Los datos personales del usuario han sido borrados',
         'gdpr_erase_refused' => 'No se pudieron borrar los datos del usuario',
-        'gdpr_export_queued' => 'La exportación de datos del usuario está lista',
         'nothing_selected' => 'No hay nada seleccionado.',
         'bulk_deleted' => 'Eliminados: :done, omitidos: :skipped.',
     ],

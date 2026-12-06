@@ -13,6 +13,7 @@ use Flute\Core\Database\Entities\NavbarItem;
 use Flute\Core\Database\Entities\Permission;
 use Flute\Core\Database\Entities\Role;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Services\FooterSocialService;
 use Flute\Tests\Support\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -21,7 +22,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[PreserveGlobalState(false)]
 final class StructureModalSaveTest extends IntegrationTestCase
 {
-    /** @var list<NavbarItem|Role|User> */
+    /** @var list<FooterSocial|NavbarItem|Role|User> */
     private array $made = [];
 
     protected static function ownedTables(): array
@@ -352,6 +353,43 @@ final class StructureModalSaveTest extends IntegrationTestCase
 
         orm()->getHeap()->clean();
         self::assertNull(NavbarItem::findByPK($top->id)->parent);
+    }
+
+    public function test_footer_socials_keep_the_order_they_were_saved_in(): void
+    {
+        $this->bootApp('/admin');
+        $this->actAs($this->role('editor', 10, ['admin', 'admin.footer']));
+
+        [$first, $second] = array_map(function (string $host): FooterSocial {
+            $social = new FooterSocial();
+            $social->name = 'phpunit ' . $host;
+            $social->icon = 'si.brands.discord';
+            $social->url = 'https://' . $host . '.example.test/' . bin2hex(random_bytes(3));
+            $social->saveOrFail();
+            $this->made[] = $social;
+
+            return $social;
+        }, ['first', 'second']);
+        orm()->getHeap()->clean();
+
+        $input = ['zone' => 'foot', 'tree' => '[]', 'known' => '', 'socials' => $second->id . ',' . $first->id];
+        $input['sknown'] = $first->id . ',' . $second->id;
+        foreach ([$first, $second] as $social) {
+            $input['s' . $social->id . '_name'] = $social->name;
+            $input['s' . $social->id . '_icon'] = $social->icon;
+            $input['s' . $social->id . '_url'] = $social->url;
+        }
+        $result = ( new SaveStructureAction() )($this->ctx($input));
+
+        self::assertTrue($result->isOk());
+        orm()->getHeap()->clean();
+        self::assertSame(
+            [$second->id, $first->id],
+            array_values(array_filter(
+                array_map(static fn(FooterSocial $s): int => $s->id, ( new FooterSocialService() )->all()),
+                static fn(int $id): bool => in_array($id, [$first->id, $second->id], true),
+            )),
+        );
     }
 
     public function test_a_script_link_is_not_stored_as_a_footer_social(): void

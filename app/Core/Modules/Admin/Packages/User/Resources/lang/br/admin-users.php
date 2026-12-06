@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => 'Você não pode apagar os dados da sua própria conta',
         'gdpr_erase_queued' => 'Os dados pessoais do usuário foram apagados',
         'gdpr_erase_refused' => 'Falha ao apagar os dados do usuário',
-        'gdpr_export_queued' => 'A exportação dos dados do usuário está pronta',
         'nothing_selected' => 'Nada selecionado.',
         'bulk_deleted' => 'Excluídos: :done, ignorados: :skipped.',
     ],

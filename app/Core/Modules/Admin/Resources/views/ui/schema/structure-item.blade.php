@@ -18,7 +18,11 @@
     }
     $m = 'admin-structure.menu.';
     $menu = $social
-        ? [['label' => $m . 'delete', 'icon' => 'sl.linear.trash-bin-trash', 'danger' => true, 'data' => ['op' => 'delete']]]
+        ? [
+            ['label' => $m . 'up', 'icon' => 'sl.linear.arrow-up', 'data' => ['op' => 'up']],
+            ['label' => $m . 'down', 'icon' => 'sl.linear.arrow-down', 'data' => ['op' => 'down']],
+            ['label' => $m . 'delete', 'icon' => 'sl.linear.trash-bin-trash', 'danger' => true, 'data' => ['op' => 'delete']],
+        ]
         : array_values(array_filter([
             ['label' => $m . 'settings', 'icon' => 'sl.linear.tuning-2', 'data' => ['op' => 'settings']],
             $max > 1 ? ['label' => $zone === 'foot' ? $m . 'add_link' : $m . 'add_child', 'icon' => 'sl.linear.add-circle', 'data' => ['op' => 'child']] : null,
@@ -32,9 +36,7 @@
 @endphp
 <li class="sortable-list-item stree__item" data-id="{{ $key }}" data-structure-item data-level="{{ $level }}">
     <div class="stree__row">
-        @unless($social)
-            <span class="stree__grip reorder-handle" aria-hidden="true"><x-icon path="sl.linear.hamburger-menu" /></span>
-        @endunless
+        <span class="stree__grip reorder-handle" aria-hidden="true"><x-icon path="sl.linear.hamburger-menu" /></span>
         <div class="stree__icon">@foreach($slots['icon'] as $field){!! $render($field) !!}@endforeach</div>
         <div class="stree__fields">@foreach($slots['row'] as $field){!! $render($field) !!}@endforeach</div>
         <span class="stree__chips" data-structure-chips></span>

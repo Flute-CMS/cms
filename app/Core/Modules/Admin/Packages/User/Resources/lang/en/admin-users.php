@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => 'You cannot erase your own account data',
         'gdpr_erase_queued' => 'User personal data has been erased',
         'gdpr_erase_refused' => 'Failed to erase user data',
-        'gdpr_export_queued' => 'User data export is ready',
         'nothing_selected' => 'Nothing selected.',
         'bulk_deleted' => 'Deleted: :done, skipped: :skipped.',
     ],

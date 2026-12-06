@@ -128,6 +128,22 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
                 Player::findByPK($player->id)->name,
                 'a player named after the login follows',
             );
+
+            $steam = new UserSocialNetwork();
+            $steam->socialNetwork = new SocialNetwork();
+            $steam->socialNetwork->key = 'Steam';
+            $steam->value = '7656119' . random_int(1_000_000_000, 9_999_999_999);
+            $steam->name = 'Steam persona';
+            $user->socialNetworks[] = $steam;
+            $player->name = 'Steam persona';
+            $player->save();
+            $user->name = 'PHPUnit Rename Fifth';
+            $players->accountRenamed($user, 'PHPUnit Rename Fourth');
+            self::assertSame(
+                'PHPUnit Rename Fifth',
+                Player::findByPK($player->id)->name,
+                'a player named after the Steam name the account came with follows',
+            );
         } finally {
             $identity = PlayerIdentity::findOne([
                 'type' => PlayerIdentity::TYPE_USER,

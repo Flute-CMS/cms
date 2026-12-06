@@ -114,8 +114,9 @@ final class PlayerService
     }
 
     /**
-     * The player still carrying the account's old name, or its login (taken at link time when the name was empty,
-     * and left behind by a rename made before players followed one), follows the rename; a name of its own stays.
+     * The player still carrying a name the account got from outside follows the rename: the old name, the login
+     * (taken at link time when the name was empty) or the Steam name the account was registered with (both left
+     * behind by a rename made before players followed one). A name of its own stays.
      */
     public function accountRenamed(User $user, string $previous): void
     {
@@ -123,9 +124,10 @@ final class PlayerService
             return;
         }
 
+        $inherited = [$previous, $user->login, $user->getSocialNetwork('Steam')?->name];
         // Every player the account card can open, the one found through Steam as well.
         foreach ($this->playersOf($user) as $player) {
-            if (isset($player->id) && in_array($player->name, [$previous, $user->login], true)) {
+            if (isset($player->id) && in_array($player->name, $inherited, true)) {
                 $player->name = $user->name;
                 $player->saveOrFail();
             }

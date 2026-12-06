@@ -52,6 +52,6 @@ class FooterSocialService
     /** @return list<FooterSocial> */
     protected function getFooterSocial(): array
     {
-        return FooterSocial::query()->fetchAll();
+        return FooterSocial::query()->orderBy('position', 'ASC')->orderBy('id', 'ASC')->fetchAll();
     }
 }

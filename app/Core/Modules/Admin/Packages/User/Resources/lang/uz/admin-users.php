@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => 'O\'z hisobingiz ma\'lumotlarini o\'chira olmaysiz',
         'gdpr_erase_queued' => 'Foydalanuvchining shaxsiy ma\'lumotlari o\'chirildi',
         'gdpr_erase_refused' => 'Foydalanuvchi ma\'lumotlarini o\'chirib bo\'lmadi',
-        'gdpr_export_queued' => 'Foydalanuvchi ma\'lumotlari eksporti tayyor',
         'nothing_selected' => 'Hech narsa tanlanmagan.',
         'bulk_deleted' => 'O\'chirildi: :done, o\'tkazib yuborildi: :skipped.',
     ],

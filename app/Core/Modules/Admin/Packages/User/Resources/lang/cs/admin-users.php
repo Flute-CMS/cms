@@ -298,7 +298,6 @@ return [
         'cant_self_erase' => 'Nemůžete smazat data vlastního účtu',
         'gdpr_erase_queued' => 'Osobní údaje uživatele byly smazány',
         'gdpr_erase_refused' => 'Smazání údajů uživatele se nezdařilo',
-        'gdpr_export_queued' => 'Export údajů uživatele je připraven',
         'nothing_selected' => 'Nic nebylo vybráno.',
         'bulk_deleted' => 'Smazáno: :done, přeskočeno: :skipped.',
         'user_updated' => 'Uživatel byl úspěšně aktualizován.',

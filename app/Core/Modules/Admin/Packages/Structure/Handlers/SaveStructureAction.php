@@ -312,7 +312,7 @@ final class SaveStructureAction
     {
         $kept = [];
 
-        foreach ($keys as $key) {
+        foreach ($keys as $position => $key) {
             $p = 's' . $key . '_';
             $existing = ctype_digit($key) ? $this->input->social((int) $key) : null;
             $created = $existing === null;
@@ -327,6 +327,7 @@ final class SaveStructureAction
             $social->name = LocaleText::encode(LocaleText::merge($social->name, $this->ctx->input($p . 'name', '')));
             $social->url = trim((string) $this->ctx->input($p . 'url', ''));
             $social->icon = trim((string) $this->ctx->input($p . 'icon', ''));
+            $social->position = $position;
             $social->saveOrFail();
 
             if ($created) {
