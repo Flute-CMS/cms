@@ -134,7 +134,6 @@ final class ProfileEditSurface implements WireSurface
         }
 
         try {
-            $previousName = (string) $user->name;
             $user->name = (string) $context->input('name');
             if ($canChangeUri) {
                 $uri = $context->input('uri');
@@ -150,7 +149,7 @@ final class ProfileEditSurface implements WireSurface
             }
 
             user()->updateUser($user);
-            app(PlayerService::class)->accountRenamed($user, $previousName);
+            app(PlayerService::class)->accountRenamed($user);
 
             $audit = new UserAuditRecorder();
             $audit->profileUpdated($user);

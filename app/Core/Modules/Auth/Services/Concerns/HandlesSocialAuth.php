@@ -108,7 +108,7 @@ trait HandlesSocialAuth
         } catch (\Hybridauth\Exception\UnexpectedApiResponseException $e) {
             logs()->warning('Social authenticate UnexpectedApiResponseException: ' . $e->getMessage());
 
-            throw new Exception('Failed to load social profile. Please try again.');
+            throw $e;
         }
 
         // Read before the adapters are cleared below.

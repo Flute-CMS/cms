@@ -16,8 +16,7 @@ use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Support\LocalReturn;
 use Hybridauth\Exception\AuthorizationDeniedException;
-use Hybridauth\Exception\HttpRequestFailedException;
-use Hybridauth\Exception\InvalidAuthorizationCodeException;
+use Hybridauth\Exception\ExceptionInterface as HybridauthException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -57,7 +56,7 @@ class ProfileSocialBindController extends BaseController
                 200,
                 ['Cross-Origin-Opener-Policy' => 'unsafe-none'],
             );
-        } catch (InvalidAuthorizationCodeException|HttpRequestFailedException $e) {
+        } catch (HybridauthException $e) {
             logs()->warning($e->getMessage());
 
             return $this->socialError(SocialService::refusalMessage($e));

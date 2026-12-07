@@ -94,7 +94,7 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
         }
     }
 
-    public function test_a_renamed_account_renames_the_player_still_carrying_its_old_name(): void
+    public function test_a_saved_account_gives_its_players_its_name(): void
     {
         $app = $this->bootApp();
         $app->get(DatabaseConnection::class)->getOrm();
@@ -110,40 +110,33 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
             $player = $players->findOrCreate($ref, $user->name);
             $user->name = 'PHPUnit Rename New';
             $user->save();
-            $players->accountRenamed($user, 'PHPUnit Rename Old');
+            $players->accountRenamed($user);
             self::assertSame('PHPUnit Rename New', Player::findByPK($player?->id)?->name);
 
-            $player->name = 'In game';
+            // A player left behind by renames before this save (an old login long gone) catches up on the next save.
+            $player->name = 'Paulohenriquebritogarcia';
             $player->save();
-            $user->name = 'PHPUnit Rename Third';
-            $players->accountRenamed($user, 'PHPUnit Rename New');
-            self::assertSame('In game', Player::findByPK($player->id)?->name, 'a name of its own stays');
+            $user->login = 'phpunit_renamed_' . bin2hex(random_bytes(4));
+            $players->accountRenamed($user);
+            self::assertSame('PHPUnit Rename New', Player::findByPK($player->id)->name);
 
-            $player->name = $user->login;
-            $player->save();
-            $user->name = 'PHPUnit Rename Fourth';
-            $players->accountRenamed($user, 'PHPUnit Rename Third');
-            self::assertSame(
-                'PHPUnit Rename Fourth',
-                Player::findByPK($player->id)->name,
-                'a player named after the login follows',
-            );
-
+            // The player reached through the account's Steam id follows as well.
+            $steamId = '7656119' . random_int(1_000_000_000, 9_999_999_999);
             $steam = new UserSocialNetwork();
             $steam->socialNetwork = new SocialNetwork();
             $steam->socialNetwork->key = 'Steam';
-            $steam->value = '7656119' . random_int(1_000_000_000, 9_999_999_999);
+            $steam->value = $steamId;
             $steam->name = 'Steam persona';
             $user->socialNetworks[] = $steam;
-            $player->name = 'Steam persona';
-            $player->save();
-            $user->name = 'PHPUnit Rename Fifth';
-            $players->accountRenamed($user, 'PHPUnit Rename Fourth');
-            self::assertSame(
-                'PHPUnit Rename Fifth',
-                Player::findByPK($player->id)->name,
-                'a player named after the Steam name the account came with follows',
-            );
+            $viaSteam = $players->findOrCreate(new IdentityRef(PlayerIdentity::TYPE_STEAM, $steamId), 'In game');
+            $user->name = 'PHPUnit Rename Third';
+            $players->accountRenamed($user);
+            self::assertSame('PHPUnit Rename Third', Player::findByPK($player->id)->name);
+            if ($viaSteam !== null && $viaSteam->id !== $player->id) {
+                self::assertSame('PHPUnit Rename Third', Player::findByPK($viaSteam->id)->name);
+                db()->delete('player_identities', ['player_id' => $viaSteam->id])->run();
+                db()->delete('players', ['id' => $viaSteam->id])->run();
+            }
         } finally {
             $identity = PlayerIdentity::findOne([
                 'type' => PlayerIdentity::TYPE_USER,

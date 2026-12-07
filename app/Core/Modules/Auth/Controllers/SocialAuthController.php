@@ -21,8 +21,7 @@ use Flute\Core\Services\TwoFactorService;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Hybridauth\Exception\AuthorizationDeniedException;
-use Hybridauth\Exception\HttpRequestFailedException;
-use Hybridauth\Exception\InvalidAuthorizationCodeException;
+use Hybridauth\Exception\ExceptionInterface as HybridauthException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -108,9 +107,9 @@ class SocialAuthController extends BaseController
             $back = user()->isLoggedIn() ? '/profile/settings?tab=social' : route('login');
 
             return $this->popupGoTo((string) url($back));
-        } catch (InvalidAuthorizationCodeException|HttpRequestFailedException $e) {
-            // The provider sent ?error= back (invalid_scope, unauthorized_client…) or refused the app's own request:
-            // the app is misconfigured.
+        } catch (HybridauthException $e) {
+            // Past a cancel, whatever the provider layer throws is the site's setup: missing app keys, a refused
+            // request, a provider the server cannot reach.
             logs()->warning($e->getMessage());
 
             return $this->socialError(SocialService::refusalMessage($e), $request);

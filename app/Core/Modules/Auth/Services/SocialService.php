@@ -56,6 +56,10 @@ class SocialService implements SocialServiceInterface
             ? $body['detail'] ?? $body['errors'][0]['message'] ?? $body['error_description'] ?? $body['message'] ?? null
             : null;
 
-        return is_string($reason) && $reason !== '' ? $message . ' ' . mb_substr($reason, 0, 300) : $message;
+        if (!is_string($reason) || $reason === '') {
+            $reason = strtok($e->getMessage(), "\n") ?: '';
+        }
+
+        return $reason !== '' ? $message . ' ' . mb_substr($reason, 0, 300) : $message;
     }
 }

@@ -36,7 +36,6 @@ final class UpdateUserAction
             return ActionResult::make()->validationErrors($errors);
         }
 
-        $previousName = (string) $user->name;
         $user->name = trim((string) $data['name']);
         $user->login = trim((string) $data['login']);
 
@@ -80,7 +79,7 @@ final class UpdateUserAction
         }
 
         $user->saveOrFail();
-        app(PlayerService::class)->accountRenamed($user, $previousName);
+        app(PlayerService::class)->accountRenamed($user);
 
         ( new UserAuditRecorder() )->updated($user);
 
