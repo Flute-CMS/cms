@@ -46,7 +46,7 @@ final class SocialSignUpFromCacheTest extends IntegrationTestCase
             $user = $service->registerNewUser($profile, $social['entity']);
 
             self::assertNotNull(UserSocialNetwork::findOne(['value' => $profile->identifier]));
-            self::assertSame(1, SocialNetwork::query()->where('key', $key)->count());
+            self::assertCount(1, SocialNetwork::findAll(['key' => $key]));
         } finally {
             foreach (UserSocialNetwork::query()->where('value', $profile->identifier)->fetchAll() as $row) {
                 $row->delete();
