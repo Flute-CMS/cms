@@ -878,7 +878,7 @@ return [
         'from' => 'Adres, który odbiorcy widzą jako nadawcę. Zwykle musi to być skrzynka z „Nazwy użytkownika”, inaczej usługa odmówi wysyłki.',
         'reset_password' => 'Dodaje link „Nie pamiętasz hasła?” do formularza logowania. Link do resetowania jest wysyłany e-mailem, więc poczta musi być skonfigurowana.',
         'only_social' => '„Login i hasło”: zwykły formularz plus podłączone sieci społecznościowe. „Tylko sieci społecznościowe”: formularz loginu i hasła jest ukryty; użytkownicy logują się przez Steam, Discord i innych podłączonych dostawców.',
-        'only_modal' => 'Logowanie i rejestracja otwierają się w oknie pop-up nad bieżącą stroną; osobne strony logowania i rejestracji przestają się otwierać.',
+        'only_modal' => 'Przyciski strony otwierają logowanie i rejestrację w okienku nad stroną. Adres /login nadal otwiera zwykłą stronę, więc zalogujesz się nawet bez przycisku.',
         'auth_modal_image' => 'Obraz wyświetlany na panelu bocznym formularza logowania/rejestracji. Pozostaw puste, aby użyć domyślnej dekoracji.',
         'confirm_email' => 'Nowe konto zaczyna działać dopiero po otwarciu linku z e-maila. Gdy wyłączone, konto jest aktywne od razu.',
         'social_supplement' => 'Po pierwszym logowaniu przez sieć społecznościową użytkownik jest proszony o login, e-mail i hasło. Gdy wyłączone, konto jest tworzone z profilu społecznościowego takim, jakie jest.',

@@ -278,6 +278,14 @@ class Route implements RouteInterface
         $this->symfonyRoute = $symfonyRoute;
         $this->methods = $symfonyRoute->getMethods();
         $this->uri = $symfonyRoute->getPath();
+        // The route a request matched is rebuilt from the Symfony one: its own defaults (a route flag such as
+        // WriteGuard::ACTION_ROUTE) live only there.
+        $this->defaults = array_diff_key($symfonyRoute->getDefaults(), array_flip([
+            '_controller',
+            '_route',
+            '_middleware',
+            '_excluded_middleware',
+        ]));
     }
 
     /**

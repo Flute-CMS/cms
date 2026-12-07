@@ -15,6 +15,7 @@ final class PanelErrors
         'wrong token',
         'incorrect token',
         'unknown token',
+        'token error',
         'invalid key',
         'wrong key',
         'invalid api key',

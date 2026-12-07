@@ -28,10 +28,13 @@ namespace Flute\Core\Theme {
 
                 public object $query;
 
+                public object $cookies;
+
                 public function __construct()
                 {
                     $this->headers = new \Symfony\Component\HttpFoundation\HeaderBag(W::$headers);
                     $this->query = new \Symfony\Component\HttpFoundation\InputBag(W::$query);
+                    $this->cookies = new \Symfony\Component\HttpFoundation\InputBag(W::$cookies);
                 }
 
                 public function getHost(): string
@@ -95,7 +98,11 @@ namespace Flute\Core\Theme {
     if (!function_exists(__NAMESPACE__ . '\\config')) {
         function config(string $key): mixed
         {
-            return $key === 'app.key' ? 'unit-test-key' : null;
+            return match ($key) {
+                'app.key' => 'unit-test-key',
+                'app.demo' => W::$demo,
+                default => null,
+            };
         }
     }
 }
@@ -105,7 +112,7 @@ namespace Flute\Tests\Unit\Core\Theme {
     use Flute\Core\Theme\ThemePreview;
     use Flute\Tests\Support\FluteTestCase;
 
-    /** A non-active theme is rendered for an editor inside Studio or for the server's own check — never for a visitor. */
+    /** A non-active theme is rendered for an editor inside Studio, for the server's own check, and on a demonstration site for a visitor's own pick. */
     final class ThemePreviewTest extends FluteTestCase
     {
         private bool $studio = true;
@@ -118,6 +125,8 @@ namespace Flute\Tests\Unit\Core\Theme {
             ThemePreviewWorld::$user = 7;
             ThemePreviewWorld::$rights = [ThemePreview::RIGHT];
             ThemePreviewWorld::$cache = [];
+            ThemePreviewWorld::$cookies = [];
+            ThemePreviewWorld::$demo = false;
             $this->studio = true;
             ThemePreview::scopeTo(fn(): bool => $this->studio);
             ThemePreview::store(7, 'neon-arena');
@@ -284,9 +293,95 @@ namespace Flute\Tests\Unit\Core\Theme {
             $this->assertNull(ThemePreview::stored(7));
         }
 
-        private function resolve(string $active = 'standard', bool $exists = true): ?string
+        public function test_a_visitor_on_a_demonstration_site_gets_the_installed_theme_they_picked(): void
         {
-            return ThemePreview::resolve($active, static fn(string $key): bool => $exists);
+            $this->asVisitor('arena');
+
+            $this->assertSame('arena', $this->resolve(installed: ['standard', 'arena']));
+            $this->assertSame(
+                'arena',
+                ThemePreview::applied(),
+                'a visitor\'s pick is no-store and spares theme health',
+            );
+            $this->assertFalse(ThemePreview::checking());
+        }
+
+        public function test_a_visitor_pick_is_ignored_off_a_demonstration_site(): void
+        {
+            $this->asVisitor('arena');
+            ThemePreviewWorld::$demo = false;
+
+            $this->assertNull($this->resolve(installed: ['standard', 'arena']));
+        }
+
+        public function test_a_visitor_cannot_pick_a_theme_that_is_not_installed(): void
+        {
+            $this->asVisitor('draft');
+
+            $this->assertNull($this->resolve(installed: ['standard', 'arena']));
+            $this->assertNull(ThemePreview::applied());
+        }
+
+        public function test_a_malformed_visitor_cookie_never_reaches_the_installed_check(): void
+        {
+            $asked = [];
+            foreach (['../standard', 'arena/../x', '', str_repeat('a', 65), '-arena', "arena\n"] as $bad) {
+                $this->asVisitor($bad);
+                $this->assertNull(ThemePreview::resolve('standard', static fn(): bool => true, static function (
+                    string $key,
+                ) use (&$asked): bool {
+                    $asked[] = $key;
+
+                    return true;
+                }));
+            }
+
+            $this->assertSame([], $asked);
+        }
+
+        public function test_the_visitor_pick_of_the_active_theme_renders_as_usual(): void
+        {
+            $this->asVisitor('standard');
+
+            $this->assertNull($this->resolve(installed: ['standard']));
+            $this->assertNull(ThemePreview::applied());
+        }
+
+        public function test_admin_pages_ignore_the_visitor_pick(): void
+        {
+            $this->asVisitor('arena');
+            ThemePreviewWorld::$admin = true;
+
+            $this->assertNull($this->resolve(installed: ['standard', 'arena']));
+        }
+
+        public function test_the_editor_preview_wins_over_the_visitor_pick(): void
+        {
+            $this->asVisitor('arena');
+            ThemePreviewWorld::$user = 7;
+            ThemePreviewWorld::$rights = [ThemePreview::RIGHT];
+            ThemePreviewWorld::$query = [ThemePreview::PARAM => 'neon-arena'];
+
+            $this->assertSame('neon-arena', $this->resolve(installed: ['arena']));
+        }
+
+        private function asVisitor(string $pick): void
+        {
+            ThemePreviewWorld::$demo = true;
+            ThemePreviewWorld::$cookies = [ThemePreview::VISITOR_COOKIE => $pick];
+            ThemePreviewWorld::$query = [];
+            ThemePreviewWorld::$user = null;
+            ThemePreviewWorld::$rights = [];
+        }
+
+        /** @param null|list<string> $installed */
+        private function resolve(string $active = 'standard', bool $exists = true, ?array $installed = null): ?string
+        {
+            return ThemePreview::resolve(
+                $active,
+                static fn(string $key): bool => $exists,
+                $installed === null ? null : static fn(string $key): bool => in_array($key, $installed, true),
+            );
         }
     }
 }

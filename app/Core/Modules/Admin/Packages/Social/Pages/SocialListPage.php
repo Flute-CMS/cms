@@ -60,8 +60,16 @@ final class SocialListPage extends Page
         }
 
         $rows = ProviderCards::rows(new SocialDriverCatalog());
+        $catalog = new SocialDriverCatalog();
+        $more = $ctx->can('admin.socials') ? $catalog->availableDrivers(array_column($rows, 'key')) : [];
         $cards = Component::make('raw', 'socials-providers')->props([
-            'html' => view('admin-social::providers', ['rows' => $rows])->render(),
+            'html' => view('admin-social::providers', [
+                'rows' => $rows,
+                'more' => array_map(static fn(string $key): array => [
+                    'label' => $more[$key],
+                    'icon' => $catalog->iconFor($key),
+                ], array_keys($more)),
+            ])->render(),
         ]);
 
         return Schema::make([$header, ...self::discordBotHint($ctx, $rows), $cards]);

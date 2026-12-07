@@ -24,6 +24,9 @@ class FooterSocial extends ActiveRecord
     #[Column(type: 'string')]
     public string $url;
 
+    #[Column(type: 'integer', default: 0)]
+    public int $position = 0;
+
     #[Column(type: 'datetime')]
     public \DateTimeImmutable $createdAt;
 

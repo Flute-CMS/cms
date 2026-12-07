@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => '连接面板或主机',
-        'desc' => 'Pterodactyl、Pelican、GameAP、Multicraft、PufferPanel、AMP、Nitrado、MyArena：几步即可导入服务器，支持实时监控和免 RCON 控制台。',
+        'desc' => 'Pterodactyl、Pelican、GameAP、Multicraft、PufferPanel、AMP、Nitrado、MyArena、CSHOST：几步即可导入服务器，支持实时监控和免 RCON 控制台。',
         'manage' => '面板',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => '发送',
         'command_sent' => '命令已发送至服务器控制台',
         'power_sent' => '已发送信号 %signal%',
+        'console_no_output' => '命令会发送到服务器，但该主机不会返回控制台输出。',
         'start' => '启动',
         'stop' => '停止',
         'restart' => '重启',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => '面板未授予控制台（websocket）访问权限',
             'server_not_found' => '面板无法通过标识符找到该服务器',
             'bad_signal' => '无效的电源信号',
+            'restart_unsupported' => '该主机无法通过 API 重启服务器。请先停止服务器，然后重新启动。',
             'command_required' => '输入命令',
             'unknown_provider' => '未知的连接提供方：%type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => '服务器令牌',
             'hint' => '粘贴来自 MyArena.ru 控制面板“服务器 API”部分的服务器 API 令牌。一个令牌对应一台游戏服务器。',
+        ],
+        'cshost' => [
+            'desc' => '服务器令牌',
+            'hint' => '粘贴 CSHOST 账户中该服务器的 API v2 令牌。一个令牌对应一个游戏服务器。',
         ],
         'gameap' => [
             'desc' => '面板 URL 和令牌',

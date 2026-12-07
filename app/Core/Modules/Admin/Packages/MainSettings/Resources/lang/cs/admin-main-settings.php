@@ -881,7 +881,7 @@ return [
         'from' => 'Adresa, kterou příjemci vidí jako odesílatele. Obvykle musí jít o schránku z „Uživatelské jméno“, jinak služba odmítne odeslat.',
         'reset_password' => 'Přidá do přihlašovacího formuláře odkaz „Zapomněli jste heslo?“. Odkaz pro obnovení se posílá e-mailem, takže pošta musí být nastavena.',
         'only_social' => '„Přihlášení a heslo“: obvyklý formulář plus připojené sociální sítě. „Pouze sociální sítě“: formulář pro přihlášení a heslo se skryje; lidé se přihlašují přes Steam, Discord a další připojené poskytovatele.',
-        'only_modal' => 'Přihlášení a registrace se otevírají ve vyskakovacím okně nad aktuální stránkou; samostatné stránky přihlášení a registrace se přestanou otevírat.',
+        'only_modal' => 'Tlačítka webu otevírají přihlášení a registraci ve vyskakovacím okně nad stránkou. Adresa /login dál otevírá běžnou stránku, takže se přihlásíte i bez tlačítka.',
         'auth_modal_image' => 'Obrázek zobrazený na bočním panelu přihlašovacího/registračního formuláře. Ponechte prázdné pro výchozí dekorativní.',
         'confirm_email' => 'Nový účet začne fungovat až poté, co osoba otevře odkaz z e-mailu. Když je vypnuto, účet je aktivní hned.',
         'social_supplement' => 'Po prvním přihlášení přes sociální síť je osoba požádána o přihlašovací jméno, e-mail a heslo. Když je vypnuto, účet se vytvoří ze sociálního profilu tak, jak je.',

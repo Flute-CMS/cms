@@ -16,6 +16,7 @@ use Flute\Core\Modules\Studio\Starters\StarterApplier;
 use Flute\Core\Modules\Studio\Starters\StarterFollowUp;
 use Flute\Core\Services\ConfigurationService;
 use Flute\Tests\Support\IntegrationTestCase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[PreserveGlobalState(false)]
 final class StarterFollowUpTest extends IntegrationTestCase
 {
+    #[Group('requires-modules')]
     public function test_a_module_installed_after_the_install_fills_the_pages_left_as_laid(): void
     {
         $app = $this->bootApp('/');

@@ -65,6 +65,7 @@ final class SaveFooterSocialAction
             $social->name = $name;
             $social->icon = $icon;
             $social->url = $url;
+            $social->position = FooterSocial::query()->count();
 
             app(AdminAuthorization::class)->authorizeRecord($social, 'footer.create', 'admin.footer');
 

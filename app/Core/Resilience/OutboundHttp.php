@@ -81,6 +81,12 @@ final class OutboundHttp
     {
         [$connect, $total] = $this->budget($service, $options);
 
+        // A proxy the service row names (the egress of a closed network) is used unless the caller passes its own.
+        $proxy = $this->row($service)['proxy'] ?? null;
+        if (!array_key_exists('proxy', $options) && is_string($proxy) && $proxy !== '') {
+            $options['proxy'] = $proxy;
+        }
+
         $handler = $options['handler'] ?? null;
         unset($options['handler']);
         $stack = $handler instanceof HandlerStack ? $handler : HandlerStack::create($handler);
@@ -110,10 +116,7 @@ final class OutboundHttp
      */
     public function budget(string $service, array $caller = []): array
     {
-        // `payments.stripe` falls back to `payments`: a family of services shares one row.
-        $row = (array) (
-            $this->config['services'][$service] ?? $this->config['services'][(string) strstr($service, '.', true)] ?? []
-        );
+        $row = $this->row($service);
 
         $own = static fn(string $key): ?float => is_numeric($caller[$key] ?? null) && (float) $caller[$key] > 0
             ? (float) $caller[$key]
@@ -125,6 +128,18 @@ final class OutboundHttp
         $total = $row['timeout'] ?? $own('timeout') ?? $this->config['timeout'] ?? self::DEFAULT_TIMEOUT;
 
         return [(float) $connect, (float) $total];
+    }
+
+    /**
+     * The config row of a service: `payments.stripe` falls back to `payments`, so a family of services shares one row.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function row(string $service): array
+    {
+        return (array) (
+            $this->config['services'][$service] ?? $this->config['services'][(string) strstr($service, '.', true)] ?? []
+        );
     }
 
     public function getBreaker(): ?CircuitBreaker

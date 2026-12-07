@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => 'Vous ne pouvez pas effacer les données de votre propre compte',
         'gdpr_erase_queued' => 'Les données personnelles de l\'utilisateur ont été effacées',
         'gdpr_erase_refused' => 'Échec de l\'effacement des données de l\'utilisateur',
-        'gdpr_export_queued' => 'L\'export des données de l\'utilisateur est prêt',
         'nothing_selected' => 'Rien n\'est sélectionné.',
         'bulk_deleted' => 'Supprimés : :done, ignorés : :skipped.',
     ],

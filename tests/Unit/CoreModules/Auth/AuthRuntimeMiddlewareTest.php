@@ -44,7 +44,6 @@ namespace Flute\Core\Modules\Auth\Middlewares {
 namespace Flute\Tests\Unit\CoreModules\Auth {
     use Flute\Core\Modules\Auth\Middlewares\AuthMiddlewareTestRuntime;
     use Flute\Core\Modules\Auth\Middlewares\IsAuthenticatedMiddleware;
-    use Flute\Core\Modules\Auth\Middlewares\ModalAuthMiddleware;
     use Flute\Core\Modules\Auth\Middlewares\StandardAuthMiddleware;
     use Flute\Core\Support\ErrorHandler;
     use Flute\Core\Support\FluteRequest;
@@ -114,16 +113,6 @@ namespace Flute\Tests\Unit\CoreModules\Auth {
             self::assertFalse(StandardAuthMiddleware::standardAuthAllowed());
         }
 
-        public function test_modal_auth_blocks_regular_navigation_but_allows_htmx_fragment(): void
-        {
-            AuthMiddlewareTestRuntime::$config['auth.only_modal'] = true;
-
-            $middleware = new TestableModalAuthMiddleware();
-
-            self::assertSame(404, $middleware->handle($this->request(), $this->next())->getStatusCode());
-            self::assertSame('next', $middleware->handle($this->request(true), $this->next())->getContent());
-        }
-
         public function test_expired_htmx_session_redirects_to_login_instead_of_swapping_error_page(): void
         {
             AuthMiddlewareTestRuntime::$user->loggedIn = false;
@@ -147,19 +136,6 @@ namespace Flute\Tests\Unit\CoreModules\Auth {
     }
 
     final class TestableStandardAuthMiddleware extends StandardAuthMiddleware
-    {
-        protected function error(): ErrorHandler
-        {
-            return new TestableAuthErrorHandler($this);
-        }
-
-        public function respondWithError(?string $message = null, int $status = 403): Response
-        {
-            return new Response($message ?? '', $status);
-        }
-    }
-
-    final class TestableModalAuthMiddleware extends ModalAuthMiddleware
     {
         protected function error(): ErrorHandler
         {

@@ -879,7 +879,7 @@ return [
         'from' => 'O endereço que os destinatários veem como remetente. Normalmente tem de ser a caixa de correio de “Nome de utilizador”, caso contrário o serviço recusa o envio.',
         'reset_password' => 'Habilitar recuperação de senha do usuário.',
         'only_social' => 'Autenticação padrão por login/senha será desativado.',
-        'only_modal' => 'O início e o registo de sessão abrem numa janela pop-up sobre a página atual; as páginas separadas de início e registo de sessão deixam de abrir.',
+        'only_modal' => 'Os botões do site abrem o início de sessão e o registo numa janela sobre a página. O endereço /login continua a abrir a página normal, por isso pode entrar mesmo sem botão.',
         'auth_modal_image' => 'Imagem mostrada no painel lateral do formulário de início de sessão/registo. Deixa vazio para usar a predefinição decorativa.',
         'confirm_email' => 'Uma nova conta só começa a funcionar depois de a pessoa abrir a ligação do e-mail. Quando desativado, a conta fica ativa de imediato.',
         'social_supplement' => 'Após o primeiro início de sessão através de uma rede social, é pedido à pessoa um nome de utilizador, e-mail e palavra-passe. Quando desativado, a conta é criada a partir do perfil social tal como está.',

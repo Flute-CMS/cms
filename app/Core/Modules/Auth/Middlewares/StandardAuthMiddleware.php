@@ -36,10 +36,6 @@ class StandardAuthMiddleware extends BaseMiddleware
             return $this->error()->notFound();
         }
 
-        if (config('auth.only_modal') && !$request->htmx()->isHtmxRequest()) {
-            return $this->error()->notFound();
-        }
-
         return $next($request);
     }
 }

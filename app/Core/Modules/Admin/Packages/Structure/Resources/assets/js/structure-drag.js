@@ -234,7 +234,7 @@
         var ns = tree();
         var grip = e.target instanceof Element ? e.target.closest('.stree__grip') : null;
         var li = /** @type {HTMLElement|null} */ (grip && grip.closest('li[data-structure-item]'));
-        var zone = li && li.closest('[data-structure-zone]');
+        var zone = li && li.closest('[data-structure-zone], [data-structure-socials]');
         var list = /** @type {HTMLElement|null} */ (li && li.closest('.stree__list'));
         if (!ns || !ns.parts.tree || !li || !zone || !list || e.button !== 0 || !e.isPrimary) return;
         if (list.querySelector('.is-lifted, .stree__float')) return;

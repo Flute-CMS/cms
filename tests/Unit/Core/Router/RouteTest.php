@@ -34,6 +34,20 @@ final class RouteTest extends FluteTestCase
         self::assertSame('users', $symfonyRoute->getDefault('section'));
     }
 
+    public function test_a_route_rebuilt_from_its_symfony_route_keeps_its_own_defaults(): void
+    {
+        $symfony = new \Symfony\Component\Routing\Route('/wire', [
+            '_controller' => 'x',
+            '_route' => 'wire.action',
+            '_middleware' => ['web'],
+            '_named_actions' => true,
+        ]);
+        $route = new Route([], '', 'x');
+        $route->setSymfonyRoute($symfony);
+
+        $this->assertSame(['_named_actions' => true], $route->getDefaults());
+    }
+
     public function test_group_prefix_middleware_and_exclusions_are_normalized(): void
     {
         $route = new Route(['GET'], '/settings', static fn() => null);

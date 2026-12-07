@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Social\Support;
 
+use Flute\Core\Auth\SocialAccounts;
+use Flute\Core\Database\Entities\SocialNetwork;
 use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -21,29 +23,31 @@ final class SocialDriverCatalog
 
     /** @var array<string, string> driver key => icon path */
     public array $driverIcons = [
-        'Steam' => 'fontawesome.brands.steam',
-        'HttpsSteam' => 'fontawesome.brands.steam',
-        'Discord' => 'fontawesome.brands.discord',
-        'Telegram' => 'fontawesome.brands.telegram',
+        'Steam' => 'si.brands.steam',
+        'HttpsSteam' => 'si.brands.steam',
+        'Discord' => 'si.brands.discord',
+        'Telegram' => 'si.brands.telegram',
         'Minecraft' => 'fontawesome.brands.xbox',
-        'Twitch' => 'fontawesome.brands.twitch',
-        'TwitchTV' => 'fontawesome.brands.twitch',
-        'Twitter' => 'fontawesome.brands.x-twitter',
-        'GitHub' => 'fontawesome.brands.github',
-        'GitLab' => 'fontawesome.brands.gitlab',
-        'Google' => 'fontawesome.brands.google',
-        'Apple' => 'fontawesome.brands.apple',
-        'Facebook' => 'fontawesome.brands.facebook',
+        'Twitch' => 'si.brands.twitch',
+        'TwitchTV' => 'si.brands.twitch',
+        'Twitter' => 'si.brands.x',
+        'YouTube' => 'si.brands.youtube',
+        'Kick' => 'si.brands.kick',
+        'GitHub' => 'si.brands.github',
+        'GitLab' => 'si.brands.gitlab',
+        'Google' => 'si.brands.google',
+        'Apple' => 'si.brands.apple',
+        'Facebook' => 'si.brands.facebook',
         'LinkedIn' => 'fontawesome.brands.linkedin',
         'LinkedInOpenID' => 'fontawesome.brands.linkedin',
         'Vkontakte' => 'fontawesome.brands.vk',
         'Yandex' => 'fontawesome.brands.yandex',
         'MicrosoftGraph' => 'fontawesome.brands.microsoft',
         'WindowsLive' => 'fontawesome.brands.microsoft',
-        'Spotify' => 'fontawesome.brands.spotify',
-        'Reddit' => 'fontawesome.brands.reddit',
-        'Patreon' => 'fontawesome.brands.patreon',
-        'Instagram' => 'fontawesome.brands.instagram',
+        'Spotify' => 'si.brands.spotify',
+        'Reddit' => 'si.brands.reddit',
+        'Patreon' => 'si.brands.patreon',
+        'Instagram' => 'si.brands.instagram',
         'Yahoo' => 'fontawesome.brands.yahoo',
         'Amazon' => 'fontawesome.brands.amazon',
         'BitBucket' => 'fontawesome.brands.bitbucket',
@@ -80,6 +84,8 @@ final class SocialDriverCatalog
         'Minecraft' => 'Minecraft',
         'Twitch' => 'Twitch',
         'Twitter' => 'Twitter',
+        'YouTube' => 'YouTube',
+        'Kick' => 'Kick',
         'GitHub' => 'GitHub',
         'GitLab' => 'GitLab',
         'Google' => 'Google',
@@ -92,7 +98,6 @@ final class SocialDriverCatalog
         'Spotify' => 'Spotify',
         'Reddit' => 'Reddit',
         'Patreon' => 'Patreon',
-        'Instagram' => 'Instagram',
         'Yahoo' => 'Yahoo',
     ];
 
@@ -103,13 +108,39 @@ final class SocialDriverCatalog
     public array $featured = [
         'Steam' => 'https://steamcommunity.com/dev/apikey',
         'Discord' => 'https://discord.com/developers/applications',
-        'Telegram' => 'https://core.telegram.org/bots/telegram-login',
-        'Google' => 'https://console.cloud.google.com/apis/credentials',
+        'Telegram' => 'https://t.me/BotFather',
+        'Google' => 'https://console.developers.google.com/auth/clients',
         'Twitch' => 'https://dev.twitch.tv/console/apps',
+        'YouTube' => 'https://console.cloud.google.com/apis/library?filter=category:youtube',
+        'Kick' => 'https://kick.com/settings/developer',
+        'Twitter' => 'https://console.x.com',
         'GitHub' => 'https://github.com/settings/developers',
-        'Vkontakte' => 'https://id.vk.com/about/business/go',
-        'Yandex' => 'https://oauth.yandex.ru/client/new',
+        'Vkontakte' => 'https://id.vk.ru/about/business/go',
+        'Yandex' => 'https://oauth.yandex.ru/client/new/id/',
     ];
+
+    /**
+     * Developer consoles of providers that are not featured cards, for the setup guide's button.
+     * @var array<string, string> driver key => developer console URL
+     */
+    public array $consoles = [
+        'Apple' => 'https://developer.apple.com/account/resources/identifiers/list/serviceId',
+        'MicrosoftGraph' => 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade',
+        'Yahoo' => 'https://developer.yahoo.com/apps/',
+        'GitLab' => 'https://gitlab.com/-/user_settings/applications',
+        'Facebook' => 'https://developers.facebook.com/apps/',
+        'Instagram' => 'https://developers.facebook.com/apps/',
+        'LinkedIn' => 'https://www.linkedin.com/developers/apps',
+        'Minecraft' => 'https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade',
+        'Reddit' => 'https://www.reddit.com/prefs/apps',
+        'Patreon' => 'https://www.patreon.com/portal/registration/register-clients',
+        'Spotify' => 'https://developer.spotify.com/dashboard',
+    ];
+
+    public function consoleFor(string $driverKey): ?string
+    {
+        return $this->featured[$driverKey] ?? $this->consoles[$driverKey] ?? null;
+    }
 
     /** Display names where the driver key is not what people call it. */
     public function labelFor(string $driverKey): string
@@ -119,10 +150,39 @@ final class SocialDriverCatalog
             'HttpsSteam' => 'Steam',
             'MicrosoftGraph' => 'Microsoft',
             'TwitchTV' => 'Twitch',
+            'Twitter' => 'X (Twitter)',
             'WindowsLive' => 'Microsoft (Windows Live)',
             'Paypal' => 'PayPal',
+            'LinkedInOpenID' => 'LinkedIn',
             default => $driverKey,
         };
+    }
+
+    /** VK ID signs a public app in with PKCE alone; its keys are never sent. */
+    public function needsSecret(string $driverKey): bool
+    {
+        return $driverKey !== 'Vkontakte';
+    }
+
+    /** YouTube signs in through a Google OAuth client, so the Google method's keys serve it until it has its own. */
+    public function borrowsGoogleKeys(string $driverKey): bool
+    {
+        if ($driverKey !== 'YouTube') {
+            return false;
+        }
+
+        return trim((string) ( SocialNetwork::findOne(['key' => 'Google'])?->getSettings()['id'] ?? '' )) !== '';
+    }
+
+    /**
+     * X gives new apps OAuth 2.0 only: a Twitter row created now, or given another client id, holds OAuth 2.0 keys.
+     * Old rows keep OAuth 1.0a until their keys change (HandlesProviderSettings routes version 2 to the X adapter).
+     *
+     * @param array<string, mixed> $stored the row's settings before this save, [] for a new row
+     */
+    public function switchesToOAuth2(string $driverKey, array $stored, string $postedId): bool
+    {
+        return $driverKey === 'Twitter' && ( $stored === [] || (string) ( $stored['keys']['id'] ?? '' ) !== $postedId );
     }
 
     public function iconFor(string $driverKey): string
@@ -174,7 +234,8 @@ final class SocialDriverCatalog
                                     if (
                                         Str::startsWith($class, 'Hybridauth\Provider')
                                         && !Str::contains($class, array_merge(
-                                            ['\\Discord', 'HttpsSteam', 'StorageSession'],
+                                            // The X adapter is reached through the Twitter method.
+                                            ['\\Discord', 'HttpsSteam', 'StorageSession', 'Provider\\X'],
                                             array_keys($this->supportedDrivers),
                                         ))
                                     ) {
@@ -216,10 +277,19 @@ final class SocialDriverCatalog
             if ($key === $currentKey) {
                 continue;
             }
-            unset($all[$key]);
+            // A row under an older key (TwitchTV) already is its network.
+            unset($all[$key], $all[SocialAccounts::canonical($key)]);
         }
-        // Not sign-in methods: the HTTP client class and the Steam twin sharing Steam's row.
-        unset($all['Curl'], $all['HttpsSteam']);
+        // Not sign-in methods: the HTTP client class and the Steam twin sharing Steam's row; TwitchTV is the adapter behind Twitch.
+        unset($all['Curl'], $all['HttpsSteam'], $all['TwitchTV']);
+        // Microsoft shut the Live Connect API down in 2018 (MicrosoftGraph replaces it); a saved row stays editable.
+        if ($currentKey !== 'WindowsLive') {
+            unset($all['WindowsLive']);
+        }
+        // LinkedIn already signs in through OpenID Connect; a row saved under the old twin key stays editable.
+        if ($currentKey !== 'LinkedInOpenID') {
+            unset($all['LinkedInOpenID']);
+        }
 
         return array_map($this->labelFor(...), array_combine(array_keys($all), array_keys($all)));
     }

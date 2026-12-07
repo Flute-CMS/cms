@@ -117,9 +117,16 @@ trait HandlesRouteRegistration
 
         $registeredName = $routeName;
 
-        $route->setAfterModifyCallback(function (Route $modifiedRoute) use (&$registeredName) {
+        $route->setAfterModifyCallback(function (Route $modifiedRoute) use (&$registeredName, &$listed) {
             $this->fingerprint = null;
             $currentName = $modifiedRoute->getName();
+
+            if (
+                ( !$currentName || $currentName === $registeredName )
+                && $listed !== $modifiedRoute->getSymfonyRoute()
+            ) {
+                self::syncListed($listed, $modifiedRoute->getSymfonyRoute());
+            }
 
             if ($currentName && $currentName !== $registeredName) {
                 $previous = $registeredName;
@@ -167,6 +174,16 @@ trait HandlesRouteRegistration
             : ( $isAdminRoute ? $this->adminDynamicRoutes : $this->frontDynamicRoutes );
         $side->add($name, $route);
         $this->routes->add($name, $listed);
+    }
+
+    /** A closure route changed after it was placed (a default, a requirement) changes the copy the main table names too. */
+    private static function syncListed(SymfonyRoute $listed, SymfonyRoute $route): void
+    {
+        $listed->setPath($route->getPath());
+        $listed->setMethods($route->getMethods());
+        $listed->setRequirements($route->getRequirements());
+        $listed->setOptions($route->getOptions());
+        $listed->setDefaults([...$route->getDefaults(), '_controller' => 'dynamic']);
     }
 
     /** The main table names a closure route without holding the closure. */

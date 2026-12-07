@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Panel yoki hostingni ulash',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: serverlarni bir necha bosishda import qiling, jonli monitoring va RCONsiz konsol bilan.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: serverlarni bir necha bosishda import qiling, jonli monitoring va RCONsiz konsol bilan.',
         'manage' => 'Panellar',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Yuborish',
         'command_sent' => 'Buyruq server konsoliga yetkazildi',
         'power_sent' => '%signal% signali yuborildi',
+        'console_no_output' => 'Buyruqlar serverga yuboriladi, lekin bu hosting konsol chiqishini qaytarmaydi.',
         'start' => 'Ishga tushirish',
         'stop' => 'To\'xtatish',
         'restart' => 'Qayta ishga tushirish',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'Panel konsol (websocket) ruxsatini bermadi',
             'server_not_found' => 'Panel serverni identifikatori bo\'yicha topa olmadi',
             'bad_signal' => 'Noto\'g\'ri quvvat signali',
+            'restart_unsupported' => 'Bu hosting API orqali serverni qayta ishga tushira olmaydi. Serverni toʻxtatib, keyin qayta ishga tushiring.',
             'command_required' => 'Buyruq kiriting',
             'unknown_provider' => 'Noma\'lum ulanish provayderi: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Server tokeni',
             'hint' => 'MyArena.ru boshqaruv panelingizdagi server API tokenini joylashtiring ("Server API" bo\'limi). Bitta token bitta o\'yin serveriga mos keladi.',
+        ],
+        'cshost' => [
+            'desc' => 'Server tokeni',
+            'hint' => 'CSHOST hisobingizdagi serverning API v2 tokenini joylashtiring. Bitta token bitta oʻyin serveriga toʻgʻri keladi.',
         ],
         'gameap' => [
             'desc' => 'Panel URL manzili va token',

@@ -1,5 +1,7 @@
 @php
     /** @var list<array{key: string, label: string, icon: string, state: string, id: ?int, console: ?string}> $rows */
+    /** @var list<array{label: string, icon: string}> $more */
+    $more ??= [];
     $chip = [
         'connected' => ['success', 'admin-social.providers.state.connected'],
         'off' => ['muted', 'admin-social.providers.state.off'],
@@ -70,4 +72,19 @@
             </div>
         </article>
     @endforeach
+    @if($more !== [])
+        <button type="button" class="flute-provider flute-provider--add" data-flute-action="createSocial">
+            <span class="flute-provider__stack" aria-hidden="true">
+                @foreach(array_slice($more, 0, 4) as $driver)
+                    <span class="flute-provider__logo"><x-icon :path="$driver['icon']" /></span>
+                @endforeach
+            </span>
+            <b class="flute-provider__name">{{ __('admin-social.providers.add') }}</b>
+            <span class="flute-provider__desc">
+                {{ count($more) > 3
+                    ? __('admin-social.providers.add_more', [':names' => implode(', ', array_column(array_slice($more, 0, 3), 'label'))])
+                    : implode(', ', array_column($more, 'label')) }}
+            </span>
+        </button>
+    @endif
 </div>

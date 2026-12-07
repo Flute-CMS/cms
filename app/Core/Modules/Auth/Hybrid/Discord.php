@@ -17,15 +17,17 @@ use Hybridauth\User;
 
 class Discord extends OAuth2
 {
+    // SocialTokens::sealOpen() takes this as the grant of links stored before sealing.
     protected $scope = 'identify email role_connections.write';
 
-    protected $apiBaseUrl = 'https://discord.com/api/';
+    // Unversioned requests fall to Discord's default version, not the current one.
+    protected $apiBaseUrl = 'https://discord.com/api/v10/';
 
-    protected $authorizeUrl = 'https://discord.com/api/oauth2/authorize';
+    protected $authorizeUrl = 'https://discord.com/oauth2/authorize';
 
     protected $accessTokenUrl = 'https://discord.com/api/oauth2/token';
 
-    protected $apiDocumentation = 'https://discord.com/developers/docs/topics/oauth2';
+    protected $apiDocumentation = 'https://docs.discord.com/developers/topics/oauth2';
 
     public function getUserProfile()
     {
@@ -37,10 +39,11 @@ class Discord extends OAuth2
             throw new UnexpectedApiResponseException('Provider API returned an unexpected response.');
         }
 
-        $displayName = $data->get('username') ?: $data->get('login');
+        $displayName = $data->get('global_name') ?: $data->get('username');
 
-        $discriminator = $data->get('discriminator');
-        if ($discriminator) {
+        // A migrated account reports discriminator "0", which is not a tag.
+        $discriminator = (string) $data->get('discriminator');
+        if ($discriminator !== '' && $discriminator !== '0') {
             $displayName .= "#{$discriminator}";
         }
 
@@ -50,6 +53,8 @@ class Discord extends OAuth2
         $userProfile->displayName = $displayName;
         $userProfile->email = $data->get('email');
         $userProfile->profileURL = 'https://discord.com/users/' . $userProfile->identifier;
+        // The display name is free text; the unique handle stays with the link.
+        $userProfile->data = ['username' => $data->get('username')];
 
         if ($data->get('verified')) {
             $userProfile->emailVerified = $data->get('email');

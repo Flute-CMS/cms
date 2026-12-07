@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Podłącz panel lub hosting',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: importuj serwery w kilka kliknięć, z monitorowaniem na żywo i konsolą bez RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: importuj serwery w kilka kliknięć, z monitorowaniem na żywo i konsolą bez RCON.',
         'manage' => 'Panele',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Wyślij',
         'command_sent' => 'Polecenie dostarczone do konsoli serwera',
         'power_sent' => 'Wysłano sygnał %signal%',
+        'console_no_output' => 'Polecenia trafiają do serwera, ale ten hosting nie zwraca danych wyjściowych konsoli.',
         'start' => 'Start',
         'stop' => 'Zatrzymaj',
         'restart' => 'Restart',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'Panel nie przyznał dostępu do konsoli (websocket)',
             'server_not_found' => 'Panel nie odnalazł serwera po jego identyfikatorze',
             'bad_signal' => 'Nieprawidłowy sygnał zasilania',
+            'restart_unsupported' => 'Ten hosting nie może zrestartować serwera przez swoje API. Zatrzymaj serwer, a następnie uruchom go ponownie.',
             'command_required' => 'Wpisz polecenie',
             'unknown_provider' => 'Nieznany dostawca połączenia: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Token serwera',
             'hint' => 'Wklej token API serwera z panelu MyArena.ru (sekcja „Server API”). Jeden token odpowiada jednemu serwerowi gry.',
+        ],
+        'cshost' => [
+            'desc' => 'Token serwera',
+            'hint' => 'Wklej token API v2 serwera z konta CSHOST. Jeden token odpowiada jednemu serwerowi gry.',
         ],
         'gameap' => [
             'desc' => 'URL panelu i token',

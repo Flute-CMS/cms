@@ -68,6 +68,7 @@ final class StudioContentSurface implements StaffSurface
                 ->authorize(EditTarget::PERMISSION)
                 ->handler(fn(PageContext $ctx) => $this->select($ctx)))
             ->register(ActionDescriptor::make('state')
+                ->readOnly()
                 ->authorize(EditTarget::PERMISSION)
                 ->handler(fn(PageContext $ctx) => $this->read($ctx)))
             ->register(ActionDescriptor::make('op')

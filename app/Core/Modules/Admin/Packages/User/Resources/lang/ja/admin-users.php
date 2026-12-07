@@ -298,7 +298,6 @@ return [
         'cant_self_erase' => '自分のアカウントデータは消去できません',
         'gdpr_erase_queued' => 'ユーザーの個人データを消去しました',
         'gdpr_erase_refused' => 'ユーザーデータの消去に失敗しました',
-        'gdpr_export_queued' => 'ユーザーデータのエクスポート準備ができました',
         'nothing_selected' => '何も選択されていません。',
         'bulk_deleted' => '削除: :done、スキップ: :skipped。',
         'user_updated' => 'ユーザーが正常に更新されました。',

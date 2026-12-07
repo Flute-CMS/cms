@@ -69,6 +69,11 @@ final class PageCacheStore
             return null;
         }
 
+        // A demonstration site renders each visitor's own theme pick: no copy is shared.
+        if (config('app.demo') === true) {
+            return null;
+        }
+
         $query = self::untracked($request);
         ksort($query);
         $variant = 'full';

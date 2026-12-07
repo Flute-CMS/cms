@@ -42,6 +42,22 @@ class HttpsSteam extends OpenID
     ];
 
     /**
+     * The stock client guesses the realm scheme from the request, which behind a TLS-terminating proxy is http while return_to is https; Steam then refuses with "realm and return_to do not match".
+     */
+    protected function initialize(): void
+    {
+        $callback = (string) $this->callback;
+        $port = parse_url($callback, PHP_URL_PORT);
+        $realm =
+            ( parse_url($callback, PHP_URL_SCHEME) ?: 'https' )
+            . '://'
+            . parse_url($callback, PHP_URL_HOST)
+            . ( $port ? ':' . $port : '' );
+
+        $this->openIdClient = new LightOpenID($realm, null);
+    }
+
+    /**
      * OpenID 2.0 has no `state`: pin the round trip to this session with a nonce in return_to, or a captured Steam assertion can bind or log in a victim (login CSRF).
      */
     protected function authenticateBegin(): void

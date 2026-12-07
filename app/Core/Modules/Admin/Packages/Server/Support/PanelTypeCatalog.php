@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Server\Support;
 
+use Flute\Admin\Packages\Server\Services\CshostClient;
 use Flute\Admin\Packages\Server\Services\MyArenaClient;
 use Flute\Admin\Packages\Server\Services\NitradoClient;
 use Flute\Core\Database\Entities\PanelConnection;
@@ -19,7 +20,7 @@ final class PanelTypeCatalog
     /** URL + API username + API key (Multicraft). */
     public const KIND_URL_USER_KEY = 'url_user_key';
 
-    /** A single token, fixed base URL (MyArena, Nitrado). */
+    /** A single token, fixed base URL (MyArena, CSHOST, Nitrado). */
     public const KIND_TOKEN = 'token';
 
     /** @return list<PanelType> */
@@ -105,6 +106,14 @@ final class PanelTypeCatalog
                 self::KIND_TOKEN,
                 MyArenaClient::BASE_URL,
                 'admin-server.import.myarena.desc',
+            ),
+            new PanelType(
+                PanelConnection::TYPE_CSHOST,
+                'CSHOST',
+                'admin-server::logos.logo-cshost',
+                self::KIND_TOKEN,
+                CshostClient::BASE_URL,
+                'admin-server.import.cshost.desc',
             ),
         ];
     }

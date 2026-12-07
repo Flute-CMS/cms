@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => 'Du kannst die Kontodaten deines eigenen Kontos nicht löschen',
         'gdpr_erase_queued' => 'Persönliche Daten des Benutzers wurden gelöscht',
         'gdpr_erase_refused' => 'Löschen der Benutzerdaten fehlgeschlagen',
-        'gdpr_export_queued' => 'Datenexport des Benutzers ist bereit',
         'nothing_selected' => 'Nichts ausgewählt.',
         'bulk_deleted' => 'Gelöscht: :done, übersprungen: :skipped.',
     ],

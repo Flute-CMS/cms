@@ -114,6 +114,22 @@ final class PlayerService
     }
 
     /**
+     * Every player of the account carries the account's name after a save. A player's name is only the label it
+     * got when first seen (in game or at link time) and nothing in game keeps it current, so guessing which name
+     * came from the account kept missing players left behind by older renames.
+     */
+    public function accountRenamed(User $user): void
+    {
+        // Every player the account card can open, the one found through Steam as well.
+        foreach ($this->playersOf($user) as $player) {
+            if (isset($player->id) && $player->name !== $user->name) {
+                $player->name = $user->name;
+                $player->saveOrFail();
+            }
+        }
+    }
+
+    /**
      * @param array<array-key, IdentityRef> $refs
      * @return array<array-key, ?Player>
      */

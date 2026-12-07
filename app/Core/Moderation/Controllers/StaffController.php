@@ -254,7 +254,6 @@ final class StaffController extends BaseController
                 'members' => $authors['members'],
                 'online' => $this->roster->count(),
                 'servers' => $servers,
-                'deskActions' => $this->desk->actions($actor),
                 'serverActions' => array_map(fn(array $entry): array => array_column(
                     $this->servers->runnable($entry['server'], $actor),
                     'action',

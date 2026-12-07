@@ -46,7 +46,7 @@ final class ServerPluginsTab
                 : null,
             'panelLogo' => $panel !== null ? PanelTypeCatalog::logoView($panel->type) : null,
             'panelOpen' =>
-                $panel !== null && !$panel->isMyArena() && (string) $server->panel_identifier !== ''
+                $panel !== null && !$panel->isHostingToken() && (string) $server->panel_identifier !== ''
                     ? $panel->baseUrl() . '/server/' . $server->panel_identifier
                     : null,
             'panelLinkUrl' => ServerPanelLinkPage::url($server),

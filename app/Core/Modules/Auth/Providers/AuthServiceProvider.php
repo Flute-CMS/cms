@@ -9,7 +9,6 @@ use Flute\Core\Listeners\DefaultRoleListener;
 use Flute\Core\Modules\Auth\Controllers\AuthController;
 use Flute\Core\Modules\Auth\Controllers\OwnerRecoveryController;
 use Flute\Core\Modules\Auth\Controllers\PasswordResetController;
-use Flute\Core\Modules\Auth\Middlewares\ModalAuthMiddleware;
 use Flute\Core\Modules\Auth\Middlewares\RegisterMiddleware;
 use Flute\Core\Modules\Auth\Middlewares\StandardAuthMiddleware;
 use Flute\Core\Modules\Auth\Services\AuthenticationService;
@@ -105,7 +104,7 @@ class AuthServiceProvider extends AbstractServiceProvider
         router()->group(['middleware' => 'guest'], static function (RouterInterface $router) {
             $router
                 ->get('/login', [AuthController::class, 'getLogin'])
-                ->middleware([ModalAuthMiddleware::class, 'ban.check:' . BanCheckMiddleware::SIGN_IN])
+                ->middleware('ban.check:' . BanCheckMiddleware::SIGN_IN)
                 ->name('login');
             $router->get('/register', [AuthController::class, 'getRegister'])->middleware([
                 StandardAuthMiddleware::class,

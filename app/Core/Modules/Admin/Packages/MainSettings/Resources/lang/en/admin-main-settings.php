@@ -886,7 +886,7 @@ return [
         'from' => 'The address recipients see as the sender. It usually has to be the mailbox from “Username”, otherwise the service refuses to send.',
         'reset_password' => 'Adds a “Forgot password?” link to the sign-in form. The reset link is sent by e-mail, so mail must be set up.',
         'only_social' => '“Login and password”: the usual form, plus the connected social networks. “Social networks only”: the login and password form is hidden; people sign in through Steam, Discord and other connected providers.',
-        'only_modal' => 'Sign-in and sign-up open in a pop-up window over the current page; the separate sign-in and sign-up pages stop opening.',
+        'only_modal' => 'Site buttons open sign-in and sign-up in a pop-up window over the page. The /login address still opens the full page, so you can sign in even without a button.',
         'auth_modal_image' => 'Image shown on the side panel of the login/registration form. Leave empty to use the decorative default.',
         'confirm_email' => 'A new account starts working only after the person opens the link from the e-mail. When off, the account is active right away.',
         'social_supplement' => 'After the first sign-in through a social network the person is asked for a login, e-mail and password. When off, the account is created from the social profile as it is.',

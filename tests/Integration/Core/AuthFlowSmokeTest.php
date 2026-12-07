@@ -6,7 +6,6 @@ namespace Flute\Tests\Integration\Core;
 
 use Flute\Core\Modules\Auth\Controllers\AuthController;
 use Flute\Core\Modules\Auth\Controllers\PasswordResetController;
-use Flute\Core\Modules\Auth\Middlewares\ModalAuthMiddleware;
 use Flute\Core\Modules\Auth\Middlewares\RegisterMiddleware;
 use Flute\Core\Modules\Auth\Middlewares\StandardAuthMiddleware;
 use Flute\Core\Router\Contracts\RouterInterface;
@@ -26,7 +25,7 @@ final class AuthFlowSmokeTest extends IntegrationTestCase
         $login = $this->routeFor($routes, '/login', 'GET');
         self::assertSame([AuthController::class, 'getLogin'], $login->getDefault('_controller'));
         self::assertContains('HEAD', $login->getMethods());
-        self::assertSame(['guest', ModalAuthMiddleware::class, 'ban.check:sign-in'], $login->getDefault('_middleware'));
+        self::assertSame(['guest', 'ban.check:sign-in'], $login->getDefault('_middleware'));
 
         $register = $this->routeFor($routes, '/register', 'GET');
         self::assertSame([AuthController::class, 'getRegister'], $register->getDefault('_controller'));

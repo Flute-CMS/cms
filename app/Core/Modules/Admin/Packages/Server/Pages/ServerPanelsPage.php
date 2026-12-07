@@ -52,7 +52,7 @@ final class ServerPanelsPage extends Page
                 'name' => $panel->name,
                 'type' => PanelTypeCatalog::get($panel->type)->label ?? $panel->type,
                 'logo' => PanelTypeCatalog::logoView($panel->type),
-                'url' => $panel->isMyArena() ? null : $panel->baseUrl(),
+                'url' => $panel->isHostingToken() ? null : $panel->baseUrl(),
                 'servers' => $counts[(int) $panel->id] ?? 0,
                 'tone' => match (true) {
                     !$panel->enabled => 'muted',

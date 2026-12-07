@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'Utilisateur introuvable',
         'social_not_found' => 'Réseau social introuvable',
+        'youtube_no_channel' => 'Ce compte Google n\'a pas de chaîne YouTube. Créez une chaîne sur YouTube ou connectez-vous avec un autre compte.',
         'unknown' => 'Erreur inconnue',
         'social_binded' => 'Ce réseau social est déjà lié à un autre compte.',
+        'social_misconfigured' => 'La connexion via ce service est mal configurée sur ce site. Prévenez l\'administrateur du site.',
     ],
     'two_factor' => [
         'title' => 'Authentification à deux facteurs',

@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'Uživatel nenalezen',
         'social_not_found' => 'Sociální síť nenalezena',
+        'youtube_no_channel' => 'Tento účet Google nemá kanál na YouTube. Vytvořte kanál na YouTube nebo se přihlaste jiným účtem.',
         'unknown' => 'Neznámá chyba',
         'social_binded' => 'Tato sociální síť je už propojena s jiným účtem.',
+        'social_misconfigured' => 'Přihlášení přes tuto službu je na tomto webu nastaveno nesprávně. Informujte správce webu.',
     ],
     'two_factor' => [
         'title' => 'Dvoufaktorové ověření',

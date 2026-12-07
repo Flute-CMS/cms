@@ -818,6 +818,7 @@
             "tool_module" => "Scaffolding a module",
             "sec" => "s",
             "allow" => "Allow",
+            "allow_rest" => "Allow for this answer",
             "deny" => "Deny",
             "denied" => "Action denied, continuing without it.",
             "perms" => "Agent permissions",

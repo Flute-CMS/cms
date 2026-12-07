@@ -90,7 +90,7 @@ final class PlatformSyncService
                 'last_error' => $this->store->lastError(),
                 'entitlements_seq' => $this->store->entitlementSeq(),
                 'cloud_key_id' => app(CloudCredentialStore::class)->keyId(),
-                'metadata' => ['environment' => SiteEnvironment::report()],
+                'metadata' => new \stdClass(),
             ]);
         } catch (PlatformException $e) {
             $this->failed($e);

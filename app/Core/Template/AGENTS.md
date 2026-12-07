@@ -113,7 +113,7 @@ Manifest fields (all optional except `name`; unknown keys are ignored):
   re-render, whose same-host Referer — carries `?studio_theme=<key>` (`ThemePreview::PARAM`). Per VIEW, never per user
   or session: a user-wide flag once rendered a half-built theme on the owner's other Studio tabs. The per-user cache
   entry (`stored`/`store`, 10 min) is only Flute AI's hand-off to the tab that ran it, which moves it into its own
-  canvas URL and clears it; or
+  canvas URL and clears it; or on a read-only site (`app.demo`), the visitor's cookie `ThemePreview::VISITOR_COOKIE` naming an installed theme (per visitor by design; the page cache is off there); or
   the signed `X-Flute-Theme-Check` header (`app.key` HMAC, 120 s) theme_check sends. Such a response carries
   `X-Flute-Theme` + `no-store`, never enters the page cache (`PageCacheStore::buildKey`), and a render error adds
   `X-Flute-Theme-Error` (`ExceptionHandler`). A valid check token is honoured for the ACTIVE theme too (it renders as

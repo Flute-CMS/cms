@@ -549,7 +549,10 @@ final class EmailRenderer
     private function socials(string $locale): array
     {
         try {
-            return self::socialLinks(FooterSocial::findAll(), $locale);
+            return self::socialLinks(
+                FooterSocial::query()->orderBy('position', 'ASC')->orderBy('id', 'ASC')->fetchAll(),
+                $locale,
+            );
         } catch (Throwable) {
             return [];
         }

@@ -298,6 +298,18 @@ final class CoreRouteSurfaceContractTest extends IntegrationTestCase
     private static function isCsrfExemptCoreEntrypoint(Route $route): bool
     {
         // Bot API and Discord are authenticated by a secret header or signature; a CSP report is posted by the browser itself, without a token.
-        return in_array($route->getPath(), ['/', '/telegram/webhook', '/discord/interactions', '/csp-report'], true);
+        // The social form_post relay only turns the provider's POST into a GET; the OAuth state guards that GET.
+        return in_array(
+            $route->getPath(),
+            [
+                '/',
+                '/telegram/webhook',
+                '/discord/interactions',
+                '/csp-report',
+                '/social/{provider}',
+                '/profile/social/bind/{provider}',
+            ],
+            true,
+        );
     }
 }

@@ -179,7 +179,7 @@ final class ServerViewPage extends Page
                 'href' => $tabUrls['settings'],
             ]]
             : [];
-        if ($panel !== null && !$panel->isMyArena() && $identifier !== '') {
+        if ($panel !== null && !$panel->isHostingToken() && $identifier !== '') {
             $menu[] = [
                 'label' => 'admin-server.view.open_in_panel',
                 'icon' => 'sl.linear.square-arrow-right-up',

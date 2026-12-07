@@ -883,7 +883,7 @@ return [
         'from' => 'This email will be shown as the sender in emails.',
         'reset_password' => 'Enable user password recovery.',
         'only_social' => 'Standard login/password auth will be disabled.',
-        'only_modal' => 'Replaces login/registration pages with a modal.',
+        'only_modal' => 'Бутоните на сайта отварят входа и регистрацията в изскачащ прозорец над страницата. Адресът /login продължава да отваря обикновената страница, така че можете да влезете и без бутон.',
         'auth_modal_image' => 'Изображение, показвано в страничния панел на формата за вход/регистрация. Оставете празно, за да се използва декоративното по подразбиране.',
         'confirm_email' => 'Registration is not complete until email is confirmed.',
         'social_supplement' => 'След първия вход през социална мрежа човекът се пита за потребителско име, имейл и парола. Когато е изключено, акаунтът се създава от социалния профил такъв, какъвто е.',

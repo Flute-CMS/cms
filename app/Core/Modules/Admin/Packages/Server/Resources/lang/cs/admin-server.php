@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Připojte panel nebo hosting',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: importujte servery na pár kliknutí, s živým monitoringem a konzolí bez RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: importujte servery na pár kliknutí, s živým monitoringem a konzolí bez RCON.',
         'manage' => 'Panely',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Odeslat',
         'command_sent' => 'Příkaz doručen do konzole serveru',
         'power_sent' => 'Signál %signal% odeslán',
+        'console_no_output' => 'Příkazy se odesílají na server, ale tento hosting nevrací výstup konzole.',
         'start' => 'Spustit',
         'stop' => 'Zastavit',
         'restart' => 'Restartovat',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'Panel neudělil přístup ke konzoli (websocket)',
             'server_not_found' => 'Panel nedokázal najít server podle jeho identifikátoru',
             'bad_signal' => 'Neplatný signál napájení',
+            'restart_unsupported' => 'Tento hosting neumí restartovat server přes své API. Zastavte server a poté jej znovu spusťte.',
             'command_required' => 'Zadejte příkaz',
             'unknown_provider' => 'Neznámý poskytovatel připojení: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Token serveru',
             'hint' => 'Vložte API token serveru z vašeho ovládacího panelu MyArena.ru (sekce „Server API“). Jeden token odpovídá jednomu hernímu serveru.',
+        ],
+        'cshost' => [
+            'desc' => 'Token serveru',
+            'hint' => 'Vložte token API v2 serveru ze svého účtu CSHOST. Jeden token odpovídá jednomu hernímu serveru.',
         ],
         'gameap' => [
             'desc' => 'URL panelu a token',

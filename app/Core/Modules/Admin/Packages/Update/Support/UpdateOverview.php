@@ -13,7 +13,6 @@ use Flute\Core\ModulesManager\ModuleInstallRunner;
 use Flute\Core\ModulesManager\ModuleManager;
 use Flute\Core\Platform\Exceptions\PlatformException;
 use Flute\Core\Platform\Storage\PlatformInstallationStore;
-use Flute\Core\Services\AuditLogService;
 use Flute\Core\Update\Exceptions\ReleaseVerificationException;
 use Flute\Core\Update\Runner\UpdateOutcome;
 use Flute\Core\Update\Services\UpdateService;
@@ -50,7 +49,7 @@ final class UpdateOverview
             }
         }
 
-        ( new UpdateOutcome(\BASE_PATH, app(AuditLogService::class)) )->record();
+        UpdateOutcome::forApp()->record();
         $journal = $core->shown();
         $runner = $journal !== null ? FluteUpdateRunner::status($journal) : null;
         [$offer, $download] = $runner === null ? $this->download($core) : [null, null];

@@ -186,14 +186,15 @@ final class RoleEditorPage extends Page
      */
     private function manageableRoles(): array
     {
+        $query = rep(Role::class)->select()->load('permissions');
+
+        // The owner manages every role, their own top one too (RolePolicy); the last full-access role stays guarded.
+        if (!user()->can('admin.boss')) {
+            $query->where('priority', '<', user()->getHighestPriority());
+        }
+
         /** @var list<Role> $roles */
-        $roles = rep(Role::class)
-            ->select()
-            ->load('permissions')
-            ->where('priority', '<', user()->getHighestPriority())
-            ->orderBy('priority', 'DESC')
-            ->orderBy('name', 'ASC')
-            ->fetchAll();
+        $roles = $query->orderBy('priority', 'DESC')->orderBy('name', 'ASC')->fetchAll();
 
         return $roles;
     }

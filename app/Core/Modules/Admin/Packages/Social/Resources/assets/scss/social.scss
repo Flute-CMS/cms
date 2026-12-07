@@ -1,8 +1,8 @@
 .flute-providers {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    grid-auto-rows: 1fr;
     gap: 12px;
-    align-items: start;
 }
 
 .flute-provider {
@@ -63,7 +63,19 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        margin-top: 2px;
+        // Rows stretch to the tallest card; the buttons sit on one line across the row.
+        margin-top: auto;
+        padding-top: 2px;
+    }
+
+    &__stack {
+        display: flex;
+
+        .flute-provider__logo {
+            box-shadow: 0 0 0 2px var(--ui-color-bg);
+
+            + .flute-provider__logo { margin-left: -8px; }
+        }
     }
 
     &__more {
@@ -80,19 +92,16 @@
     }
 
     &--add {
-        align-self: stretch;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        min-height: 140px;
+        gap: 8px;
         background: transparent;
         font: inherit;
         text-align: center;
         cursor: pointer;
-
-        .flute-provider__name { flex: 0 0 auto; }
         transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 
+        .flute-provider__name { flex: 0 0 auto; }
         .flute-provider__logo { color: var(--ui-color-text-muted); }
 
         &:hover { background: var(--ui-color-fill); border-color: var(--ui-color-border-strong); }

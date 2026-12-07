@@ -37,6 +37,11 @@ trait HandlesMiddlewareResolution
         $middleware = array_merge($this->middlewareGroups['default'], $this->currentRoute->getMiddleware());
 
         $excluded = $this->currentRoute->getExcludedMiddleware();
+        // A Game Link call comes from a game server, not a visitor: the closed-site page would read to the
+        // plugin as an unsigned, broken answer (the plugin is told about maintenance in its sync instead).
+        if ($this->middlewareListContains($this->currentRoute->getMiddleware(), 'link.sign')) {
+            $excluded[] = 'maintenance';
+        }
         if ($this->shouldApplyGlobalCsrf($middleware, $excluded)) {
             array_unshift($middleware, 'csrf');
         }

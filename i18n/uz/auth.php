@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'Foydalanuvchi topilmadi',
         'social_not_found' => 'Ijtimoiy tarmoq topilmadi',
+        'youtube_no_channel' => 'Bu Google akkauntida YouTube kanali yo\'q. YouTube da kanal yarating yoki boshqa akkaunt bilan kiring.',
         'unknown' => 'Nomaʻlum xato',
         'social_binded' => 'Bu ijtimoiy tarmoq allaqachon boshqa hisobga bog\'langan.',
+        'social_misconfigured' => 'Bu saytda ushbu xizmat orqali kirish noto\'g\'ri sozlangan. Sayt administratoriga xabar bering.',
     ],
     'two_factor' => [
         'title' => 'Ikki Bosqichli Autentifikatsiya',

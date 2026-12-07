@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Connecter un panneau ou un hébergement',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena : importez vos serveurs en quelques clics, avec supervision en direct et une console sans RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST : importez vos serveurs en quelques clics, avec supervision en direct et une console sans RCON.',
         'manage' => 'Panneaux',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Envoyer',
         'command_sent' => 'Commande transmise à la console du serveur',
         'power_sent' => 'Signal %signal% envoyé',
+        'console_no_output' => 'Les commandes sont envoyées au serveur, mais cet hébergeur ne renvoie pas la sortie de la console.',
         'start' => 'Démarrer',
         'stop' => 'Arrêter',
         'restart' => 'Redémarrer',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'Le panneau n\'a pas accordé l\'accès à la console (websocket)',
             'server_not_found' => 'Le panneau n\'a pas trouvé le serveur par son identifiant',
             'bad_signal' => 'Signal d\'alimentation invalide',
+            'restart_unsupported' => 'Cet hébergeur ne peut pas redémarrer un serveur via son API. Arrêtez le serveur, puis relancez-le.',
             'command_required' => 'Saisissez une commande',
             'unknown_provider' => 'Fournisseur de connexion inconnu : %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Jeton du serveur',
             'hint' => 'Collez le jeton d\'API du serveur depuis votre panneau de contrôle MyArena.ru (section « API serveur »). Un jeton correspond à un serveur de jeu.',
+        ],
+        'cshost' => [
+            'desc' => 'Jeton du serveur',
+            'hint' => 'Collez le jeton API v2 du serveur depuis votre compte CSHOST. Un jeton correspond à un serveur de jeu.',
         ],
         'gameap' => [
             'desc' => 'URL du panneau et jeton',

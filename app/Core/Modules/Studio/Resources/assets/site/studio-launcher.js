@@ -56,11 +56,22 @@
         if (launcher) launcher.classList.toggle('is-away', on);
     }
 
-    /** @param {Element} el @returns {Element | null} */
+    /**
+     * The part of a fixed bar to sit above. A bar that lets clicks through its own box (a dock whose folded
+     * card waits above its pill) is measured by its clickable part, not by the empty box around it.
+     * @param {Element} el @returns {Element | null}
+     */
     function fixedAncestor(el) {
+        var solid = el;
+
         for (var at = /** @type {Element | null} */ (el); at && at !== doc.body; at = at.parentElement) {
-            var position = global.getComputedStyle(at).position;
-            if (position === 'fixed' || position === 'sticky') return at;
+            var style = global.getComputedStyle(at);
+            var fixed = style.position === 'fixed'
+                // A column stuck to the top (an editor's side panel) is page content, not a bar to sit above.
+                || ( style.position === 'sticky' && style.bottom !== 'auto' );
+
+            if (style.pointerEvents !== 'none') solid = at;
+            if (fixed) return solid;
         }
 
         return null;
@@ -95,7 +106,7 @@
 
                         var rect = bar.getBoundingClientRect();
 
-                        if (rect.bottom >= floor - 64 && rect.height < height / 2) {
+                        if (rect.bottom >= floor - 64 && rect.top > height / 2) {
                             top = Math.min(top, rect.top);
                             watch(bar);
                         }

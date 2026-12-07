@@ -227,7 +227,10 @@ final class StructureEditor
     {
         $rows = [];
 
-        foreach (self::only(FooterSocial::query()->orderBy('id', 'ASC')->fetchAll(), FooterSocial::class) as $social) {
+        foreach (self::only(
+            FooterSocial::query()->orderBy('position', 'ASC')->orderBy('id', 'ASC')->fetchAll(),
+            FooterSocial::class,
+        ) as $social) {
             $rows[] = $this->socialRow((string) $social->id, $social);
         }
 

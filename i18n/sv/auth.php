@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'Användaren hittades inte',
         'social_not_found' => 'Socialt nätverk hittades inte',
+        'youtube_no_channel' => 'Det här Google-kontot har ingen YouTube-kanal. Skapa en kanal på YouTube eller logga in med ett annat konto.',
         'unknown' => 'Okänt fel',
         'social_binded' => 'Det här sociala nätverket är redan kopplat till ett annat konto.',
+        'social_misconfigured' => 'Inloggningen med den här tjänsten är felkonfigurerad på den här webbplatsen. Meddela webbplatsens administratör.',
     ],
     'two_factor' => [
         'title' => 'Tvåfaktorsautentisering',

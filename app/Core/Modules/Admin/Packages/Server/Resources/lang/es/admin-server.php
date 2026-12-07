@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Conecta un panel o hosting',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: importa servidores en un par de clics, con monitorización en vivo y una consola sin RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: importa servidores en un par de clics, con monitorización en vivo y una consola sin RCON.',
         'manage' => 'Paneles',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Enviar',
         'command_sent' => 'Comando entregado a la consola del servidor',
         'power_sent' => 'Señal %signal% enviada',
+        'console_no_output' => 'Los comandos se envían al servidor, pero este alojamiento no devuelve la salida de la consola.',
         'start' => 'Iniciar',
         'stop' => 'Detener',
         'restart' => 'Reiniciar',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'El panel no concedió acceso a la consola (websocket)',
             'server_not_found' => 'El panel no encontró el servidor por su identificador',
             'bad_signal' => 'Señal de encendido no válida',
+            'restart_unsupported' => 'Este alojamiento no puede reiniciar un servidor a través de su API. Detén el servidor y vuelve a iniciarlo.',
             'command_required' => 'Introduce un comando',
             'unknown_provider' => 'Proveedor de conexión desconocido: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Token del servidor',
             'hint' => 'Pega el token de la API del servidor de tu panel de control de MyArena.ru (la sección «API del servidor»). Un token corresponde a un servidor de juego.',
+        ],
+        'cshost' => [
+            'desc' => 'Token del servidor',
+            'hint' => 'Pega el token de la API v2 del servidor de tu cuenta de CSHOST. Un token corresponde a un servidor de juego.',
         ],
         'gameap' => [
             'desc' => 'URL del panel y token',

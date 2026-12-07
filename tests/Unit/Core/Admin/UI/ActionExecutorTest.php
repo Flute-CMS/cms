@@ -12,6 +12,7 @@ use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\Action\ActionUnauthorizedException;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Exceptions\ElevationRequiredException;
+use Flute\Core\Http\WriteGuard;
 use Flute\Tests\Support\FluteTestCase;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
@@ -284,6 +285,115 @@ final class ActionExecutorTest extends FluteTestCase
 
         self::assertFalse($result->isOk());
         self::assertFalse($result->hasDedicatedAudit());
+    }
+
+    public function test_a_write_guard_refusal_answers_with_an_error_toast_and_never_runs_the_handler(): void
+    {
+        $ran = false;
+        $registry = ( new ActionRegistry() )->register(ActionDescriptor::make('save')->handler(static function () use (
+            &$ran,
+        ): ActionResult {
+            $ran = true;
+
+            return ActionResult::make()->toast('saved');
+        }));
+        $asked = [];
+        $guard = new WriteGuard();
+        $guard->refuseWith(static function (string $action) use (&$asked): string {
+            $asked[] = $action;
+
+            return 'read only';
+        });
+
+        $result = ( new ActionExecutor(writeGuard: $guard) )->execute($registry, 'save', PageContext::permissive());
+
+        self::assertFalse($ran);
+        self::assertSame(['save'], $asked);
+        self::assertSame('flute:toast', $result->operations()[0]['event']);
+        self::assertSame(
+            ['message' => 'read only', 'type' => 'error'],
+            array_intersect_key($result->operations()[0]['payload'], ['message' => true, 'type' => true]),
+        );
+    }
+
+    public function test_a_read_only_action_runs_past_a_refusing_write_guard(): void
+    {
+        $registry = ( new ActionRegistry() )->register(ActionDescriptor::make('page')
+            ->readOnly()
+            ->handler(static fn() => ActionResult::make()->toast('page 2')));
+        $guard = new WriteGuard();
+        $guard->refuseWith(static fn(): string => 'read only');
+
+        $result = ( new ActionExecutor(writeGuard: $guard) )->execute($registry, 'page', PageContext::permissive());
+
+        self::assertSame('page 2', $result->operations()[0]['payload']['message']);
+    }
+
+    public function test_a_refused_background_action_is_skipped_without_a_toast(): void
+    {
+        $ran = false;
+        $registry = ( new ActionRegistry() )->register(ActionDescriptor::make('view')
+            ->background()
+            ->handler(static function () use (&$ran): ActionResult {
+                $ran = true;
+
+                return ActionResult::make();
+            }));
+        $guard = new WriteGuard();
+        $guard->refuseWith(static fn(): string => 'read only');
+
+        $result = ( new ActionExecutor(writeGuard: $guard) )->execute($registry, 'view', PageContext::permissive());
+
+        self::assertFalse($ran);
+        self::assertSame([], $result->operations());
+    }
+
+    public function test_a_guard_that_lets_the_action_through_changes_nothing(): void
+    {
+        $guard = new WriteGuard();
+        $guard->refuseWith(static fn(): ?string => null);
+
+        $result = ( new ActionExecutor(writeGuard: $guard) )->execute(
+            $this->registry(),
+            'ban',
+            new PageContext([], ['id' => 5], static fn() => true),
+        );
+
+        self::assertSame('Banned user 5', $result->operations()[0]['payload']['message']);
+    }
+
+    public function test_a_refused_write_is_not_first_sent_to_the_step_up(): void
+    {
+        $registry = ( new ActionRegistry() )->register(ActionDescriptor::make('wipe')
+            ->requiresElevation()
+            ->handler(static fn() => ActionResult::make()->toast('wiped')));
+        $guard = new WriteGuard();
+        $guard->refuseWith(static fn(): string => 'read only');
+        $elevation = static function (): void {
+            throw new ElevationRequiredException();
+        };
+
+        $result = ( new ActionExecutor(elevationGuard: $elevation, writeGuard: $guard) )->execute(
+            $registry,
+            'wipe',
+            PageContext::permissive(),
+        );
+
+        self::assertSame('read only', $result->operations()[0]['payload']['message']);
+    }
+
+    public function test_an_unauthorized_write_stays_a_403_under_the_write_guard(): void
+    {
+        $guard = new WriteGuard();
+        $guard->refuseWith(static fn(): string => 'read only');
+
+        $this->expectException(ActionUnauthorizedException::class);
+
+        ( new ActionExecutor(writeGuard: $guard) )->execute(
+            $this->registry(),
+            'ban',
+            new PageContext([], ['id' => 5], static fn() => false),
+        );
     }
 }
 

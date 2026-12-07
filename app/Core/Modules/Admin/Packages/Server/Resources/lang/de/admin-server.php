@@ -324,7 +324,7 @@ return [
     ],
     'cta' => [
         'title' => 'Panel oder Hosting verbinden',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: Server mit wenigen Klicks importieren, mit Live-Überwachung und einer Konsole ohne RCON.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: Server mit wenigen Klicks importieren, mit Live-Überwachung und einer Konsole ohne RCON.',
         'manage' => 'Panels',
     ],
     'view' => [
@@ -429,6 +429,7 @@ return [
         'send' => 'Senden',
         'command_sent' => 'Befehl an die Serverkonsole übermittelt',
         'power_sent' => 'Signal %signal% gesendet',
+        'console_no_output' => 'Befehle gehen an den Server, aber dieser Hoster gibt keine Konsolenausgabe zurück.',
         'start' => 'Starten',
         'stop' => 'Stoppen',
         'restart' => 'Neu starten',
@@ -464,6 +465,7 @@ return [
             'no_websocket' => 'Panel hat keinen Konsolen-(Websocket-)Zugriff gewährt',
             'server_not_found' => 'Panel konnte den Server anhand seiner Kennung nicht finden',
             'bad_signal' => 'Ungültiges Power-Signal',
+            'restart_unsupported' => 'Dieser Hoster kann einen Server nicht über seine API neu starten. Stoppen Sie den Server und starten Sie ihn dann erneut.',
             'command_required' => 'Befehl eingeben',
             'unknown_provider' => 'Unbekannter Verbindungsanbieter: %type%',
         ],
@@ -633,6 +635,10 @@ return [
         'myarena' => [
             'desc' => 'Server-Token',
             'hint' => 'Füge den Server-API-Token aus deinem MyArena.ru-Kontrollpanel ein (Bereich „Server API“). Ein Token entspricht einem Gameserver.',
+        ],
+        'cshost' => [
+            'desc' => 'Server-Token',
+            'hint' => 'Fügen Sie den API v2 Token des Servers aus Ihrem CSHOST-Konto ein. Ein Token gehört zu genau einem Gameserver.',
         ],
         'gameap' => [
             'desc' => 'Panel-URL und Token',

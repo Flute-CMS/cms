@@ -66,7 +66,11 @@ namespace Flute\Core\Theme {
     if (!function_exists(__NAMESPACE__ . '\\config')) {
         function config(string $key): mixed
         {
-            return $key === 'app.key' ? 'unit-test-key' : null;
+            return match ($key) {
+                'app.key' => 'unit-test-key',
+                'app.demo' => \Flute\Tests\Unit\Core\Theme\ThemePreviewWorld::$demo,
+                default => null,
+            };
         }
     }
 }

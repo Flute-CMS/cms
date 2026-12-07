@@ -6,6 +6,7 @@ namespace Flute\Admin\Packages\Server\Services;
 
 use Flute\Admin\Packages\Server\Contracts\PanelProvider;
 use Flute\Admin\Packages\Server\Providers\AmpProvider;
+use Flute\Admin\Packages\Server\Providers\CshostProvider;
 use Flute\Admin\Packages\Server\Providers\GameApProvider;
 use Flute\Admin\Packages\Server\Providers\McsManagerProvider;
 use Flute\Admin\Packages\Server\Providers\MulticraftProvider;
@@ -27,6 +28,7 @@ final class PanelProviderRegistry
     {
         $this->register(new PterodactylProvider());
         $this->register(new MyArenaProvider());
+        $this->register(new CshostProvider());
         $this->register(new GameApProvider());
         $this->register(new MulticraftProvider());
         $this->register(new NitradoProvider());

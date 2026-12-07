@@ -9,6 +9,7 @@ use finfo;
 use Flute\Core\Database\Entities\PaymentGateway;
 use Flute\Core\Database\Entities\PaymentInvoice;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Database\Support\JsonText;
 use Flute\Core\Exceptions\TooManyRequestsException;
 use Flute\Core\Moderation\InboxAnnouncer;
 use Flute\Core\Moderation\UserLookup;
@@ -294,12 +295,13 @@ final class TransferReviews
         $now ??= new DateTimeImmutable();
         $gone = 0;
         // ponytail: a LIKE over `additional`, 200 rows a run; a proof column if this ever shows in a profile.
-        $rows = db()
+        $db = db();
+        $rows = $db
             ->select('id', 'additional')
             ->from('payment_invoices')
             ->where(static fn($q) => $q->where('is_paid', true)->orWhere('status', InvoiceStates::FAILED))
             // `%` after the colon: MySQL hands a JSON column back with a space there.
-            ->where('additional', 'like', '%"proof":%"payments%')
+            ->where(JsonText::column($db, 'additional'), 'like', '%"proof":%"payments%')
             ->limit(200)
             ->fetchAll();
         foreach ($rows as $row) {

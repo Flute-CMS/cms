@@ -140,6 +140,21 @@ final class SocialForm
                     ->value(''),
             ]);
 
+        // Apple: Client ID is the Services ID, the secret is the .p8 key; the site signs the client secret.
+        $fields[] = Component::make('when', 'social-apple')
+            ->props(['field' => 'driverKey', 'value' => 'Apple'])
+            ->children([
+                Input::make('settings__team_id', __('admin-social.setup.apple.team_id'))
+                    ->type('text')
+                    ->placeholder('ABCDE12345')
+                    ->value((string) ( $settings['team_id'] ?? '' )),
+                Input::make('settings__key_id', __('admin-social.setup.apple.key_id'))
+                    ->type('text')
+                    ->placeholder('XYZ987ABCD')
+                    ->help(__('admin-social.setup.apple.form_help'))
+                    ->value((string) ( $settings['key_id'] ?? '' )),
+            ]);
+
         $fields[] = Component::make('when', 'social-discord')
             ->props(['field' => 'driverKey', 'value' => 'Discord'])
             ->children([
@@ -221,6 +236,8 @@ final class SocialForm
             'settings__id' => $settings['id'] ?? '',
             'settings__scope' => $settings['scope'] ?? '',
             'settings__guild_id' => $settings['guild_id'] ?? '',
+            'settings__team_id' => $settings['team_id'] ?? '',
+            'settings__key_id' => $settings['key_id'] ?? '',
         ];
     }
 }

@@ -155,12 +155,30 @@
             credentials: 'same-origin',
             keepalive: !!opts && !!opts.keepalive,
             // X-Requested-With: refusals (CSRF, rights) answer short JSON with headers, not a full error page.
-            headers: { 'X-CSRF-Token': csrf(), 'HX-Request': 'true', 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            // X-Wire-Accept: events past 4 KiB come as the body; Apache with mod_fcgid answers 500 to a header line past 8 KiB.
+            headers: { 'X-CSRF-Token': csrf(), 'HX-Request': 'true', 'X-Requested-With': 'XMLHttpRequest', 'X-Wire-Accept': 'body', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
             body: body(data || {}),
         }).then(function (response) {
+            var inBody = response.headers.get('X-Wire-Events') === 'body';
+
+            return (inBody ? response.text().catch(function () { return ''; }) : Promise.resolve('')).then(function (text) {
+                return answered(response, text);
+            });
+        }, function () {
+            if (quiet) return { ok: false, status: 'offline', events: {}, line: 'offline' };
+            busy--;
+            // No connection outranks "saving": the other calls in flight will fail the same way.
+            status('offline');
+
+            return { ok: false, status: 'offline', events: {}, line: 'offline' };
+        });
+
+        /** @param {Response} response @param {string} text the events when they came as the body @returns {StudioWireAnswer} */
+        function answered(response, text) {
             var token = response.headers.get('X-CSRF-Token');
             var meta = doc.querySelector('meta[name="csrf-token"]');
-            var events = parse(response.headers.get('HX-Trigger'));
+            // Response listeners still add their events to the header.
+            var events = Object.assign(parse(response.headers.get('HX-Trigger')), parse(text));
             var state = stateOf(events) || (response.ok ? 'ok' : 'error');
             var ok = response.ok && BAD.indexOf(state) === -1;
 
@@ -178,14 +196,7 @@
             }
 
             return { ok: ok, status: state, events: events, line: line };
-        }, function () {
-            if (quiet) return { ok: false, status: 'offline', events: {}, line: 'offline' };
-            busy--;
-            // No connection outranks "saving": the other calls in flight will fail the same way.
-            status('offline');
-
-            return { ok: false, status: 'offline', events: {}, line: 'offline' };
-        });
+        }
     }
 
     /**

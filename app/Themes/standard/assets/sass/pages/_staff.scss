@@ -16,16 +16,6 @@
         gap: var(--space-1) var(--space-3);
     }
 
-    &__head-actions {
-        align-self: center;
-        margin-inline-start: auto;
-
-        @media (width < 40rem) {
-            flex-basis: 100%;
-            margin-inline-start: 0;
-        }
-    }
-
     &__title {
         font-size: var(--h3);
         font-weight: var(--weight-semibold);

@@ -881,7 +881,7 @@ return [
         'from' => 'Adressen som mottagarna ser som avsändare. Den måste vanligtvis vara brevlådan från ”Användarnamn”, annars vägrar tjänsten skicka.',
         'reset_password' => 'Lägger till en länk ”Glömt lösenord?” i inloggningsformuläret. Återställningslänken skickas via e-post, så e-post måste vara inställt.',
         'only_social' => '”Inloggning och lösenord”: det vanliga formuläret, plus de anslutna sociala nätverken. ”Endast sociala nätverk”: formuläret för inloggning och lösenord döljs; folk loggar in via Steam, Discord och andra anslutna leverantörer.',
-        'only_modal' => 'Inloggning och registrering öppnas i ett popup-fönster över den aktuella sidan; de separata inloggnings- och registreringssidorna slutar öppnas.',
+        'only_modal' => 'Webbplatsens knappar öppnar inloggning och registrering i ett popup-fönster över sidan. Adressen /login öppnar fortfarande den vanliga sidan, så du kan logga in även utan knapp.',
         'auth_modal_image' => 'Bild som visas i sidopanelen för inloggnings-/registreringsformuläret. Lämna tomt för att använda den dekorativa standardbilden.',
         'confirm_email' => 'Ett nytt konto börjar fungera först efter att personen öppnar länken från e-postmeddelandet. När det är av är kontot aktivt direkt.',
         'social_supplement' => 'Efter den första inloggningen via ett socialt nätverk ombeds personen ange användarnamn, e-post och lösenord. När det är av skapas kontot från den sociala profilen som den är.',

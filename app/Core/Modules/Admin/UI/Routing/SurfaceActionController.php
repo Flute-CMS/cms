@@ -11,6 +11,7 @@ use Flute\Admin\UI\Support\AdminUI;
 use Flute\Admin\UI\Surface\AdminSurfaceRegistry;
 use Flute\Core\Authorization\ElevationService;
 use Flute\Core\Exceptions\ElevationRequiredException;
+use Flute\Core\Http\WriteGuard;
 use Flute\Core\Router\Annotations\Route;
 use Flute\Core\Support\BaseController;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +28,13 @@ final class SurfaceActionController extends BaseController
     ) {
     }
 
-    #[Route(uri: '/admin/ui/action', methods: ['POST'], name: 'admin.ui.action', middleware: ['can:admin', 'csrf'])]
+    #[Route(
+        uri: '/admin/ui/action',
+        methods: ['POST'],
+        name: 'admin.ui.action',
+        middleware: ['can:admin', 'csrf'],
+        defaults: [WriteGuard::ACTION_ROUTE => true],
+    )]
     public function dispatch(): Response
     {
         return $this->handle(AdminUI::context());

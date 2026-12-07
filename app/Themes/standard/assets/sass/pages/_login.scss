@@ -209,6 +209,14 @@
                 --brand: #9146ff;
             }
 
+            &[data-provider="youtube"] {
+                --brand: #ff0000;
+            }
+
+            &[data-provider="kick"] {
+                --brand: #53fc18;
+            }
+
             &[data-provider="yandex"] {
                 --brand: #fc3f1d;
             }

@@ -878,7 +878,7 @@ return [
         'from' => 'L\'adresse que les destinataires voient comme expéditeur. Elle doit généralement correspondre à la boîte de « Nom d\'utilisateur », sinon le service refuse d\'envoyer.',
         'reset_password' => 'Ajoute un lien « Mot de passe oublié ? » au formulaire de connexion. Le lien de réinitialisation est envoyé par e-mail, la messagerie doit donc être configurée.',
         'only_social' => '« Identifiant et mot de passe » : le formulaire habituel, plus les réseaux sociaux connectés. « Réseaux sociaux uniquement » : le formulaire d\'identifiant et de mot de passe est masqué ; les utilisateurs se connectent via Steam, Discord et les autres fournisseurs connectés.',
-        'only_modal' => 'La connexion et l\'inscription s\'ouvrent dans une fenêtre contextuelle au-dessus de la page actuelle ; les pages de connexion et d\'inscription séparées ne s\'ouvrent plus.',
+        'only_modal' => 'Les boutons du site ouvrent la connexion et l\'inscription dans une fenêtre au-dessus de la page. L\'adresse /login ouvre toujours la page normale : vous pouvez vous connecter même sans bouton.',
         'auth_modal_image' => 'Image affichée dans le panneau latéral du formulaire de connexion/inscription. Laissez vide pour utiliser l\'image décorative par défaut.',
         'confirm_email' => 'Un nouveau compte ne fonctionne qu\'après que la personne a ouvert le lien reçu par e-mail. Lorsque cette option est désactivée, le compte est actif immédiatement.',
         'social_supplement' => 'Après la première connexion via un réseau social, l\'utilisateur doit saisir un identifiant, un e-mail et un mot de passe. Lorsque cette option est désactivée, le compte est créé tel quel à partir du profil social.',

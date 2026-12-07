@@ -10,13 +10,16 @@ use Flute\Admin\UI\Action\ActionDescriptor;
 use Flute\Admin\UI\Action\ActionRegistry;
 use Flute\Admin\UI\Form\Fields\Hidden;
 use Flute\Admin\UI\Form\Fields\Input;
+use Flute\Admin\UI\Form\Fields\Textarea;
 use Flute\Admin\UI\Form\Form;
 use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Admin\UI\Schema\Schema;
 use Flute\Admin\UI\Support\AdminUI;
 use Flute\Admin\UI\Surface\Contracts\AdminSurface;
+use Flute\Core\Auth\SocialAccounts;
 use Flute\Core\Database\Entities\SocialNetwork;
+use Hybridauth\Provider\GitLab;
 
 /**
  * Connect modal: the minimum each provider needs; Telegram's client id is prefilled from the saved bot token.
@@ -88,19 +91,31 @@ final class SocialSetupSurface implements AdminSurface
                     ->help(__('admin-social.setup.steam_key_help'))
                     ->value(''),
             );
+        } elseif ($driver === 'Apple') {
+            $this->appleFields($form, $settings, $saved($settings['secret'] ?? null));
         } else {
-            $form->child(
-                Input::make('client_id', __('admin-social.labels.client_id'))
-                    ->required()
-                    ->value((string) ( $settings['id'] ?? $this->suggestedClientId($driver) )),
-            );
+            $borrowsGoogle = $catalog->borrowsGoogleKeys($driver);
+            $clientId = Input::make('client_id', __('admin-social.labels.client_id'))
+                ->required(!$borrowsGoogle)
+                ->value((string) ( $settings['id'] ?? $this->suggestedClientId($driver) ));
+            $form->child($borrowsGoogle ? $clientId->help(__('admin-social.setup.youtube_google_keys')) : $clientId);
             $form->child(
                 Input::make('client_secret', __('admin-social.labels.client_secret'))
                     ->type('password')
-                    ->required(!$saved($settings['secret'] ?? null))
+                    ->required(
+                        !$borrowsGoogle && $catalog->needsSecret($driver) && !$saved($settings['secret'] ?? null),
+                    )
                     ->placeholder($saved($settings['secret'] ?? null) ? '••••••••' : '')
                     ->value(''),
             );
+            if ($driver === 'GitLab') {
+                $form->child(
+                    Input::make('base_url', __('admin-social.setup.gitlab_url'))
+                        ->placeholder(GitLab::DEFAULT_BASE_URL)
+                        ->help(__('admin-social.setup.gitlab_url_help'))
+                        ->value((string) ( $settings['base_url'] ?? '' )),
+                );
+            }
         }
 
         $form->child(Component::make('button', 'social-setup-submit')->props([
@@ -109,10 +124,12 @@ final class SocialSetupSurface implements AdminSurface
             'label' => 'admin-social.setup.submit',
         ]));
 
+        // A row saved under an older key gets the guide of the network; the redirect URIs below keep the saved key.
+        $guideDriver = SocialAccounts::canonical($driver);
         $guide = view('admin-social::setup-guide', [
-            'driver' => $driver,
+            'driver' => $guideDriver,
             'label' => $label,
-            'console' => $catalog->featured[$driver] ?? null,
+            'console' => $catalog->consoleFor($guideDriver),
             'steam' => $isSteam,
         ])->render();
 
@@ -139,6 +156,41 @@ final class SocialSetupSurface implements AdminSurface
         $nodes[] = $form;
 
         return AdminUI::renderer()->render(Schema::make($nodes));
+    }
+
+    /**
+     * Apple has no client secret to copy: the site signs one from the team, the key id and the .p8 key.
+     *
+     * @param array<string, mixed> $settings
+     */
+    private function appleFields(Form $form, array $settings, bool $keySaved): void
+    {
+        $form->child(
+            Input::make('client_id', __('admin-social.setup.apple.services_id'))
+                ->required()
+                ->placeholder('com.example.signin')
+                ->value((string) ( $settings['id'] ?? '' )),
+        );
+        $form->child(
+            Input::make('team_id', __('admin-social.setup.apple.team_id'))
+                ->required()
+                ->placeholder('ABCDE12345')
+                ->value((string) ( $settings['team_id'] ?? '' )),
+        );
+        $form->child(
+            Input::make('key_id', __('admin-social.setup.apple.key_id'))
+                ->required()
+                ->placeholder('XYZ987ABCD')
+                ->value((string) ( $settings['key_id'] ?? '' )),
+        );
+        $form->child(
+            Textarea::make('client_secret', __('admin-social.setup.apple.private_key'))
+                ->rows(4)
+                ->required(!$keySaved)
+                ->placeholder($keySaved ? '••••••••' : '-----BEGIN PRIVATE KEY-----')
+                ->help(__('admin-social.setup.apple.private_key_help'))
+                ->value(''),
+        );
     }
 
     /** Telegram's login client id is the bot id: the part of the bot token before the colon. */

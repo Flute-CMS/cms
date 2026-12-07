@@ -325,7 +325,7 @@ return [
     ],
     'cta' => [
         'title' => 'Connect a panel or hosting',
-        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena: import servers in a couple of clicks, with live monitoring and an RCON-free console.',
+        'desc' => 'Pterodactyl, Pelican, GameAP, Multicraft, PufferPanel, AMP, Nitrado, MyArena, CSHOST: import servers in a couple of clicks, with live monitoring and an RCON-free console.',
         'manage' => 'Panels',
     ],
     'view' => [
@@ -430,6 +430,7 @@ return [
         'send' => 'Send',
         'command_sent' => 'Command delivered to the server console',
         'power_sent' => 'Signal %signal% sent',
+        'console_no_output' => 'Commands go to the server, but this host does not send console output back.',
         'start' => 'Start',
         'stop' => 'Stop',
         'restart' => 'Restart',
@@ -461,6 +462,7 @@ return [
             'no_websocket' => 'Panel did not grant console (websocket) access',
             'server_not_found' => 'Panel could not find the server by its identifier',
             'bad_signal' => 'Invalid power signal',
+            'restart_unsupported' => 'This host cannot restart a server over its API. Stop the server, then start it again.',
             'command_required' => 'Enter a command',
             'unknown_provider' => 'Unknown connection provider: %type%',
         ],
@@ -630,6 +632,10 @@ return [
         'myarena' => [
             'desc' => 'Server token',
             'hint' => 'Paste the server API token from your MyArena.ru control panel (the "Server API" section). One token maps to one game server.',
+        ],
+        'cshost' => [
+            'desc' => 'Server token',
+            'hint' => 'Paste the server\'s API v2 token from your CSHOST account. One token maps to one game server.',
         ],
         'gameap' => [
             'desc' => 'Panel URL and token',

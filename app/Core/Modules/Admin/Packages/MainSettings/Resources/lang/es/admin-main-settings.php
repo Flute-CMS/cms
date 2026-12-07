@@ -878,7 +878,7 @@ return [
         'from' => 'La dirección que los destinatarios ven como remitente. Normalmente debe ser el buzón de «Usuario», de lo contrario el servicio se niega a enviar.',
         'reset_password' => 'Añade un enlace «¿Olvidaste tu contraseña?» al formulario de inicio de sesión. El enlace de restablecimiento se envía por correo electrónico, así que el correo debe estar configurado.',
         'only_social' => '«Usuario y contraseña»: el formulario habitual, más las redes sociales conectadas. «Solo redes sociales»: el formulario de usuario y contraseña se oculta; las personas inician sesión a través de Steam, Discord y otros proveedores conectados.',
-        'only_modal' => 'El inicio de sesión y el registro se abren en una ventana emergente sobre la página actual; las páginas separadas de inicio de sesión y registro dejan de abrirse.',
+        'only_modal' => 'Los botones del sitio abren el inicio de sesión y el registro en una ventana sobre la página. La dirección /login sigue abriendo la página normal, así que puede entrar incluso sin botón.',
         'auth_modal_image' => 'Imagen mostrada en el panel lateral del formulario de inicio de sesión/registro. Déjalo vacío para usar el valor decorativo predeterminado.',
         'confirm_email' => 'Una cuenta nueva empieza a funcionar solo después de que la persona abra el enlace del correo electrónico. Cuando está desactivado, la cuenta está activa de inmediato.',
         'social_supplement' => 'Tras el primer inicio de sesión a través de una red social se pide a la persona un usuario, correo electrónico y contraseña. Cuando está desactivado, la cuenta se crea a partir del perfil social tal cual.',

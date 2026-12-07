@@ -90,8 +90,10 @@ return [
     'errors' => [
         'user_not_found' => 'ユーザーが見つかりません',
         'social_not_found' => 'ソーシャルネットワークが見つかりません',
+        'youtube_no_channel' => 'この Google アカウントには YouTube チャンネルがありません。YouTube でチャンネルを作成するか、別のアカウントでログインしてください。',
         'unknown' => '不明なエラー',
         'social_binded' => 'このソーシャルネットワークはすでに別のアカウントにリンクされています。',
+        'social_misconfigured' => 'このサイトでは、このサービスでのログイン設定が正しくありません。サイトの管理者に伝えてください。',
     ],
     'two_factor' => [
         'title' => '二要素認証',

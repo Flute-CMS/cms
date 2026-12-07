@@ -50,11 +50,6 @@
                         <span class="staff__stat staff__stat--calm" data-staff-calm @if ($waiting > 0) hidden @endif>@t('staff.inbox.empty_title')</span>
                     </p>
                 @endif
-                @if ($deskActions !== [])
-                    <div class="staff__head-actions">
-                        <x-quick-actions surface="moderation.desk" :actions="$deskActions" :params="[]" lead size="md" />
-                    </div>
-                @endif
             </header>
 
             @if (count($sections) > 1)

@@ -54,7 +54,6 @@
 /storage/app/.vendor-install.json
 /storage/app/module-installs.json
 /storage/app/delivery.json
-/storage/app/site-environment.json
 /storage/app/delivery.lock.json
 /storage/app/early-hints.json
 /storage/.installed

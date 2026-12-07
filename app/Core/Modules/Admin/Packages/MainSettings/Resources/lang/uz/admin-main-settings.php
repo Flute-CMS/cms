@@ -883,7 +883,7 @@ return [
         'from' => 'Bu email xatlarda joʻnatuvchi sifatida koʻrsatiladi.',
         'reset_password' => 'Foydalanuvchi parolini tiklashni yoqing.',
         'only_social' => 'Standart login/parol autentifikatsiyasi oʻchiriladi.',
-        'only_modal' => 'Kirish/roʻyxatdan oʻtish sahifalarini modal bilan almashtiradi.',
+        'only_modal' => 'Sayt tugmalari kirish va roʻyxatdan oʻtishni sahifa ustidagi oynada ochadi. /login manzili oddiy sahifani ochishda davom etadi, shuning uchun tugmasiz ham kirish mumkin.',
         'auth_modal_image' => 'Kirish/ro\'yxatdan o\'tish formasining yon panelida ko\'rsatiladigan rasm. Dekorativ standart rasmni ishlatish uchun bo\'sh qoldiring.',
         'confirm_email' => 'Email tasdiqlanmagunicha roʻyxatdan oʻtish yakunlanmaydi.',
         'social_supplement' => 'Ijtimoiy tarmoq orqali birinchi kirishdan so\'ng foydalanuvchidan login, e-pochta va parol so\'raladi. O\'chirilganda hisob ijtimoiy profildan qanday bo\'lsa shunday yaratiladi.',

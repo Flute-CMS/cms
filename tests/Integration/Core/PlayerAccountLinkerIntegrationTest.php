@@ -94,6 +94,63 @@ final class PlayerAccountLinkerIntegrationTest extends IntegrationTestCase
         }
     }
 
+    public function test_a_saved_account_gives_its_players_its_name(): void
+    {
+        $app = $this->bootApp();
+        $app->get(DatabaseConnection::class)->getOrm();
+        $players = $app->get(PlayerService::class);
+
+        $user = new User();
+        $user->name = 'PHPUnit Rename Old';
+        $user->login = 'phpunit_rename_' . bin2hex(random_bytes(4));
+        $user->save();
+        $ref = new IdentityRef(PlayerIdentity::TYPE_USER, (string) $user->id);
+
+        try {
+            $player = $players->findOrCreate($ref, $user->name);
+            $user->name = 'PHPUnit Rename New';
+            $user->save();
+            $players->accountRenamed($user);
+            self::assertSame('PHPUnit Rename New', Player::findByPK($player?->id)?->name);
+
+            // A player left behind by renames before this save (an old login long gone) catches up on the next save.
+            $player->name = 'Paulohenriquebritogarcia';
+            $player->save();
+            $user->login = 'phpunit_renamed_' . bin2hex(random_bytes(4));
+            $players->accountRenamed($user);
+            self::assertSame('PHPUnit Rename New', Player::findByPK($player->id)->name);
+
+            // The player reached through the account's Steam id follows as well.
+            $steamId = '7656119' . random_int(1_000_000_000, 9_999_999_999);
+            $steam = new UserSocialNetwork();
+            $steam->socialNetwork = new SocialNetwork();
+            $steam->socialNetwork->key = 'Steam';
+            $steam->value = $steamId;
+            $steam->name = 'Steam persona';
+            $user->socialNetworks[] = $steam;
+            $viaSteam = $players->findOrCreate(new IdentityRef(PlayerIdentity::TYPE_STEAM, $steamId), 'In game');
+            $user->name = 'PHPUnit Rename Third';
+            $players->accountRenamed($user);
+            self::assertSame('PHPUnit Rename Third', Player::findByPK($player->id)->name);
+            if ($viaSteam !== null && $viaSteam->id !== $player->id) {
+                self::assertSame('PHPUnit Rename Third', Player::findByPK($viaSteam->id)->name);
+                db()->delete('player_identities', ['player_id' => $viaSteam->id])->run();
+                db()->delete('players', ['id' => $viaSteam->id])->run();
+            }
+        } finally {
+            $identity = PlayerIdentity::findOne([
+                'type' => PlayerIdentity::TYPE_USER,
+                'externalRef' => (string) $user->id,
+            ]);
+            if ($identity instanceof PlayerIdentity) {
+                $playerId = $identity->player->id;
+                db()->delete('player_identities', ['player_id' => $playerId])->run();
+                db()->delete('players', ['id' => $playerId])->run();
+            }
+            db()->delete('users', ['id' => $user->id])->run();
+        }
+    }
+
     public function test_registration_links_the_account_to_a_player_once(): void
     {
         $app = $this->bootApp();

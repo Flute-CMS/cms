@@ -52,17 +52,25 @@ trait HandlesProviderLookup
      */
     public function retrieveSocialNetwork(string $socialNetworkName): array
     {
-        if (isset($this->registeredProviders[$socialNetworkName])) {
-            return $this->registeredProviders[$socialNetworkName];
-        }
-
-        foreach ($this->registeredProviders as $key => $provider) {
-            if (strcasecmp($key, $socialNetworkName) === 0) {
-                return $provider;
+        $key = isset($this->registeredProviders[$socialNetworkName]) ? $socialNetworkName : null;
+        foreach ($key === null ? array_keys($this->registeredProviders) : [] as $candidate) {
+            if (strcasecmp((string) $candidate, $socialNetworkName) === 0) {
+                $key = $candidate;
+                break;
             }
         }
+        if ($key === null) {
+            throw new SocialNotFoundException($socialNetworkName);
+        }
 
-        throw new SocialNotFoundException($socialNetworkName);
+        // The providers come from the cache, and an entity read back from it is unknown to the ORM: linked to a new
+        // account it would be inserted again (duplicate key). The one handed out here is the ORM's own.
+        $entity = $this->registeredProviders[$key]['entity'];
+        if (isset($entity->id) && !orm()->getHeap()->has($entity)) {
+            $this->registeredProviders[$key]['entity'] = SocialNetwork::findByPK($entity->id) ?? $entity;
+        }
+
+        return $this->registeredProviders[$key];
     }
 
     /**

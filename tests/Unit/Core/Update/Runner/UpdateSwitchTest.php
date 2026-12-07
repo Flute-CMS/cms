@@ -27,9 +27,14 @@ final class UpdateSwitchTest extends FluteTestCase
 
     private string $base;
 
+    private string|false $generationEnv = false;
+
     protected function setUp(): void
     {
         require_once self::projectPath('bootstrap/update-switch.php');
+        // A parallel worker points this at a folder of its own the temporary site does not have.
+        $this->generationEnv = getenv('WORKER_GENERATION_FILE');
+        putenv('WORKER_GENERATION_FILE');
         $this->base = sys_get_temp_dir() . '/flute-switch-' . bin2hex(random_bytes(6)) . '/';
 
         $old = [
@@ -62,6 +67,11 @@ final class UpdateSwitchTest extends FluteTestCase
 
     protected function tearDown(): void
     {
+        putenv(
+            $this->generationEnv === false
+                ? 'WORKER_GENERATION_FILE'
+                : 'WORKER_GENERATION_FILE=' . $this->generationEnv,
+        );
         exec('rm -rf ' . escapeshellarg($this->base));
     }
 

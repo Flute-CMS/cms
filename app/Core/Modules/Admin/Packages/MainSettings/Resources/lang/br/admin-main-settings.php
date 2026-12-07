@@ -883,7 +883,7 @@ return [
         'from' => 'Este e-mail aparecerá como remetente nas mensagens enviadas.',
         'reset_password' => 'Ativa a funcionalidade de recuperação de senha de usuário.',
         'only_social' => 'Quando ativado, a autenticação padrão (login e senha) será desativada.',
-        'only_modal' => 'Substitui as páginas de login e registro por uma janela modal.',
+        'only_modal' => 'Os botões do site abrem o login e o cadastro em uma janela sobre a página. O endereço /login continua abrindo a página normal, então dá para entrar mesmo sem botão.',
         'auth_modal_image' => 'Imagem exibida no painel lateral do formulário de login/cadastro. Deixe vazio para usar o padrão decorativo.',
         'confirm_email' => 'O registro não será concluído até que o usuário confirme seu e-mail.',
         'social_supplement' => 'Após o primeiro login por uma rede social, a pessoa é solicitada a informar login, e-mail e senha. Quando desativado, a conta é criada a partir do perfil social como está.',

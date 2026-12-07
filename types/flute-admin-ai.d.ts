@@ -130,7 +130,7 @@ declare global {
     toolNode(p: FluteAIToolPart): HTMLDetailsElement;
     setToolState(el: Element, status: string, result?: unknown, diff?: unknown, note?: string): void;
     setToolTime(el: Element, ms?: unknown): void;
-    approvalButtons(el: Element, okLabel: string, noLabel: string, decide: (ok: boolean) => void): void;
+    approvalButtons(el: Element, okLabel: string, noLabel: string, decide: (ok: boolean, rest: boolean) => void, alwaysLabel?: string): void;
     workNode(label: string): HTMLDetailsElement;
     setWorkLabel(el: Element, label: string, live?: boolean): void;
     workSummary(steps: number, ms?: number): string;

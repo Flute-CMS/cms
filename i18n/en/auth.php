@@ -90,8 +90,10 @@ return [
     "errors" => [
         "user_not_found" => "User not found",
         "social_not_found" => "Social network not found",
+        'youtube_no_channel' => 'This Google account has no YouTube channel. Create a channel on YouTube or sign in with another account.',
         "unknown" => "Unknown error",
         "social_binded" => "This social network is already linked to another account.",
+        "social_misconfigured" => "Sign-in with this service is set up incorrectly on this site. Please tell the site administrator.",
     ],
     "two_factor" => [
         "title" => "Two-Factor Authentication",

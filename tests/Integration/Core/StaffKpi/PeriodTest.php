@@ -67,8 +67,9 @@ final class PeriodTest extends KpiCase
         $this->staff();
         [$first, $last] = self::lastWeek();
         self::assertNotNull($this->periods()->create($first, $last));
+        // Back, not forward: on a Monday last week ends yesterday, and a day later would be refused as not over yet.
         $shifted = static fn(string $day): string => (new DateTimeImmutable($day))
-            ->modify('+1 day')
+            ->modify('-1 day')
             ->format('Y-m-d');
 
         try {

@@ -2,6 +2,7 @@
 
 namespace Flute\Tests\Integration\Sections;
 
+use Flute\Core\Kernel\BlockedAddresses;
 use Flute\Core\Kernel\PageCacheStore;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Theme\ThemeCacheKeys;
@@ -95,6 +96,9 @@ final class SectionPageCacheVariationTest extends IntegrationTestCase
             'headers' => ['content-type' => ['text/html']],
             'gzip' => gzencode($body),
         ];
+
+        // Before the app boots a copy is served only while the list of blocked addresses is fresh; a new checkout has none yet.
+        BlockedAddresses::refresh();
 
         try {
             PageCacheStore::writeFront($key, $entry + ['expires' => time() + 30]);

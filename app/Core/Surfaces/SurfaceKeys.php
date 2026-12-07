@@ -59,7 +59,6 @@ final class SurfaceKeys
     public const MODERATION_INBOX = 'flute.moderation.inbox';
     public const STAFF_ACTIVITY = 'flute.moderation.staff_activity';
     public const STAFF_LIST = 'flute.moderation.staff_list';
-    public const STAFF_DESK_ACTION = 'flute.moderation.desk_action';
     public const STAFF_METRIC = 'flute.moderation.staff_metric';
     public const STAFF_WARNER = 'flute.moderation.staff_warner';
 
@@ -118,7 +117,6 @@ final class SurfaceKeys
             self::MODERATION_INBOX,
             self::STAFF_ACTIVITY,
             self::STAFF_LIST,
-            self::STAFF_DESK_ACTION,
             self::STAFF_METRIC,
             self::STAFF_WARNER,
             self::PRIVACY_CONTRIBUTOR,

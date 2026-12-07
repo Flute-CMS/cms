@@ -25,7 +25,7 @@ final class Countries
             if ($intl && ( !is_string($name) || $name === '' || $name === $code )) {
                 continue;
             }
-            $names[$code] = is_string($name) && $name !== '' ? $name : $code;
+            $names[$code] = is_string($name) ? $name : $code;
         }
         asort($names, SORT_LOCALE_STRING);
 

@@ -108,7 +108,7 @@ trait HandlesSocialAuth
         } catch (\Hybridauth\Exception\UnexpectedApiResponseException $e) {
             logs()->warning('Social authenticate UnexpectedApiResponseException: ' . $e->getMessage());
 
-            throw new Exception('Failed to load social profile. Please try again.');
+            throw $e;
         }
 
         // Read before the adapters are cleared below.
@@ -224,10 +224,7 @@ trait HandlesSocialAuth
         // The return address is built from the saved key: it is the one shown to the admin to register.
         $authData = $this->authenticate((string) $social['entity']->key, true);
 
-        $socialNetworkEntity = SocialNetwork::findByPK($social['entity']->id) ?: $social['entity'];
-        if (!is_object($socialNetworkEntity)) {
-            throw new Exception('Social network could not be resolved.');
-        }
+        $socialNetworkEntity = $social['entity'];
 
         $userSocialNetwork = UserSocialNetwork::query()
             ->where([

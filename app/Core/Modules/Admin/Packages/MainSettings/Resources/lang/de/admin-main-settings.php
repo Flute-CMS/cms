@@ -878,7 +878,7 @@ return [
         'from' => 'Die Adresse, die Empfänger als Absender sehen. Sie muss in der Regel das Postfach aus „Benutzername“ sein, sonst verweigert der Dienst den Versand.',
         'reset_password' => 'Fügt dem Anmeldeformular einen Link „Passwort vergessen?“ hinzu. Der Link zum Zurücksetzen wird per E-Mail gesendet, daher muss der Mailversand eingerichtet sein.',
         'only_social' => '„Login und Passwort“: das übliche Formular plus die verbundenen sozialen Netzwerke. „Nur soziale Netzwerke“: Das Formular für Login und Passwort wird ausgeblendet; die Leute melden sich über Steam, Discord und andere verbundene Anbieter an.',
-        'only_modal' => 'Anmeldung und Registrierung öffnen sich in einem Pop-up-Fenster über der aktuellen Seite; die separaten Anmelde- und Registrierungsseiten öffnen sich nicht mehr.',
+        'only_modal' => 'Die Schaltflächen der Website öffnen Anmeldung und Registrierung in einem Pop-up über der Seite. Die Adresse /login öffnet weiterhin die normale Seite, sodass Sie sich auch ohne Schaltfläche anmelden können.',
         'auth_modal_image' => 'Bild, das im Seitenbereich des Anmelde-/Registrierungsformulars angezeigt wird. Leer lassen, um das dekorative Standardbild zu verwenden.',
         'confirm_email' => 'Ein neues Konto funktioniert erst, nachdem die Person den Link aus der E-Mail geöffnet hat. Wenn aus, ist das Konto sofort aktiv.',
         'social_supplement' => 'Nach der ersten Anmeldung über ein soziales Netzwerk wird die Person nach Login, E-Mail und Passwort gefragt. Wenn aus, wird das Konto unverändert aus dem sozialen Profil erstellt.',

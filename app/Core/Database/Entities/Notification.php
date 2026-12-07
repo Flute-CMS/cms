@@ -51,7 +51,8 @@ class Notification extends ActiveRecord
     #[Column(type: 'datetime', nullable: true)]
     public ?\DateTimeImmutable $updatedAt = null;
 
-    #[BelongsTo(target: 'User', nullable: false)]
+    // Reference only, like AuditLog::$actor: a cascade would write the recipient's stale relations back.
+    #[BelongsTo(target: 'User', nullable: false, cascade: false)]
     public User $user;
 
     /** @return array<string, mixed>|null */

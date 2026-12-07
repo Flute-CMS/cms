@@ -135,11 +135,21 @@ jobs:
           mkdir -p "$site"
           unzip -q "$RUNNER_TEMP/release/flute-cms-with-vendor-$TAG.zip" -d "$site"
           cd "$site"
-          php -S 127.0.0.1:18081 -t public public/index.php > "$RUNNER_TEMP/site.log" 2>&1 &
+          # setup-php turns on function JIT (opcache.jit=1235), and PHP 8.2's JIT segfaults on this request; hosting runs without it.
+          php -d opcache.jit=disable -S 127.0.0.1:18081 -t public public/index.php > "$RUNNER_TEMP/site.log" 2>&1 &
           server=$!
           final=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
             --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:18081/) || {
             cat "$RUNNER_TEMP/site.log"
+            if kill -0 "$server" 2>/dev/null; then
+              echo "server still running"
+            else
+              code=0
+              wait "$server" || code=$?
+              echo "server exited with $code"
+            fi
+            tail -n 40 storage/logs/*.log 2>/dev/null || true
+            php -v; php -m | tr '\n' ' '
             exit 1
           }
           kill "$server"

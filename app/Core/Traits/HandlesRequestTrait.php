@@ -19,7 +19,6 @@ use Flute\Core\Delivery\ServerEnvironment;
 use Flute\Core\Events\ResponseEvent;
 use Flute\Core\Kernel\PageCacheStore;
 use Flute\Core\Kernel\ResponseCompressor;
-use Flute\Core\Platform\Services\SiteEnvironment;
 use Flute\Core\Router\Contracts\RouterInterface;
 use Flute\Core\Support\FluteEventDispatcher;
 use Flute\Core\Support\FluteRequest;
@@ -213,12 +212,6 @@ trait HandlesRequestTrait
                 } catch (Throwable) {
                     // @mago-expect lint:no-empty-catch-clause — the next stale request tries again.
                 }
-            }
-
-            try {
-                SiteEnvironment::rememberWeb($request->server->all());
-            } catch (Throwable $e) {
-                logs()->warning('Site environment was not collected: ' . $e->getMessage());
             }
         }
     }

@@ -13,6 +13,8 @@ use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Authorization\AdminAuthorization;
 use Flute\Core\Database\Entities\SocialNetwork;
+use Hybridauth\Provider\Apple;
+use Hybridauth\Provider\GitLab;
 use Throwable;
 
 /**
@@ -64,15 +66,39 @@ final class ConnectProviderAction
             $secret = is_scalar($stored) ? trim((string) $stored) : '';
         }
 
+        $borrowsGoogle = $id === '' && $catalog->borrowsGoogleKeys($driver);
+        if ($borrowsGoogle) {
+            $secret = '';
+        }
+
         $errors = array_filter([
-            'client_id' => $id === '' ? __('admin-social.setup.required') : null,
-            'client_secret' => $secret === '' ? __('admin-social.setup.required') : null,
+            'client_id' => $id === '' && !$borrowsGoogle ? __('admin-social.setup.required') : null,
+            'client_secret' => $secret === '' && !$borrowsGoogle && $catalog->needsSecret($driver)
+                ? __('admin-social.setup.required')
+                : null,
         ]);
+        $extraKeys = [];
+        if ($driver === 'Apple') {
+            $extraKeys = [
+                'team_id' => strtoupper(trim((string) $ctx->input('team_id', ''))),
+                'key_id' => strtoupper(trim((string) $ctx->input('key_id', ''))),
+            ];
+            $errors += $this->appleErrors($extraKeys, $secret);
+        }
+        if ($driver === 'GitLab') {
+            $baseUrl = trim((string) $ctx->input('base_url', ''));
+            $normalized = $baseUrl === '' ? '' : GitLab::normalizeBaseUrl($baseUrl);
+            if ($normalized === null) {
+                $errors['base_url'] = __('admin-social.setup.gitlab_url_invalid');
+            } else {
+                $extraKeys = ['base_url' => $normalized];
+            }
+        }
         if ($errors !== []) {
             return ActionResult::make()->validationErrors($errors);
         }
 
-        $error = $this->storeOAuth($driver, $id, $secret);
+        $error = $this->storeOAuth($driver, $id, $secret, $extraKeys);
         if ($error !== null) {
             return ActionResult::make()->toast($error, 'error');
         }
@@ -83,9 +109,16 @@ final class ConnectProviderAction
     /**
      * Stores an OAuth provider's client id + secret on its row (created with sane
      * defaults) and switches it on. Returns the error text, or null when saved.
+     *
+     * @param array<string, string> $extraKeys provider keys beside the id and secret (Apple: team_id, key_id)
      */
-    public function storeOAuth(string $driver, string $id, #[\SensitiveParameter] string $secret): ?string
-    {
+    public function storeOAuth(
+        string $driver,
+        string $id,
+        #[\SensitiveParameter]
+        string $secret,
+        array $extraKeys = [],
+    ): ?string {
         $catalog = new SocialDriverCatalog();
         $social = SocialNetwork::findOne(['key' => $driver]);
         $isNew = $social === null;
@@ -100,7 +133,14 @@ final class ConnectProviderAction
         }
 
         $settings = $social->settings;
-        $settings['keys'] = array_merge((array) ( $settings['keys'] ?? [] ), ['id' => $id, 'secret' => $secret]);
+        if ($catalog->switchesToOAuth2($driver, $isNew ? [] : $settings, $id)) {
+            $settings['version'] = '2';
+        }
+        $settings['keys'] = array_merge((array) ( $settings['keys'] ?? [] ), [
+            ...$extraKeys,
+            'id' => $id,
+            'secret' => $secret,
+        ]);
         $social->settings = $settings;
         $social->enabled = true;
 
@@ -120,6 +160,27 @@ final class ConnectProviderAction
         $this->clearSocialCache();
 
         return null;
+    }
+
+    /**
+     * Team ID and Key ID are both ten letters and digits; the key must be one OpenSSL can sign with.
+     *
+     * @param array{team_id: string, key_id: string} $keys
+     * @return array<string, string>
+     */
+    private function appleErrors(array $keys, #[\SensitiveParameter] string $privateKey): array
+    {
+        $errors = [];
+        foreach ($keys as $field => $value) {
+            if (preg_match('/^[A-Z0-9]{10}$/', $value) !== 1) {
+                $errors[$field] = __('admin-social.setup.apple.id_invalid');
+            }
+        }
+        if ($privateKey !== '' && openssl_pkey_get_private(Apple::pem($privateKey)) === false) {
+            $errors['client_secret'] = __('admin-social.setup.apple.key_invalid');
+        }
+
+        return $errors;
     }
 
     /** @param list<string> $keys */

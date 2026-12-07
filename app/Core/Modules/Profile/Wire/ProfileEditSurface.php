@@ -16,6 +16,7 @@ use Flute\Core\Database\Entities\UserSocialNetwork;
 use Flute\Core\Events\UserChangedEvent;
 use Flute\Core\Modules\Auth\Events\SocialProviderRemovedEvent;
 use Flute\Core\Modules\Profile\Support\ProfileEditData;
+use Flute\Core\Players\PlayerService;
 use Flute\Core\Privacy\PrivacyService;
 use Flute\Core\Services\DiscordService;
 use Flute\Core\Wire\Contracts\WireSurface;
@@ -148,6 +149,7 @@ final class ProfileEditSurface implements WireSurface
             }
 
             user()->updateUser($user);
+            app(PlayerService::class)->accountRenamed($user);
 
             $audit = new UserAuditRecorder();
             $audit->profileUpdated($user);

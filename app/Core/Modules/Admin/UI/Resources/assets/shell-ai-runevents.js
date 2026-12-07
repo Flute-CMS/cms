@@ -156,6 +156,8 @@
                     var auto = typeof call.auto === 'boolean'
                         ? call.auto
                         : (perm === 'full' || (perm === 'readonly' && kind !== 'write')) && !call.confirm;
+                    // The admin allowed this tool for the rest of the answer: the server still waits, the panel answers.
+                    var trusted = !auto && !!call.tool && !!(st.trusted && st.trusted[call.tool]);
                     // `kind` is persisted with the part: it picks the card's
                     // leading icon, so a reloaded transcript looks like the
                     // live one.
@@ -166,7 +168,7 @@
                         call: call.call,
                         tool: call.tool || undefined,
                         kind: kind,
-                        status: auto ? 'running' : 'await',
+                        status: auto || trusted ? 'running' : 'await',
                         diff: call.diff || undefined
                     };
                     if (perm === 'readonly' && kind === 'write') {
@@ -180,7 +182,7 @@
                     hostOf(sub, call.title).appendChild(card);
                     // Pending per scope: parallel subagents have calls in flight at once.
                     (sub || st).toolPending = { record: record, card: card, sub: sub, t0: Date.now() };
-                    if (auto) {
+                    if (auto || trusted) {
                         return Promise.resolve(true);
                     }
                     attention.request();
@@ -190,8 +192,12 @@
                     // Waiting on the admin, not on the model: the pastime goes.
                     if (st.wait) { st.wait.hide(); } else { st.wait = { hide: function () {} }; }
                     return new Promise(function (resolve) {
-                        parts.approvalButtons(card, T.allow, T.deny, /** @param {boolean} ok */ function (ok) {
+                        parts.approvalButtons(card, T.allow, T.deny, /** @param {boolean} ok @param {boolean} rest */ function (ok, rest) {
                             if (!current()) { return; }
+                            if (ok && rest && call.tool) {
+                                st.trusted = st.trusted || {};
+                                st.trusted[call.tool] = true;
+                            }
                             attention.release();
                             if (!sub && st.workBody) { st.workBody.appendChild(card); }
                             if (ok) {
@@ -204,7 +210,7 @@
                                 (sub || st).toolPending = null;
                             }
                             resolve(ok);
-                        });
+                        }, call.tool ? T.allowRest : undefined);
                     });
                 },
                 toolResult: /** @param {string | { ms?: number, text?: string, diff?: unknown, widget?: FluteAIWidget, error?: unknown }} result */ function (result) {

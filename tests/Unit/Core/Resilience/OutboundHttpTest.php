@@ -67,6 +67,21 @@ final class OutboundHttpTest extends FluteTestCase
         self::assertSame(2.0, $mock->getLastOptions()['connect_timeout']);
     }
 
+    public function test_a_proxy_named_by_the_service_row_is_used_unless_the_caller_passes_one(): void
+    {
+        $factory = new OutboundHttp(['services' => ['textures' => ['proxy' => 'http://egress:8888']]]);
+
+        $mock = new MockHandler([new Response(200), new Response(200), new Response(200)]);
+        $factory->make('textures', ['handler' => $mock])->get('https://a.example/');
+        self::assertSame('http://egress:8888', $mock->getLastOptions()['proxy']);
+
+        $factory->make('textures', ['handler' => $mock, 'proxy' => 'http://own:1'])->get('https://a.example/');
+        self::assertSame('http://own:1', $mock->getLastOptions()['proxy']);
+
+        $factory->make('other', ['handler' => $mock])->get('https://a.example/');
+        self::assertArrayNotHasKey('proxy', $mock->getLastOptions());
+    }
+
     public function test_budget_defaults_are_two_and_five_seconds_without_any_config(): void
     {
         $factory = new OutboundHttp();

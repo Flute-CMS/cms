@@ -11,6 +11,7 @@ use Flute\Admin\UI\Schema\ComponentRenderer;
 use Flute\Core\Authorization\AdminAuthorization;
 use Flute\Core\Authorization\ElevationClass;
 use Flute\Core\Authorization\ElevationService;
+use Flute\Core\Http\WriteGuard;
 
 /**
  * Facade over the foundation services and the Flute container; keeps the global dependencies in one place.
@@ -56,6 +57,7 @@ final class AdminUI
             static function (object $record, string $ability, ?string $fallback): void {
                 app(AdminAuthorization::class)->authorizeRecord($record, $ability, $fallback);
             },
+            writeGuard: app(WriteGuard::class),
         );
     }
 

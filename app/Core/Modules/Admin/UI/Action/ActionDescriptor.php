@@ -39,6 +39,8 @@ final class ActionDescriptor
 
     private bool $readOnly = false;
 
+    private bool $background = false;
+
     private function __construct(
         private string $name,
     ) {
@@ -187,6 +189,19 @@ final class ActionDescriptor
     public function isReadOnly(): bool
     {
         return $this->readOnly;
+    }
+
+    /** Sent by the page on its own (a view counter, read marks): a refused write skips it without a toast. */
+    public function background(): self
+    {
+        $this->background = true;
+
+        return $this;
+    }
+
+    public function isBackground(): bool
+    {
+        return $this->background;
     }
 
     public function getRouteParam(): ?string

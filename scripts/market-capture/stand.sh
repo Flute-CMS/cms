@@ -66,6 +66,8 @@ for name in $OFF; do
     sql "$DB" -e "DELETE FROM flute_footer_items WHERE url = '$url' OR url LIKE '$url/%'"
   done
 done
+# A dev site without the game admin tables has no admins to show.
+if sql "${DB}_plugins" -e "SELECT 1 FROM sa_admins LIMIT 0" >/dev/null 2>&1; then
 sql "${DB}_plugins" <<SQL
 INSERT INTO sa_admins (player_name, player_steamid, immunity, created)
 SELECT p.name, i.external_ref, 50, NOW() - INTERVAL 40 DAY
@@ -73,6 +75,7 @@ FROM $DB.flute_players p JOIN $DB.flute_player_identities i ON i.player_id = p.i
 WHERE p.name IN ('HeadHunter', 'Кирпич', 'Морковка', 'frostbyte', 'Призрак')
   AND NOT EXISTS (SELECT 1 FROM sa_admins a WHERE a.player_steamid COLLATE utf8mb4_unicode_ci = i.external_ref);
 SQL
+fi
 
 # A file in the write directory replaces its config whole, so it carries the merged dev config plus the stand's own.
 mkdir -p "$DIR-config" "$DIR-gen"
@@ -89,8 +92,9 @@ $app = array_replace_recursive($app, [
     "tips" => false,
     "announcements_enabled" => false,
     "session" => ["driver" => "file"],
-    // Steam would hand back the real avatars of the accounts the dev site met on real servers.
-    "steam_api" => "",
+    // Steam would hand back the real avatars of the accounts the dev site met on real servers; a module that shows
+    // Steam itself gets a key for its shot through MARKET_STAND_STEAM_API.
+    "steam_api" => (string) getenv("MARKET_STAND_STEAM_API"),
 ]);
 file_put_contents(getenv("CONFIG_WRITE_DIRECTORY") . "/app.php", "<?php\n\nreturn " . var_export($app, true) . ";\n");
 '

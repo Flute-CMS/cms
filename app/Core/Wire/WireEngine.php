@@ -10,6 +10,7 @@ use Flute\Admin\UI\Events\EventSerializer;
 use Flute\Core\Authorization\AdminAuthorization;
 use Flute\Core\Authorization\ElevationClass;
 use Flute\Core\Authorization\ElevationService;
+use Flute\Core\Http\WriteGuard;
 use LogicException;
 
 /**
@@ -91,6 +92,7 @@ final class WireEngine
             },
             // A visitor's own step (a login, a cart line) is not a staff action.
             auditsOpenActions: $staff,
+            writeGuard: app(WriteGuard::class),
         );
     }
 }

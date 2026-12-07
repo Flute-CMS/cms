@@ -105,7 +105,7 @@ final class InstallationGrantCache
             $previous = $state['failures'] ?? 0;
             $failures = is_int($previous) ? max(1, min(5, $previous + 1)) : 1;
             $upper = min(3600, 300 * ( 2 ** $failures ));
-            self::schedule($lock, $now + random_int(intdiv($upper, 2), $upper), $failures);
+            self::schedule($lock, $now + $upper - random_int(0, intdiv($upper, 2)), $failures);
 
             try {
                 $envelope = self::envelope($fetch($token));

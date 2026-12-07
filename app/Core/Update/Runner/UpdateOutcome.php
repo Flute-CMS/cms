@@ -4,7 +4,10 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Update\Runner;
 
+use Closure;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Platform\Client\PlatformClient;
+use Flute\Core\Platform\Storage\PlatformInstallationStore;
 use Flute\Core\Services\AuditLogService;
 use FluteUpdateRunner;
 use Throwable;
@@ -12,14 +15,72 @@ use Throwable;
 /**
  * The one audit row an engine update ends with. The runner's last steps run without the application,
  * so the first process that runs it afterwards writes the row and marks the journal.
+ * The same moment tells the platform how the update went, so a release failing on some servers shows up there.
  */
 final class UpdateOutcome
 {
+    private const REPORTED_PHASES = ['prepare', 'backup', 'switch', 'migrate', 'verify', 'finish'];
+
+    /** @param (Closure(array<string, mixed>): void)|null $send */
     public function __construct(
         private readonly string $basePath,
         private readonly AuditLogService $audit,
+        private readonly ?Closure $send = null,
     ) {
         require_once \dirname(__DIR__, 4) . '/bootstrap/update-runner.php';
+    }
+
+    public static function forApp(): self
+    {
+        return new self(\BASE_PATH, app(AuditLogService::class), static function (array $report): void {
+            app(PlatformClient::class)->updateReport(
+                app(PlatformInstallationStore::class)->installationToken(),
+                $report,
+            );
+        });
+    }
+
+    /**
+     * What the platform keeps about one finished update; null for a restore, which is not a release going out.
+     *
+     * @param array<string, mixed> $journal
+     * @return array<string, mixed>|null
+     */
+    public static function report(array $journal): ?array
+    {
+        if (( $journal['mode'] ?? 'update' ) !== 'update') {
+            return null;
+        }
+
+        $ok = ( $journal['phase'] ?? null ) === 'done';
+        $error = is_array($journal['error'] ?? null) ? $journal['error'] : [];
+        $log = is_array($journal['log'] ?? null) ? $journal['log'] : [];
+        $last = is_array(end($log)) ? end($log) : [];
+        // A rollback keeps where it broke in the error; a failed prepare or backup ends where it stood.
+        $phase = $error['phase'] ?? $last['phase'] ?? null;
+        $phase = in_array($phase, self::REPORTED_PHASES, true) ? $phase : 'prepare';
+        $rolledBack = isset($error['phase']);
+        $started = (int) ( $journal['started_at'] ?? 0 );
+        $ended = (int) ( $last['at'] ?? time() );
+
+        return [
+            'slug' => 'flute-core',
+            'from' => (string) ( $journal['from'] ?? '' ),
+            'to' => (string) ( $journal['to'] ?? '' ),
+            'outcome' => $ok ? 'success' : ( $rolledBack ? 'rolled_back' : 'aborted_prepare' ),
+            'failed_phase' => $ok ? null : $phase,
+            'failed_step' => $ok ? null : self::field($error['step'] ?? $last['step'] ?? null),
+            'error_code' => $ok ? null : self::field($error['code'] ?? null),
+            'php' => \PHP_VERSION,
+            'server_api' => \PHP_SAPI,
+            'db' => null,
+            'duration_ms' => $started > 0 && $ended >= $started ? ( $ended - $started ) * 1000 : null,
+        ];
+    }
+
+    private static function field(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? mb_substr($value, 0, 200) : null;
     }
 
     public function record(): void
@@ -54,9 +115,25 @@ final class UpdateOutcome
             );
             if ($row !== null) {
                 FluteUpdateRunner::write($this->basePath, ['audited' => true] + $journal);
+                $this->sendReport($journal);
             }
         } finally {
             FluteUpdateRunner::release($this->basePath);
+        }
+    }
+
+    /** @param array<string, mixed> $journal */
+    private function sendReport(array $journal): void
+    {
+        $report = $this->send !== null ? self::report($journal) : null;
+        if ($report === null) {
+            return;
+        }
+
+        try {
+            ( $this->send )($report);
+        } catch (Throwable $e) {
+            logs('platform')->info('The update report did not reach the platform: ' . $e->getMessage());
         }
     }
 

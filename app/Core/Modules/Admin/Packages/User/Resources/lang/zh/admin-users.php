@@ -289,7 +289,6 @@ return [
         'cant_self_erase' => '你不能删除自己的账户数据',
         'gdpr_erase_queued' => '用户个人数据已删除',
         'gdpr_erase_refused' => '删除用户数据失败',
-        'gdpr_export_queued' => '用户数据导出已就绪',
         'nothing_selected' => '未选择任何内容。',
         'bulk_deleted' => '已删除：:done，已跳过：:skipped。',
     ],

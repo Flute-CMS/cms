@@ -298,7 +298,6 @@ return [
         'cant_self_erase' => 'Du kan inte radera dina egna kontouppgifter',
         'gdpr_erase_queued' => 'Användarens personuppgifter har raderats',
         'gdpr_erase_refused' => 'Det gick inte att radera användardata',
-        'gdpr_export_queued' => 'Exporten av användardata är klar',
         'nothing_selected' => 'Inget valt.',
         'bulk_deleted' => 'Raderade: :done, hoppade över: :skipped.',
         'user_updated' => 'Användare uppdaterad framgångsrikt.',
