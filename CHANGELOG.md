@@ -5,6 +5,46 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.0.2-beta.1]
+
+### Fixed
+
+- The Players list in the admin opens again on sites with many accounts. With the database tables in a different encoding than the connection, the list read every account against every linked player and ran into a 504 at around 18 000 accounts; on some MySQL 8 setups it failed with "Illegal mix of collations" instead.
+- A link followed by an icon, such as "All cases →", keeps the space between the words and the arrow.
+
+## [2.0.1]
+
+### Added
+
+- YouTube and Kick sign-in.
+- CSHOST as a source of game servers.
+- Read-only site mode for demonstration sites.
+- Social links in the footer can be reordered: drag a row in the structure editor or use Up and Down in its menu. The site footer and emails follow that order.
+- A Flute AI approval card offers "Allow for this answer": the same tool then runs without asking again until the answer ends.
+
+### Changed
+
+- Social sign-in drivers follow the providers' current docs: X on OAuth 2.0, GitLab and LinkedIn on OpenID Connect, Facebook on the current Graph API. Each provider has step-by-step setup instructions.
+- Dependencies are updated, Composer 2.11.3 with its security fixes among them.
+
+### Fixed
+
+- New players can sign up through Steam, Discord and other services again. Once the site had cached its list of sign-in services, a first sign-in failed with a database error.
+- Signing in with Discord, Steam or another service no longer ends in "Unknown error" when the site can't complete it, for example when the app keys are missing or the server can't reach the service. Visitors are told the sign-in is set up wrong and to tell the administrator, who also sees the reason.
+- Apple sign-in works again, and Steam sign-in works on a site behind an HTTPS proxy.
+- With "sign in only in a pop-up" turned on, the /login address still opens the full sign-in page, so you can sign in even when the theme's header has no sign-in button.
+- A player takes its account's name whenever the account is saved, from the profile or the admin. Players still showing an old login or Steam name catch up on the next save.
+- Exporting a user's data from the admin downloads the archive at once. The download works only in the admin session that started it, and only for an admin allowed to edit that user.
+- The site owner sees every role in the role editor, their own top role too.
+- Removing a role from a user no longer loses the audit record, and a notification no longer re-saves its user.
+- Studio: changing the site colours or corner radius no longer fails with "the server did not respond" on Apache with mod_fcgid (shared hosting).
+- Flute AI scripts work on released sites: the PHP parser now ships with Flute.
+- On PostgreSQL, the payment proof clean-up, the media usage scan and the journal search no longer fail.
+- GameLink calls from a game server work while the site is closed for maintenance.
+- A Discord bot without the Manage Roles permission logs one warning instead of an error for every role.
+- The server scan reads SwiftlyS2's `database.jsonc` and finds the database of plugins that name it as `DatabaseConnection` or build the name in (Admins, WeaponSkins, CS2_Admin, T3-Admin).
+- The X (Twitter) sign-in steps say the app has to be added to a project; without it X refuses the sign-in with `client-not-enrolled`.
+
 ## [2.0.0]
 
 Moving from 1.x: [adapting a module to 2.0](https://docs.flute-cms.com/en/modules/adapting-to-2-0).

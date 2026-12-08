@@ -174,7 +174,9 @@ final class PlayerListQuery
             . ' UNION ALL'
             . " SELECT NULL, uo.id, uo.name, NULL, uo.created_at FROM {$u} uo"
             . ' WHERE uo.deleted_at IS NULL AND uo.is_temporary = 0'
-            . " AND NOT EXISTS (SELECT 1 FROM {$i} pi WHERE pi.type = 'user' AND pi.external_ref = CAST(uo.id AS CHAR))"
+            // Compared as numbers: a string compare across collations (a utf8mb3 table, another connection
+            // collation) drops the index and turns this into users × identities — seconds per query at 18k users.
+            . " AND uo.id NOT IN (SELECT CAST(pi.external_ref AS UNSIGNED) FROM {$i} pi WHERE pi.type = 'user')"
             . ") t LEFT JOIN {$u} u ON u.id = t.uid AND u.deleted_at IS NULL"
         );
     }

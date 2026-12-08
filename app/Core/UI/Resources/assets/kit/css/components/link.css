@@ -93,6 +93,10 @@
       margin-left: var(--spacing);
       padding-bottom: calc(var(--spacing) * 1.5);
     }
+    /* inline-flex drops the space between the words and a trailing icon */
+    &:has(> svg) {
+      gap: calc(var(--spacing) * 1.5);
+    }
     &.button {
       gap: 0px;
       text-decoration-line: none;

@@ -155,7 +155,9 @@ trait ConvertsLegacyBlocks
 
         $sections = [];
         foreach ($bands as $band) {
-            array_push($sections, ...self::bandSections($band));
+            if ($band !== []) {
+                array_push($sections, ...self::bandSections($band));
+            }
         }
 
         return $sections;
