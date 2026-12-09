@@ -331,7 +331,7 @@ final class PlayerService
             : PlayerIdentity::findAll(['player_id' => $player->id, 'type' => PlayerIdentity::TYPE_USER]);
         foreach ($identities as $identity) {
             if ($identity->type === PlayerIdentity::TYPE_USER && ctype_digit($identity->externalRef)) {
-                $user = User::findByPK((int) $identity->externalRef);
+                $user = user()->find((int) $identity->externalRef);
                 if ($user instanceof User) {
                     $found = $user;
 

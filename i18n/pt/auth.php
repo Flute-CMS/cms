@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Nome de Usuário ou E-mail',
     'password' => 'Senha',
     'password_confirmation' => 'Confirmar Senha',
+    'password_hint' => 'Mínimo de :min caracteres.',
+    'password_mismatch' => 'As palavras-passe não coincidem.',
+    'login_rule' => 'Um nome de utilizador só pode conter letras, dígitos, pontos, hífenes e underscores.',
     'name' => 'Nome',
     'email' => 'E-mail',
     'user_login' => 'Nome de usuário',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Digite seu nome',
     'remember_me' => 'Lembre de mim',
     'forgot_password' => 'Esqueceu a senha?',
+    'forgot_password_contact' => 'A reposição da palavra-passe por email está desativada neste site. Contacta a equipa do site e eles ajudar-te-ão a recuperar o acesso.',
     'session_expired' => 'Sua sessão expirou. Faça login novamente.',
     'logout_success' => 'Você foi desconectado com sucesso',
     'duplicate_email' => 'Já existe uma conta com esse e-mail',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Talvez Mais Tarde',
     ],
     'too_many_requests' => 'Demasiados pedidos. Tente novamente mais tarde.',
+    'too_many_requests_wait' => 'Demasiadas tentativas de início de sessão. Tenta novamente :when.',
     'register_success' => 'Registo concluído com sucesso!',
     'login_to_access' => 'Inicie sessão para aceder a esta página.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'O código é obrigatório.',
         'no_factor' => 'Esta ação requer uma palavra-passe ou 2FA. Defina uma palavra-passe ou ative o 2FA no seu perfil.',
         'too_many_attempts' => 'Demasiadas tentativas. Tente novamente mais tarde.',
+        'cancelled' => 'Cancelado: esta ação requer confirmação.',
     ],
     'oauth' => [
         'consent' => [

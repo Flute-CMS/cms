@@ -103,6 +103,8 @@ return [
         'saved' => 'Preferencje powiadomień zapisane',
         'no_channels' => 'Żaden kanał dostarczania nie jest dostępny: skonfiguruj SMTP, aby otrzymywać e-maile.',
         'personal_scope' => 'Te preferencje dotyczą tylko Twojego konta. Każdy administrator ma własne.',
+        'channel_off' => 'Wyłączone dla całej strony. Włącz je w ustawieniach kanału:',
+        'channel_not_set_up' => 'Najpierw skonfiguruj kanał dla strony',
         'email_unavailable' => 'Kanał e-mail jest ukryty, dopóki SMTP nie zostanie skonfigurowany w ustawieniach poczty.',
         'telegram_unlinked' => 'Twój Telegram nie jest połączony, więc powiadomienia do niego nie dotrą.',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => 'Wszystkie szablony',
         'reset' => 'Przywróć domyślne',
-        'subtitle' => 'Wysłane przez :module · :key',
+        'subtitle' => 'Wysłane przez :module',
     ],
     'buttons' => [
         'empty' => 'Brak przycisków. Dodaj jeden, aby umożliwić działanie bezpośrednio z powiadomienia.',

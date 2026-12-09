@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Flute\Admin\Packages\ApiIntegrations\Support\IntegrationAudit;
 use Flute\Admin\Packages\ApiIntegrations\Support\OAuthClientOptions;
 use Flute\Admin\Packages\ApiIntegrations\Surfaces\OAuthClientCreateSurface;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Database\Entities\OAuthClient;
@@ -55,19 +56,22 @@ final class SaveOAuthClientAction
             'confidential' => $client->confidential,
         ]);
 
-        return ActionResult::make()
-            ->toast(
-                __('admin-api-integrations.oauth.messages.' . ( $secret === null ? 'created_public' : 'created' )),
-                'success',
-            )
-            ->event('flute:oauth.client.revealed', [
-                'name' => $client->name,
-                'client_id' => $client->clientId,
-                'client_secret' => $secret ?? '',
-                'public' => $secret === null,
-            ])
-            ->closeSurface(OAuthClientCreateSurface::ID)
-            ->reload('oauth-clients-table')
-            ->withDedicatedAudit();
+        $done = ActionResult::make();
+
+        if ($secret === null) {
+            $done->toast(__('admin-api-integrations.oauth.messages.created_public'), 'success');
+        } else {
+            SecretReveal::into(
+                $done,
+                __('admin-api-integrations.oauth.reveal.title'),
+                __('admin-api-integrations.oauth.reveal.text', [
+                    'name' => $client->name,
+                    'client_id' => $client->clientId,
+                ]),
+                $secret,
+            )->toast(__('admin-api-integrations.oauth.messages.created'), 'success');
+        }
+
+        return $done->closeSurface(OAuthClientCreateSurface::ID)->reload('oauth-clients-table')->withDedicatedAudit();
     }
 }

@@ -53,7 +53,8 @@
         var kind = box.getAttribute('data-player-preview');
 
         if (kind === 'balance') {
-            var amount = parseFloat(val(form, 'amount').replace(',', '.')) || 0;
+            // The direction carries the sign: a negative amount is refused on submit, so it moves nothing here either.
+            var amount = Math.max(0, parseFloat(val(form, 'amount').replace(',', '.')) || 0);
             var before = parseFloat(box.getAttribute('data-before') || '0') || 0;
             var take = val(form, 'direction') === 'take';
             var result = before + (take ? -amount : amount);

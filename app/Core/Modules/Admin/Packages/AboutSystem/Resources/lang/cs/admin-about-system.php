@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Zapnuto',
+        'state_off' => 'Vypnuto',
+        'state_missing' => 'Není nainstalováno',
         'ioncube_loaded' => 'Načteno',
         'ioncube_not_loaded' => 'Nenačteno',
         'home' => 'O systému',

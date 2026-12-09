@@ -23,6 +23,8 @@ return [
         'no_logs' => '未找到日志',
         'no_logs_description' => '未找到符合所选筛选条件的日志条目',
         'main' => '主要',
+        'recent' => '活跃',
+        'recent_hint' => '最近一小时内写入',
         'entries' => '条',
         'entries_loaded' => '条已加载',
         'context_data' => '上下文数据',

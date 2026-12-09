@@ -116,6 +116,6 @@ final class WalletController extends BaseController
 
     private function money(float $amount): string
     {
-        return number_format($amount, 2, '.', ' ') . ' ' . config('lk.currency_view', '');
+        return format_amount($amount) . ' ' . config('lk.currency_view', '');
     }
 }

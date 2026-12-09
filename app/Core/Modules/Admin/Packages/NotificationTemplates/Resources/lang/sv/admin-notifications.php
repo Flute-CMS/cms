@@ -103,6 +103,8 @@ return [
         'saved' => 'Aviseringsinställningar sparade',
         'no_channels' => 'Ingen leveranskanal är tillgänglig: konfigurera SMTP för att ta emot e-post.',
         'personal_scope' => 'Dessa inställningar gäller endast ditt konto. Varje administratör har sina egna.',
+        'channel_off' => 'Av för hela webbplatsen. Aktivera det i kanalinställningarna:',
+        'channel_not_set_up' => 'Konfigurera kanalen för webbplatsen först',
         'email_unavailable' => 'E-postkanalen är dold tills SMTP har konfigurerats i e-postinställningarna.',
         'telegram_unlinked' => 'Ditt Telegram är inte länkat, så aviseringar når inte dit.',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => 'Alla mallar',
         'reset' => 'Återställ till standard',
-        'subtitle' => 'Skickad av :module · :key',
+        'subtitle' => 'Skickad av :module',
     ],
     'buttons' => [
         'empty' => 'Inga knappar. Lägg till en så att folk kan agera direkt från aviseringen.',

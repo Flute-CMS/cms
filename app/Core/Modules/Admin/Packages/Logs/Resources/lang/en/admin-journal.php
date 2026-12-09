@@ -18,7 +18,7 @@ return [
     ],
 
     'sources' => [
-        'audit' => 'Admin actions',
+        'audit' => 'Admin panel',
     ],
 
     'columns' => [
@@ -74,7 +74,7 @@ return [
         'revoked' => 'Access revoked',
         'requested' => 'Requested',
         'state' => 'Screen state',
-        'op' => 'Screen operation',
+        'op' => 'Action in a section',
         'submitted' => 'Submitted for review',
         'approved' => 'Approved',
         'rejected' => 'Rejected',
@@ -89,6 +89,14 @@ return [
         'acted' => 'Action taken',
         'decided' => 'Decided',
         'viewed' => 'Viewed',
+        'closed' => 'Closed',
+        'expired' => 'Expired',
+        'drawn' => 'Drawn',
+        'pinned' => 'Pinned',
+        'rotated' => 'Reissued',
+        'hidden' => 'Hidden',
+        'rechecked' => 'Checked again',
+        'channel_switched' => 'Update channel changed',
     ],
 
     'entities' => [
@@ -147,6 +155,10 @@ return [
     ],
 
     'fields' => [
+        'status' => 'Status',
+        'id' => 'Record ID',
+        'text' => 'Text',
+        'published' => 'Published',
         'frame_themes' => 'Header and footer in themes',
         'prize_removed' => 'Prize removed',
         'prize' => 'Prize',
@@ -176,6 +188,10 @@ return [
         'port' => 'Port',
         'value' => 'Value',
         'permissions' => 'Permissions',
+        'permissions_added' => 'Permissions granted',
+        'permissions_removed' => 'Permissions removed',
+        'permissions_before' => 'Permissions before',
+        'name_before' => 'Previous name',
         'priority' => 'Priority',
         'route' => 'Page address',
         'score' => 'Score',
@@ -185,12 +201,25 @@ return [
         'scope' => 'Scope',
         'created' => 'Created',
         'changed' => 'Changed',
+        'section' => 'Section',
         'deleted' => 'Deleted',
         'skipped' => 'Skipped',
         'done' => 'Done',
     ],
 
+    'values' => [
+        'pending' => 'pending review',
+        'approved' => 'approved',
+        'rejected' => 'rejected',
+        'published' => 'published',
+        'draft' => 'draft',
+        'active' => 'active',
+        'closed' => 'closed',
+        'open' => 'open',
+    ],
+
     'detail' => [
+        'technical' => 'Technical details',
         'facts' => 'Journal entry',
         'payload' => 'Data',
         'event' => 'Event',
@@ -202,13 +231,15 @@ return [
         'field' => 'Field',
         'value' => 'Value',
         'no_payload' => 'No extra data was recorded.',
+        'touched' => 'Affected fields',
         'unavailable' => 'Details unavailable',
         'unavailable_text' => 'This entry comes from a source that stores no detail record.',
+        'more_permissions' => ':list and :count more',
     ],
 
     'filters' => [
         'actor' => 'Who',
-        'all_actors' => 'All admins',
+        'all_actors' => 'Everyone',
         'section' => 'Section',
         'all_sections' => 'All sections',
         'period' => 'Period',

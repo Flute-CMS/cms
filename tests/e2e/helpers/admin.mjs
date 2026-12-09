@@ -4,7 +4,7 @@ import { ADMIN_PASSWORD, BASE, gotoPage } from './base.mjs';
 // Click a page action button that opens a drawer surface; returns the overlay.
 export async function openSurface(page, actionName, pagePath) {
   await gotoPage(page, pagePath, { timeout: 60000 });
-  const btn = page.locator(`[data-flute-action="${actionName}"]`).first();
+  const btn = page.locator(`[data-flute-action="${actionName}"], [data-flute-surface-open="${actionName}"]`).first();
   await btn.waitFor({ state: 'visible', timeout: 90000 });
   await btn.click();
   // Admin requests re-initialize packages and can take ~10-20s on dev.

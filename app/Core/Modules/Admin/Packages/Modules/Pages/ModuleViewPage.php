@@ -13,6 +13,9 @@ use Flute\Admin\Packages\Modules\Support\DependencyPrompt;
 use Flute\Admin\Packages\Modules\Support\ModuleFootprint;
 use Flute\Admin\Packages\Modules\Support\ModuleResolver;
 use Flute\Admin\UI\Action\ActionRegistry;
+use Flute\Admin\UI\Home\Setup\SetupChecklist;
+use Flute\Admin\UI\Home\Setup\SetupStep;
+use Flute\Admin\UI\Onboarding\Docs;
 use Flute\Admin\UI\Page;
 use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
@@ -74,7 +77,7 @@ final class ModuleViewPage extends Page
         $header = $this->header($module->title(), implode(' · ', array_filter([
             implode(', ', array_map('strval', $module->authors)),
             'v' . ( $module->installedVersion ?? $module->version ),
-        ])))->prop('status', $this->status($module, $market));
+        ])))->prop('status', $this->badge($module, $market));
 
         foreach ($this->buttons($module, $market, $settings) as $button) {
             $header->child($button);
@@ -93,6 +96,7 @@ final class ModuleViewPage extends Page
                             'routes' => ModuleFootprint::routes($module),
                             'requirements' => ModuleFootprint::requirements($module, $manager),
                             'dependents' => ModuleFootprint::dependents($module, $manager),
+                            'next' => $this->nextSteps($module, $ctx),
                         ])->render(),
                     ]),
                     Component::make('card', 'module-facts')
@@ -125,7 +129,7 @@ final class ModuleViewPage extends Page
      * @param array<string, mixed>|null $market
      * @return array{label: string, tone: string}
      */
-    private function status(ModuleInformation $module, ?array $market): array
+    private function badge(ModuleInformation $module, ?array $market): array
     {
         if ($module->needsAdaptation()) {
             return ['label' => 'admin-modules.legacy.status', 'tone' => 'warning'];
@@ -255,6 +259,32 @@ final class ModuleViewPage extends Page
         }
 
         return $buttons;
+    }
+
+    /**
+     * The module's own rows of the launch checklist: a module registers them under keys prefixed with its lowercased key.
+     *
+     * @return list<array{title: string, description: string, href: ?string, docs: ?string, done: bool}>
+     */
+    private function nextSteps(ModuleInformation $module, PageContext $ctx): array
+    {
+        if ($module->status !== ModuleManager::ACTIVE) {
+            return [];
+        }
+        $prefix = strtolower($module->key) . '.';
+        $steps = array_values(array_filter(
+            app(SetupChecklist::class)->all(),
+            static fn(SetupStep $step): bool => str_starts_with($step->key, $prefix) && $ctx->can($step->permission),
+        ));
+        usort($steps, static fn(SetupStep $a, SetupStep $b): int => $a->order <=> $b->order);
+
+        return array_map(static fn(SetupStep $step): array => [
+            'title' => $step->title,
+            'description' => $step->description,
+            'href' => str_starts_with($step->href, 'surface:') ? null : (string) url($step->href),
+            'docs' => $step->docs !== null ? Docs::url($step->docs) : null,
+            'done' => $step->isDone(),
+        ], $steps);
     }
 
     /** @return array<string, mixed> */

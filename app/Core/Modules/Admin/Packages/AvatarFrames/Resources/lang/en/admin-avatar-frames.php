@@ -41,8 +41,9 @@ return [
             'edit' => 'Edit style',
         ],
     ],
-    'empty' => 'Nothing here yet.',
-    'empty_hint' => 'Add your own item or install a ready-made pack.',
+    'empty' => 'Nothing here yet',
+    'empty_hint' => 'Players pick items in the profile editor: free ones are worn right away, paid ones are bought from the balance. Add your own item or install a pack from a repository or an archive.',
+    'empty_packs' => 'Install a pack',
     'empty_hint_nick' => 'Add the first nickname style.',
     'unpaid' => [
         'title' => 'Paid items can\'t be bought',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Name',
+            'placeholder' => 'For example, Gold frame',
         ],
         'image' => [
             'label' => 'Image',

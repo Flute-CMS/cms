@@ -124,7 +124,7 @@ final class PrimitivesRenderTest extends FluteTestCase
             'avatar' => ['<x-avatar fallback="AB" size="sm" />', ['avatar avatar--sm', 'avatar__fallback', 'AB']],
             'avatar initial from the name' => [
                 '<x-avatar fallback="_" alt="__скорость" />',
-                ['avatar__fallback--default">С<'],
+                ['aria-label="__скорость" >С<'],
             ],
             'img' => [
                 '<x-img src="https://elsewhere.example/a.png" class="art" alt="A" />',

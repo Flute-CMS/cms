@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Activado',
+        'state_off' => 'Desactivado',
+        'state_missing' => 'No instalado',
         'ioncube_loaded' => 'Cargado',
         'ioncube_not_loaded' => 'No cargado',
         'home' => 'Acerca de',

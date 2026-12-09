@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Das Secret dieser Anwendung ersetzen? Das alte funktioniert sofort nicht mehr.',
             'delete' => 'Diese Anwendung löschen? Spieler können sich dann nicht mehr über sie anmelden.',
         ],
+        'reveal' => [
+            'title' => 'Kopiere den App-Secret jetzt',
+            'text' => 'Das Secret für „:name“ (ID :client_id) wird nur einmal angezeigt. Wenn du es verlierst, kannst du nur ein neues ausstellen.',
+        ],
         'stats' => [
             'total' => 'Anwendungen',
             'confidential' => 'Server-Apps',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Füge eine Adresse hinzu und wähle aus, welche Ereignisse an sie gemeldet werden.',
         'buttons' => [
             'add' => 'Webhook hinzufügen',
+            'test' => 'Test senden',
             'pause' => 'Pausieren',
             'resume' => 'Fortsetzen',
+            'rotate' => 'Signaturschlüssel ersetzen',
         ],
         'alerts' => [
             'stopped' => 'Ein Webhook wurde nach Fehlern gestoppt',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Diesen Webhook löschen? Er empfängt sofort keine Ereignisse mehr.',
+            'rotate' => 'Signaturschlüssel ersetzen? Der alte funktioniert sofort nicht mehr, aktualisiere also deinen Service.',
+        ],
+        'reveal' => [
+            'title' => 'Kopiere den Signaturschlüssel jetzt',
+            'text' => 'Der Schlüssel für :url wird nur einmal angezeigt. Dein Service nutzt ihn, um zu prüfen, ob eine Anfrage von dieser Seite stammt.',
         ],
         'stats' => [
             'total' => 'Adressen',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Aktiv',
             'paused' => 'Pausiert',
+            'failing' => 'Fehlgeschlagen',
+            'failing_hint' => 'Fehlgeschlagene Zustellungen in Folge: :count. Eine erfolgreiche Zustellung setzt den Zähler zurück.',
+        ],
+        'groups' => [
+            'everything' => 'Ganzer Feed',
+            'players' => 'Spieler',
+            'payments' => 'Zahlungen und Käufe',
+            'moderation' => 'Moderation und Kommentare',
+        ],
+        'failures_count' => ':count Fehlschlag|:count Fehlschläge',
+        'http' => [
+            'no_response' => 'keine Antwort',
+            '2xx' => 'akzeptiert',
+            '3xx' => 'Redirect, Webhooks folgen ihm nicht',
+            '4xx' => 'die Adresse hat die Anfrage abgelehnt',
+            '5xx' => 'Fehler auf der Empfängerseite',
+            401 => 'Autorisierung erforderlich',
+            403 => 'Zugriff verweigert',
+            404 => 'Adresse nicht gefunden, prüfe die URL',
+            405 => 'die Adresse lehnt diese Anfragen ab, prüfe die URL',
+            410 => 'Adresse entfernt',
+            413 => 'Nachricht zu groß',
+            429 => 'zu viele Anfragen',
+        ],
+        'http_short' => [
+            'ok' => 'Akzeptiert',
+            'redirect' => 'Weiterleitung',
+            'rejected' => 'Abgelehnt',
+            'server_error' => 'Serverfehler',
+            'no_response' => 'Keine Antwort',
         ],
         'events' => [
             'all' => 'Jedes Ereignis, auch zukünftige',
+            'webhook_test' => 'Webhook-Test',
             'user_registered' => 'Ein neuer Spieler hat sich registriert',
             'user_updated' => 'Ein Spieler hat sein Profil geändert',
             'payment_completed' => 'Eine Zahlung ist eingegangen',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Adresse',
                 'help_json' => 'Eine https://-Adresse deines Dienstes. Die Seite sendet die Ereignisdetails als JSON dorthin. Nach dem Speichern erhältst du einmalig einen geheimen Schlüssel: Dein Dienst nutzt ihn, um zu prüfen, dass eine Nachricht wirklich von dieser Seite stammt.',
+                'help_json_edit' => 'Events kommen hier als JSON an. Der Signaturschlüssel wurde beim Erstellen des Webhooks angezeigt; stelle einen neuen über das Zeilenmenü mit „Signaturschlüssel ersetzen“ aus.',
                 'help_discord' => 'Kopiere sie in Discord: Kanaleinstellungen → Integrationen → Webhooks. Die Seite postet dann eine fertige Nachricht in diesen Kanal.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Aktiv',
                 'help' => 'Ausschalten, um die Meldungen eine Weile zu stoppen, ohne den Webhook zu löschen.',
             ],
+            'state' => [
+                'label' => 'Status',
+            ],
             'failures' => [
                 'label' => 'Fehler',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'Die Adresse muss aus dem Internet erreichbar sein. Lokale und nicht existierende Adressen funktionieren nicht.',
+            'url_https' => 'Gib eine vollständige Adresse ein, die mit https:// beginnt',
             'discord_url' => 'Eine Discord-Webhook-Adresse sieht so aus: https://discord.com/api/webhooks/… Kopiere sie aus den Kanaleinstellungen: Integrationen → Webhooks.',
             'created_unsigned' => 'Webhook hinzugefügt.',
             'events_required' => 'Wähle mindestens ein Ereignis aus.',
             'created' => 'Webhook hinzugefügt. Kopiere jetzt den geheimen Schlüssel, er wird nur einmal angezeigt.',
             'updated' => 'Webhook aktualisiert.',
+            'secret_rotated' => 'Signaturschlüssel ersetzt. Kopiere ihn jetzt, er wird nur einmal angezeigt.',
             'deleted' => 'Webhook gelöscht.',
             'not_found' => 'Webhook nicht gefunden.',
             'resumed' => 'Webhook fortgesetzt.',
             'paused' => 'Webhook pausiert.',
+            'test_ok' => 'Das Test-Event ist angekommen, die Adresse hat :status geantwortet.',
+            'test_failed' => 'Das Test-Event ist nicht angekommen: :reason',
         ],
     ],
 ];

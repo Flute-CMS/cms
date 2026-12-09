@@ -207,6 +207,8 @@ return [
             'title' => 'Accès complet (propriétaire)',
             'desc' => 'Accorde à ce rôle toutes les permissions du panneau d\'administration. Toutes les autres permissions sont ignorées.',
             'hidden' => 'L\'accès complet inclut déjà tout ce qui suit.',
+            'confirm' => '{1} 1 membre aura accès complet au panneau d\'administration, y compris les réglages, les paiements et les rôles. Enregistrer ?|[2,Inf[ :count membres auront accès complet au panneau d\'administration, y compris les réglages, les paiements et les rôles. Enregistrer ?',
+            'confirm_ok' => 'Accorder l\'accès complet',
         ],
         'watershed' => 'Les permissions ici concernent le panneau d\'administration, pas le jeu. Les groupes de serveur se configurent sur la page du serveur.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administration',
             'sections' => 'Éditeur du site',
+            'moderation' => 'Modération',
         ],
     ],
     'perm' => [
         'admin' => 'Ouvrir le panneau d\'administration',
         'admin.ai' => 'Assistant IA Flute',
+        'admin.announcements' => 'Annonces',
+        'admin.moderation' => 'Signalements et bannissements',
+        'moderation.notes' => 'Notes de l\'équipe',
+        'moderation.team' => 'Actions de toute l\'équipe',
         'admin.boss' => 'Accès complet (propriétaire)',
         'admin.currency' => 'Devises',
         'admin.footer' => 'Pied de page',

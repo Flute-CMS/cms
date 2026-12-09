@@ -110,15 +110,19 @@ final class PaymentListPage extends Page
                     'title' => 'admin-payment.accept.title',
                     'description' => 'admin-payment.accept.description',
                     'icon' => 'sl.linear.card',
+                    'docs' => 'start/payments#gateway',
                 ])
-                ->children([
-                    Component::make('button', 'gateway-create')->props([
-                        'label' => 'admin-payment.buttons.connect',
-                        'icon' => 'sl.linear.add-circle',
-                        'variant' => 'primary',
-                        'href' => (string) url('/admin/payment/gateways/add'),
-                    ]),
-                ]),
+                // Nothing connected yet: the empty state carries the connect button, the header would only repeat it.
+                ->children(
+                    $rows === [] && !$state->hasSearch() && array_filter($state->filters()) === []
+                        ? []
+                        : [Component::make('button', 'gateway-create')->props([
+                            'label' => 'admin-payment.buttons.connect',
+                            'icon' => 'sl.linear.add-circle',
+                            'variant' => 'primary',
+                            'href' => (string) url('/admin/payment/gateways/add'),
+                        ])],
+                ),
             HubTabs::acceptPayments(),
             ...$this->hiddenAlert($ctx, $rows),
             $table,

@@ -119,12 +119,17 @@ final class ReportRecord
         }
 
         $first = $users[$lead->reporterId] ?? null;
+        $stored = $snapshot->title ?? $lead->subjectTitle;
+        $title = $subject !== null && ReportsQueue::namesKind($stored, $subject->label())
+            ? $kind
+            : (string) ( $stored ?? $kind );
 
         return new InboxItem(
             (string) $lead->id,
-            (string) ( $snapshot->title ?? $lead->subjectTitle ?? $kind ),
+            $title,
             $first instanceof User ? (string) $first->name : null,
-            $kind . ' · ' . mb_strtolower(implode(', ', array_keys($reasons))),
+            // A title that only names the kind is not repeated under itself.
+            ( $title === $kind ? '' : $kind . ' · ' ) . mb_strtolower(implode(', ', array_keys($reasons))),
             $snapshot === null ? null : Evidence::safeUrl($snapshot->url),
             $oldest,
             urgent: count($open) >= self::urgentReporters(),

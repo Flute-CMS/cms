@@ -7,6 +7,7 @@ namespace Flute\Admin\Packages\Logs\Queries;
 use DateTimeImmutable;
 use Flute\Admin\Packages\Logs\Support\JournalPresenter;
 use Flute\Admin\Packages\Logs\Support\PublishedFrames;
+use Flute\Admin\UI\Shell\ProductShell;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\DatabaseManager;
 use Flute\Core\Database\Entities\User;
@@ -17,11 +18,16 @@ use Throwable;
 
 /**
  * Read model for the unified Journal table. One source is active at a time; the feed enforces the view_all scope.
+ *
+ * @phpstan-import-type NavGroup from ProductShell
  */
 final class JournalListQuery
 {
     /** Toolbar period filter: value => days back. */
     private const PERIODS = ['today' => 0, '7d' => 7, '30d' => 30];
+
+    /** @var list<NavGroup>|null */
+    private ?array $navigation = null;
 
     public function __construct(
         private readonly JournalFeed $feed,
@@ -47,6 +53,7 @@ final class JournalListQuery
             perPage: $state->perPage(),
             filters: [
                 'entity' => (string) ( $filters['entity'] ?? '' ),
+                'entity_id' => (string) ( $filters['entity_id'] ?? '' ),
                 'event' => (string) ( $filters['event'] ?? '' ),
             ],
         );
@@ -129,12 +136,14 @@ final class JournalListQuery
             $entry->target !== null ? $entry->description : null,
         );
         $target = trim((string) ( $entry->target ?? $entry->description ?? '' ));
-        $object = JournalPresenter::object($target);
+        $object = JournalPresenter::named(
+            $target,
+            $entry->meta,
+            $entry->url,
+            $entry->source === 'audit',
+            fn(): array => $this->navigation ??= ProductShell::navigationTree(static fn(): bool => true),
+        );
         $when = JournalPresenter::when($entry->occurredAt);
-
-        if (in_array(mb_strtolower($target), ['', 'admin', 'auth'], true)) {
-            $object['label'] = JournalPresenter::path($entry->url);
-        }
 
         return [
             'id' => $entry->id,

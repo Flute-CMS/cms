@@ -11,6 +11,7 @@ use Flute\Core\Bots\Values\BotReply;
 use Flute\Core\Bots\Values\BotRequest;
 use Flute\Core\Database\Entities\TelegramChat;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Modules\Notifications\Services\TelegramNotifier;
 use Flute\Core\Surfaces\Values\Field;
 use Throwable;
 
@@ -100,7 +101,8 @@ final class TelegramOptions
     {
         $chat = TelegramChat::findOne(['chat_id' => $telegramId]);
 
-        return $chat !== null ? User::findByPK($chat->user_id) : null;
+        // Signed in through Telegram but never pressed Start through the site: the login is the link.
+        return $chat !== null ? User::findByPK($chat->user_id) : TelegramNotifier::loginOwner($telegramId);
     }
 
     /** @param array<string, string> $args */

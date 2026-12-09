@@ -20,6 +20,8 @@ use Flute\Core\Modules\Studio\Content\EditTarget;
  */
 final class SavePageAction
 {
+    private const CONFIRM = 'admin.pages.confirm_route';
+
     public function __invoke(PageContext $ctx): ActionResult
     {
         $title = trim(self::text($ctx->input('title', '')));
@@ -47,7 +49,21 @@ final class SavePageAction
             return self::refuse('route_reserved');
         }
 
-        return $pages->routed($route) ? $this->describe($pages, $route, $title) : $this->write($ctx, $route, $title);
+        if (!$pages->routed($route)) {
+            return $this->write($ctx, $route, $title);
+        }
+
+        // The address already opens a section: the record only retitles it, so the first submit asks and the second one with the same address saves.
+        if (session()->get(self::CONFIRM) !== $route) {
+            session()->set(self::CONFIRM, $route);
+
+            return ActionResult::make()->fieldWarnings([
+                'route' => __('admin-pages.messages.route_routed', ['route' => $route]),
+            ]);
+        }
+        session()->remove(self::CONFIRM);
+
+        return $this->describe($pages, $route, $title);
     }
 
     private function describe(AdminPagesService $pages, string $route, string $title): ActionResult
@@ -133,7 +149,7 @@ final class SavePageAction
         $route = trim($typed);
         if ($route === '') {
             $latin = function_exists('transliterator_transliterate')
-                ? (string) transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $title)
+                ? (string) transliterator_transliterate('Russian-Latin/BGN; Any-Latin; Latin-ASCII; Lower()', $title)
                 : strtolower($title);
             $route = trim((string) preg_replace('/[^a-z0-9]+/', '-', $latin), '-');
         }

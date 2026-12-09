@@ -253,7 +253,12 @@
         }
 
         function load() {
-            if (!(global.FluteAIBackend || {}).enabled) { return Promise.resolve(); }
+            if (!(global.FluteAIBackend || {}).enabled) {
+                state.loaded = true;
+                root.classList.remove('is-loading');
+                render();
+                return Promise.resolve();
+            }
             return api('', 'GET').then(function (res) {
                 state.loaded = true;
                 state.rows = (res.data && res.data.memories) || [];

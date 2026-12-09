@@ -3,7 +3,7 @@
 return [
     'notifications_group' => 'Staff performance',
     'admin' => [
-        'nav' => 'Staff numbers',
+        'nav' => 'Staff KPI',
         'tabs' => [
             'team' => 'Team',
             'periods' => 'Periods and payouts',
@@ -31,7 +31,7 @@ return [
             'who_text' => 'Everyone holding a role with permissions. Right now: :n.',
             'who_link' => 'Choose roles',
             'what' => 'What is counted',
-            'what_text' => 'The numbers collect themselves from the game and from work on the site. Below you can see which ones already have data for the last 30 days.',
+            'what_text' => 'The numbers come in on their own from the game and from work on the site. Faded metrics have no data for the last 30 days yet.',
             'metric_off' => 'No data for the last 30 days',
             'end' => 'What happens at the end',
             'end_text_week' => 'Every week a report shows who met their norm. You confirm it and the bonuses go to balances. Those who missed it can get a warning.',
@@ -47,14 +47,16 @@ return [
         ],
         'list' => [
             'description' => 'The report for a finished period appears by itself the next day. Check the rows, approve the bonuses and close the period.',
-            'range' => 'Any dates',
+            'range' => 'Custom range',
             'create' => 'Create a period',
             'all_servers' => 'All servers',
             'columns' => [
                 'days' => 'Period',
                 'where' => 'Servers',
                 'status' => 'State',
-                'met' => 'Met / rated · total',
+                'met' => 'Met the norm',
+                'rated' => 'Rated',
+                'staff' => 'Team total',
                 'rewards' => 'Bonuses',
                 'warns' => 'Warnings',
             ],
@@ -86,6 +88,7 @@ return [
                 'met' => 'Met the norm',
                 'rewards' => 'Bonuses',
                 'warns' => 'Warnings',
+                'no_norms' => 'No norms set',
             ],
         ],
         'table' => [
@@ -122,7 +125,7 @@ return [
             'submit' => 'Count',
         ],
         'range' => [
-            'title' => 'Any dates',
+            'title' => 'Custom range',
             'description' => 'The same table for any days, counted now and kept nowhere.',
             'from' => 'From',
             'to' => 'To',
@@ -140,7 +143,7 @@ return [
             'form_hint' => 'Time in hours, a share in percent of the second count.',
             'any_group' => 'Any group',
             'all_servers' => 'All servers',
-            'no_share' => '—',
+            'no_share' => 'No share',
             'unknown' => 'missing metrics: :keys',
             'on' => 'Active',
             'off' => 'Off',
@@ -163,7 +166,8 @@ return [
                 'conditions' => 'Conditions',
                 'conditions_help' => 'Every condition has to hold. "Share of" counts a percentage: for example, overturned punishments out of those issued.',
                 'reward' => 'Bonus for meeting it',
-                'reward_help' => 'In balance units; if empty, there is no bonus. It is also the ceiling: a decision cannot give more.',
+                'reward_help' => 'The largest bonus for the period, in balance units. Leave empty for no bonus.',
+                'reward_placeholder' => 'For example, 100',
                 'warn' => 'Propose a warning when missed',
                 'active' => 'Active',
             ],
@@ -191,7 +195,7 @@ return [
     'tab_past' => 'Past periods',
     'tab_trend' => 'Trend by period',
     'not_staff_now' => 'Not on the staff now.',
-    'staff_list' => 'Staff numbers',
+    'staff_list' => 'Staff KPI',
     'panel' => [
         'now' => 'Norm this period',
     ],
@@ -204,11 +208,11 @@ return [
         'hours' => ':n h',
     ],
     'webhooks' => [
-        'closed' => 'Staff numbers period closed',
+        'closed' => 'Staff KPI period closed',
     ],
     'tasks' => [
-        'period' => 'Staff numbers: draft of the period that ended',
-        'risk' => 'Staff numbers: reminder to those behind',
+        'period' => 'Staff KPI: draft of the period that ended',
+        'risk' => 'Staff KPI: reminder to those behind',
     ],
     'status' => [
         'draft' => 'Draft',
@@ -314,7 +318,7 @@ return [
         ],
     ],
     'settings' => [
-        'title' => 'Staff numbers',
+        'title' => 'Staff KPI',
         'description' => 'The period, who counts as staff, what is shown and when to remind.',
         'groups' => [
             'period' => 'Period',
@@ -347,7 +351,7 @@ return [
         'warn_reason' => 'Warning reason',
         'warn_reason_help' => 'If empty, "The norm of the period was not met".',
         'cache_seconds' => 'Keep the running numbers, seconds',
-        'cache_seconds_help' => 'For the profile, the dashboard and /staff; 0 means count every time.',
+        'cache_seconds_help' => 'For the profile, the admin home and the staff page. 0 counts every time.',
         'create_at' => 'Time the draft is made',
         'create_at_help' => 'HH:MM, site time.',
         'risk_at' => 'Reminder time',

@@ -17,6 +17,7 @@ return [
         'url' => 'Ligação',
     ],
     'welcome' => [
+        'label' => 'Boas-vindas após o registo',
         'title' => 'Bem-vindo, {name}!',
         'content' => 'Obrigado pelo teu registo. Bem-vindo!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'O teu saldo foi carregado com {amount}. Saldo atual: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Reembolso de fatura',
         'title' => 'Reembolso da fatura {transaction_id}',
         'content' => 'O pagamento {transaction_id} foi reembolsado ({amount}). O valor creditado foi retirado do teu saldo.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'O teu endereço de email foi verificado. Todas as funcionalidades estão agora disponíveis.',
     ],
     'grant_expiring' => [
+        'label' => 'Uma compra está prestes a expirar',
         'title' => 'Expira em breve: {item}',
         'content' => '«{item}» está ativo até {date}. Renova-o para manteres o acesso.',
     ],
     'grant_expired' => [
+        'label' => 'Uma compra expirou',
         'title' => 'Expirado: {item}',
         'content' => '«{item}» expirou em {date} e foi removido da tua conta.',
     ],

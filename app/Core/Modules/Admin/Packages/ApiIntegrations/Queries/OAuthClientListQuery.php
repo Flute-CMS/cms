@@ -28,7 +28,8 @@ final class OAuthClientListQuery
         $total = $this->build($state)->count();
 
         $field = self::SORT[$state->sort() ?? ''] ?? 'createdAt';
-        $dir = strtoupper($state->direction()) === 'ASC' ? 'ASC' : 'DESC';
+        // Unsorted means newest first; TableState defaults the direction to ascending.
+        $dir = $state->sort() !== null && $state->direction() === 'asc' ? 'ASC' : 'DESC';
 
         $clients = $this
             ->build($state)

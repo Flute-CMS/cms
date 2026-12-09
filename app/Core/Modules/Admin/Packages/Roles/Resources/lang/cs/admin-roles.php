@@ -207,6 +207,8 @@ return [
             'title' => 'Plný přístup (vlastník)',
             'desc' => 'Uděluje roli všechna oprávnění administrace. Všechna ostatní oprávnění jsou ignorována.',
             'hidden' => 'Plný přístup už zahrnuje vše níže.',
+            'confirm' => '{1} 1 člen získá plný přístup do administrace včetně nastavení, plateb a rolí. Uložit?|[2,Inf[ :count členů získá plný přístup do administrace včetně nastavení, plateb a rolí. Uložit?',
+            'confirm_ok' => 'Udělit plný přístup',
         ],
         'watershed' => 'Oprávnění zde platí pro administraci, ne ve hře. Skupiny serveru se nastavují na stránce serveru.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administrace',
             'sections' => 'Editor webu',
+            'moderation' => 'Moderace',
         ],
     ],
     'perm' => [
         'admin' => 'Otevřít administraci',
         'admin.ai' => 'AI asistent Flute',
+        'admin.announcements' => 'Oznámení',
+        'admin.moderation' => 'Hlášení a bany',
+        'moderation.notes' => 'Poznámky o týmu',
+        'moderation.team' => 'Akce celého týmu',
         'admin.boss' => 'Plný přístup (vlastník)',
         'admin.currency' => 'Měny',
         'admin.footer' => 'Zápatí',

@@ -13,7 +13,7 @@
     text-decoration-thickness: 1.5px;
     text-underline-offset: 4px;
     -webkit-tap-highlight-color: transparent;
-    transition: color var(--motion-duration-fast) var(--ease-smooth), background-color var(--motion-duration-base) var(--ease-smooth), box-shadow var(--motion-duration-base) var(--ease-out), opacity var(--motion-duration-fast) var(--ease-out);
+    transition: color var(--motion-duration-fast) var(--ease-smooth), background-color var(--motion-duration-base) var(--ease-smooth), opacity var(--motion-duration-fast) var(--ease-out);
     &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
       transition-property: none;
       &::before, &::after {
@@ -48,7 +48,7 @@
         opacity: 100%;
       }
     }
-    &:focus-visible:not(:focus), &[data-focus-visible="true"] {
+    &:focus-visible, &[data-focus-visible="true"] {
       box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
       outline-style: none;
       .link__icon {

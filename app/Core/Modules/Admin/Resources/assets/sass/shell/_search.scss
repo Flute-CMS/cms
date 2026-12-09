@@ -33,3 +33,10 @@ button.flute-shell__tsearch {
     font-family: inherit; font-size: 10.5px; font-weight: 600; line-height: 1;
     color: var(--text-300);
 }
+
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+    .flute-shell__tsearch-keys,
+    .flute-hero__search-keys {
+        display: none;
+    }
+}

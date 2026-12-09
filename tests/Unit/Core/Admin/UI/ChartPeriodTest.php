@@ -42,6 +42,10 @@ final class ChartPeriodTest extends FluteTestCase
         self::assertSame('week', ChartPeriod::custom('2026-01-01', '2026-09-01')?->bucket);
         self::assertNull(ChartPeriod::custom('2024-01-01', '2026-01-01'), 'over MAX_DAYS');
         self::assertNull(ChartPeriod::custom('yesterday', '2026-01-01'));
+        $future = ChartPeriod::custom('2099-01-02', '2099-01-01');
+        self::assertNotNull($future);
+        self::assertSame('hour', $future->bucket, 'future days are cut at today');
+        self::assertLessThanOrEqual(time() + 86_400, $future->to->getTimestamp());
     }
 
     public function test_from_input_falls_back_to_default_for_unknown_or_disallowed_periods(): void
@@ -88,6 +92,14 @@ final class ChartPeriodTest extends FluteTestCase
         self::assertSame($period->range()[0], $prev->range()[1]);
         self::assertSame($period->range()[1] - $period->range()[0], $prev->range()[1] - $prev->range()[0]);
         self::assertCount(7, $prev->labels());
+    }
+
+    public function test_first_keeps_the_leading_buckets(): void
+    {
+        $period = ChartPeriod::preset('7d', new DateTimeImmutable('2026-09-23 15:40:00'));
+
+        self::assertSame(array_slice($period->labels(), 0, 4), $period->first(4)->labels());
+        self::assertSame($period->range(), $period->first(7)->range());
     }
 
     public function test_total_uses_source_total_or_aggregates_the_first_series(): void

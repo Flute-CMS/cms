@@ -429,3 +429,46 @@ if (PHP_VERSION_ID < 80400 && !function_exists('mb_ucfirst')) {
         return mb_strtoupper(mb_substr($str, 0, 1, $encoding), $encoding) . mb_substr($str, 1, null, $encoding);
     }
 }
+
+if (!function_exists('format_bytes')) {
+    /** "259,97 КБ": a size in the admin's language, with its decimal mark and unit names. */
+    function format_bytes(int|float $bytes, int $precision = 2): string
+    {
+        $units = ['b', 'kb', 'mb', 'gb', 'tb'];
+        $bytes = max((float) $bytes, 0.0);
+        $pow = min((int) floor(( $bytes > 0 ? log($bytes) : 0 ) / log(1024)), count($units) - 1);
+        $value = round($bytes / ( 1024 ** $pow ), $precision);
+
+        $fmt = class_exists(NumberFormatter::class)
+            ? new NumberFormatter(app()->getLang(), NumberFormatter::DECIMAL)
+            : null;
+        $fmt?->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $precision);
+        $number = $fmt !== null ? (string) $fmt->format($value) : (string) $value;
+
+        return __('def.bytes.' . $units[$pow], ['n' => $number]);
+    }
+}
+
+if (!function_exists('format_amount')) {
+    /** "1 000,00": a money amount in the reader's language, with a fixed number of decimals. */
+    function format_amount(int|float $amount, int $places = 2): string
+    {
+        if (!class_exists(NumberFormatter::class)) {
+            return number_format((float) $amount, $places, '.', ' ');
+        }
+
+        $fmt = new NumberFormatter(app()->getLang(), NumberFormatter::DECIMAL);
+        $fmt->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $places);
+        $fmt->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $places);
+
+        return (string) $fmt->format((float) $amount);
+    }
+}
+
+if (!function_exists('format_balance')) {
+    /** "1 500.00 FC": a balance amount with the site's currency sign, written the same on every admin screen. */
+    function format_balance(int|float $amount): string
+    {
+        return trim(number_format((float) $amount, 2, '.', ' ') . ' ' . (string) config('lk.currency_view', ''));
+    }
+}

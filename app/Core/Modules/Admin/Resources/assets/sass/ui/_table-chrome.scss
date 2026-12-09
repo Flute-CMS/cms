@@ -212,7 +212,7 @@
 // Row actions stay faintly in sight and come forward when the row is pointed at or focused; touch has no hover, so full there.
 @media (hover: hover) {
     .flute-ui-page .flute-table__row-action {
-        opacity: 0.45;
+        opacity: 0.7;
         transition: opacity var(--dur-2) var(--ease-out), background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
     }
 
@@ -309,10 +309,6 @@
         border-bottom: 0;
     }
 
-    .flute-ui-page .flute-table__td--select ~ .flute-table__td--expand {
-        right: 2.6rem;
-    }
-
     .flute-pagination__link {
         min-width: 40px;
         height: 40px;
@@ -343,6 +339,26 @@
     }
 }
 
+@media (min-width: 641px) {
+    .flute-ui-page .flute-table--cards {
+        .flute-table__phone-tools,
+        .flute-table__toolbar--phone:has(select) {
+            display: flex;
+        }
+
+        .flute-table__phone-btn {
+            display: none;
+        }
+
+        .flute-table__phone-sort {
+            display: inline-flex;
+            flex: 0 0 15rem;
+            flex-direction: column;
+            gap: .28rem;
+        }
+    }
+}
+
 @media (max-width: 640px) {
     .flute-ui-page .flute-table {
         &__phone-tools {
@@ -362,6 +378,10 @@
         &__phone-sort {
             flex: 1 1 0;
             min-width: 0;
+
+            &-label {
+                display: none;
+            }
 
             .flute-sel {
                 --sel-h: 40px;
@@ -606,6 +626,11 @@ html:has([data-flute-bulk-bar]:not([hidden])) .flute-shell__main {
             background: var(--fui-surface);
         }
 
+        // The pinned cell keeps the row's own fill, or the row looks cut off before its actions.
+        .flute-table__td--actions {
+            background: var(--fui-surface-2);
+        }
+
         .flute-table__row:hover .flute-table__td--actions {
             background: color-mix(in oklab, var(--fui-text) 5%, var(--fui-surface-2));
         }
@@ -614,5 +639,53 @@ html:has([data-flute-bulk-bar]:not([hidden])) .flute-shell__main {
         .flute-table__row:has(.flute-more[open]) .flute-table__td--actions {
             z-index: 3;
         }
+    }
+}
+
+// A long unbroken value (an ID, a hash) on one line, cut with an ellipsis; the full one is in its title.
+.flute-ui-page .flute-table__clip {
+    display: inline-block;
+    vertical-align: bottom;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.flute-ui-page .flute-table__th .flute-table__hint {
+    display: inline-flex;
+    margin-left: 4px;
+    vertical-align: -2px;
+    cursor: help;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        opacity: 1;
+    }
+}
+
+.flute-ui-page .flute-table__th .flute-table__sort .flute-table__hint svg {
+    opacity: 1;
+}
+
+// Touch: the small row controls keep their size and get a 44px hit area around them.
+@media (pointer: coarse) {
+    .flute-ui-page :is(.flute-card__select, .flute-table__row-action, .flute-table__expand-toggle, .flute-toggle-cell) {
+        position: relative;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: max(100%, 44px);
+            height: max(100%, 44px);
+            translate: -50% -50%;
+        }
+    }
+
+    .flute-ui-page .flute-card__select {
+        position: absolute;
     }
 }

@@ -17,7 +17,7 @@
 
 <head>
     <title>
-        {{ ( empty($crumbRecord) ? '' : $crumbRecord . ' — ' ) . ( empty($title) ? '' : __((string) $title) . ' - ' ) . config('app.name') }}
+        {{ ( empty($crumbRecord) ? '' : $crumbRecord . ' · ' ) . \Flute\Core\Seo\SeoHead::title(empty($title) ? '' : (string) __((string) $title), (string) config('app.name'), (string) config('app.title_template', ':title — :site')) }}
     </title>
 
     <meta charset="UTF-8">
@@ -158,8 +158,13 @@
             starting: {!! json_encode(__('admin-server.panel.states.starting')) !!},
             action_failed: {!! json_encode(__('def.action_failed')) !!},
             action_forbidden: {!! json_encode(__('def.action_forbidden')) !!},
+            action_unconfirmed: {!! json_encode(__('auth.reauth.cancelled')) !!},
             load_failed: {!! json_encode(__('def.load_failed')) !!},
             unsaved_leave: {!! json_encode(__('def.unsaved_leave')) !!},
+            unsaved_title: {!! json_encode(__('def.unsaved_changes')) !!},
+            unsaved_lost: {!! json_encode(__('def.unsaved_lost')) !!},
+            unsaved_discard: {!! json_encode(__('def.unsaved_discard')) !!},
+            unsaved_stay: {!! json_encode(__('def.unsaved_stay')) !!},
             archive_drop: {!! json_encode(__('admin-modules.upload.page_drop')) !!},
             // Native select (.flute-sel)
             search: {!! json_encode(__('def.search') . '…') !!},
@@ -190,6 +195,7 @@
         data-flute-savebar-i18n
         data-message="{{ __('admin.savebar.unsaved') }}"
         data-fields="{{ __('admin.savebar.fields') }}"
+        data-fix="{{ __('admin.savebar.fix') }}"
         data-save="{{ __('def.save') }}"
         data-reset="{{ __('admin.savebar.reset') }}"></div>
     {{-- Chart kit: core first, types register into it, cards last. --}}

@@ -169,3 +169,9 @@
         }
     }
 }
+
+@container shell-main (max-width: 560px) {
+    .flute-ui-page .flute-ui-grid[data-flute-component='about-env'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

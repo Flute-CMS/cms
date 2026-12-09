@@ -20,6 +20,7 @@
 <div
     class="flute-tabs @if($side) flute-tabs--side @endif @if($search !== '') flute-tabs--pick @endif"
     data-flute-tabs
+    @if($component->getProp('remember') === false) data-flute-tabs-forget @endif
     @if($component->getId()) data-flute-component="{{ $component->getId() }}" @endif
 >
     <div class="flute-tabs__rail">
@@ -69,7 +70,7 @@
         @foreach($tabs as $i => $tab)
             <div
                 class="flute-tabs__panel @if($i !== 0) is-hidden @endif"
-                data-flute-tab-panel="{{ $i }}"
+                data-flute-tab-panel="{{ $tab->getProp('key') ?? $i }}"
                 id="{{ $uid }}-panel-{{ $i }}"
                 role="tabpanel"
                 aria-labelledby="{{ $uid }}-tab-{{ $i }}"

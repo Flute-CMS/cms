@@ -60,7 +60,12 @@ final class PlayerActionSurface implements AdminSurface
     /** What the opener passes: `data-surface-params` of a button or a menu item. */
     public static function params(QuickAction $action): string
     {
-        return (string) json_encode(['type' => 'modal', 'action' => $action->id]);
+        return (string) json_encode([
+            'type' => 'modal',
+            'action' => $action->id,
+            // Shown over the skeleton while the form loads.
+            'title' => __($action->label),
+        ]);
     }
 
     public function actions(PageContext $context): ActionRegistry

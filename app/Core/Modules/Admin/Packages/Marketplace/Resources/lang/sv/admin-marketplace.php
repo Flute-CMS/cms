@@ -70,6 +70,7 @@ return [
         'docs' => 'Läs dokumentationen',
         'requirements' => 'Krav',
         'needs_modules' => 'Nödvändiga moduler',
+        'conditions' => 'Vad som krävs för att det ska fungera',
         'works_with' => 'Fungerar bra med',
         'whats_new_since' => 'Nyheter: v:from → v:to',
         'on_site' => 'På din webbplats',

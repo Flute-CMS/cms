@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Diagnostics\Queries;
 
+use Flute\Admin\Packages\Diagnostics\Support\CrashTriage;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\CrashGroup;
 use Flute\Core\Database\Entities\CrashOccurrence;
@@ -61,18 +62,18 @@ final class CrashGroupsQuery
 
         foreach (CrashGroup::query()->fetchAll() as $group) {
             $lastSeenTs = $group->lastSeen->getTimestamp();
-            $location = $group->file !== null ? $group->file . ':' . (int) $group->line : '—';
+            $location = CrashTriage::location($group->file, $group->line, (string) $group->message) ?: '—';
 
             $rows[] = [
                 'id' => (string) $group->fingerprint,
                 'fingerprint' => (string) $group->fingerprint,
                 'exception' => self::shortClass((string) $group->exceptionClass),
                 // The install path repeats in every message and pushes the cause past the clip: show paths relative to the root.
-                'message' => self::clip(self::relative((string) $group->message), 160),
+                'message' => self::clip(CrashTriage::readable((string) $group->message), 160),
                 'location' => $location,
                 'locationShort' => self::shortLocation($location),
                 'count' => (int) $group->count,
-                'source' => (string) $group->source,
+                'source' => CrashTriage::sourceLabel((string) $group->source),
                 'resolved' => $group->resolvedAt !== null,
                 'lastSeen' => $group->lastSeen->format('Y-m-d H:i'),
                 'lastSeenAgo' => self::ago($lastSeenTs, $now),
@@ -87,10 +88,15 @@ final class CrashGroupsQuery
         return $this->rows = $rows;
     }
 
+    public function matches(string $search): bool
+    {
+        return trim($search) !== '' && $this->applySearch($this->collect(), $search) !== [];
+    }
+
     /**
      * Headline numbers for the list header.
      *
-     * @return array{groups: int, unresolved: int, occurrences: int, last24h: int, lastSeen: string}
+     * @return array{groups: int, unresolved: int, occurrences: int, last24h: int, lastSeen: string, lastSeenAgo: ?string}
      */
     public function summary(): array
     {
@@ -108,6 +114,7 @@ final class CrashGroupsQuery
             'occurrences' => (int) CrashOccurrence::query()->count(),
             'last24h' => count($last24h),
             'lastSeen' => $lastSeenTs === 0 ? '—' : date('d.m.Y H:i', $lastSeenTs),
+            'lastSeenAgo' => $lastSeenTs === 0 ? null : self::ago($lastSeenTs, $now),
         ];
     }
 
@@ -222,13 +229,6 @@ final class CrashGroupsQuery
         $parts = explode('\\', $class);
 
         return (string) end($parts);
-    }
-
-    private static function relative(string $message): string
-    {
-        $root = defined('BASE_PATH') ? realpath(BASE_PATH) : false;
-
-        return $root ? str_replace(rtrim($root, '/') . '/', '', $message) : $message;
     }
 
     private static function clip(string $value, int $max): string

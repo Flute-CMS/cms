@@ -59,6 +59,14 @@
 
     .flute-shell__wrap { --shell-wrap-pad-x: 12px; --shell-wrap-pad-y: 12px; }
     .flute-ui-page-header__actions > * { flex: 1 1 auto; }
+    // The docs link stays a quiet link on its own line, so the page's own actions share one row.
+    .flute-ui-page-header__actions > .flute-ui-page-header__docs { flex: 0 0 100%; order: 1; justify-content: flex-start; }
+    .flute-ui-page-header__actions > .flute-ui-button.flute-ui-page-header__docs { padding-inline-start: 0; }
+    // Docs and a lone «…» menu share one row instead of two half-empty ones.
+    .flute-ui-page-header__actions:not(:has(> :not(.flute-ui-page-header__docs, .flute-more))) {
+        > .flute-ui-page-header__docs { flex: 1 1 auto; order: 0; }
+        > .flute-more { flex: 0 0 auto; }
+    }
 }
 
 // Measured on the page column, not the viewport: the action strip goes icon-only and the site link

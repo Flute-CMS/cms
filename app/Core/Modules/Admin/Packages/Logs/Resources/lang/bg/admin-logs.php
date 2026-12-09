@@ -23,6 +23,8 @@ return [
         'no_logs' => 'No logs found',
         'no_logs_description' => 'Няма намерени записи в дневника за избраните филтри',
         'main' => 'Main',
+        'recent' => 'Активен',
+        'recent_hint' => 'Писано през последния час',
         'entries' => 'записа',
         'entries_loaded' => 'заредени записа',
         'context_data' => 'Контекстни данни',

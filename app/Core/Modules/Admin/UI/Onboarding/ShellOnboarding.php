@@ -111,7 +111,7 @@ final class ShellOnboarding
         // The home page and the dock of the same answer ask alike: the steps probe data once.
         $key = ( user()->getCurrentUser()->id ?? 0 ) . ':' . md5(serialize($seen));
         if (!array_key_exists($key, $this->setup)) {
-            $this->setup[$key] = $this->buildSetup($can);
+            $this->setup[$key] = $this->buildSetup($can, $seen);
         }
 
         return $this->setup[$key];
@@ -119,13 +119,17 @@ final class ShellOnboarding
 
     /**
      * @param callable(string):bool $can
+     * @param array<string, int> $seen
      * @return array{steps: list<array<string, mixed>>, done: int, total: int, percent: int, next: ?array<string, mixed>}|null
      */
-    private function buildSetup(callable $can): ?array
+    private function buildSetup(callable $can, array $seen): ?array
     {
         $steps = [];
         foreach ($this->checklist->evaluate($can) as $row) {
             $step = $row['step'];
+            if (isset($seen['setup.skip.' . $step->key])) {
+                continue;
+            }
             $surface = str_starts_with($step->href, 'surface:') ? substr($step->href, 8) : null;
             $steps[] = [
                 'key' => $step->key,

@@ -47,6 +47,8 @@
     $stats = (array) ($cfg['stats'] ?? []);
     $noteText = $cfg['note'] ?? $note;
     unset($cfg['stats'], $cfg['note'], $cfg['period'], $cfg['height']);
+    // The plot's accessible name; a chart without its own label is named by its card.
+    $cfg['label'] ??= $title ? (string) __($title) : null;
 
     $sep = app()->getLang() === 'en' ? ',' : ' ';
     $fmt = static fn ($v) => is_int($v) || (is_float($v) && floor($v) == $v)

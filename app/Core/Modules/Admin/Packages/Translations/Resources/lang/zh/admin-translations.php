@@ -60,6 +60,8 @@ return [
         'overridden' => '已编辑',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI 负责翻译。',
+        'offer_link' => '设置 Flute AI',
         'button' => '用 AI 翻译',
         'working' => '翻译中… :done/:total',
         'one' => '翻译',

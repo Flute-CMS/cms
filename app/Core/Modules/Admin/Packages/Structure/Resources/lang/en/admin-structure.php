@@ -22,7 +22,7 @@ return [
         ],
         'foot' => [
             'title' => 'Columns and links',
-            'hint' => 'The top level is the column heading, links go under it',
+            'hint' => 'First level: column headings. Second level: the links in them',
             'add' => 'Add column',
             'empty' => 'The footer has no columns yet',
             'empty_hint' => 'Add a column such as "Documents", then links to your rules and terms inside it.',
@@ -100,7 +100,7 @@ return [
 
     'preview' => [
         'title' => 'How it looks on the site',
-        'nav_note' => 'hover an item to see its dropdown',
+        'nav_note' => 'hover or tap an item to open its dropdown',
         'foot_note' => 'updates while you edit',
         'more' => 'More',
         'untitled' => 'Untitled',
@@ -113,12 +113,13 @@ return [
         'columns_help' => 'For blocks without a width of their own',
         'board' => 'Blocks',
         'hint' => 'Drag the blocks or move them with the arrows. A row is always full: blocks stretch into the free space.',
+        'narrow_note' => 'On a phone the blocks stack in one column. Widths only show on a wide screen.',
         'even' => 'Same width for all',
         'left' => 'Earlier',
         'right' => 'Later',
         'narrow' => 'Narrower',
         'wide' => 'Wider',
-        'auto' => 'Back to the grid width',
+        'auto' => 'Block width in the row. Click to go back to the grid width',
         'full' => 'Full row',
         'hide' => 'Hide or show',
         'hidden' => 'Hidden',

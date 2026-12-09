@@ -8,12 +8,12 @@
             </span>
             <div class="flute-shell__notif-main">
                 @if ($notification->url)
-                    <a class="flute-shell__notif-link" href="{{ url($notification->url) }}">{{ __($notification->title) }}</a>
+                    <a class="flute-shell__notif-link" href="{{ url($notification->url) }}">{{ $notification->text('title') }}</a>
                 @else
-                    <span class="flute-shell__notif-title">{{ __($notification->title) }}</span>
+                    <span class="flute-shell__notif-title">{{ $notification->text('title') }}</span>
                 @endif
                 @if (!empty($notification->content))
-                    <span class="flute-shell__notif-text">{{ mb_strimwidth(strip_tags((string) $notification->content), 0, 160, '…') }}</span>
+                    <span class="flute-shell__notif-text">{{ mb_strimwidth(strip_tags($notification->text('content')), 0, 160, '…') }}</span>
                 @endif
                 <span class="flute-shell__notif-ago">{{ carbon($notification->createdAt)->diffForHumans() }}</span>
             </div>

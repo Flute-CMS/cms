@@ -180,6 +180,13 @@ return [
         'previous' => '前期間',
         'compare' => '前期間と比較',
         'export' => 'CSVをダウンロード',
+        'csv' => [
+            'group' => 'セクション',
+            'chart' => 'チャート',
+            'series' => 'シリーズ',
+            'bucket' => '期間',
+            'value' => '値',
+        ],
         'empty_title' => 'グラフはまだありません',
         'empty_text' => 'アクセス権のあるセクションのグラフがここに表示されます。',
     ],

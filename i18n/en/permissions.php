@@ -34,8 +34,8 @@
     "moderation.notes" => "Moderation: read and write staff notes on players and queue records.",
     "admin.moderation" => "Moderation: decide content reports, forbid users to write and lift such restrictions.",
     "admin.moderation.view" => "Moderation: see content reports and write restrictions in force, without deciding.",
-    "admin.staff_kpi" => "Staff numbers: norms, recounting a period, decisions on rows.",
-    "admin.staff_kpi.view" => "Staff numbers: see everyone's numbers and the periods.",
+    "admin.staff_kpi" => "Staff KPI: norms, recounting a period, decisions on rows.",
+    "admin.staff_kpi.view" => "Staff KPI: see everyone's numbers and the periods.",
     "admin.payments.confirm" => "Payments: confirm and reject top-ups by bank transfer (receipts of players are visible).",
-    "admin.staff_kpi.payout" => "Staff numbers: close a period and pay the bonuses.",
+    "admin.staff_kpi.payout" => "Staff KPI: close a period and pay the bonuses.",
 ];

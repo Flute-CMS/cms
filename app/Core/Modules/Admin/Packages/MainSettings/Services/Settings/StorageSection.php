@@ -54,6 +54,7 @@ final class StorageSection extends SectionProvider
         $section = $this
             ->makeSection('sl.linear.folder-with-files', 95)
             ->navGroup(self::N . 'advanced')
+            ->docs(self::G . 'storage_s3', 'site/settings-advanced#storage')
             ->notice(static fn(): ?Component => (
                 trim((string) config('filesystems.disks.s3.bucket')) === ''
                     ? Component::make('hint', 'settings-storage-providers')->props([

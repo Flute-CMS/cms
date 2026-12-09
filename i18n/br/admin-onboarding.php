@@ -77,6 +77,7 @@ return [
         'hide' => 'Ocultar',
         'hide_confirm' => 'Ocultar "Começar" para todos os admins? Cada passo continua na sua própria seção.',
         'hidden' => '"Começar" está oculto.',
+        'skip_label' => 'Pular ":step"',
         'learn_more' => 'Saiba mais',
         'done_title' => 'Tudo pronto',
         'done_text' => 'Sua comunidade está pronta para os jogadores. O guia está sempre à mão.',

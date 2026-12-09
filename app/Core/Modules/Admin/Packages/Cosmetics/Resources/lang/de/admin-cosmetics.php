@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'Eigenes Paket aus einem .zip-Link',
+        'rights' => 'Der Seitenbetreiber ist für die Rechte an den Bildern in jedem Paket verantwortlich.',
         'submit' => 'Herunterladen & installieren',
         'fields' => [
             'type' => 'Inhalt',

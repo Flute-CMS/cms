@@ -464,8 +464,9 @@
     function rememberPage() {
         var path = global.location.pathname;
         if (path.indexOf('/admin') !== 0 || path.indexOf('/admin/ai') === 0) { return; }
-        var heading = doc.querySelector('#screen-container h1, .flute-shell h1');
-        var title = (heading && heading.textContent.trim()) || doc.title || '';
+        // The crumb names the page; a heading may be a greeting (the dashboard) rather than a name.
+        var named = doc.querySelector('[data-shell-crumb]') || doc.querySelector('#screen-container h1, .flute-shell h1');
+        var title = (named && (named.textContent || '').replace(/\s+/g, ' ').trim()) || doc.title || '';
         try {
             global.sessionStorage.setItem('flute.ai.from', JSON.stringify({
                 path: path + global.location.search,

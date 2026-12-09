@@ -85,7 +85,11 @@ final class AnnouncementListPage extends Page
         }
 
         $header = Component::make('page-header', 'announcements-header')
-            ->props(['title' => 'admin-announcements.title', 'description' => 'admin-announcements.description'])
+            ->props([
+                'title' => 'admin-announcements.title',
+                'description' => 'admin-announcements.description',
+                'docs' => 'site/announcements',
+            ])
             ->children(
                 $canWrite
                     ? [

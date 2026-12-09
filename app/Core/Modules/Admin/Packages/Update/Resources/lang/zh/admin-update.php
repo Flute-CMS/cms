@@ -11,7 +11,6 @@ return [
     'check_again' => '重新检查',
     'checked_ago' => '检查于 :ago',
     'never_checked' => '尚未检查',
-
     'cms_update' => '引擎更新',
     'module_update' => '模块更新',
     'theme_update' => '主题更新',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => '仅限经过测试的版本。',
     'channel_early_hint' => '稳定版之前的早期构建，适用于测试站点。',
+    'channel_early_confirm' => '切换到抢先体验？站点将提供稳定版发布之前的构建，这些构建可能存在错误。正式运行的站点更适合使用稳定版。',
     'active_channel' => '更新通道',
     'update_started' => '更新已开始',
     'update_in_progress' => '已有更新正在进行，请等待其完成。',
     'updates_blocked_badge' => '续订更新',
     'updates_blocked_hint' => '更新期限已结束。产品仍可正常使用，获取新版本需要续订。',
-
     'hero_clear' => '已是最新版本',
     'update_action' => '更新',
     'update_to' => '更新到 :version',
@@ -45,12 +44,10 @@ return [
     'row_updating' => '正在更新…',
     'whats_new' => ':version 的新内容',
     'no_changelog' => '此版本未发布更新日志。',
-
     'kind' => [
         'module' => '模块',
         'theme' => '主题',
     ],
-
     'hero' => [
         'available' => '有可用的引擎更新',
         'released' => '发布于 :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => '替换文件和更新数据库期间，站点处于维护模式。',
         'note_stay' => '更新完成前请勿关闭此页面。',
     ],
-
     'core' => [
         'checks' => '服务器检查',
         'docker' => '请在服务器上运行：',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => '已无法取消：站点文件正在被替换。请等待更新完成。',
         'restore_gone' => '无法恢复版本 :version：其文件已被删除。',
     ],
-
     'download' => [
         'start' => '下载 Flute :version',
         'progress' => '已下载 :done / :total MB',
@@ -82,7 +77,6 @@ return [
         'interrupted' => '无法将软件包写入磁盘，或连接已中断。',
         'bad_package' => '软件包未通过签名验证，请重新下载。',
     ],
-
     'preflight' => [
         'dir_not_writable' => '没有 :path 的写入权限。',
         'parent_not_writable' => '没有文件夹 :path 的写入权限。',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => '更新包已损坏或无法读取。',
         'preflight_failed' => '更新前无法检查服务器。详情请查看错误日志。',
     ],
-
     'runner' => [
         'title_update' => '正在安装 Flute :version',
         'title_restore' => '正在恢复 Flute :version',
@@ -151,19 +144,16 @@ return [
             'finish' => '收尾',
         ],
     ],
-
     'checking' => [
         'title' => '正在检查更新…',
         'text' => '正在询问 Flute 更新服务器',
     ],
-
     'error' => [
         'title' => '无法检查更新',
         'cause' => 'Flute 更新服务器没有响应：:error',
         'safe' => '你的站点及其数据未受影响，这只是一次检查。',
         'retry' => '重试',
     ],
-
     'nokey' => [
         'title' => '更新需要 Flute 密钥',
         'text' => '密钥将此站点与 Flute 平台关联。没有密钥，Flute 无法获知新版本，站点将停留在 :version。',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => '一键安装，附带备份、实时步骤和历史记录',
         'unlock_market' => '从应用市场购买和安装扩展',
     ],
-
     'facts' => [
         'title' => '版本',
         'checked' => '上次检查',
     ],
-
     'rollback' => [
         'title' => '回到上一个版本',
         'how' => '每次更新前都会创建备份。可以在“备份”中恢复上一个版本。',
@@ -188,7 +176,6 @@ return [
         'confirm' => '恢复 Flute :version？站点将短暂进入维护模式。',
         'restore_hint' => '更新后会保留早期版本的文件。数据库不会回滚。',
     ],
-
     'history' => [
         'title' => '更新历史',
         'all' => '完整日志',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => '已恢复',
         'restore_failed' => '恢复失败',
     ],
-
     'notes' => [
         'back' => '更新',
         'open' => '新内容',

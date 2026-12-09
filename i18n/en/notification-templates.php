@@ -18,8 +18,9 @@ return [
     ],
 
     'welcome' => [
+        'label' => 'Welcome after sign-up',
         'title' => 'Welcome, {name}!',
-        'content' => 'Thank you for registering. Welcome!',
+        'content' => 'Thanks for signing up. In your profile you can set an avatar and link a game account.',
     ],
 
     'new_device_login' => [
@@ -48,6 +49,7 @@ return [
     ],
 
     'payment_refunded' => [
+        'label' => 'Invoice refund',
         'title' => 'Refund of invoice {transaction_id}',
         'content' => 'Payment {transaction_id} was refunded ({amount}). What it credited was taken off your balance.',
     ],
@@ -74,11 +76,13 @@ return [
     ],
 
     'grant_expiring' => [
+        'label' => 'A purchase is about to expire',
         'title' => 'Expiring soon: {item}',
         'content' => '«{item}» is active until {date}. Renew it to keep access.',
     ],
 
     'grant_expired' => [
+        'label' => 'A purchase has expired',
         'title' => 'Expired: {item}',
         'content' => '«{item}» expired on {date} and has been removed from your account.',
     ],

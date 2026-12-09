@@ -19,9 +19,13 @@
     /** @type {HTMLElement|null} */
     var bar = null;
     /** @type {HTMLElement|null} */
+    var statusText = null;
+    /** @type {HTMLElement|null} */
     var countBtn = null;
     /** @type {HTMLButtonElement|null} */
     var saveBtn = null;
+    /** @type {HTMLButtonElement|null} */
+    var resetBtn = null;
     /** @type {number|undefined} */
     var busyTimer;
 
@@ -73,8 +77,19 @@
         );
     }
 
-    function dirtyForms() {
+    function editedForms() {
         return allDirty().filter(function (form) { return !inOverlay(form); });
+    }
+
+    /** Edited page forms, plus a page form for a new record: its Save must be reachable before the first keystroke. */
+    function dirtyForms() {
+        var forms = editedForms();
+        Array.prototype.forEach.call(doc.querySelectorAll('[data-flute-form][data-creating]'), function (/** @type {HTMLFormElement} */ form) {
+            if (form.isConnected && !inOverlay(form) && forms.indexOf(form) === -1) {
+                forms.push(form);
+            }
+        });
+        return forms;
     }
 
     function openOverlay() {
@@ -126,6 +141,19 @@
         submit(forms);
     }
 
+    /** The save came back with field errors: the strip says how many, the fields themselves are already marked. @param {number} n */
+    function flagInvalid(n) {
+        var text = bar && bar.querySelector('.flute-savebar__text');
+        if (!bar || !text) {
+            return;
+        }
+        bar.classList.toggle('is-invalid', n > 0);
+        /** @type {HTMLElement} */ (text).hidden = n === 0 && editedForms().length === 0;
+        text.textContent = n > 0
+            ? i18n('fix', 'Fix') + ' ' + plural(n, i18n('fields', 'field|fields'))
+            : i18n('message', 'Unsaved changes');
+    }
+
     function unbusy() {
         global.clearTimeout(busyTimer);
         if (saveBtn) {
@@ -134,7 +162,7 @@
     }
 
     function reset() {
-        dirtyForms().forEach(function (form) {
+        editedForms().forEach(function (form) {
             // Native reset first, so the rendered values come back instantly…
             form.reset();
             form.querySelectorAll('select').forEach(function (select) {
@@ -172,7 +200,8 @@
 
         var status = el('p', 'flute-savebar__status');
         status.setAttribute('aria-live', 'polite');
-        status.appendChild(el('span', 'flute-savebar__text', i18n('message', 'Unsaved changes')));
+        statusText = el('span', 'flute-savebar__text', i18n('message', 'Unsaved changes'));
+        status.appendChild(statusText);
         countBtn = el('button', 'flute-savebar__count');
         /** @type {HTMLButtonElement} */ (countBtn).type = 'button';
         countBtn.addEventListener('click', function () {
@@ -190,13 +219,15 @@
 
         // .flute-ui-page scopes the kit button styles (ui/_core.scss).
         var actions = el('div', 'flute-savebar__actions flute-ui-page');
-        var resetBtn = el('button', 'flute-ui-button flute-ui-button--ghost flute-ui-button--small', i18n('reset', 'Reset'));
+        resetBtn = el('button', 'flute-ui-button flute-ui-button--ghost flute-ui-button--small', i18n('reset', 'Reset'));
         resetBtn.type = 'button';
         resetBtn.setAttribute('data-tooltip', 'Esc');
         resetBtn.setAttribute('aria-keyshortcuts', 'Escape');
         resetBtn.addEventListener('click', reset);
 
-        saveBtn = el('button', 'flute-ui-button flute-ui-button--primary flute-ui-button--small', i18n('save', 'Save'));
+        saveBtn = el('button', 'flute-ui-button flute-ui-button--primary flute-ui-button--small');
+        // In an element, not a bare text node: the busy spinner hides the button's children.
+        saveBtn.appendChild(el('span', 'flute-ui-button__label', i18n('save', 'Save')));
         saveBtn.type = 'button';
         saveBtn.setAttribute('data-tooltip', isMac ? '⌘S' : 'Ctrl+S');
         saveBtn.setAttribute('aria-keyshortcuts', isMac ? 'Meta+S' : 'Control+S');
@@ -228,7 +259,8 @@
         var footers = doc.querySelectorAll('.flute-admin-overlay__footer');
         Array.prototype.forEach.call(footers, function (footer) {
             var overlay = footer.closest('#flute-admin-overlay');
-            var dirty = !!overlay && allDirty().some(function (form) { return overlay.contains(form); });
+            // A new record has nothing saved to lose yet: the note would only mark every first keystroke.
+            var dirty = !!overlay && allDirty().some(function (form) { return overlay.contains(form) && !form.hasAttribute('data-creating'); });
             var note = footer.querySelector(':scope > .flute-savebar-note');
             if (dirty && !note) {
                 note = el('span', 'flute-savebar-note', i18n('message', 'Unsaved changes'));
@@ -245,7 +277,16 @@
         syncOverlays();
         if (forms.length > 0) {
             var node = ensureBar();
-            var n = changedFields(forms).length;
+            // Fields of a row added since load are not edits the admin made one by one: they are not counted.
+            var n = changedFields(forms).filter(function (f) { return f.getAttribute('data-changed') !== 'added'; }).length;
+            var edited = editedForms().length > 0;
+            if (resetBtn) {
+                resetBtn.hidden = !edited;
+            }
+            // A new record's Save shows before any edit: there is nothing unsaved to announce yet.
+            if (statusText) {
+                statusText.hidden = !edited && !node.classList.contains('is-invalid');
+            }
             if (countBtn) {
                 countBtn.hidden = n === 0;
                 countBtn.textContent = n > 0 ? plural(n, i18n('fields', 'field|fields')) : '';
@@ -352,7 +393,15 @@
             unbusy();
             sync();
         });
-        doc.body.addEventListener('flute:form.errors', unbusy);
+        doc.body.addEventListener('flute:form.errors', function (evt) {
+            unbusy();
+            var detail = /** @type {CustomEvent} */ (evt).detail;
+            var errors = (detail && detail.errors) || {};
+            if (!openOverlay()) {
+                flagInvalid(Object.keys(errors).filter(function (key) { return key !== '_form'; }).length);
+            }
+        });
+        doc.addEventListener('input', function () { flagInvalid(0); });
         // Fragment reloads (reset, post-save refresh) replace the form node —
         // re-baseline the fresh element and recompute bar visibility.
         doc.body.addEventListener('flute:admin.component.reloaded', function () {

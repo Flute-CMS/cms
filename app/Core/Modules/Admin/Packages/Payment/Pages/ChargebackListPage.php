@@ -47,7 +47,8 @@ final class ChargebackListPage extends Page
             Component::make('page-header', 'reversals-header')->props([
                 'title' => 'admin-payment.sales.title',
                 'description' => 'admin-payment.sales.description',
-                'icon' => 'sl.linear.bill',
+                'icon' => 'sl.linear.bill-list',
+                'docs' => 'start/payments#invoices',
             ]),
             HubTabs::sales(),
         ];

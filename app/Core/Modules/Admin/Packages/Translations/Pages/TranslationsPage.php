@@ -47,7 +47,7 @@ class TranslationsPage extends Page
         $header = Component::make('page-header', 'translations-header')->props([
             'title' => 'admin-translations.title',
             'description' => 'admin-translations.description.' . static::SCOPE,
-            'icon' => 'sl.linear.global',
+            'docs' => 'site/translations',
         ]);
 
         $locales = TranslationRows::locales(static::SCOPE);

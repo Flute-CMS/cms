@@ -4,6 +4,12 @@
         text-align: center;
     }
 
+    .alert-dialog__icon {
+        width: auto;
+        height: auto;
+        background: none;
+    }
+
     .alert-dialog__footer .button {
         min-height: 38px;
         font-weight: var(--weight-medium);

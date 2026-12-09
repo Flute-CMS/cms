@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Nombre de usuario o correo',
     'password' => 'Contraseña',
     'password_confirmation' => 'Confirmar contraseña',
+    'password_hint' => 'Mínimo :min caracteres.',
+    'password_mismatch' => 'Las contraseñas no coinciden.',
+    'login_rule' => 'Un usuario solo puede contener letras, dígitos, puntos, guiones y guiones bajos.',
     'name' => 'Nombre',
     'email' => 'Correo electrónico',
     'user_login' => 'Nombre de usuario',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Introduce tu nombre',
     'remember_me' => 'Recuérdame',
     'forgot_password' => '¿Olvidaste tu contraseña?',
+    'forgot_password_contact' => 'El restablecimiento de contraseña por correo está desactivado en este sitio. Contacta al equipo del sitio y te ayudarán a recuperar el acceso.',
     'session_expired' => 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
     'logout_success' => 'Has cerrado sesión',
     'duplicate_email' => 'Ya existe una cuenta con este correo electrónico',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Quizás más tarde',
     ],
     'too_many_requests' => 'Demasiadas solicitudes. Inténtalo de nuevo más tarde.',
+    'too_many_requests_wait' => 'Demasiados intentos de inicio de sesión. Inténtalo de nuevo :when.',
     'register_success' => '¡Registro completado!',
     'login_to_access' => 'Inicia sesión para acceder a esta página.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'El código es obligatorio.',
         'no_factor' => 'Esta acción requiere contraseña o 2FA. Establece una contraseña o activa el 2FA en tu perfil.',
         'too_many_attempts' => 'Demasiados intentos. Inténtalo de nuevo más tarde.',
+        'cancelled' => 'Cancelado: esta acción requiere confirmación.',
     ],
     'oauth' => [
         'consent' => [

@@ -36,7 +36,9 @@ final class AvatarFrameFormBuilder
         $values = $isStyle ? NickStyleFormBuilder::values($style) : [];
         $customLook = ( $values['look'] ?? '' ) === NickStyleLook::CUSTOM;
 
-        $fields = [Input::make('name', __('admin-avatar-frames.fields.name.label'))->type('text')->required()];
+        $name = Input::make('name', __('admin-avatar-frames.fields.name.label'))->type('text')->required();
+        $isFrame = $kind === CosmeticKind::Frame || $kind === CosmeticKind::ProfileFrame;
+        $fields = [$isFrame ? $name->placeholder(__('admin-avatar-frames.fields.name.placeholder')) : $name];
 
         if ($isStyle) {
             array_unshift($fields, Component::make('raw', 'nick-style-ai')->props([

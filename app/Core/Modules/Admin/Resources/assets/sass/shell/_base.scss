@@ -21,6 +21,24 @@
 $text-fields: "input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit'], [type='reset']), textarea";
 .flute-shell :focus-visible:not(:where(#{$text-fields})) { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
 :where(.flute-shell) :where(#{$text-fields}):focus-visible { outline: 1px solid var(--ui-color-focus-ring); outline-offset: 0; }
+.flute-skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1000;
+    padding: 8px 12px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-color-surface-raised);
+    color: var(--ui-color-text);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+
+    &:focus-visible {
+        transform: none;
+        outline: 2px solid var(--ui-color-focus-ring);
+    }
+}
 .flute-shell__spring { flex: 1; }
 
 .flute-shell__body { flex: 1; display: flex; min-height: 0; }

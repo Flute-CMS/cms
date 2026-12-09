@@ -184,6 +184,23 @@
         };
     }
 
+    /** @param {string} url @returns {Promise<string|null>} */
+    async function inline(url) {
+        try {
+            const res = await fetch(url, { cache: 'force-cache' });
+            if (!res.ok) return null;
+            const blob = await res.blob();
+            return await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(blob);
+            });
+        } catch (e) {
+            return null;
+        }
+    }
+
     async function capture() {
         if (!captureWorthy()) return;
 
@@ -211,16 +228,26 @@
             const canvasH = Math.round((h * WIDTH) / w);
             const bg = getComputedStyle(document.body).backgroundColor;
 
-            // The library inlines a picture by its src; one drawn from srcset would be fetched again at full size.
+            // The library fetches a picture once per <img>, so a list repeating one emblem fires dozens of identical
+            // requests at once. Each address is read once here and handed over inline; a picture drawn from srcset
+            // is read at the size shown.
             /** @type {Array<[HTMLImageElement, string]>} */
             const shown = [];
-            Array.from(node.getElementsByTagName('img')).forEach((img) => {
+            /** @type {Map<string, Promise<string|null>>} */
+            const inlined = new Map();
+            const imgs = Array.from(node.getElementsByTagName('img')).filter((img) => {
                 const src = img.getAttribute('src');
-                if (img.srcset && src !== null && img.currentSrc && img.currentSrc !== img.src) {
-                    shown.push([img, src]);
-                    img.setAttribute('src', img.currentSrc);
-                }
+                return src !== null && img.currentSrc !== '' && !foreignImage(img) && !/^(data|blob):/i.test(img.currentSrc)
+                    && img.getBoundingClientRect().top < rect.top + h;
             });
+            imgs.forEach((img) => {
+                if (!inlined.has(img.currentSrc)) inlined.set(img.currentSrc, inline(img.currentSrc));
+            });
+            await Promise.all(imgs.map(async (img) => {
+                const data = await inlined.get(img.currentSrc);
+                shown.push([img, /** @type {string} */ (img.getAttribute('src'))]);
+                img.setAttribute('src', data || IMG_PLACEHOLDER);
+            }));
 
             const dataUrl = await lib.toJpeg(node, {
                 quality: 0.72,

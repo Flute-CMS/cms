@@ -100,15 +100,17 @@
             }
         } else {
             var message = trigger.getAttribute('data-copied-message') || '';
-            if (!navigator.clipboard) {
-                return;
-            }
-            navigator.clipboard.writeText(trigger.getAttribute('data-copy-toast') || '').then(function () {
+            var text = trigger.getAttribute('data-copy-toast') || '';
+            // The shared helper falls back to a selection copy where the Clipboard API is refused.
+            var copied = typeof copyToClipboard === 'function'
+                ? copyToClipboard(text)
+                : navigator.clipboard ? navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+            copied.then(function (ok) {
                 var notyf = /** @type {any} */ (window).notyf;
-                if (message && notyf) {
+                if (ok && message && notyf) {
                     notyf.success(message);
                 }
-            }, function () {});
+            });
         }
     });
 

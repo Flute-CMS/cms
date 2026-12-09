@@ -57,7 +57,7 @@ final class TeamPage extends Page
         if ($ctx->can('admin.system')) {
             $buttons[] = Component::make('button', 'staff-kpi-settings')->props([
                 'label' => 'staff_kpi.admin.list.settings',
-                'href' => SettingsPlacement::urlOf('staff_kpi'),
+                'href' => SettingsPlacement::urlOfFrom('staff_kpi', StaffKpiNav::LIST),
                 'icon' => 'sl.linear.settings',
                 'variant' => 'secondary',
             ]);
@@ -67,12 +67,18 @@ final class TeamPage extends Page
 
         return Schema::make([
             Component::make('page-header', 'staff-kpi-team-header')
-                ->props(['title' => 'staff_kpi.admin.nav', 'description' => self::T . 'description'])
+                ->props([
+                    'title' => 'staff_kpi.admin.nav',
+                    'description' => self::T . 'description',
+                    'icon' => 'sl.linear.chart-square',
+                    'docs' => 'users/staff-kpi',
+                ])
                 ->children($buttons),
             StaffKpiNav::tabs(),
             Component::make('stack', self::BODY)
                 ->props(['gap' => 'lg'])
                 ->children([
+                    // Until the first norm is on, the starter norms lead and the period waits under them.
                     ...(
                         $started
                             ? []
@@ -177,7 +183,9 @@ final class TeamPage extends Page
             'weekly' => !\Flute\Core\Moderation\Kpi\Settings::monthly(),
             'templates' => $manage ? NormSurface::templates() : [],
             'surface' => NormSurface::ID,
-            'settingsUrl' => user()->can('admin.system') ? SettingsPlacement::urlOf('staff_kpi') : null,
+            'settingsUrl' => user()->can('admin.system')
+                ? SettingsPlacement::urlOfFrom('staff_kpi', StaffKpiNav::LIST)
+                : null,
         ];
     }
 }

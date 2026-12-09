@@ -77,6 +77,7 @@ return [
         'hide' => 'Yashirish',
         'hide_confirm' => '«Boshlash»ni barcha adminlar uchun yashirilsinmi? Har bir qadam o‘z bo‘limida qoladi.',
         'hidden' => '«Boshlash» yashirildi.',
+        'skip_label' => '":step" o\'tkazib yuborish',
         'learn_more' => 'Batafsil',
         'done_title' => 'Hammasi tayyor',
         'done_text' => 'Jamoangiz o‘yinchilar uchun tayyor. Qo‘llanma doim qo‘l ostida.',

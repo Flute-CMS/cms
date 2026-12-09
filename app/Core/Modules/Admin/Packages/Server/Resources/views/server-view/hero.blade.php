@@ -36,11 +36,6 @@
         data-live-interval="15000"
     @endif
 >
-    <a class="sv-hero__back" href="{{ url('/admin/servers') }}">
-        <x-icon path="sl.linear.arrow-left" />
-        <span>{{ __('admin-server.view.back') }}</span>
-    </a>
-
     <div class="sv-hero__main">
         <span class="sv-hero__tile" aria-hidden="true">
             <x-icon path="sl.linear.gamepad" />
@@ -79,7 +74,7 @@
 
         <div class="sv-hero__actions">
             @if($connectUrl)
-                <a class="flute-ui-button flute-ui-button--secondary flute-ui-button--small" href="{{ $connectUrl }}">
+                <a class="flute-ui-button flute-ui-button--secondary flute-ui-button--small sv-hero__connect" href="{{ $connectUrl }}">
                     <x-icon path="sl.linear.play" />
                     <span>{{ __('admin-server.page.connect') }}</span>
                 </a>
@@ -134,10 +129,13 @@
                     <dd><span class="sv-live__value sv-live__value--text" data-metric="map">{{ $online && $map !== '' ? $map : '—' }}</span></dd>
                 </div>
             @endif
-            <div class="sv-live__cell">
-                <dt>{{ __('admin-server.view.uptime_label') }}</dt>
-                <dd><span class="sv-live__value" data-metric="uptime">{{ $online ? $fmtUptime($uptime) : '—' }}</span></dd>
-            </div>
+            {{-- Only a panel or GameLink reports uptime; without one the tile would stay a dash. --}}
+            @if($online && $uptime > 0)
+                <div class="sv-live__cell">
+                    <dt>{{ __('admin-server.view.uptime_label') }}</dt>
+                    <dd><span class="sv-live__value" data-metric="uptime">{{ $fmtUptime($uptime) }}</span></dd>
+                </div>
+            @endif
             @if($hasTps)
                 <div class="sv-live__cell">
                     <dt>TPS</dt>

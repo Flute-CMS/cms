@@ -84,6 +84,14 @@ return [
                 'title' => 'Název a logo',
                 'desc' => 'Dejte webu název své komunity a nahrajte logo.',
             ],
+            'brand_logo' => [
+                'title' => 'Logo',
+                'desc' => 'Název je nastaven. Nahrajte vlastní logo.',
+            ],
+            'brand_name' => [
+                'title' => 'Název webu',
+                'desc' => 'Logo je na místě. Přidejte název své komunity.',
+            ],
             'key' => [
                 'title' => 'Připojte svůj klíč Flute',
                 'desc' => 'Aktualizace, marketplace a Flute AI klíč potřebují.',

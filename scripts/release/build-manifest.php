@@ -66,6 +66,7 @@ try {
             $skipped =
                 $tracked !== null && !isset($tracked[$path])
                 || str_starts_with($path, 'public/assets/icons/sprite-')
+                || str_starts_with($path, 'public/assets/sprites/')
                 || !OwnedPaths::isOwned($path);
             if ($onlyTracked && $skipped) {
                 continue;

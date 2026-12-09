@@ -11,6 +11,7 @@ return [
         'enabled' => 'Activée',
         'platforms' => 'Fonctionne sur',
         'greeting' => 'Sur l\'accueil',
+        'greeting_hint' => 'Un bouton sous le message d\'accueil du bot et une ligne en haut de l\'aide',
     ],
     'platforms' => [
         'both' => 'Les deux',

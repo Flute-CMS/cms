@@ -18,7 +18,7 @@ return [
     ],
 
     'sources' => [
-        'audit' => 'Действия админов',
+        'audit' => 'Админка',
     ],
 
     'columns' => [
@@ -55,7 +55,7 @@ return [
         'unbanned' => 'Разблокировка',
         'logged_in' => 'Вход',
         'logged_out' => 'Выход',
-        'confirmed' => 'Подтвердил пароль',
+        'confirmed' => 'Подтверждение пароля',
         'denied' => 'Отказ в доступе',
         'failed' => 'Ошибка',
         'selected' => 'Выбор',
@@ -74,7 +74,7 @@ return [
         'revoked' => 'Отзыв доступа',
         'requested' => 'Запрос',
         'state' => 'Состояние экрана',
-        'op' => 'Операция на экране',
+        'op' => 'Действие в разделе',
         'submitted' => 'Отправка на проверку',
         'approved' => 'Одобрение',
         'rejected' => 'Отклонение',
@@ -85,10 +85,18 @@ return [
         'paid' => 'Оплата',
         'replied' => 'Ответ',
         'resolved' => 'Решение',
-        'claimed' => 'Взято в работу',
+        'claimed' => 'Взятие в работу',
         'acted' => 'Действие',
-        'decided' => 'Решение принято',
+        'decided' => 'Принятие решения',
         'viewed' => 'Просмотр',
+        'closed' => 'Закрытие',
+        'expired' => 'Истечение срока',
+        'drawn' => 'Розыгрыш',
+        'pinned' => 'Закрепление',
+        'rotated' => 'Перевыпуск',
+        'hidden' => 'Скрытие',
+        'rechecked' => 'Повторная проверка',
+        'channel_switched' => 'Смена канала обновлений',
     ],
 
     'entities' => [
@@ -147,6 +155,10 @@ return [
     ],
 
     'fields' => [
+        'status' => 'Статус',
+        'id' => 'ID записи',
+        'text' => 'Текст',
+        'published' => 'Опубликовано',
         'frame_themes' => 'Шапка и подвал в темах',
         'prize_removed' => 'Убран приз',
         'prize' => 'Приз',
@@ -176,6 +188,10 @@ return [
         'port' => 'Порт',
         'value' => 'Значение',
         'permissions' => 'Права',
+        'permissions_added' => 'Выданы права',
+        'permissions_removed' => 'Сняты права',
+        'permissions_before' => 'Права до изменения',
+        'name_before' => 'Прежнее название',
         'priority' => 'Приоритет',
         'route' => 'Адрес страницы',
         'score' => 'Счёт',
@@ -185,12 +201,25 @@ return [
         'scope' => 'Область',
         'created' => 'Создано',
         'changed' => 'Изменено',
+        'section' => 'Раздел',
         'deleted' => 'Удалено',
         'skipped' => 'Пропущено',
         'done' => 'Выполнено',
     ],
 
+    'values' => [
+        'pending' => 'на проверке',
+        'approved' => 'одобрено',
+        'rejected' => 'отклонено',
+        'published' => 'опубликовано',
+        'draft' => 'черновик',
+        'active' => 'активно',
+        'closed' => 'закрыто',
+        'open' => 'открыто',
+    ],
+
     'detail' => [
+        'technical' => 'Технические подробности',
         'facts' => 'Запись журнала',
         'payload' => 'Данные',
         'event' => 'Событие',
@@ -202,13 +231,15 @@ return [
         'field' => 'Поле',
         'value' => 'Значение',
         'no_payload' => 'Дополнительных данных нет.',
+        'touched' => 'Что затронуто',
         'unavailable' => 'Детали недоступны',
         'unavailable_text' => 'Эта запись пришла из источника, который не хранит подробности.',
+        'more_permissions' => ':list и ещё :count',
     ],
 
     'filters' => [
         'actor' => 'Кто',
-        'all_actors' => 'Все админы',
+        'all_actors' => 'Все',
         'section' => 'Раздел',
         'all_sections' => 'Все разделы',
         'period' => 'Период',

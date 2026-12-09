@@ -17,6 +17,7 @@ return [
         'url' => 'リンク',
     ],
     'welcome' => [
+        'label' => 'サインアップ後のウェルカム',
         'title' => 'ようこそ、{name}さん！',
         'content' => 'ご登録ありがとうございます。ようこそ！',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => '残高に{amount}がチャージされました。現在の残高: {balance}。',
     ],
     'payment_refunded' => [
+        'label' => '請求書の返金',
         'title' => '請求書{transaction_id}の返金',
         'content' => '支払い{transaction_id}が返金されました（{amount}）。付与された分は残高から差し引かれました。',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'メールアドレスが確認されました。すべての機能が利用可能になりました。',
     ],
     'grant_expiring' => [
+        'label' => '購入がまもなく期限切れになります',
         'title' => 'まもなく期限切れ: {item}',
         'content' => '「{item}」は{date}まで有効です。アクセスを維持するには更新してください。',
     ],
     'grant_expired' => [
+        'label' => '購入の有効期限が切れました',
         'title' => '期限切れ: {item}',
         'content' => '「{item}」は{date}に期限切れとなり、アカウントから削除されました。',
     ],

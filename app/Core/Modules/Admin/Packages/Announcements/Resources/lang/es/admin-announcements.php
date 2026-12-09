@@ -7,6 +7,8 @@ return [
     'back' => 'Anuncios',
     'untitled' => 'Sin título',
     'buttons' => [
+        'publish' => 'Publicar',
+        'save_draft' => 'Guardar borrador',
         'add' => 'Crear anuncio',
         'edit' => 'Editar',
         'duplicate' => 'Duplicar',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Añade al menos una página.',
     ],
     'messages' => [
+        'created_live' => 'Anuncio publicado, los jugadores ya pueden verlo',
+        'created_draft' => 'Borrador guardado, no se muestra en el sitio',
         'saved' => 'Anuncio guardado',
         'created' => 'Anuncio creado',
         'duplicated' => 'Copia creada como borrador',

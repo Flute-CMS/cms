@@ -65,6 +65,7 @@ final class TelegramSetupPage extends Page
             Component::make('wizard', 'telegram-setup')
                 ->props([
                     'title' => self::T . 'title',
+                    'docs' => 'integrations/bots#telegram',
                     'tabs' => HubTabs::bots($ctx)?->getProp('tabs') ?? [],
                     'exitUrl' => (string) url('/admin/main-settings#notifications'),
                     'current' => $step,

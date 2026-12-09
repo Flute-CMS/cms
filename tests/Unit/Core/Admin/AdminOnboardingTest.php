@@ -180,6 +180,9 @@ final class AdminOnboardingTest extends FluteTestCase
         self::assertFalse(OnboardingState::isKnown('hint.', $registry));
         self::assertFalse(OnboardingState::isKnown('hint.Server Panel', $registry));
         self::assertNull(OnboardingState::hintKey(str_repeat('a', 49)));
+        self::assertSame('setup.skip.example.plugin', OnboardingState::skipKey('example.plugin'));
+        self::assertNull(OnboardingState::skipKey('../x'));
+        self::assertNull(OnboardingState::skipKey(''));
     }
 
     public function test_setup_progress_counts_done_and_picks_the_first_open_step(): void

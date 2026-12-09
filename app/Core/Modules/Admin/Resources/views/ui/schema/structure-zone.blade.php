@@ -23,6 +23,10 @@
     <header class="stree__head flute-settings-group__title">
         <h2 class="stree__title">{{ __($t . 'title') }}</h2>
         <p class="stree__hint">{{ __($t . 'hint') }}</p>
+        <button type="button" class="flute-ui-button flute-ui-button--ghost flute-ui-button--small stree__head-add" data-structure-add>
+            <x-icon path="sl.linear.add-circle" />
+            <span class="flute-ui-button__label">{{ __($t . 'add') }}</span>
+        </button>
     </header>
 
     <div class="stree__list">
@@ -39,7 +43,7 @@
             <x-icon path="sl.linear.add-circle" />
             <span class="flute-ui-button__label">{{ __($t . 'add') }}</span>
         </button>
-        <span class="stree__tip">{{ __('admin-structure.tip') }}</span>
+        <span class="stree__tip" data-structure-tip @if($items === []) hidden @endif>{{ __('admin-structure.tip') }}</span>
     </div>
 
     @if($template)

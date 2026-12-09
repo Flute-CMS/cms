@@ -65,6 +65,7 @@ final class PlayerListPage extends Page
                 'period' => '30d',
                 'hint' => $signups !== null ? 'admin-players.overview.new_signups' : null,
                 'hintParams' => ['signups' => ChartSources::total($signups ?? []) ?? 0],
+                'tip' => 'admin-players.overview.new_tip',
                 'href' => $filtered('period', '30d'),
             ],
             [
@@ -108,9 +109,19 @@ final class PlayerListPage extends Page
         $data = $query->paginate($state);
         $counts = $query->counts();
 
-        $tabs = [['value' => '', 'label' => 'admin-players.directory.tabs.all', 'count' => $counts['all']]];
+        // The counts are of the whole list: beside a search or a filter they would contradict the rows shown.
+        $narrowed = $state->hasSearch() || array_filter(array_diff_key($state->filters(), ['segment' => true])) !== [];
+        $tabs = [[
+            'value' => '',
+            'label' => 'admin-players.directory.tabs.all',
+            'count' => $narrowed ? null : $counts['all'],
+        ]];
         foreach (PlayerListQuery::TABS as $tab) {
-            $tabs[] = ['value' => $tab, 'label' => 'admin-players.directory.tabs.' . $tab, 'count' => $counts[$tab]];
+            $tabs[] = [
+                'value' => $tab,
+                'label' => 'admin-players.directory.tabs.' . $tab,
+                'count' => $narrowed ? null : $counts[$tab],
+            ];
         }
 
         $table = Table::make('players-table')
@@ -129,9 +140,13 @@ final class PlayerListPage extends Page
                 'title' => 'admin-players.directory.title',
                 'description' => 'admin-players.directory.description',
                 'icon' => 'sl.linear.users-group-rounded',
+                'docs' => 'users/players',
             ]),
             ...(
-                OnboardingState::hintOpen('players-no-link') && $ctx->can('admin.servers') && LinkSetup::missing()
+                OnboardingState::hintOpen('players-no-link')
+                && $ctx->can('admin.servers')
+                && $counts['game'] === 0
+                && LinkSetup::missing()
                     ? [Component::make('hint', 'players-no-link')
                         ->props([
                             'key' => 'players-no-link',

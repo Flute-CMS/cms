@@ -47,7 +47,7 @@ final class PromoCodeResource extends AbstractEntityResource
     {
         return [
             FieldSpec::int('id')->describe('Promo code id'),
-            FieldSpec::string('code')->writable()->rules('required|string'),
+            FieldSpec::string('code')->writable()->rules('required|string|regex:/^[A-Za-z0-9_-]+$/'),
             FieldSpec::int('max_usages')->writable()->rules('nullable|integer'),
             FieldSpec::int('max_uses_per_user')->writable()->rules('nullable|integer'),
             FieldSpec::string('type')->writable()->rules('required|string'),

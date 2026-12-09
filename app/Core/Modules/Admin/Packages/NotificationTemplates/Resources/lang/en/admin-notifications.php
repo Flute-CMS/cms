@@ -9,7 +9,7 @@ return [
     ],
 
     'broadcast' => [
-        'title' => 'Notification Broadcast',
+        'title' => 'Notification broadcast',
         'description' => 'Send notifications to users',
         'send_action' => 'Send broadcast',
         'target' => 'Recipients',
@@ -38,20 +38,20 @@ return [
     ],
 
     'title' => [
-        'list' => 'Notification Templates',
+        'list' => 'Notification templates',
         'description' => 'What the site tells players and where each message is delivered',
-        'edit' => 'Edit Template',
+        'edit' => 'Edit template',
         'edit_description' => 'Configure notification content and settings',
     ],
 
     'fields' => [
-        'key' => 'Template Key',
+        'key' => 'Template key',
         'module' => 'Sent by',
         'title' => 'Title',
         'content' => 'Content',
         'icon' => 'Icon',
         'layout' => 'Layout',
-        'channels' => 'Delivery Channels',
+        'channels' => 'Delivery channels',
         'priority' => 'Priority',
         'enabled' => 'Status',
         'status' => 'Status',
@@ -88,14 +88,14 @@ return [
     ],
 
     'blocks' => [
-        'content' => 'Basic Information',
+        'content' => 'Basic information',
         'settings' => 'Settings',
         'appearance' => 'Appearance',
-        'channels' => 'Delivery Channels',
+        'channels' => 'Delivery channels',
         'channels_description' => 'Select which channels will be used to send this notification',
-        'variables' => 'Available Variables',
+        'variables' => 'Available variables',
         'variables_description' => 'These variables can be used in title and content',
-        'buttons' => 'Action Buttons',
+        'buttons' => 'Action buttons',
         'buttons_description' => 'Add buttons for quick actions in the notification',
     ],
 
@@ -112,7 +112,9 @@ return [
         'saved' => 'Notification preferences saved',
         'no_channels' => 'No delivery channel is available: configure SMTP to receive email.',
         'personal_scope' => 'These preferences apply to your account only. Every admin keeps their own.',
-        'email_unavailable' => 'The email channel is hidden until SMTP is configured in the mail settings.',
+        'channel_off' => 'Off for the whole site. Turn it on in the channel settings:',
+        'channel_not_set_up' => 'Set the channel up for the site first',
+        'email_unavailable' => 'Mail is not set up, so the Mail channel is hidden.',
         'telegram_unlinked' => 'Your Telegram isn\'t linked, so notifications won\'t reach it.',
         'groups' => [
             'channels' => 'Delivery channels',
@@ -138,7 +140,7 @@ return [
         'inapp' => 'On the site',
         'email' => 'Email',
         'telegram' => 'Telegram',
-        'push' => 'Push Notifications',
+        'push' => 'Push notifications',
     ],
 
     'channels_status' => [
@@ -158,15 +160,15 @@ return [
     'components' => [
         'text' => 'Text',
         'header' => 'Header',
-        'actions' => 'Action Buttons',
-        'progress' => 'Progress Bar',
+        'actions' => 'Action buttons',
+        'progress' => 'Progress bar',
         'rewards' => 'Rewards',
-        'countdown' => 'Countdown Timer',
+        'countdown' => 'Countdown timer',
         'code' => 'Code/Promo',
         'image' => 'Image',
-        'user' => 'User Card',
+        'user' => 'User card',
         'divider' => 'Divider',
-        'callout' => 'Callout Block',
+        'callout' => 'Callout block',
         'stats' => 'Statistics',
     ],
 
@@ -187,11 +189,11 @@ return [
     'actions' => [
         'navigate' => 'Navigate to URL',
         'api' => 'API Request',
-        'modal' => 'Open Modal',
+        'modal' => 'Open modal',
         'copy' => 'Copy to Clipboard',
         'download' => 'Download',
         'dismiss' => 'Dismiss',
-        'external' => 'External Link',
+        'external' => 'External link',
     ],
 
     'preview' => [
@@ -212,8 +214,8 @@ return [
     ],
 
     'bulk' => [
-        'enable' => 'Enable Selected',
-        'disable' => 'Disable Selected',
+        'enable' => 'Enable selected',
+        'disable' => 'Disable selected',
     ],
 
     'confirms' => [
@@ -238,7 +240,7 @@ return [
     ],
 
     'metrics' => [
-        'total_templates' => 'Total Templates',
+        'total_templates' => 'Total templates',
         'active_templates' => 'Active',
         'customized' => 'Customized',
         'modules' => 'Modules',
@@ -246,8 +248,8 @@ return [
     ],
 
     'alerts' => [
-        'email_off' => 'Email delivery is unavailable',
-        'email_off_text' => 'Templates may list the email channel, but nothing leaves the site until SMTP is configured.',
+        'email_off' => 'Mail is not set up',
+        'email_off_text' => 'Templates with the Mail channel send nothing until a mail service is connected.',
         'mail_settings' => 'Mail settings',
     ],
 
@@ -261,7 +263,7 @@ return [
     'edit' => [
         'back' => 'All templates',
         'reset' => 'Reset to default',
-        'subtitle' => 'Sent by :module · :key',
+        'subtitle' => 'Source: :module',
     ],
 
     'buttons' => [

@@ -191,6 +191,8 @@ if (!function_exists('flute_register_fatal_handler')) {
             $error = error_get_last();
 
             if ($error === null) {
+                flute_set_aside_unread_module();
+
                 return;
             }
 
@@ -314,6 +316,23 @@ if (!function_exists('flute_register_fatal_handler')) {
             @file_put_contents($marker, json_encode(['damaged' => true] + $built), LOCK_EX);
             // What is known of the packages is kept until the directory's mtime changes.
             @touch(dirname($m[1]));
+        }
+    }
+
+    /**
+     * A byte before `<?php` (an editor's BOM) makes the Loader pass an encoded file by: its own stub then exits with
+     * "is corrupted" and no PHP error, so only the last included file tells which module it was.
+     */
+    function flute_set_aside_unread_module(): void
+    {
+        $files = get_included_files();
+        $last = str_replace('\\', '/', (string) end($files));
+        if (!str_contains($last, '/app/Modules/')) {
+            return;
+        }
+        $head = (string) @file_get_contents($last, false, null, 0, 1024);
+        if (!str_starts_with($head, '<?php') && str_contains($head, "extension_loaded('ionCube Loader')")) {
+            flute_set_aside_damaged_module('encoded file ' . $last);
         }
     }
 

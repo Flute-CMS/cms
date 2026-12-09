@@ -287,7 +287,7 @@ final class DeliveryAdvisor
             ),
             $mode === DeliveryPolicy::HINTS_LINK => self::item('hints_link', self::OK),
             $env->server === ServerEnvironment::FRANKENPHP => self::item('hints_need_http2', self::NOTICE),
-            default => self::item('hints_unavailable', self::OK),
+            default => self::item('hints_unavailable', self::NOTICE),
         };
     }
 

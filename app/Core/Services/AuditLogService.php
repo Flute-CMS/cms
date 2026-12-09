@@ -114,7 +114,10 @@ class AuditLogService
         }
 
         try {
-            return request()->ip();
+            $ip = request()->ip();
+
+            // The request's stand-in for "no client address" (a console run, a queue job) is not an address.
+            return $ip === '0.0.0.0' ? null : $ip;
         } catch (Throwable) {
             return null;
         }

@@ -219,6 +219,10 @@
         border: 1px solid var(--separator);
         border-radius: 12px;
         background: var(--surface);
+
+        &[hidden] {
+            display: none;
+        }
     }
 
     &__value {

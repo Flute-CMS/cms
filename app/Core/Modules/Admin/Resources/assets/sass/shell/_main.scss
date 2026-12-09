@@ -76,3 +76,20 @@
     --aura-deep: oklch(from var(--ui-color-accent) .9 .07 calc(h - 14));
     --aura-opacity: 1;
 }
+
+.flute-shell__skip {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1000;
+    padding: 8px 14px;
+    border-radius: var(--fui-radius-md);
+    background: var(--ui-color-surface);
+    color: var(--ui-color-text);
+    font-weight: 500;
+    text-decoration: none;
+    translate: 0 calc(-100% - 16px);
+
+    &:focus-visible { translate: none; outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+}
+.flute-shell__main:focus { outline: none; }

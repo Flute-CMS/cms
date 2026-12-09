@@ -94,4 +94,9 @@ abstract class AbstractConfigResource implements ResourceInterface
     {
         return $this->namespace() . '.' . $name;
     }
+
+    public function label(): string
+    {
+        return $this->title();
+    }
 }

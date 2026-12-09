@@ -58,6 +58,17 @@ final class ProductShellActiveItemTest extends FluteTestCase
         self::assertSame('/admin/modules', ProductShell::activeHref($nav, '/admin/themes'));
     }
 
+    public function test_a_row_leading_to_the_screen_wins_over_one_listing_it(): void
+    {
+        $groups = [
+            ['items' => [['href' => '/admin', 'also' => ['/admin/analytics']]]],
+            ['items' => [['href' => '/admin/analytics', 'also' => ['/admin/analytics/behavior']]]],
+        ];
+
+        self::assertSame('/admin/analytics', ProductShell::activeHref($groups, '/admin/analytics'));
+        self::assertSame('/admin', ProductShell::activeHref([$groups[0]], '/admin/analytics'));
+    }
+
     public function test_home_never_prefix_matches(): void
     {
         self::assertNull(ProductShell::activeHref(self::GROUPS, '/admin/unknown'));

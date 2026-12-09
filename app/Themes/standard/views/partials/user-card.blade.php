@@ -3,7 +3,7 @@
     $primaryRole = $user->getPrimaryRole();
     $roleColor = $primaryRole?->color ?? '#8e8e8e';
     $profileTheme = $user->getProfileTheme();
-    $nameVariants = $profileTheme['name'] ?? $user->getProfileColorVariants() ?? \Flute\Core\Services\ProfileColorService::variants($roleColor);
+    $nameVariants = $profileTheme['name'] ?? $user->getProfileColorVariants() ?? ($primaryRole?->color ? \Flute\Core\Services\ProfileColorService::variants($roleColor) : null);
     $nameVars = $nameVariants ? '--dc-name-dark:' . $nameVariants['dark'] . ';--dc-name-light:' . $nameVariants['light'] : '';
     $themeStyle = $user->getProfileThemeStyle();
     $socialNetworks = $user->socialNetworks;
@@ -44,7 +44,7 @@
 
     <div class="dc-card__body">
         <div class="dc-card__name-row">
-            <h4 class="dc-card__name" data-user-name="{{ $user->id }}" style="--dc-role:{{ $roleColor }};{{ $nameVars }}"><x-user-name :user="$user" :color="false" /></h4>
+            <h4 class="dc-card__name" data-user-name="{{ $user->id }}" style="--dc-role:{{ $primaryRole?->color ? $roleColor : 'var(--text)' }};{{ $nameVars }}"><x-user-name :user="$user" :color="false" /></h4>
         </div>
         <div class="dc-card__nick">
             <span>{{ '@' . $user->getUrl() }}</span>

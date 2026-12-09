@@ -19,9 +19,6 @@ final class LiveRefresh
 
     public const MARK = 'data-lx-live="';
 
-    // Skips a poll nobody would see, and one that would reset what the visitor is using.
-    private const WHEN = "!document.hidden&&this.getBoundingClientRect().top<innerHeight&&this.getBoundingClientRect().bottom>0&&!this.matches(':hover,:focus-within')&&!this.querySelector('[aria-expanded=true]')";
-
     /** @param list<array{html: string}> $children */
     public static function attributes(string $inner, array $children, SectionContext $ctx, string $id): string
     {
@@ -44,9 +41,8 @@ final class LiveRefresh
             . $id
             . '" hx-trigger="every '
             . $m[1]
-            . ' ['
-            . self::WHEN
-            . ']" hx-target="this" hx-swap="outerHTML" hx-select="[data-fs-id=\''
+            // Skips a poll nobody would see, and one that would reset what the visitor is using (flute-bridge.js).
+            . '" data-poll-awake="view idle" hx-target="this" hx-swap="outerHTML" hx-select="[data-fs-id=\''
             . $id
             . '\']" hx-push-url="false"'
             // Links and forms inside the block keep their own requests: inheriting the poll's select would swap in nothing.

@@ -165,17 +165,6 @@
     }
 }
 
-.studio-island__count {
-    min-width: var(--ui-space-4);
-    padding-inline: var(--ui-space-1);
-    border-radius: 999px;
-    background: var(--studio-island-fill-hover);
-    font-size: var(--ui-font-size-xs);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--ui-space-4);
-    text-align: center;
-}
-
 .studio-island .studio-foreign__chip {
     border-color: transparent;
     background: var(--studio-island-fill-hover);

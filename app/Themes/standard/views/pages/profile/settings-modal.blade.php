@@ -19,7 +19,7 @@
         <nav class="user-settings__nav" aria-label="{{ __('def.settings') }}">
             @foreach ($navGroups as $group => $items)
                 <div class="user-settings__group">
-                    @if ($navGroups->count() > 1)
+                    @if ($navGroups->count() > 1 && $items->count() > 1)
                         <h3 class="user-settings__group-title">{{ __('profile.edit.shell.groups.' . $group) }}</h3>
                     @endif
                     <ul>

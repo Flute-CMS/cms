@@ -11,7 +11,6 @@ return [
     'check_again' => 'Sprawdź ponownie',
     'checked_ago' => 'Sprawdzono :ago',
     'never_checked' => 'Jeszcze nie sprawdzano',
-
     'cms_update' => 'Aktualizacja silnika',
     'module_update' => 'Aktualizacja modułu',
     'theme_update' => 'Aktualizacja motywu',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => 'Tylko przetestowane wydania.',
     'channel_early_hint' => 'Wczesne kompilacje przed wydaniem stabilnym, dla stron testowych.',
+    'channel_early_confirm' => 'Przełączyć na wczesny dostęp? Strona będzie otrzymywać kompilacje przed stabilnym wydaniem, a mogą one zawierać błędy. Działająca strona powinna raczej pozostać na wersji Stabilnej.',
     'active_channel' => 'Kanał aktualizacji',
     'update_started' => 'Aktualizacja rozpoczęta',
     'update_in_progress' => 'Aktualizacja już trwa. Poczekaj, aż się zakończy.',
     'updates_blocked_badge' => 'Odnów aktualizacje',
     'updates_blocked_hint' => 'Okres aktualizacji się skończył. Produkt nadal działa, ale nowe wersje wymagają odnowienia.',
-
     'hero_clear' => 'Masz najnowszą wersję',
     'update_action' => 'Zaktualizuj',
     'update_to' => 'Zaktualizuj do :version',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'Aktualizowanie…',
     'whats_new' => 'Co nowego w :version',
     'no_changelog' => 'Dla tego wydania nie opublikowano listy zmian.',
-
     'kind' => [
         'module' => 'Moduł',
         'theme' => 'Motyw',
     ],
-
     'hero' => [
         'available' => 'Dostępna aktualizacja silnika',
         'released' => 'Wydano :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'Podczas wymiany plików i aktualizacji bazy danych strona jest w trybie konserwacji.',
         'note_stay' => 'Nie zamykaj tej strony, dopóki aktualizacja się nie zakończy.',
     ],
-
     'core' => [
         'checks' => 'Sprawdzenie serwera',
         'docker' => 'Uruchom na serwerze:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Na anulowanie jest za późno: pliki strony są właśnie zastępowane. Poczekaj na koniec aktualizacji.',
         'restore_gone' => 'Nie można przywrócić wersji :version: jej pliki zostały już usunięte.',
     ],
-
     'download' => [
         'start' => 'Pobierz Flute :version',
         'progress' => 'Pobrano :done z :total MB',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'nie udało się zapisać pakietu na dysku lub połączenie zostało przerwane.',
         'bad_package' => 'pakiet nie przeszedł weryfikacji podpisu, pobierz go ponownie.',
     ],
-
     'preflight' => [
         'dir_not_writable' => 'Brak uprawnień do zapisu w :path.',
         'parent_not_writable' => 'Brak uprawnień do zapisu w folderze :path.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'Pakiet aktualizacji jest uszkodzony lub nie da się go odczytać.',
         'preflight_failed' => 'Nie udało się sprawdzić serwera przed aktualizacją. Szczegóły są w dzienniku błędów.',
     ],
-
     'runner' => [
         'title_update' => 'Instalowanie Flute :version',
         'title_restore' => 'Przywracanie Flute :version',
@@ -151,19 +144,16 @@ return [
             'finish' => 'Kończenie',
         ],
     ],
-
     'checking' => [
         'title' => 'Sprawdzanie aktualizacji…',
         'text' => 'Zapytanie do serwera aktualizacji Flute',
     ],
-
     'error' => [
         'title' => 'Nie udało się sprawdzić aktualizacji',
         'cause' => 'Serwer aktualizacji Flute nie odpowiedział: :error',
         'safe' => 'Strona i jej dane są nienaruszone. To było tylko sprawdzenie.',
         'retry' => 'Ponów',
     ],
-
     'nokey' => [
         'title' => 'Aktualizacje wymagają klucza Flute',
         'text' => 'Klucz łączy tę stronę z platformą Flute. Bez niego Flute nie dowiaduje się o nowych wydaniach, a strona zostaje na wersji :version.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Instalacja jednym kliknięciem z kopią zapasową, krokami na żywo i historią',
         'unlock_market' => 'Kupowanie i instalowanie rozszerzeń z marketplace',
     ],
-
     'facts' => [
         'title' => 'Wersja',
         'checked' => 'Ostatnie sprawdzenie',
     ],
-
     'rollback' => [
         'title' => 'Powrót do poprzedniej wersji',
         'how' => 'Przed każdą aktualizacją tworzona jest kopia zapasowa. Poprzednią wersję możesz przywrócić w sekcji „Kopie zapasowe”.',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Przywrócić Flute :version? Strona na krótko przejdzie w tryb konserwacji.',
         'restore_hint' => 'Pliki wcześniejszych wersji są zachowywane po aktualizacji. Baza danych nie jest cofana.',
     ],
-
     'history' => [
         'title' => 'Historia aktualizacji',
         'all' => 'Pełny dziennik',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Przywrócono',
         'restore_failed' => 'Nie udało się przywrócić',
     ],
-
     'notes' => [
         'back' => 'Aktualizacje',
         'open' => 'Co nowego',

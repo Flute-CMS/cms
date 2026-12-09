@@ -84,6 +84,14 @@ return [
                 'title' => 'Name & Logo',
                 'desc' => 'Gib der Website den Namen deiner Community und lade ein Logo hoch.',
             ],
+            'brand_logo' => [
+                'title' => 'Logo',
+                'desc' => 'Der Name ist festgelegt. Lade dein eigenes Logo hoch.',
+            ],
+            'brand_name' => [
+                'title' => 'Website-Name',
+                'desc' => 'Das Logo ist vorhanden. Füge den Namen deiner Community hinzu.',
+            ],
             'key' => [
                 'title' => 'Flute-Schlüssel verbinden',
                 'desc' => 'Updates, der Marketplace und Flute AI benötigen den Schlüssel.',

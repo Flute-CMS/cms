@@ -79,6 +79,7 @@ class SectionsSeedHomeCommand extends Command
 
     private function starter(): array
     {
+        $serverBlock = StarterSite::serverBlocks()[0];
         $doc = [
             'version' => 1,
             'meta' => ['title' => 'Главная', 'slug' => 'home', 'seo' => ['description' => '']],
@@ -88,17 +89,17 @@ class SectionsSeedHomeCommand extends Command
                     'type' => 'hero',
                     'settings' => [
                         'title' => 'Играй вместе с сообществом',
-                        'subtitle' => 'Серверы, турниры и живое общение в одном месте. Заходи, следи за онлайном и собирай команду.',
+                        'subtitle' => 'Серверы, ивенты и живое общение в одном месте. Заходи, следи за онлайном и собирай команду.',
                         'cta_label' => 'Присоединиться',
-                        'cta_url' => '/',
+                        'cta_url' => '/register',
                     ],
                 ],
                 [
                     'id' => 'home_servers',
-                    'type' => StarterSite::serverBlocks()[0],
+                    'type' => $serverBlock,
                     'settings' => [
                         'title' => 'Наши серверы',
-                        'subtitle' => 'Онлайн обновляется в реальном времени — выбирай, где сейчас веселее.',
+                        'subtitle' => 'Онлайн обновляется сам. Выбирай, где сейчас веселее.',
                         'limit' => '6',
                     ],
                 ],
@@ -122,7 +123,7 @@ class SectionsSeedHomeCommand extends Command
                             ],
                             [
                                 'icon' => 'sl.linear.cup-star',
-                                'title' => 'Турниры и ивенты',
+                                'title' => 'Ивенты и розыгрыши',
                                 'text' => 'Регулярные события с призами для каждого уровня игры.',
                             ],
                         ],
@@ -137,7 +138,9 @@ class SectionsSeedHomeCommand extends Command
                         'items' => [
                             [
                                 'question' => 'Как начать играть?',
-                                'answer' => 'Выбери сервер из списка выше, скопируй адрес и подключись из игры.',
+                                'answer' => $serverBlock !== ''
+                                    ? 'Выбери сервер из списка выше, скопируй адрес и подключись из игры.'
+                                    : 'Скопируй адрес сервера и подключись к нему из игры.',
                             ],
                             [
                                 'question' => 'Нужна ли регистрация?',
@@ -153,11 +156,13 @@ class SectionsSeedHomeCommand extends Command
                 [
                     'id' => 'home_cta',
                     'type' => 'cta-banner',
+                    // A call to sign up means nothing to someone already signed in.
+                    'visibility' => ['auth' => 'guest'],
                     'settings' => [
                         'title' => 'Готов присоединиться?',
                         'subtitle' => 'Создай аккаунт за минуту и забирай стартовый бонус.',
                         'cta_label' => 'Создать аккаунт',
-                        'cta_url' => '/',
+                        'cta_url' => '/register',
                         'accent' => '0',
                     ],
                 ],

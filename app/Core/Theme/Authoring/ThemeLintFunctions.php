@@ -26,6 +26,8 @@ final class ThemeLintFunctions
         'filled',
         'blank',
         'markdown',
+        'format_amount',
+        'format_bytes',
         'csrf_token',
         'csrf_field',
         'user',

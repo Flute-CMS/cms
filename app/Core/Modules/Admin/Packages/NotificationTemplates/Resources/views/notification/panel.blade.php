@@ -12,6 +12,7 @@
             'title' => $title,
             'content' => $content,
             'icon' => $icon,
+            'labels' => array_column($variables, 'description', 'name'),
             'buttons' => array_values(array_filter($buttons, static fn(array $b): bool => ($b['label'] ?? '') !== '')),
         ])
     </section>

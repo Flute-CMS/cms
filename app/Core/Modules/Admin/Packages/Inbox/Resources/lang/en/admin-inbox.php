@@ -2,13 +2,14 @@
 
 return [
     'title' => 'Reports & requests',
-    'description' => 'Everything waiting for a moderator: reports, requests, applications and content on review',
+    'description' => 'Everything waiting for a moderator: reports, requests, applications and content on review. A record opens on the moderation desk.',
+    'open_desk' => 'Moderation desk',
     'columns' => [
         'item' => 'Item',
-        'author' => 'From',
+        'author' => 'Sent by',
         'state' => 'State',
         'age' => 'When',
-        'claim' => 'Worked by',
+        'claim' => 'Working on it now',
     ],
     'claim' => [
         'free' => 'Unclaimed',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Mine',
     ],
     'urgent' => 'Urgent',
+    'waiting' => 'Waiting',
     'empty' => [
         'items' => 'Nothing here, all caught up.',
         'no_sources_title' => 'No queues yet',

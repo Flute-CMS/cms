@@ -2032,7 +2032,12 @@ body #screen-container.flute-ui-page:has(.flute-aip) {
         line-height: 16px;
     }
 
-    > .flute-aip__input::placeholder { color: color-mix(in srgb, var(--ui-color-text) 32%, transparent); }
+    > .flute-aip__input::placeholder { color: var(--ui-color-text-muted); }
+
+    :is(.flute-aip__round, .flute-aip__auto, .flute-shell__ai-mic):disabled {
+        opacity: .4;
+        pointer-events: none;
+    }
     > .flute-aip__next {
         grid-area: input;
         display: flex;

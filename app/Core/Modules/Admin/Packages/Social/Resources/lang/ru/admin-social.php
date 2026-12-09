@@ -42,9 +42,9 @@ return [
         ],
         'redirect_uri' => [
             'alert' => 'Скопируйте оба URL и добавьте их в настройки приложения на стороне провайдера (поле "Redirect URI", "Callback URL" или "Authorized redirect URIs"). Без этого авторизация работать не будет!',
-            'auth' => 'Callback URL для авторизации',
+            'auth' => 'Адрес возврата для входа (Callback URL)',
             'auth_help' => 'Укажите этот URL в настройках приложения провайдера как Redirect URI / Callback URL. Используется при входе и регистрации этим способом.',
-            'bind' => 'Callback URL для привязки',
+            'bind' => 'Адрес возврата для привязки (Callback URL)',
             'bind_help' => 'Этот URL тоже нужно добавить в список разрешённых Redirect URI. Используется при привязке соц.сети к уже существующему аккаунту из профиля.',
         ],
         'driver' => [
@@ -52,10 +52,10 @@ return [
             'placeholder' => 'Выберите…',
         ],
         'client_id' => [
-            'label' => 'Client ID',
+            'label' => 'ID приложения (Client ID)',
         ],
         'client_secret' => [
-            'label' => 'Client Secret',
+            'label' => 'Секретный ключ (Client Secret)',
         ],
         'enabled' => [
             'label' => 'Включено',
@@ -186,7 +186,11 @@ return [
         'connect' => 'Подключить',
         'turn_on' => 'Включить',
         'turn_off' => 'Выключить',
+        'turn_on_named' => 'Включить вход через :name',
+        'turn_off_named' => 'Выключить вход через :name',
         'settings' => 'Настройки',
+        'get_key' => 'Где взять ключ',
+        'console' => 'Консоль провайдера',
         'state' => [
             'connected' => 'Подключён',
             'off' => 'Выключен',
@@ -279,11 +283,11 @@ return [
                 '4' => 'Скопируйте Client ID и Primary Client Secret и вставьте их ниже.',
             ],
             'google' => [
-                '1' => 'В Google Cloud Console откройте Google Auth Platform. В новом проекте нажмите Get started, укажите название приложения и почту поддержки, в Audience выберите External и добавьте контактную почту.',
-                '2' => 'Откройте Clients → Create client и выберите Web application.',
-                '3' => 'Добавьте обе ссылки ниже в Authorized redirect URIs и нажмите Create. Google применяет изменения за время от 5 минут до нескольких часов.',
-                '4' => 'Сразу скопируйте Client ID и Client secret и вставьте их ниже. Полный секрет Google показывает только один раз.',
-                '5' => 'Для входа нужны только имя, почта и профиль. Проверка Google для них не требуется, и войти может любой аккаунт Google, даже пока в Audience стоит Testing.',
+                '1' => 'В Google Cloud Console откройте Google Auth Platform и пройдите Get started, тип External.',
+                '2' => 'В Clients создайте клиента типа Web application.',
+                '3' => 'Добавьте обе ссылки ниже в Authorized redirect URIs.',
+                '4' => 'Вставьте Client ID и Client secret ниже. Секрет Google показывает один раз.',
+                '5' => 'Проверка Google не нужна: войти сможет любой аккаунт.',
             ],
             'apple' => [
                 '1' => 'Нужна платная подписка Apple Developer Program. В Certificates, Identifiers & Profiles → Identifiers зарегистрируйте App ID с включённым Sign in with Apple, затем Services ID.',
@@ -347,10 +351,8 @@ return [
             ],
             'discord' => [
                 '1' => 'Откройте Discord Developer Portal и создайте приложение.',
-                '2' => 'OAuth2 → Redirects: добавьте оба адреса ниже.',
-                '3' => 'Скопируйте Client ID и Client secret и вставьте их ниже.',
-                '4' => 'Добавляйте бота на сервер только кнопкой «Добавить бота на сервер» в разделе «Подключение Discord-бота». Ссылка из портала, которая ведёт на адреса ниже, ломает вход с ошибкой invalid_scope.',
-                '5' => 'На странице Bot выключите «Requires OAuth2 Code Grant», иначе бот не добавится с ошибкой «Integration requires code grant».',
+                '2' => 'В разделе OAuth2 → Redirects добавьте оба адреса возврата из полей ниже.',
+                '3' => 'Скопируйте ID приложения (Client ID) и секретный ключ (Client Secret) и вставьте их ниже.',
             ],
             'minecraft' => [
                 '1' => 'Откройте Microsoft Entra → App registrations и создайте приложение. Supported account types: «Personal accounts only».',

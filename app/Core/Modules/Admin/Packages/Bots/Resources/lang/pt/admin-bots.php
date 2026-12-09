@@ -11,6 +11,7 @@ return [
         'enabled' => 'Ativo',
         'platforms' => 'Funciona em',
         'greeting' => 'Na saudação',
+        'greeting_hint' => 'Um botão sob a saudação do bot e uma linha no topo da ajuda',
     ],
     'platforms' => [
         'both' => 'Ambos',

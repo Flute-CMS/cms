@@ -102,6 +102,7 @@ class NotificationService
      * Synchronous insert for a normalized id list, called per chunk by BatchNotificationJob; must never re-enter the queue decision.
      *
      * @param array<int,mixed> $userIds
+     * @param array<string, mixed>|null $extra
      */
     public function insertTextNotificationsForUserIds(
         array $userIds,
@@ -109,6 +110,7 @@ class NotificationService
         string $content,
         ?string $icon = null,
         ?string $url = null,
+        ?array $extra = null,
     ): int {
         $userIds = $this->normalizeUserIds($userIds);
         if (empty($userIds)) {
@@ -130,6 +132,7 @@ class NotificationService
             $icon,
             $url,
             $createdAt,
+            $extra,
             &$inserted,
         ): void {
             foreach ($userIds as $userId) {
@@ -142,7 +145,7 @@ class NotificationService
                         'title' => $title,
                         'content' => $content,
                         'type' => 'text',
-                        'extra_data' => null,
+                        'extra_data' => $extra ? json_encode($extra, JSON_UNESCAPED_UNICODE) : null,
                         'viewed' => false,
                         'created_at' => $createdAt,
                         'updated_at' => null,

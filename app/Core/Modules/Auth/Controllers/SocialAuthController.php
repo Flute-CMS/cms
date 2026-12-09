@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Modules\Auth\Controllers;
 
+use Cycle\Database\Exception\StatementException\ConstrainException;
 use Flute\Core\Exceptions\ConsentRequiredException;
 use Flute\Core\Exceptions\NeedRegistrationException;
 use Flute\Core\Exceptions\SocialBindException;
@@ -111,6 +112,11 @@ class SocialAuthController extends BaseController
             // Past a cancel, whatever the provider layer throws is the site's setup: missing app keys, a refused
             // request, a provider the server cannot reach.
             logs()->warning($e->getMessage());
+
+            return $this->socialError(SocialService::refusalMessage($e), $request);
+        } catch (ConstrainException $e) {
+            // The account could not be saved: the site's data is at fault, not the visitor.
+            logs()->error($e);
 
             return $this->socialError(SocialService::refusalMessage($e), $request);
         } catch (Throwable $e) {

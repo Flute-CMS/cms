@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderation',
+    'links_label' => 'Links',
+    'back_to_admin' => 'Back to admin',
+    'help' => 'Help',
     'urgent' => 'Urgent',
     'more' => 'More',
     'waiting' => 'Waiting for a decision: :count',
@@ -56,11 +59,12 @@ return [
         'late' => 'Overdue by :time',
         'left' => ':time left to decide',
         'short' => ':time overdue',
-        'was' => 'Was due :when',
+        'was' => 'Had to be decided by :when',
     ],
     'age' => [
         'days' => ':d d',
         'hours' => ':h h',
+        'now' => 'just now',
     ],
     'tools' => [
         'any' => 'All',
@@ -130,12 +134,12 @@ return [
         'label' => 'Queues and lists',
         'queue' => 'Queue',
         'servers' => 'Servers',
-        'online' => 'Online now',
+        'online' => 'On the servers now',
         'activity' => 'My actions',
         'idle' => 'Empty queues: :count',
     ],
     'author' => [
-        'no_player' => 'Site account with no player',
+        'no_player' => 'Site only, never played',
     ],
     'player' => [
         'title' => 'Find a player',
@@ -162,7 +166,7 @@ return [
         'copied' => 'Copied',
         'now' => 'Now',
         'now_on' => 'Now on :server',
-        'offline' => 'Not on a server',
+        'offline' => 'Not in game now',
         'played' => 'Play time',
         'first_seen' => 'First joined',
         'last_seen' => 'Last joined',
@@ -217,7 +221,7 @@ return [
     'activity' => [
         'title' => 'My actions',
         'empty_title' => 'Nothing yet',
-        'empty_text' => 'What you issued and lifted will be listed here.',
+        'empty_text' => 'What you do in this section will show up here.',
     ],
     'claim' => [
         'nobody' => 'Nobody is working this record',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Also show the records colleagues are working',
         'empty_title' => 'Nothing in your work',
         'empty_text' => 'Open a record in a queue and press "Take it", and colleagues will see someone is already on it.',
+        'to_queue' => 'Open the queue',
     ],
     'team' => [
         'view' => 'Whole team',

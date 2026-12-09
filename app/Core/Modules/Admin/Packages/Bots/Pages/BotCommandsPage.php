@@ -52,14 +52,22 @@ final class BotCommandsPage extends Page
 
         return Schema::make([
             Component::make('page-header', 'bots-header')
-                ->props(['title' => 'admin-bots.title', 'description' => 'admin-bots.description'])
-                ->children([
-                    Component::make('button', 'bots-sync')->props([
-                        'label' => 'admin-bots.sync.button',
-                        'variant' => 'primary',
-                        'action' => 'syncBotMenus',
-                    ]),
-                ]),
+                ->props([
+                    'title' => 'admin-bots.title',
+                    'description' => 'admin-bots.description',
+                    'docs' => 'integrations/bots#commands',
+                ])
+                ->children(
+                    self::noBot()
+                        ? []
+                        : [
+                            Component::make('button', 'bots-sync')->props([
+                                'label' => 'admin-bots.sync.button',
+                                'variant' => 'secondary',
+                                'action' => 'syncBotMenus',
+                            ]),
+                        ],
+                ),
             ...( HubTabs::bots($ctx) !== null ? [HubTabs::bots($ctx)] : [] ),
             Component::make('stack', self::MENU)->children(self::menuState($ctx)),
             self::table($rows, $state),
@@ -76,11 +84,12 @@ final class BotCommandsPage extends Page
                 Column::make('enabled', __('admin-bots.columns.enabled'))->view('admin::ui.cells.toggle', [
                     'action' => 'toggleBotCommand',
                     'lockedKey' => 'locked',
+                    'lockedLabel' => 'admin-bots.help_locked',
                 ]),
                 Column::make('platforms', __('admin-bots.columns.platforms'))->view('admin-bots::cells.platforms'),
-                Column::make('featured', __('admin-bots.columns.greeting'))->view('admin::ui.cells.toggle', [
-                    'action' => 'toggleBotGreeting',
-                ]),
+                Column::make('featured', __('admin-bots.columns.greeting'))
+                    ->hint('admin-bots.columns.greeting_hint')
+                    ->view('admin::ui.cells.toggle', ['action' => 'toggleBotGreeting']),
             ])
             ->searchable(['name', 'description'])
             ->prop('searchPlaceholder', 'admin-bots.search')
@@ -137,6 +146,16 @@ final class BotCommandsPage extends Page
             ]);
     }
 
+    private static function noBot(): bool
+    {
+        $discord = DiscordApi::settings();
+
+        return (
+            (string) config('app.telegram_bot_token', '') === ''
+            && ( $discord['token'] === '' || $discord['application_id'] === '' )
+        );
+    }
+
     /** @return list<Component> */
     private static function menuState(PageContext $ctx): array
     {
@@ -161,11 +180,7 @@ final class BotCommandsPage extends Page
             ];
         }
 
-        $discord = DiscordApi::settings();
-        if (
-            (string) config('app.telegram_bot_token', '') === ''
-            && ( $discord['token'] === '' || $discord['application_id'] === '' )
-        ) {
+        if (self::noBot()) {
             return [
                 Component::make('alert', 'bots-none')
                     ->props([

@@ -17,6 +17,7 @@ return [
         'url' => 'Odkaz',
     ],
     'welcome' => [
+        'label' => 'Vítejte po registraci',
         'title' => 'Vítej, {name}!',
         'content' => 'Děkujeme za registraci. Vítej!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Tvůj zůstatek byl navýšen o {amount}. Aktuální zůstatek: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Refundace faktury',
         'title' => 'Vrácení platby faktury {transaction_id}',
         'content' => 'Platba {transaction_id} byla vrácena ({amount}). Co ti připsala, bylo odečteno ze zůstatku.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Tvoje e-mailová adresa byla ověřena. Všechny funkce jsou nyní dostupné.',
     ],
     'grant_expiring' => [
+        'label' => 'Nákup brzy vyprší',
         'title' => 'Brzy vyprší: {item}',
         'content' => '«{item}» je aktivní do {date}. Obnov ji, abys neztratil přístup.',
     ],
     'grant_expired' => [
+        'label' => 'Nákup vypršel',
         'title' => 'Vypršelo: {item}',
         'content' => '«{item}» vypršela {date} a byla odebrána z tvého účtu.',
     ],

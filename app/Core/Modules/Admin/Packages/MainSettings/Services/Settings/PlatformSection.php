@@ -20,6 +20,8 @@ final class PlatformSection extends SectionProvider
         return $this
             ->makeSection('sl.linear.cpu', 90)
             ->navGroup(self::N . 'advanced')
+            ->docs(self::G . 'performance', 'site/settings-advanced#cron')
+            ->docs(self::G . 'debug', 'site/settings-advanced#debug')
             ->banner('debug', '1', 'admin-main-settings.banners.debug_on', 'danger')
             ->notice(static function (): ?Component {
                 // The debug banner outranks this one: one banner per section.

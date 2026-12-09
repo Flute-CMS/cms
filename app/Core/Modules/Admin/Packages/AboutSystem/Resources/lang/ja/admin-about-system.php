@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'オン',
+        'state_off' => 'オフ',
+        'state_missing' => '未インストール',
         'ioncube_loaded' => '読み込み済み',
         'ioncube_not_loaded' => '未読み込み',
         'home' => 'について',

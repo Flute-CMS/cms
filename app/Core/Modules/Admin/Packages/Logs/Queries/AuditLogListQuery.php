@@ -7,14 +7,21 @@ namespace Flute\Admin\Packages\Logs\Queries;
 use DateTimeImmutable;
 use Flute\Admin\Packages\Logs\Support\JournalPresenter;
 use Flute\Admin\Packages\Logs\Support\PublishedFrames;
+use Flute\Admin\UI\Shell\ProductShell;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\AuditLog;
+use Flute\Core\Journal\Sources\AuditLogJournalSource;
 
 /**
  * Read model for the audit_logs table. Rows use the Journal's keys; the raw action code and IP stay for forensics.
+ *
+ * @phpstan-import-type NavGroup from ProductShell
  */
 final class AuditLogListQuery
 {
+    /** @var list<NavGroup>|null */
+    private ?array $navigation = null;
+
     /** @var array<string, string> */
     private const SORT = [
         'createdAt' => 'createdAt',
@@ -30,7 +37,8 @@ final class AuditLogListQuery
         $total = $this->build($state)->count();
 
         $field = self::SORT[$state->sort() ?? ''] ?? 'createdAt';
-        $dir = strtoupper($state->direction()) === 'ASC' ? 'ASC' : 'DESC';
+        // Unsorted means newest first, like the journal: the state's default direction is ascending.
+        $dir = $state->sort() !== null && $state->direction() === 'asc' ? 'ASC' : 'DESC';
 
         $logs = $this
             ->build($state)
@@ -72,6 +80,8 @@ final class AuditLogListQuery
             $select->where('entity', $entity);
         }
 
+        AuditLogJournalSource::whereKind($select, (string) ( $filters['event'] ?? '' ));
+
         $actor = (string) ( $filters['actor'] ?? '' );
         if (ctype_digit($actor)) {
             $select->where('actor_id', (int) $actor);
@@ -110,7 +120,13 @@ final class AuditLogListQuery
         }
 
         $event = JournalPresenter::event($log->action);
-        $object = JournalPresenter::object($target);
+        $object = JournalPresenter::named(
+            $target,
+            $log->getPayload() ?? [],
+            null,
+            true,
+            fn(): array => $this->navigation ??= ProductShell::navigationTree(static fn(): bool => true),
+        );
         $when = JournalPresenter::when($log->createdAt);
 
         return [
@@ -126,7 +142,7 @@ final class AuditLogListQuery
             'entityId' => $log->entityId,
             'objectLabel' => $object['label'],
             'objectId' => $object['id'],
-            'ip' => $log->ip,
+            'ip' => in_array($log->ip, [null, '', '0.0.0.0'], true) ? '—' : $log->ip,
             'createdAt' => $log->createdAt->format('Y-m-d H:i:s'),
             'occurredTime' => $when['time'],
             'occurredDay' => $when['day'],

@@ -26,7 +26,7 @@ final class ServerFilters
         }
 
         return [
-            Filter::choices('status', __('admin.filters.status_label'), [
+            Filter::choices('status', __('admin-server.status.filter'), [
                 'active' => (string) __('admin-server.status.active'),
                 'inactive' => (string) __('admin-server.status.inactive'),
             ]),

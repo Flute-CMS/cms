@@ -3,6 +3,7 @@
 return [
     'title' => 'Shikoyatlar va so‘rovlar',
     'description' => 'Moderatorni kutayotgan hamma narsa: shikoyatlar, so‘rovlar, arizalar va ko‘rib chiqilayotgan kontent',
+    'open_desk' => 'Moderatsiya bo\'limi',
     'columns' => [
         'item' => 'Element',
         'author' => 'Kimdan',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Mening',
     ],
     'urgent' => 'Shoshilinch',
+    'waiting' => 'Kutilmoqda',
     'empty' => [
         'items' => 'Bu yerda hech narsa yo‘q, hammasi bajarilgan.',
         'no_sources_title' => 'Hali navbatlar yo‘q',

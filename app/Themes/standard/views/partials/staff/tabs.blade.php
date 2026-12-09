@@ -7,7 +7,7 @@
         : e(__('staff.tabs.' . $name));
 @endphp
 @if (count($tabs) > 1)
-    <x-tabs name="staff-item" variant="underline" :scrollable="false" class="staff-item__tabs" data-staff-tabs>
+    <x-tabs name="staff-item" variant="underline" class="staff-item__tabs" data-staff-tabs>
         <x-slot:headings>
             @foreach ($tabs as $name)
                 <x-tab-heading name="staff-{{ $name }}" :active="$open === $name" :label="$label($name)" data-staff-tab="{{ $name }}" />

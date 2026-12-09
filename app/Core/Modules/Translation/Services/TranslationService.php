@@ -258,6 +258,20 @@ class TranslationService
         return null;
     }
 
+    /** Whether `domain.key` has its own text in $locale; the fallback language does not count. */
+    public function has(string $key, string $locale): bool
+    {
+        [$domain, $id] = array_pad(explode('.', $key, 2), 2, '');
+
+        if ($domain === '' || $id === '') {
+            return false;
+        }
+
+        $this->ensureDomainLoaded($domain, $locale);
+
+        return $this->defines($id, $domain, $locale);
+    }
+
     public function getPreferredLanguage(): string
     {
         return substr((string) request()->getPreferredLanguage((array) app('lang.available')), 0, 2);

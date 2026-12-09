@@ -27,7 +27,14 @@ final class TelegramBotApi
 
     public static function client(): ClientInterface
     {
-        return OutboundHttp::client('telegram', ProxyUrl::guzzle((string) config('app.telegram_proxy', '')));
+        $options = ProxyUrl::guzzle((string) config('app.telegram_proxy', ''));
+        if ($options !== []) {
+            // The default 2 s connect budget also has to cover the proxy handshake, its own connect and TLS:
+            // through a distant proxy it runs out, the call fails and five such failures shut Telegram off for a minute.
+            $options += ['connect_timeout' => 5.0, 'timeout' => 10.0];
+        }
+
+        return OutboundHttp::client('telegram', $options);
     }
 
     /**

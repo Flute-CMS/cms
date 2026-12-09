@@ -51,7 +51,7 @@
         ARRAY_FILTER_USE_KEY,
     ));
 @endphp
-<div class="flute-table @if($component->isGrouped()) flute-table--grouped @endif" data-flute-component="{{ $id }}" @if($component->getGroupDrop()) data-flute-group-drop="{{ $component->getGroupDrop() }}" @endif>
+<div class="flute-table @if($component->isGrouped()) flute-table--grouped @endif @if($component->getProp('compact')) flute-table--compact @endif @if($cardView !== null) flute-table--cards @endif" data-flute-component="{{ $id }}" @if($component->getGroupDrop()) data-flute-group-drop="{{ $component->getGroupDrop() }}" @endif>
     @php
         $headerTitle = $component->getProp('headerTitle');
         $headerDesc  = $component->getProp('headerDescription');
@@ -80,8 +80,13 @@
                                     <span class="flute-ui-button__label">{{ __($headerAction['label']) }}</span>
                                 </button>
                             </form>
+                        @elseif(!empty($headerAction['href']))
+                            <a class="flute-ui-button flute-ui-button--secondary flute-ui-button--sm" href="{{ $headerAction['href'] }}">
+                                @if($headerAction['icon'])<x-icon :path="$headerAction['icon']" />@endif
+                                <span class="flute-ui-button__label">{{ __($headerAction['label']) }}</span>
+                            </a>
                         @else
-                            <button type="button" class="flute-ui-button flute-ui-button--secondary flute-ui-button--sm"
+                            <button type="button" class="flute-ui-button flute-ui-button--{{ $headerAction['variant'] ?? 'secondary' }} flute-ui-button--sm"
                                 data-flute-surface-open="{{ $headerAction['surface'] }}"
                                 @if($headerAction['params'] !== []) data-surface-params='@json($headerAction['params'])' @endif>
                                 @if($headerAction['icon'])<x-icon :path="$headerAction['icon']" />@endif
@@ -93,15 +98,18 @@
             @endif
         </div>
     @endif
-    @include('admin::ui.schema.table-filters', [
-        'filters' => $filters,
-        'component' => $component,
-        'state' => $state,
-        'ns' => $ns,
-        'basePath' => $basePath,
-        'searchVal' => $searchVal,
-        'link' => $link,
-    ])
+    {{-- An empty store has nothing to search or lay out; a table with filter tabs keeps them, a tab may be what is empty. --}}
+    @if($hasRows || $isFiltered || $component->getProp('viewFilter') !== null)
+        @include('admin::ui.schema.table-filters', [
+            'filters' => $filters,
+            'component' => $component,
+            'state' => $state,
+            'ns' => $ns,
+            'basePath' => $basePath,
+            'searchVal' => $searchVal,
+            'link' => $link,
+        ])
+    @endif
 
     @if($hasRows && $cardView !== null)
         @include('admin::ui.schema.table-cards', [
@@ -157,6 +165,7 @@
             'emptyIcon' => $component->getProp('emptyIcon', 'sl.linear.inbox'),
             'emptyAction' => $component->getProp('emptyAction'),
             'emptyDocs' => $component->getProp('emptyDocs'),
+            'emptyLink' => $component->getProp('emptyLink'),
             'colspan' => count($columns),
         ])
     @endif

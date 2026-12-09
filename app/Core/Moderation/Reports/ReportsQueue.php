@@ -179,6 +179,24 @@ final class ReportsQueue implements InboxSource, CountsOverdue, FindsByPlayer, H
         return $this->decisions->run($lead, $action, $moderator, $request);
     }
 
+    /**
+     * A stored title that only names the kind, in whatever site language it was copied in:
+     * it is shown as the kind in the viewer's language.
+     */
+    public static function namesKind(?string $title, string $label): bool
+    {
+        if ($title === null || $title === '') {
+            return true;
+        }
+        foreach ((array) config('lang.available', []) as $locale) {
+            if (mb_strtolower($title) === mb_strtolower(__($label, [], (string) $locale))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function dueAt(DateTimeImmutable $oldest): DateTimeImmutable
     {
         return ElapsedTime::shift($oldest, max(1, (int) config('moderation.report_due_hours', 24)) * 3600);
@@ -307,13 +325,18 @@ final class ReportsQueue implements InboxSource, CountsOverdue, FindsByPlayer, H
             $subject = $this->registry->get($lead->subjectType);
             $kind = $subject === null ? $lead->subjectType : __($subject->label());
             $reporter = isset($users[$lead->reporterId]) ? (string) $users[$lead->reporterId]->name : '';
+            $title = $subject !== null && self::namesKind($lead->subjectTitle, $subject->label())
+                ? $kind
+                : (string) ( $lead->subjectTitle ?? $kind );
+            $reason = (string) __($reasons[$lead->reasonCode] ?? $lead->reasonCode);
             $items[] = new InboxItem(
                 (string) $lead->id,
-                (string) ( $lead->subjectTitle ?? $kind ),
+                $title,
                 $group['reporters'] > 1
                     ? __('moderation.item.reporters', ['name' => $reporter, 'more' => $group['reporters'] - 1])
                     : $reporter,
-                $kind . ' · ' . mb_strtolower(__($reasons[$lead->reasonCode] ?? $lead->reasonCode)),
+                // A title that only names the kind is not repeated under itself.
+                mb_strtolower($title) === mb_strtolower($kind) ? $reason : $kind . ' · ' . mb_strtolower($reason),
                 at: $group['oldest'],
                 urgent: $group['reporters'] >= ReportRecord::urgentReporters(),
                 actions: $mayDecide ? [self::rejectAction(false)] : [],

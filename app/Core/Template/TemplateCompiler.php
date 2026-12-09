@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Template;
 
+use Flute\Core\Services\FileLockService;
 use Illuminate\Support\Str;
 use Illuminate\View\Compilers\BladeCompiler;
 
@@ -61,16 +62,49 @@ final class TemplateCompiler extends BladeCompiler
      */
     public function compile($path = null)
     {
-        parent::compile($path);
+        if ($path) {
+            $this->setPath($path);
+        }
 
         $source = (string) $this->getPath();
-        if ($source !== '') {
-            $compiled = $this->getCompiledPath($source);
-            clearstatcache(true, $compiled);
-            if ($this->isExpired($source)) {
-                @touch($compiled, max(time(), (int) @filemtime($source) + 1));
+        if ($source === '' || $this->cachePath === null) {
+            parent::compile();
+
+            return;
+        }
+
+        // On a cold site every worker compiles the same views at once, and a page rendered between two publications
+        // of one file failed half-way. One worker compiles; the others wait and take its file.
+        $compiled = $this->getCompiledPath($source);
+        FileLockService::withLock(
+            FileLockService::directory() . '/blade-' . basename($compiled) . '.lock',
+            function () use ($source, $compiled): void {
                 clearstatcache(true, $compiled);
-            }
+                if (!$this->isExpired($source)) {
+                    return;
+                }
+
+                $this->setPath($source);
+                parent::compile();
+
+                clearstatcache(true, $compiled);
+                if ($this->isExpired($source)) {
+                    @touch($compiled, max(time(), (int) @filemtime($source) + 1));
+                    clearstatcache(true, $compiled);
+                }
+            },
+        );
+    }
+
+    /** A compiled file another worker removed in between still looks present to this one's stat cache. */
+    public function isExpired($path)
+    {
+        try {
+            return parent::isExpired($path);
+        } catch (\ErrorException) {
+            clearstatcache(true, $this->getCompiledPath($path));
+
+            return true;
         }
     }
 

@@ -217,7 +217,9 @@
                 if (!message) onChange(v);
             },
         });
-        var el = prop(field, ctl);
+        // A server's name is long: like a text field, the label goes above and the select takes the full width.
+        var trigger = /** @type {HTMLElement | null} */ (ctl.querySelector('[data-choice-trigger]'));
+        var el = field.type === 'server' ? shell(field, ctl, trigger || undefined) : prop(field, ctl);
 
         if (field.type === 'server') {
             servers().then(function (items) {

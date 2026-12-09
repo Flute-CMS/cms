@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Wybierz motyw',
     ],
     'confirmations' => [
+        'delete_named' => 'Usunąć kopię zapasową ":name" z :date?',
+        'restore_named' => 'Przywrócić pliki z kopii zapasowej ":name" utworzonej :date? Bieżące pliki zostaną nadpisane.',
         'backup_all_modules' => 'Czy na pewno chcesz utworzyć kopię wszystkich modułów?',
         'backup_all_themes' => 'Czy na pewno chcesz utworzyć kopię wszystkich motywów?',
         'backup_cms' => 'Czy na pewno chcesz utworzyć kopię rdzenia CMS?',

@@ -13,7 +13,8 @@
         };
     };
 
-    $rows = $storage;
+    // The FrankenPHP bytecode folder only means something where FrankenPHP ran.
+    $rows = array_filter($storage, static fn ($info, $label) => $label !== 'serve-opcache' || (int) $info['bytes'] > 0, ARRAY_FILTER_USE_BOTH);
     uasort($rows, static fn ($a, $b) => (int) $b['bytes'] <=> (int) $a['bytes']);
 @endphp
 <div class="flute-about-storage">

@@ -176,23 +176,50 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
 
         label {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             color: var(--fui-muted);
             font-size: 13px;
         }
 
         .flute-date {
-            width: 200px;
+            width: 192px;
+            flex-shrink: 0;
+
+            .flute-field__control,
+            .flute-date__display {
+                padding-right: 12px !important;
+            }
         }
     }
 
     &__compare {
         margin-left: auto;
+    }
+
+    // On a phone the from/to rows share one label column, so both dates start at the same edge.
+    @media (max-width: 640px) {
+        &__range {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            width: 100%;
+
+            label {
+                display: contents;
+            }
+
+            .flute-date {
+                width: auto;
+            }
+
+            button {
+                grid-column: 1 / -1;
+            }
+        }
     }
 }
 

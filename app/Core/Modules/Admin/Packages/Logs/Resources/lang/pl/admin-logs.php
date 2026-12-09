@@ -23,6 +23,8 @@ return [
         'no_logs' => 'Nie znaleziono logów',
         'no_logs_description' => 'Nie znaleziono wpisów logu dla wybranych filtrów',
         'main' => 'Główny',
+        'recent' => 'Aktywne',
+        'recent_hint' => 'Zapisane w ciągu ostatniej godziny',
         'entries' => 'wpisów',
         'entries_loaded' => 'wczytanych wpisów',
         'context_data' => 'Dane kontekstu',

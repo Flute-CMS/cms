@@ -10,7 +10,7 @@ return [
         "thanks_for_register"=> "Thank you for registering on our website! Before you can start using all the features, please confirm your account by clicking the button below."
     ],
     "header" => [
-        "login"    => "Login",
+        "login"    => "Log in",
         "register" => "Register",
         "reset"    => "Reset Password",
     ],
@@ -50,16 +50,19 @@ return [
         "request_new"       => "Request a new link",
         "message"           => "A password reset was requested for your account. If you did not request this, just ignore this message. Otherwise, click the button below to reset your password."
     ],
-    "login_success"                  => "Hooray! Successfully logged in",
+    "login_success"                  => "You're signed in",
     "incorrect_password_or_login"    => "Incorrect username or password",
     "sign_ins_changed"               => "This account's sign-in settings just changed. Sign in again.",
     "with_best"                      => "Best regards, <br> :name",
     "dear"                           => "Hello :name!",
     "login_or_email"                 => "Username or Email",
     "password"                       => "Password",
-    "password_confirmation"          => "Confirm Password",
+    "password_confirmation"          => "Confirm password",
+    "password_hint"                  => "At least :min characters.",
+    "password_mismatch"              => "Passwords don't match.",
+    "login_rule"                     => "A login can contain only letters, digits, dots, hyphens and underscores.",
     "name"                           => "Name",
-    "email"                          => "E-Mail",
+    "email"                          => "Email",
     "user_login"                     => "Username",
     "user_login_placeholder"         => "Enter your username",
     "have_account"                   => "Already have an account?",
@@ -75,6 +78,7 @@ return [
     "name_placeholder"               => "Enter your name",
     "remember_me"                    => "Remember me",
     "forgot_password"                => "Forgot password?",
+    "forgot_password_contact"        => "Password reset by email is off on this site. Contact the site staff and they will help you get back in.",
     "session_expired"                => "Your session has expired. Please log in again.",
     "logout_success"                 => "You have been logged out",
     "duplicate_email"                => "An account with this email already exists",
@@ -129,6 +133,7 @@ return [
         "alert_dismiss" => "Maybe Later",
     ],
     "too_many_requests" => "Too many requests. Please try again later.",
+    "too_many_requests_wait" => "Too many sign-in attempts. Try again :when.",
     "register_success" => "Registration successful!",
     "login_to_access" => "Log in to access this page.",
     "supplement" => [
@@ -156,6 +161,7 @@ return [
         "required_2fa"         => "Code is required.",
         "no_factor"            => "This action needs a password or 2FA. Set a password or enable 2FA in your profile.",
         "too_many_attempts"    => "Too many attempts. Try again later.",
+        "cancelled"            => "Cancelled: this action needs confirmation.",
     ],
     "oauth" => [
         "consent" => [

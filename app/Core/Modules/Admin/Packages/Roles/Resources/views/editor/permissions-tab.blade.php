@@ -17,7 +17,12 @@
     @if($boss !== null)
         <label class="flute-perm flute-perm--boss {{ empty($boss['canGrant']) || $bossPinned ? 'is-locked' : '' }}">
             <span class="flute-perm__text">
-                <span class="flute-perm__name">{{ __('admin-roles.editor.boss.title') }}</span>
+                <span class="flute-perm__name">
+                    {{ __('admin-roles.editor.boss.title') }}
+                    <span class="flute-perm__flag" data-tooltip="{{ __('admin-roles.editor.sensitive_hint') }}">
+                        <x-icon path="sl.linear.danger-triangle" />{{ __('admin-roles.editor.sensitive') }}
+                    </span>
+                </span>
                 <span class="flute-perm__desc">
                     {{ __($bossPinned ? 'admin-roles.protect.last_owner' : 'admin-roles.editor.boss.desc') }}
                 </span>
@@ -30,6 +35,10 @@
                         name="permissions[]"
                         value="{{ $boss['name'] }}"
                         data-perm-boss
+                        @if(!$bossOn && ($members['total'] ?? 0) > 0)
+                            data-grant-confirm="{{ __('admin-roles.editor.boss.confirm', ['count' => $members['total']]) }}"
+                            data-grant-confirm-ok="{{ __('admin-roles.editor.boss.confirm_ok') }}"
+                        @endif
                         aria-label="{{ __('admin-roles.editor.boss.title') }}"
                         @checked($bossOn)
                         @disabled(empty($boss['canGrant']) || $bossPinned)

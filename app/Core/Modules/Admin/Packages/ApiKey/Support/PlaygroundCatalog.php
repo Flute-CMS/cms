@@ -17,8 +17,9 @@ final class PlaygroundCatalog
     {
         $registry = app(ApiRegistry::class);
         $meta = __(self::T . 'group_meta');
-        $config = __(self::T . 'group_config');
-        $data = __(self::T . 'group_data');
+        // Grouped like the scope picker of the key form, in its order.
+        $buckets = array_fill_keys(array_keys(ApiKeyScopes::GROUPS), []);
+        $config = __('admin-apikey.scopes.group_config');
 
         $presets = [
             ['method' => 'GET', 'path' => '/api/v1', 'label' => __(self::T . 'discovery'), 'group' => $meta],
@@ -27,18 +28,19 @@ final class PlaygroundCatalog
 
         foreach ($registry->configResources() as $resource) {
             $ns = $resource->namespace();
-            $presets[] = [
+            $title = ApiKeyScopes::title($resource->name(), $resource->label());
+            $buckets['config'][] = [
                 'method' => 'GET',
                 'path' => '/api/v1/config/' . $ns,
-                'label' => $resource->title(),
+                'label' => $title,
                 'group' => $config,
             ];
 
             if ($resource->supportsWrite()) {
-                $presets[] = [
+                $buckets['config'][] = [
                     'method' => 'PATCH',
                     'path' => '/api/v1/config/' . $ns,
-                    'label' => __(self::T . 'write', ['title' => $resource->title()]),
+                    'label' => __(self::T . 'write', ['title' => $title]),
                     'group' => $config,
                     'body' => "{\n  \"\": \"\"\n}",
                 ];
@@ -47,30 +49,33 @@ final class PlaygroundCatalog
 
         foreach ($registry->entityResources() as $resource) {
             $name = $resource->name();
-            $presets[] = [
+            $title = ApiKeyScopes::title($name, $resource->label());
+            $key = ApiKeyScopes::groupOf($name);
+            $group = __('admin-apikey.scopes.group_' . $key);
+            $buckets[$key][] = [
                 'method' => 'GET',
                 'path' => '/api/v1/' . $name,
-                'label' => __(self::T . 'list', ['title' => $resource->title()]),
-                'group' => $data,
+                'label' => __(self::T . 'list', ['title' => $title]),
+                'group' => $group,
             ];
-            $presets[] = [
+            $buckets[$key][] = [
                 'method' => 'GET',
                 'path' => '/api/v1/' . $name . '/1',
-                'label' => __(self::T . 'by_id', ['title' => $resource->title()]),
-                'group' => $data,
+                'label' => __(self::T . 'by_id', ['title' => $title]),
+                'group' => $group,
             ];
 
             if ($resource->supportsWrite()) {
-                $presets[] = [
+                $buckets[$key][] = [
                     'method' => 'PATCH',
                     'path' => '/api/v1/' . $name . '/1',
-                    'label' => __(self::T . 'update', ['title' => $resource->title()]),
-                    'group' => $data,
+                    'label' => __(self::T . 'update', ['title' => $title]),
+                    'group' => $group,
                     'body' => "{\n  \"\": \"\"\n}",
                 ];
             }
         }
 
-        return $presets;
+        return array_merge($presets, ...array_values($buckets));
     }
 }

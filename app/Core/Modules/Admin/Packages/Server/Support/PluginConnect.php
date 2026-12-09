@@ -15,6 +15,7 @@ use Flute\Admin\UI\Form\Form;
 use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Admin\UI\Settings\SettingsPersister;
+use Flute\Core\Api\GameLink\LinkLiveState;
 use Flute\Core\Database\Entities\DatabaseConnection;
 use Flute\Core\Database\Entities\Server;
 use Flute\Core\Services\DatabaseService;
@@ -49,6 +50,7 @@ final class PluginConnect
             'otherUrl' => IntegrationCatalog::names() !== [] ? $connectUrl(self::OTHER) : null,
             'linkUrl' => $linkUrl,
             'hasLink' => (string) ( $server->connect_token_prefix ?? '' ) !== '',
+            'linkLive' => LinkLiveState::get($server->id) !== null,
         ]);
     }
 
@@ -97,6 +99,7 @@ final class PluginConnect
             Component::make('wizard-heading')->props([
                 'title' => 'admin-server.plugins.connect.title',
                 'lead' => $lead,
+                'docs' => 'servers/plugins',
             ]),
             self::form($server, $key, $connection, $action, $back),
         ];
@@ -122,7 +125,8 @@ final class PluginConnect
         )
             ->type($type)
             ->placeholder(__('admin-server.db.fields.' . $name . '.placeholder'))
-            ->value($value);
+            ->value($value)
+            ->required();
 
         $own = PluginOwnFields::fields($plugin, $stored);
 
@@ -267,7 +271,7 @@ final class PluginConnect
         );
         if ($result !== true) {
             return ActionResult::make()->validationErrors([
-                '_form' => __('admin-server.plugins.connect.failed', ['%error%' => $result]),
+                '_form' => $result,
             ]);
         }
         $missing = PluginSources::missingTable($key, $values);

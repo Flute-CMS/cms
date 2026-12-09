@@ -33,7 +33,7 @@
                                     <div class="tl-meta">
                                         <span>{{ $row['time'] }}</span>
                                         <span class="tl-sep">·</span>
-                                        <span>{{ __('profile.edit.balance_history.balance_after', ['amount' => number_format($row['balanceAfter'], 2) . ' ' . $currency]) }}</span>
+                                        <span>{{ __('profile.edit.balance_history.balance_after', ['amount' => format_amount((float) $row['balanceAfter']) . ' ' . $currency]) }}</span>
                                     </div>
                                 </div>
                             </div>

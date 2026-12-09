@@ -131,6 +131,7 @@ final class PlayerCardTables
                 Column::make('state', 'admin-players.status')->view('admin::ui.cells.player-tone')->align('right'),
             ])
             ->emptyText('admin-players.card.no_bans')
+            ->prop('emptyHint', 'admin-players.card.no_bans_hint')
             ->prop('emptyIcon', 'sl.linear.shield-check');
     }
 
@@ -182,16 +183,35 @@ final class PlayerCardTables
             return [];
         }
 
-        $events = [];
+        // The same step by the same person in a row says nothing new: it is folded into the newest one.
+        /** @var list<AuditLog> $heads */
+        $heads = [];
+        $counts = [];
+        $last = null;
         foreach ($logs as $log) {
+            $run = $log->action . '|' . ( $log->actor->id ?? 0 );
+            if ($run === $last) {
+                $counts[count($counts) - 1]++;
+
+                continue;
+            }
+            $last = $run;
+            $heads[] = $log;
+            $counts[] = 1;
+        }
+
+        $events = [];
+        foreach ($heads as $i => $log) {
+            $count = $counts[$i];
             $event = JournalPresenter::event($log->action);
             $actor = $log->actor->name ?? __('admin-audit.labels.system');
             // The journal names the verb only; here the object is always this account.
             $key = 'admin-players.journal.' . str_replace('.', '_', $log->action);
+            $title = __($key) !== $key ? __($key) : trim($event['label'] . ' ' . $event['detail']);
             $events[] = new HistoryEvent(
                 id: 'journal:' . $log->id,
                 source: 'journal',
-                title: __($key) !== $key ? __($key) : trim($event['label'] . ' ' . $event['detail']),
+                title: $count > 1 ? __('admin-players.card.repeated', ['title' => $title, 'count' => $count]) : $title,
                 occurredAt: $log->createdAt,
                 description: $actor === $user->name ? '' : $actor,
                 icon: $event['icon'],

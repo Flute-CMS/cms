@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Tekst',
+            'toggle' => 'Dodaj teraz tekst',
             'help' => 'Możesz zostawić puste: strona otworzy się w Studio, gdzie zbudujesz ją z bloków.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Szkic',
         'members' => 'Tylko dla członków',
         'guests' => 'Tylko dla gości',
+        'section' => 'Tylko tytuł',
+        'section_hint' => 'Pod tym adresem otwiera się wbudowana sekcja. Ten wpis zmienia jedynie tytuł karty i opis wyszukiwania.',
     ],
     'permissions' => [
         'help' => 'Stronę widzą tylko użytkownicy z jednym z tych uprawnień. Jeśli puste, nie ma dodatkowych ograniczeń.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Otwórz na stronie',
         'add_to_menu' => 'Dodaj do menu',
         'add_page' => 'Dodaj stronę',
         'create' => 'Dodaj stronę',
+        'edit' => 'Edytuj',
         'settings' => 'Ustawienia',
         'open' => 'Otwórz',
         'design' => 'Wygląd',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Usuń',
     ],
     'messages' => [
+        'route_routed' => 'Trasa :route jest już sekcją. Naciśnij ponownie, aby zmienić tylko jej tytuł i opis.',
         'route_changed' => 'Adres strony został zmieniony. Dodaj przekierowanie, aby stare linki prowadziły do nowego adresu.',
         'page_not_found' => 'Nie znaleziono strony.',
         'block_not_found' => 'Nie znaleziono bloku.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Strona została opublikowana.',
         'settings_created' => 'Wpis utworzony. Uzupełnij opis i dostęp.',
         'no_studio_access' => 'Nie masz uprawnień do zmiany serwisu w Studio. Poproś o nie właściciela.',
-        'route_one_word' => 'Adres nowej strony to jedno słowo złożone z liter łacińskich, np. /rules.',
+        'route_one_word' => 'Adres nowej strony to jedno słowo złożone z liter łacińskich, np. /about.',
         'content_refused' => 'Nie udało się zapisać tekstu. Usuń wklejony kod i spróbuj ponownie.',
         'delete_refused' => 'Nie udało się usunąć strony. Odśwież listę i spróbuj ponownie.',
         'route_exists' => 'Strona o tym adresie już istnieje.',
         'route_reserved' => 'Ten adres jest zarezerwowany dla panelu administracyjnego, API lub wbudowanej strony. Wybierz inny.',
-        'route_required' => 'Podaj adres strony literami łacińskimi, np. /rules.',
-        'invalid_route' => 'Adres może zawierać tylko litery łacińskie, cyfry, myślniki i „/”, np. /rules.',
+        'route_required' => 'Podaj adres strony literami łacińskimi, np. /about.',
+        'invalid_route' => 'Adres może zawierać tylko litery łacińskie, cyfry, myślniki i „/”, np. /about.',
     ],
     'more' => [
         'seo' => 'Wyszukiwarki (SEO)',

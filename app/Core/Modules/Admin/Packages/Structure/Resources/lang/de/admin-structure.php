@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Für Blöcke ohne eigene Breite',
         'board' => 'Blöcke',
         'hint' => 'Ziehe die Blöcke oder verschiebe sie mit den Pfeilen. Eine Zeile ist immer voll: Blöcke dehnen sich in den freien Platz aus.',
+        'narrow_note' => 'Auf dem Handy stapeln sich die Blöcke in einer Spalte. Breiten werden nur auf breiten Bildschirmen angezeigt.',
         'even' => 'Gleiche Breite für alle',
         'left' => 'Früher',
         'right' => 'Später',

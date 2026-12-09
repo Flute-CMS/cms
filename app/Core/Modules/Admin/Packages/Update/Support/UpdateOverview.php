@@ -200,7 +200,9 @@ final class UpdateOverview
             $when = JournalPresenter::when($log->createdAt);
             $type = (string) ( $payload['type'] ?? '' );
             $target = $kind === 'channel_switched'
-                ? ucfirst((string) ( $payload['from'] ?? '' )) . ' → ' . ucfirst((string) ( $payload['to'] ?? '' ))
+                ? self::channel((string) ( $payload['from'] ?? '' ))
+                . ' → '
+                . self::channel((string) ( $payload['to'] ?? '' ))
                 : (
                     $type === 'cms'
                         ? 'Flute CMS'
@@ -231,5 +233,13 @@ final class UpdateOverview
         $known = ( $payload['code'] ?? '' ) !== '' && __($key) !== $key;
 
         return mb_substr($known ? __($key) : (string) ( $payload['message'] ?? '' ), 0, 140);
+    }
+
+    private static function channel(string $channel): string
+    {
+        $key = 'admin-update.channel_' . $channel;
+        $label = __($key);
+
+        return $label === $key ? ucfirst($channel) : $label;
     }
 }

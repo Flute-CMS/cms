@@ -17,6 +17,7 @@ return [
         'url' => 'Link',
     ],
     'welcome' => [
+        'label' => 'Powitanie po rejestracji',
         'title' => 'Witaj, {name}!',
         'content' => 'Dziękujemy za rejestrację. Witaj!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Twoje saldo zostało doładowane o {amount}. Aktualne saldo: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Zwrot faktury',
         'title' => 'Zwrot faktury {transaction_id}',
         'content' => 'Płatność {transaction_id} została zwrócona ({amount}). Środki, które zostały zaksięgowane, zostały odjęte od Twojego salda.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Twój adres e-mail został zweryfikowany. Wszystkie funkcje są już dostępne.',
     ],
     'grant_expiring' => [
+        'label' => 'Zakup wkrótce wygaśnie',
         'title' => 'Wkrótce wygasa: {item}',
         'content' => '«{item}» jest aktywne do {date}. Odnów je, aby zachować dostęp.',
     ],
     'grant_expired' => [
+        'label' => 'Zakup wygasł',
         'title' => 'Wygasło: {item}',
         'content' => '«{item}» wygasło {date} i zostało usunięte z Twojego konta.',
     ],

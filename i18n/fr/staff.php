@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Modération',
+    'links_label' => 'Liens',
+    'back_to_admin' => 'Retour à l\'admin',
+    'help' => 'Aide',
     'urgent' => 'Urgent',
     'more' => 'Plus',
     'waiting' => 'En attente d\'une décision : :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d j',
         'hours' => ':h h',
+        'now' => 'à l\'instant',
     ],
     'tools' => [
         'any' => 'Tous',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Afficher aussi les enregistrements sur lesquels travaillent les collègues',
         'empty_title' => 'Rien dans votre travail',
         'empty_text' => 'Ouvrez un enregistrement dans une file et appuyez sur « Prendre », et les collègues verront que quelqu\'un s\'en occupe déjà.',
+        'to_queue' => 'Ouvrir la file d\'attente',
     ],
     'team' => [
         'view' => 'Toute l\'équipe',

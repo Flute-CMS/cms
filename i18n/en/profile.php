@@ -43,7 +43,8 @@ return [
             "color_accent" => "Accent",
             "editor_title" => "Profile",
             "sec_avatar" => "Avatar & decoration",
-            "sec_name" => "Name style",
+            "sec_name" => "Name",
+            "sec_name_address" => "Name and profile address",
             "sec_theme" => "Theme & banner",
             "sec_effect" => "Profile effect",
             "name_hint" => "Change the name in the Profile tab; its colour follows the theme",
@@ -93,8 +94,10 @@ return [
             "effects_empty" => "No effects yet",
             "card_frames_empty" => "No profile frames yet",
             "nick_styles_empty" => "No nickname styles yet",
+            "picker_empty_hint" => "Once the site has some, you can pick them here.",
             "email_verified" => "Verified",
             "email_unverified" => "Not verified",
+            "email_send_confirmation" => "Send email",
             "history_title" => "Transactions",
         ],
         "title" => "Edit Profile",
@@ -133,7 +136,7 @@ return [
                     "login_info"           => "You sign in with it and others mention you by it with @. It is shown on your profile.",
 
                     "uri"                  => "Profile URL",
-                    "uri_placeholder"      => "Enter your URL",
+                    "uri_placeholder"      => "For example, nickname",
                     "uri_info"             => "Enter the slug for your profile URL. For example: :example",
 
                     "email"                => "Email",
@@ -192,7 +195,7 @@ return [
             "delete_account" => [
                 "title"       => "Delete Account",
                 "description" => "Deleting your account will result in permanent loss of all your data.",
-                "confirm_message" => "Are you sure you want to delete your account? All your data will be permanently removed.",
+                "confirm_message" => "Delete your account?",
 
                 "fields" => [
                     "confirmation"             => "Deletion confirmation",
@@ -228,8 +231,8 @@ return [
             ],
 
             "profile_theme" => [
-                "title"       => "System Theme",
-                "description" => "Select the theme for the entire system.",
+                "title"       => "Theme",
+                "description" => "How the site looks to you.",
 
                 "fields" => [
                     "light" => [
@@ -255,7 +258,7 @@ return [
             "title" => "Your data",
             "description" => "A copy of everything the site stores about you.",
             "export" => "Download my data",
-            "export_hint" => "JSON archive: profile, linked accounts, payments, notifications, devices. The link arrives in your notifications, once a day at most.",
+            "export_hint" => "An archive of your data: profile, linked accounts, payments, notifications, devices. The link arrives in your notifications, once a day at most.",
             "export_button" => "Request archive",
             "export_queued" => "Preparing your archive. The link will arrive in your notifications in a couple of minutes.",
             "export_limited" => "An archive was already requested in the last 24 hours, check your notifications.",
@@ -281,7 +284,7 @@ return [
 
             "channels" => [
                 "inapp"       => "In-App Notifications",
-                "inapp_desc"  => "Receive notifications inside the platform.",
+                "inapp_desc"  => "Receive notifications on the site.",
                 "inapp_short" => "In-app",
                 "email"       => "Email Notifications",
                 "email_desc"  => "Receive notifications to your email address.",
@@ -294,7 +297,7 @@ return [
             ],
 
             "templates_title"       => "Notification Types",
-            "templates_description" => "Fine-tune which notifications you want to receive per channel.",
+            "templates_description" => "Choose what you want to hear about.",
 
             "core_module"   => "System",
             "save_success"  => "Notification settings saved.",
@@ -352,7 +355,7 @@ return [
         ],
 
         "finance" => [
-            "title"         => "Finance",
+            "title"         => "Balance",
             "description"   => "Payments and balance operations.",
             "balance_label" => "Current balance",
             "tabs"        => [
@@ -600,7 +603,7 @@ return [
         "profile_link" => "Profile link",
         "copy_link" => "Copy profile link",
         "password_updated" => "Password updated",
-        "devices" => "Devices",
+        "devices" => "Sign-in sessions",
         "user_id" => "User ID",
         "email" => "Email",
         "email_verified" => "verified",

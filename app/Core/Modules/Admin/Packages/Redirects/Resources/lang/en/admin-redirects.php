@@ -9,13 +9,13 @@ return [
             'label' => 'For how long',
             'temporary' => 'Temporary',
             'permanent' => 'Permanent',
-            'help' => 'Permanent tells search engines the page moved for good and passes its ranking on. Temporary when you plan to switch back.',
+            'help' => 'Permanent tells search engines the page moved for good and passes its ranking on. Temporary is for when you plan to switch back.',
         ],
         'conditions_toggle' => 'Only in some cases (conditions)',
         'from_url' => [
             'label' => 'Old address',
             'placeholder' => '/old-page',
-            'help' => 'The path to redirect from, e.g. /old-page. After ?, a + means a space; write a plus sign as %2B.',
+            'help' => 'A path on this site, e.g. /old-page',
         ],
         'to_url' => [
             'label' => 'New address',
@@ -82,16 +82,19 @@ return [
 
     'messages' => [
         'save_success' => 'Redirect saved.',
+        'target_missing_confirm' => 'Nothing is at this address, so visitors get a 404 error. Press again to save anyway.',
+        'target_draft_confirm' => 'This page is still a draft, so guests get a 404 error. Press again to save anyway.',
         'update_success' => 'Redirect updated.',
         'delete_success' => 'Redirect deleted.',
         'not_found' => 'Redirect not found.',
         'cache_cleared' => 'Redirects cache cleared.',
         'from_url_required' => 'Enter the old address.',
         'to_url_required' => 'Enter the new address.',
+        'url_spaces' => 'An address cannot contain spaces.',
         'same_urls' => 'The old and the new address cannot be the same.',
         'condition_incomplete' => 'Fill in the value for every condition, or remove the unused rows.',
-        'condition_value_invalid' => '«:value» is not a valid value for “:type”.',
-        'condition_contradiction' => '“:type” cannot be both «:first» and «:second» in the same group.',
+        'condition_value_invalid' => '“:value” is not a valid value for “:type”.',
+        'condition_contradiction' => '“:type” cannot be both “:first” and “:second” in the same group.',
     ],
 
     'tabs' => [
@@ -112,6 +115,10 @@ return [
         'loop_help' => 'Following the target leads back to this address.',
         'shadow' => 'Overrides a page',
         'shadow_help' => 'A real page lives at this address; the redirect replaces it for regular visits.',
+        'target_missing' => 'Points to a missing page',
+        'target_missing_help' => 'There is no page at the new address, so visitors get a 404 error.',
+        'target_draft' => 'Points to a draft',
+        'target_draft_help' => 'The page at the new address is not published yet, so guests get a 404 error. Publish it and the redirect starts working.',
     ],
 
     'empty' => [
@@ -121,7 +128,8 @@ return [
     ],
 
     'confirms' => [
-        'delete' => 'Are you sure you want to delete this redirect? This action cannot be undone.',
+        'delete' => 'Delete this redirect? It cannot be restored.',
+        'delete_one' => 'Delete the redirect :from → :to? It cannot be restored.',
     ],
 
     'table' => [

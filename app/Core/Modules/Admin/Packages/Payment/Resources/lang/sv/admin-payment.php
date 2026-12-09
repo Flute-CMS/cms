@@ -76,6 +76,7 @@ return [
         'credited' => 'Krediterad',
         'promo' => 'Rabattkod',
         'gateway_bonus' => 'Leverantörsbonus',
+        'gateway_removed' => ':name (borttagen)',
     ],
     'buttons' => [
         'add_gateway' => 'Lägg till gateway',
@@ -245,6 +246,7 @@ return [
         'rejected' => 'Avvisad',
         'inactive' => 'Inaktiv',
         'unlimited' => 'Obegränsad',
+        'no_expiry' => 'Ingen utgångstid',
         'no_minimum' => 'Inget minimum',
         'all_users' => 'Alla användare',
         'on' => 'På',
@@ -262,6 +264,7 @@ return [
         'remove_gateway' => 'Ta bort ”:name” från listan? Dess nycklar och inställningar raderas.',
         'delete_invoice' => 'Är du säker på att du vill ta bort denna faktura? Användarens saldo kommer inte att ändras!',
         'delete_promo' => 'Är du säker på att du vill ta bort denna kampanjkod?',
+        'delete_promo_named' => 'Ta bort kampanjkoden ":code"? Ingen kommer kunna använda den igen; bonusar som redan har kreditats finns kvar hos spelarna.',
         'mark_as_paid' => 'Är du säker på att du vill markera denna faktura som betald?',
         'bulk_mark_paid' => 'Kreditera de valda fakturorna till spelarnas saldon? Gör detta först när du ser pengarna i leverantörens instrumentpanel.',
         'mark_paid_detail' => 'Kreditera :amount till :name:s saldo? Gör detta först när du ser pengarna i leverantörens instrumentpanel.',
@@ -348,6 +351,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'Rabattkoden krävs.',
+        'code_format' => 'Ta bort mellanslag och symboler som ! eller #.',
         'name_required' => 'Leverantörens namn krävs.',
         'name_taken' => 'Det finns redan en betalningsleverantör med det här namnet. Välj ett annat namn.',
         'adapter_taken' => 'Den här betalningsleverantören är redan ansluten som ":name". Öppna den betalningsleverantören för att ändra dess nycklar.',
@@ -439,6 +443,8 @@ return [
     'sales' => [
         'title' => 'Försäljning',
         'description' => 'Påfyllningsfakturor, återbetalningar och tvister. Köp som betalats från saldot räknas inte här.',
+        'no_gateway' => 'Inget betalsystem är aktiverat, så spelare kan inte fylla på saldo just nu.',
+        'search' => 'Namn, användarnamn eller transaktions-ID',
     ],
     'groups' => [
         'ready' => 'Ansluten',
@@ -464,13 +470,16 @@ return [
         'checkout_mode' => 'Så öppnar du betalningen',
         'checkout_mode_page' => 'Gå till betalningssidan',
         'checkout_mode_widget' => 'Fönster över webbplatsen',
-        'checkout_mode_help' => 'Fönster över webbplatsen är betalningsleverantörens officiella widget direkt i påfyllningsfönstret. Om den inte laddas (blockerare, nätverk) skickas betalaren till betalningssidan i stället. Saldot fylls bara på när leverantören bekräftar betalningen.',
+        'checkout_mode_help_page' => 'Betalaren skickas till leverantörens webbplats, betalar där och kommer tillbaka.',
+        'checkout_mode_help_widget' => 'Leverantörens formulär öppnas direkt i påfyllningsfönstret. Om det inte laddas skickas betalaren till betalningssidan.',
         'test_mode' => 'Testläge (sandbox)',
         'test_mode_help' => 'Inga riktiga pengar flyttas. Stäng av det när du går live.',
         'secret_saved' => 'Sparat. Lämna tomt för att behålla det',
         'test_mode_warning' => 'Betalningarna är inte riktiga och kassasidans adresser kan hoppa över HTTPS. För att ta emot riktiga pengar, stäng av testläget i gateway-inställningarna.',
         'test_mode_on' => 'Testläget är på',
         'docs' => 'Var du hämtar nycklarna',
+        'guide' => 'Installationsguide',
+        'checkout_mode_help' => 'Fönster över webbplatsen är betalningsleverantörens officiella widget direkt i påfyllningsfönstret. Om den inte laddas (blockerare, nätverk) skickas betalaren till betalningssidan i stället. Saldot fylls bara på när leverantören bekräftar betalningen.',
     ],
     'reversals' => [
         'type' => [
@@ -529,6 +538,7 @@ return [
             'ready' => 'Redo att ansluta',
             'more' => 'Tillgänglig att installera',
             'install_one' => 'Installera en betalningsleverantör',
+            'pick_hint' => 'Välj en leverantör först',
             'search' => 'Hitta en leverantör',
             'region' => 'Region',
             'regions' => [
@@ -578,6 +588,7 @@ return [
             'open_market' => 'Öppna i marknadsplatsen',
             'pick_one' => 'Välj en betalningsleverantör.',
             'not_found' => 'Inget hittades. Prova ett annat namn eller en annan region.',
+            'reset' => 'Rensa sökning',
             'ask_owner' => 'Endast webbplatsens ägare kan installera moduler, fråga dem.',
             'installing' => 'Installerar…',
             'installing_slow' => 'Det här tar längre tid än vanligt. Installationer körs som bakgrundsuppgifter, kontrollera att de är korrekt inställda.',
@@ -614,7 +625,6 @@ return [
         'keys' => [
             'title' => 'Dina API-nycklar för leverantören',
             'lead' => 'Klistra in nycklarna från din :name-handlardashboard.',
-            'where' => 'Öppna din :name-dashboard → API- eller integrationsinställningar. Kopiera nycklarna till fälten nedan och klistra in aviserings-URL:en där så att betalningar bekräftas.',
             'urls' => 'Klistra in dessa i leverantörens dashboard',
             'urls_hint' => 'Utan aviserings-URL:en kan leverantören inte meddela webbplatsen att en betalning gick igenom.',
             'more_hint' => 'Beskrivning, logotyp, avgift, bonus, minimibelopp',

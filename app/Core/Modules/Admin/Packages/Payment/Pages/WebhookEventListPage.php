@@ -51,7 +51,8 @@ final class WebhookEventListPage extends Page
             Component::make('page-header', 'events-header')->props([
                 'title' => 'admin-payment.sales.title',
                 'description' => 'admin-payment.sales.description',
-                'icon' => 'sl.linear.bill',
+                'icon' => 'sl.linear.bill-list',
+                'docs' => 'start/payments#invoices',
             ]),
             HubTabs::sales(),
             ...self::failedAlert($state),

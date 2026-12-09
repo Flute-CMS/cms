@@ -66,6 +66,7 @@ final class StructurePage extends Page
             Component::make('page-header', 'structure-header')->props([
                 'title' => 'admin-structure.title',
                 'description' => 'admin-structure.description',
+                'docs' => 'site/menu-footer',
             ]),
             HubTabs::siteStructure($ctx),
         ];

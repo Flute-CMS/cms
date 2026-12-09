@@ -109,8 +109,16 @@ final class ServerExtensions
         $tabs = [];
         // Bodies are asked for when a tab is opened or about to be: each is a module's own queries.
         foreach (app(ServerCard::class)->tabs($server, self::gate($ctx), false) as $entry) {
+            $count = $entry['tab']->count;
             $tabs[] = Component::make('tab')
-                ->props(['label' => $entry['tab']->label])
+                ->props([
+                    'key' => $entry['tab']->id,
+                    ...match ($count) {
+                        null => ['label' => $entry['tab']->label],
+                        0 => ['label' => $entry['tab']->label, 'fold' => true],
+                        default => ['label' => $entry['tab']->label, 'badge' => $count],
+                    },
+                ])
                 ->children([
                     Component::make(
                         'lazy',
@@ -121,9 +129,13 @@ final class ServerExtensions
                 ]);
         }
 
-        // In the rail the first of them carries the caption that sets module sections apart.
-        if ($tabs !== []) {
-            $tabs[0]->props(['group' => 'admin-server.page.tabs_modules']);
+        // In the rail the first shown of them carries the caption that sets module sections apart.
+        foreach ($tabs as $tab) {
+            if (!$tab->getProp('fold')) {
+                $tab->props(['group' => 'admin-server.page.tabs_modules']);
+
+                break;
+            }
         }
 
         return $tabs;

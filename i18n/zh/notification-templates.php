@@ -17,6 +17,7 @@ return [
         'url' => '链接',
     ],
     'welcome' => [
+        'label' => '注册后的欢迎',
         'title' => '欢迎，{name}！',
         'content' => '感谢注册，欢迎加入！',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => '你的余额已充值 {amount}。当前余额：{balance}。',
     ],
     'payment_refunded' => [
+        'label' => '发票退款',
         'title' => '账单 {transaction_id} 的退款',
         'content' => '支付 {transaction_id} 已退款（{amount}），相应入账金额已从你的余额中扣除。',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => '你的邮箱地址已验证，所有功能现已可用。',
     ],
     'grant_expiring' => [
+        'label' => '购买即将过期',
         'title' => '即将到期：{item}',
         'content' => '「{item}」有效期至 {date}。请续费以保留访问权限。',
     ],
     'grant_expired' => [
+        'label' => '购买已过期',
         'title' => '已过期：{item}',
         'content' => '「{item}」已于 {date} 过期，并已从你的账户中移除。',
     ],

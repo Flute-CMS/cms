@@ -405,6 +405,16 @@ final class ProductShell
         $best = null;
         $bestLength = -1;
 
+        // A row that leads to the screen beats a row that only lists it among its `also`.
+        foreach ($groups as $group) {
+            foreach ($group['items'] ?? [] as $item) {
+                $href = (string) ( $item['href'] ?? '' );
+                if (self::normalizePath($href) === $path) {
+                    return $href;
+                }
+            }
+        }
+
         foreach ($groups as $group) {
             foreach ($group['items'] ?? [] as $item) {
                 $href = (string) ( $item['href'] ?? '' );

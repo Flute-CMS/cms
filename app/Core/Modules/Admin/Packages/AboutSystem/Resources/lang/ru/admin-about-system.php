@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Включён',
+        'state_off' => 'Выключен',
+        'state_missing' => 'Не установлен',
         'ioncube_loaded' => 'Загружен',
         'ioncube_not_loaded' => 'Не загружен',
         'home' => 'О системе',
@@ -149,7 +152,7 @@ return [
         ],
     ],
     'storage' => [
-        'title' => 'Кеш-хранилище',
+        'title' => 'Кеш и логи',
         'summary' => ':size · файлов: :files · свободно на диске :free',
         'free_disk' => 'Свободно на диске',
         'prune' => 'Очистить устаревшее',

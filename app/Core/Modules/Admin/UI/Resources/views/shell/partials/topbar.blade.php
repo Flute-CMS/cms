@@ -39,6 +39,7 @@
                 class="flute-shell__tbtn flute-shell__tbtn--ai"
                 data-ai-dock-toggle
                 data-tooltip="{{ __('admin.shell.ai.dock.toggle') }} · Ctrl+J"
+                aria-label="{{ __('admin.shell.ai.dock.toggle') }}"
                 aria-expanded="false"
             >
                 <x-icon path="flute.ai" class="flute-shell__tbtn-icon" />
@@ -101,7 +102,7 @@
                                     class="flute-shell__swatch {{ $shellScheme === $schemeKey ? 'is-active' : '' }}"
                                     data-pref-value="{{ $schemeKey }}"
                                     style="--swatch: {{ $schemeColor }}"
-                                    aria-label="{{ $schemeKey }}"
+                                    aria-label="{{ __('admin.color_schemes.' . $schemeKey) }}"
                                 ></button>
                             @endforeach
                         </div>

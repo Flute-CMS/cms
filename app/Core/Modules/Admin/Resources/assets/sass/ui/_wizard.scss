@@ -17,6 +17,17 @@
         --wizard-col: 960px;
     }
 
+    // Hub tabs keep the place they have on the area's other screens; only the step stays narrow.
+    &--hub {
+        max-width: none;
+
+        > :not(.flute-page-tabs) {
+            width: 100%;
+            max-width: var(--wizard-col);
+            margin-inline: auto;
+        }
+    }
+
     &__head {
         display: flex;
         flex-direction: column;
@@ -29,6 +40,10 @@
         justify-content: space-between;
         gap: var(--ui-space-3);
         min-height: var(--control-height-3);
+    }
+
+    &__docs {
+        margin-left: auto;
     }
 
     &__title {
@@ -156,7 +171,7 @@
         }
     }
 
-    &:has(.flute-wizard-checks__row.is-fail, .flute-form-error:not([hidden]), .flute-field__error:not([hidden]):not(:empty)) .is-current > .flute-wizard__dot {
+    &:has(.flute-wizard-checks:not(.flute-wizard-checks--soft) > .flute-wizard-checks__list > .flute-wizard-checks__row.is-fail, .flute-form-error:not([hidden]), .flute-field__error:not([hidden]):not(:empty)) .is-current > .flute-wizard__dot {
         background: var(--ui-color-negative);
         color: var(--ui-color-bg);
     }
@@ -301,16 +316,18 @@
 }
 
 @container flute-wizard (max-width: 420px) {
-    .flute-wizard-footer {
-        flex-wrap: nowrap;
+    .flute-wizard-footer > span:empty {
+        display: none;
     }
 
     .flute-wizard-footer__end {
-        flex: 1 1 auto;
-        flex-wrap: wrap;
+        flex: 1 1 100%;
+        flex-direction: column-reverse;
+        align-items: stretch;
+        order: -1;
+        margin-left: 0;
 
         .flute-ui-button {
-            flex: 1 1 auto;
             justify-content: center;
         }
     }
@@ -342,6 +359,26 @@
         color: var(--fui-muted);
         font-size: var(--ui-font-size-sm);
         text-wrap: pretty;
+    }
+
+    &__docs {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        color: var(--fui-accent);
+        font-size: var(--ui-font-size-sm);
+        font-weight: var(--ui-font-weight-medium);
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
     }
 }
 
@@ -531,6 +568,14 @@
     &:focus-visible {
         outline: 2px solid var(--ui-color-focus-ring);
         outline-offset: 2px;
+    }
+
+    // The next step can take seconds to build: the picked card shows it is on its way.
+    &[aria-busy='true'] {
+        pointer-events: none;
+        background: linear-gradient(100deg, var(--ui-tone-2) 40%, var(--transp-3) 50%, var(--ui-tone-2) 60%);
+        background-size: 200% 100%;
+        animation: flute-skeleton-shimmer 1.2s linear infinite;
     }
 
     &--logo {

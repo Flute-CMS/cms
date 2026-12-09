@@ -5,7 +5,8 @@
     </header>
 
     <x-wire.form surface="profile.edit" action="deleteAccount" class="us-danger__box"
-        confirm="{{ __('profile.edit.main.delete_account.confirm_message') }}">
+        confirm="{{ __('profile.edit.main.delete_account.confirm_message') }}"
+        data-wire-confirm-text="{{ __('profile.edit.main.delete_account.description') }}">
         <div class="us-row">
             <label class="us-row__label" for="us-delete-confirmation">
                 <span class="us-row__name">{{ __('profile.edit.main.delete_account.title') }}</span>
@@ -18,7 +19,7 @@
                     <x-fields.input type="password" name="current_password" id="us-delete-password" value=""
                         placeholder="{{ __('profile.edit.main.change_password.fields.current_password_placeholder') }}"
                         aria-label="{{ __('profile.edit.main.change_password.fields.current_password') }}"
-                        data-field="current_password" autocomplete="current-password" />
+                        data-field="current_password" autocomplete="current-password" required />
                     <span class="field-error" data-field-error="current_password"></span>
                 </div>
             </div>
@@ -29,7 +30,7 @@
                     value="{{ $delete_confirmation ?? '' }}"
                     placeholder="{{ __(empty($user->login) ? 'profile.edit.main.delete_account.fields.confirmation_placeholder_name' : 'profile.edit.main.delete_account.fields.confirmation_placeholder') }}"
                     aria-label="{{ __('profile.edit.main.delete_account.fields.confirmation') }}"
-                    data-field="delete_confirmation" autocomplete="off" />
+                    data-field="delete_confirmation" autocomplete="off" required />
                 <span class="field-error" data-field-error="delete_confirmation"></span>
             </div>
             <x-button type="danger-soft" size="small" class="w-auto" withLoading submit>

@@ -16,6 +16,7 @@ use Flute\Core\Modules\Sections\Sections\Section;
 use Flute\Core\Modules\Sections\Sections\SectionContext;
 use Flute\Core\Modules\Sections\Sections\SectionMeta;
 use Flute\Core\Modules\Sections\Sections\SectionRegistry;
+use Flute\Core\Modules\Sections\Support\GuestLinks;
 use Flute\Core\Modules\Sections\Support\MotionSpec;
 use Flute\Core\Modules\Sections\Support\VisibilityActor;
 use Flute\Core\Modules\Sections\Support\VisibilityGate;
@@ -228,6 +229,12 @@ final class SectionRenderer
                 : $this->renderNodes(TreePath::childrenOf($entry), $ctx, $depth + 1);
 
             $data = $this->resolveData($sectionClass, $settings, $ctx, $policy);
+            if (!$ctx->isPreview() && VisibilityActor::current()->loggedIn) {
+                $settings = GuestLinks::strip(
+                    $settings,
+                    function_exists('request') ? (string) request()->getHost() : '',
+                );
+            }
             $inner =
                 $this->overridden($sectionClass, $variant, $settings, $data, $children)
                 ?? (string) view($sectionClass::view(), [

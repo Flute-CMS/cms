@@ -185,6 +185,13 @@ return [
         'previous' => 'Período anterior',
         'compare' => 'Comparar com o período anterior',
         'export' => 'Transferir CSV',
+        'csv' => [
+            'group' => 'Secção',
+            'chart' => 'Gráfico',
+            'series' => 'Série',
+            'bucket' => 'Período',
+            'value' => 'Valor',
+        ],
         'empty_title' => 'Ainda não há gráficos',
         'empty_text' => 'Os gráficos das secções a que tem acesso aparecerão aqui.',
     ],

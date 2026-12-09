@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Rien pour l\'instant.',
     'empty_hint' => 'Ajoutez votre propre élément ou installez un pack prêt à l\'emploi.',
+    'empty_packs' => 'Installer un pack',
     'empty_hint_nick' => 'Ajoutez le premier style de pseudo.',
     'unpaid' => [
         'title' => 'Impossible d\'acheter les éléments payants',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Nom',
+            'placeholder' => 'Par exemple, cadre doré',
         ],
         'image' => [
             'label' => 'Image',

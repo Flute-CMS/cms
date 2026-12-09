@@ -105,6 +105,8 @@ interface FluteFloatingPosition {
     strategy: string;
     middlewareData: { arrow?: { x?: number; y?: number } } & Record<string, unknown>;
 }
+/** Where a floating element must stay: its clipping ancestors (the default) or a rect in viewport coordinates. */
+type FluteFloatingBoundary = 'clippingAncestors' | { x: number; y: number; width: number; height: number };
 /** window.FloatingUIDOM: the UMD build of @floating-ui/dom (public/assets/js/libs/floating.js), only the members core scripts use. */
 interface FluteFloatingUIDOM {
     computePosition(
@@ -119,8 +121,8 @@ interface FluteFloatingUIDOM {
         options?: { ancestorScroll?: boolean; ancestorResize?: boolean; elementResize?: boolean; layoutShift?: boolean; animationFrame?: boolean },
     ): () => void;
     offset(value?: number): unknown;
-    flip(options?: { padding?: number; fallbackPlacements?: string[]; fallbackStrategy?: string }): unknown;
-    shift(options?: { padding?: number }): unknown;
+    flip(options?: { boundary?: FluteFloatingBoundary; padding?: number; fallbackPlacements?: string[]; fallbackStrategy?: string }): unknown;
+    shift(options?: { boundary?: FluteFloatingBoundary; padding?: number; crossAxis?: boolean }): unknown;
     size(options?: {
         padding?: number;
         apply?(state: { availableHeight: number; availableWidth: number; rects: { reference: { width: number; height: number } } }): void;
@@ -240,6 +242,7 @@ interface Window {
     /** Admin custom select over `select[data-select]` (`Resources/assets/js/select.js`). */
     Select?: { init(root?: ParentNode): void; destroyInstance(select: Element): void };
     FluteRepeater?: { init(scope: ParentNode): void };
+    FluteValueList?: { init(scope: ParentNode): void };
     FluteSelect?: {
       create(element: Element, config?: Record<string, unknown>): unknown;
       get(element: Element): unknown;
@@ -698,7 +701,7 @@ interface Window {
   function u(path?: string | URL): string;
   function translate(key: string, replace?: Record<string, unknown>, locale?: string | null): string;
   function asyncTranslate(key: string, replace?: Record<string, unknown>, locale?: string | null): Promise<string>;
-  function copyToClipboard(text: string): void;
+  function copyToClipboard(text: string): Promise<boolean>;
   function make(tag: string, classNames?: string | string[] | null, attributes?: Record<string, unknown>): HTMLElement;
   function uuidv4(): string;
   function appendGet(uri: string, key: string, value: string): string;
@@ -1360,7 +1363,7 @@ declare global {
     applyReactive(root?: ParentNode | null): void;
     initReactive(): void;
     settleConfirm(value: boolean): void;
-    fluteConfirm(message?: string | null, okLabel?: string | null, tone?: string | null): Promise<boolean>;
+    fluteConfirm(message?: string | null, okLabel?: string | null, tone?: string | null, title?: string | null, cancelLabel?: string | null): Promise<boolean>;
     closeAdminSurface(): void;
     toggleRowExpansion(opener: Element): Promise<void> | undefined;
     refreshAdminSurface(): void;

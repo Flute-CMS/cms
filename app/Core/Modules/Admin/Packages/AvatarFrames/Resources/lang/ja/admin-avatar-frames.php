@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'まだ何もありません。',
     'empty_hint' => '独自のアイテムを追加するか、既製のパックをインストールしてください。',
+    'empty_packs' => 'パックをインストール',
     'empty_hint_nick' => '最初のニックネームスタイルを追加しましょう。',
     'unpaid' => [
         'title' => '有料アイテムは購入できません',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => '名前',
+            'placeholder' => '例：ゴールドフレーム',
         ],
         'image' => [
             'label' => '画像',

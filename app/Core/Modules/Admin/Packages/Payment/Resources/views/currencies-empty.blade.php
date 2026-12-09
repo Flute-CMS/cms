@@ -7,7 +7,7 @@
             <x-icon path="sl.linear.add-circle" />
             <span>{{ __('admin-currency.buttons.add') }}</span>
         </button>
-        <a class="flute-ui-button flute-ui-button--ghost" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('start/payments') }}" target="_blank" rel="noopener noreferrer">
+        <a class="flute-ui-button flute-ui-button--ghost" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('start/payments#currencies') }}" target="_blank" rel="noopener noreferrer">
             <span>{{ __('admin-payment.docs') }}</span>
         </a>
     </div>

@@ -316,11 +316,25 @@ final class Table extends Component
      *
      * @param array<string, mixed> $params
      */
-    public function headerAction(string $label, string $surface, array $params = [], ?string $icon = null): static
+    public function headerAction(
+        string $label,
+        string $surface,
+        array $params = [],
+        ?string $icon = null,
+        string $variant = 'secondary',
+    ): static {
+        return $this->prop('headerActions', [
+            ...( (array) $this->getProp('headerActions', []) ),
+            ['label' => $label, 'surface' => $surface, 'params' => $params, 'icon' => $icon, 'variant' => $variant],
+        ]);
+    }
+
+    /** A header button that opens another page. */
+    public function headerLink(string $label, string $href, ?string $icon = null): static
     {
         return $this->prop('headerActions', [
             ...( (array) $this->getProp('headerActions', []) ),
-            ['label' => $label, 'surface' => $surface, 'params' => $params, 'icon' => $icon],
+            ['label' => $label, 'href' => $href, 'icon' => $icon],
         ]);
     }
 

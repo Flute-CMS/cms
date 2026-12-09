@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Matn',
+            'toggle' => 'Endi matn qo\'shing',
             'help' => 'Bo\'sh qoldirishingiz mumkin: sahifa Studio\'da ochiladi va u yerda bloklardan yasaysiz.',
         ],
         'in_menu' => [
@@ -26,7 +27,7 @@ return [
             'label' => 'Marshrut',
             'placeholder' => 'Sahifa marshrutini kiriting (masalan, /about)',
             'help' => 'Ushbu sahifa uchun URL yoʻli',
-            'help_new' => 'Sayt nomidan keyingi manzil qismi, masalan /rules. Sarlavhadan yasash uchun bo\'sh qoldiring',
+            'help_new' => 'Sayt nomidan keyingi manzil qismi, masalan /about. Sarlavhadan yasash uchun bo\'sh qoldiring',
         ],
         'title' => [
             'label' => 'Sarlavha',
@@ -68,6 +69,8 @@ return [
         'draft' => 'Qoralama',
         'members' => 'Faqat a\'zolar uchun',
         'guests' => 'Faqat mehmonlar uchun',
+        'section' => 'Faqat sarlavha',
+        'section_hint' => 'Bu manzilda o\'rnatilgan bo\'lim ochiladi. Bu yozuv faqat yorliq sarlavhasi va qidiruv tavsifini o\'zgartiradi.',
     ],
     'permissions' => [
         'help' => 'Sahifani faqat shu ruxsatlardan biriga ega foydalanuvchilar ko\'radi. Bo\'sh bo\'lsa, qo\'shimcha cheklov yo\'q.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Saytda ochish',
         'add_to_menu' => 'Menyuga qo\'shish',
         'add_page' => 'Sahifa qo\'shish',
         'create' => 'Sahifa qo\'shish',
+        'edit' => 'Tahrirlash',
         'settings' => 'Sozlamalar',
         'open' => 'Ochish',
         'design' => 'Dizayn',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Oʻchirish',
     ],
     'messages' => [
+        'route_routed' => ':route allaqachon bo\'lim. Faqat sarlavha va tavsifini o\'zgartirish uchun yana bir marta bosing.',
         'route_changed' => 'Sahifa manzili o\'zgardi. Eski havolalar yangi manzilga olib borishi uchun yo\'naltirish qo\'shing.',
         'page_not_found' => 'Sahifa topilmadi.',
         'block_not_found' => 'Blok topilmadi.',
@@ -98,12 +104,12 @@ return [
         'page_published' => 'Sahifa e\'lon qilindi.',
         'settings_created' => 'Yozuv yaratildi. Tavsif va kirish huquqini to\'ldiring.',
         'no_studio_access' => 'Saytni Studio\'da o\'zgartirishga huquqingiz yo\'q. Egadan so\'rang.',
-        'route_one_word' => 'Yangi sahifa manzili lotin harflaridagi bitta so\'z bo\'lsin, masalan /rules.',
+        'route_one_word' => 'Yangi sahifa manzili lotin harflaridagi bitta so\'z bo\'lsin, masalan /about.',
         'content_refused' => 'Matnni saqlab bo\'lmadi. Qo\'yilgan kodni olib tashlab, qayta urinib ko\'ring.',
         'delete_refused' => 'Sahifani o\'chirib bo\'lmadi. Ro\'yxatni yangilab, qayta urinib ko\'ring.',
         'route_exists' => 'Bunday marshrutga ega sahifa allaqachon mavjud.',
         'route_reserved' => 'Bu manzil boshqaruv paneli, API yoki o\'rnatilgan sahifa uchun band. Boshqasini tanlang.',
-        'route_required' => 'Sahifa manzilini lotin harflarida kiriting, masalan /rules.',
+        'route_required' => 'Sahifa manzilini lotin harflarida kiriting, masalan /about.',
         'invalid_route' => 'Marshrut / bilan boshlanishi va faqat toʻgʻri URL belgilarini oʻz ichiga olishi kerak.',
     ],
     'more' => [

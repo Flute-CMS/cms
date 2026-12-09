@@ -101,9 +101,18 @@
     }
   }
   .odometer {
+    position: relative;
     display: inline-flex;
     font-variant-numeric: tabular-nums;
     white-space: pre;
+  }
+  .odometer__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .odometer__digit {
     display: inline-block;

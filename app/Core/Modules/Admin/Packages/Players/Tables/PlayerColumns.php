@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Admin\Packages\Players\Tables;
 
 use Flute\Admin\UI\Table\Column;
+use Flute\Core\Players\Values\CellValue;
 use Flute\Core\Players\Values\ColumnDef;
 
 /**
@@ -28,13 +29,18 @@ final class PlayerColumns
 
             Column::make('identities', 'admin-players.directory.linked')->view('admin::ui.cells.player-identities'),
 
-            Column::make('account', 'admin-players.account')->view('admin::ui.cells.player-account'),
+            Column::make('account', 'admin-players.directory.roles_balance')->view('admin::ui.cells.player-account'),
         ];
 
-        foreach (array_values($moduleColumns) as $index => $module) {
+        $shown = 0;
+        foreach ($moduleColumns as $module) {
+            // A column blank on the whole page waits behind "Columns" instead of taking a default slot.
+            $filled = array_filter($module['values'], static fn(mixed $v): bool => $v instanceof CellValue) !== [];
+            $extra = !$filled || $shown >= self::MODULE_COLUMNS;
+            $shown += $extra ? 0 : 1;
             $columns[] = Column::make($module['def']->key, $module['def']->label)
                 ->align($module['def']->align)
-                ->extra($index >= self::MODULE_COLUMNS)
+                ->extra($extra)
                 ->view('admin::ui.cells.player-module-cell');
         }
 

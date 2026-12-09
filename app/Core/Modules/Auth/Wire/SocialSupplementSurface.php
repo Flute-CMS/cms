@@ -308,7 +308,7 @@ final class SocialSupplementSurface implements WireSurface
         }
 
         $validator = validator();
-        if ($validator->validate($data, $rules)) {
+        if ($validator->validate($data, $rules, ['login.regex' => __('auth.login_rule')])) {
             return null;
         }
 

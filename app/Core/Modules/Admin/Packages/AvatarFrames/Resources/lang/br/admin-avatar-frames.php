@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Nada aqui ainda.',
     'empty_hint' => 'Adicione seu próprio item ou instale um pacote pronto.',
+    'empty_packs' => 'Instalar um pacote',
     'empty_hint_nick' => 'Adicione o primeiro estilo de apelido.',
     'unpaid' => [
         'title' => 'Itens pagos não podem ser comprados',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Nome',
+            'placeholder' => 'Por exemplo, moldura Dourada',
         ],
         'image' => [
             'label' => 'Imagem',

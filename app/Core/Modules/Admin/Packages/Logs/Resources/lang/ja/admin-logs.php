@@ -23,6 +23,8 @@ return [
         'no_logs' => 'ログが見つかりません',
         'no_logs_description' => '選択されたフィルターのログエントリが見つかりません',
         'main' => 'メイン',
+        'recent' => '有効',
+        'recent_hint' => '過去1時間以内に書き込みあり',
         'entries' => 'エントリ',
         'entries_loaded' => 'エントリが読み込まれました',
         'context_data' => 'コンテキストデータ',

@@ -57,9 +57,8 @@ final class ServerHomeProvider implements HomeWidgetProvider
         } catch (Throwable) {
             $servers = [];
         }
-        // Only the listed servers are probed; the rest count from whatever snapshot is cached, offline when cold.
         $snapshots = new ServerStatusSnapshots();
-        $snapshots->warm($this->servers());
+        $snapshots->warm($servers);
 
         $players = 0;
         $online = 0;
@@ -124,17 +123,9 @@ final class ServerHomeProvider implements HomeWidgetProvider
         $snapshots->warm($servers);
 
         $rows = [];
-        $onlineCount = 0;
-        $players = 0;
-
         foreach ($servers as $server) {
             $snapshot = $snapshots->get($server->id);
             $online = $server->enabled && (bool) ( $snapshot['online'] ?? false );
-
-            if ($online) {
-                $onlineCount++;
-                $players += (int) ( $snapshot['players'] ?? 0 );
-            }
 
             $rows[] = [
                 'name' => (string) $server->name,
@@ -152,9 +143,10 @@ final class ServerHomeProvider implements HomeWidgetProvider
         return Component::make('raw', 'home-servers')->props([
             'html' => (string) view('admin-server::home-servers', [
                 'rows' => $rows,
-                'onlineCount' => $onlineCount,
-                'total' => count($rows),
-                'players' => $players,
+                // The summary speaks for every enabled server, as the stat cells beside it do, not for the listed few.
+                'onlineCount' => $this->totals()['online'],
+                'total' => $this->totals()['total'],
+                'players' => $this->totals()['players'],
                 'allUrl' => (string) url('/admin/servers'),
             ])->toHtml(),
         ]);

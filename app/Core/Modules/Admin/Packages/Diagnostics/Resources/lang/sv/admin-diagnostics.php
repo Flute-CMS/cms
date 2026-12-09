@@ -3,6 +3,7 @@
 return [
     'title' => 'Fel',
     'description' => 'Webbplatsfel grupperade efter upprepning. Feltexten är avsedd för en utvecklare: öppna en rad och fråga Flute AI vad som hände och hur det åtgärdas, eller vidarebefordra den till modulens författare.',
+    'description_plain' => 'Webbplatsfel grupperade efter upprepning. Feltexten är för en utvecklare: öppna en rad och vidarebefordra felet till modulens upphovsman.',
     'raw_logs' => 'Loggfiler',
     'table' => [
         'error' => 'Fel',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Senast sedd',
         'method' => 'Metod',
         'empty' => 'Inga fel registrerade, inget att visa.',
+    ],
+    'sources' => [
+        'log' => 'Logg “:channel”',
+        'fatal' => 'PHP-fatalt fel',
+        'uncaught' => 'Ohanterat undantag',
+        'http' => 'Webbplatsförfrågan',
+        'middleware' => 'Förfrågningshantering',
+        'event_listener' => 'Händelselyssnare',
+        'yoyo_update' => 'Uppdatering av sidblock',
     ],
     'filters' => [
         'all' => 'Alla',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Inget kvar att hantera',
         'all_clear_hint' => 'Alla registrerade fel är markerade som lösta.',
         'none_hint' => 'Fel visas här så snart webbplatsen kastar ett.',
+        'resolved' => 'Inga lösta fel än',
+        'resolved_hint' => 'När du har åtgärdat ett fel markerar du det som löst via menyn “⋯” på dess rad, så flyttas det hit.',
     ],
     'actions' => [
         'resolve' => 'Markera som löst',
         'reopen' => 'Öppna igen',
+        'copy_report' => 'Kopiera för utvecklaren',
     ],
     'messages' => [
         'resolved' => 'Felet har markerats som löst.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Varje minut',
             'minutes' => 'Var :n:e minut',
+            'hours' => 'Var :n:e timme',
             'hour' => 'Varje timme',
             'day' => 'Dagligen kl. :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Slå på schemalagt läge för att slutföra: e-post, valutakurser och uppdateringar slutar köras medan en besökare väntar på en sida.',
             'button' => 'Slå på det',
         ],
+        'failed_at' => 'Körningen kl :time misslyckades.',
+        'open_errors' => 'Hitta den i felloggen',
+        'retry_at' => 'Den försöker igen automatiskt kl :time, eller kör den nu.',
         'run_now' => 'Kör nu',
+        'ms' => ':n ms',
         'empty' => 'Inga uppgifter registrerade.',
         'not_found' => 'Den här uppgiften finns inte längre.',
         'table' => [

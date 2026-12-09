@@ -111,6 +111,7 @@ return [
             'placeholder' => 'pseudo',
             'label' => 'Adresse du profil',
             'help' => 'Le profil s\'ouvre à l\'adresse :url suivie de ce mot. S\'il est vide, l\'adresse utilise le numéro du compte.',
+            'hint' => 'Lettres latines, chiffres, point, tiret et tiret bas. Si vide, le profil s\'ouvre par son numéro.',
         ],
         'locale' => [
             'label' => 'Langue des e-mails et des notifications',

@@ -84,6 +84,14 @@ return [
                 'title' => '名称与标志',
                 'desc' => '为网站设置社区名称并上传标志。',
             ],
+            'brand_logo' => [
+                'title' => 'Logo',
+                'desc' => '名称已设置，请上传您的 Logo。',
+            ],
+            'brand_name' => [
+                'title' => '站点名称',
+                'desc' => 'Logo 已就位，请填写您的社区名称。',
+            ],
             'key' => [
                 'title' => '连接 Flute 密钥',
                 'desc' => '更新、市场和 Flute AI 都需要该密钥。',

@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderação',
+    'links_label' => 'Ligações',
+    'back_to_admin' => 'Voltar à administração',
+    'help' => 'Ajuda',
     'urgent' => 'Urgente',
     'more' => 'Mais',
     'waiting' => 'À espera de uma decisão: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d d',
         'hours' => ':h h',
+        'now' => 'agora mesmo',
     ],
     'tools' => [
         'any' => 'Todos',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Mostrar também os registos em que os colegas estão a trabalhar',
         'empty_title' => 'Nada no teu trabalho',
         'empty_text' => 'Abre um registo numa fila e carrega em "Assumir", e os colegas verão que alguém já está a tratar disso.',
+        'to_queue' => 'Abrir a fila',
     ],
     'team' => [
         'view' => 'Toda a equipa',

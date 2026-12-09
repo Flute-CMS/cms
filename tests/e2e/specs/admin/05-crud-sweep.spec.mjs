@@ -184,11 +184,11 @@ async function findAndDelete(page, marker, deleteAction, rowSelectors) {
 const CASES = [
   { name: 'pages', page: '/admin/pages', create: 'createPage', del: 'deletePage', rows: ['tr'] },
   { name: 'socials', page: '/admin/socials', create: 'createSocial', del: 'deleteSocial', rows: ['article.flute-provider', 'tr', 'li'], displayField: 'driverKey', unusedDriver: true },
-  { name: 'oauth-clients', page: '/admin/oauth-clients', create: 'openCreateOAuthClient', del: 'deleteOAuthClient', rows: ['tr', '.flute-card', 'li'] },
-  { name: 'webhooks', page: '/admin/webhooks', create: 'openCreateWebhook', del: null, rows: ['tr', '.flute-card', 'li'] },
+  { name: 'oauth-clients', page: '/admin/oauth-clients', create: 'oauth-client.create', del: 'deleteOAuthClient', rows: ['tr', '.flute-card', 'li'] },
+  { name: 'webhooks', page: '/admin/webhooks', create: 'webhook.create', del: null, rows: ['tr', '.flute-card', 'li'] },
   { name: 'server-groups', page: '/admin/servers', create: 'openCreateServerGroup', del: null, rows: ['tr', '.flute-card', 'li'] },
   { name: 'avatar-frames', page: '/admin/avatar-frames', create: 'openCreateAvatarFrame', del: 'deleteAvatarFrame', rows: ['tr', '.flute-card', 'li'], perPage: '50' },
-  { name: 'promo-codes', page: '/admin/payment/promo-codes', create: 'openCreatePromoCode', del: 'deletePromoCode', rows: ['.flute-card', 'tr', 'li'], displayField: 'code' },
+  { name: 'promo-codes', page: '/admin/payment/promo-codes', create: 'payment.promo.create', del: 'deletePromoCode', rows: ['.flute-card', 'tr', 'li'], displayField: 'code' },
 ];
 
 // Pick a social driver that is NOT already in the list so create->verify->delete

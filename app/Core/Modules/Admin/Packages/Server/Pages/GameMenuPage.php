@@ -53,18 +53,22 @@ final class GameMenuPage extends Page
         return Schema::make([
             Component::make('page-header', 'game-menu-header')
                 ->props([
-                    'title' => 'admin-server.title.list',
+                    'title' => 'admin-server.menu.title',
                     'description' => 'admin-server.menu.description',
                     'icon' => 'sl.linear.server',
+                    'docs' => 'servers/game-menu',
                 ])
                 ->children([
-                    Component::make('button', 'game-menu-reset-all')->props([
-                        'label' => 'admin-server.menu.reset_all',
-                        'icon' => 'sl.linear.restart',
-                        'variant' => 'secondary',
-                        'action' => 'resetGameMenu',
-                        'params' => $params,
-                        'confirm' => __('admin-server.menu.confirm_reset_all'),
+                    // A destructive reset stays one step away, never the first control on a phone.
+                    Component::make('more-menu', 'game-menu-more')->props([
+                        'items' => [[
+                            'label' => 'admin-server.menu.reset_all',
+                            'icon' => 'sl.linear.restart',
+                            'action' => 'resetGameMenu',
+                            'params' => $params,
+                            'confirm' => __('admin-server.menu.confirm_reset_all'),
+                            'danger' => true,
+                        ]],
                     ]),
                 ]),
             \Flute\Admin\Packages\Server\Support\ServersArea::tabs(),
@@ -221,7 +225,7 @@ final class GameMenuPage extends Page
      * @param array<string, string> $params
      * @return list<array<string, mixed>>
      */
-    private function nodes(array $items, array $overrides, array $params): array
+    private function nodes(array $items, array $overrides, array $params, string $parentSource = 'core'): array
     {
         $out = [];
         foreach ($items as $item) {
@@ -236,7 +240,8 @@ final class GameMenuPage extends Page
             $override = $overrides[$id] ?? null;
             $hidden = !empty($item['_hidden']);
             $source = self::source((string) ( $item['_source'] ?? '' ));
-            $badges = $source === 'core' ? [] : [['label' => $source, 'tone' => 'muted']];
+            // The extension chip stands on the row that brings it in, not on every child below it.
+            $badges = $source === 'core' || $source === $parentSource ? [] : [['label' => $source, 'tone' => 'muted']];
             if ($hidden) {
                 $badges[] = [
                     'label' => $override?->hiddenUntil !== null && !$override->hidden
@@ -272,7 +277,7 @@ final class GameMenuPage extends Page
                     ],
                 ],
                 'children' => $item['type'] === 'page'
-                    ? $this->nodes((array) ( $item['items'] ?? [] ), $overrides, $params)
+                    ? $this->nodes((array) ( $item['items'] ?? [] ), $overrides, $params, $source)
                     : [],
             ];
         }

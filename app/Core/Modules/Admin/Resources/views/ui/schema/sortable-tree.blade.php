@@ -9,7 +9,7 @@
     //
     // Props:
     //   items      array of ['id'=>, 'label'=>, 'icon'=>?, 'meta'=>?, 'badges'=>[],
-    //              'actions'=>[], 'children'=>[], 'zone'=>bool]
+    //              'actions'=>[], 'children'=>[], 'zone'=>bool, 'open'=>? (action the label runs)]
     //   saveUrl    endpoint receiving POST { sortable: <json> } on reorder
     //   maxLevels  max nesting depth (default 2)
     //   group      sortable group name (default 'nested')

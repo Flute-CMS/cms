@@ -1,6 +1,9 @@
 // A settings page that is a tab of a module's screens keeps their header, so switching tabs does not resize it.
 .flute-ui-page:has(.flute-settings):not(:has(.flute-page-tabs)) .flute-ui-page-header {
-    align-items: center;
+    // Only in a row: in the phone's column it would center the heading away from the gutter.
+    @media (min-width: 641px) {
+        align-items: center;
+    }
 
     &__title {
         font-size: 1.05rem;
@@ -36,6 +39,7 @@
         > .flute-settings__nav {
             flex: 0 1 auto;
             min-height: 0;
+            padding-bottom: 6px;
             overflow-y: auto;
             scrollbar-width: thin;
             scrollbar-color: color-mix(in srgb, var(--fui-text) 18%, transparent) transparent;
@@ -222,6 +226,34 @@
     &__panels {
         min-width: 0;
         container: settingspanels / inline-size;
+    }
+
+    &.is-search-empty &__panel {
+        display: none;
+    }
+
+    &__searchempty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 4rem 1rem;
+        color: var(--ui-color-text-muted);
+        text-align: center;
+
+        &[hidden] {
+            display: none;
+        }
+
+        svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
     }
 
     &__panel {
@@ -564,13 +596,36 @@
         }
 
         > .flute-settings-group__body {
-            padding: 2px 16px 16px;
+            padding: 4px 18px 18px;
+            border-radius: var(--fui-radius);
+            background: var(--ui-color-surface);
         }
     }
 }
 
 .flute-settings-group__title .flute-pill {
     margin-left: auto;
+}
+
+.flute-settings-group__docs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ui-color-text-muted);
+    text-decoration: none;
+
+    svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: var(--ui-color-text);
+    }
 }
 
 .flute-settings-group__body {
@@ -624,7 +679,9 @@
     > .flute-field--input,
     > .flute-field--date,
     > .flute-field--textarea,
-    > .flute-field--media {
+    > .flute-field--media,
+    > .flute-field--list,
+    > .flute-field--chips {
         padding: 14px 0;
         border-bottom: 1px solid var(--settings-row-rule);
     }

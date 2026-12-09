@@ -70,6 +70,7 @@ return [
         'docs' => 'Ler a documentação',
         'requirements' => 'Requisitos',
         'needs_modules' => 'Módulos necessários',
+        'conditions' => 'O que é preciso para funcionar',
         'works_with' => 'Funciona bem com',
         'whats_new_since' => 'Novidades: v:from → v:to',
         'on_site' => 'No teu site',

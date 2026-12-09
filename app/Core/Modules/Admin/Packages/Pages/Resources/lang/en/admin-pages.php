@@ -18,6 +18,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Text',
+            'toggle' => 'Add text now',
             'help' => 'You can leave it empty: the page opens in Studio, where you build it from blocks.',
         ],
         'in_menu' => [
@@ -26,9 +27,9 @@ return [
         ],
         'route' => [
             'label' => 'Page address',
-            'placeholder' => '/rules',
-            'help' => 'The part of the address after the site name: letters, digits and hyphens, e.g. /rules',
-            'help_new' => 'The part of the address after the site name, e.g. /rules. Leave it empty to make it from the title',
+            'placeholder' => '/about',
+            'help' => 'The part of the address after the site name: letters, digits and hyphens, e.g. /about',
+            'help_new' => 'The part of the address after the site name, e.g. /about. Leave it empty to make it from the title',
         ],
         'title' => [
             'label' => 'Title',
@@ -71,6 +72,8 @@ return [
         'draft' => 'Draft',
         'members' => 'Members only',
         'guests' => 'Guests only',
+        'section' => 'Title only',
+        'section_hint' => 'A built-in section opens at this address. This record only changes the tab title and the search description.',
     ],
 
     'permissions' => [
@@ -84,9 +87,11 @@ return [
     ],
 
     'buttons' => [
+        'open_on_site' => 'Open on site',
         'add_to_menu' => 'Add to menu',
         'add_page' => 'Add page',
         'create' => 'Add page',
+        'edit' => 'Edit',
         'settings' => 'Settings',
         'open' => 'Open',
         'design' => 'Design',
@@ -95,6 +100,7 @@ return [
     ],
 
     'messages' => [
+        'route_routed' => ':route is already a section. Press again to change only its title and description.',
         'route_changed' => 'Page address changed. Add a redirect so old links lead to the new address.',
         'page_not_found' => 'Page not found.',
         'block_not_found' => 'Block not found.',
@@ -105,13 +111,13 @@ return [
         'page_published' => 'Page published.',
         'settings_created' => 'Record created. Fill in the description and access.',
         'no_studio_access' => 'You have no right to change the site in Studio. Ask the owner for it.',
-        'route_one_word' => 'The address of a new page is one word in Latin letters, e.g. /rules.',
+        'route_one_word' => 'The address of a new page is one word in Latin letters, e.g. /about.',
         'content_refused' => 'The text could not be saved. Remove the pasted code and try again.',
         'delete_refused' => 'The page could not be deleted. Refresh the list and try again.',
         'route_exists' => 'A page with this address already exists.',
         'route_reserved' => 'This address is reserved for the admin panel, the API or a built-in page. Pick another one.',
-        'route_required' => 'Enter the page address in Latin letters, e.g. /rules.',
-        'invalid_route' => 'The address may contain only Latin letters, digits, hyphens and “/”, e.g. /rules.',
+        'route_required' => 'Enter the page address in Latin letters, e.g. /about.',
+        'invalid_route' => 'The address may contain only Latin letters, digits, hyphens and “/”, e.g. /about.',
     ],
 
     'more' => [

@@ -111,6 +111,7 @@ return [
             'placeholder' => 'nickname',
             'label' => 'Profiladresse',
             'help' => 'Das Profil öffnet sich unter :url gefolgt von diesem Wort. Ist das Feld leer, verwendet die Adresse die Kontonummer.',
+            'hint' => 'Lateinische Buchstaben, Ziffern, Punkt, Bindestrich und Unterstrich. Wenn leer, wird das Profil über seine Nummer aufgerufen.',
         ],
         'locale' => [
             'label' => 'Sprache für E-Mails und Benachrichtigungen',

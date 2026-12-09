@@ -8,7 +8,9 @@ use Cycle\Database\DatabaseInterface;
 use Flute\Core\Bots\BotCallback;
 use Flute\Core\Bots\BotCommands;
 use Flute\Core\Database\DatabaseConnection;
+use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Database\Entities\UserSocialNetwork;
 use Flute\Core\Modules\Notifications\Telegram\TelegramApiException;
 use Flute\Core\Modules\Notifications\Telegram\TelegramLinks;
 use Flute\Core\Modules\Notifications\Telegram\TelegramSetup;
@@ -295,6 +297,52 @@ final class TelegramBotTest extends IntegrationTestCase
 
         self::assertSame($user->id, FakeFormCommand::$last?->user?->id);
         self::assertSame(['kind' => 'seen'], FakeFormCommand::$last->args);
+    }
+
+    public function test_a_telegram_login_is_the_link_whether_it_came_from_1x_or_openid(): void
+    {
+        $bot = $this->bot(self::ok(), self::ok(), self::ok());
+        $network = SocialNetwork::findOne(['key' => 'Telegram']);
+        if (!$network instanceof SocialNetwork) {
+            $network = new SocialNetwork();
+            $network->key = 'Telegram';
+            $network->icon = '';
+            $network->enabled = false;
+            $network->allowToRegister = false;
+            $network->save();
+        }
+        $login = static function (string $value, ?array $additional) use ($network): User {
+            $user = new User();
+            $user->name = 'PHPUnit Telegram ' . $value;
+            $user->save();
+            $link = new UserSocialNetwork();
+            $link->user = $user;
+            $link->socialNetwork = $network;
+            $link->value = $value;
+            $link->setAdditional($additional);
+            $link->save();
+
+            return $user;
+        };
+
+        // Another account whose id only contains the sender's digits is not the sender.
+        $login('oidc-other', ['telegram_id' => self::USER * 10]);
+        $bot->handle($this->message('/tgform seen'));
+        self::assertNull(self::caller());
+
+        $openId = $login('oidc-sub', ['telegram_id' => self::USER]);
+        $bot->handle($this->message('/tgform seen'));
+        self::assertSame($openId->id, self::caller());
+
+        UserSocialNetwork::findOne(['value' => 'oidc-sub'])?->delete();
+        $legacy = $login((string) self::USER, null);
+        $bot->handle($this->message('/tgform seen'));
+        self::assertSame($legacy->id, self::caller());
+    }
+
+    private static function caller(): ?int
+    {
+        return FakeFormCommand::$last?->user?->id;
     }
 
     public function test_a_form_asks_field_by_field_and_calls_the_command_with_the_answers(): void

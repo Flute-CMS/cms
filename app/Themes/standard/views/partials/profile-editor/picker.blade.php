@@ -39,6 +39,7 @@
             <div class="pe-picker__empty">
                 <x-icon path="sl.linear.hourglass-line" />
                 <p>{{ $emptyText }}</p>
+                <p class="pe-picker__empty-hint">{{ __('profile.edit.shell.picker_empty_hint') }}</p>
             </div>
         @else
             @foreach ($groups as $group => $groupItems)
@@ -53,6 +54,7 @@
                             $active = (string) ($selected ?? 'none') === $id;
                             $locked = $group === 'shop';
                             $price = $locked ? (float) $item['price'] : 0;
+                            $priceText = rtrim(rtrim(number_format($price, 2, '.', ' '), '0'), '.') . ' ' . $currency;
                         @endphp
                         <button type="button" class="cos-tile{{ $active ? ' is-active' : '' }}{{ $locked ? ' is-locked' : '' }}"
                             data-pe-item data-id="{{ $id }}" data-name="{{ $name }}"
@@ -60,8 +62,8 @@
                             data-img="{{ $item['img'] ?? '' }}" data-fx="{{ $item['fx'] ?? '' }}" data-class="{{ $item['class'] ?? '' }}"
                             data-owned="{{ $locked ? '0' : '1' }}" data-price="{{ $price }}"
                             role="option" aria-selected="{{ $active ? 'true' : 'false' }}"
-                            aria-label="{{ $name }}{{ $locked ? ' — ' . $price . ' ' . $currency : '' }}"
-                            data-tooltip="{{ $name }}">
+                            aria-label="{{ $name }}{{ $locked ? ', ' . $priceText : '' }}"
+                            data-tooltip="{{ $name }}" data-tooltip-placement="bottom">
                             @switch($tile)
                                 @case('effect')
                                     <span class="cos-tile__card" aria-hidden="true">
@@ -77,7 +79,7 @@
                                     @endif
                                 @break
                                 @case('name')
-                                    <span class="cos-tile__nick {{ $item['class'] ?? '' }}">{{ $userName }}</span>
+                                    <span class="cos-tile__nick {{ $item['class'] ?? '' }}" aria-hidden="true">{{ $userName }}</span>
                                 @break
                                 @case('card')
                                     <span class="cos-tile__mini-card" aria-hidden="true"></span>
@@ -100,7 +102,7 @@
                             @endswitch
                             @if ($locked)
                                 <span class="cos-tile__lock" aria-hidden="true"><x-icon path="sl.linear.lock" /></span>
-                                <span class="cos-tile__price" aria-hidden="true">{{ rtrim(rtrim(number_format($price, 2, '.', ' '), '0'), '.') }} {{ $currency }}</span>
+                                <span class="cos-tile__price" aria-hidden="true">{{ $priceText }}</span>
                             @endif
                             <span class="cos-tile__check" aria-hidden="true"><x-icon path="sl.linear.unread" /></span>
                         </button>
@@ -117,9 +119,11 @@
             <x-button type="secondary" size="small" class="w-auto" data-pe-topup data-modal-open="lk-modal" hidden>
                 {{ __('def.top_up') }}
             </x-button>
-            <x-button type="primary" size="small" class="w-auto" data-pe-apply :disabled="$items->isEmpty()">
-                {{ __('def.apply') }}
-            </x-button>
+            @if ($items->isNotEmpty())
+                <x-button type="primary" size="small" class="w-auto" data-pe-apply>
+                    {{ __('def.apply') }}
+                </x-button>
+            @endif
         </div>
         <div class="pe-picker__confirm" data-pe-confirm hidden>
             <p data-pe-confirm-text></p>

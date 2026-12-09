@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Uživatelské jméno nebo e-mail',
     'password' => 'Heslo',
     'password_confirmation' => 'Potvrdit heslo',
+    'password_hint' => 'Zadejte alespoň :min znaků.',
+    'password_mismatch' => 'Hesla se neshodují.',
+    'login_rule' => 'Přihlašovací jméno může obsahovat pouze písmena, číslice, tečky, spojovníky a podtržítka.',
     'name' => 'Jméno',
     'email' => 'E-mail',
     'user_login' => 'Uživatelské jméno',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Zadejte své jméno',
     'remember_me' => 'Zapamatovat si mě',
     'forgot_password' => 'Zapomenuté heslo?',
+    'forgot_password_contact' => 'Obnovení hesla e-mailem je na tomto webu vypnuté. Obraťte se na správce webu a pomohou vám se dostat zpět do účtu.',
     'session_expired' => 'Vaše relace vypršela. Přihlaste se prosím znovu.',
     'logout_success' => 'Byli jste úspěšně odhlášeni',
     'duplicate_email' => 'Účet s tímto e-mailem již existuje',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Možná později',
     ],
     'too_many_requests' => 'Příliš mnoho požadavků. Zkuste to prosím později.',
+    'too_many_requests_wait' => 'Příliš mnoho pokusů o přihlášení. Zkuste to znovu :when.',
     'register_success' => 'Registrace proběhla úspěšně!',
     'login_to_access' => 'Pro přístup na tuto stránku se přihlaste.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'Kód je povinný.',
         'no_factor' => 'Tato akce vyžaduje heslo nebo 2FA. Nastavte si heslo nebo zapněte 2FA ve svém profilu.',
         'too_many_attempts' => 'Příliš mnoho pokusů. Zkuste to později.',
+        'cancelled' => 'Zrušeno: tato akce vyžaduje potvrzení.',
     ],
     'oauth' => [
         'consent' => [

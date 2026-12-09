@@ -8,9 +8,9 @@
                 <div class="flute-aip__sched-bar">
                     <div class="flute-aip__search flute-aip__sched-search">
                         <x-icon path="lu.search" />
-                        <input type="text" data-ai-sched-search placeholder="{{ __('admin.shell.ai.sched.search') }}" autocomplete="off" spellcheck="false">
+                        <input type="text" data-ai-sched-search placeholder="{{ __('admin.shell.ai.sched.search') }}" autocomplete="off" spellcheck="false" aria-label="{{ __('admin.shell.ai.sched.search') }}">
                     </div>
-                    <button type="button" class="flute-ui-button flute-ui-button--primary flute-ui-button--small" data-ai-suggest="{{ __('admin.shell.ai.sched.create_prompt') }}">
+                    <button type="button" class="flute-ui-button flute-ui-button--primary flute-ui-button--small" data-ai-suggest="{{ __('admin.shell.ai.sched.create_prompt') }}" @disabled(!$aiEnabled)>
                         <x-icon path="lu.plus" />
                         <span class="flute-ui-button__label">{{ __('admin.shell.ai.sched.create') }}</span>
                     </button>
@@ -22,10 +22,11 @@
 
 
 
+                @if ($aiPresets !== [])
                 <h3 class="flute-aip__sched-section">{{ __('admin.shell.ai.sched.ideas') }}</h3>
                 <div class="flute-aip__sched-ideas">
                     @foreach ($aiPresets as $preset)
-                        <button type="button" class="flute-aip__preset" data-ai-suggest="{{ $preset['prompt'] }}">
+                        <button type="button" class="flute-aip__preset" data-ai-suggest="{{ $preset['prompt'] }}" @disabled(!$aiEnabled)>
                             <x-icon :path="$preset['icon']" />
                             <span class="flute-aip__preset-text">
                                 <b>{{ $preset['title'] }} <em>{{ $preset['when'] }}</em></b>
@@ -34,6 +35,7 @@
                         </button>
                     @endforeach
                 </div>
+                @endif
 
                 <details class="flute-aip__sched-manual">
                     <summary>{{ __('admin.shell.ai.sched.manual') }}</summary>

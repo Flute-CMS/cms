@@ -2,8 +2,8 @@
 
 return [
     'key' => [
-        'text' => 'Connect the site to the Flute platform: the assistant works through it.',
-        'action' => 'Connect Flute key',
+        'text' => 'The assistant works through your Flute account. Link the site to it.',
+        'action' => 'Link the site',
     ],
     'install' => [
         'text' => 'The Flute AI module is not installed on this site.',

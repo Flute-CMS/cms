@@ -29,6 +29,11 @@
             this.multiple    = el.hasAttribute('multiple');
             this.defaultFile = el.dataset.defaultFile || null;
 
+            /** @type {Record<string, string>} */ this.labels = {};
+            if (el.dataset.labels) {
+                try { this.labels = JSON.parse(el.dataset.labels) || {}; } catch (_) {}
+            }
+
             /** @type {string[]} */ this.defaultFiles = [];
             if (el.dataset.defaultFiles) {
                 try {
@@ -67,6 +72,7 @@
 
         /** @param {string} key @param {string} fallback @returns {string} */
         _t(key, fallback) {
+            if (typeof this.labels[key] === 'string') return this.labels[key];
             const text = typeof translate === 'function' ? translate(key) : key;
             return text === key ? fallback : text;
         }
@@ -119,7 +125,7 @@
                         this._label('def.drag_and_drop', 'Drag & Drop your files or') +
                         ' <span class="fu-dropzone__action" data-translate="def.browse">' + theme.escapeHtml(this._t('def.browse', 'Browse')) + '</span>' +
                     '</span>' +
-                    (hint.length ? '<span class="fu-dropzone__hint">' + hint.join(' • ') + '</span>' : '') +
+                    (hint.length ? '<span class="fu-dropzone__hint">' + hint.join(', ') + '</span>' : '') +
                 '</div>';
 
             /** @type {HTMLDivElement} */ this.errorEl = document.createElement('div');
@@ -376,10 +382,12 @@
         }
 
         /** @param {number} bytes */ _formatSize(bytes) {
-            if (bytes < 1024)    return bytes + ' B';
-            if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
-            if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB';
-            return (bytes / 1073741824).toFixed(2) + ' GB';
+            const [value, unit] = bytes < 1024 ? [bytes, 'byte']
+                : bytes < 1048576 ? [bytes / 1024, 'kilobyte']
+                : bytes < 1073741824 ? [bytes / 1048576, 'megabyte']
+                : [bytes / 1073741824, 'gigabyte'];
+            const lang = document.documentElement.lang || undefined;
+            return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 }).format(value);
         }
 
         destroy() {

@@ -5,9 +5,16 @@
             @if ($facts !== [])
                 <dl class="staff-facts">
                     @foreach ($facts as $fact)
-                        <div @class(['staff-facts__cell', 'staff-facts__cell--wide' => mb_strlen((string) $fact['value']) > 32])>
+                        @php
+                            $isLink = preg_match('~^https?://\S+$~i', (string) $fact['value']) === 1;
+                        @endphp
+                        <div @class(['staff-facts__cell', 'staff-facts__cell--wide' => $isLink || mb_strlen((string) $fact['value']) > 32])>
                             <dt class="staff-facts__label">{{ $fact['label'] ?? '' }}</dt>
-                            <dd class="staff-facts__value">{{ $fact['value'] }}</dd>
+                            @if ($isLink)
+                                <dd class="staff-facts__value staff-facts__value--link"><a href="{{ $fact['value'] }}" target="_blank" rel="noopener noreferrer nofollow" title="{{ $fact['value'] }}">{{ preg_replace('~^https?://(www\.)?~i', '', (string) $fact['value']) }}</a></dd>
+                            @else
+                                <dd class="staff-facts__value">{{ $fact['value'] }}</dd>
+                            @endif
                         </div>
                     @endforeach
                 </dl>
@@ -18,7 +25,11 @@
         </section>
     @endif
 
-    @if (($item->body ?? '') !== '')
+    @php
+        $bodyHtml = $item->markdown && trim((string) $item->body) !== '' ? markdown()->parseMarkdown($item->body, remoteImages: false) : null;
+        $hasBody = $bodyHtml !== null ? trim(strip_tags($bodyHtml, '<img>')) !== '' : trim((string) $item->body) !== '';
+    @endphp
+    @if ($hasBody)
         @php
             $lines = preg_split('/\R/u', trim($item->body)) ?: [];
             $long = !$item->markdown && count($lines) > 4;
@@ -26,7 +37,7 @@
         <section class="staff-item__section">
             <h3 class="staff__subheading">@t('staff.item.body')</h3>
             @if ($item->markdown)
-                <x-typography-prose class="staff-item__body">{!! markdown()->parseMarkdown($item->body, remoteImages: false) !!}</x-typography-prose>
+                <x-typography-prose class="staff-item__body">{!! $bodyHtml !!}</x-typography-prose>
             @elseif ($long)
                 <div class="staff-item__fold">
                     <x-disclosure :label="$lines[0] . ' · ' . __('staff.item.more')">

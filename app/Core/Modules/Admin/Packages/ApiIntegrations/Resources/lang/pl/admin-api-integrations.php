@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Zastąpić sekret tej aplikacji? Stary natychmiast przestanie działać.',
             'delete' => 'Usunąć tę aplikację? Gracze nie będą już mogli się przez nią logować.',
         ],
+        'reveal' => [
+            'title' => 'Skopiuj teraz sekret aplikacji',
+            'text' => 'Sekret „:name” (ID :client_id) jest wyświetlany tylko raz. Jeśli go stracisz, jedyną opcją będzie wygenerowanie nowego.',
+        ],
         'stats' => [
             'total' => 'Aplikacje',
             'confidential' => 'Aplikacje serwerowe',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Dodaj adres i wybierz, o których zdarzeniach ma być informowany.',
         'buttons' => [
             'add' => 'Dodaj webhook',
+            'test' => 'Wyślij test',
             'pause' => 'Wstrzymaj',
             'resume' => 'Wznów',
+            'rotate' => 'Zastąp klucz podpisu',
         ],
         'alerts' => [
             'stopped' => 'Webhook zatrzymany po niepowodzeniach',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Usunąć ten webhook? Natychmiast przestanie odbierać zdarzenia.',
+            'rotate' => 'Zastąpić klucz podpisu? Stary przestanie działać natychmiast, więc zaktualizuj swoją usługę.',
+        ],
+        'reveal' => [
+            'title' => 'Skopiuj teraz klucz podpisu',
+            'text' => 'Klucz dla :url jest wyświetlany tylko raz. Twoja usługa używa go do sprawdzania, czy żądanie pochodzi z tej strony.',
         ],
         'stats' => [
             'total' => 'Adresy',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Aktywny',
             'paused' => 'Wstrzymany',
+            'failing' => 'Niepowodzenie',
+            'failing_hint' => 'Nieudanych dostaw z rzędu: :count. Udana dostawa zeruje licznik.',
+        ],
+        'groups' => [
+            'everything' => 'Cały feed',
+            'players' => 'Gracze',
+            'payments' => 'Płatności i zakupy',
+            'moderation' => 'Moderacja i komentarze',
+        ],
+        'failures_count' => ':count niepowodzenie|:count niepowodzenia|:count niepowodzeń',
+        'http' => [
+            'no_response' => 'brak odpowiedzi',
+            '2xx' => 'zaakceptowane',
+            '3xx' => 'przekierowanie, webhooki go nie śledzą',
+            '4xx' => 'adres odrzucił żądanie',
+            '5xx' => 'błąd po stronie odbiorcy',
+            401 => 'wymagana autoryzacja',
+            403 => 'brak dostępu',
+            404 => 'adres nie istnieje, sprawdź URL',
+            405 => 'adres odrzuca te żądania, sprawdź URL',
+            410 => 'adres usunięty',
+            413 => 'wiadomość zbyt duża',
+            429 => 'zbyt wiele żądań',
+        ],
+        'http_short' => [
+            'ok' => 'Zaakceptowane',
+            'redirect' => 'Przekierowanie',
+            'rejected' => 'Odrzucone',
+            'server_error' => 'Błąd serwera',
+            'no_response' => 'Brak odpowiedzi',
         ],
         'events' => [
             'all' => 'Każde zdarzenie, także przyszłe',
+            'webhook_test' => 'Test webhooka',
             'user_registered' => 'Zarejestrował się nowy gracz',
             'user_updated' => 'Gracz zmienił swój profil',
             'payment_completed' => 'Płatność została zrealizowana',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Adres',
                 'help_json' => 'Adres https:// Twojej usługi. Serwis wysyła tam szczegóły zdarzenia jako JSON. Po zapisaniu otrzymasz jednorazowo klucz tajny: Twoja usługa używa go, aby sprawdzić, że wiadomość naprawdę pochodzi z tego serwisu.',
+                'help_json_edit' => 'Zdarzenia przychodzą tutaj jako JSON. Klucz podpisu był wyświetlony podczas tworzenia webhooka; nowy wygenerujesz z menu wiersza, opcją „Zastąp klucz podpisu”.',
                 'help_discord' => 'Skopiuj go w Discordzie: ustawienia kanału → Integracje → Webhooki. Serwis opublikuje gotową wiadomość na tym kanale.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Aktywny',
                 'help' => 'Wyłącz, aby na jakiś czas wstrzymać raportowanie bez usuwania webhooka.',
             ],
+            'state' => [
+                'label' => 'Stan',
+            ],
             'failures' => [
                 'label' => 'Błędy',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'Adres musi być osiągalny z internetu. Adresy lokalne i nieistniejące nie będą działać.',
+            'url_https' => 'Podaj pełny adres zaczynający się od https://',
             'discord_url' => 'Adres webhooka Discord wygląda tak: https://discord.com/api/webhooks/… Skopiuj go z ustawień kanału: Integracje → Webhooki.',
             'created_unsigned' => 'Dodano webhook.',
             'events_required' => 'Wybierz co najmniej jedno zdarzenie.',
             'created' => 'Dodano webhook. Skopiuj teraz klucz tajny, jest pokazywany tylko raz.',
             'updated' => 'Zaktualizowano webhook.',
+            'secret_rotated' => 'Klucz podpisu został zastąpiony. Skopiuj go teraz — jest wyświetlany tylko raz.',
             'deleted' => 'Usunięto webhook.',
             'not_found' => 'Nie znaleziono webhooka.',
             'resumed' => 'Wznowiono webhook.',
             'paused' => 'Wstrzymano webhook.',
+            'test_ok' => 'Zdarzenie testowe dotarło, adres odpowiedział :status.',
+            'test_failed' => 'Zdarzenie testowe nie dotarło: :reason',
         ],
     ],
 ];

@@ -141,7 +141,7 @@
                 ? doc.title.slice(titlePrefix.length)
                 : doc.title;
             var counter = wizard.getAttribute('data-wizard-counter') || '';
-            titlePrefix = counter !== '' ? counter + ' — ' : '';
+            titlePrefix = counter !== '' ? counter + ' · ' : '';
             doc.title = titlePrefix + title;
 
             var steps = wizard.querySelector('.flute-wizard__steps');

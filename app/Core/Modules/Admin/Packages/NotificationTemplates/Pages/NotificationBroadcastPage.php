@@ -155,7 +155,7 @@ final class NotificationBroadcastPage extends Page
                             'count' => ( new BroadcastSender() )->countRecipients($audience),
                         ])->render(),
                     ]),
-                    Component::make('section', 'broadcast-channels')
+                    Component::make('settings-group', 'broadcast-channels')
                         ->props(['title' => 'admin-notifications.wizard.channels.title'])
                         ->children($this->channelFields($draft)),
                     $this->footer(null),

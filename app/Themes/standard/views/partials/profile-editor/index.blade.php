@@ -24,14 +24,15 @@
     $csrf = csrf_token();
 
     $roleColor = $user->getPrimaryRole()?->color;
-    $roleColor = is_string($roleColor) && $roleColor !== '' ? $roleColor : '#8e8e8e';
+    // A role without a colour leaves the name in the text colour; grey would read as disabled.
+    $roleColor = is_string($roleColor) && $roleColor !== '' ? $roleColor : null;
     $curColor = $user->getProfileColor();
     $profileTheme = $user->getProfileTheme();
     $themeStyle = $user->getProfileThemeStyle();
-    $nameVariants = $profileTheme['name'] ?? $user->getProfileColorVariants() ?? ProfileColorService::variants($roleColor);
+    $nameVariants = $profileTheme['name'] ?? $user->getProfileColorVariants() ?? ($roleColor ? ProfileColorService::variants($roleColor) : null);
     $nameVars = $nameVariants ? '--dc-name-dark:' . $nameVariants['dark'] . ';--dc-name-light:' . $nameVariants['light'] : '';
-    $roleVariants = ProfileColorService::variants($roleColor);
-    $pickerColor = $curColor ?: $roleColor;
+    $roleVariants = $roleColor ? ProfileColorService::variants($roleColor) : null;
+    $pickerColor = $curColor ?: ($roleColor ?? '#8e8e8e');
     $pickerSecondary = $user->getProfileColorSecondary()
         ?: (ProfileColorService::deriveSecondary($pickerColor) ?: $pickerColor);
     $presets = ['#5865F2', '#EB459E', '#F0B232', '#23A55A'];
@@ -78,6 +79,7 @@
             <header class="pe__panel-head">
                 <h2 class="pe__title">{{ __('profile.edit.shell.editor_title') }}</h2>
             </header>
+            <p class="pe__hint">{{ __('profile.edit.shell.autosave_hint') }}</p>
 
             <section class="pe-sec">
                 <h3 class="pe-sec__title">{{ __('profile.edit.shell.sec_avatar') }}</h3>
@@ -85,16 +87,18 @@
                     <button type="button" class="pe-tile" data-cos-upload="avatar" data-url="{{ $uploadUrl }}"
                         data-csrf="{{ $csrf }}" data-tooltip="{{ __('profile.frames.change_avatar') }}"
                         aria-label="{{ __('profile.frames.change_avatar') }}">
+                        <span class="pe-tile__caption" aria-hidden="true">{{ __('profile.frames.avatar') }}</span>
                         <img class="pe-tile__avatar" src="{{ $avatarUrl }}" alt="" data-us-avatar-preview>
                         <span class="pe-tile__badge"><x-icon path="sl.linear.pen" /></span>
                     </button>
                     @if ($framesOn)
                         <button type="button" class="pe-tile" data-pe-open="frames" @disabled(!$canEquip)
                             aria-label="{{ __('profile.frames.frames_section') }}" data-tooltip="{{ __('profile.frames.frames_section') }}">
+                            <span class="pe-tile__caption" aria-hidden="true">{{ __('profile.frames.frames_section') }}</span>
                             <span class="pe-tile__frame-wrap">
                                 <span class="pe-tile__placeholder"></span>
-                                <img class="pe-tile__frame" data-pe-layer="avatar-frame" src="{{ $frameUrl ?: '' }}" alt=""
-                                    @if (!$frameUrl) hidden @endif>
+                                <img class="pe-tile__frame" data-pe-layer="avatar-frame" alt=""
+                                    @if ($frameUrl) src="{{ $frameUrl }}" @else hidden @endif>
                             </span>
                             <span class="pe-tile__badge"><x-icon path="tb.outline.plus" /></span>
                         </button>
@@ -105,12 +109,14 @@
             <section class="pe-sec">
                 <h3 class="pe-sec__title">{{ __('profile.edit.shell.sec_name') }}</h3>
                 <div class="pe-sec__tiles">
-                    <button type="button" class="pe-tile pe-tile--wide" data-pe-open="name"
-                        aria-label="{{ __('profile.edit.main.basic_information.fields.name') }}">
+                    <button type="button" class="pe-tile pe-tile--wide pe-tile--row" data-pe-open="name"
+                        aria-label="{{ __('profile.edit.main.basic_information.fields.name') }}"
+                        data-tooltip="{{ __('profile.edit.main.basic_information.fields.name') }}">
                         <span class="pe-tile__name {{ $nickClass }}" data-cos-preview-name data-user-name="{{ $user->id }}"
                             data-cos-role-color="{{ $roleColor }}"
                             @if ($roleVariants) data-role-dark="{{ $roleVariants['dark'] }}" data-role-light="{{ $roleVariants['light'] }}" @endif
-                            style="--dc-role:{{ $roleColor }};{{ $nameVars }}">{{ $user->name }}</span>
+                            style="{{ $roleColor ? '--dc-role:' . $roleColor . ';' : '' }}{{ $nameVars }}">{{ $user->name }}</span>
+                        <x-icon path="sl.linear.pen" class="pe-tile__chevron" />
                     </button>
                     @isset($pickers['name-styles'])
                         <button type="button" class="pe-tile pe-tile--wide pe-tile--row" data-pe-open="name-styles" @disabled(!$canEquip)>
@@ -190,22 +196,24 @@
                     @isset($pickers['effects'])
                         <button type="button" class="pe-tile pe-tile--effect" data-pe-open="effects" @disabled(!$canEquip)
                             aria-label="{{ __('profile.frames.effects_section') }}" data-tooltip="{{ __('profile.frames.effects_section') }}">
+                            <span class="pe-tile__caption" aria-hidden="true">{{ __('profile.frames.effects_section') }}</span>
                             <span class="cos-tile__card" aria-hidden="true">
                                 <span class="cos-tile__banner"></span>
                                 <span class="cos-tile__dot"></span>
                                 <span class="cos-tile__line"></span>
                             </span>
-                            <img class="cos-tile__effect" data-pe-layer="card-effect" src="{{ $effectUrl ?: '' }}" alt=""
-                                @if (!$effectUrl) hidden @endif>
+                            <img class="cos-tile__effect" data-pe-layer="card-effect" alt=""
+                                @if ($effectUrl) src="{{ $effectUrl }}" @else hidden @endif>
                             <span class="pe-tile__badge"><x-icon path="sl.linear.stars-minimalistic" /></span>
                         </button>
                     @endisset
                     @isset($pickers['profile-frames'])
                         <button type="button" class="pe-tile pe-tile--effect" data-pe-open="profile-frames" @disabled(!$canEquip)
                             aria-label="{{ __('profile.edit.shell.sec_card_frame') }}" data-tooltip="{{ __('profile.edit.shell.sec_card_frame') }}">
+                            <span class="pe-tile__caption" aria-hidden="true">{{ __('profile.edit.shell.sec_card_frame') }}</span>
                             <span class="cos-tile__mini-card" aria-hidden="true"></span>
-                            <img class="cos-tile__effect" data-pe-layer="card-frame" src="{{ $profileFrameUrl ?: '' }}" alt=""
-                                @if (!$profileFrameUrl) hidden @endif>
+                            <img class="cos-tile__effect" data-pe-layer="card-frame" alt=""
+                                @if ($profileFrameUrl) src="{{ $profileFrameUrl }}" @else hidden @endif>
                             <span class="pe-tile__badge"><x-icon path="sl.linear.full-screen" /></span>
                         </button>
                     @endisset
@@ -222,10 +230,10 @@
                 <button type="button" class="pe__icon-btn" data-pe-back aria-label="{{ __('profile.edit.shell.picker_back') }}">
                     <x-icon path="sl.linear.alt-arrow-left" />
                 </button>
-                <h3 class="pe-picker__title">{{ __('profile.edit.shell.sec_name') }}</h3>
+                <h3 class="pe-picker__title">{{ __(config('profile.change_uri', true) ? 'profile.edit.shell.sec_name_address' : 'profile.edit.shell.sec_name') }}</h3>
             </header>
             <x-wire.form surface="profile.edit" action="saveProfile" data-us-dirty class="us-form pe-picker__body">
-                <p class="cos-sec__hint">{{ __('profile.edit.shell.name_color_hint') }}</p>
+                <p class="cos-sec__hint">{{ __('profile.edit.main.basic_information.fields.name_info') }}</p>
                 <div class="pe-field">
                     <label class="us-row__name" for="pe-name">{{ __('profile.edit.main.basic_information.fields.name') }}</label>
                     <x-fields.input name="name" id="pe-name" value="{{ $user->name }}" required data-field="name"
@@ -235,10 +243,10 @@
                 @if (config('profile.change_uri', true))
                 <div class="pe-field">
                     <label class="us-row__name" for="pe-uri">{{ __('profile.edit.main.basic_information.fields.uri') }}</label>
-                    <x-fields.input prefix="@" name="uri" id="pe-uri" value="{{ $user->uri }}" data-field="uri"
+                    <x-fields.input name="uri" id="pe-uri" value="{{ $user->uri }}" data-field="uri"
                         autocomplete="off" spellcheck="false"
                         placeholder="{{ __('profile.edit.main.basic_information.fields.uri_placeholder') }}" />
-                    <span class="us-row__hint us-row__hint--url">{{ rtrim((string) url('profile'), '/') . '/' }}<b data-us-slug-preview data-fallback="{{ $user->id }}">{{ $user->uri ?: $user->id }}</b></span>
+                    <span class="us-row__hint us-row__hint--url">{{ preg_replace('~^https?://~', '', rtrim((string) url('profile'), '/')) . '/' }}<b data-us-slug-preview data-fallback="{{ $user->id }}">{{ $user->uri ?: $user->id }}</b></span>
                     <span class="field-error" data-field-error="uri"></span>
                 </div>
                 @endif

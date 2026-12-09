@@ -8,15 +8,22 @@
     $value       = $component->getProp('value', $component->getProp('default', ''));
     $text        = is_array($value) ? implode(', ', array_filter($value, 'is_scalar')) : (string) $value;
     $numbers     = $component->getProp('type') === 'number';
+    $urls        = $component->getProp('type') === 'url';
+    $required    = (bool) $component->getProp('required', false);
     $fieldId     = 'field-' . $name;
 @endphp
 <div class="flute-field flute-field--list" data-field="{{ $name }}">
     @if($label)
-        <label class="flute-field__label" for="{{ $fieldId }}">{{ $label }}</label>
+        <label class="flute-field__label" for="{{ $fieldId }}">
+            {{ $label }}
+            @if($required)<span class="flute-field__required" aria-hidden="true">*</span>@endif
+        </label>
     @endif
     <input class="flute-field__control" id="{{ $fieldId }}" type="text" name="{{ $name }}" value="{{ $text }}"
         autocomplete="off" data-value-list
         @if($numbers) data-list-numbers inputmode="decimal" @endif
+        @if($urls) data-list-url data-list-err-url="{{ __('validator.list.url', ['value' => '%s']) }}" @endif
+        @if($required) required @endif
         @foreach(['min', 'max', 'maxItems'] as $bound) @if(is_numeric($component->getProp($bound))) data-list-{{ strtolower($bound) }}="{{ $component->getProp($bound) }}" @endif @endforeach
         data-list-add="{{ $placeholder ?: __($numbers ? 'admin.list.add_number' : 'admin.list.add') }}"
         data-list-remove="{{ __('admin.list.remove') }}"

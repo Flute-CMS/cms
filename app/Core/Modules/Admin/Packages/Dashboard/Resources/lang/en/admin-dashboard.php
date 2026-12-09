@@ -180,7 +180,7 @@ return [
     ],
     'analytics' => [
         'title' => 'Analytics',
-        'description' => 'Sales, players and servers over one period, with comparison and export to a spreadsheet.',
+        'description' => 'Every chart of the site over one period, with comparison and export to a spreadsheet.',
         'aggregate' => [
             'sum' => 'Total for the period',
             'avg' => 'Average for the period',
@@ -190,6 +190,13 @@ return [
         'previous' => 'Previous period',
         'compare' => 'Compare with the previous period',
         'export' => 'Download CSV',
+        'csv' => [
+            'group' => 'Section',
+            'chart' => 'Chart',
+            'series' => 'Series',
+            'bucket' => 'Period',
+            'value' => 'Value',
+        ],
         'empty_title' => 'No charts yet',
         'empty_text' => 'Charts of the sections you have access to will appear here.',
     ],

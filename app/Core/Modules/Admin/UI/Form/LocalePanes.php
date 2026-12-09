@@ -37,6 +37,7 @@ final class LocalePanes
         }
 
         $hint = self::hint($map[$default] ?? '');
+        $ui = LocaleText::currentLocale();
         $panes = [];
 
         foreach (LocaleText::locales() as $locale) {
@@ -45,7 +46,13 @@ final class LocalePanes
                 $name . '[' . $locale . ']',
                 $locale === $default ? $id : $id . '-' . $locale,
                 $map[$locale] ?? '',
-                $locale === $default || $hint === '' ? $placeholder : $hint,
+                match (true) {
+                    $locale === $default => $placeholder,
+                    $hint !== '' => $hint,
+                    // The example is written in the admin's language: no Russian sample in the English pane.
+                    $locale === $ui => $placeholder,
+                    default => null,
+                },
                 $locale !== $default,
             );
         }

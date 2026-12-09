@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => '开启',
+        'state_off' => '关闭',
+        'state_missing' => '未安装',
         'ioncube_loaded' => '已加载',
         'ioncube_not_loaded' => '未加载',
         'home' => '关于',

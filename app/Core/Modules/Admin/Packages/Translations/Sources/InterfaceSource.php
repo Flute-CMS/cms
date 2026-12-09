@@ -121,31 +121,6 @@ final class InterfaceSource implements TranslatableSource
     }
 
     /**
-     * Translated phrases of every language of the site, and how many there are in all.
-     *
-     * @return array{total: int, done: array<string, int>}
-     */
-    public function progress(): array
-    {
-        $locales = Languages::editable();
-        $layers = $this->layers($locales);
-        $total = 0;
-        $done = array_fill_keys($locales, 0);
-
-        foreach ($this->catalogue() as $id => $entry) {
-            if (!isset($entry['texts'][self::REFERENCE])) {
-                continue;
-            }
-            $total++;
-            foreach ($locales as $locale) {
-                $done[$locale] += isset($layers[$locale][$id]) || isset($entry['texts'][$locale]) ? 1 : 0;
-            }
-        }
-
-        return ['total' => $total, 'done' => $done];
-    }
-
-    /**
      * Texts made outside the screen (a file, Flute AI): each must stay as usable as its source, the rest is skipped.
      *
      * @param array<string, string> $texts `domain.key` => text

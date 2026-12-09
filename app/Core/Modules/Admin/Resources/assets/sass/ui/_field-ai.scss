@@ -5,9 +5,14 @@
     position: relative;
     display: block;
 
+    // The form's control rules set padding through long :not() chains; the button's lane must win over all of them.
     > input,
     > textarea {
-        padding-inline-end: 34px;
+        padding-inline-end: 34px !important;
+
+        @media (hover: none) {
+            padding-inline-end: 40px !important;
+        }
     }
 }
 
@@ -60,6 +65,9 @@
     }
 
     @media (hover: none) {
+        width: 32px;
+        height: 32px;
+        right: 4px;
         opacity: 0.7;
     }
 }
@@ -146,4 +154,13 @@
     display: inline-flex;
     align-items: center;
     cursor: pointer;
+}
+
+.flute-ai-generate__lead {
+    max-width: 260px;
+    margin: 0;
+    padding: 6px 10px 8px;
+    color: var(--ui-color-text-muted);
+    font-size: 13px;
+    line-height: 1.4;
 }

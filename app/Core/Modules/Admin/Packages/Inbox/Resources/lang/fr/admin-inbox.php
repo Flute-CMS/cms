@@ -3,6 +3,7 @@
 return [
     'title' => 'Signalements et demandes',
     'description' => 'Tout ce qui attend un modérateur : signalements, demandes, candidatures et contenus en cours de vérification',
+    'open_desk' => 'Poste de modération',
     'columns' => [
         'item' => 'Élément',
         'author' => 'De',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Les miens',
     ],
     'urgent' => 'Urgent',
+    'waiting' => 'En attente',
     'empty' => [
         'items' => 'Rien ici, tout est à jour.',
         'no_sources_title' => 'Aucune file pour l\'instant',

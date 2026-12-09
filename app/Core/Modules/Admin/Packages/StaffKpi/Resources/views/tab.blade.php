@@ -49,7 +49,7 @@
                                 <tr class="flute-table__row">
                                     <td class="flute-table__td flute-table__td--left" data-label="{{ __('staff_kpi.admin.list.columns.days') }}">{{ $item['days'] }}@unless ($item['closed']) · {{ __('staff_kpi.status.draft') }}@endunless</td>
                                     <td class="flute-table__td flute-table__td--left" data-label="{{ __('staff_kpi.admin.table.state') }}"><span class="flute-badge flute-badge--{{ $item['verdict'][0] }}">{{ $item['verdict'][1] }}</span></td>
-                                    <td class="flute-table__td flute-table__td--right" data-label="{{ __('staff_kpi.admin.table.reward') }}">{{ $row->reward === null ? '—' : number_format((float) $row->reward, 2, ',', ' ') }}</td>
+                                    <td class="flute-table__td flute-table__td--right" data-label="{{ __('staff_kpi.admin.table.reward') }}">{{ $row->reward === null ? '—' : format_balance((float) $row->reward) }}</td>
                                     <td class="flute-table__td flute-table__td--left" data-label="{{ __('staff_kpi.admin.table.warn') }}">{{ $row->warn ? __('staff_kpi.admin.table.warn_yes') : '—' }}</td>
                                     <td class="flute-table__td flute-table__td--left" data-label="{{ __('staff_kpi.admin.table.decision') }}">
                                         {{ __('staff_kpi.decision.' . $row->decision) }}

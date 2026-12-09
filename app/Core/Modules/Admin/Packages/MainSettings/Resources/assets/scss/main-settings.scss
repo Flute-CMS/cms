@@ -335,7 +335,8 @@
     }
 }
 
-// A screen that already explains the missing key does not repeat it above.
+// The banner lives on the home screen only; elsewhere the key row in settings and the locked screens carry it.
+.flute-shell__wrap:not(:has([data-flute-component='home-hero'])) .flute-keybar,
 .flute-shell__wrap:has(
     [data-platform-key-lock],
     [data-flute-component='marketplace-no-key'],

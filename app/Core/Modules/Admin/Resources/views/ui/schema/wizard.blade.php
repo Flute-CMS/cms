@@ -6,6 +6,7 @@
     // Steps are `[['key' => .., 'label' => .., 'href' => ?, 'error' => ?], ..]`; everything
     // before `current` renders as done (and links back when it has an href).
     // `wide` widens the column for a step that is a grid of choices.
+    // `docs` (a docs path, as on page-header) puts a Documentation link beside Cancel.
     // Client behaviour (focus, Esc, inline required check, compact stepper):
     // UI/Resources/assets/admin-wizard.js.
     $id        = $component->getId();
@@ -32,7 +33,7 @@
     $currentLabel = __((string) ($steps[$index]['label'] ?? ''));
     $counter = __('admin.wizard.step_of', ['%current%' => $index + 1, '%total%' => $total]);
 @endphp
-<div @class(["flute-wizard", "flute-wizard--wide" => (bool) $component->getProp("wide", false)])
+<div @class(["flute-wizard", "flute-wizard--wide" => (bool) $component->getProp("wide", false), "flute-wizard--hub" => $tabs !== []])
     data-wizard
     data-wizard-counter="{{ $finished ? '' : $counter . ' · ' . $currentLabel }}"
     data-wizard-required="{{ __('admin.wizard.required') }}"
@@ -44,7 +45,13 @@
     <header class="flute-wizard__head">
         <div class="flute-wizard__top">
             <p class="flute-wizard__title">{{ __($title) }}</p>
-            @unless($finished)
+            @if($component->getProp('docs'))
+                <a class="flute-ui-button flute-ui-button--ghost flute-ui-button--small flute-wizard__docs" href="{{ \Flute\Admin\UI\Onboarding\Docs::url((string) $component->getProp('docs')) }}" target="_blank" rel="noopener noreferrer">
+                    <x-icon path="sl.linear.book" /><span class="flute-ui-button__label">{{ __('def.documentation') }}</span>
+                </a>
+            @endif
+            {{-- A hub tab's first step has nothing to cancel: the tabs above are the way out. --}}
+            @unless($finished || ($tabs !== [] && $index === 0))
                 <a class="flute-ui-button flute-ui-button--ghost flute-ui-button--small flute-wizard__cancel" href="{{ $exitUrl }}" data-wizard-cancel>
                     {{ __('admin.wizard.cancel') }}
                 </a>

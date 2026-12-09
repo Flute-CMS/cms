@@ -25,7 +25,7 @@ final class ApiKeyScopes
         foreach (app(ScopeRegistry::class)->grantableResources() as $row) {
             $buckets[self::groupOf($row['resource'])][] = [
                 'resource' => $row['resource'],
-                'title' => $row['title'],
+                'title' => self::title($row['resource'], $row['title']),
                 'can_read' => $row['can_read'],
                 'can_write' => $row['can_write'],
             ];
@@ -49,7 +49,13 @@ final class ApiKeyScopes
         return $groups;
     }
 
-    private static function groupOf(string $resource): string
+    /** Admin-language name of a resource; the API's own English title stays for OpenAPI and module resources. */
+    public static function title(string $resource, string $fallback): string
+    {
+        return __('admin-apikey.scopes.resource.' . strtr($resource, '.', '_'), $fallback);
+    }
+
+    public static function groupOf(string $resource): string
     {
         if (str_starts_with($resource, 'config.')) {
             return 'config';
@@ -95,7 +101,7 @@ final class ApiKeyScopes
     public const PRESETS = ['read', 'full', 'custom'];
 
     /** Matrix groups in display order: key => folded by default. */
-    private const GROUPS = [
+    public const GROUPS = [
         'community' => false,
         'store' => false,
         'site' => true,

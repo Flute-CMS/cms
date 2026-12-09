@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Nazwa użytkownika lub e-mail',
     'password' => 'Hasło',
     'password_confirmation' => 'Potwierdź hasło',
+    'password_hint' => 'Wymagane co najmniej :min znaków.',
+    'password_mismatch' => 'Hasła nie są identyczne.',
+    'login_rule' => 'Login może zawierać tylko litery, cyfry, kropki, myślniki i podkreślenia.',
     'name' => 'Imię',
     'email' => 'E-mail',
     'user_login' => 'Nazwa użytkownika',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Wpisz swoje imię',
     'remember_me' => 'Zapamiętaj mnie',
     'forgot_password' => 'Nie pamiętasz hasła?',
+    'forgot_password_contact' => 'Resetowanie hasła przez e-mail jest wyłączone na tej stronie. Skontaktuj się z obsługą strony, a pomogą Ci odzyskać dostęp.',
     'session_expired' => 'Twoja sesja wygasła. Zaloguj się ponownie.',
     'logout_success' => 'Zostałeś wylogowany',
     'duplicate_email' => 'Konto z tym adresem e-mail już istnieje',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Może później',
     ],
     'too_many_requests' => 'Zbyt wiele żądań. Spróbuj ponownie później.',
+    'too_many_requests_wait' => 'Zbyt wiele prób logowania. Spróbuj ponownie :when.',
     'register_success' => 'Rejestracja zakończona pomyślnie!',
     'login_to_access' => 'Zaloguj się, aby uzyskać dostęp do tej strony.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'Kod jest wymagany.',
         'no_factor' => 'Ta czynność wymaga hasła lub 2FA. Ustaw hasło lub włącz 2FA w swoim profilu.',
         'too_many_attempts' => 'Zbyt wiele prób. Spróbuj ponownie później.',
+        'cancelled' => 'Anulowano: ta akcja wymaga potwierdzenia.',
     ],
     'oauth' => [
         'consent' => [

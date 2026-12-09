@@ -179,7 +179,12 @@
         }
         /** @param {boolean} force */
         function loadSched(force) {
-            if ((sched.loaded && !force) || !(global.FluteAIBackend && global.FluteAIBackend.enabled)) { return Promise.resolve(); }
+            if (sched.loaded && !force) { return Promise.resolve(); }
+            if (!(global.FluteAIBackend && global.FluteAIBackend.enabled)) {
+                sched.loaded = true;
+                renderSched();
+                return Promise.resolve();
+            }
             return schedFetch('').then(function (data) {
                 sched.loaded = true;
                 sched.rows = (data && data.schedules) || [];

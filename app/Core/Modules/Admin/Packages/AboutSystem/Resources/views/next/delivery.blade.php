@@ -11,6 +11,9 @@
     @foreach($findings as $item)
         @php
             $key = 'delivery.' . $item['key'];
+            if (in_array($item['key'], ['memory_limit', 'upload_max_filesize', 'post_max_size'], true)) {
+                $item['params']['value'] = \Flute\Admin\Packages\AboutSystem\Support\AboutEnvironment::iniSize($item['params']['value'] ?? '');
+            }
             $text = __($key . '.text', $item['params']);
             $high = in_array($item['severity'], ['danger', 'warning'], true);
         @endphp

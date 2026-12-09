@@ -3,6 +3,13 @@
     // structure.js redraws it from the zone form on every change, unsaved edits included.
     $zone = (string) $component->getProp('zone', 'nav');
     $brand = (array) $component->getProp('brand', []);
+    // The same documents the site footer links to.
+    $legal = [];
+    foreach (['terms', 'privacy', 'offer', 'rules'] as $doc) {
+        if ($doc !== 'offer' || config('lk.oferta_view')) {
+            $legal[] = __('legal.titles.' . $doc);
+        }
+    }
 @endphp
 <section
     class="spreview spreview--{{ $zone }}"
@@ -13,9 +20,9 @@
     data-brand-logo="{{ $brand['logo'] ?? '' }}"
     data-copyright="{{ trim(transConfig('app.copyright')) }}"
     data-description="{{ trim(strip_tags((string) transConfig('app.footer_description'))) }}"
+    @if($zone === 'foot') data-legal="{{ json_encode($legal, JSON_UNESCAPED_UNICODE) }}" @endif
     data-more="{{ __('admin-structure.preview.more') }}"
     data-untitled="{{ __('admin-structure.preview.untitled') }}"
-    data-empty="{{ __('admin-structure.zones.' . $zone . '.empty') }}"
 >
     <div class="spreview__label">
         <span>{{ __('admin-structure.preview.title') }}</span>

@@ -3,6 +3,7 @@
 return [
     'title' => 'Zgłoszenia i prośby',
     'description' => 'Wszystko, co czeka na moderatora: zgłoszenia, prośby, podania i treści do przeglądu',
+    'open_desk' => 'Panel moderacji',
     'columns' => [
         'item' => 'Element',
         'author' => 'Od',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Moje',
     ],
     'urgent' => 'Pilne',
+    'waiting' => 'Oczekujące',
     'empty' => [
         'items' => 'Nic tu nie ma, wszystko ogarnięte.',
         'no_sources_title' => 'Brak kolejek',

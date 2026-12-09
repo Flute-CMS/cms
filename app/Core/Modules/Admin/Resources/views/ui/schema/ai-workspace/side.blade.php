@@ -32,7 +32,7 @@
 
         <div class="flute-aip__search">
             <x-icon path="sl.linear.magnifer" />
-            <input type="text" data-ai-dialog-search placeholder="{{ __('admin.shell.ai.dialogs_search') }}" autocomplete="off" spellcheck="false">
+            <input type="text" data-ai-dialog-search placeholder="{{ __('admin.shell.ai.dialogs_search') }}" autocomplete="off" spellcheck="false" aria-label="{{ __('admin.shell.ai.dialogs_search') }}">
         </div>
 
         <div class="flute-aip__runs" data-ai-runs hidden></div>

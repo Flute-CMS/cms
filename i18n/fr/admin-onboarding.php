@@ -77,6 +77,7 @@ return [
         'hide' => 'Masquer',
         'hide_confirm' => 'Masquer « Commencer » pour tous les administrateurs ? Chaque étape reste dans sa propre section.',
         'hidden' => '« Commencer » est masqué.',
+        'skip_label' => 'Passer ":step"',
         'learn_more' => 'En savoir plus',
         'done_title' => 'Tout est prêt',
         'done_text' => 'Votre communauté est prête pour les joueurs. Le guide reste toujours à portée de main.',

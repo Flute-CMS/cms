@@ -392,7 +392,7 @@ final class OAuthServer
         $plain = 'flute_cc_' . bin2hex(random_bytes(24));
 
         $key = new ApiKey();
-        $key->key = ApiKey::hashPlainKey($plain);
+        $key->assignPlainKey($plain);
         $key->name = 'OAuth CC: ' . $client->name;
         $key->scopes = array_values($scopes);
         $key->clientId = $client->clientId;

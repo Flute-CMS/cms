@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Увімкнено',
+        'state_off' => 'Вимкнено',
+        'state_missing' => 'Не встановлено',
         'ioncube_loaded' => 'Завантажено',
         'ioncube_not_loaded' => 'Не завантажено',
         'home' => 'Про систему',

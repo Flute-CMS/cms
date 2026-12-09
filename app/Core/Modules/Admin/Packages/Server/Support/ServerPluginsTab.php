@@ -57,11 +57,11 @@ final class ServerPluginsTab
             self::raw('sv-plugins-link', 'admin-server::server-view.plugins', ['part' => 'link'] + $data),
         ];
 
-        // Setup only while the plugin is not talking to the site (open once a
-        // token exists — the owner is mid-setup); connected = one line above.
+        // Setup only while the plugin is not talking to the site, open so the token button is in sight;
+        // connected = one line above.
         if ($live === null) {
             $children[] = Component::make('disclosure', 'sv-flute-link')
-                ->props(['label' => 'admin-server.plugins.link.install', 'open' => $hasToken])
+                ->props(['label' => 'admin-server.plugins.link.install', 'open' => true])
                 ->children([self::raw('sv-connect', 'admin-server::server-view.connect', [
                     'server' => $server,
                     'hasToken' => $hasToken,

@@ -102,6 +102,7 @@ return [
         'columns_help' => 'För block utan egen bredd',
         'board' => 'Block',
         'hint' => 'Dra blocken eller flytta dem med pilarna. En rad är alltid full: blocken sträcks ut i det lediga utrymmet.',
+        'narrow_note' => 'På mobil staplas blocken i en enda kolumn. Bredder visas endast på bred skärm.',
         'even' => 'Samma bredd för alla',
         'left' => 'Tidigare',
         'right' => 'Senare',

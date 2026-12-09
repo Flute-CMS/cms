@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Text',
+            'toggle' => 'Přidat text',
             'help' => 'Můžete nechat prázdné: stránka se otevře ve Studiu, kde ji sestavíte z bloků.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Koncept',
         'members' => 'Pouze členové',
         'guests' => 'Pouze hosté',
+        'section' => 'Pouze název',
+        'section_hint' => 'Na této adrese se otevírá vestavěná sekce. Tento záznam mění jen název karty a popis pro vyhledávače.',
     ],
     'permissions' => [
         'help' => 'Stránku vidí pouze uživatelé s některým z těchto oprávnění. Pokud je prázdné, neplatí žádné další omezení.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Otevřít na webu',
         'add_to_menu' => 'Přidat do menu',
         'add_page' => 'Přidat stránku',
         'create' => 'Přidat stránku',
+        'edit' => 'Upravit',
         'settings' => 'Nastavení',
         'open' => 'Otevřít',
         'design' => 'Design',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Smazat',
     ],
     'messages' => [
+        'route_routed' => 'Cesta :route už je sekce. Stiskněte znovu pro změnu pouze názvu a popisu.',
         'route_changed' => 'Adresa stránky se změnila. Přidejte přesměrování, aby staré odkazy vedly na novou adresu.',
         'page_not_found' => 'Stránka nenalezena.',
         'block_not_found' => 'Blok nenalezen.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Stránka zveřejněna.',
         'settings_created' => 'Záznam vytvořen. Vyplňte popis a přístup.',
         'no_studio_access' => 'Nemáte oprávnění měnit web ve Studiu. Požádejte o něj vlastníka.',
-        'route_one_word' => 'Adresa nové stránky je jedno slovo z latinských písmen, např. /rules.',
+        'route_one_word' => 'Adresa nové stránky je jedno slovo z latinských písmen, např. /about.',
         'content_refused' => 'Text se nepodařilo uložit. Odstraňte vložený kód a zkuste to znovu.',
         'delete_refused' => 'Stránku se nepodařilo smazat. Obnovte seznam a zkuste to znovu.',
         'route_exists' => 'Stránka s touto adresou už existuje.',
         'route_reserved' => 'Tato adresa je vyhrazena pro administraci, API nebo vestavěnou stránku. Zvolte jinou.',
-        'route_required' => 'Zadejte adresu stránky z latinských písmen, např. /rules.',
-        'invalid_route' => 'Adresa může obsahovat pouze latinská písmena, číslice, pomlčky a „/“, např. /rules.',
+        'route_required' => 'Zadejte adresu stránky z latinských písmen, např. /about.',
+        'invalid_route' => 'Adresa může obsahovat pouze latinská písmena, číslice, pomlčky a „/“, např. /about.',
     ],
     'more' => [
         'seo' => 'Vyhledávače (SEO)',

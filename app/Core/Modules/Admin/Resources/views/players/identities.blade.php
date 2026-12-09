@@ -1,5 +1,5 @@
 @php
-    /** @var list<array{id: int, type: string, icon: string, ref: string, label: string}> $identities */
+    /** @var list<array{id: int, type: string, icon: string, ref: string, label: string, name?: string, href?: string}> $identities */
     $canUnlink ??= false;
 @endphp
 @if(count($identities) > 0)
@@ -7,13 +7,17 @@
         @foreach($identities as $identity)
             <li class="player-idents-list__row">
                 <x-icon :path="$identity['icon']" />
-                <span class="player-idents-list__label">{{ $identity['label'] }}</span>
-                <button
-                    type="button"
-                    class="player-idents-list__ref"
-                    data-flute-copy="{{ $identity['ref'] }}"
-                    data-tooltip="{{ __('def.copy') }}"
-                >{{ $identity['ref'] }}</button>
+                <span class="player-idents-list__label" @if($identity['type'] === 'user') data-tooltip="{{ __('admin-players.identity_user_hint') }}" @endif>{{ $identity['label'] }}</span>
+                @if(isset($identity['href']))
+                    <a class="player-idents-list__ref" href="{{ $identity['href'] }}" title="{{ $identity['name'] }}">{{ $identity['name'] }}</a>
+                @else
+                    <button
+                        type="button"
+                        class="player-idents-list__ref"
+                        data-flute-copy="{{ $identity['ref'] }}"
+                        data-tooltip="{{ __('def.copy') }}"
+                    >{{ $identity['ref'] }}</button>
+                @endif
                 @if($canUnlink && $identity['id'] > 0 && $identity['type'] !== 'user')
                     <button
                         type="button"
@@ -29,9 +33,6 @@
             </li>
         @endforeach
     </ul>
-    @if(in_array('user', array_column($identities, 'type'), true))
-        <p class="player-idents-list__empty">{{ __('admin-players.identity_user_hint') }}</p>
-    @endif
 @else
     <p class="player-idents-list__empty">{{ __('admin-players.no_identities') }}</p>
 @endif

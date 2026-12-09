@@ -16,6 +16,12 @@
         </label>
     @endif
 
+    @if($canWrite)
+        <button type="button" class="flute-roles-rail__row flute-roles-rail__row--create" data-flute-surface-open="roles.create" data-surface-params='{"type":"modal"}'>
+            <x-icon path="sl.linear.add-circle" />
+            <span>{{ __('admin-roles.editor.new_role_row') }}</span>
+        </button>
+    @endif
     <div class="sortable-container" data-container-key="roles-rail" data-max-levels="1">
         <ol class="flute-roles-rail__list" @if($canWrite) data-sortable data-sortable-row data-sortable-group="roles-rail" @endif>
             @foreach($roles as $role)
@@ -43,22 +49,16 @@
                         <span class="flute-roles-rail__dot" @if($dot) style="--role-color: {{ $dot }}" @endif></span>
                         <span class="flute-roles-rail__name">{{ $role->name }}</span>
                         <span class="flute-roles-rail__count" data-members-total data-tooltip="{{ __('admin-roles.editor.member_count', ['count' => $count]) }}">{{ $count }}</span>
+                        @if($canWrite && count($roles) > 1)
+                            <span class="flute-roles-rail__grip" aria-hidden="true" data-tooltip="{{ __('admin-roles.editor.reorder_hint') }}"><x-icon path="sl.linear.hamburger-menu" /></span>
+                        @endif
                     </a>
                 </li>
             @endforeach
         </ol>
     </div>
-    @if($canWrite && count($roles) > 1)
-        <p class="flute-roles-rail__hint">{{ __('admin-roles.editor.reorder_hint') }}</p>
-    @endif
     <p class="flute-roles-rail__empty" data-roles-search-empty hidden>{{ __('admin-roles.editor.search_empty') }}</p>
 
-    @if($canWrite)
-        <button type="button" class="flute-roles-rail__row" data-flute-surface-open="roles.create" data-surface-params='{"type":"modal"}'>
-            <x-icon path="sl.linear.add-circle" />
-            <span>{{ __('admin-roles.editor.new_role_row') }}</span>
-        </button>
-    @endif
     @if($discord)
         <a class="flute-roles-rail__row {{ $discordActive ? 'is-active' : '' }}" href="{{ url('/admin/roles?view=discord') }}">
             <x-icon path="si.brands.discord" />

@@ -3,6 +3,7 @@
 return [
     'title' => 'Chyby',
     'description' => 'Selhání webu seskupená podle opakování. Text chyby je určen pro vývojáře: otevřete řádek a zeptejte se Flute AI, co se stalo a jak to opravit, nebo jej přepošlete autorovi modulu.',
+    'description_plain' => 'Selhání webu seskupená podle opakování. Text chyby je určen pro vývojáře: rozbalte řádek a předejte chybu autorovi modulu.',
     'raw_logs' => 'Soubory protokolu',
     'table' => [
         'error' => 'Chyba',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Naposledy viděno',
         'method' => 'Metoda',
         'empty' => 'Nejsou zaznamenány žádné chyby, není co zobrazit.',
+    ],
+    'sources' => [
+        'log' => 'Protokol „:channel“',
+        'fatal' => 'Fatální chyba PHP',
+        'uncaught' => 'Nezachycená výjimka',
+        'http' => 'Požadavek na web',
+        'middleware' => 'Zpracování požadavku',
+        'event_listener' => 'Naslouchání události',
+        'yoyo_update' => 'Aktualizace bloku stránky',
     ],
     'filters' => [
         'all' => 'Vše',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Nic k zpracování',
         'all_clear_hint' => 'Všechny zaznamenané chyby jsou označeny jako vyřešené.',
         'none_hint' => 'Chyby se zde objeví, jakmile je web vyhodí.',
+        'resolved' => 'Zatím žádné vyřešené chyby',
+        'resolved_hint' => 'Jakmile se chybou vypořádáte, označte ji jako vyřešenou v nabídce „⋯“ na jejím řádku a přesune se sem.',
     ],
     'actions' => [
         'resolve' => 'Označit jako vyřešené',
         'reopen' => 'Znovu otevřít',
+        'copy_report' => 'Zkopírovat pro vývojáře',
     ],
     'messages' => [
         'resolved' => 'Chyba označena jako vyřešená.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Každou minutu',
             'minutes' => 'Každých :n minut',
+            'hours' => 'Každých :n hodin',
             'hour' => 'Každou hodinu',
             'day' => 'Denně v :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Pro dokončení zapněte plánovaný režim: pošta, kurzy měn a aktualizace přestanou běžet, zatímco návštěvník čeká na stránku.',
             'button' => 'Zapnout',
         ],
+        'failed_at' => 'Spuštění v :time selhalo.',
+        'open_errors' => 'Najdete ji v protokolu chyb',
+        'retry_at' => 'Zkusí to znovu samo v :time, nebo ji spusťte hned.',
         'run_now' => 'Spustit nyní',
+        'ms' => ':n ms',
         'empty' => 'Nejsou zaregistrovány žádné úlohy.',
         'not_found' => 'Tato úloha už neexistuje.',
         'table' => [

@@ -46,7 +46,30 @@ final class DbConnectionProbe
             $password,
         );
 
-        return $result === true ? true : (string) $result;
+        return $result === true ? true : self::explain((string) $result, $host, $port, $database, $user);
+    }
+
+    /** The driver's error in plain words; an unknown one keeps the driver text. */
+    private static function explain(string $error, string $host, int $port, string $database, string $user): string
+    {
+        $has = static fn(string $pattern): bool => preg_match('~' . $pattern . '~i', $error) === 1;
+        $vars = ['%host%' => $host, '%port%' => $port, '%database%' => $database, '%user%' => $user];
+
+        $reason = match (true) {
+            $has('getaddrinfo|could not translate host|name or service not known|name does not resolve') => 'host',
+            $has('timed out|timeout expired') => 'timeout',
+            $has('refused|\\[200[23]\\]') => 'refused',
+            $has('\\[1045\\]|authentication failed|role "[^"]*" does not exist') => 'denied',
+            $has('\\[1049\\]|database "[^"]*" does not exist') => 'no_database',
+            $has('\\[1044\\]|permission denied for database') => 'no_access',
+            default => null,
+        };
+
+        return (
+            $reason === null
+                ? __('admin-server.plugins.connect.failed', ['%error%' => $error])
+                : __('admin-server.db.reason.' . $reason, $vars)
+        );
     }
 
     /**

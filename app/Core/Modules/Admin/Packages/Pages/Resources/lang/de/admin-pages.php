@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Text',
+            'toggle' => 'Jetzt Text hinzufügen',
             'help' => 'Du kannst es leer lassen: Die Seite öffnet sich im Studio, wo du sie aus Blöcken aufbaust.',
         ],
         'in_menu' => [
@@ -24,9 +25,9 @@ return [
         ],
         'route' => [
             'label' => 'Seitenadresse',
-            'placeholder' => '/rules',
-            'help' => 'Der Teil der Adresse nach dem Website-Namen: Buchstaben, Ziffern und Bindestriche, z. B. /rules',
-            'help_new' => 'Der Teil der Adresse nach dem Website-Namen, z. B. /rules. Lass ihn leer, um ihn aus dem Titel zu erzeugen',
+            'placeholder' => '/about',
+            'help' => 'Der Teil der Adresse nach dem Website-Namen: Buchstaben, Ziffern und Bindestriche, z. B. /about',
+            'help_new' => 'Der Teil der Adresse nach dem Website-Namen, z. B. /about. Lass ihn leer, um ihn aus dem Titel zu erzeugen',
         ],
         'title' => [
             'label' => 'Titel',
@@ -68,6 +69,8 @@ return [
         'draft' => 'Entwurf',
         'members' => 'Nur für Mitglieder',
         'guests' => 'Nur für Gäste',
+        'section' => 'Nur Titel',
+        'section_hint' => 'An dieser Adresse öffnet sich ein integrierter Bereich. Dieser Eintrag ändert nur den Tab-Titel und die Suchbeschreibung.',
     ],
     'permissions' => [
         'help' => 'Nur Nutzer mit einer dieser Berechtigungen sehen die Seite. Wenn leer, gibt es keine zusätzliche Einschränkung.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Auf der Website öffnen',
         'add_to_menu' => 'Zum Menü hinzufügen',
         'add_page' => 'Seite hinzufügen',
         'create' => 'Seite hinzufügen',
+        'edit' => 'Bearbeiten',
         'settings' => 'Einstellungen',
         'open' => 'Öffnen',
         'design' => 'Design',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Löschen',
     ],
     'messages' => [
+        'route_routed' => ':route ist bereits ein Bereich. Drücke erneut, um nur Titel und Beschreibung zu ändern.',
         'route_changed' => 'Seitenadresse geändert. Füge eine Weiterleitung hinzu, damit alte Links zur neuen Adresse führen.',
         'page_not_found' => 'Seite nicht gefunden.',
         'block_not_found' => 'Block nicht gefunden.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Seite veröffentlicht.',
         'settings_created' => 'Eintrag erstellt. Fülle Beschreibung und Zugriff aus.',
         'no_studio_access' => 'Du hast kein Recht, die Website im Studio zu ändern. Bitte den Eigentümer darum.',
-        'route_one_word' => 'Die Adresse einer neuen Seite ist ein Wort aus lateinischen Buchstaben, z. B. /rules.',
+        'route_one_word' => 'Die Adresse einer neuen Seite ist ein Wort aus lateinischen Buchstaben, z. B. /about.',
         'content_refused' => 'Der Text konnte nicht gespeichert werden. Entferne den eingefügten Code und versuche es erneut.',
         'delete_refused' => 'Die Seite konnte nicht gelöscht werden. Aktualisiere die Liste und versuche es erneut.',
         'route_exists' => 'Eine Seite mit dieser Adresse existiert bereits.',
         'route_reserved' => 'Diese Adresse ist für das Admin-Panel, die API oder eine integrierte Seite reserviert. Wähle eine andere.',
-        'route_required' => 'Gib die Seitenadresse in lateinischen Buchstaben ein, z. B. /rules.',
-        'invalid_route' => 'Die Adresse darf nur lateinische Buchstaben, Ziffern, Bindestriche und „/“ enthalten, z. B. /rules.',
+        'route_required' => 'Gib die Seitenadresse in lateinischen Buchstaben ein, z. B. /about.',
+        'invalid_route' => 'Die Adresse darf nur lateinische Buchstaben, Ziffern, Bindestriche und „/“ enthalten, z. B. /about.',
     ],
     'more' => [
         'seo' => 'Suchmaschinen (SEO)',

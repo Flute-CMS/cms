@@ -206,6 +206,8 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-gutter: stable;
+        // A focused field scrolls clear of the sticky unsaved-changes bar.
+        scroll-padding-bottom: 96px;
     }
 }
 
@@ -274,11 +276,17 @@
         }
     }
 
+    [data-settings-section] {
+        padding: var(--space-6) 0;
+        border-top: 1px solid var(--separator);
+    }
+
     .us-group__head {
         margin-bottom: var(--space-2);
     }
 
-    .us-group__title {
+    .us-group__title,
+    [data-settings-section] > h3 {
         display: flex;
         align-items: center;
         gap: var(--space-2);

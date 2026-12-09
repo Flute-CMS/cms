@@ -232,19 +232,6 @@
         return o;
     }
 
-    /** The compact accessory: unpublished count as a badge, else the draft/published dot. */
-    function pending() {
-        var n = (S.store.get().pending || { count: 0 }).count || 0;
-        var count = /** @type {HTMLElement} */ (root.querySelector('[data-studio-island-count]'));
-        var dot = /** @type {HTMLElement | null} */ (root.querySelector('[data-studio-page-state]'));
-
-        morph(function () {
-            count.textContent = String(n);
-            count.hidden = !n;
-            if (dot) dot.hidden = !!n;
-        }, { inPlace: true });
-    }
-
     var expanded = false;
 
     /**
@@ -266,15 +253,6 @@
         if (focus) focus.focus({ preventScroll: true });
         else if (!want && inside) (pages.offsetParent ? pages : shape).focus({ preventScroll: true });
     }
-
-    function watch() {
-        if (!S.store) return;
-        S.store.on('pending', pending);
-        pending();
-    }
-
-    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', watch);
-    else global.setTimeout(watch);
 
     S.islandView = { morph: morph, ticker: ticker, flash: flash, glyph: glyph, bubble: bubble, fill: fill, expand: expand, expanded: function () { return expanded; } };
 })(window);

@@ -46,7 +46,10 @@ final class SeoSection extends SectionProvider
 
     protected function section(): SettingsSection
     {
-        return $this->makeSection('sl.linear.magnifer', 12)->navGroup(self::N . 'site');
+        return $this
+            ->makeSection('sl.linear.magnifer', 12)
+            ->navGroup(self::N . 'site')
+            ->docs(self::G . 'seo', 'site/settings#branding');
     }
 
     protected function definitions(): array

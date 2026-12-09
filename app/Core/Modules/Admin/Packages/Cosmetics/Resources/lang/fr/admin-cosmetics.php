@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'Votre propre pack depuis un lien .zip',
+        'rights' => 'Le propriétaire du site est responsable des droits sur les images de chaque pack.',
         'submit' => 'Télécharger et installer',
         'fields' => [
             'type' => 'Contenu du pack',

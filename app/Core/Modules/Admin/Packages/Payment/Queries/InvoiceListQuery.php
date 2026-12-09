@@ -50,7 +50,9 @@ final class InvoiceListQuery
         $rows = [];
         foreach ($invoices as $invoice) {
             $row = $this->toRow($invoice) + ['status' => InvoiceStatus::of($invoice, $reversals)];
-            $row['gateway'] = $names[$row['gateway']] ?? $row['gateway'];
+            $row['gateway'] = $names[$row['gateway']] ?? __('admin-payment.table.gateway_removed', [
+                ':name' => PaymentProviders::driverName($row['gateway']),
+            ]);
             $rows[] = $row;
         }
 
@@ -64,10 +66,16 @@ final class InvoiceListQuery
 
         $q = trim($state->search());
         if ($q !== '') {
-            // A number from its start, the way the unique index can find it; a gateway by its exact id.
-            $like = addcslashes($q, '%_\\') . '%';
-            $select->where(static function ($qb) use ($like, $q): void {
-                $qb->where('transactionId', 'like', $like)->orWhere('gateway', $q);
+            // A transaction id from its start, the way the unique index can find it; a gateway by its exact id; the buyer by name or login.
+            $escaped = addcslashes($q, '%_\\');
+            $like = $escaped . '%';
+            $contains = '%' . $escaped . '%';
+            $select->where(static function ($qb) use ($like, $contains, $q): void {
+                $qb
+                    ->where('transactionId', 'like', $like)
+                    ->orWhere('gateway', $q)
+                    ->orWhere('user.name', 'like', $contains)
+                    ->orWhere('user.login', 'like', $contains);
             });
         }
 
@@ -146,9 +154,7 @@ final class InvoiceListQuery
             'transactionId' => $invoice->transactionId,
             // What the payer paid, in the invoice currency (amount is the balance credit).
             'amount' =>
-                number_format($invoice->currency ? $invoice->originalAmount : $invoice->amount, 2, '.', ' ')
-                    . ' '
-                    . $currency,
+                format_amount($invoice->currency ? $invoice->originalAmount : $invoice->amount) . ' ' . $currency,
             'isPaid' => $invoice->isPaid,
             'createdAt' => isset($invoice->createdAt) ? $invoice->createdAt->format(default_date_format()) : '',
             'paidAt' => $invoice->paidAt?->format(default_date_format()) ?? '',

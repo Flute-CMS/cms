@@ -31,6 +31,7 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => 'Tested releases only.',
     'channel_early_hint' => 'Early builds before the stable release, for test sites.',
+    'channel_early_confirm' => 'Switch to early access? The site will offer builds before the stable release, and they can have bugs. A live site is better off on Stable.',
     'active_channel' => 'Update channel',
     'update_started' => 'Update started',
     'update_in_progress' => 'An update is already running. Wait for it to finish.',
@@ -179,8 +180,8 @@ return [
 
     'rollback' => [
         'title' => 'Going back to the previous version',
-        'how' => 'A backup is made before every update. You can bring the previous version back in “Backups”.',
-        'off' => 'No backup is made before updates right now. Create one first, and you can bring the previous version back from it.',
+        'how' => 'The site makes a backup before every update.',
+        'off' => 'Backups before updates are off.',
         'open' => 'Backups',
         'create' => 'Create a backup',
         'enable' => 'Turn on backups',

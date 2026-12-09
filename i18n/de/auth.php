@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Benutzername oder E-Mail',
     'password' => 'Passwort',
     'password_confirmation' => 'Passwort bestätigen',
+    'password_hint' => 'Mindestens :min Zeichen.',
+    'password_mismatch' => 'Passwörter stimmen nicht überein.',
+    'login_rule' => 'Ein Login darf nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche enthalten.',
     'name' => 'Name',
     'email' => 'E-Mail',
     'user_login' => 'Benutzername',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Gib deinen Namen ein',
     'remember_me' => 'Angemeldet bleiben',
     'forgot_password' => 'Passwort vergessen?',
+    'forgot_password_contact' => 'Das Zurücksetzen des Passworts per E-Mail ist auf dieser Seite deaktiviert. Wende dich an das Team der Seite – es hilft dir, wieder reinzukommen.',
     'session_expired' => 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.',
     'logout_success' => 'Du wurdest abgemeldet',
     'duplicate_email' => 'Ein Konto mit dieser E-Mail-Adresse existiert bereits',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Vielleicht später',
     ],
     'too_many_requests' => 'Zu viele Anfragen. Bitte versuche es später erneut.',
+    'too_many_requests_wait' => 'Zu viele Anmeldeversuche. Versuche es :when erneut.',
     'register_success' => 'Registrierung erfolgreich!',
     'login_to_access' => 'Melde dich an, um auf diese Seite zuzugreifen.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'Code ist erforderlich.',
         'no_factor' => 'Diese Aktion erfordert ein Passwort oder 2FA. Lege ein Passwort fest oder aktiviere 2FA in deinem Profil.',
         'too_many_attempts' => 'Zu viele Versuche. Versuche es später erneut.',
+        'cancelled' => 'Abgebrochen: Diese Aktion muss bestätigt werden.',
     ],
     'oauth' => [
         'consent' => [

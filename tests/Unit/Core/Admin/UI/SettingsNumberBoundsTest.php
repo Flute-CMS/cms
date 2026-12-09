@@ -20,7 +20,7 @@ final class SettingsNumberBoundsTest extends FluteTestCase
         require_once dirname(__DIR__, 4) . '/Support/translator_stub.php';
     }
 
-    public function test_a_number_is_held_within_the_bounds_of_its_field(): void
+    public function test_a_number_outside_the_bounds_of_its_field_is_refused_beside_it(): void
     {
         $definitions = [
             self::number('mymod.attempts')->props(['min' => 1, 'max' => 20]),
@@ -29,12 +29,11 @@ final class SettingsNumberBoundsTest extends FluteTestCase
         ];
         $save = static fn(array $posted): array => SaveSectionAction::typedNumbers($definitions, $posted);
 
-        self::assertSame(
-            [['attempts' => 20, 'rate' => 0, 'free' => -7], []],
-            $save(['attempts' => '999', 'rate' => '-3', 'free' => '-7']),
-        );
-        self::assertSame([['attempts' => 1, 'rate' => 2.5], []], $save(['attempts' => ' 0 ', 'rate' => '2.5']));
-        self::assertSame([['attempts' => 7], []], $save(['attempts' => '7']));
+        [$posted, $refused] = $save(['attempts' => '999', 'rate' => '-3', 'free' => '-7']);
+        self::assertSame(['attempts', 'rate'], array_keys($refused));
+        self::assertSame(-7, $posted['free']);
+        self::assertSame(['attempts'], array_keys($save(['attempts' => ' 0 ', 'rate' => '2.5'])[1]));
+        self::assertSame([['attempts' => 20, 'rate' => 0], []], $save(['attempts' => '20', 'rate' => '0']));
     }
 
     public function test_text_in_a_number_field_is_refused_beside_the_field_and_an_empty_one_is_left_alone(): void

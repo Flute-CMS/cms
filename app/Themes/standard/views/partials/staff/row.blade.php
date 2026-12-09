@@ -13,7 +13,7 @@
     if ($aside === null && $at !== null) {
         $aside = $late
             ? __('staff.due.short', ['time' => \Flute\Core\Moderation\PlayerPanel::age(time() - $due->getTimestamp())])
-            : \Flute\Core\Moderation\PlayerPanel::age(time() - $at->getTimestamp());
+            : (time() - $at->getTimestamp() < 60 ? __('staff.age.now') : \Flute\Core\Moderation\PlayerPanel::age(time() - $at->getTimestamp()));
     }
     $kind ??= null;
     $maker ??= null;

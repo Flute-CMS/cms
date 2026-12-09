@@ -76,6 +76,7 @@ return [
         'credited' => 'Připsáno',
         'promo' => 'Slevový kód',
         'gateway_bonus' => 'Bonus poskytovatele',
+        'gateway_removed' => ':name (odstraněno)',
     ],
     'buttons' => [
         'add_gateway' => 'Přidat bránu',
@@ -245,6 +246,7 @@ return [
         'rejected' => 'Zamítnuto',
         'inactive' => 'Neaktivní',
         'unlimited' => 'Neomezeno',
+        'no_expiry' => 'Bez expirace',
         'no_minimum' => 'Bez minima',
         'all_users' => 'Všichni uživatelé',
         'on' => 'Zapnuto',
@@ -262,6 +264,7 @@ return [
         'remove_gateway' => 'Odebrat „:name“ ze seznamu? Jeho klíče a nastavení budou smazány.',
         'delete_invoice' => 'Opravdu chcete smazat tuto fakturu? Zůstatek uživatele nebude změněn!',
         'delete_promo' => 'Opravdu chcete smazat tento promo kód?',
+        'delete_promo_named' => 'Smazat promo kód „:code“? Nikdo ho už nebude moct zadat; už připsané bonusy hráčům zůstanou.',
         'mark_as_paid' => 'Opravdu chcete označit tuto fakturu jako zaplacenou?',
         'bulk_mark_paid' => 'Připsat vybrané faktury na zůstatky hráčů? Udělejte to až poté, co uvidíte peníze v administraci poskytovatele.',
         'mark_paid_detail' => 'Připsat :amount na zůstatek hráče :name? Udělejte to až poté, co uvidíte peníze v administraci poskytovatele.',
@@ -348,6 +351,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'Promo kód je povinný.',
+        'code_format' => 'Odstraňte mezery a symboly jako ! nebo #.',
         'name_required' => 'Název poskytovatele je povinný.',
         'name_taken' => 'Platební poskytovatel s tímto názvem již existuje. Zvolte jiný název.',
         'adapter_taken' => 'Tento platební poskytovatel je již připojen jako «:name». Otevřete tohoto platebního poskytovatele a změňte jeho klíče.',
@@ -439,6 +443,8 @@ return [
     'sales' => [
         'title' => 'Prodeje',
         'description' => 'Faktury za dobití, vrácení peněz a spory. Nákupy zaplacené ze zůstatku se zde nepočítají.',
+        'no_gateway' => 'Není zapnutý žádný platební systém, takže si hráči teď nemohou dobít peněženku.',
+        'search' => 'Jméno, login nebo ID transakce',
     ],
     'groups' => [
         'ready' => 'Připojeno',
@@ -464,13 +470,16 @@ return [
         'checkout_mode' => 'Jak otevřít platbu',
         'checkout_mode_page' => 'Přejít na platební stránku',
         'checkout_mode_widget' => 'Okno nad webem',
-        'checkout_mode_help' => 'Okno nad webem je oficiální widget platebního poskytovatele přímo v okně dobití. Pokud se nenačte (blokátor, síť), je plátce přesměrován na platební stránku. Zůstatek se dobije až poté, co poskytovatel platbu potvrdí.',
+        'checkout_mode_help_page' => 'Platící přejde na stránky poskytovatele, tam zaplatí a vrátí se zpět.',
+        'checkout_mode_help_widget' => 'Formulář poskytovatele se otevře přímo v okně dobití. Pokud se nenačte, platící přejde na platební stránku.',
         'test_mode' => 'Testovací režim (sandbox)',
         'test_mode_help' => 'Nepřesouvají se žádné skutečné peníze. Vypněte ho, až spustíte ostrý provoz.',
         'secret_saved' => 'Uloženo. Ponechte prázdné pro zachování',
         'test_mode_warning' => 'Platby nejsou skutečné a adresy pokladny mohou přeskočit HTTPS. Chcete-li přijímat skutečné peníze, vypněte testovací režim v nastavení brány.',
         'test_mode_on' => 'Testovací režim je zapnutý',
         'docs' => 'Kde získat klíče',
+        'guide' => 'Průvodce nastavením',
+        'checkout_mode_help' => 'Okno nad webem je oficiální widget platebního poskytovatele přímo v okně dobití. Pokud se nenačte (blokátor, síť), je plátce přesměrován na platební stránku. Zůstatek se dobije až poté, co poskytovatel platbu potvrdí.',
     ],
     'reversals' => [
         'type' => [
@@ -529,6 +538,7 @@ return [
             'ready' => 'Připraveno k připojení',
             'more' => 'K dispozici k instalaci',
             'install_one' => 'Nainstalovat poskytovatele plateb',
+            'pick_hint' => 'Nejdřív vyberte poskytovatele',
             'search' => 'Najít poskytovatele',
             'region' => 'Region',
             'regions' => [
@@ -578,6 +588,7 @@ return [
             'open_market' => 'Otevřít v marketplace',
             'pick_one' => 'Vyberte poskytovatele plateb.',
             'not_found' => 'Nic nenalezeno. Zkuste jiný název nebo region.',
+            'reset' => 'Vymazat hledání',
             'ask_owner' => 'Moduly může instalovat pouze vlastník webu, požádejte ho.',
             'installing' => 'Instaluje se…',
             'installing_slow' => 'Tohle trvá déle než obvykle. Instalace běží na pozadí, zkontrolujte, že jsou nastavené.',
@@ -614,7 +625,6 @@ return [
         'keys' => [
             'title' => 'Vaše API klíče poskytovatele',
             'lead' => 'Vložte klíče z vašeho obchodního panelu :name.',
-            'where' => 'Otevřete svůj panel :name → API nebo nastavení integrace. Zkopírujte klíče do polí níže a vložte tam URL pro oznámení, aby byly platby potvrzeny.',
             'urls' => 'Vložte je do panelu poskytovatele',
             'urls_hint' => 'Bez URL pro oznámení nemůže poskytovatel sdělit webu, že platba proběhla.',
             'more_hint' => 'Popis, logo, poplatek, bonus, minimální částka',

@@ -11,6 +11,7 @@ use Flute\Admin\UI\Form\Fields\File;
 use Flute\Admin\UI\Form\Fields\Input;
 use Flute\Admin\UI\Form\Fields\Picker;
 use Flute\Admin\UI\Form\Fields\Textarea;
+use Flute\Admin\UI\Onboarding\Docs;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Core\Database\Entities\Currency;
 use Flute\Core\Database\Entities\PaymentGateway;
@@ -216,11 +217,12 @@ final class GatewayFormBuilder
     /**
      * The driver's own keys with what belongs next to them: where to get them (a
      * gateway driver's `docs`) and a warning while the saved gateway is in test mode.
+     * The add wizard leaves the warning out: a first connection starts in test mode and the switch says so.
      *
      * @param array<string, mixed> $saved
      * @return list<Component>
      */
-    public static function keyFields(string $adapter, array $saved = []): array
+    public static function keyFields(string $adapter, array $saved = [], bool $warnTestMode = true): array
     {
         $fields = DriverFields::for($adapter, $saved);
         $definition = DriverFields::definition($adapter);
@@ -229,20 +231,33 @@ final class GatewayFormBuilder
         }
 
         $lead = [];
-        if (filter_var($saved['testMode'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+        if ($warnTestMode && filter_var($saved['testMode'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
             $lead[] = Component::make('alert', 'gateway-test-mode')->props([
                 'variant' => 'warning',
                 'title' => 'admin-payment.driver.test_mode_on',
                 'text' => 'admin-payment.driver.test_mode_warning',
             ]);
         }
+        $links = [];
         if (preg_match('#^https://#i', (string) $definition->docs) === 1) {
-            $lead[] = Component::make('link', 'gateway-docs')->props([
+            $links[] = Component::make('link', 'gateway-docs')->props([
                 'label' => 'admin-payment.driver.docs',
                 'href' => (string) $definition->docs,
                 'target' => '_blank',
+                'icon' => 'sl.linear.key',
+                'variant' => 'ghost',
             ]);
         }
+        $links[] = Component::make('link', 'gateway-guide')->props([
+            'label' => 'admin-payment.driver.guide',
+            'href' => Docs::url('start/payments#gateway'),
+            'target' => '_blank',
+            'icon' => 'sl.linear.book',
+            'variant' => 'ghost',
+        ]);
+        $lead[] = Component::make('stack', 'gateway-links')
+            ->props(['direction' => 'horizontal', 'gap' => 'sm'])
+            ->children($links);
 
         return [...$lead, ...$fields];
     }

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Server\Handlers;
 
+use Flute\Admin\Packages\Server\Pages\ServerAddPage;
 use Flute\Admin\Packages\Server\Support\ServerAddDraft;
 use Flute\Admin\Packages\Server\Support\ServerGames;
 use Flute\Admin\UI\Action\ActionResult;
@@ -20,13 +21,14 @@ final class AddServerGameAction
             return ActionResult::make()->validationErrors(['_form' => __('admin-server.add.errors.pick_game')]);
         }
 
-        $draft = ServerAddDraft::get();
+        $wizard = ServerAddDraft::token($ctx) ?: ServerAddDraft::start();
+        $draft = ServerAddDraft::get($wizard);
 
         // Switching game drops an address typed for the previous one's port.
         if (( $draft['mod'] ?? null ) !== $mod) {
-            ServerAddDraft::merge(['mod' => $mod, 'ip' => '', 'port' => '']);
+            ServerAddDraft::merge($wizard, ['mod' => $mod, 'ip' => '', 'port' => '']);
         }
 
-        return ActionResult::make()->location((string) url('/admin/servers/add?step=address'));
+        return ActionResult::make()->location(ServerAddPage::url('address', $wizard));
     }
 }

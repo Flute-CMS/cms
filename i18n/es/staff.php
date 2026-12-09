@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderación',
+    'links_label' => 'Enlaces',
+    'back_to_admin' => 'Volver al panel de administración',
+    'help' => 'Ayuda',
     'urgent' => 'Urgente',
     'more' => 'Más',
     'waiting' => 'Esperando una decisión: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d d',
         'hours' => ':h h',
+        'now' => 'hace un momento',
     ],
     'tools' => [
         'any' => 'Todos',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Mostrar también los registros en los que trabajan los compañeros',
         'empty_title' => 'Nada en tu trabajo',
         'empty_text' => 'Abre un registro en una cola y pulsa "Tomar", y los compañeros verán que alguien ya se está ocupando.',
+        'to_queue' => 'Abrir la cola',
     ],
     'team' => [
         'view' => 'Todo el equipo',

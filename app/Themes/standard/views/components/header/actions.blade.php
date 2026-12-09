@@ -4,7 +4,7 @@
     'showNotifications' => true,
 ])
 @auth
-    <ul class="navbar__actions" aria-label="User actions">
+    <ul class="navbar__actions" aria-label="{{ __('def.user_actions') }}">
         @if (!config('app.maintenance_mode') || (config('app.maintenance_mode') && user()->can('admin.pages')))
             <li class="navbar__action-widgets" data-navbar-widget>
                 @stack('navbar-actions')
@@ -27,7 +27,7 @@
         <x-header.profile />
     </ul>
 @else
-    <ul class="navbar__actions login" aria-label="Authentication actions">
+    <ul class="navbar__actions login" aria-label="{{ __('def.auth_actions') }}">
         @stack('navbar-actions-guest')
 
         @if (isset($sections['navbar-actions-guest']))

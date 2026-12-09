@@ -241,8 +241,8 @@ class Server extends ActiveRecord
             );
         }
 
-        // A set with a manifest names its own files and ranks.
-        if ($pack?->hasManifest() && $pack->url($safeRank) !== '') {
+        // A set knows its own files, whatever their format; ranks_format is only for a set not found on disk.
+        if ($pack !== null && $pack->url($safeRank) !== '') {
             return (
                 '<img src="'
                 . htmlspecialchars($pack->url($safeRank), ENT_QUOTES, 'UTF-8')

@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Omdirigeringen sparades.',
+        'target_missing_confirm' => 'Det finns inget på denna adress, så besökare får ett 404-fel. Tryck igen för att spara ändå.',
+        'target_draft_confirm' => 'Denna sida är fortfarande ett utkast, så gäster får ett 404-fel. Tryck igen för att spara ändå.',
         'update_success' => 'Omdirigeringen uppdaterades.',
         'delete_success' => 'Omdirigeringen togs bort.',
         'not_found' => 'Omdirigeringen hittades inte.',
         'cache_cleared' => 'Omdirigeringscachen rensades.',
         'from_url_required' => 'Fältet ”Från URL” är obligatoriskt.',
         'to_url_required' => 'Fältet ”Till URL” är obligatoriskt.',
+        'url_spaces' => 'En adress kan inte innehålla mellanslag.',
         'same_urls' => '”Från URL” och ”Till URL” får inte vara samma.',
         'condition_incomplete' => 'Fyll i ett värde för varje villkor, eller ta bort de rader som inte används.',
         'condition_value_invalid' => '”:value” är inte ett giltigt värde för ”:type”.',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Kedjan av omdirigeringar leder tillbaka till den här adressen.',
         'shadow' => 'Ersätter en sida',
         'shadow_help' => 'Det finns en riktig sida på adressen; vid vanliga besök ersätter omdirigeringen den.',
+        'target_missing' => 'Pekar på en sida som saknas',
+        'target_missing_help' => 'Det finns ingen sida på den nya adressen, så besökare får ett 404-fel.',
+        'target_draft' => 'Pekar på ett utkast',
+        'target_draft_help' => 'Sidan på den nya adressen är inte publicerad ännu, så gäster får ett 404-fel. Publicera den så börjar omdirigeringen fungera.',
     ],
     'empty' => [
         'title' => 'Inga omdirigeringar ännu',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Är du säker på att du vill ta bort den här omdirigeringen? Åtgärden kan inte ångras.',
+        'delete_one' => 'Ta bort omdirigeringen :from → :to? Den kan inte återställas.',
     ],
     'table' => [
         'rule' => 'Regel',

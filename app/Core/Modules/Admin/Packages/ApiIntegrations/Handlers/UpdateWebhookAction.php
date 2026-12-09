@@ -45,8 +45,8 @@ final class UpdateWebhookAction
         if ($errors === []) {
             try {
                 app(WebhookService::class)->assertDeliverable($url, $format);
-            } catch (InvalidArgumentException $e) {
-                $errors['url'] = $e->getMessage();
+            } catch (InvalidArgumentException) {
+                $errors['url'] = __('admin-api-integrations.webhooks.messages.url_private');
             }
         }
 

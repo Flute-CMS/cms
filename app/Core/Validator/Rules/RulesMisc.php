@@ -25,9 +25,13 @@ trait RulesMisc
             $confirmationValue = Arr::get($data, $confirmationAttribute);
 
             if ($confirmationValue === null || $confirmationValue !== $value) {
-                $validator->addError($attribute, $rule, [
-                    ':confirmation_field' => $confirmationAttribute,
-                ]);
+                // Shown under the repeat field: that is the one to retype.
+                $validator->addError(
+                    $attribute,
+                    $rule,
+                    [':confirmation_field' => $confirmationAttribute],
+                    $confirmationAttribute,
+                );
             }
         }
     }

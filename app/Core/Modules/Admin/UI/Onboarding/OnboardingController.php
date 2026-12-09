@@ -18,13 +18,17 @@ final class OnboardingController extends BaseController
         name: 'admin.onboarding.seen',
         middleware: ['can:admin', 'csrf'],
     )]
-    public function seen(AnnouncementRegistry $announcements): Response
+    public function seen(AnnouncementRegistry $announcements, SetupChecklist $checklist): Response
     {
         $key = (string) request()->input('key', '');
         $user = user()->getCurrentUser();
+        $step = str_starts_with($key, 'setup.skip.') ? substr($key, 11) : null;
 
         // Only known keys: the map must not grow with whatever a client posts.
-        if (!$user instanceof User || !OnboardingState::isKnown($key, $announcements)) {
+        $known = $step !== null
+            ? isset($checklist->all()[$step]) && OnboardingState::skipKey($step) === $key
+            : OnboardingState::isKnown($key, $announcements);
+        if (!$user instanceof User || !$known) {
             return $this->respondWithError(__('def.unknown_error'), 422);
         }
 
@@ -60,6 +64,7 @@ final class OnboardingController extends BaseController
             $user,
             static fn(string $key): bool => (
                 str_starts_with($key, 'hint.')
+                || str_starts_with($key, 'setup.skip.')
                 || ( $announcements->get($key)->routes ?? [] ) !== []
             ),
         );

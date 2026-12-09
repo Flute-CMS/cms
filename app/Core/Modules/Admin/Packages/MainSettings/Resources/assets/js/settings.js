@@ -10,7 +10,16 @@
 
     /** @param {string|null|undefined} text @returns {string} */
     function normalise(text) {
-        return (text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        return (text || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+    }
+
+    // Each word matches by its stem, so «валюта» finds «валюты» and "currency" finds "currencies".
+    /** @param {string} text @param {string} q */
+    function matches(text, q) {
+        return q.split(' ').every(function (word) {
+            var stem = word.length > 4 ? word.replace(/[аеиоуыэюяйьaeiouy]+$/, '') : word;
+            return text.indexOf(stem) !== -1;
+        });
     }
 
     /** @param {Element} root @param {string} id */
@@ -45,7 +54,7 @@
         var visible = [];
         root.querySelectorAll('.flute-settings__navitem').forEach(function (node) {
             var item = /** @type {HTMLElement} */ (node);
-            var match = q === '' || haystack(item, root).indexOf(q) !== -1;
+            var match = q === '' || matches(haystack(item, root), q);
             item.hidden = !match;
             if (match) {
                 visible.push(item);
@@ -54,10 +63,11 @@
         root.querySelectorAll('.flute-settings__navgroup').forEach(function (group) {
             /** @type {HTMLElement} */ (group).hidden = !group.querySelector('.flute-settings__navitem:not([hidden])');
         });
-        var empty = root.querySelector('[data-flute-settings-noresults]');
-        if (empty) {
+        root.querySelectorAll('[data-flute-settings-noresults]').forEach(function (empty) {
             /** @type {HTMLElement} */ (empty).hidden = visible.length > 0;
-        }
+        });
+        // The open tab no longer matches the query, so the content area shows the empty state instead.
+        root.classList.toggle('is-search-empty', visible.length === 0);
         var active = /** @type {HTMLElement|null} */ (root.querySelector('.flute-settings__navitem.is-active'));
         // In the folded rail a pick closes the list and takes the focus out of the field mid-word.
         if (q !== '' && visible.length && (!active || active.hidden) && !root.classList.contains('is-picking')) {
@@ -82,8 +92,18 @@
             var fields = panel ? panel.querySelectorAll('.flute-field[data-field]') : [];
             for (var j = 0; j < fields.length; j++) {
                 var label = fields[j].querySelector('.flute-field__label');
-                if (label && normalise(label.textContent).indexOf(q) !== -1) {
+                if (label && matches(normalise(label.textContent), q)) {
                     global.location.hash = id + '~' + fields[j].getAttribute('data-field');
+                    return;
+                }
+            }
+            // A word that names a group ("captcha") lands on the group's first field.
+            var titles = panel ? panel.querySelectorAll('.flute-settings-group__title') : [];
+            for (var k = 0; k < titles.length; k++) {
+                var group = titles[k].closest('.flute-settings-group');
+                var first = group && matches(normalise(titles[k].textContent), q) ? group.querySelector('.flute-field[data-field]') : null;
+                if (first) {
+                    global.location.hash = id + '~' + first.getAttribute('data-field');
                     return;
                 }
             }
@@ -197,6 +217,7 @@
 
     if (!global.__fluteSettingsUi) {
         global.__fluteSettingsUi = true;
+        var jumpTimer = 0;
 
         doc.addEventListener('DOMContentLoaded', enhance);
         doc.addEventListener('htmx:afterSettle', enhance);
@@ -206,6 +227,14 @@
             var t = /** @type {Element} */ (e.target);
             if (t instanceof HTMLInputElement && t.matches('[data-flute-settings-search]')) {
                 filter(t);
+                // Once typing pauses, the first matching field is scrolled to and flashed, as on Enter.
+                global.clearTimeout(jumpTimer);
+                var search = t;
+                jumpTimer = global.setTimeout(function () {
+                    if (doc.activeElement === search && search.value.trim().length > 2) {
+                        jump(search);
+                    }
+                }, 700);
             }
         });
 

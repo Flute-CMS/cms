@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Weiterleitung gespeichert.',
+        'target_missing_confirm' => 'Unter dieser Adresse existiert nichts, daher erhalten Besucher einen 404-Fehler. Zum Speichern erneut klicken.',
+        'target_draft_confirm' => 'Diese Seite ist noch ein Entwurf, daher erhalten Gäste einen 404-Fehler. Zum Speichern erneut klicken.',
         'update_success' => 'Weiterleitung aktualisiert.',
         'delete_success' => 'Weiterleitung gelöscht.',
         'not_found' => 'Weiterleitung nicht gefunden.',
         'cache_cleared' => 'Cache der Weiterleitungen geleert.',
         'from_url_required' => 'Gib die alte Adresse ein.',
         'to_url_required' => 'Gib die neue Adresse ein.',
+        'url_spaces' => 'Eine Adresse darf keine Leerzeichen enthalten.',
         'same_urls' => 'Die alte und die neue Adresse dürfen nicht identisch sein.',
         'condition_incomplete' => 'Fülle den Wert für jede Bedingung aus oder entferne die ungenutzten Zeilen.',
         'condition_value_invalid' => '«:value» ist kein gültiger Wert für „:type“.',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Das Ziel führt zurück zu dieser Adresse.',
         'shadow' => 'Überschreibt eine Seite',
         'shadow_help' => 'An dieser Adresse existiert eine echte Seite; die Weiterleitung ersetzt sie bei regulären Besuchen.',
+        'target_missing' => 'Verweist auf eine fehlende Seite',
+        'target_missing_help' => 'Unter der neuen Adresse existiert keine Seite, daher erhalten Besucher einen 404-Fehler.',
+        'target_draft' => 'Verweist auf einen Entwurf',
+        'target_draft_help' => 'Die Seite unter der neuen Adresse ist noch nicht veröffentlicht, daher erhalten Gäste einen 404-Fehler. Veröffentliche sie, damit die Weiterleitung funktioniert.',
     ],
     'empty' => [
         'title' => 'Noch keine Weiterleitungen',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Möchtest du diese Weiterleitung wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.',
+        'delete_one' => 'Weiterleitung :from → :to löschen? Sie kann nicht wiederhergestellt werden.',
     ],
     'table' => [
         'rule' => 'Regel',

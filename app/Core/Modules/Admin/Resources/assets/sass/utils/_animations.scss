@@ -130,6 +130,12 @@ html[data-reduced-motion="true"] {
     animation-delay: 0s;
 }
 
+#screen-container[data-leaving] > :not(.flute-ui-page-header, .flute-page-tabs) {
+    opacity: .5;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out) var(--delay-busy);
+}
+
 @keyframes flute-content-fade {
     from {
         opacity: .6;

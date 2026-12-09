@@ -97,6 +97,39 @@
         &:hover {
             color: var(--foreground);
         }
+
+        &.button {
+            width: auto;
+            height: auto;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+        }
+    }
+
+    &__password-forgot-text {
+        max-width: 260px;
+        margin: 0;
+        font-size: var(--p-small);
+        line-height: var(--leading-normal);
+    }
+
+    &__password-forgot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-1) var(--space-3);
+        max-width: 260px;
+        margin-top: var(--space-2);
+        font-size: var(--p-small);
+        font-weight: var(--weight-medium);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            color: var(--accent);
+        }
     }
 
     &-header {
@@ -392,6 +425,15 @@
             overflow: visible;
         }
 
+        @include media(mobile) {
+            min-height: 0;
+
+            .auth-combined__form {
+                justify-content: flex-start;
+                padding-top: 0;
+            }
+        }
+
         &:has(.auth-combined__aside) {
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
@@ -561,7 +603,8 @@ html[data-theme="dark"] .auth-brand--light {
         font-size: var(--p);
     }
 
-    .field-error {
+    .field-error,
+    .description {
         padding-inline: var(--space-4);
     }
 

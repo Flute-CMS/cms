@@ -132,17 +132,22 @@ final class SetupChecklist
     /** @return list<SetupStep> */
     private static function coreSteps(): array
     {
+        $hasName = (string) config('app.name', 'Flute') !== 'Flute';
+        $hasLogo = !str_ends_with((string) config('app.logo', ''), 'assets/img/logo.svg');
+        $brand = match (true) {
+            $hasName && !$hasLogo => 'brand_logo',
+            !$hasName && $hasLogo => 'brand_name',
+            default => 'brand',
+        };
+
         return [
             new SetupStep(
                 'brand',
-                'admin-home.setup.steps.brand.title',
-                'admin-home.setup.steps.brand.desc',
+                "admin-home.setup.steps.{$brand}.title",
+                "admin-home.setup.steps.{$brand}.desc",
                 '/admin/main-settings',
                 'admin.system',
-                static fn(): bool => (
-                    (string) config('app.name', 'Flute') !== 'Flute'
-                    && !str_ends_with((string) config('app.logo', ''), 'assets/img/logo.svg')
-                ),
+                static fn(): bool => $hasName && $hasLogo,
                 2,
                 10,
                 'sl.linear.pallete-2',

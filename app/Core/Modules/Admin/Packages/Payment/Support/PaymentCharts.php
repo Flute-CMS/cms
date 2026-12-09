@@ -42,7 +42,7 @@ final class PaymentCharts
         ChartSources::register('promo.uses', self::PERMISSION, self::promoUses(...));
         ChartSources::describe('payments.revenue', 'admin.shell.nav.store', 'admin.chart.metrics.revenue', 'bar');
         ChartSources::describe('payments.paid', 'admin.shell.nav.store', 'admin.chart.metrics.paid', 'bar');
-        ChartSources::describe('payments.avg_check', 'admin.shell.nav.store', 'admin.chart.metrics.avg');
+        ChartSources::describe('payments.avg_check', 'admin.shell.nav.store', 'admin.chart.metrics.avg', 'bar');
         \Flute\Admin\UI\Home\TrendWidget::add('revenue', 'payments.revenue', 'admin.chart.metrics.revenue', 20);
         \Flute\Admin\UI\Home\StatWidget::add('revenue', 'payments.revenue', 'admin-home.status.revenue_today', 90);
     }

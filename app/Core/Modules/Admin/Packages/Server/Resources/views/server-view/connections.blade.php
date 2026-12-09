@@ -18,7 +18,7 @@
                     <span class="flute-server-conn__label">{{ $card->label }}</span>
                     <span class="flute-server-conn__health">
                         <span class="flute-dot flute-dot--{{ $tone($card->health) }}"></span>
-                        {{ $healthLabel($card->health) }}
+                        {{ $card->verdict ?? $healthLabel($card->health) }}
                     </span>
                 </div>
                 @if($card->statusText)

@@ -17,7 +17,7 @@
 
     <span class="profile-admin-modal__balance">
         @t('profile.admin_actions.current_balance'):
-        <strong>{{ number_format((float) user()->getCurrentUser()->balance, 2) }} {{ config('lk.currency_view') }}</strong>
+        <strong>{{ format_amount((float) user()->getCurrentUser()->balance) }} {{ config('lk.currency_view') }}</strong>
     </span>
 
     @unless ($recipient)

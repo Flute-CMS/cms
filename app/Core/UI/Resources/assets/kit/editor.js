@@ -11,6 +11,13 @@
      * @param {string} mode
      */
     function setMode(root, mode) {
+        var field = root.querySelector(':scope > .textfield');
+        var preview = root.querySelector('.editor__preview');
+        // The preview keeps the text's height while it loads: the form below does not jump.
+        if (mode === 'preview' && root instanceof HTMLElement && root.getAttribute('data-mode') !== 'preview' && field instanceof HTMLElement && preview instanceof HTMLElement) {
+            root.style.setProperty('--editor-height', field.offsetHeight + 'px');
+            preview.innerHTML = '<span class="spinner spinner--sm" aria-hidden="true"></span>';
+        }
         root.setAttribute('data-mode', mode === 'preview' ? 'preview' : 'write');
         root.querySelectorAll('[data-editor-mode]').forEach(function (button) {
             button.setAttribute('aria-pressed', button.getAttribute('data-editor-mode') === mode ? 'true' : 'false');

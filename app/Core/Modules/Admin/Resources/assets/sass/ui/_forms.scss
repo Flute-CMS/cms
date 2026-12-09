@@ -82,6 +82,20 @@
             &[hidden] {
                 display: none !important;
             }
+
+            &[data-tone='warning'] {
+                color: var(--ui-color-caution);
+            }
+        }
+
+        // The error sits right under the control, above the hint, wherever the hint comes from.
+        > :where(.flute-field__help:has(+ .flute-field__error)) {
+            order: 1;
+        }
+
+        // A warning already says what the hint would: one message under the field, not two.
+        &:has(> .flute-field__error[data-tone='warning']:not([hidden])) > .flute-field__help {
+            display: none;
         }
 
         &:has(> .flute-field__help) {
@@ -126,7 +140,7 @@
             &:focus-visible {
                 background: var(--field-bg-focus);
                 border-color: var(--field-border-focus);
-                box-shadow: none;
+                box-shadow: 0 0 0 3px var(--field-ring);
             }
 
             &:disabled {
@@ -338,10 +352,11 @@
         &.is-invalid,
         &[data-invalid] {
             .flute-field__control:not([data-check-search]),
-            input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([data-check-search]),
+            input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([data-check-search]):not([data-picker-search]),
             select,
             textarea,
-            .flute-sel__trigger {
+            .flute-sel__trigger,
+            .flute-picker__field {
                 border-color: var(--ui-color-negative);
                 box-shadow: none;
             }
@@ -432,7 +447,8 @@
                 width: 22px;
                 height: 16px;
                 border-radius: var(--fui-radius-pill);
-                background: #fff;
+                // A muted thumb when off: a white one on either track left the state to knob position alone.
+                background: var(--fui-muted);
                 box-shadow: 0 0 1px rgba(0, 0, 0, .3), 0 2px 6px rgba(0, 0, 0, .12);
                 transition: translate var(--dur-4) var(--ease-pop),
                             scale var(--dur-2) var(--ease-out),
@@ -543,14 +559,35 @@
                 display: flex;
 
                 > span {
+                    position: relative;
                     display: flex;
                     flex: 1;
                     flex-direction: column;
                     align-items: flex-start;
                     gap: 2px;
-                    padding: .5rem .8rem;
+                    padding: .5rem 2.4rem .5rem .8rem;
                     color: var(--fui-text);
                     text-align: start;
+
+                    // A card's fill alone is too faint to tell which option is picked.
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 50%;
+                        inset-inline-end: .8rem;
+                        width: 16px;
+                        height: 16px;
+                        box-sizing: border-box;
+                        border: 1.5px solid color-mix(in oklab, var(--fui-text) 30%, transparent);
+                        border-radius: 50%;
+                        translate: 0 -50%;
+                        transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+                    }
+                }
+
+                input:checked + span::after {
+                    border-color: var(--fui-text);
+                    box-shadow: inset 0 0 0 3px var(--ui-color-control), inset 0 0 0 8px var(--fui-text);
                 }
 
                 small {
@@ -658,6 +695,10 @@
     }
 }
 
+.flute-field--buttongroup {
+    min-width: 0;
+}
+
 .flute-field--buttongroup .button-group {
     flex-wrap: nowrap;
 
@@ -678,8 +719,13 @@
     }
 
     @media (max-width: 640px) {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+
         .button-group__option {
-            padding-inline: .375rem;
+            flex: 1 1 auto;
+            padding-inline: .625rem;
         }
     }
 }

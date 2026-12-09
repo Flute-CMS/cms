@@ -8,12 +8,17 @@ use Flute\Admin\Packages\ApiIntegrations\Handlers\BulkDeleteWebhooksAction;
 use Flute\Admin\Packages\ApiIntegrations\Handlers\DeleteWebhookAction;
 use Flute\Admin\Packages\ApiIntegrations\Handlers\OpenCreateWebhookAction;
 use Flute\Admin\Packages\ApiIntegrations\Handlers\OpenEditWebhookAction;
+use Flute\Admin\Packages\ApiIntegrations\Handlers\RotateWebhookSecretAction;
+use Flute\Admin\Packages\ApiIntegrations\Handlers\TestWebhookAction;
 use Flute\Admin\Packages\ApiIntegrations\Handlers\ToggleWebhookAction;
 use Flute\Admin\Packages\ApiIntegrations\Queries\WebhookListQuery;
+use Flute\Admin\Packages\ApiIntegrations\Surfaces\WebhookCreateSurface;
 use Flute\Admin\Packages\ApiIntegrations\Surfaces\WebhookEditSurface;
 use Flute\Admin\Packages\ApiIntegrations\Tables\WebhookColumns;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
 use Flute\Admin\UI\Action\ActionDescriptor;
 use Flute\Admin\UI\Action\ActionRegistry;
+use Flute\Admin\UI\Onboarding\Docs;
 use Flute\Admin\UI\Page;
 use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
@@ -24,6 +29,7 @@ use Flute\Admin\UI\Table\Table;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\WebhookSubscription;
 use Flute\Core\Queue\QueueService;
+use Flute\Core\Webhooks\WebhookService;
 
 /**
  * Webhook subscriptions: HTTPS endpoints that receive signed deliveries; the HMAC secret is revealed once. Page permission is `admin.boss`.
@@ -65,11 +71,14 @@ final class WebhookListPage extends Page
                 'label' => 'admin-api-integrations.webhooks.buttons.add',
                 'action' => 'openCreateWebhook',
             ])
-            ->prop('emptyDocs', 'https://docs.flute-cms.com')
+            ->prop('emptyDocs', Docs::url('integrations/webhooks'))
             ->rowActions([
                 RowAction::make('openEditWebhook', __('admin-api-integrations.buttons.edit'))
                     ->icon('sl.linear.pen')
                     ->color('primary'),
+                RowAction::make('testWebhook', __('admin-api-integrations.webhooks.buttons.test'))
+                    ->icon('sl.linear.plain')
+                    ->visibleWhen(static fn(array $row): bool => !empty($row['active'])),
                 RowAction::make('toggleWebhook', __('admin-api-integrations.webhooks.buttons.pause'))
                     ->icon('sl.linear.pause')
                     ->color('warning')
@@ -78,6 +87,11 @@ final class WebhookListPage extends Page
                     ->icon('sl.linear.play')
                     ->color('success')
                     ->visibleWhen(static fn(array $row): bool => empty($row['active'])),
+                RowAction::make('rotateWebhookSecret', __('admin-api-integrations.webhooks.buttons.rotate'))
+                    ->icon('sl.linear.refresh')
+                    ->color('warning')
+                    ->confirmText(__('admin-api-integrations.webhooks.confirms.rotate'))
+                    ->visibleWhen(static fn(array $row): bool => ( $row['format'] ?? '' ) === WebhookService::JSON),
                 RowAction::make('deleteWebhook', __('admin-api-integrations.buttons.delete'))
                     ->icon('sl.linear.trash-bin-trash')
                     ->color('danger')
@@ -98,16 +112,18 @@ final class WebhookListPage extends Page
                     'title' => 'admin-api-integrations.webhooks.title.list',
                     'description' => 'admin-api-integrations.webhooks.title.description',
                     'icon' => 'sl.linear.link-circle',
+                    'docs' => 'integrations/webhooks',
                 ])
                 ->children([
                     Component::make('button', 'webhooks-create')->props([
                         'label' => 'admin-api-integrations.webhooks.buttons.add',
                         'icon' => 'sl.linear.add-circle',
                         'variant' => 'primary',
-                        'action' => 'openCreateWebhook',
+                        'surface' => WebhookCreateSurface::ID,
                     ]),
                 ]),
             ...self::deliveryAlert(),
+            SecretReveal::slot('webhooks-reveal'),
             $table,
         ]);
     }
@@ -140,6 +156,20 @@ final class WebhookListPage extends Page
                 ->authorize('admin.boss')
                 ->authorizeRecord($this->recordResolver(), 'webhooks.update', 'admin.boss')
                 ->handler(ToggleWebhookAction::class),
+        );
+
+        $registry->register(
+            ActionDescriptor::make('testWebhook')
+                ->authorize('admin.boss')
+                ->authorizeRecord($this->recordResolver(), 'webhooks.update', 'admin.boss')
+                ->handler(TestWebhookAction::class),
+        );
+
+        $registry->register(
+            ActionDescriptor::make('rotateWebhookSecret')
+                ->authorize('admin.boss')
+                ->authorizeRecord($this->recordResolver(), 'webhooks.update', 'admin.boss')
+                ->handler(RotateWebhookSecretAction::class),
         );
 
         $registry->register(

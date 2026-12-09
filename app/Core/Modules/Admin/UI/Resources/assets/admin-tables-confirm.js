@@ -55,6 +55,7 @@
         var cancel = doc.createElement('button');
         cancel.type = 'button';
         cancel.className = 'flute-confirm__btn flute-confirm__btn--cancel';
+        cancel.setAttribute('data-confirm-cancel', '');
         cancel.textContent = ns.l10n('cancel', 'Cancel');
         var ok = doc.createElement('button');
         ok.type = 'button';
@@ -98,13 +99,16 @@
      * @param {string|null} message
      * @param {string|null} [okLabel] verb for the confirm button; defaults to «Yes».
      * @param {string|null} [tone] 'primary' for an action that takes nothing away; red otherwise.
+     * @param {string|null} [title] names the action and its record; defaults to «Confirm action».
+     * @param {string|null} [cancelLabel] names what declining keeps; defaults to «Cancel».
      */
-    function fluteConfirm(message, okLabel, tone) {
+    function fluteConfirm(message, okLabel, tone, title, cancelLabel) {
         if (!message) {
             return global.Promise.resolve(true);
         }
         var el = ensureConfirm();
         settleConfirm(false);
+        /** @type {HTMLElement} */ (el.querySelector('.flute-confirm__title')).textContent = title || ns.l10n('confirm', 'Confirm action');
         /** @type {HTMLElement} */ (el.querySelector('.flute-confirm__message')).textContent = message;
         el.classList.add('is-open');
         openedAt = Date.now();
@@ -112,6 +116,10 @@
         if (ok) {
             ok.textContent = okLabel || ns.l10n('yes', 'Yes');
             ok.classList.toggle('flute-confirm__btn--primary', tone === 'primary');
+        }
+        var cancel = /** @type {HTMLElement|null} */ (el.querySelector('[data-confirm-cancel]'));
+        if (cancel) {
+            cancel.textContent = cancelLabel || ns.l10n('cancel', 'Cancel');
         }
         setTimeout(function () {
             if (ok && el.classList.contains('is-open')) {

@@ -20,7 +20,7 @@
             @include('admin-server::server-view.link-setup', ['siteUrl' => $siteUrl, 'token' => $token, 'mod' => $mod])
             @if($known)
                 <details class="flute-token-modal__other">
-                    <summary>{{ __('admin-server.link.setup_other') }}</summary>
+                    <summary>{{ __('admin-server.link.setup_other') }}<x-icon path="sl.linear.alt-arrow-down" /></summary>
                     @include('admin-server::server-view.link-setup', ['siteUrl' => $siteUrl, 'token' => $token, 'mod' => $mod, 'config' => true])
                 </details>
             @endif

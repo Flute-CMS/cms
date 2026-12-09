@@ -13,6 +13,7 @@ use Flute\Admin\Packages\Payment\Tables\InvoiceFilters;
 use Flute\Admin\Support\HubTabs;
 use Flute\Admin\UI\Action\ActionDescriptor;
 use Flute\Admin\UI\Action\ActionRegistry;
+use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\Page;
 use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
@@ -53,20 +54,24 @@ final class InvoiceListPage extends Page
             Component::make('page-header', 'sales-header')->props([
                 'title' => 'admin-payment.sales.title',
                 'description' => 'admin-payment.sales.description',
-                'icon' => 'sl.linear.bill',
+                'icon' => 'sl.linear.bill-list',
+                'docs' => 'start/payments#invoices',
             ]),
             HubTabs::sales(),
+            ...self::noGatewayAlert(),
             $this->trends($state),
             Table::make('invoices-table')
                 ->columns(InvoiceColumns::columns())
                 ->filters(InvoiceFilters::filters())
-                ->searchable(['gateway', 'transactionId'])
+                ->searchable(['buyer', 'gateway', 'transactionId'])
+                ->prop('searchPlaceholder', 'admin-payment.sales.search')
                 ->selectable()
                 ->state($state)
                 ->rows($data['rows'])
                 ->total($data['total'])
                 ->emptyView('admin-payment::invoices-empty')
                 ->rowActions([
+                    RowAction::make('openInvoice', __('def.open'))->icon('sl.linear.eye'),
                     RowAction::make('deleteInvoice', __('admin-payment.buttons.delete'))
                         ->icon('sl.linear.trash-bin-trash')
                         ->color('danger')
@@ -85,6 +90,25 @@ final class InvoiceListPage extends Page
                         ->confirmText(__('admin.confirms.delete_selected')),
                 ]),
         ]);
+    }
+
+    /** @return list<Component> */
+    private static function noGatewayAlert(): array
+    {
+        if (payments()->getAllGateways() !== []) {
+            return [];
+        }
+
+        return [
+            Component::make('alert', 'sales-no-gateway')
+                ->props(['variant' => 'warning', 'text' => __('admin-payment.sales.no_gateway')])
+                ->child(Component::make('button', 'sales-no-gateway-connect')->props([
+                    'label' => 'admin-payment.buttons.connect',
+                    'variant' => 'secondary',
+                    'size' => 'small',
+                    'href' => (string) url('/admin/payment/gateways/add'),
+                ])),
+        ];
     }
 
     /** The stat strip follows the table's period and gateway; a period without a chart preset stays on 30 days and says so. */
@@ -119,7 +143,6 @@ final class InvoiceListPage extends Page
                     'period' => $period,
                     'params' => $params,
                     'agg' => 'avg',
-                    'type' => 'line',
                     'format' => $money,
                 ],
             ],
@@ -140,6 +163,10 @@ final class InvoiceListPage extends Page
                 )
                 ->handler(DeleteInvoiceAction::class),
         );
+        $registry->register(ActionDescriptor::make('openInvoice')
+            ->authorize('admin.payments')
+            ->handler(static fn(PageContext $c): ActionResult => ActionResult::make()->location((string) url('/admin/payment/invoices/'
+            . (int) $c->input('id')))));
         $registry->register(
             ActionDescriptor::make('bulkMarkInvoicesPaid')
                 ->authorize('admin.payments')

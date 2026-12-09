@@ -111,6 +111,7 @@ return [
             'placeholder' => 'pseudonim',
             'label' => 'Adres profilu',
             'help' => 'Profil otwiera się pod :url z tym słowem na końcu. Jeśli puste, adres używa numeru konta.',
+            'hint' => 'Litery łacińskie, cyfry, kropka, myślnik i podkreślnik. Jeśli pole jest puste, profil otwiera się po numerze.',
         ],
         'locale' => [
             'label' => 'Język e-maili i powiadomień',

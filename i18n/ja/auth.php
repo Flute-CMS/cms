@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'ユーザー名またはメールアドレス',
     'password' => 'パスワード',
     'password_confirmation' => 'パスワード再確認',
+    'password_hint' => '少なくとも:min文字以上にしてください。',
+    'password_mismatch' => 'パスワードが一致しません。',
+    'login_rule' => 'ログイン名には英数字・ドット・ハイフン・アンダースコアのみ使用できます。',
     'name' => '名前',
     'email' => 'Eメールアドレス',
     'user_login' => 'ユーザー名',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'あなたの名前を入力',
     'remember_me' => 'ログイン情報を記憶する',
     'forgot_password' => 'パスワードをお忘れですか？',
+    'forgot_password_contact' => 'このサイトではメールでのパスワード再設定は無効になっています。サイトスタッフにご連絡いただければ、再ログインできるようサポートいたします。',
     'session_expired' => 'セッションは期限が切れました。もう一度ログインしてください。',
     'logout_success' => '正常にログアウトしました',
     'duplicate_email' => 'このメールアカウントは既に存在しています',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => '後で',
     ],
     'too_many_requests' => 'リクエストが多すぎます。しばらくしてからもう一度お試しください。',
+    'too_many_requests_wait' => 'ログイン試行回数が多すぎます。:whenにもう一度お試しください。',
     'register_success' => '登録が完了しました！',
     'login_to_access' => 'このページにアクセスするにはログインしてください。',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'コードは必須です。',
         'no_factor' => 'この操作にはパスワードまたは2FAが必要です。プロフィールでパスワードを設定するか2FAを有効にしてください。',
         'too_many_attempts' => '試行回数が多すぎます。しばらくしてからもう一度お試しください。',
+        'cancelled' => 'キャンセルされました。この操作には確認が必要です。',
     ],
     'oauth' => [
         'consent' => [

@@ -58,6 +58,9 @@ return [
     'login_or_email' => '用户名或邮箱',
     'password' => '密码',
     'password_confirmation' => '确认密码',
+    'password_hint' => '至少需要 :min 个字符。',
+    'password_mismatch' => '两次输入的密码不一致。',
+    'login_rule' => '登录名只能包含字母、数字、点、连字符和下划线。',
     'name' => '姓名',
     'email' => '电子邮箱',
     'user_login' => '用户名',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => '输入你的名字',
     'remember_me' => '记住我',
     'forgot_password' => '忘记密码？',
+    'forgot_password_contact' => '本站未开启通过邮箱重置密码功能。请联系站点管理员，他们会帮你恢复访问。',
     'session_expired' => '你的会话已过期，请重新登录。',
     'logout_success' => '你已退出登录',
     'duplicate_email' => '该邮箱已被注册',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => '以后再说',
     ],
     'too_many_requests' => '请求过于频繁，请稍后再试。',
+    'too_many_requests_wait' => '登录尝试次数过多，请于 :when 后重试。',
     'register_success' => '注册成功！',
     'login_to_access' => '请登录后访问此页面。',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => '请输入验证码。',
         'no_factor' => '此操作需要密码或 2FA。请在个人资料中设置密码或启用 2FA。',
         'too_many_attempts' => '尝试次数过多。请稍后再试。',
+        'cancelled' => '已取消：此操作需要确认。',
     ],
     'oauth' => [
         'consent' => [

@@ -19,7 +19,10 @@ final class ServersSection extends SectionProvider
 
     protected function section(): SettingsSection
     {
-        return $this->makeSection('sl.linear.server', 73)->navGroup(self::N . 'features');
+        return $this
+            ->makeSection('sl.linear.server', 73)
+            ->navGroup(self::N . 'features')
+            ->docs(self::G . 'servers_connect', 'site/settings-features#servers');
     }
 
     protected function definitions(): array

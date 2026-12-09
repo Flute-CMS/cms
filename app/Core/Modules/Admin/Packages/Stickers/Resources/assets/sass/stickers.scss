@@ -46,6 +46,12 @@
     }
 }
 
+@container (max-width: 250px) {
+    .stk-add {
+        grid-column: 1 / -1;
+    }
+}
+
 .stk-tile {
     --stk-art: 72px;
 
@@ -148,8 +154,13 @@
     border-radius: var(--fui-radius);
     color: var(--fui-muted);
     text-align: center;
+    grid-column: span 2;
     cursor: pointer;
     transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+
+    &:only-child {
+        grid-column: 1 / -1;
+    }
 
     &:hover,
     &:focus-within {

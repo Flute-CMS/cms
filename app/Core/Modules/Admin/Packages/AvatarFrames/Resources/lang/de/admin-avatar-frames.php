@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Hier ist noch nichts.',
     'empty_hint' => 'Füge dein eigenes Element hinzu oder installiere ein fertiges Paket.',
+    'empty_packs' => 'Paket installieren',
     'empty_hint_nick' => 'Füge den ersten Nickname-Stil hinzu.',
     'unpaid' => [
         'title' => 'Kostenpflichtige Elemente können nicht gekauft werden',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Name',
+            'placeholder' => 'Zum Beispiel: Goldener Rahmen',
         ],
         'image' => [
             'label' => 'Bild',

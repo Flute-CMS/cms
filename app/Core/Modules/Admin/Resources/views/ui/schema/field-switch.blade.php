@@ -3,6 +3,7 @@
     $name      = (string) $component->getProp('name', $component->getId());
     $label     = $component->getProp('label');
     $required  = (bool) $component->getProp('required', false);
+    $disabled  = (bool) $component->getProp('disabled', false);
     $help      = $component->getProp('help');
     $value     = $component->getProp('value', $component->getProp('default'));
     $checked   = filter_var($value, FILTER_VALIDATE_BOOLEAN);
@@ -24,6 +25,7 @@
             @if($label) aria-labelledby="{{ $fieldId }}-label" @endif
             @if($checked) checked @endif
             @if($required) required @endif
+            @disabled($disabled)
         >
     </label>
     @if($help)

@@ -14,7 +14,7 @@
 @endphp
 <div class="flute-field flute-field--buttongroup" data-field="{{ $name }}">
     @if($label)
-        <span class="flute-field__label">{{ __($label) }}@if($required)<span class="flute-field__required">*</span>@endif</span>
+        <span class="flute-field__label" id="{{ $name }}-label">{{ __($label) }}@if($required)<span class="flute-field__required">*</span>@endif</span>
     @endif
     <x-fields.buttongroup
         :name="$name"

@@ -11,6 +11,7 @@ return [
         'enabled' => 'På',
         'platforms' => 'Fungerar i',
         'greeting' => 'På hälsningen',
+        'greeting_hint' => 'En knapp under botens hälsning och en rad högst upp i hjälpen',
     ],
     'platforms' => [
         'both' => 'Båda',

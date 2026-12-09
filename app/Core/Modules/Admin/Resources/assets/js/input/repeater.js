@@ -18,6 +18,9 @@
         var next = list.children.length;
 
         list.querySelectorAll('[data-repeater-spare]').forEach(function (row) { row.remove(); });
+        // Removed, not hidden: an overlay's own help style would show it beside the add button it contradicts.
+        var hint = field.querySelector('[data-repeater-nojs]');
+        if (hint) hint.remove();
         addButton.hidden = false;
 
         function changed() {

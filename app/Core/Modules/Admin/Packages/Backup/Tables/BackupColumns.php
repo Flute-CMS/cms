@@ -21,8 +21,6 @@ final class BackupColumns
 
             Column::make('name', 'admin-backup.table.name'),
 
-            Column::make('filename', 'admin-backup.table.filename')->view('admin::ui.cells.code', ['copy' => true]),
-
             Column::make('size_formatted', 'admin-backup.table.size')->align('right')->sortable(),
 
             Column::make('date_formatted', 'admin-backup.table.date')

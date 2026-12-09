@@ -5,7 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Admin\Packages\Translations\Pages;
 
 use Flute\Admin\Packages\Translations\Handlers\LanguageActions;
-use Flute\Admin\Packages\Translations\Sources\InterfaceSource;
+use Flute\Admin\Packages\Translations\Support\TranslationRows;
 use Flute\Admin\Packages\Translations\Surfaces\LanguageAddSurface;
 use Flute\Admin\UI\Action\ActionDescriptor;
 use Flute\Admin\UI\Action\ActionRegistry;
@@ -43,7 +43,7 @@ final class LanguagesPage extends Page
         $header = Component::make('page-header', 'languages-header')->props([
             'title' => 'admin-translations.title',
             'description' => 'admin-translations.languages.description',
-            'icon' => 'sl.linear.global',
+            'docs' => 'site/translations#languages',
         ]);
         if ($manages && Languages::addable() !== []) {
             $header->child(Component::make('button', 'languages-add')->props([
@@ -72,7 +72,12 @@ final class LanguagesPage extends Page
                     ),
                     Column::make('visible', __('admin-translations.languages.on_site'))->view(
                         'admin::ui.cells.toggle',
-                        $manages ? ['action' => 'toggleLanguage', 'lockedKey' => 'default'] : [],
+                        $manages
+                            ? [
+                                'action' => 'toggleLanguage',
+                                'lockedKey' => 'default',
+                                'lockedLabel' => 'admin-translations.languages.default_locked',
+                            ] : [],
                     ),
                     Column::make('menu', '')->align('right')->view('admin-translations::cells.menu'),
                 ])
@@ -85,13 +90,16 @@ final class LanguagesPage extends Page
     /** @return list<array<string, mixed>> */
     private function rows(PageContext $ctx, bool $manages): array
     {
-        $progress = app(InterfaceSource::class)->progress();
+        // The Interface tab's rows and rule, so both screens agree on what is untranslated.
+        $phrases = TranslationRows::all($ctx, 'interface');
+        $total = count(array_filter($phrases, static fn(array $r): bool => $r['map'] !== []));
+        $missing = TranslationRows::untranslated($phrases, Languages::editable());
         $visible = LocaleText::locales();
         $ai = $ctx->can('admin.ai') && ai()->assistant() && ai()->available();
         $rows = [];
 
         foreach (Languages::editable() as $code) {
-            $done = $progress['done'][$code];
+            $done = $total - $missing[$code];
             $default = $code === LocaleText::defaultLocale();
             $rows[] = [
                 'id' => $code,
@@ -99,14 +107,27 @@ final class LanguagesPage extends Page
                 'default' => $default,
                 'visible' => in_array($code, $visible, true),
                 'done' => $done,
-                'total' => $progress['total'],
+                'total' => $total,
                 // Never 100 while a phrase is missing.
-                'percent' => $progress['total'] > 0 ? (int) floor(( $done * 100 ) / $progress['total']) : 0,
-                'menu' => $this->menu($code, $default, $manages, $ai && $done < $progress['total']),
+                'percent' => $total > 0 ? (int) floor(( $done * 100 ) / $total) : 0,
+                // Flute AI drafts only empty phrases: a language off by a wrong-script phrase alone has nothing to draft.
+                'menu' => $this->menu($code, $default, $manages, $ai && self::hasEmpty($phrases, $code)),
             ];
         }
 
         return $rows;
+    }
+
+    /** @param list<array{map: array<string, string>}> $phrases */
+    private static function hasEmpty(array $phrases, string $code): bool
+    {
+        foreach ($phrases as $phrase) {
+            if ($phrase['map'] !== [] && ( $phrase['map'][$code] ?? '' ) === '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @return list<array<string, mixed>> */

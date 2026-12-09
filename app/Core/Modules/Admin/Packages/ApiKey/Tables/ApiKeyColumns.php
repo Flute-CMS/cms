@@ -17,9 +17,9 @@ final class ApiKeyColumns
     public static function columns(): array
     {
         return [
-            Column::make('name', 'admin-apikey.fields.name.label')->sortable(),
+            Column::make('name', 'admin-apikey.fields.name.label'),
 
-            Column::make('key', 'admin-apikey.fields.key.label')->view('admin::ui.cells.api-key-masked'),
+            Column::make('masked', 'admin-apikey.fields.key.label')->view('admin::ui.cells.api-key-masked'),
 
             Column::make('permissions', 'admin-apikey.fields.permissions.label')
                 ->align('center')
@@ -28,13 +28,11 @@ final class ApiKeyColumns
                     'zeroLabel' => 'def.no',
                 ]),
 
-            Column::make('lastUsedAt', 'admin-apikey.fields.last_used_at')
-                ->sortable()
-                ->view('admin::ui.cells.muted-date', [
-                    'emptyLabel' => 'admin-apikey.fields.never',
-                ]),
+            Column::make('lastUsedAt', 'admin-apikey.fields.last_used_at')->view('admin::ui.cells.muted-date', [
+                'emptyLabel' => 'admin-apikey.fields.never',
+            ]),
 
-            Column::make('createdAt', 'admin-apikey.fields.created_at')->sortable()->align('right'),
+            Column::make('createdAt', 'admin-apikey.fields.created_at')->align('right'),
 
             Column::make('isActive', 'admin-apikey.fields.status')
                 ->align('center')

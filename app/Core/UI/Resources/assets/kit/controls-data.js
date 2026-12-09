@@ -25,9 +25,18 @@
     var relative = function (seconds) {
         var format = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }),
             distance = Math.abs(seconds);
-        if (distance < 45) return format.format(0, "second");
-        for (var i = 0; i < STEPS.length; i++)
-            if (distance < STEPS[i][0]) return format.format(Math.round(seconds / STEPS[i][2]), STEPS[i][1]);
+        // Under 45 s the server's "just now" stays: Intl has only "now", and two fresh posts would read differently.
+        if (distance < 45) return "";
+        for (var i = 0; i < STEPS.length; i++) {
+            if (distance >= STEPS[i][0]) continue;
+            if (STEPS[i][1] !== "day") return format.format(Math.round(seconds / STEPS[i][2]), STEPS[i][1]);
+            // Days count calendar midnights: 38 h ahead at 5 am is tomorrow, not "the day after tomorrow".
+            var then = new Date(Date.now() + seconds * 1000),
+                today = new Date();
+            then.setHours(0, 0, 0, 0);
+            today.setHours(0, 0, 0, 0);
+            return format.format(Math.round((then.getTime() - today.getTime()) / 86400000), "day");
+        }
         return "";
     };
 
@@ -73,7 +82,7 @@
                           ? (node.dataset.left || ":time").replace(":time", short(seconds))
                           : node.dataset.expired || "";
                 if (text && node.textContent !== text) node.textContent = text;
-                if (!node.dataset.timeTitled) {
+                if (!node.dataset.timeTitled && !node.hasAttribute("data-tooltip")) {
                     node.dataset.timeTitled = "true";
                     node.title = new Date(at).toLocaleString(locale(), { dateStyle: "long", timeStyle: "short" });
                 }
@@ -94,16 +103,33 @@
                 if (status) status.textContent = "";
             }, 1600);
         };
-        // Outside a secure context there is no clipboard API: select the text and copy the selection.
+        // Outside a secure context, or when the clipboard API refuses, select the text and copy the selection.
+        // A button that does not show its value copies it from a hidden field, kept beside it: outside an open modal
+        // dialog the page is inert and the field could not be selected.
         var fallback = function () {
             var text = one(button, ".copy-value__text"),
                 selection = window.getSelection();
-            if (!text || !selection) return;
-            selection.removeAllRanges();
-            var range = document.createRange();
-            range.selectNodeContents(text);
-            selection.addRange(range);
-            if (document.execCommand("copy")) done();
+            if (!selection) return;
+            var field = null;
+            if (text) {
+                selection.removeAllRanges();
+                var range = document.createRange();
+                range.selectNodeContents(text);
+                selection.addRange(range);
+            } else {
+                field = document.createElement("textarea");
+                field.value = button.dataset.copyValue || "";
+                field.setAttribute("readonly", "");
+                field.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+                button.insertAdjacentElement("afterend", field);
+                field.select();
+            }
+            var copied = document.execCommand("copy");
+            if (field) {
+                field.remove();
+                button.focus();
+            }
+            if (copied) done();
         };
         if (navigator.clipboard && window.isSecureContext)
             navigator.clipboard.writeText(button.dataset.copyValue || "").then(done, fallback);

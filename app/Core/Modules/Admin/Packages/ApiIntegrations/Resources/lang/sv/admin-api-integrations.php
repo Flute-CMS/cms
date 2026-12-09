@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Byt ut hemligheten för den här applikationen? Den gamla slutar fungera direkt.',
             'delete' => 'Ta bort den här applikationen? Spelare kan inte längre logga in via den.',
         ],
+        'reveal' => [
+            'title' => 'Kopiera app-secret nu',
+            'text' => 'Secret för ":name" (ID :client_id) visas bara en gång. Om du tappar bort den kan du bara skapa en ny.',
+        ],
         'stats' => [
             'total' => 'Applikationer',
             'confidential' => 'Serverappar',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Lägg till en adress och välj vilka händelser som ska rapporteras till den.',
         'buttons' => [
             'add' => 'Lägg till webhook',
+            'test' => 'Skicka ett test',
             'pause' => 'Pausa',
             'resume' => 'Återuppta',
+            'rotate' => 'Byt signeringsnyckel',
         ],
         'alerts' => [
             'stopped' => 'En webhook stoppades efter fel',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Ta bort den här webhooken? Den slutar ta emot händelser direkt.',
+            'rotate' => 'Byta ut signeringsnyckeln? Den gamla slutar fungera direkt, så uppdatera din tjänst.',
+        ],
+        'reveal' => [
+            'title' => 'Kopiera signeringsnyckeln nu',
+            'text' => 'Nyckeln för :url visas bara en gång. Din tjänst använder den för att kontrollera att en förfrågan kom från den här webbplatsen.',
         ],
         'stats' => [
             'total' => 'Adresser',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Aktiv',
             'paused' => 'Pausad',
+            'failing' => 'Faller',
+            'failing_hint' => 'Misslyckade leveranser i rad: :count. En lyckad leverans nollställer räknaren.',
+        ],
+        'groups' => [
+            'everything' => 'Hela flödet',
+            'players' => 'Spelare',
+            'payments' => 'Betalningar och köp',
+            'moderation' => 'Moderering och kommentarer',
+        ],
+        'failures_count' => ':count misslyckande|:count misslyckanden',
+        'http' => [
+            'no_response' => 'inget svar',
+            '2xx' => 'godkänd',
+            '3xx' => 'omdirigering, webhooks följer den inte',
+            '4xx' => 'adressen avvisade förfrågan',
+            '5xx' => 'fel på mottagande sida',
+            401 => 'auktorisering krävs',
+            403 => 'åtkomst nekad',
+            404 => 'adressen hittades inte, kontrollera URL:en',
+            405 => 'adressen avvisar den här typen av förfrågningar, kontrollera URL:en',
+            410 => 'adress borttagen',
+            413 => 'meddelandet är för stort',
+            429 => 'för många förfrågningar',
+        ],
+        'http_short' => [
+            'ok' => 'Godkänt',
+            'redirect' => 'Omdirigering',
+            'rejected' => 'Avvisat',
+            'server_error' => 'Serverfel',
+            'no_response' => 'Inget svar',
         ],
         'events' => [
             'all' => 'Varje händelse, även framtida',
+            'webhook_test' => 'Webhook-test',
             'user_registered' => 'En ny spelare registrerade sig',
             'user_updated' => 'En spelare ändrade sin profil',
             'payment_completed' => 'En betalning genomfördes',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Adress',
                 'help_json' => 'En https://-adress till din tjänst. Webbplatsen skickar händelsedetaljerna dit som JSON. När du har sparat får du en hemlig nyckel en gång: din tjänst använder den för att kontrollera att ett meddelande verkligen kom från den här webbplatsen.',
+                'help_json_edit' => 'Event kommer hit som JSON. Signeringsnyckeln visades när webhooken skapades; skapa en ny från radmenyn med ”Byt signeringsnyckel”.',
                 'help_discord' => 'Kopiera den i Discord: kanalinställningar → Integreringar → Webhooks. Webbplatsen skickar ett färdigt meddelande till den kanalen.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Aktiv',
                 'help' => 'Stäng av för att pausa rapporteringen ett tag utan att ta bort webhooken.',
             ],
+            'state' => [
+                'label' => 'Status',
+            ],
             'failures' => [
                 'label' => 'Fel',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'Adressen måste vara nåbar från internet. Lokala och icke-existerande adresser fungerar inte.',
+            'url_https' => 'Ange en fullständig adress som börjar med https://',
             'discord_url' => 'En Discord-webhookadress ser ut som https://discord.com/api/webhooks/… Kopiera den från kanalinställningarna: Integreringar → Webhooks.',
             'created_unsigned' => 'Webhook tillagd.',
             'events_required' => 'Välj minst en händelse.',
             'created' => 'Webhook tillagd. Kopiera den hemliga nyckeln nu, den visas bara en gång.',
             'updated' => 'Webhook uppdaterad.',
+            'secret_rotated' => 'Signeringsnyckeln har bytts ut. Kopiera den nu, den visas bara en gång.',
             'deleted' => 'Webhook borttagen.',
             'not_found' => 'Webhooken hittades inte.',
             'resumed' => 'Webhooken återupptogs.',
             'paused' => 'Webhooken pausades.',
+            'test_ok' => 'Testeventet kom fram, adressen svarade :status.',
+            'test_failed' => 'Testeventet kom inte fram: :reason',
         ],
     ],
 ];

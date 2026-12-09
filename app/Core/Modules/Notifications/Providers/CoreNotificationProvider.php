@@ -63,6 +63,7 @@ class CoreNotificationProvider implements NotificationTemplateProviderInterface
                     'time' => 'notification-templates.vars.time',
                 ],
                 'priority' => 31,
+                'permission' => 'admin.boss',
             ],
 
             [

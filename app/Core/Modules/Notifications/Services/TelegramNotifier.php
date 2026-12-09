@@ -7,6 +7,7 @@ namespace Flute\Core\Modules\Notifications\Services;
 use Flute\Core\Bots\Values\BotReply;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Database\Entities\UserSocialNetwork;
+use Flute\Core\Database\Support\JsonText;
 use Flute\Core\Modules\Notifications\Telegram\TelegramBotApi;
 use Flute\Core\Modules\Notifications\Telegram\TelegramLinks;
 use Flute\Core\Modules\Notifications\Telegram\TelegramReplies;
@@ -52,6 +53,39 @@ final class TelegramNotifier
         return self::chatIdFrom(
             UserSocialNetwork::query()->load('socialNetwork')->where('user_id', $user->id)->fetchAll(),
         );
+    }
+
+    /**
+     * The account whose Telegram login is this Telegram id: the inverse of {@see chatIdFrom()}.
+     * A 1.x link keeps the id in `value`; a sign-in through Telegram's OpenID keeps `sub` there and the id in `additional`.
+     */
+    public static function loginOwner(string $telegramId): ?User
+    {
+        if (preg_match('/^\d{1,20}$/', $telegramId) !== 1) {
+            return null;
+        }
+
+        $db = db();
+        $links = UserSocialNetwork::query()
+            ->load('user')
+            ->load('socialNetwork')
+            ->where('user.isTemporary', false)
+            ->where('socialNetwork.key', 'Telegram')
+            ->where(static fn($q) => $q->where('value', $telegramId)->orWhere(
+                JsonText::column($db, 'additional'),
+                'like',
+                // `%` after the colon: MySQL hands a JSON column back with a space there.
+                '%"telegram_id":%' . $telegramId . '%',
+            ))
+            ->fetchAll();
+
+        foreach ($links as $link) {
+            if (self::chatIdFrom([$link]) === $telegramId) {
+                return $link->user;
+            }
+        }
+
+        return null;
     }
 
     /**

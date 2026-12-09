@@ -23,7 +23,7 @@
 }
 
 /* The page ends above the corner button, not under it. A margin, so it adds to the padding a theme keeps for its own bottom bar. */
-body:has(.studio-launcher.is-ready) {
+body:has(.studio-launcher.is-ready):not(:has([data-studio-no-launcher])) {
     margin-bottom: calc(40px + 32px + env(safe-area-inset-bottom, 0px));
     /* A theme that stretches the page to the screen would push its footer back under the button by the same amount. */
     min-height: calc(100vh - 40px - 32px - env(safe-area-inset-bottom, 0px));
@@ -34,6 +34,11 @@ body:has(.studio-launcher.is-ready) {
     opacity: 1;
     visibility: visible;
     transform: none;
+}
+
+/* A full-height app screen with its own composer at the bottom marks its root data-studio-no-launcher; E still opens Studio. */
+body:has([data-studio-no-launcher]) .studio-launcher:not(.studio-launcher--preview) {
+    display: none;
 }
 
 .studio-launcher.is-ready.is-away,
@@ -195,6 +200,13 @@ body:has(.studio-launcher.is-ready) {
 
 .studio-launcher__label {
     white-space: nowrap;
+}
+
+/* A bar pinned to the bottom on phones marks itself data-float-free-narrow; the launcher steps aside like other floating buttons. */
+@media (max-width: 40rem) {
+    body:has([data-float-free-narrow]) .studio-launcher:not(.studio-launcher--preview) {
+        display: none;
+    }
 }
 
 /* On a phone the preview bar keeps what it is and the way out; the editor itself needs a computer. */

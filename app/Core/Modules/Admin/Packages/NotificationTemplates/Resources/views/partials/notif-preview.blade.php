@@ -1,18 +1,20 @@
 @php
     /**
-     * One notification as the bell shows it; {variables} stay visible as tokens.
+     * One notification as the bell shows it; {variables} stay visible as tokens, named by their label when one is known.
      *
      * @var string $title @var string $content @var string $icon
      * @var list<array{label: string, style?: string}> $buttons
+     * @var array<string, string> $labels variable name => what it stands for
      */
-    $tokens = static fn(string $text): string => preg_replace(
+    $labels = $labels ?? [];
+    $tokens = static fn(string $text): string => preg_replace_callback(
         '/\{([a-z0-9_.]+)\}/i',
-        '<span class="notif-preview__var">{$1}</span>',
+        static fn(array $m): string => '<span class="notif-preview__var">' . e(($labels[$m[1]] ?? '') !== '' ? $labels[$m[1]] : $m[0]) . '</span>',
         e($text),
     ) ?? e($text);
     $buttons = $buttons ?? [];
 @endphp
-<div class="notif-preview" data-notif-preview>
+<div class="notif-preview" data-notif-preview data-notif-labels="{{ json_encode((object) $labels) }}">
     <span class="notif-preview__icon"><x-icon :path="$icon !== '' ? $icon : 'sl.linear.bell'" /></span>
     <div class="notif-preview__body">
         <div class="notif-preview__head">

@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'På',
+        'state_off' => 'Av',
+        'state_missing' => 'Inte installerad',
         'ioncube_loaded' => 'Laddad',
         'ioncube_not_loaded' => 'Inte laddad',
         'home' => 'Om',

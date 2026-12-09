@@ -103,6 +103,8 @@ return [
         'saved' => 'Předvolby oznámení uloženy',
         'no_channels' => 'Není dostupný žádný kanál doručení: nastavte SMTP pro příjem e-mailů.',
         'personal_scope' => 'Tyto předvolby platí pouze pro váš účet. Každý administrátor má své vlastní.',
+        'channel_off' => 'Vypnuto pro celý web. Zapněte to v nastavení kanálu:',
+        'channel_not_set_up' => 'Nejprve nastavte kanál pro web',
         'email_unavailable' => 'Kanál e-mailu je skrytý, dokud nenastavíte SMTP v nastavení pošty.',
         'telegram_unlinked' => 'Váš Telegram není propojen, takže na něj oznámení nedorazí.',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => 'Všechny šablony',
         'reset' => 'Obnovit výchozí',
-        'subtitle' => 'Odesílá :module · :key',
+        'subtitle' => 'Odesílá :module',
     ],
     'buttons' => [
         'empty' => 'Žádná tlačítka. Přidejte tlačítko, aby mohli lidé jednat přímo z oznámení.',

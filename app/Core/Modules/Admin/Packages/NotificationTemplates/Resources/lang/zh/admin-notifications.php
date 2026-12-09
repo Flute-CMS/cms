@@ -103,6 +103,8 @@ return [
         'saved' => '通知偏好已保存',
         'no_channels' => '没有可用的发送渠道：请配置 SMTP 以接收邮件。',
         'personal_scope' => '这些偏好仅适用于你的账户。每位管理员各自保留自己的设置。',
+        'channel_off' => '全站已关闭。请在频道设置中开启：',
+        'channel_not_set_up' => '请先为站点配置频道',
         'email_unavailable' => '在邮件设置中配置 SMTP 之前，邮件渠道将被隐藏。',
         'telegram_unlinked' => '你的 Telegram 尚未关联，因此通知无法送达。',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => '所有模板',
         'reset' => '重置为默认值',
-        'subtitle' => '由 :module · :key 发送',
+        'subtitle' => '由 :module 发送',
     ],
     'buttons' => [
         'empty' => '没有按钮。添加一个按钮，让人们可以直接从通知中操作。',

@@ -67,9 +67,10 @@ final class CosmeticPackListPage extends Page
 
         return Schema::make([
             Component::make('page-header', 'cosmetic-packs-header')->props([
-                'title' => 'admin-avatar-frames.hub.title',
+                'title' => 'admin-cosmetics.title.list',
                 'description' => 'admin-cosmetics.title.description',
                 'icon' => 'sl.linear.crop',
+                'docs' => 'appearance/cosmetics#packs',
             ]),
             CosmeticAdmin::tabs(),
             Component::make('grid', 'cosmetic-packs-grid')
@@ -232,7 +233,7 @@ final class CosmeticPackListPage extends Page
                 ),
                 Component::make('button', 'cosmetic-install-' . $id . '-submit')->props([
                     'type' => 'submit',
-                    'variant' => 'primary',
+                    'variant' => 'secondary',
                     'icon' => $installed ? 'sl.linear.refresh' : 'sl.linear.download',
                     'label' => $installed ? 'admin-cosmetics.buttons.sync' : 'admin-cosmetics.buttons.install',
                 ]),
@@ -281,6 +282,7 @@ final class CosmeticPackListPage extends Page
         return Component::make('card', 'cosmetic-url-card')
             ->props([
                 'title' => 'admin-cosmetics.url.title',
+                'description' => 'admin-cosmetics.url.rights',
                 'icon' => 'sl.linear.link',
             ])
             ->children([$form]);

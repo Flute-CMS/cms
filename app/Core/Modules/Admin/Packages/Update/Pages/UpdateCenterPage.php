@@ -54,6 +54,7 @@ final class UpdateCenterPage extends Page
                 'title' => 'admin-update.title',
                 'description' => 'admin-update.description',
                 'icon' => 'sl.linear.refresh',
+                'docs' => 'maintenance/updates',
             ]),
             Component::make('stack', self::PANEL)
                 ->props(['gap' => 'lg'])

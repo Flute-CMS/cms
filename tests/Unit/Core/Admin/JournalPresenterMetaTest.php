@@ -24,6 +24,27 @@ final class JournalPresenterMetaTest extends FluteTestCase
         self::assertStringNotContainsString('k1', $meta['smtp']);
     }
 
+    public function test_a_screen_save_is_named_by_the_title_it_submitted(): void
+    {
+        self::assertSame(
+            ['label' => '«QA Пак»', 'id' => '#4'],
+            JournalPresenter::submittedRecord([
+                'input' => ['id' => '4', 'title' => ['xx' => '', 'yy' => 'QA Пак']],
+            ], 'yy'),
+        );
+        self::assertSame(
+            ['label' => '', 'id' => ''],
+            JournalPresenter::submittedRecord(['input' => ['id' => '0', 'roles__present' => '1']]),
+        );
+        self::assertSame(
+            ['label' => '«Premium» → «VIP»', 'id' => ''],
+            JournalPresenter::submittedRecord(['name' => 'VIP', 'name_before' => 'Premium']),
+        );
+        self::assertArrayNotHasKey('roles__present', JournalPresenter::meaningfulMeta(['input' => [
+            'roles__present' => '1',
+        ]]));
+    }
+
     public function test_a_moment_is_shown_in_the_site_zone_whatever_zone_it_came_in(): void
     {
         $zone = date_default_timezone_get();

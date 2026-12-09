@@ -4,7 +4,7 @@ import { BASE, rid, openSurface, submitForm, confirmDialog, passSudo, waitDrawer
 test('api key CRUD', async ({ page }) => {
   const name = 'e2e-key-' + rid();
 
-  const drawer = await openSurface(page, 'openCreateApiKey', '/admin/api-keys');
+  const drawer = await openSurface(page, 'apikey.create', '/admin/api-keys');
   await drawer.locator('input[name="name"]').last().fill(name);
   await submitForm(page, drawer);
   await passSudo(page);

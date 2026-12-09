@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Substituir o segredo deste aplicativo? O antigo deixa de funcionar imediatamente.',
             'delete' => 'Excluir este aplicativo? Os jogadores não poderão mais entrar por meio dele.',
         ],
+        'reveal' => [
+            'title' => 'Copie o app secret agora',
+            'text' => 'O secret de ":name" (ID :client_id) é exibido apenas uma vez. Se você o perder, só será possível emitir um novo.',
+        ],
         'stats' => [
             'total' => 'Aplicativos',
             'confidential' => 'Apps de servidor',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Adicione um endereço e escolha quais eventos reportar a ele.',
         'buttons' => [
             'add' => 'Adicionar webhook',
+            'test' => 'Enviar um teste',
             'pause' => 'Pausar',
             'resume' => 'Retomar',
+            'rotate' => 'Substituir chave de assinatura',
         ],
         'alerts' => [
             'stopped' => 'Um webhook foi interrompido após falhas',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Excluir este webhook? Ele para de receber eventos imediatamente.',
+            'rotate' => 'Substituir a chave de assinatura? A antiga deixa de funcionar imediatamente, então atualize seu serviço.',
+        ],
+        'reveal' => [
+            'title' => 'Copie a chave de assinatura agora',
+            'text' => 'A chave de :url é exibida apenas uma vez. Seu serviço a usa para verificar se uma requisição veio deste site.',
         ],
         'stats' => [
             'total' => 'Endereços',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Ativo',
             'paused' => 'Pausado',
+            'failing' => 'Falhando',
+            'failing_hint' => 'Falhas de entrega seguidas: :count. Um sucesso reinicia o contador.',
+        ],
+        'groups' => [
+            'everything' => 'Feed completo',
+            'players' => 'Jogadores',
+            'payments' => 'Pagamentos e compras',
+            'moderation' => 'Moderação e comentários',
+        ],
+        'failures_count' => ':count falha|:count falhas',
+        'http' => [
+            'no_response' => 'sem resposta',
+            '2xx' => 'aceito',
+            '3xx' => 'redirecionamento, webhooks não o seguem',
+            '4xx' => 'o endereço rejeitou a requisição',
+            '5xx' => 'erro no lado que recebe',
+            401 => 'autorização necessária',
+            403 => 'acesso negado',
+            404 => 'endereço não encontrado, verifique a URL',
+            405 => 'o endereço rejeita essas requisições, verifique a URL',
+            410 => 'endereço removido',
+            413 => 'mensagem grande demais',
+            429 => 'excesso de requisições',
+        ],
+        'http_short' => [
+            'ok' => 'Aceito',
+            'redirect' => 'Redirecionamento',
+            'rejected' => 'Rejeitado',
+            'server_error' => 'Erro do servidor',
+            'no_response' => 'Sem resposta',
         ],
         'events' => [
             'all' => 'Todos os eventos, incluindo os futuros',
+            'webhook_test' => 'Teste de webhook',
             'user_registered' => 'Um novo jogador se registrou',
             'user_updated' => 'Um jogador alterou o perfil',
             'payment_completed' => 'Um pagamento foi aprovado',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Endereço',
                 'help_json' => 'Um endereço https:// do seu serviço. O site envia os detalhes do evento para lá como JSON. Após salvar, você recebe uma chave secreta uma única vez: seu serviço a usa para verificar que a mensagem realmente veio deste site.',
+                'help_json_edit' => 'Os eventos chegam aqui como JSON. A chave de assinatura foi exibida quando o webhook foi criado; emita uma nova pelo menu da linha com “Substituir chave de assinatura”.',
                 'help_discord' => 'Copie no Discord: configurações do canal → Integrações → Webhooks. O site publicará uma mensagem pronta nesse canal.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Ativo',
                 'help' => 'Desative para parar de reportar por um tempo sem excluir o webhook.',
             ],
+            'state' => [
+                'label' => 'Estado',
+            ],
             'failures' => [
                 'label' => 'Falhas',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'O endereço precisa estar acessível pela internet. Endereços locais ou inexistentes não funcionarão.',
+            'url_https' => 'Digite um endereço completo que comece com https://',
             'discord_url' => 'Um endereço de webhook do Discord é assim: https://discord.com/api/webhooks/… Copie nas configurações do canal: Integrações → Webhooks.',
             'created_unsigned' => 'Webhook adicionado.',
             'events_required' => 'Selecione pelo menos um evento.',
             'created' => 'Webhook adicionado. Copie a chave secreta agora, ela é exibida apenas uma vez.',
             'updated' => 'Webhook atualizado.',
+            'secret_rotated' => 'Chave de assinatura substituída. Copie-a agora, ela é exibida apenas uma vez.',
             'deleted' => 'Webhook excluído.',
             'not_found' => 'Webhook não encontrado.',
             'resumed' => 'Webhook retomado.',
             'paused' => 'Webhook pausado.',
+            'test_ok' => 'O evento de teste chegou, o endereço respondeu :status.',
+            'test_failed' => 'O evento de teste não chegou: :reason',
         ],
     ],
 ];

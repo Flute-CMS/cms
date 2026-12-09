@@ -26,21 +26,25 @@ trait HandlesAccountCredentials
     {
         $user = user()->getCurrentUser();
 
-        $errors = $this->validateInput($context, [
-            'login' => [
-                'required',
-                'regex:/^[\p{L}\p{N}._-]+$/u',
-                'min-str-len:' . config('auth.validation.login.min_length'),
-                'max-str-len:' . config('auth.validation.login.max_length'),
-                'unique:users,login,' . $user->id,
+        $errors = $this->validateInput(
+            $context,
+            [
+                'login' => [
+                    'required',
+                    'regex:/^[\p{L}\p{N}._-]+$/u',
+                    'min-str-len:' . config('auth.validation.login.min_length'),
+                    'max-str-len:' . config('auth.validation.login.max_length'),
+                    'unique:users,login,' . $user->id,
+                ],
+                'email' => [
+                    'required',
+                    'email',
+                    'max-str-len:255',
+                    'unique:users,email,' . $user->id,
+                ],
             ],
-            'email' => [
-                'required',
-                'email',
-                'max-str-len:255',
-                'unique:users,email,' . $user->id,
-            ],
-        ]);
+            ['min-str-len' => __('validator.too_short')],
+        );
         if ($errors !== null) {
             return $errors;
         }
@@ -139,8 +143,7 @@ trait HandlesAccountCredentials
                 'min-str-len:' . config('auth.validation.password.min_length'),
                 'max-str-len:' . config('auth.validation.password.max_length'),
             ],
-            'new_password_confirmation' =>
-                'required|string|min-str-len:' . config('auth.validation.password.min_length'),
+            'new_password_confirmation' => 'required|string',
         ];
 
         if ($requiresCurrentPassword) {
@@ -153,6 +156,7 @@ trait HandlesAccountCredentials
 
         $errors = $this->validateInput($context, $rules, [
             'new_password.confirmed' => __('profile.edit.main.change_password.passwords_do_not_match'),
+            'min-str-len' => __('validator.too_short'),
         ]);
         if ($errors !== null) {
             return $errors;

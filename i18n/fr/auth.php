@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Nom d\'utilisateur ou e-mail',
     'password' => 'Mot de passe',
     'password_confirmation' => 'Confirmer le mot de passe',
+    'password_hint' => 'Au moins :min caractères.',
+    'password_mismatch' => 'Les mots de passe ne correspondent pas.',
+    'login_rule' => 'Un identifiant ne peut contenir que des lettres, des chiffres, des points, des tirets et des traits de soulignement.',
     'name' => 'Nom',
     'email' => 'E-mail',
     'user_login' => 'Nom d\'utilisateur',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Saisissez votre nom',
     'remember_me' => 'Se souvenir de moi',
     'forgot_password' => 'Mot de passe oublié ?',
+    'forgot_password_contact' => 'La réinitialisation du mot de passe par e-mail est désactivée sur ce site. Contactez l\'équipe du site, elle vous aidera à récupérer votre accès.',
     'session_expired' => 'Votre session a expiré. Veuillez vous reconnecter.',
     'logout_success' => 'Vous avez été déconnecté',
     'duplicate_email' => 'Un compte avec cet e-mail existe déjà',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Plus tard',
     ],
     'too_many_requests' => 'Trop de requêtes. Veuillez réessayer plus tard.',
+    'too_many_requests_wait' => 'Trop de tentatives de connexion. Réessayez :when.',
     'register_success' => 'Inscription réussie !',
     'login_to_access' => 'Connectez-vous pour accéder à cette page.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'Le code est requis.',
         'no_factor' => 'Cette action nécessite un mot de passe ou la 2FA. Définissez un mot de passe ou activez la 2FA dans votre profil.',
         'too_many_attempts' => 'Trop de tentatives. Réessayez plus tard.',
+        'cancelled' => 'Annulé : cette action nécessite une confirmation.',
     ],
     'oauth' => [
         'consent' => [

@@ -170,32 +170,21 @@ final class ServerOverview
     }
 
     /**
-     * @param array<string, mixed> $snapshot
      * @param array<string, mixed>|null $link
      * @param list<DatabaseConnection> $databases
      * @param array<string, string> $tabs tab key => deep link
-     * @return list<array{label: string, tone: string, text: string, href: ?string}>
+     * @return list<array{label: string, tone: string, text: string, tip?: string, href: ?string}>
      */
     public static function health(
         Server $server,
-        array $snapshot,
         ?array $link,
         bool $hasToken,
         ?PanelConnection $panel,
         array $databases,
         array $tabs,
     ): array {
-        $online = !empty($snapshot['online']);
+        // The game server's own state is the header pill; this card lists only the channels around it.
         $rows = [[
-            'label' => __('admin-server.page.health.game'),
-            'tone' => !$server->enabled ? 'muted' : ( $online ? 'success' : 'danger' ),
-            'text' => !$server->enabled
-                ? __('admin-server.status.inactive')
-                : __($online ? 'admin-server.page.health.answers' : 'admin-server.page.health.silent'),
-            'href' => null,
-        ]];
-
-        $rows[] = [
             'label' => __('admin-server.page.health.link'),
             'tone' => !$hasToken ? 'muted' : ( $link !== null ? 'success' : 'warning' ),
             'text' => match (true) {
@@ -209,12 +198,13 @@ final class ServerOverview
                 default => __('admin-server.page.health.never'),
             },
             'href' => $tabs['plugins'] ?? null,
-        ];
+        ]];
 
         $rows[] = [
             'label' => __('admin-server.integrations.card.panel'),
             'tone' => $panel === null ? 'muted' : ( $panel->isBroken() ? 'danger' : 'success' ),
-            'text' => $panel === null ? __('admin-server.page.health.link_panel') : $panel->name,
+            'text' => $panel === null ? __('admin-server.page.health.not_linked') : $panel->name,
+            'tip' => $panel === null ? __('admin-server.page.health.link_panel') : '',
             'href' => $panel === null ? ServerPanelLinkPage::url($server) : $tabs['plugins'] ?? null,
         ];
 
@@ -256,7 +246,9 @@ final class ServerOverview
                         Health::Error => 'danger',
                         Health::NotConfigured => 'muted',
                     },
-                    'text' => $card->statusText,
+                    // A module's status line is a sentence: the row keeps the short verdict, the line is its tooltip.
+                    'text' => $card->verdict ?? __('admin-server.connections.health.' . $card->health->value),
+                    'tip' => $card->statusText,
                     'href' => $card->actionUrl,
                 ];
             }
@@ -343,6 +335,8 @@ final class ServerOverview
     public static function facts(Server $server, array $snapshot, ?array $link): array
     {
         $version = (string) ( $snapshot['version'] ?? '' ) ?: (string) ( $link['platform']['software'] ?? '' );
+        // A version like "1.1.2.7/Stdio" keeps only the number.
+        $version = (string) preg_replace('~^([\d.]+)/\w+$~', '$1', $version);
         // The header already shows the game and the address players connect to.
         $address = $server->ip . ':' . $server->port;
         $items = $address === $server->getConnectionString()
@@ -365,7 +359,10 @@ final class ServerOverview
             ];
         }
         $items[] = ['label' => 'admin-server.page.server_id', 'value' => '#' . $server->id];
-        $items[] = ['label' => 'admin-server.view.detail_created', 'value' => $server->createdAt->format('d.m.Y H:i')];
+        $items[] = [
+            'label' => 'admin-server.view.detail_created',
+            'value' => $server->createdAt->format(default_date_format()),
+        ];
 
         return $items;
     }
@@ -407,15 +404,12 @@ final class ServerOverview
     {
         $diff = max(0, time() - $timestamp);
 
-        return (
-            $diff < 60
-                ? __('admin-server.page.ago_seconds', ['%n%' => $diff])
-                : (
-                    $diff < 86400
-                        ? self::duration($diff) . ' ' . __('admin-server.page.ago')
-                        : date('d.m.Y H:i', $timestamp)
-                )
-        );
+        return match (true) {
+            $diff < 5 => __('admin-server.page.just_now'),
+            $diff < 60 => __('admin-server.page.ago_seconds', ['%n%' => $diff]),
+            $diff < 86400 => self::duration($diff) . ' ' . __('admin-server.page.ago'),
+            default => date(default_date_format(), $timestamp),
+        };
     }
 
     private static function duration(int $seconds): string

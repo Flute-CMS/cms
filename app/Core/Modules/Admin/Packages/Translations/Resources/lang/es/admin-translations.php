@@ -60,6 +60,8 @@ return [
         'overridden' => 'editado',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI se encarga de la traducción.',
+        'offer_link' => 'Configurar Flute AI',
         'button' => 'Traducir con IA',
         'working' => 'Traduciendo… :done/:total',
         'one' => 'Traducir',

@@ -27,7 +27,12 @@ final class SiteRefund
 
     public function supports(PaymentInvoice $invoice): bool
     {
-        return $invoice->isPaid && $this->registry->native((string) $invoice->gateway) instanceof InitiatesRefunds;
+        // The driver alone is not enough: refund() needs the keys of a connected gateway.
+        return (
+            $invoice->isPaid
+            && $this->registry->native((string) $invoice->gateway) instanceof InitiatesRefunds
+            && PaymentGatewayEntity::findOne(['adapter' => (string) $invoice->gateway]) !== null
+        );
     }
 
     /**

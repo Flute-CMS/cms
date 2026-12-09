@@ -80,6 +80,17 @@
         // Dimmed, not removed: inert keeps the switches posting their values.
         var catalog = /** @type {HTMLElement|null} */ (root.querySelector('[data-perms-catalog]'));
         if (catalog) catalog.inert = on;
+        // Granting full access to a role that has members asks before the save goes out.
+        var form = boss && boss.form;
+        if (boss && form) {
+            var ask = on && !boss.defaultChecked ? boss.getAttribute('data-grant-confirm') : null;
+            if (ask) {
+                form.setAttribute('data-submit-confirm', ask);
+                form.setAttribute('data-submit-confirm-ok', boss.getAttribute('data-grant-confirm-ok') || '');
+            } else {
+                form.removeAttribute('data-submit-confirm');
+            }
+        }
     }
 
     function filterPerms() {

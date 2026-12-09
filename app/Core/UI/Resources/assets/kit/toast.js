@@ -118,12 +118,16 @@
     });
 
     // A hard navigation right after a toast (redirect, reload) would swallow it:
-    // carry the ones shown in the last moment over to the next page.
+    // carry the ones shown in the last moment over to the next page. A card the page
+    // arrived with (server queue or an earlier carry) stays, or quick navigation would
+    // replay it on every page.
+    /** @type {WeakSet<Element>} */
+    var arrived = new WeakSet();
     window.addEventListener("pagehide", function () {
         /** @type {FluteToastInput[]} */
         var carry = [];
         for (var key in regions) live(regions[key]).forEach(function (r) {
-            if (now() - r.born < 2000 && r.options.variant !== "loading") {
+            if (now() - r.born < 2000 && r.options.variant !== "loading" && !arrived.has(r.el)) {
                 var o = r.options;
                 carry.push({ type: o.variant, title: o.title, message: o.description, actions: o.actions.filter(function (a) { return a.href || a.wire; }), placement: o.placement });
             }
@@ -140,7 +144,8 @@
             if (seen[item._once]) return;
             seen[item._once] = true;
         }
-        show(item);
+        var el = show(item);
+        if (el && item._once) arrived.add(el);
     };
     var flush = function () {
         var pending = window.__fluteToasts;
@@ -151,7 +156,7 @@
             if (raw) {
                 window.sessionStorage.removeItem(STASH);
                 var list = JSON.parse(raw);
-                if (Array.isArray(list)) list.forEach(enqueue);
+                if (Array.isArray(list)) list.forEach(function (item) { var el = show(item); if (el) arrived.add(el); });
             }
         } catch (e) { /* storage off or corrupt payload */ }
     };

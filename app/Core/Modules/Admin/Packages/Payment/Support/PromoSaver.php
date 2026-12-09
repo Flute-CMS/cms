@@ -50,8 +50,14 @@ final class PromoSaver
         $errors = [];
 
         $codeValue = trim((string) ( $data['code'] ?? '' ));
+        // A code saved before the format rule keeps working, so an edit of its other fields still saves.
         if ($codeValue === '') {
             $errors['code'] = __('admin-payment.errors.code_required');
+        } elseif (
+            ( !isset($code->id) || $code->code !== $codeValue )
+            && preg_match('/^[A-Za-z0-9_-]+$/', $codeValue) !== 1
+        ) {
+            $errors['code'] = __('admin-payment.errors.code_format');
         } else {
             $existing = PromoCode::findOne(['code' => $codeValue]);
             if ($existing !== null && ( !isset($code->id) || $existing->id !== $code->id )) {

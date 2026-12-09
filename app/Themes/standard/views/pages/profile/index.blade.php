@@ -1,7 +1,7 @@
 @extends('flute::layouts.app')
 
 @section('title')
-    {{ __('def.profile') . " - {$user->name}" }}
+    {{ $user->name }}
 @endsection
 
 @push('content')

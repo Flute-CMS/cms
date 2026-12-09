@@ -12,7 +12,7 @@
 
 @push('content')
     <div class="container">
-        <section class="auth-container auth-container--combined">
+        <section class="auth-container auth-container--combined" data-float-free>
             @fragment('register-card')
                 @include('flute::partials.auth-combined', [
                     'social' => $social,

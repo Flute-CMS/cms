@@ -8,7 +8,7 @@
 
 @push('content')
     <div class="container">
-        <section class="auth-container">
+        <section class="auth-container" data-float-free>
             <div class="auth-card">
                 <header class="auth-header">
                     <h2>@t('auth.supplement.header')</h2>

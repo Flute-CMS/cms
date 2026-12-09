@@ -53,8 +53,11 @@
         control.setAttribute('data-ai-ready', '');
         var box = doc.createElement('span');
         box.className = 'flute-fieldai' + (control.tagName === 'TEXTAREA' ? ' flute-fieldai--area' : '');
+        // Moving a node drops its focus: a field focused before the scan (a row just added) keeps it.
+        var focused = doc.activeElement === control;
         control.parentNode && control.parentNode.insertBefore(box, control);
         box.appendChild(control);
+        if (focused) control.focus({ preventScroll: true });
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'flute-fieldai__btn';

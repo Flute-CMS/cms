@@ -113,10 +113,6 @@
         bar.appendChild(nav);
         site.appendChild(bar);
 
-        if (!items.length) {
-            nav.appendChild(ns.el('span', 'spreview__void', preview.getAttribute('data-empty') || ''));
-        }
-
         var open = openKey.nav;
         if (!items.some(function (r) { return r.key === open && r.children.length; })) {
             var firstParent = items.filter(function (r) { return r.children.length; })[0];
@@ -207,13 +203,20 @@
         if (description) aside.appendChild(ns.el('p', 'spreview__ftext', description));
         if (socials.length) {
             var chipsRow = ns.el('div', 'spreview__socials');
-            socials.forEach(function (s) { chipsRow.appendChild(link(s, 'spreview__social', untitled)); });
+            socials.forEach(function (s) {
+                var chip = link(s, 'spreview__social', untitled);
+                // The site footer draws a social link as its icon alone; the name stays as the tooltip.
+                if (s.icon) {
+                    chip.classList.add('is-icon');
+                    chip.setAttribute('data-tooltip', s.title || untitled);
+                }
+                chipsRow.appendChild(chip);
+            });
             aside.appendChild(chipsRow);
         }
         top.appendChild(aside);
 
         var cols = ns.el('div', 'spreview__fcols');
-        if (!columns.length) cols.appendChild(ns.el('span', 'spreview__void', preview.getAttribute('data-empty') || ''));
         columns.forEach(function (col) {
             var box = ns.el('div', 'spreview__fcol');
             box.appendChild(link(col, 'spreview__ftitle', untitled));
@@ -222,7 +225,17 @@
         });
         top.appendChild(cols);
         site.appendChild(top);
-        site.appendChild(ns.el('div', 'spreview__fbottom', '© ' + new Date().getFullYear() + ' ' + (copyright || preview.getAttribute('data-brand-name') || '')));
+        var bottom = ns.el('div', 'spreview__fbottom');
+        bottom.appendChild(ns.el('span', '', '© ' + new Date().getFullYear() + ' ' + (copyright || preview.getAttribute('data-brand-name') || '')));
+        /** @type {string[]} */
+        var legal = [];
+        try { legal = JSON.parse(preview.getAttribute('data-legal') || '[]'); } catch (e) { legal = []; }
+        if (legal.length) {
+            var legalRow = ns.el('span', 'spreview__flegal');
+            legal.forEach(function (title) { legalRow.appendChild(ns.el('span', '', title)); });
+            bottom.appendChild(legalRow);
+        }
+        site.appendChild(bottom);
         body.replaceChildren(site);
     }
 
@@ -250,7 +263,9 @@
         var preview = target.closest('[data-structure-preview]');
         if (!hit || !preview) return;
         var key = hit.getAttribute('data-preview-key') || '';
-        if (hit.classList.contains('spreview__link') && hit.classList.contains('has-kids') && !jump) {
+        // Without hover the first tap on a closed item opens its dropdown, the next one goes to the item.
+        var hover = global.matchMedia('(hover: hover)').matches;
+        if (hit.classList.contains('spreview__link') && hit.classList.contains('has-kids') && (jump ? !hover && openKey.nav !== key : hover)) {
             if (openKey.nav !== key) { openKey.nav = key; schedule(); }
             return;
         }

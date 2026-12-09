@@ -82,7 +82,7 @@
         </label>
     @endif
 
-    <div class="flute-picker {{ $multiple ? '' : 'flute-picker--single' }}" data-picker data-name="{{ $name }}">
+    <div class="flute-picker {{ $multiple ? '' : 'flute-picker--single' }}" data-picker data-name="{{ $name }}" @if($required) data-picker-required @if($component->getProp('requiredMessage')) data-msg-required="{{ __((string) $component->getProp('requiredMessage')) }}" @endif @endif>
         @if($multiple)
             {{-- Empty multiselect posts nothing; the sentinel lets the handler clear to []. --}}
             <input type="hidden" name="{{ $name }}__present" value="1">

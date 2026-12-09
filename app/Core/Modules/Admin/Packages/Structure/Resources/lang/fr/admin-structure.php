@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Pour les blocs sans largeur propre',
         'board' => 'Blocs',
         'hint' => 'Faites glisser les blocs ou déplacez-les avec les flèches. Une ligne est toujours pleine : les blocs s\'étirent dans l\'espace libre.',
+        'narrow_note' => 'Sur téléphone, les blocs s\'empilent en une seule colonne. Les largeurs ne s\'affichent que sur un écran large.',
         'even' => 'Même largeur pour tous',
         'left' => 'Plus tôt',
         'right' => 'Plus tard',

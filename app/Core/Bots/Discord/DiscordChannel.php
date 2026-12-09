@@ -8,11 +8,13 @@ use Flute\Core\Auth\SocialAccounts;
 use Flute\Core\Bots\Render\DiscordRenderer;
 use Flute\Core\Bots\Values\BotButton;
 use Flute\Core\Bots\Values\BotReply;
+use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Modules\Notifications\Contracts\ChannelSetup;
 use Flute\Core\Modules\Notifications\Contracts\DeliveryChannel;
 
 /** Notifications as a direct message from the site's bot to a user who linked Discord. */
-final class DiscordChannel implements DeliveryChannel
+final class DiscordChannel implements DeliveryChannel, ChannelSetup
 {
     public function __construct(
         private readonly SocialAccounts $accounts,
@@ -27,6 +29,16 @@ final class DiscordChannel implements DeliveryChannel
     public function label(): string
     {
         return 'bots.discord.channel';
+    }
+
+    /** Nobody can link Discord until its sign-in is switched on, and nothing is sent without the bot token. */
+    public function setupUrl(): ?string
+    {
+        $ready =
+            DiscordApi::settings()['token'] !== ''
+            && SocialNetwork::findOne(['key' => DiscordApi::PROVIDER, 'enabled' => true]) !== null;
+
+        return $ready ? null : url('/admin/discord')->get();
     }
 
     public function available(User $user): bool

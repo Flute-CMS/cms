@@ -29,6 +29,7 @@
                             @if($isSort)
                                 <a href="{{ $link($component->sortQuery($key)) }}" class="flute-table__sort">
                                     <span>{{ __($column->getProp('label')) }}</span>
+                                    @if($column->getProp('hint'))<span class="flute-table__hint" data-tooltip="{{ __($column->getProp('hint')) }}"><x-icon path="sl.linear.info-circle" /></span>@endif
                                     @if($active)
                                         <x-icon :path="$dir === 'desc' ? 'sl.linear.alt-arrow-down' : 'sl.linear.alt-arrow-up'" />
                                     @else
@@ -37,6 +38,7 @@
                                 </a>
                             @else
                                 <span>{{ __($column->getProp('label')) }}</span>
+                                @if($column->getProp('hint'))<span class="flute-table__hint" tabindex="0" aria-label="{{ __($column->getProp('hint')) }}" data-tooltip="{{ __($column->getProp('hint')) }}"><x-icon path="sl.linear.info-circle" /></span>@endif
                             @endif
                         </th>
                     @endforeach

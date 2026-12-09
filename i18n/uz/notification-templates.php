@@ -17,6 +17,7 @@ return [
         'url' => 'Havola',
     ],
     'welcome' => [
+        'label' => 'Ro\'yxatdan o\'tganingiz uchun xush kelibsiz',
         'title' => 'Xush kelibsiz, {name}!',
         'content' => 'Ro‘yxatdan o‘tganingiz uchun rahmat. Xush kelibsiz!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Balansingiz {amount} ga to‘ldirildi. Joriy balans: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'To\'lovni qaytarish',
         'title' => '{transaction_id} hisob-fakturasini qaytarish',
         'content' => '{transaction_id} to‘lovi qaytarildi ({amount}). U hisobiga qo‘shilgan mablag‘ balansingizdan yechib olindi.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Email manzilingiz tasdiqlandi. Endi barcha imkoniyatlar mavjud.',
     ],
     'grant_expiring' => [
+        'label' => 'Xarid tez orada tugaydi',
         'title' => 'Muddati yaqinlashmoqda: {item}',
         'content' => '«{item}» {date} gacha amal qiladi. Kirishni saqlab qolish uchun uni yangilang.',
     ],
     'grant_expired' => [
+        'label' => 'Xarid muddati tugadi',
         'title' => 'Muddati tugadi: {item}',
         'content' => '«{item}» {date} da muddati tugadi va hisobingizdan olib tashlandi.',
     ],

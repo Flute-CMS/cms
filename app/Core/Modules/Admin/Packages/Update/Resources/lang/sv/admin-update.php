@@ -11,7 +11,6 @@ return [
     'check_again' => 'Kontrollera igen',
     'checked_ago' => 'Kontrollerat :ago',
     'never_checked' => 'Inte kontrollerat än',
-
     'cms_update' => 'Uppdatering av kärnan',
     'module_update' => 'Moduluppdatering',
     'theme_update' => 'Temauppdatering',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Tidig',
     'channel_stable_hint' => 'Endast testade versioner.',
     'channel_early_hint' => 'Tidiga byggen före den stabila versionen, för testsajter.',
+    'channel_early_confirm' => 'Vill du byta till tidig åtkomst? Webbplatsen kommer att erbjuda byggen före den stabila versionen, och de kan innehålla buggar. En publik webbplats bör hellre köra på Stabil.',
     'active_channel' => 'Uppdateringskanal',
     'update_started' => 'Uppdateringen har startat',
     'update_in_progress' => 'En uppdatering pågår redan. Vänta tills den är klar.',
     'updates_blocked_badge' => 'Förnya uppdateringar',
     'updates_blocked_hint' => 'Din uppdateringsperiod har gått ut. Produkten fungerar som vanligt, men nya versioner kräver en förnyelse.',
-
     'hero_clear' => 'Du har den senaste versionen',
     'update_action' => 'Uppdatera',
     'update_to' => 'Uppdatera till :version',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'Uppdaterar…',
     'whats_new' => 'Nytt i :version',
     'no_changelog' => 'Ingen ändringslogg har publicerats för den här versionen.',
-
     'kind' => [
         'module' => 'Modul',
         'theme' => 'Tema',
     ],
-
     'hero' => [
         'available' => 'Uppdatering av kärnan finns',
         'released' => 'Släppt :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'Sajten är i underhållsläge medan filerna byts och databasen uppdateras.',
         'note_stay' => 'Håll sidan öppen tills uppdateringen är klar.',
     ],
-
     'core' => [
         'checks' => 'Serverkontroll',
         'docker' => 'Kör på servern:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Det är för sent att avbryta: sajtens filer ersätts just nu. Vänta tills uppdateringen är klar.',
         'restore_gone' => 'Version :version kan inte återställas: dess filer har redan tagits bort.',
     ],
-
     'download' => [
         'start' => 'Ladda ner Flute :version',
         'progress' => ':done av :total MB nedladdat',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'paketet kunde inte skrivas till disken eller så bröts anslutningen.',
         'bad_package' => 'paketets signatur kunde inte verifieras, ladda ner det igen.',
     ],
-
     'preflight' => [
         'dir_not_writable' => 'Skrivbehörighet saknas för :path.',
         'parent_not_writable' => 'Skrivbehörighet saknas för mappen :path.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'Uppdateringspaketet är skadat eller kan inte läsas.',
         'preflight_failed' => 'Servern kunde inte kontrolleras före uppdateringen. Detaljer finns i felloggen.',
     ],
-
     'runner' => [
         'title_update' => 'Installerar Flute :version',
         'title_restore' => 'Återställer Flute :version',
@@ -151,19 +144,16 @@ return [
             'finish' => 'Slutför',
         ],
     ],
-
     'checking' => [
         'title' => 'Söker efter uppdateringar…',
         'text' => 'Frågar Flutes uppdateringsserver',
     ],
-
     'error' => [
         'title' => 'Det gick inte att söka efter uppdateringar',
         'cause' => 'Flutes uppdateringsserver svarade inte: :error',
         'safe' => 'Sajten och dess data är orörda. Det var bara en kontroll.',
         'retry' => 'Försök igen',
     ],
-
     'nokey' => [
         'title' => 'Uppdateringar kräver en Flute-nyckel',
         'text' => 'Nyckeln kopplar sajten till Flute-plattformen. Utan den får Flute aldrig veta om nya versioner och sajten stannar på :version.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Installation med ett klick, med säkerhetskopia, steg i realtid och historik',
         'unlock_market' => 'Köp och installation av tillägg från marknadsplatsen',
     ],
-
     'facts' => [
         'title' => 'Version',
         'checked' => 'Senaste kontroll',
     ],
-
     'rollback' => [
         'title' => 'Gå tillbaka till föregående version',
         'how' => 'En säkerhetskopia görs före varje uppdatering. Du kan ta tillbaka föregående version under ”Säkerhetskopior”.',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Återställa Flute :version? Sajten går i underhållsläge en kort stund.',
         'restore_hint' => 'Filer från tidigare versioner sparas efter en uppdatering. Databasen återställs inte.',
     ],
-
     'history' => [
         'title' => 'Uppdateringshistorik',
         'all' => 'Hela loggen',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Återställd',
         'restore_failed' => 'Återställningen misslyckades',
     ],
-
     'notes' => [
         'back' => 'Uppdateringar',
         'open' => 'Nyheter',

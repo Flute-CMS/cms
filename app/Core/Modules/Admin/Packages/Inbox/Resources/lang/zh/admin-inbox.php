@@ -3,6 +3,7 @@
 return [
     'title' => '举报与请求',
     'description' => '所有等待版主处理的内容：举报、请求、申请和待审核内容',
+    'open_desk' => '审核台',
     'columns' => [
         'item' => '项目',
         'author' => '来自',
@@ -16,6 +17,7 @@ return [
         'mine' => '我的',
     ],
     'urgent' => '紧急',
+    'waiting' => '等待中',
     'empty' => [
         'items' => '这里空空如也，全部处理完毕。',
         'no_sources_title' => '暂无队列',

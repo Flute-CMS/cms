@@ -62,6 +62,7 @@ final class ServerImportPage extends Page
             Component::make('wizard', 'server-import')
                 ->props([
                     'title' => 'admin-server.import.page_title',
+                    'docs' => 'start/servers',
                     'exitUrl' => (string) url($fromAdd ? '/admin/servers/add' : '/admin/servers/panels'),
                     'current' => $key,
                     'wide' => $key === 'method',

@@ -4,16 +4,20 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Server\Support;
 
+use Flute\Admin\UI\PageContext;
 use Flute\Core\ServerQuery\GameCatalog;
 
 /**
- * The add-server wizard answers, kept in the session so an RCON password never rides in a URL.
- * ponytail: one draft per session — two wizards in two tabs share it; key it
- * by a URL token if that ever matters.
+ * The add-server wizard answers, kept server-side so an RCON password never rides in a URL.
+ * Keyed by user and a wizard token from the URL, not by the session: the session file is
+ * last-writer-wins, so a parallel request could write back a copy from before a step was
+ * saved, and two tabs (or two browsers on one session) would share one draft.
  */
 final class ServerAddDraft
 {
-    private const KEY = 'admin.server.add';
+    private const KEY = 'admin.server.add.';
+
+    private const TTL = 7200;
 
     /** A host the address field accepts: an IP or a domain, nothing else. */
     public const HOST = '/^[A-Za-z0-9.\-]+$/';
@@ -21,46 +25,59 @@ final class ServerAddDraft
     /** Popular-first game tiles; everything else sits behind "Other game". */
     public const POPULAR = ['730', 'minecraft', '10', '240', '252490', '4000', '440', 'gta5'];
 
-    /** @return array<string, mixed> */
-    public static function get(): array
+    /** The wizard token from the request, or '' when it is missing or malformed. */
+    public static function token(PageContext $ctx): string
     {
-        $draft = session()->get(self::KEY, []);
+        $token = (string) $ctx->input('w', '');
+
+        return preg_match('/^[a-f0-9]{16}$/', $token) === 1 ? $token : '';
+    }
+
+    public static function start(): string
+    {
+        return bin2hex(random_bytes(8));
+    }
+
+    /** @return array<string, mixed> */
+    public static function get(string $wizard): array
+    {
+        $draft = $wizard !== '' ? cache()->get(self::key($wizard)) : null;
 
         return is_array($draft) ? $draft : [];
     }
 
     /** @param array<string, mixed> $values */
-    public static function merge(array $values): void
+    public static function merge(string $wizard, array $values): void
     {
-        session()->set(self::KEY, array_merge(self::get(), $values));
+        cache()->set(self::key($wizard), array_merge(self::get($wizard), $values), self::TTL);
     }
 
-    public static function clear(): void
+    public static function clear(string $wizard): void
     {
-        session()->remove(self::KEY);
+        cache()->delete(self::key($wizard));
     }
 
     /**
-     * Probe result kept in the cache, not the session: the probe runs without the session lock so a dead address does not block the admin.
+     * The probe result is a key of its own: the probe runs without the session lock and must not race the draft.
      *
      * @param array<string, mixed> $status
      */
-    public static function putStatus(array $status): void
+    public static function putStatus(string $wizard, array $status): void
     {
-        cache()->set(self::statusKey(), $status, 1800);
+        cache()->set(self::key($wizard) . '.status', $status, self::TTL);
     }
 
     /** @return array<string, mixed> */
-    public static function status(): array
+    public static function status(string $wizard): array
     {
-        $status = cache()->get(self::statusKey());
+        $status = $wizard !== '' ? cache()->get(self::key($wizard) . '.status') : null;
 
         return is_array($status) ? $status : [];
     }
 
-    private static function statusKey(): string
+    private static function key(string $wizard): string
     {
-        return 'admin.server.add.status.' . (int) ( user()->getCurrentUser()->id ?? 0 );
+        return self::KEY . (int) ( user()->getCurrentUser()->id ?? 0 ) . '.' . $wizard;
     }
 
     public static function defaultPort(string $mod): int
@@ -86,9 +103,9 @@ final class ServerAddDraft
     }
 
     /** The name a server gets when the owner leaves it empty: the query's hostname, else game + address. */
-    public static function fallbackName(string $mod, string $ip, string $port): string
+    public static function fallbackName(string $wizard, string $mod, string $ip, string $port): string
     {
-        $hostname = trim((string) ( self::status()['hostname'] ?? '' ));
+        $hostname = trim((string) ( self::status($wizard)['hostname'] ?? '' ));
 
         return $hostname !== '' ? $hostname : ServerGames::name($mod) . ' · ' . $ip . ':' . $port;
     }

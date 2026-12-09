@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Admin\Packages\Pages\Queries;
 
 use Flute\Admin\Packages\Pages\Pages\PageListPage;
+use Flute\Admin\Packages\Pages\Services\AdminPagesService;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\Page;
 use Flute\Core\Database\Entities\SectionPage;
@@ -82,7 +83,7 @@ final class PageListQuery
 
             $rows[] = [
                 'id' => self::SITE_PREFIX . $page->id,
-                'title' => $page->name,
+                'title' => $page->displayName(),
                 'route' => $route,
                 'site' => true,
                 'home' => $home,
@@ -102,6 +103,7 @@ final class PageListQuery
     private function records(): array
     {
         $moved = SectionPage::cutoverLegacyPageIds();
+        $service = app(AdminPagesService::class);
         $rows = [];
         foreach (Page::query()->fetchAll() as $page) {
             if (!$page instanceof Page || in_array($page->id, $moved, true)) {
@@ -117,6 +119,7 @@ final class PageListQuery
                 'site' => false,
                 'home' => false,
                 'published' => true,
+                'section' => $service->routed((string) $page->route),
                 'visibleOnlyForLoggedIn' => $page->visibleOnlyForLoggedIn,
                 'visibleOnlyForGuests' => $page->visibleOnlyForGuests,
                 'updated' => $updated?->getTimestamp() ?? 0,

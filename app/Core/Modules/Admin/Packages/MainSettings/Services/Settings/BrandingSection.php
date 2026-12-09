@@ -40,6 +40,7 @@ final class BrandingSection extends SectionProvider
                 ->props(['optionsMeta' => $this->themeMeta()])
                 ->label(self::L . 'default_theme')
                 ->help(self::H . 'default_theme')
+                ->required()
                 ->default('dark'),
 
             $this

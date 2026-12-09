@@ -25,11 +25,11 @@
             : $template->key;
 
         $module = strtolower($template->module ?? 'core');
-        if ($module !== 'core') {
-            $moduleKey = $module . '.notifications.template_' . $keyPart;
-            if (__($moduleKey) !== $moduleKey) {
-                return __($moduleKey);
-            }
+        $labelKey = $module === 'core'
+            ? 'notification-templates.' . $keyPart . '.label'
+            : $module . '.notifications.template_' . $keyPart;
+        if (__($labelKey) !== $labelKey) {
+            return __($labelKey);
         }
 
         return preg_replace('/\{\w+\}/', '…', transValue((string) $template->title));

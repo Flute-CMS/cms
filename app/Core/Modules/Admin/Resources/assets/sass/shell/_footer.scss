@@ -69,6 +69,7 @@
 .flute-shell__footer-links a svg { width: 12px; height: 12px; }
 @media (max-width: 900px) {
     .flute-shell__footer-links a span { display: none; }
-    .flute-shell__footer-brand { overflow: hidden; text-overflow: ellipsis; }
+    .flute-shell__footer-brand { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+    .flute-shell__footer-brand > * { white-space: nowrap; }
     .flute-shell .flute-shell__footer-key { display: none; }
 }

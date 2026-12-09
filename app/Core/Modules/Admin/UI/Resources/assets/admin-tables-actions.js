@@ -11,6 +11,9 @@
         return;
     }
 
+    // The address of the page on screen; a refused Back puts it back.
+    var shownUrl = global.location.href;
+
     var ns = (global.__fluteAdminTables = global.__fluteAdminTables || /** @type {FluteAdminTablesNs} */ ({}));
 
     /**
@@ -39,9 +42,19 @@
                 target: '#screen-container',
                 swap: 'outerHTML show:window:top',
             });
+            // The page scrolls inside the shell pane, which show:window:top does not reach: a save that opens the saved record lands at its top.
+            if (push !== false && request && typeof request.then === 'function') {
+                request.then(function () {
+                    var pane = doc.querySelector('.flute-shell__main');
+                    if (pane) {
+                        pane.scrollTop = 0;
+                    }
+                });
+            }
             if (push !== false) {
                 var pushed = function () {
                     global.history.pushState({ fluteShellNav: true }, '', url);
+                    shownUrl = global.location.href;
                     // pushState never fires hashchange: replay it so #tab~field
                     // deep links (settings sections, fields) open after the swap.
                     if (url.indexOf('#') !== -1) {
@@ -75,9 +88,11 @@
 
         if (!response.ok) {
             if (!ns.headerHasToast(response)) {
-                var msg = response.status === 403
-                    ? ns.l10n('action_forbidden', "You don't have permission for this action.")
-                    : ns.l10n('action_failed', 'Could not complete the action. Please try again.');
+                var msg = response.status !== 403
+                    ? ns.l10n('action_failed', 'Could not complete the action. Please try again.')
+                    : response.headers.get('X-Elevation-Required')
+                        ? ns.l10n('action_unconfirmed', 'Cancelled: this action needs confirmation.')
+                        : ns.l10n('action_forbidden', "You don't have permission for this action.");
                 ns.toastError(msg);
             }
             return response;
@@ -158,7 +173,7 @@
 
             const opener = t.closest && t.closest('[data-flute-surface-open]');
             if (opener) {
-                var interactive = t.closest('a, button, input, label, select, textarea, details, [data-flute-action], [data-flute-bulk-action]');
+                var interactive = t.closest('a, button, input, label, select, textarea, details, [data-flute-action], [data-flute-bulk-action], [data-flute-copy]');
                 if (!interactive || interactive === opener || !opener.contains(interactive)) {
                     e.preventDefault();
                     /** @type {FluteAdminSurfacePayload} */
@@ -198,7 +213,7 @@
             var navEl = t.closest && t.closest('[data-flute-href]');
             if (navEl) {
                 var navInteractive = t.closest(
-                    'a, button, input, label, select, textarea, details, [data-flute-action], [data-flute-bulk-action], [data-flute-surface-open]'
+                    'a, button, input, label, select, textarea, details, [data-flute-action], [data-flute-bulk-action], [data-flute-surface-open], [data-flute-copy]'
                 );
                 if (!navInteractive || navInteractive === navEl || !navEl.contains(navInteractive)) {
                     e.preventDefault();
@@ -238,6 +253,12 @@
                         && parsed.pathname.indexOf('/admin') === 0
                     ) {
                         e.preventDefault();
+                        // The link stays busy until its page arrives, so a slow page does not look like a missed click.
+                        var busyLink = plainLink;
+                        busyLink.setAttribute('aria-busy', 'true');
+                        doc.addEventListener('htmx:afterRequest', function () {
+                            busyLink.removeAttribute('aria-busy');
+                        }, { once: true });
                         shellNavigate(parsed.pathname + parsed.search + parsed.hash);
                         return;
                     }
@@ -255,6 +276,7 @@
                     actionEl.getAttribute('data-confirm'),
                     actionEl.getAttribute('data-confirm-ok') || (actionEl.textContent || '').trim(),
                     actionEl.getAttribute('data-confirm-tone'),
+                    actionEl.getAttribute('data-confirm-title'),
                 ).then(function (accepted) {
                     if (!accepted) {
                         return;
@@ -327,25 +349,76 @@
             if (!el.willValidate || el.validity.valid || !el.name) {
                 return;
             }
-            // `roles[]` and a translatable `title[ru]` report under the field's own name.
-            var name = el.name.replace(/\[[^\]]*\]$/, '');
+            // `roles[]` and a translatable `title[ru]` report under the field's own name; a row of a grid (`wear[all]`)
+            // that has its own error slot reports there.
+            var name = form.querySelector('[data-field-error="' + CSS.escape(el.name) + '"]')
+                ? el.name
+                : el.name.replace(/\[[^\]]*\]$/, '');
             if (!errors[name]) {
                 var bound = el.validity.rangeUnderflow ? 'min' : el.validity.rangeOverflow ? 'max' : '';
                 var bounded = bound !== '' ? form.getAttribute('data-msg-' + bound) : null;
-                errors[name] = el.validity.valueMissing
-                    ? form.getAttribute('data-msg-required') || ''
+                var mismatch = el.validity.typeMismatch
+                    ? form.getAttribute('data-msg-' + el.type)
+                    : el.validity.patternMismatch ? el.getAttribute('data-msg-pattern') : null;
+                errors[name] = el.validity.customError
+                    ? el.validationMessage
+                    : el.validity.valueMissing
+                    ? el.getAttribute('data-msg-required') || form.getAttribute('data-msg-required') || ''
                     : bounded !== null
                         ? bounded.replace(':' + bound, el.getAttribute(bound) || '')
-                        : form.getAttribute('data-msg-invalid') || '';
+                        : mismatch || form.getAttribute('data-msg-invalid') || '';
             }
             first = first || el;
+        });
+        // A picker posts hidden inputs, which the constraint API never validates.
+        Array.prototype.forEach.call(form.querySelectorAll('[data-picker-required]'), function (/** @type {HTMLElement} */ picker) {
+            var name = picker.getAttribute('data-name') || '';
+            var filled = Array.prototype.some.call(picker.querySelectorAll('[data-picker-values] input'), function (/** @type {HTMLInputElement} */ input) {
+                return input.value !== '';
+            });
+            if (filled || !name || errors[name] || picker.offsetParent === null) {
+                return;
+            }
+            errors[name] = picker.getAttribute('data-msg-required') || form.getAttribute('data-msg-required') || '';
+            first = first || /** @type {HTMLElement|null} */ (picker.querySelector('[data-picker-trigger]'));
+        });
+        // Same for a widget that keeps its value in a required hidden input, such as the media field.
+        Array.prototype.forEach.call(form.querySelectorAll('input[type="hidden"][required]'), function (/** @type {HTMLInputElement} */ input) {
+            var name = input.name.replace(/\[[^\]]*\]$/, '');
+            var field = /** @type {HTMLElement|null} */ (input.closest('[data-field]'));
+            if (input.value !== '' || !name || errors[name] || !field || field.offsetParent === null) {
+                return;
+            }
+            errors[name] = input.getAttribute('data-msg-required') || form.getAttribute('data-msg-required') || '';
+            first = first || /** @type {HTMLElement|null} */ (field.querySelector('button'));
+        });
+        // A list of rows marked `data-rows-required` needs one filled row; its rows are not required one by one.
+        // A value `control:value` asks for it only while that control of the form holds that value.
+        Array.prototype.forEach.call(form.querySelectorAll('[data-field][data-rows-required]'), function (/** @type {HTMLElement} */ field) {
+            var name = field.getAttribute('data-field') || '';
+            var when = (field.getAttribute('data-rows-required') || '').split(':');
+            var control = when.length === 2 ? /** @type {HTMLInputElement|RadioNodeList|null} */ (form.elements.namedItem(when[0])) : null;
+            if (control && control.value !== when[1]) {
+                return;
+            }
+            var filled = Array.prototype.some.call(field.querySelectorAll('[data-repeater-rows] textarea'), function (/** @type {HTMLTextAreaElement} */ area) {
+                return area.value.trim() !== '';
+            });
+            if (filled || !name || errors[name] || field.offsetParent === null) {
+                return;
+            }
+            errors[name] = field.getAttribute('data-msg-required') || form.getAttribute('data-msg-required') || '';
+            first = first || /** @type {HTMLElement|null} */ (field.querySelector('[contenteditable="true"], textarea'));
         });
         if (!first) {
             return true;
         }
         doc.body.dispatchEvent(new CustomEvent('flute:form.errors', { detail: { errors: errors } }));
-        if (/** @type {HTMLElement} */ (first).offsetParent !== null) {
-            /** @type {HTMLElement} */ (first).focus({ preventScroll: true });
+        var control = /** @type {HTMLElement} */ (first);
+        // A kit select hides its native control; the trigger is what takes focus.
+        var target = (control.classList.contains('flute-sel__native') && doc.getElementById(control.id + '-trigger')) || control;
+        if (target.offsetParent !== null) {
+            target.focus({ preventScroll: true });
         }
         return false;
     }
@@ -373,11 +446,13 @@
                 return; // no endpoint / no FormData -> let the native POST proceed
             }
             e.preventDefault();
-            // A submit button may carry data-confirm (reset / revoke a token): ask first.
+            // A submit button may carry data-confirm (reset / revoke a token), or the form itself data-submit-confirm
+            // (set by its script for a risky edit, since the save bar submits without a button): ask first.
             var asker = e.submitter && /** @type {{ getAttribute?: unknown }} */ (e.submitter).getAttribute ? e.submitter : null;
-            var question = asker && asker.getAttribute('data-confirm');
+            var question = (asker && asker.getAttribute('data-confirm')) || form.getAttribute('data-submit-confirm');
             if (question && !form.hasAttribute('data-flute-confirmed')) {
-                ns.fluteConfirm(question, (/** @type {HTMLElement} */ (asker).textContent || '').trim()).then(function (accepted) {
+                var okLabel = asker ? (/** @type {HTMLElement} */ (asker).textContent || '').trim() : form.getAttribute('data-submit-confirm-ok');
+                ns.fluteConfirm(question, okLabel).then(function (accepted) {
                     if (!accepted) {
                         return;
                     }
@@ -430,6 +505,7 @@
                     return !!(response && response.ok
                         && (response.headers.get('HX-Location') || response.headers.get('HX-Redirect')));
                 }, function () {
+                    ns.toastError(ns.l10n('action_failed', 'Could not complete the action. Please try again.'));
                     return false;
                 })
                 .then(function (leaving) {
@@ -442,15 +518,31 @@
     }
 
     function initShellNav() {
+        var noteShown = function () {
+            global.setTimeout(function () {
+                shownUrl = global.location.href;
+            }, 0);
+        };
+        doc.body.addEventListener('htmx:afterSettle', noteShown);
+        doc.body.addEventListener('htmx:pushedIntoHistory', noteShown);
         global.addEventListener('popstate', function (e) {
-            if (e.state && e.state.fluteShellNav) {
-                shellNavigate(global.location.pathname + global.location.search, false);
+            if (!e.state || !e.state.fluteShellNav) {
+                return;
             }
+            var dirty = global.FluteAdminUI && global.FluteAdminUI.dirty;
+            var container = doc.getElementById('screen-container');
+            if (container && dirty && typeof dirty.confirmLeaveIn === 'function' && !dirty.confirmLeaveIn(container)) {
+                global.history.pushState({ fluteShellNav: true }, '', shownUrl);
+                return;
+            }
+            shownUrl = global.location.href;
+            shellNavigate(global.location.pathname + global.location.search, false);
         });
         // htmx swaps bypass the admin fetch pipeline, so enhancers re-run on the fresh content.
+        // A whole-body swap (dev live reload) counts too, or its scan zones never load.
         doc.body.addEventListener('htmx:afterSwap', function (e) {
             var swapped = /** @type {Element|null} */ (e.target);
-            if (swapped && swapped.id === 'screen-container') {
+            if (swapped && (swapped.id === 'screen-container' || swapped === doc.body)) {
                 ns.enhance(swapped);
             }
         });

@@ -48,7 +48,7 @@ final class AdminAlertScanner
                     continue;
                 }
 
-                // Each admin gets the alert in their own locale, never the scanner's language.
+                // Stored text is in the admin's locale for channels without a viewer; the feed re-translates from the keys.
                 foreach ($this->byLocale($recipients) as $locale => $ids) {
                     $text = [
                         'title' => __($alert['title'][0], $alert['title'][1], $locale),
@@ -59,12 +59,18 @@ final class AdminAlertScanner
                         continue;
                     }
 
+                    // A new count for the same signal replaces the old row instead of stacking under it.
+                    if ($alert['pref'] === AdminAlertPrefs::ATTENTION) {
+                        $this->dropEarlier($ids, $alert['content'][0]);
+                    }
+
                     notification()->insertTextNotificationsForUserIds(
                         $ids,
                         $text['title'],
                         $text['content'],
                         $alert['icon'],
                         $alert['url'],
+                        ['i18n' => ['title' => $alert['title'], 'content' => $alert['content']]],
                     );
                 }
             } catch (Throwable $e) {
@@ -126,6 +132,16 @@ final class AdminAlertScanner
                 ->limit(1)
                 ->fetchAll() !== []
         );
+    }
+
+    /** @param list<int> $adminIds */
+    private function dropEarlier(array $adminIds, string $contentKey): void
+    {
+        db()
+            ->delete('notifications')
+            ->where('user_id', 'IN', new \Cycle\Database\Injection\Parameter($adminIds))
+            ->where('extra_data', 'LIKE', '%"' . $contentKey . '"%')
+            ->run();
     }
 
     /**

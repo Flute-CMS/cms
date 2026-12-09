@@ -57,6 +57,7 @@ final class EnvironmentPage extends Page
                 ->props([
                     'title' => 'admin-diagnostics.environment.title',
                     'description' => 'admin-diagnostics.environment.description',
+                    'icon' => 'sl.linear.cpu',
                 ])
                 ->children([
                     Component::make('button', 'environment-clear-cache')->props([

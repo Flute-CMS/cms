@@ -14,7 +14,7 @@ use Flute\Admin\UI\Surface\Contracts\AdminSurface;
 use Flute\Core\Database\Entities\Server;
 
 /**
- * One-shot reveal of a freshly minted token: the session copy is read once, cleared, and never shown again.
+ * Reveal of a freshly minted token: the issuing admin's cached copy stays readable for a few minutes, then expires.
  */
 final class ServerConnectTokenSurface implements AdminSurface
 {
@@ -60,9 +60,8 @@ final class ServerConnectTokenSurface implements AdminSurface
             return null;
         }
 
-        $key = ResetConnectTokenAction::REVEAL_SESSION_PREFIX . $server->id;
-        $token = (string) session()->get($key, '');
-        session()->remove($key);
+        $reveal = cache()->get(ResetConnectTokenAction::revealKey((int) $server->id));
+        $token = is_string($reveal) ? $reveal : '';
 
         return AdminUI::renderer()->render(Schema::make([
             Component::make('raw', self::ID . '-body')->props([

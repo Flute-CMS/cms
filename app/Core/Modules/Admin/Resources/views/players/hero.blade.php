@@ -5,7 +5,7 @@
     /** @var array{lead: list<array<string, mixed>>, menu: list<array<string, mixed>>} $quickActions module quick actions */
     /** @var list<array{name: string, color: ?string}> $roles */
     /** @var array{icon: string, label: string, ref: string}|null $primary */
-    /** @var array{balance: bool, roles: bool, manage: bool, self: bool} $can */
+    /** @var array{balance: bool, payments: bool, roles: bool, manage: bool, self: bool} $can */
     $tone = fn(string $t) => in_array($t, ['danger', 'warning', 'success'], true) ? $t : 'muted';
     $name = $player->name ?: ($user?->name ?? '#' . ($player->id ?? ''));
     $blocked = $user?->isBlocked() ?? false;
@@ -61,15 +61,38 @@
             'attrs' => ['data-flute-action' => 'deleteUser', 'data-confirm' => __('admin-users.confirms.delete_user')]];
     }
 
-    $menu = [];
-    foreach ([[...$own, ...($quickActions['menu'] ?? [])], $chores, $danger] as $part) {
-        if ($part !== []) {
-            array_push($menu, ...($menu === [] ? [] : [null]), ...$part);
-        }
-    }
-
     // The row keeps the main action and two more: a module's first, else the page's own.
     $lead = array_slice([...($quickActions['lead'] ?? []), ...array_slice($own, $user && $can['balance'] ? 1 : 0)], 0, 2);
+
+    // The menu holds what the row does not show: the account's own actions, then the modules', then chores.
+    $shown = array_map(static fn (array $item): string => (string) __($item['label']), $lead);
+    if ($user && $can['balance']) {
+        $shown[] = (string) __('admin-players.actions.balance');
+    }
+    $hidden = static fn (array $items): array => array_values(array_filter($items, static fn (array $item): bool => !in_array((string) __($item['label']), $shown, true)));
+
+    // Module actions come in sections named as the card's rail groups once there is more than one.
+    $modules = [];
+    $module = $hidden($quickActions['menu'] ?? []);
+    $titled = count(array_unique(array_column($module, 'group'))) > 1;
+    foreach ($module as $at => $item) {
+        if ($titled && ($at === 0 || $module[$at - 1]['group'] !== $item['group'])) {
+            $modules[] = ['heading' => 'admin-players.groups.' . $item['group']];
+        }
+        $modules[] = $item;
+    }
+
+    $ownItems = $hidden($own);
+    if ($titled && $ownItems !== []) {
+        array_unshift($ownItems, ['heading' => 'admin-players.groups.account']);
+    }
+
+    $menu = [];
+    foreach ([$ownItems, $modules, $chores, $danger] as $part) {
+        if ($part !== []) {
+            array_push($menu, ...($menu === [] || isset($part[0]['heading']) ? [] : [null]), ...$part);
+        }
+    }
 @endphp
 <header class="player-hero">
     <a class="player-hero__back" href="{{ url('/admin/players') }}">
@@ -79,8 +102,8 @@
 
     <div class="player-hero__main">
         <span class="player-hero__avatar">
-            @if($user && $user->avatar)
-                <img src="{{ url((string) $user->avatar) }}" alt="" loading="lazy" data-img-error="remove">
+            @if(($avatar = $user?->getAvatarUrl() ?? '') !== '')
+                <img src="{{ $avatar }}" alt="" loading="lazy" data-img-error="remove">
             @else
                 <span class="player-hero__initial">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
             @endif
@@ -122,6 +145,14 @@
                     <x-icon path="sl.linear.wallet" />
                     <span>{{ __('admin-players.actions.balance') }}</span>
                 </button>
+            @elseif($user && $can['payments'])
+                {{-- Shown locked rather than missing, so a staff card does not look like another kind of page. --}}
+                <span data-tooltip="{{ __($can['self'] ? 'admin-players.actions.balance_self' : 'admin-players.actions.balance_peer') }}">
+                    <button type="button" class="flute-ui-button flute-ui-button--secondary flute-ui-button--small" disabled>
+                        <x-icon path="sl.linear.wallet" />
+                        <span>{{ __('admin-players.actions.balance') }}</span>
+                    </button>
+                </span>
             @endif
             @foreach($lead as $item)
                 <button type="button" class="flute-ui-button flute-ui-button--secondary flute-ui-button--small"
@@ -148,6 +179,8 @@
                             @foreach($menu as $item)
                                 @if($item === null)
                                     <span class="player-hero__gap" role="separator"></span>
+                                @elseif(isset($item['heading']))
+                                    <span class="player-hero__gap player-hero__group" role="presentation">{{ __($item['heading']) }}</span>
                                 @elseif(isset($item['href']))
                                     <a role="menuitem" href="{{ $item['href'] }}" target="_blank" rel="noopener">
                                         <x-icon :path="$item['icon']" />{{ __($item['label']) }}

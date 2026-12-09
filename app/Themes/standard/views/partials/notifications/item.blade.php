@@ -26,7 +26,7 @@
     @else
         <div class="notification-icon {{ $iconIsImage ? 'notification-icon--round' : '' }}">
             @if ($iconIsImage)
-                <img src="{{ url($notification->icon) }}" alt="{{ transValue($notification->title) }}" loading="lazy">
+                <img src="{{ url($notification->icon) }}" alt="{{ $notification->text('title') }}" loading="lazy">
             @else
                 <x-icon path="{{ $notification->icon ?? 'sl.linear.bell' }}" />
             @endif
@@ -35,7 +35,7 @@
     <div class="notification-content">
         <div class="notification-header">
             <div class="notification-heading">
-                <h6 class="notification-title {{ $actor ? 'notification-title--sentence' : '' }}">@if ($actor)<span class="notification-actor">{{ $actor['name'] }}</span> @endif{{ transValue($notification->title) }}</h6>
+                <h6 class="notification-title {{ $actor ? 'notification-title--sentence' : '' }}">@if ($actor)<span class="notification-actor">{{ $actor['name'] }}</span> @endif{{ $notification->text('title') }}</h6>
                 <small class="notification-date">{{ carbon($notification->createdAt)->diffForHumans() }}</small>
             </div>
             <div class="notification-meta">
@@ -51,7 +51,7 @@
         </div>
 
         @if (!empty($notification->content))
-            <div class="notification-text">{!! markdown()->parse(transValue($notification->content)) !!}</div>
+            <div class="notification-text">{!! markdown()->parse($notification->text('content')) !!}</div>
         @endif
 
         @if ($notification->type === 'button' && !empty($extraData['buttons']))

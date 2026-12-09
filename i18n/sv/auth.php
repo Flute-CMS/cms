@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Användarnamn eller mejladress',
     'password' => 'Lösenord',
     'password_confirmation' => 'Bekräfta lösenord',
+    'password_hint' => 'Minst :min tecken.',
+    'password_mismatch' => 'Lösenorden matchar inte.',
+    'login_rule' => 'Ett användarnamn kan bara innehålla bokstäver, siffror, punkter, bindestreck och understreck.',
     'name' => 'Namn',
     'email' => 'E-post',
     'user_login' => 'Användarnamn',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Ange ditt namn',
     'remember_me' => 'Kom ihåg mig',
     'forgot_password' => 'Glömt ditt lösenord?',
+    'forgot_password_contact' => 'Återställning av lösenord via e-post är avstängt på den här webbplatsen. Kontakta personalen så hjälper de dig att komma in igen.',
     'session_expired' => 'Din session har löpt ut. Vänligen logga in igen.',
     'logout_success' => 'Du är nu utloggad',
     'duplicate_email' => 'Det finns redan ett konto med denna e-post',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Kanske senare',
     ],
     'too_many_requests' => 'För många förfrågningar. Försök igen senare.',
+    'too_many_requests_wait' => 'För många inloggningsförsök. Försök igen :when.',
     'register_success' => 'Registreringen lyckades!',
     'login_to_access' => 'Logga in för att komma åt den här sidan.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'Kod krävs.',
         'no_factor' => 'Den här åtgärden kräver ett lösenord eller 2FA. Ange ett lösenord eller aktivera 2FA i din profil.',
         'too_many_attempts' => 'För många försök. Försök igen senare.',
+        'cancelled' => 'Avbruten: den här åtgärden behöver bekräftas.',
     ],
     'oauth' => [
         'consent' => [

@@ -76,6 +76,7 @@ return [
         'credited' => 'Hisobga o\'tkazildi',
         'promo' => 'Promo kod',
         'gateway_bonus' => 'Provayder bonusi',
+        'gateway_removed' => ':name (o\'chirildi)',
     ],
     'buttons' => [
         'add_gateway' => 'Shlyuz Qoʻshish',
@@ -242,6 +243,7 @@ return [
         'rejected' => 'Rad etilgan',
         'inactive' => 'Nofaol',
         'unlimited' => 'Cheklanmagan',
+        'no_expiry' => 'Muddati yo\'q',
         'no_minimum' => 'Minimal yo\'q',
         'all_users' => 'Barcha foydalanuvchilar',
         'on' => 'Yoqilgan',
@@ -259,6 +261,7 @@ return [
         'remove_gateway' => '“:name” ro\'yxatdan olib tashlansinmi? Uning kalitlari va sozlamalari o\'chiriladi.',
         'delete_invoice' => 'Ushbu hisobvaraqni oʻchirishga ishonchingiz komilmi? Foydalanuvchi balansi oʻzgartirilmaydi!',
         'delete_promo' => 'Ushbu promo kodni oʻchirishga ishonchingiz komilmi?',
+        'delete_promo_named' => '":code" promokodini o\'chirasizmi? Hech kim uni qayta kiritolmaydi; allaqachon berilgan bonuslar o\'yinchilarda qoladi.',
         'mark_as_paid' => 'Ushbu hisobvaraqni toʻlangani sifatida belgilashga ishonchingiz komilmi?',
         'bulk_mark_paid' => 'Tanlangan hisob-fakturalar o\'yinchilarning balansiga qo\'shilsinmi? Buni faqat provayderingiz panelida pulni ko\'rganingizdan keyin bajaring.',
         'mark_paid_detail' => ':name balansiga :amount qo\'shilsinmi? Buni faqat provayderingiz panelida pulni ko\'rganingizdan keyin bajaring.',
@@ -345,6 +348,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'Promo kod kiritilishi shart.',
+        'code_format' => 'Bo\'shliqlar va ! yoki # kabi belgilarni olib tashlang.',
         'name_required' => 'Provayder nomi kiritilishi shart.',
         'name_taken' => 'Bu nom bilan to\'lov provayderi allaqachon mavjud. Boshqa nom tanlang.',
         'adapter_taken' => 'Bu to\'lov provayderi allaqachon «:name» sifatida ulangan. Kalitlarini o\'zgartirish uchun o\'sha to\'lov provayderini oching.',
@@ -436,6 +440,8 @@ return [
     'sales' => [
         'title' => 'Sotuvlar',
         'description' => 'To\'ldirish hisob-fakturalari, qaytarishlar va bahslar. Balansdan to\'langan xaridlar bu yerda hisobga olinmaydi.',
+        'no_gateway' => 'Hech qanday to\'lov tizimi yoqilmagan, shuning uchun o\'yinchilar hozir hisobni to\'ldira olmaydi.',
+        'search' => 'Ism, login yoki tranzaksiya ID',
     ],
     'groups' => [
         'ready' => 'Ulangan',
@@ -461,13 +467,16 @@ return [
         'checkout_mode' => 'To\'lovni qanday ochish mumkin',
         'checkout_mode_page' => 'To\'lov sahifasiga o\'tish',
         'checkout_mode_widget' => 'Sayt ustidagi oyna',
-        'checkout_mode_help' => 'Sayt ustidagi oyna — bu to\'lov provayderining rasmiy vidjeti, to\'g\'ridan-to\'g\'ri to\'ldirish oynasida. Agar u yuklanmasa (blokirovka, tarmoq), to\'lovchi to\'lov sahifasiga yo\'naltiriladi. Balans faqat provayder to\'lovni tasdiqlaganda to\'ldiriladi.',
+        'checkout_mode_help_page' => 'To\'lovchi provayder saytiga o\'tadi, u yerda to\'laydi va qaytib keladi.',
+        'checkout_mode_help_widget' => 'Provayder formasi to\'g\'ridan-to\'g\'ri to\'ldirish oynasida ochiladi. Agar u yuklanmasa, to\'lovchi to\'lov sahifasiga yo\'naltiriladi.',
         'test_mode' => 'Test rejimi (sandbox)',
         'test_mode_help' => 'Haqiqiy pul o\'tmaydi. Ishga tushirganda uni o\'chiring.',
         'secret_saved' => 'Saqlangan. O\'zgartirmaslik uchun bo\'sh qoldiring',
         'test_mode_warning' => 'To\'lovlar haqiqiy emas va to\'lov manzillari HTTPS\'ni o\'tkazib yuborishi mumkin. Haqiqiy pul qabul qilish uchun shlyuz sozlamalarida test rejimini o\'chiring.',
         'test_mode_on' => 'Test rejimi yoqilgan',
         'docs' => 'Kalitlarni qayerdan olish mumkin',
+        'guide' => 'O\'rnatish qo\'llanmasi',
+        'checkout_mode_help' => 'Sayt ustidagi oyna — bu to\'lov provayderining rasmiy vidjeti, to\'g\'ridan-to\'g\'ri to\'ldirish oynasida. Agar u yuklanmasa (blokirovka, tarmoq), to\'lovchi to\'lov sahifasiga yo\'naltiriladi. Balans faqat provayder to\'lovni tasdiqlaganda to\'ldiriladi.',
     ],
     'reversals' => [
         'type' => [
@@ -526,6 +535,7 @@ return [
             'ready' => 'Ulanishga tayyor',
             'more' => 'O‘rnatish uchun mavjud',
             'install_one' => 'To‘lov provayderini o‘rnatish',
+            'pick_hint' => 'Avval provayderni tanlang',
             'search' => 'Provayder topish',
             'region' => 'Hudud',
             'regions' => [
@@ -575,6 +585,7 @@ return [
             'open_market' => 'Marketpleysda ochish',
             'pick_one' => 'To‘lov provayderini tanlang.',
             'not_found' => 'Hech narsa topilmadi. Boshqa nom yoki hududni sinab ko‘ring.',
+            'reset' => 'Qidiruvni tozalash',
             'ask_owner' => 'Modullarni faqat sayt egasi o‘rnata oladi, undan so‘rang.',
             'installing' => 'O‘rnatilmoqda…',
             'installing_slow' => 'Bu odatdagidan uzoq davom etmoqda. O‘rnatishlar fon vazifalari sifatida ishlaydi, ular sozlanganini tekshiring.',
@@ -611,7 +622,6 @@ return [
         'keys' => [
             'title' => 'Provayder API kalitlaringiz',
             'lead' => 'Kalitlarni :name savdo kabinetingizdan nusxalab qo‘ying.',
-            'where' => ':name kabinetingizni oching → API yoki integratsiya sozlamalari. Kalitlarni quyidagi maydonlarga nusxalab qo‘ying va to‘lovlar tasdiqlanishi uchun bildirishnoma URL manzilini o‘sha yerga joylashtiring.',
             'urls' => 'Bularni provayder kabinetiga joylashtiring',
             'urls_hint' => 'Bildirishnoma URL manzilisiz provayder saytga to‘lov o‘tganini ayta olmaydi.',
             'more_hint' => 'Tavsif, logo, komissiya, bonus, minimal summa',

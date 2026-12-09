@@ -16,7 +16,7 @@
                         <x-icon path="lu.search" />
                         <input type="text" data-ai-memory-search placeholder="{{ __('admin.shell.ai.memory.search') }}" autocomplete="off" spellcheck="false" aria-label="{{ __('admin.shell.ai.memory.search') }}">
                     </div>
-                    <button type="button" class="flute-ui-button flute-ui-button--primary flute-ui-button--small" data-ai-memory-add>
+                    <button type="button" class="flute-ui-button flute-ui-button--primary flute-ui-button--small" data-ai-memory-add @disabled(!$aiEnabled)>
                         <x-icon path="lu.plus" />
                         <span class="flute-ui-button__label">{{ __('admin.shell.ai.memory.add') }}</span>
                     </button>

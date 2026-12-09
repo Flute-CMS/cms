@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Nic tu jeszcze nie ma.',
     'empty_hint' => 'Dodaj własny element lub zainstaluj gotowy pakiet.',
+    'empty_packs' => 'Zainstaluj pakiet',
     'empty_hint_nick' => 'Dodaj pierwszy styl nicku.',
     'unpaid' => [
         'title' => 'Płatnych elementów nie można kupić',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Nazwa',
+            'placeholder' => 'Na przykład złota ramka',
         ],
         'image' => [
             'label' => 'Obraz',

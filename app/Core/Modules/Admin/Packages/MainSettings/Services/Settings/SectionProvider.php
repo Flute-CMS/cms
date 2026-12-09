@@ -54,7 +54,7 @@ abstract class SectionProvider implements SettingsProviderInterface
     {
         return function () use ($key, $presets, $unit, $default): array {
             $label = static fn(string $name, int $n): string => (string) __('admin-main-settings.options.duration.'
-            . $name, [':n' => $n]);
+            . $name, [':n' => $n, '%count%' => $n]);
 
             $options = [];
             foreach ($presets as $value => $name) {

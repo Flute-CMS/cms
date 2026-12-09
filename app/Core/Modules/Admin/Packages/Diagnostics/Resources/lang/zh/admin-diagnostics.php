@@ -3,6 +3,7 @@
 return [
     'title' => '错误',
     'description' => '按重复次数分组的站点故障。错误文本是给开发者看的：打开一行，让 Flute AI 分析发生了什么以及如何修复，或转发给模块作者。',
+    'description_plain' => '按重复次数分组的站点故障。错误文本面向开发者：展开某一行，并将错误转发给模块作者。',
     'raw_logs' => '日志文件',
     'table' => [
         'error' => '错误',
@@ -13,6 +14,15 @@ return [
         'last_seen' => '最后出现',
         'method' => '方法',
         'empty' => '没有记录到错误，暂无内容可显示。',
+    ],
+    'sources' => [
+        'log' => '日志“:channel”',
+        'fatal' => 'PHP 致命错误',
+        'uncaught' => '未捕获的异常',
+        'http' => '站点请求',
+        'middleware' => '请求处理',
+        'event_listener' => '事件监听器',
+        'yoyo_update' => '页面区块更新',
     ],
     'filters' => [
         'all' => '全部',
@@ -37,10 +47,13 @@ return [
         'all_clear' => '没有待处理的内容',
         'all_clear_hint' => '所有记录的错误都已标记为已解决。',
         'none_hint' => '站点一旦抛出错误，就会显示在这里。',
+        'resolved' => '暂无已解决的错误',
+        'resolved_hint' => '处理完某个错误后，在其所在行的“⋯”菜单中标记为已解决，它就会移动到这里。',
     ],
     'actions' => [
         'resolve' => '标记为已解决',
         'reopen' => '重新打开',
+        'copy_report' => '复制给开发者的内容',
     ],
     'messages' => [
         'resolved' => '错误已标记为已解决。',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => '每分钟',
             'minutes' => '每 :n 分钟',
+            'hours' => '每 :n 小时',
             'hour' => '每小时',
             'day' => '每天 :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => '开启计划模式以完成设置：否则在访客等待页面时，邮件、汇率和更新将停止运行。',
             'button' => '开启',
         ],
+        'failed_at' => ':time 那次运行失败。',
+        'open_errors' => '在错误日志中查找',
+        'retry_at' => '它会在 :time 自动重试，也可以立即运行。',
         'run_now' => '立即运行',
+        'ms' => ':n 毫秒',
         'empty' => '没有注册的任务。',
         'not_found' => '此任务已不存在。',
         'table' => [

@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'Tu propio paquete desde un enlace .zip',
+        'rights' => 'El propietario del sitio responde por los derechos de las imágenes de cualquier paquete.',
         'submit' => 'Descargar e instalar',
         'fields' => [
             'type' => 'Qué incluye',

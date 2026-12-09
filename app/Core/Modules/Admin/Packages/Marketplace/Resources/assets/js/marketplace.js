@@ -78,6 +78,9 @@
             var target = /** @type {HTMLElement} */ (event.target);
             var link = target instanceof Element ? /** @type {HTMLAnchorElement|null} */ (target.closest('a[data-history-back]')) : null;
             if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+            // history.back() moves the address before the unsaved-changes guard can ask; the plain link waits for its answer.
+            var dirty = global.FluteAdminUI && global.FluteAdminUI.dirty;
+            if (dirty && typeof dirty.anyDirty === 'function' && dirty.anyDirty()) return;
 
             var last = null;
             try {

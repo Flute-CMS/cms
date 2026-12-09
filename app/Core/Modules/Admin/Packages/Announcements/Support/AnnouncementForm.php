@@ -24,7 +24,8 @@ final class AnnouncementForm
 
     private const L = 'admin-announcements.';
 
-    public static function make(Announcement $a, string $action): Form
+    /** A new record has no publish switch: its two submit buttons decide, so the state is set in one place. */
+    public static function make(Announcement $a, string $action, bool $isNew): Form
     {
         $date = static fn(?\DateTimeImmutable $d): string => $d?->format('Y-m-d H:i') ?? '';
 
@@ -53,9 +54,15 @@ final class AnnouncementForm
                 ]),
                 self::card('buttons', self::buttons($a)),
                 self::card('schedule', [
-                    SwitchField::make('published', __(self::L . 'fields.published'))
-                        ->value($a->status === 'published')
-                        ->help(__(self::L . 'fields.published_help')),
+                    ...(
+                        $isNew
+                            ? []
+                            : [
+                                SwitchField::make('published', __(self::L . 'fields.published'))
+                                    ->value($a->status === 'published')
+                                    ->help(__(self::L . 'fields.published_help')),
+                            ]
+                    ),
                     Component::make('grid', 'announcement-dates')
                         ->props(['columns' => 2])
                         ->children([
@@ -194,10 +201,10 @@ final class AnnouncementForm
     {
         return [
             Component::make('when', 'announcement-bar-only')
-                ->props(['field' => 'type', 'value' => 'bar'])
+                ->props(['field' => 'type', 'value' => 'bar', 'indent' => false])
                 ->child(SwitchField::make('dismissible', __(self::L . 'fields.dismissible'))->value($a->dismissible)),
             Component::make('when', 'announcement-popup-only')
-                ->props(['field' => 'type', 'value' => 'popup'])
+                ->props(['field' => 'type', 'value' => 'popup', 'indent' => false])
                 ->children([
                     self::choice('popup_trigger', ['load', 'delay', 'exit'], 'options.trigger.', 'trigger')
                         ->value($a->popupTrigger),

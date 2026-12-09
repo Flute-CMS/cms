@@ -178,6 +178,18 @@ final class ActionResult
         return $this->push('flute:form.errors', ['errors' => $errors]);
     }
 
+    /**
+     * A soft stop shown as a caution, not an error: the handler lets the same submit through on the second try.
+     *
+     * @param array<string, string> $warnings
+     */
+    public function fieldWarnings(array $warnings): self
+    {
+        $this->ok = false;
+
+        return $this->push('flute:form.errors', ['errors' => $warnings, 'tone' => 'warning']);
+    }
+
     public function isOk(): bool
     {
         return $this->ok;

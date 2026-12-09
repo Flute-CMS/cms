@@ -6,13 +6,14 @@ namespace Flute\Admin\Packages\ApiIntegrations\Handlers;
 
 use Flute\Admin\Packages\ApiIntegrations\Support\IntegrationAudit;
 use Flute\Admin\Packages\ApiIntegrations\Support\OAuthClientOptions;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Api\OAuth\OAuthServer;
 use Flute\Core\Database\Entities\OAuthClient;
 
 /**
- * Rotates a confidential client's secret: only its hash is stored; the plaintext is revealed once, via an event.
+ * Rotates a confidential client's secret: only its hash is stored; the plaintext is revealed once.
  * Public (PKCE) clients have no secret. Per-record authorization is enforced upstream.
  */
 final class RegenerateOAuthSecretAction
@@ -41,14 +42,13 @@ final class RegenerateOAuthSecretAction
             'client_id' => $client->clientId,
         ]);
 
-        return ActionResult::make()
+        return SecretReveal::into(
+            ActionResult::make(),
+            __('admin-api-integrations.oauth.reveal.title'),
+            __('admin-api-integrations.oauth.reveal.text', ['name' => $client->name, 'client_id' => $client->clientId]),
+            $secret,
+        )
             ->toast(__('admin-api-integrations.oauth.messages.secret_rotated'), 'success')
-            ->event('flute:oauth.client.revealed', [
-                'name' => $client->name,
-                'client_id' => $client->clientId,
-                'client_secret' => $secret,
-                'public' => false,
-            ])
             ->reload('oauth-clients-table')
             ->withDedicatedAudit();
     }

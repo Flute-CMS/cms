@@ -46,9 +46,6 @@ router()->get('/admin/servers/panel-hint', [ServerPanelHintController::class, 's
 router()->get('/admin/servers/status', [ServerStatusController::class, 'status'])->middleware('can:admin.servers.view');
 router()->get('/admin/servers/tab', [ServerTabController::class, 'show'])->middleware('can:admin.servers.view');
 router()->get('/admin/servers/scan', [ServerScanController::class, 'scan'])->middleware('can:admin.servers');
-router()->get('/admin/servers/game-preview', [ServerScanController::class, 'gamePreview'])->middleware(
-    'can:admin.servers',
-);
 router()->get('/admin/servers/console-ws', [ServerConsoleController::class, 'websocket'])->middleware([
     'can:admin.servers',
     'elevated',

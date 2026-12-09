@@ -45,10 +45,16 @@
         /** @type {HTMLFormElement} */ (form).requestSubmit();
     });
 
-    // An over-long text never leaves: the field already says why.
+    // An over-long text never leaves (the field already says why), nor does a second send while the first is busy.
     document.addEventListener('submit', function (event) {
         var form = closest(event.target, '[data-comment-form]');
         if (!form) return;
+        var button = form.querySelector('[type="submit"]');
+        if (button && button.getAttribute('aria-busy') === 'true') {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
         sync(form);
         if (form.dataset.over !== 'true') return;
         event.preventDefault();
@@ -56,6 +62,36 @@
         var area = form.querySelector('textarea');
         if (area) area.focus();
     }, true);
+
+    // A new top-level comment is answered with a reload of the whole thread, a second request after the
+    // first settles: the send button stays busy until the redrawn thread (with an empty form) lands.
+    /** @type {HTMLElement|null} */
+    var sent = null;
+    document.addEventListener('submit', function (event) {
+        sent = closest(event.target, '[data-comment-form]');
+    });
+    document.addEventListener('flute:component.reload', function (event) {
+        var id = (/** @type {CustomEvent} */ (event).detail || {}).id,
+            thread = sent && sent.closest('[data-wire-fragment]');
+        if (sent && thread && id && thread.getAttribute('data-wire-fragment') === id) sent.dataset.commentReload = '';
+    });
+    document.addEventListener('flute:wire-settled', function (event) {
+        var button = /** @type {HTMLElement|null} */ (event.target instanceof HTMLElement ? event.target : null),
+            form = closest(button, '[data-comment-form]'),
+            kit = w.FluteBusy;
+        if (!button || !form || form.dataset.commentReload === undefined) return;
+        delete form.dataset.commentReload;
+        if (!kit) return;
+        kit.on(button);
+        var timer = 0;
+        var release = function () {
+            clearTimeout(timer);
+            document.removeEventListener('flute:ui.reloaded', release);
+            kit.off(button);
+        };
+        document.addEventListener('flute:ui.reloaded', release);
+        timer = window.setTimeout(release, 10000);
+    });
 
     document.addEventListener('click', function (event) {
         var cancel = closest(event.target, '[data-comment-cancel]'),
@@ -69,6 +105,13 @@
         // The kit leaves a menu open after a choice; a redraw would then orphan it on the page.
         var chosen = closest(event.target, '[id^="comment-menu-"] [role="menuitem"], .reactions__pick');
         if (chosen) chosen.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+
+    // Swapping the whole thread can move the page away from it: bring the new or pinned comment into view.
+    document.addEventListener('flute:ui.reloaded', function (event) {
+        var thread = closest(event.target, '.comments'),
+            fresh = thread && thread.querySelector('.comments__item[data-fresh]');
+        if (fresh) fresh.scrollIntoView({ block: 'center' });
     });
 
     // A reply form that has just arrived takes the cursor.

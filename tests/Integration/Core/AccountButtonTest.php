@@ -4,12 +4,13 @@ declare(strict_types = 1);
 
 namespace Flute\Tests\Integration\Core;
 
+use Flute\Core\Database\Entities\PaymentGateway;
 use Flute\Core\Services\ConfigurationService;
 use Flute\Tests\Support\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
-/** `<x-account-button>`: the site's own window when it signs in or tops up in one, the page by its route name otherwise. */
+/** `<x-account-button>`: the site's own window when it signs in or tops up in one, the page by its route name otherwise; no top-up button while the site takes none. */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
 final class AccountButtonTest extends IntegrationTestCase
@@ -25,6 +26,20 @@ final class AccountButtonTest extends IntegrationTestCase
             BLADE);
 
         $config = app(ConfigurationService::class);
+        $config->set('app.balance_enabled', true);
+        cache()->delete('flute.payment_gateways');
+        if (!payments()->isTopUpAvailable()) {
+            $closed = (string) preg_replace('/\s+/', ' ', view('zzaccount::probe')->render());
+            self::assertStringNotContainsString('Add funds', $closed, 'no gateway, no top-up button');
+        }
+
+        $gateway = new PaymentGateway();
+        $gateway->name = 'PHPUnit account button';
+        $gateway->adapter = 'PhpunitAccountButton';
+        $gateway->image = null;
+        $gateway->enabled = true;
+        $gateway->saveOrFail();
+        cache()->delete('flute.payment_gateways');
 
         try {
             $config->set('auth.only_modal', true);
@@ -65,6 +80,8 @@ final class AccountButtonTest extends IntegrationTestCase
             self::assertMatchesRegularExpression('~<a [^>]*href="[^"]*' . preg_quote(route('lk'), '~') . '"~', $topup);
             self::assertStringNotContainsString('data-modal-open', $login . $topup);
         } finally {
+            db()->delete('payment_gateways', ['id' => $gateway->id])->run();
+            cache()->delete('flute.payment_gateways');
             exec('rm -rf ' . escapeshellarg($tmp));
         }
     }

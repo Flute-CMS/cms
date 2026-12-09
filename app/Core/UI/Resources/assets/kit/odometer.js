@@ -1,7 +1,8 @@
 // @ts-check
 /*
  * Rolling digit columns for `[data-odometer]`: from 0 when first in view, from the old value when a swap brings a new one
- * under the same `data-odometer="<key>"`. The text stays the accessible name and the columns are aria-hidden.
+ * under the same `data-odometer="<key>"`. A visually hidden copy carries the text: aria-label on a generic element is ignored
+ * by screen readers, which would then read nothing, and the columns are aria-hidden.
  */
 (function () {
     "use strict";
@@ -25,16 +26,20 @@
         var count = text.replace(/\D/g, "").length;
         var prev = old.length >= count ? old.slice(-count) : old.padStart(count, "0");
         var digitIndex = 0;
-        el.setAttribute("aria-label", text);
         el.textContent = "";
         el.classList.add("odometer");
+        var spoken = document.createElement("span");
+        spoken.className = "odometer__text";
+        spoken.textContent = text;
+        el.appendChild(spoken);
         /** @type {Array<{strip: HTMLElement, to: number}>} */
         var columns = [];
         Array.prototype.forEach.call(text, function (/** @type {string} */ ch) {
             if (!/\d/.test(ch)) {
                 var plain = document.createElement("span");
                 plain.setAttribute("aria-hidden", "true");
-                plain.textContent = ch;
+                // A host with white-space: nowrap collapses a lone space inside the flex row: "25 998" would roll as "25998".
+                plain.textContent = ch === " " ? " " : ch;
                 el.appendChild(plain);
                 return;
             }
@@ -56,10 +61,11 @@
 
     /** @param {HTMLElement} el */
     var run = function (el) {
-        var text = (el.getAttribute("aria-label") || el.textContent || "").trim();
+        // Mid-roll the text holds the digit strips: the value is the one being rolled to.
+        var text = ((el.classList.contains("odometer") ? el.dataset.odometerDone : el.textContent) || "").trim();
         if (!/\d/.test(text) || el.dataset.odometerDone === text) return;
-        // A date or a clock is not a count: it never rolls.
-        if (el.querySelector("time") || el.closest("time") || DATE_OR_TIME.test(text)) return;
+        // A date or a clock is not a count, and a number with a word ("2 дня") would roll through a wrong plural.
+        if (el.querySelector("time") || el.closest("time") || DATE_OR_TIME.test(text) || /\p{L}{2,}/u.test(text)) return;
         el.dataset.odometerDone = text;
         var key = el.dataset.odometer || "";
         var from = key && last.has(key) ? /** @type {string} */ (last.get(key)) : text.replace(/\d/g, "0");

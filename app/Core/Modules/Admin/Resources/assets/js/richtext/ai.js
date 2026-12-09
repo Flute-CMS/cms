@@ -73,7 +73,6 @@
         var picked = hasSelection(editor);
         if (!picked) range.from = range.to;
         var empty = editor.state.doc.textContent.trim() === '';
-        hideChip();
         wrapper.classList.add('is-ai-active');
         // Focus leaves for the prompt field: keep the selection visible.
         if (picked) AI.mark('rt-ai-sel', editor.view, range.from, range.to);
@@ -91,65 +90,21 @@
         });
     }
 
-    // "Ask AI" chip under a text selection (the formatting bubble sits above it). One per page, bound to the focused editor.
-    /** @type {HTMLButtonElement|null} */ var chip = null;
-    /** @type {any} */ var chipFor = null;
-    /** @type {any} */ var focusedF = null;
-    var dragging = false;
-
-    function hideChip() {
-        chipFor = null;
-        if (chip) chip.hidden = true;
-    }
-
-    function makeChip() {
-        var c = doc.createElement('button');
-        c.type = 'button';
-        c.className = 'rt-ai-chip';
-        c.innerHTML = AI.icon('ai') + '<span>' + AI.esc(AI.t('ai_custom', 'Ask AI')) + '</span><kbd>' + HOTKEY + '</kbd>';
-        c.addEventListener('mousedown', function (e) { e.preventDefault(); });
-        c.addEventListener('click', function () { var g = chipFor; hideChip(); if (g) g.go(false); });
-        doc.body.appendChild(c);
-        chip = c;
-        return c;
-    }
-
-    /** @param {{editor: any, go: (k: boolean) => void}} f */
-    function showChip(f) {
-        var ed = f.editor;
-        var a = !dragging && ed.isFocused && ed.isEditable && hasSelection(ed) && !AI.palette.isOpen() && !AI.proposal.isOpen() && anchorOf(ed);
-        if (!a) { if (chipFor === f) hideChip(); return; }
-        var c = chip || makeChip();
-        chipFor = f;
-        c.hidden = false;
-        var top = a.bottom + 8;
-        if (top + c.offsetHeight > global.innerHeight - 8) top = a.top - c.offsetHeight - 8;
-        c.style.top = Math.round(top) + 'px';
-        c.style.left = Math.round(Math.max(8, Math.min(a.left, global.innerWidth - c.offsetWidth - 8))) + 'px';
-    }
-
-    doc.addEventListener('mousedown', function (e) {
-        var t = /** @type {any} */ (e.target);
-        dragging = !!(t && t.closest && t.closest('[data-rt-ai] .ProseMirror'));
-        if (dragging) hideChip();
-    }, true);
-    doc.addEventListener('mouseup', function () {
-        if (!dragging) return;
-        dragging = false;
-        setTimeout(function () { if (focusedF) showChip(focusedF); }, 0);
-    }, true);
-    global.addEventListener('scroll', function () { if (chipFor) showChip(chipFor); }, true);
-
-    /** @param {any} editor @param {(k: boolean) => void} go */
-    function bindChip(editor, go) {
-        var f = { editor: editor, go: go };
-        var upd = function () { focusedF = f; showChip(f); };
-        editor.on('selectionUpdate', upd);
-        editor.on('focus', upd);
-        editor.on('blur', function () {
-            if (focusedF === f) focusedF = null;
-            if (chipFor === f) hideChip();
-        });
+    // "Ask AI" is the last item of the selection bubble: a separate float covered the text and the bubble's menus.
+    /** @param {HTMLElement} wrapper @param {(k: boolean) => void} go */
+    function addBubbleButton(wrapper, go) {
+        var bubble = wrapper.querySelector('.tiptap-bubble-text');
+        if (!bubble || bubble.querySelector('.bubble-ai-btn')) return;
+        var sep = doc.createElement('span');
+        sep.className = 'bubble-sep';
+        var b = doc.createElement('button');
+        b.type = 'button';
+        b.className = 'bubble-btn bubble-ai-btn';
+        b.setAttribute('aria-keyshortcuts', MAC ? 'Meta+J' : 'Control+J');
+        b.innerHTML = AI.icon('ai') + '<span>' + AI.esc(AI.t('ai_custom', 'Ask AI')) + '</span><kbd>' + HOTKEY + '</kbd>';
+        b.addEventListener('click', function (e) { e.preventDefault(); go(false); });
+        bubble.appendChild(sep);
+        bubble.appendChild(b);
     }
 
     RT.AiAssist = {
@@ -167,7 +122,7 @@
             var fresh = !w.__rtAi;
             w.__rtAi = { editor: editor, format: textarea.getAttribute('data-format') || 'html' };
             var go = function (/** @type {boolean} */ keyboard) { open(w.__rtAi.editor, wrapper, w.__rtAi.format, keyboard); };
-            bindChip(editor, go);
+            addBubbleButton(wrapper, go);
             if (fresh) {
                 wrapper.setAttribute('data-rt-ai', '');
                 // ⌘J inside the editor asks about this text; elsewhere it stays the shell's shortcut.

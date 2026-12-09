@@ -138,6 +138,10 @@
             // The composer stays on screen but inert: a text box that silently
             // does nothing is worse than one that says why.
             input.disabled = locked;
+            Array.prototype.forEach.call(app.querySelectorAll('[data-ai-behavior-wrap] :is([data-ai-pop-toggle], [data-ai-mic])'), function (/** @type {HTMLButtonElement} */ control) {
+                control.disabled = locked;
+            });
+            input.placeholder = (locked ? input.dataset.placeholderLocked : input.dataset.placeholderOpen) || input.placeholder;
             var notice = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-paywall]'));
             if (notice) { notice.hidden = !locked; }
             var lead = app.querySelector('[data-ai-paywall-lead]');

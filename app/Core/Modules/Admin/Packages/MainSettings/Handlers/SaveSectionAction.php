@@ -104,7 +104,7 @@ final class SaveSectionAction
 
     /**
      * Numbers post as strings (a form) or as JSON values and are stored as numbers, so a save never changes the type
-     * readers get. A number field is held within its min/max props and anything but a finite number in one is refused
+     * readers get. A number field outside its min/max props, or anything but a finite number in one, is refused
      * (a whole one when it steps by whole numbers); a list or repeater is refused whole
      * when one row breaks its props.
      *
@@ -196,18 +196,13 @@ final class SaveSectionAction
         $min = $definition->props['min'] ?? null;
         $max = $definition->props['max'] ?? null;
         if (is_numeric($min) && $number < (float) $min) {
-            $number = self::exact((float) $min);
+            return [null, (string) __('validator.at_least', ['min' => $min])];
         }
         if (is_numeric($max) && $number > (float) $max) {
-            $number = self::exact((float) $max);
+            return [null, (string) __('validator.at_most', ['max' => $max])];
         }
 
         return [$number, null];
-    }
-
-    private static function exact(float $bound): int|float
-    {
-        return floor($bound) === $bound && abs($bound) < PHP_INT_MAX ? (int) $bound : $bound;
     }
 
     /**
@@ -288,9 +283,12 @@ final class SaveSectionAction
             $value = trim($value);
             $pattern = $definition->props['pattern'] ?? null;
             if (is_string($pattern) && preg_match('~^(?:' . $pattern . ')$~Du', $value) !== 1) {
-                $refused[$input] = (string) __('validator.regex', [
-                    'attribute' => $definition->label !== '' ? __($definition->label) : $input,
-                ]);
+                $patternMessage = $definition->props['patternMessage'] ?? null;
+                $refused[$input] = is_string($patternMessage)
+                    ? (string) __($patternMessage)
+                    : (string) __('validator.regex', [
+                        'attribute' => $definition->label !== '' ? __($definition->label) : $input,
+                    ]);
             }
             if (!in_array($definition->control, ['url', 'email'], true)) {
                 continue;

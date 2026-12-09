@@ -12,6 +12,7 @@ const { chromium } = require('./playwright.cjs');
         <div class="flute-field" data-field="limit"><input name="limit" type="number" min="1" value="0"><p data-field-error="limit" hidden></p></div>
         <div class="flute-field" data-field="off"><input name="off" required disabled><p data-field-error="off" hidden></p></div>
       </details>
+      <input name="wear[all]" type="number" min="0" value="-1"><p data-field-error="wear[all]" hidden></p>
       <button type="submit">Save</button>
     </form>`);
   await page.evaluate(() => {
@@ -30,6 +31,7 @@ const { chromium } = require('./playwright.cjs');
   assert.ok(slotId && (await nameInput.getAttribute('aria-describedby') || '').split(' ').includes(slotId), 'the control points at its error');
   assert.equal(await page.locator('[data-field-error="limit"]').textContent(), 'Не меньше 1.');
   assert.equal(await page.locator('[data-field-error="off"]').textContent(), '', 'a disabled control is not checked');
+  assert.equal(await page.locator('[data-field-error="wear[all]"]').textContent(), 'Не меньше 0.', 'a grid cell with its own slot reports there');
   assert.equal(await page.locator('details').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), true);
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).__posted), 0);
 

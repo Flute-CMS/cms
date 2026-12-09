@@ -748,6 +748,10 @@
         transition: transform var(--dur-4) var(--ease-drawer);
     }
 
+    :root:has(.flute-admin-overlay--modal.is-open) #flute-devbar {
+        display: none;
+    }
+
     .flute-admin-overlay__header {
         padding: 16px 16px 10px;
     }

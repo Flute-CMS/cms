@@ -271,15 +271,23 @@
                 headers: { Accept: 'text/html', 'X-Flute-Soft': '1' },
             })
             .then(function (r) {
-                return r.ok ? r.text() : null;
+                // A page that is not for this visitor any more (a sign-in page once signed in) redirects: the address follows.
+                var moved = r.ok && r.redirected && r.url ? r.url : null;
+                if (moved) dest = moved;
+                return r.ok ? r.text().then(function (text) { return { text: text, moved: moved }; }) : null;
             })
-            .then(function (html) {
+            .then(function (page) {
+                var html = page && page.text;
                 if (!html) {
                     hardNavigate(dest);
                     return;
                 }
                 var next = new global.DOMParser().parseFromString(html, 'text/html');
-                if (push) {
+                if (page && page.moved && !push) {
+                    try {
+                        global.history.replaceState({}, '', page.moved);
+                    } catch (e) {}
+                } else if (push) {
                     try {
                         global.history.pushState({}, '', dest);
                     } catch (e) {}
@@ -307,6 +315,8 @@
                 if (pressed && pressed.isConnected && doc.activeElement === doc.body) {
                     pressed.focus({ preventScroll: true });
                 }
+                // Another page opens at its top, as a navigation would; a refresh in place keeps the scroll.
+                if (push && !new global.URL(dest, global.location.href).hash) global.scrollTo(0, 0);
                 if (next.title) doc.title = next.title;
                 // Sync <head> <meta name> tags so auth-sensitive markers
                 // (meta[name=auth], state-token, csrf-token, auth-token, ...) match

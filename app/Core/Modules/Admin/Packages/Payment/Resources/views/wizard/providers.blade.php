@@ -9,6 +9,7 @@
      * @var string $installing module key being installed ('' = none)
      * @var string $statusUrl install progress fragment ('' = no install running)
      * @var bool $canInstall
+     * @var bool $browseAll the marketplace answers only a connected key
      */
     $total = count($ready) + count($more);
     $captions = $ready !== [] && $more !== [];
@@ -18,6 +19,7 @@
 <div class="pay-picker" data-pay-picker
     @if($statusUrl !== '') data-pay-install="{{ $statusUrl }}" data-pay-slow="{{ __('admin-payment.wizard.provider.installing_slow') }}"
         data-pay-failed="{{ __('admin-payment.wizard.provider.install_failed') }}" data-pay-retry="{{ __('admin-payment.wizard.provider.retry') }}" @endif>
+    <p class="pay-picker__required" role="alert" data-pay-required hidden>{{ __('admin-payment.wizard.provider.pick_one') }}</p>
     @if($total > 6 || $regions !== [])
         <div class="pay-picker__tools">
             @if($total > 6)
@@ -59,13 +61,18 @@
         </section>
     @endif
 
-    <p class="pay-picker__empty" data-pay-empty hidden>{{ __('admin-payment.wizard.provider.not_found') }}</p>
+    <p class="pay-picker__empty" data-pay-empty hidden>
+        {{ __('admin-payment.wizard.provider.not_found') }}
+        <button type="button" data-pay-reset>{{ __('admin-payment.wizard.provider.reset') }}</button>
+    </p>
 
     @if($more !== [] && !$canInstall)
         <p class="pay-picker__note">{{ __('admin-payment.wizard.provider.ask_owner') }}</p>
     @endif
-    <p class="pay-picker__note">
-        <a href="{{ url('/admin/marketplace') }}">{{ __('admin-payment.wizard.provider.browse_all') }}</a>
-    </p>
+    @if($browseAll)
+        <p class="pay-picker__note">
+            <a href="{{ url('/admin/marketplace') }}">{{ __('admin-payment.wizard.provider.browse_all') }}</a>
+        </p>
+    @endif
 </div>
 <script src="@at('Core/Modules/Admin/Packages/Payment/Resources/assets/js/payment-provider.js', true)" defer @nonce></script>

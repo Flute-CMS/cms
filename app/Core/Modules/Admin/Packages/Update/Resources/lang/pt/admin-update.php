@@ -11,7 +11,6 @@ return [
     'check_again' => 'Verificar novamente',
     'checked_ago' => 'Verificado :ago',
     'never_checked' => 'Ainda não verificado',
-
     'cms_update' => 'Atualização do núcleo',
     'module_update' => 'Atualização de módulo',
     'theme_update' => 'Atualização de tema',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => 'Apenas versões testadas.',
     'channel_early_hint' => 'Versões antecipadas, antes da versão estável, para sites de teste.',
+    'channel_early_confirm' => 'Mudar para acesso antecipado? O site passará a disponibilizar compilações antes do lançamento estável, e estas podem conter erros. Num site em produção, é preferível manter a versão Estável.',
     'active_channel' => 'Canal de atualizações',
     'update_started' => 'Atualização iniciada',
     'update_in_progress' => 'Já está a decorrer uma atualização. Aguarde até terminar.',
     'updates_blocked_badge' => 'Renovar atualizações',
     'updates_blocked_hint' => 'O seu período de atualizações terminou. O produto continua a funcionar, mas as novas versões exigem renovação.',
-
     'hero_clear' => 'Tem a versão mais recente',
     'update_action' => 'Atualizar',
     'update_to' => 'Atualizar para :version',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'A atualizar…',
     'whats_new' => 'Novidades da :version',
     'no_changelog' => 'Não foi publicada uma lista de alterações para esta versão.',
-
     'kind' => [
         'module' => 'Módulo',
         'theme' => 'Tema',
     ],
-
     'hero' => [
         'available' => 'Atualização do núcleo disponível',
         'released' => 'Lançada a :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'O site fica em manutenção enquanto os ficheiros mudam e a base de dados é atualizada.',
         'note_stay' => 'Mantenha esta página aberta até a atualização terminar.',
     ],
-
     'core' => [
         'checks' => 'Verificação do servidor',
         'docker' => 'Execute no servidor:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Já é tarde para cancelar: os ficheiros do site estão a ser substituídos. Aguarde até a atualização terminar.',
         'restore_gone' => 'Não é possível restaurar a versão :version: os ficheiros já foram removidos.',
     ],
-
     'download' => [
         'start' => 'Transferir Flute :version',
         'progress' => 'Transferidos :done de :total MB',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'não foi possível gravar o pacote no disco ou a ligação caiu.',
         'bad_package' => 'o pacote não passou na verificação da assinatura, transfira-o novamente.',
     ],
-
     'preflight' => [
         'dir_not_writable' => 'Sem permissão de escrita em :path.',
         'parent_not_writable' => 'Sem permissão de escrita na pasta :path.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'O pacote de atualização está danificado ou não pode ser lido.',
         'preflight_failed' => 'Não foi possível verificar o servidor antes da atualização. Os detalhes estão no registo de erros.',
     ],
-
     'runner' => [
         'title_update' => 'A instalar o Flute :version',
         'title_restore' => 'A restaurar o Flute :version',
@@ -151,19 +144,16 @@ return [
             'finish' => 'A concluir',
         ],
     ],
-
     'checking' => [
         'title' => 'A procurar atualizações…',
         'text' => 'A consultar o servidor de atualizações do Flute',
     ],
-
     'error' => [
         'title' => 'Não foi possível verificar as atualizações',
         'cause' => 'O servidor de atualizações do Flute não respondeu: :error',
         'safe' => 'O site e os seus dados não foram alterados. Foi apenas uma verificação.',
         'retry' => 'Tentar novamente',
     ],
-
     'nokey' => [
         'title' => 'As atualizações precisam de uma chave Flute',
         'text' => 'A chave liga este site à plataforma Flute. Sem ela, o Flute não sabe das novas versões e o site fica na :version.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Instalação num clique com backup, passos em tempo real e histórico',
         'unlock_market' => 'Compra e instalação de extensões a partir do marketplace',
     ],
-
     'facts' => [
         'title' => 'Versão',
         'checked' => 'Última verificação',
     ],
-
     'rollback' => [
         'title' => 'Voltar à versão anterior',
         'how' => 'É criado um backup antes de cada atualização. Pode recuperar a versão anterior em «Backups».',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Restaurar o Flute :version? O site entra em manutenção durante breves instantes.',
         'restore_hint' => 'Os ficheiros das versões anteriores são mantidos após uma atualização. A base de dados não é revertida.',
     ],
-
     'history' => [
         'title' => 'Histórico de atualizações',
         'all' => 'Registo completo',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Restaurado',
         'restore_failed' => 'Falha ao restaurar',
     ],
-
     'notes' => [
         'back' => 'Atualizações',
         'open' => 'Novidades',

@@ -207,6 +207,8 @@ return [
             'title' => 'To\'liq kirish (egasi)',
             'desc' => 'Rolga admin paneldagi barcha ruxsatlarni beradi. Boshqa barcha ruxsatlar e\'tiborga olinmaydi.',
             'hidden' => 'To\'liq kirish allaqachon quyidagi hamma narsani o\'z ichiga oladi.',
+            'confirm' => '{1} 1 a\'zo admin paneliga to\'liq kirish huquqini oladi, jumladan sozlamalar, to\'lovlar va rollar. Saqlasmi?|[2,Inf[ :count a\'zo admin paneliga to\'liq kirish huquqini oladi, jumladan sozlamalar, to\'lovlar va rollar. Saqlasmi?',
+            'confirm_ok' => 'To\'liq huquq berish',
         ],
         'watershed' => 'Bu yerdagi ruxsatlar admin panelga tegishli, o\'yin ichiga emas. Server guruhlari server sahifasida sozlanadi.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administratsiya',
             'sections' => 'Sayt muharriri',
+            'moderation' => 'Moderatsiya',
         ],
     ],
     'perm' => [
         'admin' => 'Admin panelni ochish',
         'admin.ai' => 'Flute AI yordamchisi',
+        'admin.announcements' => 'E\'lonlar',
+        'admin.moderation' => 'Shikoyatlar va banlar',
+        'moderation.notes' => 'Xodimlar yozuvlari',
+        'moderation.team' => 'Butun jamoa harakatlari',
         'admin.boss' => 'To\'liq kirish (egasi)',
         'admin.currency' => 'Valyutalar',
         'admin.footer' => 'Pastki qism',

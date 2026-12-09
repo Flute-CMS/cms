@@ -9,7 +9,7 @@ use Flute\Core\Services\AuditLogService;
 use Throwable;
 
 /**
- * The plaintext exists for one round-trip: only its hash is stored, and it is never logged.
+ * The plaintext exists for one round-trip: only its hash and last four characters are stored, and it is never logged.
  */
 final class ApiKeyMinter
 {
@@ -23,7 +23,7 @@ final class ApiKeyMinter
             $plain = bin2hex(random_bytes(16));
         } while (ApiKey::findByPlainKey($plain) !== null);
 
-        $apiKey->key = ApiKey::hashPlainKey($plain);
+        $apiKey->assignPlainKey($plain);
 
         return $plain;
     }

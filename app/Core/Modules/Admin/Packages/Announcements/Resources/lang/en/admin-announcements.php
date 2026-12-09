@@ -7,6 +7,8 @@ return [
     'back' => 'Announcements',
     'untitled' => 'Untitled',
     'buttons' => [
+        'publish' => 'Publish',
+        'save_draft' => 'Save draft',
         'add' => 'Create announcement',
         'edit' => 'Edit',
         'duplicate' => 'Duplicate',
@@ -60,7 +62,7 @@ return [
         'title' => 'Title',
         'title_placeholder' => 'Wipe on Friday',
         'text' => 'Text',
-        'text_placeholder' => 'The new season starts at 18:00',
+        'text_placeholder' => 'The new season starts on Saturday at 18:00',
         'button_label' => 'Button text',
         'button_label_placeholder' => 'Learn more',
         'button_url' => 'Button link',
@@ -157,6 +159,8 @@ return [
         'pages' => 'Add at least one page.',
     ],
     'messages' => [
+        'created_live' => 'Announcement published, players can see it now',
+        'created_draft' => 'Draft saved, it is not shown on the site',
         'saved' => 'Announcement saved',
         'created' => 'Announcement created',
         'duplicated' => 'Copy created as a draft',

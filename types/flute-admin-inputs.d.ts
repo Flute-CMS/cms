@@ -192,6 +192,7 @@ declare global {
     paintActive(reveal?: boolean): void;
     paintCount(): void;
     toggle(v: string): void;
+    keepTyped(): void;
     bulk(g: string, on: boolean): void;
     renderChips(): void;
     sync(): void;

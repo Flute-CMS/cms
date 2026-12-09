@@ -70,6 +70,7 @@ return [
         'docs' => 'Hujjatlarni o\'qing',
         'requirements' => 'Talablar',
         'needs_modules' => 'Kerakli modullar',
+        'conditions' => 'Ishlashi uchun nima kerak',
         'works_with' => 'Mos modullar',
         'whats_new_since' => 'Nima yangi: v:from → v:to',
         'on_site' => 'Saytingizda',

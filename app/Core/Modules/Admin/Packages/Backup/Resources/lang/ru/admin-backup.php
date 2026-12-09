@@ -71,8 +71,8 @@ return [
 
     'filters' => [
         'storage' => 'Хранилище',
-        'storage_zip' => 'ZIP-архив',
-        'storage_dir' => 'Каталог',
+        'storage_zip' => 'Архивы',
+        'storage_dir' => 'Папки',
     ],
 
     'modal' => [
@@ -83,6 +83,8 @@ return [
     ],
 
     'confirmations' => [
+        'delete_named' => 'Удалить копию «:name» от :date?',
+        'restore_named' => 'Восстановить файлы из копии «:name» от :date? Текущие файлы будут перезаписаны.',
         'backup_all_modules' => 'Вы уверены, что хотите создать бекап всех модулей?',
         'backup_all_themes' => 'Вы уверены, что хотите создать бекап всех тем?',
         'backup_cms' => 'Вы уверены, что хотите создать бекап ядра CMS?',

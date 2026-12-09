@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Yoniq',
+        'state_off' => 'O\'chiq',
+        'state_missing' => 'O\'rnatilmagan',
         'ioncube_loaded' => 'Yuklandi',
         'ioncube_not_loaded' => 'Yuklanmagan',
         'home' => 'Tizim haqida',

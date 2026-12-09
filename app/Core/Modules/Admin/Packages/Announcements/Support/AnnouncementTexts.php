@@ -43,6 +43,12 @@ final class AnnouncementTexts extends EntityTextSource
         ];
     }
 
+    /** Visitors never see a draft, so it waits for publishing before it counts as untranslated. */
+    protected function records(): iterable
+    {
+        return Announcement::query()->where('status', 'published')->fetchAll();
+    }
+
     protected function name(ActiveRecord $record): string
     {
         $name = $record instanceof Announcement ? trim(transValue($record->title)) : '';

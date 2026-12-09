@@ -109,7 +109,8 @@
         }
         if (typeof cfg.max === 'number') { hi = Math.max(hi, cfg.max); }
         if (typeof cfg.min === 'number') { lo = Math.min(lo, cfg.min); }
-        if (opts.line && typeof cfg.min !== 'number' && lo >= 0) {
+        // Counts start at zero; only a rate or an average zooms in on its range.
+        if (opts.line && !integer && typeof cfg.min !== 'number' && lo >= 0) {
             var dataMin = Infinity;
             list.forEach(function (s) { s.data.forEach(function (v) { if (v !== null && v !== undefined) { dataMin = Math.min(dataMin, v); } }); });
             if (dataMin > hi * 0.6 && dataMin !== Infinity) { lo = dataMin - (hi - dataMin); }

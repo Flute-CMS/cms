@@ -64,12 +64,14 @@
     /**
      * Apply `flute:form.errors` `{errors}` onto `[data-field-error]` slots.
      * Messages are written via textContent (XSS-safe). Mirrors admin-ui.js.
-     * @param {{errors?: Record<string, string|string[]>}} payload
+     * `tone: 'warning'` is a soft stop the same submit passes on the second try: the field is not marked invalid.
+     * @param {{errors?: Record<string, string|string[]>, tone?: string}} payload
      * @param {Event=} event
      */
     function applyFormErrors(payload, event) {
         clearFormErrors(doc);
         var errors = (payload && payload.errors) || {};
+        var warning = !!payload && payload.tone === 'warning';
         var formMsg = errors._form;
         if (formMsg != null) {
             var message = Array.isArray(formMsg) ? String(formMsg[0]) : String(formMsg);
@@ -92,20 +94,24 @@
                 ToastManager.show({ message: message, type: 'error' });
             }
         }
+        // Two forms on one screen may share a field name (the password asked by an e-mail change, by a password
+        // change, by account deletion; a role's name in the editor and in the "new role" overlay): the form that
+        // was submitted owns the error, and an open admin overlay holds the form that was submitted.
+        var wire = lastWireForm && lastWireForm.isConnected ? lastWireForm : null;
+        var overlay = doc.querySelector('.flute-admin-overlay.is-open');
+        var own = overlay && !(wire && overlay.contains(wire)) ? overlay : wire;
         Object.keys(errors).forEach(function (field) {
             if (field === '_form') return;
             var val = errors[field];
             var msg = Array.isArray(val) ? val[0] : val;
             if (msg == null) return;
-            // Two forms on one screen may share a field name (the password asked by an e-mail change,
-            // by a password change, by account deletion): the form that was submitted owns the error.
-            var own = lastWireForm && lastWireForm.isConnected ? lastWireForm : null;
             var slot = /** @type {HTMLElement | null} */ ((own && own.querySelector('[data-field-error="' + cssEscape(field) + '"]'))
                 || doc.querySelector('[data-field-error="' + cssEscape(field) + '"]'));
             if (slot) {
                 slot.textContent = String(msg);
                 slot.setAttribute('data-has-error', 'true');
                 slot.setAttribute('data-visible', '');
+                if (warning) slot.setAttribute('data-tone', 'warning');
                 // Admin slots ship `hidden` (field-*.blade) and are styled
                 // display:none !important by it — writing the text alone left
                 // every validation error invisible there.
@@ -113,7 +119,7 @@
             }
             var fieldEl = (own && own.querySelector('[data-field="' + cssEscape(field) + '"]'))
                 || doc.querySelector('[data-field="' + cssEscape(field) + '"]');
-            setFieldInvalid(fieldEl, slot, true);
+            if (!warning) setFieldInvalid(fieldEl, slot, true);
             revealFolded(slot || fieldEl);
         });
         focusFirstFormError();
@@ -166,6 +172,7 @@
             slot.textContent = '';
             slot.removeAttribute('data-has-error');
             slot.removeAttribute('data-visible');
+            slot.removeAttribute('data-tone');
             slot.hidden = true;
         }
         var fieldEl = scope.querySelector('[data-field="' + cssEscape(field) + '"]');
@@ -187,6 +194,7 @@
             slots[i].textContent = '';
             slots[i].removeAttribute('data-has-error');
             slots[i].removeAttribute('data-visible');
+            slots[i].removeAttribute('data-tone');
             slots[i].hidden = true;
         }
         var invalidFields = scope.querySelectorAll('[aria-invalid="true"]');
@@ -209,10 +217,22 @@
     function validityMessage(control) {
         var say = global.asyncTranslate;
         var validity = control.validity;
-        if (typeof say !== 'function' || validity.customError) return Promise.resolve(control.validationMessage);
+        if (validity.customError) return Promise.resolve(control.validationMessage);
+        var pattern = validity.patternMismatch ? control.getAttribute('data-msg-pattern') : null;
+        if (pattern) return Promise.resolve(pattern);
+        // The admin shell loads no client translations: its forms carry the wording in data-msg-*.
+        var form = control.form;
+        var bound = validity.rangeUnderflow ? 'min' : validity.rangeOverflow ? 'max' : '';
+        var kind = validity.valueMissing ? 'required' : bound || (validity.typeMismatch ? control.type : 'invalid');
+        var given = form && (form.getAttribute('data-msg-' + kind) || form.getAttribute('data-msg-invalid'));
+        if (given) return Promise.resolve(bound ? given.replace(':' + bound, control.getAttribute(bound) || '') : given);
+        if (typeof say !== 'function') return Promise.resolve(control.validationMessage);
         if (validity.valueMissing) return say('validator.required');
         if (validity.rangeUnderflow && 'min' in control) return say('validator.at_least', { min: control.min });
         if (validity.rangeOverflow && 'max' in control) return say('validator.at_most', { max: control.max });
+        if (validity.tooShort && 'minLength' in control) return say('validator.too_short', { min: String(control.minLength) });
+        if (validity.typeMismatch && control.type === 'email') return say('validator.type_email');
+        if (validity.typeMismatch && control.type === 'url') return say('validator.type_url');
         return say('validator.invalid');
     }
 
@@ -246,6 +266,13 @@
         if (!failed.size) setTimeout(paintFailed, 0);
         failed.set(key, control);
     }, true);
+
+    // A value out of its bounds says why as soon as the field is left, not only once the form is saved.
+    doc.addEventListener('change', function (event) {
+        var control = event.target;
+        if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)) return;
+        if (control.willValidate && !control.validity.valid) control.checkValidity();
+    });
 
     ui.applyFormErrors = applyFormErrors;
     ui.clearFieldError = clearFieldError;

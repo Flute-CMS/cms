@@ -72,6 +72,7 @@ final class AboutSystemPage extends Page
                 'title' => 'admin-about-system.sections.title',
                 'description' => 'admin-about-system.sections.description',
                 'icon' => 'sl.linear.info-circle',
+                'docs' => 'maintenance/about-system',
             ])
             ->children([
                 Component::make('button', 'about-report')->props([

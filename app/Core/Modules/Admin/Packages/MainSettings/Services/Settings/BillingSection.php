@@ -24,6 +24,7 @@ final class BillingSection extends SectionProvider
         return $this
             ->makeSection('sl.linear.wallet', 45)
             ->navGroup(self::N . 'money')
+            ->docs(self::G . 'balance', 'site/settings-money#billing')
             ->notice(static function (): ?Component {
                 if (!config('app.balance_enabled', true) || SetupChecklist::paymentsReady()) {
                     return null;
@@ -106,6 +107,7 @@ final class BillingSection extends SectionProvider
                 ->group(self::G . 'balance')
                 ->within('balance_enabled')
                 ->control('number')
+                ->props(['min' => 1])
                 ->label(self::L . 'max_single_amount')
                 ->placeholder(self::P . 'max_single_amount')
                 ->help(self::H . 'max_single_amount'),
@@ -161,6 +163,7 @@ final class BillingSection extends SectionProvider
             ->within('balance_enabled')
             ->when('transfer_enabled')
             ->control('number')
+            ->props(['min' => 0])
             ->label(self::L . $key)
             ->placeholder(self::P . $key);
 
@@ -177,7 +180,7 @@ final class BillingSection extends SectionProvider
             $number('transfer_min'),
             $number('transfer_max'),
             $number('transfer_daily_limit')->help(self::H . 'transfer_daily_limit'),
-            $number('transfer_fee_percent')->help(self::H . 'transfer_fee_percent'),
+            $number('transfer_fee_percent')->props(['min' => 0, 'max' => 100])->help(self::H . 'transfer_fee_percent'),
             $this
                 ->defG('lk.chargeback_auto_ban')
                 ->input('chargeback_auto_ban')

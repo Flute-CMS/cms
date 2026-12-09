@@ -203,6 +203,7 @@ final class LocalizationSection extends SectionProvider
         $options = [];
         foreach (DateTimeZone::listIdentifiers() as $id) {
             $offset = 'UTC' . $now->setTimezone(new DateTimeZone($id))->format('P');
+            // ICU joins a country and its city with a hyphen ("Конго - Браззавиль").
             $city = class_exists(\IntlTimeZone::class)
                 ? (string) \IntlTimeZone::createTimeZone($id)->getDisplayName(
                     false,
@@ -210,6 +211,7 @@ final class LocalizationSection extends SectionProvider
                     $locale,
                 )
                 : '';
+            $city = str_replace(' - ', ', ', $city);
             $options[$id] =
                 $id === 'UTC' || $city === '' ? $id . ' (' . $offset . ')' : $city . ' (' . $offset . ') · ' . $id;
         }

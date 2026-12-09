@@ -23,6 +23,8 @@ return [
         'no_logs' => 'Jurnallar topilmadi',
         'no_logs_description' => 'Tanlangan filtrlar bo‘yicha jurnal yozuvlari topilmadi',
         'main' => 'Asosiy',
+        'recent' => 'Faol',
+        'recent_hint' => 'So\'nggi bir soat ichida yozilgan',
         'entries' => 'yozuv',
         'entries_loaded' => 'yozuv yuklandi',
         'context_data' => 'Kontekst ma’lumotlari',

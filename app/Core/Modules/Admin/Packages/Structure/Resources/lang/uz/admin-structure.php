@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Oʻz kengligi boʻlmagan bloklar uchun',
         'board' => 'Bloklar',
         'hint' => 'Bloklarni sudrab yoki strelkalar bilan suring. Qator doim toʻla: bloklar boʻsh joyga choʻziladi.',
+        'narrow_note' => 'Telefonda bloklar bitta ustunda joylashadi. Kengliklar faqat keng ekranda ko\'rinadi.',
         'even' => 'Barchasi uchun bir xil kenglik',
         'left' => 'Oldinroq',
         'right' => 'Keyinroq',

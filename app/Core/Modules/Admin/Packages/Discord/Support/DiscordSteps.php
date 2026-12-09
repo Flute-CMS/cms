@@ -45,10 +45,11 @@ final class DiscordSteps
                 ->fields([
                     Input::make('client_id', __(self::T . 'app.client_id'))
                         ->required()
-                        ->placeholder('123456789012345678')
+                        ->placeholder(__(self::T . 'app.client_id_placeholder'))
                         ->prop('autocomplete', 'off')
                         ->value($settings['application_id']),
                     Input::make('client_secret', __(self::T . 'app.client_secret'))
+                        ->required(!$saved)
                         ->type('password')
                         ->prop('autocomplete', 'new-password')
                         ->help(__(self::T . ( $saved ? 'app.secret_kept' : 'app.secret_help' ))),
@@ -64,7 +65,7 @@ final class DiscordSteps
         $proxy = self::storedProxy();
 
         return [
-            self::guide('bot', 2, self::PORTAL, __(self::T . 'open_portal')),
+            self::guide('bot', 3, self::PORTAL, __(self::T . 'open_portal')),
             Form::make('discord-bot')
                 ->action(self::actionUrl('saveBot'))
                 ->method('post')

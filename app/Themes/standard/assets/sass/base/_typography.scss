@@ -173,6 +173,11 @@ html[data-container-width="wide"] .container:not(.keep-container) {
         background: none;
         cursor: pointer;
     }
+
+    a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
 }
 
 ::selection {

@@ -189,6 +189,13 @@ return [
         'previous' => 'Oldingi davr',
         'compare' => 'Oldingi davr bilan taqqoslash',
         'export' => 'CSV yuklab olish',
+        'csv' => [
+            'group' => 'Bo\'lim',
+            'chart' => 'Diagramma',
+            'series' => 'Qatorlar',
+            'bucket' => 'Davr',
+            'value' => 'Qiymat',
+        ],
         'empty_title' => 'Hozircha diagrammalar yoʻq',
         'empty_text' => 'Sizda ruxsat bor boʻlimlarning diagrammalari shu yerda paydo boʻladi.',
     ],

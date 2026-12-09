@@ -31,9 +31,10 @@ final class NormListPage extends Page
 
     private const T = 'staff_kpi.admin.norms.';
 
+    // Like its sibling tabs: the section's name, so the trail reads the same on every tab.
     public function title(): string
     {
-        return self::T . 'title';
+        return 'staff_kpi.admin.nav';
     }
 
     public function permission(): string
@@ -67,7 +68,7 @@ final class NormListPage extends Page
                         . (
                             $unknown === [] ? '' : ' · ' . __(self::T . 'unknown', ['keys' => implode(', ', $unknown)])
                         ),
-                'reward' => $norm->reward === null ? '—' : number_format((float) $norm->reward, 2, ',', ' '),
+                'reward' => $norm->reward === null ? '—' : format_balance((float) $norm->reward),
                 'warn' => (string) __($norm->warnOnFail ? 'def.yes' : 'def.no'),
                 'state' => (string) __(self::T . ( $norm->isActive ? 'on' : 'off' )),
             ];
@@ -77,8 +78,10 @@ final class NormListPage extends Page
         return Schema::make([
             Component::make('page-header', 'staff-kpi-norms-header')
                 ->props([
-                    'title' => self::T . 'title',
+                    'title' => 'staff_kpi.admin.nav',
                     'description' => self::T . 'description',
+                    'icon' => 'sl.linear.chart-square',
+                    'docs' => 'users/staff-kpi',
                     'ai' => Generators::SCREEN,
                 ])
                 ->children([

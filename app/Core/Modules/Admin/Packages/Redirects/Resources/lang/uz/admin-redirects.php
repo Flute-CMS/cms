@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Yo‘naltirish muvaffaqiyatli saqlandi.',
+        'target_missing_confirm' => 'Bu manzilda hech narsa yo\'q, shuning uchun tashrif buyuruvchilar 404 xatosini oladi. Baribir saqlash uchun yana bir marta bosing.',
+        'target_draft_confirm' => 'Bu sahifa hali qoralama, shuning uchun mehmonlar 404 xatosini oladi. Baribir saqlash uchun yana bir marta bosing.',
         'update_success' => 'Yo‘naltirish muvaffaqiyatli yangilandi.',
         'delete_success' => 'Yo‘naltirish muvaffaqiyatli o‘chirildi.',
         'not_found' => 'Yo‘naltirish topilmadi.',
         'cache_cleared' => 'Yo‘naltirishlar keshi muvaffaqiyatli tozalandi.',
         'from_url_required' => '«Qayerdan» maydoni to‘ldirilishi shart.',
         'to_url_required' => '«Qayerga» maydoni to‘ldirilishi shart.',
+        'url_spaces' => 'Manzilda bo\'shliq bo\'lishi mumkin emas.',
         'same_urls' => '«Qayerdan» va «Qayerga» manzillari bir xil bo‘lishi mumkin emas.',
         'condition_incomplete' => 'Har bir shartga qiymat kiriting yoki keraksiz qatorlarni o‘chiring.',
         'condition_value_invalid' => '«:value» — «:type» uchun yaroqsiz qiymat.',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Yo‘naltirishlar zanjiri yana shu manzilga qaytadi.',
         'shadow' => 'Sahifani qoplaydi',
         'shadow_help' => 'Bu manzilda haqiqiy sahifa bor; oddiy tashrifda yo‘naltirish uni almashtiradi.',
+        'target_missing' => 'Mavjud bo\'lmagan sahifaga ishora qiladi',
+        'target_missing_help' => 'Yangi manzilda sahifa yo\'q, shuning uchun tashrif buyuruvchilar 404 xatosini oladi.',
+        'target_draft' => 'Qoralamaga ishora qiladi',
+        'target_draft_help' => 'Yangi manzildagi sahifa hali nashr etilmagan, shuning uchun mehmonlar 404 xatosini oladi. Uni nashr eting va redirect ishlay boshlaydi.',
     ],
     'empty' => [
         'title' => 'Hozircha yo‘naltirishlar yo‘q',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Bu yo‘naltirishni o‘chirmoqchimisiz? Bu amalni bekor qilib bo‘lmaydi.',
+        'delete_one' => ':from → :to redirectini o\'chirishni xohlaysizmi? Uni tiklash mumkin bo\'lmaydi.',
     ],
     'table' => [
         'rule' => 'Qoida',

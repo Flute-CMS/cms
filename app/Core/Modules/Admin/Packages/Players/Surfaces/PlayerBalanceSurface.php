@@ -56,7 +56,8 @@ final class PlayerBalanceSurface extends PlayerModalSurface
                     Input::make('amount', __('admin-players.modal.balance.amount', ['currency' => $currency]))
                         ->type('number')
                         ->required()
-                        ->placeholder('0.00'),
+                        ->prop('min', 0.01)
+                        ->placeholder(__('admin-players.modal.balance.amount_placeholder')),
                     Input::make('reason', __('admin-players.modal.reason'))
                         ->required()
                         ->placeholder(__('admin-players.modal.balance.reason_placeholder'))

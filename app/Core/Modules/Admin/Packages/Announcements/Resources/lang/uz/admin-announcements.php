@@ -7,6 +7,8 @@ return [
     'back' => 'E\'lonlar',
     'untitled' => 'Nomsiz',
     'buttons' => [
+        'publish' => 'Nashr etish',
+        'save_draft' => 'Qoralama saqlash',
         'add' => 'E\'lon yaratish',
         'edit' => 'Tahrirlash',
         'duplicate' => 'Nusxalash',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Kamida bitta sahifa qo\'shing.',
     ],
     'messages' => [
+        'created_live' => 'E\'lon nashr etildi, o\'yinchilar endi uni ko\'rishlari mumkin',
+        'created_draft' => 'Qoralama saqlandi, saytda ko\'rsatilmaydi',
         'saved' => 'E\'lon saqlandi',
         'created' => 'E\'lon yaratildi',
         'duplicated' => 'Nusxa qoralama sifatida yaratildi',

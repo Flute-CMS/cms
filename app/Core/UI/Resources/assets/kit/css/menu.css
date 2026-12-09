@@ -17,8 +17,8 @@
     max-width: min(max(48svw, 20rem), calc(100vw - 16px));
     overflow-x: hidden;
 }
-/* Hosted by an open modal dialog (menu.js): above the dialog's own backdrop and panel. */
-dialog > .dropdown__popover[data-portal] {
+/* Portaled (menu-popover.js): above sticky panels in <body>, and above a hosting dialog's own backdrop and panel. */
+.dropdown__popover[data-portal] {
     z-index: var(--z-popover, 10650);
 }
 .menu-item {

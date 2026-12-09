@@ -25,9 +25,9 @@
                         @endif
 
                         @auth
-                            <ul class="navbar__actions" aria-label="User actions">{!! $_shell['end'] !!}{!! $_shell['controls'] !!}</ul>
+                            <ul class="navbar__actions" aria-label="{{ __('def.user_actions') }}">{!! $_shell['end'] !!}{!! $_shell['controls'] !!}</ul>
                         @else
-                            <ul class="navbar__actions login" aria-label="Authentication actions">{!! $_shell['end'] !!}{!! $_shell['controls'] !!}</ul>
+                            <ul class="navbar__actions login" aria-label="{{ __('def.auth_actions') }}">{!! $_shell['end'] !!}{!! $_shell['controls'] !!}</ul>
                         @endauth
                     </div>
                 </div>

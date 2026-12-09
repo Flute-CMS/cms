@@ -26,7 +26,7 @@
         data-i18n-choose="{{ __('admin.fieldkit.choose_media') }}"
         data-i18n-replace="{{ __('admin.fieldkit.replace') }}"
     >
-        <input type="hidden" name="{{ $name }}" value="{{ $value }}" data-flute-media-value @if($required) required @endif>
+        <input type="hidden" name="{{ $name }}" value="{{ $value }}" data-flute-media-value @if($required) required data-msg-required="{{ __('admin.fieldkit.media_required') }}" @endif>
         <div class="flute-media__preview" data-flute-media-preview data-empty-icon>
             @if($value !== '')
                 <img src="{{ url($value) }}" alt="">

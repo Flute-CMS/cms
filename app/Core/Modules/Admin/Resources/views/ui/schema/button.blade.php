@@ -12,6 +12,8 @@
     $disabled = (bool) $component->getProp('disabled', false);
     // Plain navigation buttons: no ActionRegistry round-trip.
     $href     = $component->getProp('href');
+    // url() hands back an object: as a string it still is the link.
+    $href     = $href instanceof \Stringable ? (string) $href : $href;
     $target   = $component->getProp('target');
     // A download link must stay a real navigation: the shell boosts every plain
     // /admin link into a fragment swap unless the anchor carries `download`.
@@ -21,6 +23,9 @@
     $params   = (array) $component->getProp('params', []);
     $confirm  = $component->getProp('confirm');
     $surface  = $component->getProp('surface');
+    // A submit's own name/value posts after the form's fields, so it overrides a field of the same name.
+    $name     = $component->getProp('name');
+    $value    = $component->getProp('value');
     $classes  = 'flute-ui-button flute-ui-button--' . $variant . ( $size ? ' flute-ui-button--' . $size : '' );
 @endphp
 @if(is_string($href) && $href !== '' && !$disabled)
@@ -43,6 +48,7 @@
     type="{{ $type }}"
     class="{{ $classes }}"
     @if($id) data-flute-component="{{ $id }}" @endif
+    @if($name) name="{{ $name }}" value="{{ $value }}" @endif
     @if($action) data-flute-action="{{ $action }}" @endif
     @if($rowId !== null) data-row-id="{{ $rowId }}" @endif
     @if($params !== []) data-action-params='@json($params)' @endif

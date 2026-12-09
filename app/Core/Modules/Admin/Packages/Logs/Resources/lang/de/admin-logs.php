@@ -23,6 +23,8 @@ return [
         'no_logs' => 'Keine Protokolle gefunden',
         'no_logs_description' => 'Keine Protokolleinträge für die ausgewählten Filter gefunden',
         'main' => 'Haupt',
+        'recent' => 'Aktiv',
+        'recent_hint' => 'Innerhalb der letzten Stunde geschrieben',
         'entries' => 'Einträge',
         'entries_loaded' => 'Einträge geladen',
         'context_data' => 'Kontextdaten',

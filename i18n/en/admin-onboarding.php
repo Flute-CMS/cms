@@ -65,6 +65,7 @@ return [
         'hide' => 'Hide',
         'hide_confirm' => 'Hide "Get started" for every admin? Each step stays in its own section.',
         'hidden' => '"Get started" is hidden.',
+        'skip_label' => 'Skip ":step"',
         'learn_more' => 'Learn more',
         'done_title' => 'All set',
         'done_text' => 'Your community is ready for players. The guide is always at hand.',

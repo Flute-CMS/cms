@@ -193,11 +193,22 @@ $viz-tones: (
         inset: 0;
         display: grid;
         place-items: center;
-        padding: 0 16px;
+        padding: 0 max(16px, calc((100% - var(--fv-hole, 100%)) / 2));
         font-size: 13px;
         color: var(--fui-muted);
         text-align: center;
         pointer-events: none;
+    }
+
+    &__empty:has(.flute-viz__empty-link) {
+        place-content: center;
+        gap: 6px;
+    }
+
+    &__empty-link {
+        color: var(--ui-color-text);
+        font-weight: 500;
+        pointer-events: auto;
     }
 
     &__center {
@@ -613,9 +624,7 @@ $viz-tones: (
         font-size: 12px;
         color: var(--fui-muted);
         font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        text-wrap: pretty;
     }
 
     &__meter {
@@ -743,12 +752,33 @@ $viz-tones: (
 
     .flute-viz-dialog .flute-viz__plot { height: 240px; }
 
-    .flute-spark-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    // One scrolling row: stacked cards would fill the first screen before the list starts. A third card peeks in to say it scrolls,
+    // and the right edge fades so the cut reads as "more", not as a broken layout.
+    .flute-spark-strip {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(140px, 40%);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    }
 
     .flute-spark-strip > .flute-spark-strip__item {
         column-gap: 8px;
+        scroll-snap-align: start;
 
-        &:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .flute-spark-strip__label {
+            white-space: normal;
+            text-wrap: balance;
+        }
+
+        // The delta drops under the value instead of running into the sparkline.
+        .flute-spark-strip__row {
+            flex-wrap: wrap;
+            row-gap: 0;
+        }
 
         .flute-spark,
         .flute-spark-strip__meter { width: 44px; }

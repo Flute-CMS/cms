@@ -1,5 +1,6 @@
 <div class="auth-register-native" yoyo:ignore data-wire-surface="auth.register">
-    <x-wire.form surface="auth.register" action="register" class="auth-form">
+    {{-- novalidate: the server checks every field in one pass and paints all errors at once. --}}
+    <x-wire.form surface="auth.register" action="register" class="auth-form" novalidate>
         @if(isset($formEvent))
             {!! $formEvent->renderSlot('beforeFields') !!}
         @endif
@@ -28,7 +29,8 @@
         <x-forms.field>
             <x-forms.label for="register-password">@t('auth.password')</x-forms.label>
             <x-fields.input type="password" name="password" id="register-password" value="{{ $password ?? '' }}" toggle="true"
-                required autocomplete="new-password" placeholder="&nbsp;" data-field="password" />
+                required autocomplete="new-password" placeholder="&nbsp;" data-field="password"
+                :help="__('auth.password_hint', ['min' => config('auth.validation.password.min_length')])" />
         </x-forms.field>
 
         <x-forms.field>

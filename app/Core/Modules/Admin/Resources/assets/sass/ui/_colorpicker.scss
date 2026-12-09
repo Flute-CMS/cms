@@ -20,6 +20,11 @@
         font-size: calc(var(--ui-control-font) - 0.5px);
         font-variant-numeric: tabular-nums;
         letter-spacing: 0;
+
+        // The mono face has no Cyrillic: a translated placeholder would fall back to a serif.
+        &::placeholder {
+            font-family: var(--ui-font-sans);
+        }
     }
 
     .color-inline-swatch {

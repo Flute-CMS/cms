@@ -584,6 +584,16 @@
         opacity: 0.6;
     }
 
+    &[data-scope='interface'] &__name {
+        color: var(--ui-color-text-muted);
+        font-family: var(--ui-font-mono);
+        font-size: var(--ui-font-size-xs);
+    }
+
+    &[data-scope='interface'] &__src {
+        color: var(--ui-color-text);
+    }
+
     &__text {
         display: block;
         width: 100%;
@@ -821,10 +831,21 @@
             display: flex;
         }
 
-        &__pair summary,
-        &__filter a {
-            flex: 1;
+        &__pair summary {
+            flex: 1 0 auto;
             justify-content: center;
+        }
+
+        // Chips wrap: a scrolling row still reports its full width upward and pushes the page past the gutter.
+        &__filter {
+            flex-wrap: wrap;
+            height: auto;
+
+            a {
+                flex: 1 1 auto;
+                justify-content: center;
+                min-height: calc(var(--i18n-h) - 6px);
+            }
         }
 
         &__search {
@@ -836,8 +857,13 @@
         &__ai {
             justify-content: flex-end;
 
+            > span:not([data-i18n-status]) {
+                flex: 1;
+            }
+
             details,
-            summary {
+            summary,
+            .flute-ui-button {
                 width: 100%;
                 justify-content: center;
             }
@@ -1063,6 +1089,27 @@ html[data-reduced-motion='true'] {
     span {
         color: var(--ui-color-text-muted);
         font-size: var(--ui-font-size-sm);
+    }
+}
+
+// Stacked rows: the "…" menu goes to the card's top corner, next to the language name, not on a line of its own.
+@container shell-main (max-width: 640px) {
+    .flute-ui-page [data-flute-component='languages-table'] {
+        .flute-table__row > .flute-table__td[data-col='menu'] {
+            position: absolute;
+            top: .3rem;
+            right: .3rem;
+            padding: 0;
+            border-bottom: 0;
+        }
+
+        .flute-table__row > .flute-table__td[data-label]:first-child {
+            padding-inline-end: 2.75rem;
+        }
+
+        .flute-table__row > .flute-table__td:nth-last-child(2) {
+            border-bottom: 0;
+        }
     }
 }
 

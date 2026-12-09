@@ -140,7 +140,7 @@
     --studio-island-card-w: min(420px, 90vw);
     --studio-island-card-radius: 22px;
     --studio-island-card-max: 60vh;
-    --studio-island-list-max: min(336px, 40vh);
+    --studio-island-list-max: min(440px, 50vh);
     /* Alpha mask, not a visible gradient: rows fade out at the list's scroll edge. */
     --studio-island-list-fade: linear-gradient(to bottom, #000 calc(100% - var(--ui-space-8)), transparent);
     --studio-island-gap: 8px;

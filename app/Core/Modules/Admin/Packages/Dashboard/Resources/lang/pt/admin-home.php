@@ -84,6 +84,14 @@ return [
                 'title' => 'Nome e logótipo',
                 'desc' => 'Dê ao site o nome da sua comunidade e carregue um logótipo.',
             ],
+            'brand_logo' => [
+                'title' => 'Logótipo',
+                'desc' => 'O nome está definido. Carregue o seu próprio logótipo.',
+            ],
+            'brand_name' => [
+                'title' => 'Nome do site',
+                'desc' => 'O logótipo está definido. Adicione o nome da sua comunidade.',
+            ],
             'key' => [
                 'title' => 'Ligue a sua chave Flute',
                 'desc' => 'As atualizações, o marketplace e o Flute AI precisam da chave.',

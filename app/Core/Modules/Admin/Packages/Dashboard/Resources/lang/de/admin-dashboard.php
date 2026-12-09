@@ -180,6 +180,13 @@ return [
         'previous' => 'Vorheriger Zeitraum',
         'compare' => 'Mit dem vorherigen Zeitraum vergleichen',
         'export' => 'CSV herunterladen',
+        'csv' => [
+            'group' => 'Bereich',
+            'chart' => 'Diagramm',
+            'series' => 'Datenreihe',
+            'bucket' => 'Zeitraum',
+            'value' => 'Wert',
+        ],
         'empty_title' => 'Noch keine Diagramme',
         'empty_text' => 'Diagramme der Bereiche, auf die du Zugriff hast, erscheinen hier.',
     ],

@@ -42,23 +42,27 @@ final class MarketplaceListPage extends Page
 
     public function schema(PageContext $ctx): Schema
     {
+        $connected = PlatformCatalogSource::connected();
         $header = Component::make('page-header', 'marketplace-header')
             ->props([
                 'title' => 'admin-modules.extensions.title',
                 'description' => 'admin-modules.extensions.description',
                 'icon' => 'sl.linear.widget',
             ])
-            ->children([
-                Component::make('button', 'marketplace-refresh')->props([
-                    'label' => 'admin-marketplace.labels.refresh',
-                    'icon' => 'sl.linear.refresh',
-                    'variant' => 'secondary',
-                    'action' => 'refreshCatalog',
-                ]),
-            ]);
+            ->children(
+                $connected
+                    ? [
+                        Component::make('button', 'marketplace-refresh')->props([
+                            'label' => 'admin-marketplace.labels.refresh',
+                            'icon' => 'sl.linear.refresh',
+                            'variant' => 'secondary',
+                            'action' => 'refreshCatalog',
+                        ]),
+                    ] : [],
+            );
 
         // Not an error: the catalogue needs the site's Flute key first.
-        if (!PlatformCatalogSource::connected()) {
+        if (!$connected) {
             return Schema::make([
                 $header,
                 HubTabs::extensions(),

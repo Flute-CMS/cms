@@ -84,6 +84,14 @@ return [
                 'title' => 'Nom et logo',
                 'desc' => 'Donnez à votre site le nom de votre communauté et importez un logo.',
             ],
+            'brand_logo' => [
+                'title' => 'Logo',
+                'desc' => 'Le nom est défini. Téléversez votre propre logo.',
+            ],
+            'brand_name' => [
+                'title' => 'Nom du site',
+                'desc' => 'Le logo est en place. Ajoutez le nom de votre communauté.',
+            ],
             'key' => [
                 'title' => 'Connectez votre clé Flute',
                 'desc' => 'Les mises à jour, la marketplace et Flute AI nécessitent la clé.',

@@ -70,6 +70,7 @@ return [
         'docs' => '阅读文档',
         'requirements' => '系统要求',
         'needs_modules' => '所需模块',
+        'conditions' => '运行所需条件',
         'works_with' => '推荐搭配',
         'whats_new_since' => '新内容：v:from → v:to',
         'on_site' => '在你的站点上',

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Server\Handlers;
 
+use Flute\Admin\Packages\Server\Pages\ServerViewPage;
 use Flute\Admin\Packages\Server\Support\ServerAddDraft;
 use Flute\Admin\Packages\Server\Support\ServerAuditor;
 use Flute\Admin\Packages\Server\Support\ServerConnectionProbe;
@@ -30,17 +31,21 @@ final class UpdateServerAction
         }
 
         $input = $ctx->all();
+        $addressError = [];
         if (array_key_exists('address', $input)) {
             [$input['ip'], $input['port']] = ServerAddDraft::parseAddress(
                 (string) $input['address'],
                 ServerAddDraft::defaultPort((string) ( $input['mod'] ?? $server->mod )),
             );
             if (preg_match(ServerAddDraft::HOST, $input['ip']) !== 1) {
-                return ActionResult::make()->validationErrors(['address' => __('admin-server.add.address.invalid')]);
+                $addressError = ['address' => __('admin-server.add.address.invalid')];
             }
         }
 
-        $errors = ( new ServerSaver() )->save($server, $input);
+        $oldName = (string) $server->name;
+        // A bad address still goes through the saver's checks (it refuses to persist), so every field error shows at once.
+        $errors = ( new ServerSaver() )->save($server, $addressError === [] ? $input : ['ip' => ''] + $input);
+        $errors = $addressError + $errors;
 
         if ($errors !== []) {
             return ActionResult::make()->validationErrors(self::onAddress($errors));
@@ -54,7 +59,7 @@ final class UpdateServerAction
             || filter_var($input['rcon' . SettingsPersister::CLEAR_SUFFIX] ?? false, FILTER_VALIDATE_BOOLEAN);
         $rcon = $rconTouched ? app(ServerConnectionProbe::class)->checkRcon($server) : null;
 
-        return ActionResult::make()
+        $result = ActionResult::make()
             ->toast(...match ($rcon['status'] ?? null) {
                 'ok' => [__('admin-server.messages.rcon_ok'), 'success'],
                 'fail' => [__('admin-server.messages.rcon_down'), 'warning'],
@@ -64,9 +69,12 @@ final class UpdateServerAction
                 ServerFormBuilder::FORM_ID,
                 ServerFormBuilder::form($server, ServerEditSurface::updateUrl($server))->snapshot(),
             )
-            ->reload('server-view-header')
-            ->reload('server-view-facts')
             ->withDedicatedAudit();
+
+        // The top-bar trail is built with the page, so a new name needs the page itself.
+        return (string) $server->name !== $oldName
+            ? $result->location(ServerViewPage::settingsUrl($server))
+            : $result->reload('sv-hero')->reload('sv-facts');
     }
 
     /**

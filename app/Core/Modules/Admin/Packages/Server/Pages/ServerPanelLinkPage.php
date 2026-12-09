@@ -36,6 +36,17 @@ final class ServerPanelLinkPage extends Page
         return 'admin.servers';
     }
 
+    public function crumbParent(PageContext $ctx): ?array
+    {
+        $server = Server::findByPK((int) $ctx->input('server'));
+
+        return (
+            $server instanceof Server
+                ? ['label' => (string) $server->name, 'href' => ServerViewPage::tabUrl($server, 'plugins')]
+                : null
+        );
+    }
+
     public static function url(Server $server, ?int $panel = null): string
     {
         return (string) url(
@@ -71,6 +82,7 @@ final class ServerPanelLinkPage extends Page
                     'title' => 'admin-server.panels.link.page_title',
                     'exitUrl' => $tab,
                     'current' => $panel === null ? 'panel' : 'server',
+                    'wide' => true,
                     'steps' => [
                         [
                             'key' => 'panel',

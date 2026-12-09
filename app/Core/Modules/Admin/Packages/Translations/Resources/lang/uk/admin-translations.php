@@ -60,6 +60,8 @@ return [
         'overridden' => 'змінено вами',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI виконує переклад.',
+        'offer_link' => 'Налаштувати Flute AI',
         'button' => 'Перекласти через AI',
         'working' => 'Перекладаю… :done/:total',
         'one' => 'Перекласти',

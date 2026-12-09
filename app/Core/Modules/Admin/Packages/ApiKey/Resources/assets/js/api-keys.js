@@ -69,6 +69,15 @@
 
         var m = methodOf(root);
         var key = (keyEl && keyEl.value || '').trim();
+        var keyError = /** @type {HTMLElement|null} */ (root.querySelector('[data-pg-key-error]'));
+        if (keyEl && keyError) {
+            keyError.hidden = key !== '';
+            keyEl.setAttribute('aria-invalid', key === '' ? 'true' : 'false');
+            if (key === '') {
+                keyEl.focus();
+                return;
+            }
+        }
         /** @type {Record<string, string>} */
         var headers = { 'Accept': 'application/json' };
         if (key) { headers['Authorization'] = 'Bearer ' + key; }
@@ -118,6 +127,17 @@
 
         if (method) { method.addEventListener('change', function () { syncBody(root); }); }
 
+        var keyInput = root.querySelector('[data-pg-key]');
+        var keyError = root.querySelector('[data-pg-key-error]');
+        if (keyInput instanceof HTMLElement && keyError instanceof HTMLElement) {
+            var keyField = keyInput;
+            var errorEl = keyError;
+            keyField.addEventListener('input', function () {
+                errorEl.hidden = true;
+                keyField.removeAttribute('aria-invalid');
+            });
+        }
+
         if (preset) {
             var presetEl = preset;
             presetEl.addEventListener('change', function () {
@@ -155,15 +175,6 @@
         ctx.querySelectorAll('[data-api-playground]').forEach(init);
         if (ctx instanceof Element && ctx.matches('[data-api-playground]')) { init(ctx); }
     }
-
-    // One-time secret card: dismissing it is the only way to get it off screen
-    // (there is nothing to re-fetch — the plaintext is gone after this response).
-    document.addEventListener('click', function (e) {
-        var btn = e.target instanceof Element && e.target.closest('[data-ak-dismiss]');
-        if (!btn) { return; }
-        var card = btn.closest('.ak-reveal');
-        if (card) { card.remove(); }
-    });
 
     if (document.readyState !== 'loading') { initAll(document); }
     else { document.addEventListener('DOMContentLoaded', function () { initAll(document); }); }

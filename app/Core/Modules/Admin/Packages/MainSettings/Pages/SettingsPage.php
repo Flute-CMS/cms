@@ -25,6 +25,8 @@ use Flute\Admin\UI\Settings\SettingsFormBuilder;
 use Flute\Admin\UI\Settings\SettingsPersister;
 use Flute\Admin\UI\Settings\SettingsRegistry;
 use Flute\Admin\UI\Settings\SettingsSection;
+use Flute\Admin\UI\Shell\ProductShell;
+use Flute\Admin\UI\Shell\ShellCrumbs;
 
 class SettingsPage extends Page
 {
@@ -117,11 +119,30 @@ class SettingsPage extends Page
 
     protected function header(PageContext $ctx): Component
     {
-        return Component::make('page-header', 'settings-header')->props([
+        return Component::make('page-header', 'settings-header')->props(array_filter([
             'title' => 'admin-main-settings.labels.main_settings',
             'description' => 'admin-main-settings.labels.main_settings_description',
             'icon' => 'sl.linear.settings',
-        ]);
+            'back' => self::backTo($ctx),
+        ]));
+    }
+
+    /**
+     * The screen that sent the admin here with `?back=`, named as the sidebar names it.
+     *
+     * @return null|array{label: string, href: string}
+     */
+    private static function backTo(PageContext $ctx): ?array
+    {
+        $path = (string) $ctx->input('back', '');
+        if (preg_match('#\A/admin/[a-z0-9/_-]+\z#', $path) !== 1) {
+            return null;
+        }
+
+        $trail = ShellCrumbs::trail(ProductShell::navigationTree(static fn(): bool => true), $path, null, null);
+        $label = $trail === [] ? '' : (string) ( end($trail)['label'] ?? '' );
+
+        return $label === '' ? null : ['label' => $label, 'href' => (string) url($path)];
     }
 
     /**

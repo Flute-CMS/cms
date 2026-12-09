@@ -5,11 +5,13 @@ declare(strict_types = 1);
 namespace Flute\Admin\Packages\NotificationTemplates\Queries;
 
 use Cycle\Database\Injection\Parameter;
+use Flute\Admin\Packages\NotificationTemplates\Forms\NotificationTemplateForm;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\NotificationTemplate;
 use Flute\Core\Localization\LocaleText;
 use Flute\Core\Modules\Notifications\NotificationChannels;
 use Flute\Core\Modules\Notifications\Services\NotificationTemplateService;
+use Flute\Core\ModulesManager\ModuleInformation;
 use Flute\Core\ModulesManager\ModuleManager;
 
 /** Read model for the notification-templates list; returns plain row arrays for the table. */
@@ -86,26 +88,49 @@ final class NotificationTemplateListQuery
             return (string) __('admin-notifications.sources.core');
         }
 
-        // A template keeps its sender in lower case, words apart or not, sometimes without the first word (`example_thing` or `thing` for the module ExampleThing).
-        $needle = strtolower(str_replace('_', '', $module));
-        $close = [];
-        foreach (app(ModuleManager::class)->getModules() as $info) {
-            $own = strtolower($info->key);
-            if ($own === $needle) {
-                return $info->title();
-            }
-            if (str_ends_with($own, $needle)) {
-                $close[] = $info;
-            }
-        }
-        if (count($close) === 1) {
-            return $close[0]->title();
+        $info = self::sourceModule($module);
+        if ($info !== null) {
+            return $info->title();
         }
 
         $key = 'admin-notifications.sources.' . $module;
         $named = (string) __($key);
 
         return $named === $key ? ucfirst(str_replace('_', ' ', $module)) : $named;
+    }
+
+    /** The icon of the sender module's first menu entry; a bell for the site itself and a module without one. */
+    public static function sourceIcon(?string $module): string
+    {
+        foreach (self::sourceModule((string) $module)->menu ?? [] as $item) {
+            if (( $item['icon'] ?? null ) !== null) {
+                return $item['icon'];
+            }
+        }
+
+        return 'sl.linear.bell';
+    }
+
+    /** A template keeps its sender in lower case, words apart or not, sometimes without the first word (`example_thing` or `thing` for the module ExampleThing). */
+    private static function sourceModule(string $module): ?ModuleInformation
+    {
+        if ($module === '' || $module === 'core') {
+            return null;
+        }
+
+        $needle = strtolower(str_replace('_', '', $module));
+        $close = [];
+        foreach (app(ModuleManager::class)->getModules() as $info) {
+            $own = strtolower($info->key);
+            if ($own === $needle) {
+                return $info;
+            }
+            if (str_ends_with($own, $needle)) {
+                $close[] = $info;
+            }
+        }
+
+        return count($close) === 1 ? $close[0] : null;
     }
 
     public static function changedCount(): int
@@ -235,7 +260,7 @@ final class NotificationTemplateListQuery
             '_href' => $href,
             'url' => $href,
             'identity' => [
-                'title' => $template->title,
+                'title' => NotificationTemplateForm::name((string) $template->title),
                 'icon' => $template->icon,
             ],
             'key' => $template->key,

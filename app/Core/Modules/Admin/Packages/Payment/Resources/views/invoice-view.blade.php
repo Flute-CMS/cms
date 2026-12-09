@@ -9,9 +9,9 @@
     /** @var \Flute\Core\Database\Entities\PaymentGateway|null $gateway */
     /** @var bool $canUnblock */
     $fmt = default_date_format();
-    $money = fn (float $v, string $unit) => number_format($v, 2, '.', ' ') . ' ' . $unit;
+    $money = fn (float $v, string $unit) => format_amount($v) . ' ' . $unit;
     $ledgerPlaces = \Flute\Core\Modules\Payments\Services\ReversalLedger::places($invoice->currency?->code);
-    $ledgerMoney = fn (int $minor, ?int $places = null) => \Flute\Core\Modules\Payments\Services\ReversalLedger::shown($minor, $places ?? $ledgerPlaces) . ' ' . $currency;
+    $ledgerMoney = fn (int $minor, ?int $places = null) => format_amount($minor / 10 ** ($places ?? $ledgerPlaces), $places ?? $ledgerPlaces) . ' ' . $currency;
     $user = $invoice->user ?? null;
     $payer = $invoice->payer ?? null;
     $playerUrl = fn ($u) => url(route('admin.players.user', ['user' => $u->id]));

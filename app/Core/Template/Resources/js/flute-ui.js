@@ -199,10 +199,17 @@
         // form or an admin form, drop that field's error message + red state so it does not linger
         // while they type the fix. Delegated so it covers injected modals. The error is keyed by the
         // field's `data-field`, not the control's name: `roles[]`, `title[ru]` and kit controls post other names.
+        /** @type {WeakMap<EventTarget, string>} */
+        var editedValue = new WeakMap();
         /** @param {Event} e */
         function clearEdited(e) {
             var t = /** @type {HTMLInputElement | null} */ (e.target);
             if (!t || !t.name || !t.closest) return;
+            // Leaving a typed field fires `change` for text the `input` events already cleared for; clearing again
+            // would wipe an error a live check painted in between.
+            var typed = t instanceof HTMLTextAreaElement || (t instanceof HTMLInputElement && !/^(checkbox|radio|file|hidden)$/.test(t.type));
+            if (typed && e.type === 'change' && editedValue.get(t) === t.value) return;
+            if (typed) editedValue.set(t, t.value);
             if (!t.closest('[data-wire-surface], [data-flute-form]') && t.getAttribute('aria-invalid') !== 'true') return;
             var field = t.closest('[data-field]');
             clearFieldError((field && field.getAttribute('data-field')) || t.name, t.closest('form') || doc);

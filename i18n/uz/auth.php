@@ -58,6 +58,9 @@ return [
     'login_or_email' => 'Foydalanuvchi nomi yoki Email',
     'password' => 'Parol',
     'password_confirmation' => 'Parolni Tasdiqlash',
+    'password_hint' => 'Kamida :min belgi.',
+    'password_mismatch' => 'Parollar mos kelmadi.',
+    'login_rule' => 'Login faqat harflar, raqamlar, nuqtalar, tire va pastki chiziqlardan iborat bo\'lishi mumkin.',
     'name' => 'Ism',
     'email' => 'E-Mail',
     'user_login' => 'Foydalanuvchi nomi',
@@ -75,6 +78,7 @@ return [
     'name_placeholder' => 'Ismingizni kiriting',
     'remember_me' => 'Meni eslab qol',
     'forgot_password' => 'Parolni unutdingizmi?',
+    'forgot_password_contact' => 'Elektron pochta orqali parolni tiklash bu saytda o\'chirilgan. Sayt ma\'muriyati bilan bog\'laning — ular hisobingizni tiklashda yordam beradi.',
     'session_expired' => 'Sessiyangizning muddati tugagan. Iltimos, qaytadan kiring.',
     'logout_success' => 'Siz muvaffaqiyatli chiqib ketdingiz',
     'duplicate_email' => 'Bu email bilan hisob allaqachon mavjud',
@@ -129,6 +133,7 @@ return [
         'alert_dismiss' => 'Keyinroq',
     ],
     'too_many_requests' => 'Juda ko\'p so\'rov. Iltimos, keyinroq qayta urinib ko\'ring.',
+    'too_many_requests_wait' => 'Kirish urinishlari juda ko\'p. :when yana urinib ko\'ring.',
     'register_success' => 'Ro\'yxatdan o\'tish muvaffaqiyatli!',
     'login_to_access' => 'Bu sahifaga kirish uchun tizimga kiring.',
     'supplement' => [
@@ -156,6 +161,7 @@ return [
         'required_2fa' => 'Kod talab qilinadi.',
         'no_factor' => 'Bu amal parol yoki 2FA talab qiladi. Profilingizda parol o\'rnating yoki 2FA yoqing.',
         'too_many_attempts' => 'Juda ko\'p urinish. Keyinroq qayta urinib ko\'ring.',
+        'cancelled' => 'Bekor qilindi: bu amal tasdiqlashni talab qiladi.',
     ],
     'oauth' => [
         'consent' => [

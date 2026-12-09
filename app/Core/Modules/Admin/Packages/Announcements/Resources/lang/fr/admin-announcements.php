@@ -7,6 +7,8 @@ return [
     'back' => 'Annonces',
     'untitled' => 'Sans titre',
     'buttons' => [
+        'publish' => 'Publier',
+        'save_draft' => 'Enregistrer le brouillon',
         'add' => 'Créer une annonce',
         'edit' => 'Modifier',
         'duplicate' => 'Dupliquer',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Ajoutez au moins une page.',
     ],
     'messages' => [
+        'created_live' => 'Annonce publiée, les joueurs peuvent maintenant la voir',
+        'created_draft' => 'Brouillon enregistré, il n\'est pas visible sur le site',
         'saved' => 'Annonce enregistrée',
         'created' => 'Annonce créée',
         'duplicated' => 'Copie créée en tant que brouillon',

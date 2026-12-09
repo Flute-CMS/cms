@@ -143,6 +143,9 @@
                 @endphp
                 <p class="staff__empty-title">@t($empty . '.empty_title')</p>
                 <p class="staff__note">@t($empty . '.empty_text')</p>
+                @if (in_array($view, ['mine', 'activity'], true) && $sources !== [])
+                    <a class="button button--sm button--secondary" href="{{ $to(['view' => 'queue'], []) }}">@t('staff.claim.to_queue')</a>
+                @endif
             @endif
         </div>
     @else
@@ -171,8 +174,13 @@
                             $extra[] = $value;
                         }
                     }
+                    // A team row reads «author → staff member»: either name said again among the parts is dropped.
+                    $from = $author !== null && $row->author && $row->author !== $author['name'] ? $row->author . ' → ' . $author['name'] : ($author['name'] ?? null);
+                    if ($author !== null) {
+                        $said = array_values(array_diff($said, array_filter([$author['name'], $row->author])));
+                    }
                     $meta = $owner || $author
-                        ? implode(' · ', array_filter([$owner ? __($owner->label()) : $author['name'], ...$said, ...$extra]))
+                        ? implode(' · ', array_filter([$owner ? __($owner->label()) : $from, ...$said, ...$extra]))
                         : implode(' · ', array_filter([...($said !== [] ? $said : [$row->author ? __('staff.item.from', ['author' => $row->author]) : '']), ...$extra]));
                 @endphp
                 @include('flute::partials.staff.row', [

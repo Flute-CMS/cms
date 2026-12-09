@@ -37,8 +37,8 @@ class InvoiceSearchListener
 
         foreach ($invoices as $invoice) {
             $amount = $invoice->currency
-                ? number_format($invoice->originalAmount, 2, '.', ' ') . ' ' . $invoice->currency->code
-                : number_format($invoice->amount, 2, '.', ' ') . ' ' . (string) config('lk.currency_view', '');
+                ? format_amount($invoice->originalAmount) . ' ' . $invoice->currency->code
+                : format_amount($invoice->amount) . ' ' . (string) config('lk.currency_view', '');
 
             $event->add(
                 (new AdminSearchResult(

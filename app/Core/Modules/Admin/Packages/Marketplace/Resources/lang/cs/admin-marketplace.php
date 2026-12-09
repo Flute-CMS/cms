@@ -70,6 +70,7 @@ return [
         'docs' => 'Přečtěte si dokumentaci',
         'requirements' => 'Požadavky',
         'needs_modules' => 'Požadované moduly',
+        'conditions' => 'Co je potřeba ke spuštění',
         'works_with' => 'Dobře funguje s',
         'whats_new_since' => 'Co je nového: v:from → v:to',
         'on_site' => 'Na vašem webu',

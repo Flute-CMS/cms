@@ -22,7 +22,7 @@ Your consent, given when you register and use the site, and the performance of a
 
 ## 4. Cookies
 
-The site uses cookies. Necessary cookies keep you signed in, protect forms and remember your settings — the site does not work without them. Analytics and other cookies are set only after you consent in the cookie banner, where you can also withdraw consent.
+The site uses cookies. Necessary cookies keep you signed in, protect forms and remember your settings; the site does not work without them. Analytics and other cookies are set only after you consent in the cookie banner, where you can also withdraw consent.
 
 ## 5. Sharing
 

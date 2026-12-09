@@ -61,7 +61,7 @@
             @endforeach
             data-initial-value="{{ json_encode($initial) }}"
             @if($placeholder) placeholder="{{ $placeholder }}" @endif
-            @if($allowEmpty) data-allow-empty="true" @endif
+            data-allow-empty="{{ $allowEmpty ? 'true' : 'false' }}"
             @if($multiple) multiple @endif
             @if($required) required @endif
         >

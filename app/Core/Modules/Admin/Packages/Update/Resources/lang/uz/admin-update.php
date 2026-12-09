@@ -11,7 +11,6 @@ return [
     'check_again' => 'Qayta tekshirish',
     'checked_ago' => 'Tekshirildi: :ago',
     'never_checked' => 'Hali tekshirilmagan',
-
     'cms_update' => 'Yadro yangilanishi',
     'module_update' => 'Modul Yangilanishi',
     'theme_update' => 'Mavzu Yangilanishi',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => 'Faqat sinovdan oʻtgan relizlar.',
     'channel_early_hint' => 'Barqaror relizdan oldingi erta yigʻmalar, sinov saytlari uchun.',
+    'channel_early_confirm' => 'Early access\'ga o\'tishni xohlaysizmi? Sayt barqaror relizdan oldin buildlar taklif qiladi va ularda xatolar bo\'lishi mumkin. Ishlayotgan sayt uchun Stable versiyasi yaxshiroq.',
     'active_channel' => 'Yangilanish kanali',
     'update_started' => 'Yangilanish boshlandi',
     'update_in_progress' => 'Yangilanish allaqachon bajarilmoqda. Tugashini kuting.',
     'updates_blocked_badge' => 'Yangilanishlarni uzaytiring',
     'updates_blocked_hint' => 'Yangilanishlar muddati tugadi. Mahsulot ishlashda davom etadi, yangi versiyalar uchun muddatni uzaytirish kerak.',
-
     'hero_clear' => 'Sizda eng soʻnggi versiya',
     'update_action' => 'Yangilash',
     'update_to' => ':version versiyasiga yangilash',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'Yangilanmoqda…',
     'whats_new' => ':version versiyasida nima yangi',
     'no_changelog' => 'Bu reliz uchun oʻzgarishlar roʻyxati eʻlon qilinmagan.',
-
     'kind' => [
         'module' => 'Modul',
         'theme' => 'Mavzu',
     ],
-
     'hero' => [
         'available' => 'Yadro yangilanishi mavjud',
         'released' => 'Chiqarilgan sana: :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'Fayllar almashtirilib, maʻlumotlar bazasi yangilanayotganda sayt texnik xizmat rejimida boʻladi.',
         'note_stay' => 'Yangilanish tugaguncha bu sahifani yopmang.',
     ],
-
     'core' => [
         'checks' => 'Serverni tekshirish',
         'docker' => 'Serverda bajaring:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Bekor qilish uchun kech: sayt fayllari almashtirilmoqda. Yangilanish tugashini kuting.',
         'restore_gone' => ':version versiyasini tiklab boʻlmaydi: uning fayllari allaqachon oʻchirilgan.',
     ],
-
     'download' => [
         'start' => 'Flute :version ni yuklab olish',
         'progress' => ':total MB dan :done MB yuklandi',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'paketni diskka yozib bo‘lmadi yoki aloqa uzildi.',
         'bad_package' => 'paket imzo tekshiruvidan o‘tmadi, uni qayta yuklab oling.',
     ],
-
     'preflight' => [
         'dir_not_writable' => ':path uchun yozish huquqi yoʻq.',
         'parent_not_writable' => ':path papkasiga yozish huquqi yoʻq.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'Yangilanish paketi shikastlangan yoki uni oʻqib boʻlmaydi.',
         'preflight_failed' => 'Yangilanishdan oldin serverni tekshirib boʻlmadi. Tafsilotlar xatolar jurnalida.',
     ],
-
     'runner' => [
         'title_update' => 'Flute :version oʻrnatilmoqda',
         'title_restore' => 'Flute :version tiklanmoqda',
@@ -151,19 +144,16 @@ return [
             'finish' => 'Yakunlanmoqda',
         ],
     ],
-
     'checking' => [
         'title' => 'Yangilanishlar tekshirilmoqda…',
         'text' => 'Flute yangilanish serveriga soʻrov yuborilmoqda',
     ],
-
     'error' => [
         'title' => 'Yangilanishlarni tekshirib boʻlmadi',
         'cause' => 'Flute yangilanish serveri javob bermadi: :error',
         'safe' => 'Saytingiz va uning maʻlumotlariga tegilmadi. Bu faqat tekshiruv edi.',
         'retry' => 'Qayta urinish',
     ],
-
     'nokey' => [
         'title' => 'Yangilanishlar uchun Flute kaliti kerak',
         'text' => 'Kalit bu saytni Flute platformasiga bogʻlaydi. Usiz Flute yangi relizlar haqida bilmaydi va sayt :version versiyasida qoladi.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Zaxira nusxa, jonli qadamlar va tarix bilan bir bosishda oʻrnatish',
         'unlock_market' => 'Kengaytmalarni marketpleysdan sotib olish va oʻrnatish',
     ],
-
     'facts' => [
         'title' => 'Versiya',
         'checked' => 'Oxirgi tekshiruv',
     ],
-
     'rollback' => [
         'title' => 'Oldingi versiyaga qaytish',
         'how' => 'Har bir yangilanishdan oldin zaxira nusxa yaratiladi. Oldingi versiyani “Zaxira nusxalari” boʻlimida qaytarish mumkin.',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Flute :version tiklansinmi? Sayt qisqa vaqtga texnik xizmat rejimiga oʻtadi.',
         'restore_hint' => 'Yangilanishdan keyin oldingi versiyalar fayllari saqlanadi. Maʻlumotlar bazasi orqaga qaytarilmaydi.',
     ],
-
     'history' => [
         'title' => 'Yangilanishlar tarixi',
         'all' => 'Toʻliq jurnal',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Tiklandi',
         'restore_failed' => 'Tiklab boʻlmadi',
     ],
-
     'notes' => [
         'back' => 'Yangilanishlar',
         'open' => 'Nima yangi',

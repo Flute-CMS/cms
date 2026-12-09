@@ -11,7 +11,7 @@
 @if($status === 'never')
     <span class="text-muted">—</span>
 @else
-    <span class="flute-badge flute-badge--{{ $tone }}" @if(!empty($row['error'])) data-tooltip="{{ $row['error'] }}" @endif>
+    <span class="flute-badge flute-badge--{{ $tone }}" @if(!empty($row['retry']) || !empty($row['error'])) data-tooltip="{{ $row['retry'] ?: $row['error'] }}" @endif>
         <x-icon :path="$icon" />
         {{ __('admin-diagnostics.scheduler.status.' . $status) }}
     </span>

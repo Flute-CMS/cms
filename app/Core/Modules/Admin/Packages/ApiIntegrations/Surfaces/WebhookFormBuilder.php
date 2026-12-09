@@ -33,8 +33,9 @@ final class WebhookFormBuilder
             ->value($format);
 
         $urlField = Input::make('url', __('admin-api-integrations.webhooks.fields.url.label'))
-            ->type('url')
+            // Not type=url: the browser's own bubble speaks the browser's language and lets http:// through; urlError() words it.
             ->placeholder('https://')
+            ->pattern('https://\\S+', __('admin-api-integrations.webhooks.messages.url_https'))
             ->required();
 
         // The address means different things per format, so its hint follows the choice.
@@ -44,13 +45,20 @@ final class WebhookFormBuilder
                 ->props(['field' => 'format', 'value' => $option])
                 ->child(Component::make('raw', self::FORM_ID . '-hint-' . $option . '-text')->props([
                     'html' => view('admin-api-integrations::hint', [
-                        'text' => __('admin-api-integrations.webhooks.fields.url.help_' . $option),
+                        'text' => __(
+                            'admin-api-integrations.webhooks.fields.url.help_'
+                            . $option
+                            . ( $isEdit && $option === WebhookService::JSON ? '_edit' : '' ),
+                        ),
                     ])->render(),
                 ]));
         }
 
+        $events = WebhookOptions::eventChoices();
         $eventsField = Select::make('events', __('admin-api-integrations.webhooks.fields.events.label'))
-            ->options(WebhookOptions::eventOptions())
+            ->options($events['options'])
+            ->optionsMeta($events['meta'])
+            ->groups($events['groups'])
             ->help(__('admin-api-integrations.webhooks.fields.events.help'))
             ->searchable('auto')
             ->multiple()
@@ -77,6 +85,7 @@ final class WebhookFormBuilder
 
         $form = Form::make(self::FORM_ID)
             ->action($action)
+            ->prop('creating', !$isEdit)
             ->method('post')
             ->fields([$formatField, $urlField, ...$urlHints, $eventsField, $activeField, $submitButton])
             ->rules([

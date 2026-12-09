@@ -43,6 +43,17 @@
     &[data-pending="true"] {
       pointer-events: none;
     }
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        translate: -50% -50%;
+      }
+    }
     & svg {
       pointer-events: none;
       width: calc(var(--spacing) * 4);

@@ -70,6 +70,7 @@
 
 @if (user()->isLoggedIn() && config('app.profile_enabled', true))
     <x-modal id="user-settings-modal" size="settings" class="user-settings-modal"
+        aria-label="{{ __('profile.edit.settings.title') }}"
         loadUrl="{{ url('profile/settings') }}" :inline="true">
         <x-slot:skeleton>
             <div class="modal-skeleton modal-skeleton--settings" aria-hidden="true">
@@ -109,7 +110,8 @@
     </x-modal>
 
     {{-- Profile editor: opened from the Cosmetics tab and the profile card; body lazy-loads. --}}
-    <x-modal id="profile-editor-modal" class="profile-editor-modal" loadUrl="{{ url('profile/editor') }}" :inline="true">
+    <x-modal id="profile-editor-modal" class="profile-editor-modal"
+        aria-label="{{ __('profile.edit.shell.editor_title') }}" loadUrl="{{ url('profile/editor') }}" :inline="true">
         <x-slot:skeleton>
             @include('flute::partials.profile-editor.skeleton')
         </x-slot:skeleton>

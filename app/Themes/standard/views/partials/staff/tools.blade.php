@@ -28,6 +28,7 @@
         $view === 'mine' => __('staff.claim.view'),
         $team !== null => __('staff.team.view'),
         $list !== null => __($list->label()),
+        $activity !== null && count($activities) > 1 => __($activity->label()),
         default => __('staff.views.activity'),
     };
     $home = $team ?? $source ?? $list;

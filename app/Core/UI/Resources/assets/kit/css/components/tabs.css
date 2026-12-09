@@ -56,6 +56,9 @@
         box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
         outline-style: none;
       }
+      @media (pointer: coarse) {
+        &::after { content: ""; position: absolute; inset: calc(var(--spacing) * -3); }
+      }
     }
     &:has([data-orientation="horizontal"]) {
       > .tabs__list-container__scroll-prev {

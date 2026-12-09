@@ -74,6 +74,8 @@ return [
         'select_theme' => '选择主题',
     ],
     'confirmations' => [
+        'delete_named' => '确定要删除 :date 创建的备份“:name”吗？',
+        'restore_named' => '确定要恢复 :date 创建的备份“:name”中的文件吗？当前文件将被覆盖。',
         'backup_all_modules' => '确定要备份所有模块吗？',
         'backup_all_themes' => '确定要备份所有主题吗？',
         'backup_cms' => '确定要备份 CMS 核心吗？',

@@ -75,6 +75,10 @@ final class ChartPeriod
         if ($b < $a) {
             [$a, $b] = [$b, $a];
         }
+        // Days still to come would draw as zeros, which reads as a drop in traffic.
+        $today = new DateTimeImmutable('today', $tz);
+        $a = min($a, $today);
+        $b = min($b, $today);
         $days = (int) $a->diff($b)->days + 1;
         if ($days > self::MAX_DAYS) {
             return null;
@@ -210,6 +214,22 @@ final class ChartPeriod
         $span = $this->to->getTimestamp() - $this->from->getTimestamp();
 
         return new self($this->key, ElapsedTime::shift($this->from, -$span), $this->from, $this->bucket);
+    }
+
+    /** The first $buckets buckets of this window. */
+    public function first(int $buckets): self
+    {
+        $starts = $this->starts();
+        $end = $starts[$buckets] ?? null;
+
+        return $end === null
+            ? $this
+            : new self(
+                $this->key,
+                $this->from,
+                ( new DateTimeImmutable('@' . $end) )->setTimezone(self::tz()),
+                $this->bucket,
+            );
     }
 
     /** @return array{period: string, from: string, to: string} */

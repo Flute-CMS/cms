@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => '文本',
+            'toggle' => '立即添加文本',
             'help' => '可以留空：页面将在 Studio 中打开，您可以在那里用区块构建它。',
         ],
         'in_menu' => [
@@ -24,9 +25,9 @@ return [
         ],
         'route' => [
             'label' => '页面地址',
-            'placeholder' => '/rules',
-            'help' => '网站名称之后的地址部分：字母、数字和连字符，例如 /rules',
-            'help_new' => '网站名称之后的地址部分，例如 /rules。留空则根据标题生成',
+            'placeholder' => '/about',
+            'help' => '网站名称之后的地址部分：字母、数字和连字符，例如 /about',
+            'help_new' => '网站名称之后的地址部分，例如 /about。留空则根据标题生成',
         ],
         'title' => [
             'label' => '标题',
@@ -68,6 +69,8 @@ return [
         'draft' => '草稿',
         'members' => '仅限成员',
         'guests' => '仅限访客',
+        'section' => '仅标题',
+        'section_hint' => '该地址对应一个内置栏目。此记录仅用于修改标签页标题和搜索描述。',
     ],
     'permissions' => [
         'help' => '只有拥有以下任一权限的用户才能看到此页面。如果为空，则没有额外限制。',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => '在站点中打开',
         'add_to_menu' => '添加到菜单',
         'add_page' => '添加页面',
         'create' => '添加页面',
+        'edit' => '编辑',
         'settings' => '设置',
         'open' => '打开',
         'design' => '设计',
@@ -88,6 +93,7 @@ return [
         'delete' => '删除',
     ],
     'messages' => [
+        'route_routed' => ':route 已是一个栏目。再次按下可仅修改其标题和描述。',
         'route_changed' => '页面地址已更改。请添加重定向，以便旧链接指向新地址。',
         'page_not_found' => '未找到页面。',
         'block_not_found' => '未找到区块。',
@@ -98,13 +104,13 @@ return [
         'page_published' => '页面已发布。',
         'settings_created' => '记录已创建。请填写描述和访问权限。',
         'no_studio_access' => '您无权在 Studio 中更改网站。请向所有者申请权限。',
-        'route_one_word' => '新页面的地址是一个拉丁字母单词，例如 /rules。',
+        'route_one_word' => '新页面的地址是一个拉丁字母单词，例如 /about。',
         'content_refused' => '文本无法保存。请移除粘贴的代码后重试。',
         'delete_refused' => '页面无法删除。请刷新列表后重试。',
         'route_exists' => '该地址的页面已存在。',
         'route_reserved' => '该地址已被管理面板、API 或内置页面占用。请换一个。',
-        'route_required' => '请输入拉丁字母的页面地址，例如 /rules。',
-        'invalid_route' => '地址只能包含拉丁字母、数字、连字符和“/”，例如 /rules。',
+        'route_required' => '请输入拉丁字母的页面地址，例如 /about。',
+        'invalid_route' => '地址只能包含拉丁字母、数字、连字符和“/”，例如 /about。',
     ],
     'more' => [
         'seo' => '搜索引擎（SEO）',

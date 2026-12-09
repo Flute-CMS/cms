@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderace',
+    'links_label' => 'Odkazy',
+    'back_to_admin' => 'Zpět do administrace',
+    'help' => 'Nápověda',
     'urgent' => 'Naléhavé',
     'more' => 'Více',
     'waiting' => 'Čeká na rozhodnutí: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d d',
         'hours' => ':h h',
+        'now' => 'právě teď',
     ],
     'tools' => [
         'any' => 'Vše',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Zobrazit i záznamy, na kterých pracují kolegové',
         'empty_title' => 'Ve vaší práci nic není',
         'empty_text' => 'Otevřete záznam ve frontě a stiskněte „Převzít“ a kolegové uvidí, že na něm už někdo pracuje.',
+        'to_queue' => 'Otevřít frontu',
     ],
     'team' => [
         'view' => 'Celý tým',

@@ -11,7 +11,6 @@ return [
     'check_again' => 'Volver a comprobar',
     'checked_ago' => 'Comprobado :ago',
     'never_checked' => 'Aún sin comprobar',
-
     'cms_update' => 'Actualización del núcleo',
     'module_update' => 'Actualización de módulo',
     'theme_update' => 'Actualización de tema',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => 'Solo versiones probadas.',
     'channel_early_hint' => 'Compilaciones tempranas antes de la versión estable, para sitios de prueba.',
+    'channel_early_confirm' => '¿Cambiar a acceso anticipado? El sitio ofrecerá compilaciones antes del lanzamiento estable, y pueden tener errores. Un sitio en producción funciona mejor con la versión Estable.',
     'active_channel' => 'Canal de actualizaciones',
     'update_started' => 'Actualización iniciada',
     'update_in_progress' => 'Ya hay una actualización en curso. Espera a que termine.',
     'updates_blocked_badge' => 'Renovar actualizaciones',
     'updates_blocked_hint' => 'Tu periodo de actualizaciones ha terminado. El producto sigue funcionando, pero las nuevas versiones requieren una renovación.',
-
     'hero_clear' => 'Tienes la última versión',
     'update_action' => 'Actualizar',
     'update_to' => 'Actualizar a :version',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'Actualizando…',
     'whats_new' => 'Novedades de :version',
     'no_changelog' => 'No se publicó una lista de cambios para esta versión.',
-
     'kind' => [
         'module' => 'Módulo',
         'theme' => 'Tema',
     ],
-
     'hero' => [
         'available' => 'Actualización del núcleo disponible',
         'released' => 'Publicada el :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'El sitio está en mantenimiento mientras cambian los archivos y se actualiza la base de datos.',
         'note_stay' => 'Mantén esta página abierta hasta que termine la actualización.',
     ],
-
     'core' => [
         'checks' => 'Comprobación del servidor',
         'docker' => 'Ejecuta en el servidor:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Ya es tarde para cancelar: se están reemplazando los archivos del sitio. Espera a que termine la actualización.',
         'restore_gone' => 'No se puede restaurar la versión :version: sus archivos ya se eliminaron.',
     ],
-
     'download' => [
         'start' => 'Descargar Flute :version',
         'progress' => 'Descargados :done de :total MB',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'no se pudo escribir el paquete en el disco o se cortó la conexión.',
         'bad_package' => 'el paquete no superó la comprobación de la firma, descárguelo de nuevo.',
     ],
-
     'preflight' => [
         'dir_not_writable' => 'Sin permiso de escritura en :path.',
         'parent_not_writable' => 'Sin permiso de escritura en la carpeta :path.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'El paquete de actualización está dañado o no se puede leer.',
         'preflight_failed' => 'No se pudo comprobar el servidor antes de la actualización. Los detalles están en el registro de errores.',
     ],
-
     'runner' => [
         'title_update' => 'Instalando Flute :version',
         'title_restore' => 'Restaurando Flute :version',
@@ -151,19 +144,16 @@ return [
             'finish' => 'Finalizando',
         ],
     ],
-
     'checking' => [
         'title' => 'Buscando actualizaciones…',
         'text' => 'Consultando el servidor de actualizaciones de Flute',
     ],
-
     'error' => [
         'title' => 'No se pudieron comprobar las actualizaciones',
         'cause' => 'El servidor de actualizaciones de Flute no respondió: :error',
         'safe' => 'Tu sitio y sus datos están intactos. Solo era una comprobación.',
         'retry' => 'Reintentar',
     ],
-
     'nokey' => [
         'title' => 'Las actualizaciones necesitan una clave de Flute',
         'text' => 'La clave vincula este sitio con la plataforma Flute. Sin ella, Flute no se entera de las nuevas versiones y el sitio se queda en :version.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Instalación en un clic con copia de seguridad, pasos en vivo e historial',
         'unlock_market' => 'Compra e instalación de extensiones desde el marketplace',
     ],
-
     'facts' => [
         'title' => 'Versión',
         'checked' => 'Última comprobación',
     ],
-
     'rollback' => [
         'title' => 'Volver a la versión anterior',
         'how' => 'Antes de cada actualización se crea una copia de seguridad. Puedes recuperar la versión anterior en «Copias de seguridad».',
@@ -188,7 +176,6 @@ return [
         'confirm' => '¿Restaurar Flute :version? El sitio entrará en mantenimiento durante un momento.',
         'restore_hint' => 'Los archivos de versiones anteriores se conservan tras una actualización. La base de datos no se revierte.',
     ],
-
     'history' => [
         'title' => 'Historial de actualizaciones',
         'all' => 'Registro completo',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Restaurado',
         'restore_failed' => 'No se pudo restaurar',
     ],
-
     'notes' => [
         'back' => 'Actualizaciones',
         'open' => 'Novedades',

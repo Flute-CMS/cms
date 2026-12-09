@@ -17,6 +17,7 @@ return [
         'url' => 'Link',
     ],
     'welcome' => [
+        'label' => 'Boas-vindas após o cadastro',
         'title' => 'Bem-vindo, {name}!',
         'content' => 'Obrigado por se registrar. Ficamos felizes em ver você!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Seu saldo foi recarregado em {amount}. Saldo atual: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Reembolso de fatura',
         'title' => 'Reembolso da fatura {transaction_id}',
         'content' => 'O pagamento {transaction_id} foi reembolsado ({amount}). O valor creditado foi retirado do seu saldo.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Seu endereço de e-mail foi verificado com sucesso. Todos os recursos estão agora disponíveis.',
     ],
     'grant_expiring' => [
+        'label' => 'Uma compra está prestes a expirar',
         'title' => 'Expira em breve: {item}',
         'content' => '«{item}» está ativo até {date}. Renove para manter o acesso.',
     ],
     'grant_expired' => [
+        'label' => 'Uma compra expirou',
         'title' => 'Expirado: {item}',
         'content' => '«{item}» expirou em {date} e foi removido da sua conta.',
     ],

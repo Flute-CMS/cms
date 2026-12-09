@@ -30,7 +30,7 @@ final class CommunitySection extends SectionProvider
                 ->label(self::L . 'reports_enabled')
                 ->help(self::H . 'reports_enabled')
                 ->default(true),
-            $this->number('moderation.rate_per_minute', 'content_rate', 'content_filter', 10),
+            $this->number('moderation.rate_per_minute', 'content_rate', 'content_filter', 10, 0),
             $this->words('moderation.filter_block', 'filter_block'),
             $this->words('moderation.filter_mask', 'filter_mask'),
             $this->words('moderation.filter_review', 'filter_review'),
@@ -41,7 +41,7 @@ final class CommunitySection extends SectionProvider
                 48 => 'd2',
                 72 => 'd3',
             ]),
-            $this->number('moderation.report_urgent_reporters', 'report_urgent_reporters', 'staff_desk', 3),
+            $this->number('moderation.report_urgent_reporters', 'report_urgent_reporters', 'staff_desk', 3, 2),
             $this->choice('moderation.claim_ttl_minutes', 'claim_ttl_minutes', 'staff_desk', 30, 'minutes', [
                 10 => 'm10',
                 15 => 'm15',
@@ -65,12 +65,14 @@ final class CommunitySection extends SectionProvider
         string $name,
         string $group,
         int $default,
+        int $min,
     ): \Flute\Admin\UI\Settings\SettingDefinition {
         return $this
             ->defG($key)
             ->input($name)
             ->group(self::G . $group)
             ->control('number')
+            ->props(['min' => $min, 'step' => 1])
             ->label(self::L . $name)
             ->help(self::H . $name)
             ->default((string) $default);

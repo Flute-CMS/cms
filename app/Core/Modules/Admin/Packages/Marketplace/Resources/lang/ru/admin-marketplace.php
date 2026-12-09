@@ -70,6 +70,7 @@ return [
         'docs' => 'Подробнее в документации',
         'requirements' => 'Что нужно',
         'needs_modules' => 'Нужны модули',
+        'conditions' => 'Что нужно для работы',
         'works_with' => 'Хорошо работает вместе с',
         'whats_new_since' => 'Что нового: v:from → v:to',
         'on_site' => 'На сайте',

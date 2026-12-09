@@ -140,7 +140,7 @@ final class StickerPacksPage extends Page
             ])
             ->children([
                 Component::make('button', 'sticker-packs-empty-create')->props([
-                    'label' => self::T . 'empty.create',
+                    'label' => self::T . 'pack.create',
                     'variant' => 'primary',
                     'surface' => StickerPackSurface::ID,
                 ]),

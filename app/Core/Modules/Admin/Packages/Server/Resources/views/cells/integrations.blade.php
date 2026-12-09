@@ -1,7 +1,6 @@
 @php
     /** @var array<string, mixed> $row */
     $tone = ['ok' => 'success', 'warn' => 'warning', 'fail' => 'danger'];
-    $icons = ['link' => 'sl.linear.plug-circle', 'db' => 'sl.linear.database', 'panel' => 'sl.linear.server-square'];
     $health = array_filter((array) ($value ?? []));
 @endphp
 @if($health === [])
@@ -10,11 +9,13 @@
     <span class="flute-sv-badges">
         @foreach($health as $kind => $status)
             @php
-                $label = __('admin-server.integrations.badge.' . $kind) . ' · ' . __('admin-server.integrations.badge.' . $status);
+                $label = $kind === 'link' && $status === 'warn'
+                    ? __('admin-server.integrations.badge.link_waiting')
+                    : __('admin-server.integrations.badge.' . $kind) . ' · ' . __('admin-server.integrations.badge.' . $status);
             @endphp
-            <span class="flute-sv-badge" data-tooltip="{{ $label }}" aria-label="{{ $label }}" role="img">
-                <x-icon :path="$icons[$kind]" />
+            <span class="flute-sv-badge flute-sv-badge--{{ $tone[$status] ?? 'muted' }}" data-tooltip="{{ $label }}" aria-label="{{ $label }}" role="img">
                 <span class="flute-dot flute-dot--{{ $tone[$status] ?? 'muted' }}"></span>
+                <span aria-hidden="true">{{ __('admin-server.integrations.badge.short.' . $kind) }}</span>
             </span>
         @endforeach
     </span>

@@ -25,6 +25,10 @@ return [
             'regenerate' => '¿Reemplazar el secreto de esta aplicación? El anterior deja de funcionar de inmediato.',
             'delete' => '¿Eliminar esta aplicación? Los jugadores ya no podrán iniciar sesión a través de ella.',
         ],
+        'reveal' => [
+            'title' => 'Copia el secreto de la app ahora',
+            'text' => 'El secreto de ":name" (ID :client_id) se muestra solo una vez. Si lo pierdes, solo podrás emitir uno nuevo.',
+        ],
         'stats' => [
             'total' => 'Aplicaciones',
             'confidential' => 'Apps de servidor',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Añade una dirección y elige qué eventos notificarle.',
         'buttons' => [
             'add' => 'Añadir webhook',
+            'test' => 'Enviar una prueba',
             'pause' => 'Pausar',
             'resume' => 'Reanudar',
+            'rotate' => 'Reemplazar clave de firma',
         ],
         'alerts' => [
             'stopped' => 'Un webhook se detuvo tras varios fallos',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => '¿Eliminar este webhook? Dejará de recibir eventos de inmediato.',
+            'rotate' => '¿Reemplazar la clave de firma? La anterior deja de funcionar de inmediato, así que actualiza tu servicio.',
+        ],
+        'reveal' => [
+            'title' => 'Copia la clave de firma ahora',
+            'text' => 'La clave de :url se muestra solo una vez. Tu servicio la usa para comprobar que una petición provino de este sitio.',
         ],
         'stats' => [
             'total' => 'Direcciones',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Activo',
             'paused' => 'En pausa',
+            'failing' => 'Con fallos',
+            'failing_hint' => 'Entregas fallidas seguidas: :count. Una entrega con éxito reinicia el contador.',
+        ],
+        'groups' => [
+            'everything' => 'Feed completo',
+            'players' => 'Jugadores',
+            'payments' => 'Pagos y compras',
+            'moderation' => 'Moderación y comentarios',
+        ],
+        'failures_count' => ':count fallo|:count fallos',
+        'http' => [
+            'no_response' => 'sin respuesta',
+            '2xx' => 'aceptada',
+            '3xx' => 'redirección, los webhooks no la siguen',
+            '4xx' => 'la dirección rechazó la petición',
+            '5xx' => 'error en el lado receptor',
+            401 => 'se requiere autorización',
+            403 => 'acceso denegado',
+            404 => 'dirección no encontrada, revisa la URL',
+            405 => 'la dirección rechaza estas peticiones, revisa la URL',
+            410 => 'dirección eliminada',
+            413 => 'mensaje demasiado grande',
+            429 => 'demasiadas peticiones',
+        ],
+        'http_short' => [
+            'ok' => 'Aceptada',
+            'redirect' => 'Redirección',
+            'rejected' => 'Rechazada',
+            'server_error' => 'Error del servidor',
+            'no_response' => 'Sin respuesta',
         ],
         'events' => [
             'all' => 'Todos los eventos, incluidos los futuros',
+            'webhook_test' => 'Prueba de webhook',
             'user_registered' => 'Se registró un nuevo jugador',
             'user_updated' => 'Un jugador cambió su perfil',
             'payment_completed' => 'Se completó un pago',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Dirección',
                 'help_json' => 'Una dirección https:// de tu servicio. El sitio envía allí los detalles del evento como JSON. Al guardar recibirás una clave secreta una sola vez: tu servicio la usa para comprobar que un mensaje proviene realmente de este sitio.',
+                'help_json_edit' => 'Los eventos llegan aquí como JSON. La clave de firma se mostró al crear el webhook; emite una nueva desde el menú de la fila con «Reemplazar clave de firma».',
                 'help_discord' => 'Cópiala en Discord: ajustes del canal → Integraciones → Webhooks. El sitio publicará un mensaje listo en ese canal.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Activo',
                 'help' => 'Desactívalo para dejar de notificar un tiempo sin eliminar el webhook.',
             ],
+            'state' => [
+                'label' => 'Estado',
+            ],
             'failures' => [
                 'label' => 'Fallos',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'La dirección debe ser accesible desde internet. Las direcciones locales o inexistentes no funcionarán.',
+            'url_https' => 'Introduce una dirección completa que empiece por https://',
             'discord_url' => 'Una dirección de webhook de Discord tiene el formato https://discord.com/api/webhooks/… Cópiala desde los ajustes del canal: Integraciones → Webhooks.',
             'created_unsigned' => 'Webhook añadido.',
             'events_required' => 'Selecciona al menos un evento.',
             'created' => 'Webhook añadido. Copia ahora la clave secreta, solo se muestra una vez.',
             'updated' => 'Webhook actualizado.',
+            'secret_rotated' => 'Clave de firma reemplazada. Cópiala ahora, se muestra solo una vez.',
             'deleted' => 'Webhook eliminado.',
             'not_found' => 'Webhook no encontrado.',
             'resumed' => 'Webhook reanudado.',
             'paused' => 'Webhook pausado.',
+            'test_ok' => 'El evento de prueba llegó, la dirección respondió :status.',
+            'test_failed' => 'El evento de prueba no llegó: :reason',
         ],
     ],
 ];

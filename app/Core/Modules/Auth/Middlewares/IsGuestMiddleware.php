@@ -19,8 +19,9 @@ class IsGuestMiddleware extends BaseMiddleware
             return $next($request);
         }
 
+        // Signing in or up soft-refreshes the page it happened on: a sign-in page must lead on, not 404.
         if (user()->isLoggedIn()) {
-            return $this->error()->notFound();
+            return response()->redirect((string) url('/'));
         }
 
         return $next($request);

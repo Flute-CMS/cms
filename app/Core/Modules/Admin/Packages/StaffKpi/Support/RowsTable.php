@@ -110,7 +110,7 @@ final class RowsTable
             ->sortable()
             ->align('right')
             ->render(static fn($v, array $r): string => e(
-                $r['reward'] === null ? '—' : number_format((float) $r['reward'], 2, ',', ' '),
+                $r['reward'] === null ? '—' : format_balance((float) $r['reward']),
             ));
         $columns[] = Column::make('warn', self::T . 'warn')->render(static fn($v, array $r): string => $r['warn']
             ? '<span class="flute-badge flute-badge--warning">' . e(__(self::T . 'warn_yes')) . '</span>'

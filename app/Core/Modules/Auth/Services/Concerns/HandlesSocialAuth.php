@@ -144,6 +144,7 @@ trait HandlesSocialAuth
         $identifier = (string) $userProfile->identifier;
 
         $this->findAndDeleteTemporaryUser($socialNetwork->key, $identifier);
+        $socialNetwork = $this->managedSocialNetwork($socialNetwork);
 
         $user = new User();
         $user->name = mb_substr($userProfile->displayName, 0, 255);

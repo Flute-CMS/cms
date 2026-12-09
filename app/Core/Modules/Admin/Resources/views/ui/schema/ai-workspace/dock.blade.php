@@ -71,7 +71,10 @@
                 <textarea
                     class="flute-shell__ai-input flute-aip__input"
                     rows="1"
-                    placeholder="{{ __('admin.shell.ai.placeholder') }}"
+                    placeholder="{{ __($aiEnabled ? 'admin.shell.ai.placeholder' : 'admin.shell.ai.placeholder_locked') }}"
+                    data-placeholder-open="{{ __('admin.shell.ai.placeholder') }}"
+                    data-placeholder-locked="{{ __('admin.shell.ai.placeholder_locked') }}"
+                    aria-label="{{ __('admin.shell.ai.placeholder') }}"
                     autocomplete="off"
                     data-ai-input
                 ></textarea>

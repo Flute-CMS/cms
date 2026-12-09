@@ -23,6 +23,33 @@ final class SocialSignUpFromCacheTest extends IntegrationTestCase
 {
     public function test_a_new_account_signs_up_through_a_provider_read_back_from_the_cache(): void
     {
+        $this->signUp(static function (SocialService $service, SocialNetwork $network): SocialNetwork {
+            $service->registerSocial(unserialize(serialize($network)));
+
+            return $service->retrieveSocialNetwork($network->key)['entity'];
+        });
+    }
+
+    public function test_a_new_account_signs_up_with_a_provider_the_orm_does_not_know(): void
+    {
+        $this->signUp(static fn(SocialService $service, SocialNetwork $network): SocialNetwork => unserialize(serialize(
+            $network,
+        )));
+    }
+
+    public function test_a_new_account_signs_up_after_the_identity_map_was_released(): void
+    {
+        $this->signUp(static function (SocialService $service, SocialNetwork $network): SocialNetwork {
+            $entity = $service->retrieveSocialNetwork($network->key)['entity'];
+            orm_release();
+
+            return $entity;
+        });
+    }
+
+    /** @param callable(SocialService, SocialNetwork): SocialNetwork $provider */
+    private function signUp(callable $provider): void
+    {
         $this->bootApp()->get(DatabaseConnection::class)->getOrm();
         $key = 'CacheTest' . bin2hex(random_bytes(3));
         $network = new SocialNetwork();
@@ -34,7 +61,7 @@ final class SocialSignUpFromCacheTest extends IntegrationTestCase
         $network->save();
 
         $service = app(SocialService::class);
-        $service->registerSocial(unserialize(serialize($network)));
+        $service->registerSocial($network);
 
         $profile = new Profile();
         $profile->identifier = 'cache-test-' . bin2hex(random_bytes(4));
@@ -42,8 +69,7 @@ final class SocialSignUpFromCacheTest extends IntegrationTestCase
         $user = null;
 
         try {
-            $social = $service->retrieveSocialNetwork($key);
-            $user = $service->registerNewUser($profile, $social['entity']);
+            $user = $service->registerNewUser($profile, $provider($service, $network));
 
             self::assertNotNull(UserSocialNetwork::findOne(['value' => $profile->identifier]));
             self::assertCount(1, SocialNetwork::findAll(['key' => $key]));

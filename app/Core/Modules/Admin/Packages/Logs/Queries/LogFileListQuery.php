@@ -12,12 +12,15 @@ use Flute\Admin\UI\Table\TableState;
  */
 final class LogFileListQuery
 {
+    /** Only the newest entries of a file are parsed; a file holding more shows the count as "1000+". */
+    private const TAIL = 1000;
+
     /** Sort allow-list: public column key => row key. */
     private const SORT = [
         'name' => 'name',
         'size' => 'size_bytes',
         'modified' => 'modified_timestamp',
-        'entries' => 'entries',
+        'entries' => 'entriesCount',
     ];
 
     public function __construct(
@@ -47,16 +50,18 @@ final class LogFileListQuery
     /**
      * Aggregate per-file stats: total entries, count per level and active flag.
      *
-     * @return array{files: int, entries: int, errors: int}
+     * @return array{files: int, entries: string, errors: int}
      */
     public function summary(TableState $state): array
     {
         $rows = $this->collectRows($state);
 
         $entries = 0;
+        $capped = false;
         $errors = 0;
         foreach ($rows as $row) {
-            $entries += (int) $row['entries'];
+            $entries += $row['entriesCount'];
+            $capped = $capped || $row['entriesCount'] >= self::TAIL;
             $errors +=
                 (int) ( $row['levelCounts']['error'] ?? 0 )
                 + (int) ( $row['levelCounts']['critical'] ?? 0 )
@@ -66,7 +71,7 @@ final class LogFileListQuery
 
         return [
             'files' => count($rows),
-            'entries' => $entries,
+            'entries' => $entries . ( $capped ? '+' : '' ),
             'errors' => $errors,
         ];
     }
@@ -107,7 +112,7 @@ final class LogFileListQuery
     }
 
     /**
-     * Entries per level among the last 1000 of one file; parsed again only once the file changes.
+     * Entries per level among the newest TAIL of one file; parsed again only once the file changes.
      *
      * @param array<string, mixed> $meta
      * @return array<string, int>
@@ -120,7 +125,7 @@ final class LogFileListQuery
             'admin.logs.levels.' . md5($name . "\0" . $version),
             function () use ($name): array {
                 $counts = [];
-                foreach ($this->service->getLogContent($name, 1000) as $entry) {
+                foreach ($this->service->getLogContent($name, self::TAIL) as $entry) {
                     $entryLevel = (string) ( $entry['level'] ?? 'info' );
                     $counts[$entryLevel] = ( $counts[$entryLevel] ?? 0 ) + 1;
                 }
@@ -158,7 +163,8 @@ final class LogFileListQuery
             'name' => $name,
             'level' => $topLevel,
             'levelCounts' => $levelCounts,
-            'entries' => (int) $entries,
+            'entries' => $entries >= self::TAIL ? $entries . '+' : (string) $entries,
+            'entriesCount' => (int) $entries,
             'size' => (string) ( $meta['size'] ?? '' ),
             'size_bytes' => (int) ( $meta['size_bytes'] ?? 0 ),
             'modified' => (string) ( $meta['modified'] ?? '' ),

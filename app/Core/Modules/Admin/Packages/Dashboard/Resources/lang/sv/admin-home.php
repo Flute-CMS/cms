@@ -84,6 +84,14 @@ return [
                 'title' => 'Namn och logotyp',
                 'desc' => 'Ge webbplatsen ditt communitynamn och ladda upp en logotyp.',
             ],
+            'brand_logo' => [
+                'title' => 'Logotyp',
+                'desc' => 'Namnet är angivet. Ladda upp din egen logotyp.',
+            ],
+            'brand_name' => [
+                'title' => 'Webbplatsnamn',
+                'desc' => 'Logotypen är på plats. Lägg till namnet på din community.',
+            ],
             'key' => [
                 'title' => 'Anslut din Flute-nyckel',
                 'desc' => 'Uppdateringar, marknadsplatsen och Flute AI behöver nyckeln.',

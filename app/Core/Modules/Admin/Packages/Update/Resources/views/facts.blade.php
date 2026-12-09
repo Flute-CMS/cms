@@ -30,6 +30,7 @@
                         class="up-seg__btn @if($channel === $option) is-active @endif"
                         data-flute-action="switchChannel"
                         data-action-params='@json(['channel' => $option])'
+                        @if($option === 'early') data-confirm="{{ __('admin-update.channel_early_confirm') }}" data-confirm-tone="danger" @endif
                         @if($channel === $option) aria-pressed="true" disabled @else aria-pressed="false" @endif
                     >{{ __('admin-update.channel_' . $option) }}</button>
                 @endforeach

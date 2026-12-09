@@ -76,6 +76,7 @@ return [
         'credited' => '已入账',
         'promo' => '优惠码',
         'gateway_bonus' => '支付渠道奖励',
+        'gateway_removed' => ':name（已移除）',
     ],
     'buttons' => [
         'add_gateway' => '添加支付渠道',
@@ -230,6 +231,7 @@ return [
         'rejected' => '已拒绝',
         'inactive' => '未启用',
         'unlimited' => '无限制',
+        'no_expiry' => '无过期时间',
         'no_minimum' => '无最低金额',
         'all_users' => '所有用户',
         'on' => '开',
@@ -247,6 +249,7 @@ return [
         'remove_gateway' => '从列表中移除“:name”？其密钥和设置将被删除。',
         'delete_invoice' => '确定要删除此账单吗？用户余额不会改变！',
         'delete_promo' => '确定要删除此优惠码吗？',
+        'delete_promo_named' => '确定删除促销码“:code”吗？删除后任何人都无法再使用该码，但已发放的奖励仍会保留在玩家账户中。',
         'mark_as_paid' => '确定要将此账单标记为已支付吗？',
         'bulk_mark_paid' => '将所选账单入账到玩家余额？请先在支付提供商后台确认已收到款项。',
         'mark_paid_detail' => '将 :amount 入账到 :name 的余额？请先在支付提供商后台确认已收到款项。',
@@ -333,6 +336,7 @@ return [
     ],
     'errors' => [
         'code_required' => '优惠码为必填项。',
+        'code_format' => '请勿包含空格及 ! 或 # 等符号。',
         'name_required' => '提供商名称为必填项。',
         'name_taken' => '已存在同名支付提供商。请选择其他名称。',
         'adapter_taken' => '此支付提供商已作为 ":name" 连接。请打开该支付提供商以更改其密钥。',
@@ -424,6 +428,8 @@ return [
     'sales' => [
         'title' => '销售',
         'description' => '充值账单、退款和争议。使用余额支付的购买不计入此处。',
+        'no_gateway' => '当前未启用任何支付系统，玩家暂时无法充值。',
+        'search' => '名称、登录名或交易 ID',
     ],
     'groups' => [
         'ready' => '已连接',
@@ -449,13 +455,16 @@ return [
         'checkout_mode' => '如何打开支付',
         'checkout_mode_page' => '前往支付页面',
         'checkout_mode_widget' => '站点内窗口',
-        'checkout_mode_help' => '站点内窗口是支付服务商在充值窗口内直接展示的官方组件。若无法加载（拦截器、网络问题），付款方将被跳转到支付页面。只有在服务商确认付款后，余额才会充值。',
+        'checkout_mode_help_page' => '付款方将跳转至服务商网站完成支付，然后返回。',
+        'checkout_mode_help_widget' => '服务商表单会在充值窗口内直接打开；如果加载失败，付款方将跳转至支付页面。',
         'test_mode' => '测试模式（沙盒）',
         'test_mode_help' => '不会产生真实资金流动。正式上线时请关闭。',
         'secret_saved' => '已保存。留空则保持不变',
         'test_mode_warning' => '支付并非真实，结账地址可能跳过 HTTPS。要收取真实资金，请在网关设置中关闭测试模式。',
         'test_mode_on' => '测试模式已开启',
         'docs' => '在哪里获取密钥',
+        'guide' => '配置指南',
+        'checkout_mode_help' => '站点内窗口是支付服务商在充值窗口内直接展示的官方组件。若无法加载（拦截器、网络问题），付款方将被跳转到支付页面。只有在服务商确认付款后，余额才会充值。',
     ],
     'reversals' => [
         'type' => [
@@ -514,6 +523,7 @@ return [
             'ready' => '可以连接',
             'more' => '可以安装',
             'install_one' => '安装支付服务商',
+            'pick_hint' => '请先选择服务商',
             'search' => '查找服务商',
             'region' => '地区',
             'regions' => [
@@ -563,6 +573,7 @@ return [
             'open_market' => '在市场打开',
             'pick_one' => '选择一个支付服务商。',
             'not_found' => '未找到任何内容。试试其他名称或地区。',
+            'reset' => '清除搜索',
             'ask_owner' => '只有站点所有者才能安装模块，请联系他们。',
             'installing' => '正在安装…',
             'installing_slow' => '这比平时耗时更长。安装作为后台任务运行，请检查它们是否已配置好。',
@@ -599,7 +610,6 @@ return [
         'keys' => [
             'title' => '你的服务商 API 密钥',
             'lead' => '粘贴来自你的 :name 商户后台的密钥。',
-            'where' => '打开你的 :name 后台 → API 或集成设置。将密钥复制到下方字段，并将通知 URL 粘贴到那里，以便确认付款。',
             'urls' => '将这些粘贴到服务商后台',
             'urls_hint' => '没有通知 URL，服务商无法告知站点付款已完成。',
             'more_hint' => '描述、Logo、手续费、奖励、最低金额',

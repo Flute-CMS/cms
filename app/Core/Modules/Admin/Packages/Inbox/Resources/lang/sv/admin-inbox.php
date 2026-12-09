@@ -3,6 +3,7 @@
 return [
     'title' => 'Rapporter och förfrågningar',
     'description' => 'Allt som väntar på en moderator: rapporter, förfrågningar, ansökningar och innehåll för granskning',
+    'open_desk' => 'Modereringspanel',
     'columns' => [
         'item' => 'Objekt',
         'author' => 'Från',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Mina',
     ],
     'urgent' => 'Brådskande',
+    'waiting' => 'Väntar',
     'empty' => [
         'items' => 'Inget här, allt är hanterat.',
         'no_sources_title' => 'Inga köer ännu',

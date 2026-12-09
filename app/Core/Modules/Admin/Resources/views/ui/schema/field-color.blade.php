@@ -32,7 +32,7 @@
                     type="text"
                     name="{{ $name }}"
                     value="{{ $value }}"
-                    placeholder="#d97757"
+                    placeholder="{{ __((string) ($component->getProp('placeholder') ?: 'def.no_color')) }}"
                     spellcheck="false"
                     autocomplete="off"
                     data-flute-color-text

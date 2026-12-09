@@ -18,6 +18,11 @@ final class AboutEnvironment
     public static function cards(array $system, array $php, array $server): Component
     {
         $enabled = static fn(mixed $value): string => (string) $value === 'Enabled' ? 'success' : 'warning';
+        $state = static fn(mixed $value): string => __(match ((string) $value) {
+            'Enabled' => 'admin-about-system.labels.state_on',
+            'Disabled' => 'admin-about-system.labels.state_off',
+            default => 'admin-about-system.labels.state_missing',
+        });
 
         return Component::make('grid', 'about-env')
             ->props(['columns' => 3])
@@ -73,12 +78,12 @@ final class AboutEnvironment
                                 ],
                                 [
                                     'label' => 'admin-about-system.labels.opcache',
-                                    'value' => (string) ( $php['opcache'] ?? '' ),
+                                    'value' => $state($php['opcache'] ?? ''),
                                     'dot' => $enabled($php['opcache'] ?? ''),
                                 ],
                                 [
                                     'label' => 'admin-about-system.labels.jit',
-                                    'value' => (string) ( $php['jit'] ?? '' ),
+                                    'value' => $state($php['jit'] ?? ''),
                                     'dot' => $enabled($php['jit'] ?? ''),
                                 ],
                                 [

@@ -70,6 +70,7 @@ return [
         'docs' => 'ドキュメントを読む',
         'requirements' => '必要要件',
         'needs_modules' => '必須モジュール',
+        'conditions' => '動作に必要なもの',
         'works_with' => '相性の良いモジュール',
         'whats_new_since' => '新機能: v:from → v:to',
         'on_site' => 'あなたのサイトで',

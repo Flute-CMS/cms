@@ -131,7 +131,8 @@
             // No working assistant: nothing to fetch, the locked workspace starts empty.
             if (!(global.FluteAIBackend || {}).enabled) {
                 ready = true;
-                if (typeof done === 'function') { done(); }
+                // Async like the fetch path: the caller's mount has not returned yet.
+                if (typeof done === 'function') { Promise.resolve().then(done); }
                 return;
             }
             fetch(endpoint(), {

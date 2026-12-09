@@ -228,7 +228,7 @@
         <div class="modal__container" role="document">
             <header class="modal__header">
                 <h4 class="modal__title">{{ __('editor.link') }}</h4>
-                <button class="modal__close" data-a11y-dialog-hide></button>
+                <button class="modal__close" aria-label="{{ __('def.close') }}" data-a11y-dialog-hide></button>
             </header>
             <div class="modal__content">
                 <div class="form__group">
@@ -267,7 +267,7 @@
         <div class="modal__container" role="document">
             <header class="modal__header">
                 <h4 class="modal__title">{{ __('editor.insert_table') }}</h4>
-                <button class="modal__close" data-a11y-dialog-hide></button>
+                <button class="modal__close" aria-label="{{ __('def.close') }}" data-a11y-dialog-hide></button>
             </header>
             <div class="modal__content">
                 <div>
@@ -285,7 +285,7 @@
         <div class="modal__container" role="document">
             <header class="modal__header">
                 <h4 class="modal__title">{{ __('editor.youtube') }}</h4>
-                <button class="modal__close" data-a11y-dialog-hide></button>
+                <button class="modal__close" aria-label="{{ __('def.close') }}" data-a11y-dialog-hide></button>
             </header>
             <div class="modal__content">
                 <div class="form__group">
@@ -312,7 +312,7 @@
         <div class="modal__container" role="document">
             <header class="modal__header">
                 <h4 class="modal__title">{{ __('editor.image_alt_text') }}</h4>
-                <button class="modal__close" data-a11y-dialog-hide></button>
+                <button class="modal__close" aria-label="{{ __('def.close') }}" data-a11y-dialog-hide></button>
             </header>
             <div class="modal__content">
                 <div class="form__group">

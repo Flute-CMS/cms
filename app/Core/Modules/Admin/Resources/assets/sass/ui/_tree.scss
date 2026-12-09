@@ -182,6 +182,20 @@
 		white-space: nowrap;
 	}
 
+	&__open {
+		padding: 0;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		text-align: start;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+	}
+
 	&__meta {
 		min-width: 0;
 		font-size: 0.76rem;

@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Mavzuni tanlang',
     ],
     'confirmations' => [
+        'delete_named' => '":name" zaxira nusxasini :date sanasida oʻchirilsinmi?',
+        'restore_named' => '":name" zaxira nusxasidan :date sanasida fayllar tiklansinmi? Mavjud fayllar almashtiriladi.',
         'backup_all_modules' => 'Barcha modullarni zaxiralashni xohlaysizmi?',
         'backup_all_themes' => 'Barcha mavzularni zaxiralashni xohlaysizmi?',
         'backup_cms' => 'CMS yadrosini zaxiralashni xohlaysizmi?',

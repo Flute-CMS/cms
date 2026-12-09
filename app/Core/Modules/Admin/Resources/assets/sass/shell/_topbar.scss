@@ -51,7 +51,14 @@
 }
 
 .flute-shell__bar-start { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; }
-.flute-shell__bar-end { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none; }
+.flute-shell__bar-end {
+    display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none;
+    // The bar is see-through at rest: over the page's tinted top its muted controls fell below 4.5:1.
+    padding: 2px;
+    border-radius: calc(var(--ui-radius-md) + 2px);
+    // No backdrop-filter: it would become the containing block of the fixed popovers inside.
+    background: color-mix(in srgb, var(--ui-color-bg) 88%, transparent);
+}
 .flute-shell__bar-sep {
     width: 1px; height: 16px; margin: 0 6px;
     background: var(--ui-line);
@@ -232,6 +239,8 @@
     .flute-shell__bar .flute-shell__bar-sep,
     .flute-shell__bar .flute-shell__popwrap:has(.flute-shell__tbtn--customizer) { display: none; }
     .flute-shell__crumb-back { display: inline-flex; }
+    // The bar's chevron is the way back here: a second one in the page would repeat it.
+    .flute-shell:has(.flute-shell__crumb-back) .flute-ui-page-header__back { display: none; }
     .flute-shell__crumb:not([data-crumb-here]) { display: none; }
     .flute-shell__crumb[data-crumb-here]::before { content: none; }
     .flute-shell__crumb[data-crumb-here] .flute-shell__crumb-current {

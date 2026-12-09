@@ -5,13 +5,15 @@
     'ask' => null,
     // Table/card rows: the trigger is the same icon button as the other row actions.
     'quiet' => false,
+    // What the menu belongs to (a row's name): the trigger is announced as "More actions: <name>".
+    'name' => null,
 ])
 @php
     $canAsk = is_array($ask) && ai()->assistant();
 @endphp
 @if($items !== [] || $canAsk)
     <details @class(['flute-more', 'flute-more--row' => $quiet])>
-        <summary class="{{ $quiet ? 'flute-table__row-action' : 'flute-ui-button flute-ui-button--secondary' }}" aria-label="{{ __('admin.shell.ai.dock.more') }}" data-tooltip="{{ __('admin.shell.ai.dock.more') }}">
+        <summary class="{{ $quiet ? 'flute-table__row-action' : 'flute-ui-button flute-ui-button--secondary' }}" aria-label="{{ (string) $name !== '' ? __('admin.shell.ai.dock.more_for', ['name' => $name]) : __('admin.shell.ai.dock.more') }}" data-tooltip="{{ __('admin.shell.ai.dock.more') }}">
             <x-icon path="sl.linear.menu-dots" />
         </summary>
         <div class="flute-more__menu" role="menu" popover="manual">

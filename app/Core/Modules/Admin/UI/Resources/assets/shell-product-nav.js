@@ -242,6 +242,19 @@
             });
         }
 
+        // Pins sit outside the Tab order (one stop per row): ArrowRight on a link reaches its pin, ArrowLeft goes back.
+        document.body.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') { return; }
+            var t = /** @type {HTMLElement} */ (e.target);
+            var row = t.parentElement;
+            if (!row || !row.classList.contains('flute-shell__row')) { return; }
+            var next = /** @type {HTMLElement|null} */ (row.querySelector(e.key === 'ArrowRight' ? '[data-nav-pin]' : '.flute-shell__menu-item'));
+            if (next && next !== t) {
+                e.preventDefault();
+                next.focus();
+            }
+        });
+
         document.body.addEventListener('click', function (e) {
             var btn = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-nav-pin]'));
             if (!btn) { return; }

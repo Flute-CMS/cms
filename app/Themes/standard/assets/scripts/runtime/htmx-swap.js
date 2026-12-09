@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    /** @type {{id: string, name: string}|null} */
+    /** @type {{id: string, name: string, radio: boolean}|null} */
     var focused = null;
     /** @type {number|null} */
     var cursorPosition = null;
@@ -39,7 +39,7 @@
         if (!active) return;
         if (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA') return;
 
-        focused = { id: active.id, name: active.name };
+        focused = { id: active.id, name: active.name, radio: active.type === 'radio' };
         restorePending = true;
 
         try {
@@ -54,7 +54,9 @@
 
         var input = /** @type {HTMLInputElement|HTMLTextAreaElement|null} */ (focused.id ? document.getElementById(focused.id) : null);
         if (!input && focused.name) {
-            input = document.querySelector('input[name="' + focused.name + '"], textarea[name="' + focused.name + '"]');
+            // A radio group shares one name: focus follows the checked one, as arrow keys leave it natively.
+            if (focused.radio) input = document.querySelector('input[name="' + focused.name + '"]:checked');
+            input = input || document.querySelector('input[name="' + focused.name + '"], textarea[name="' + focused.name + '"]');
         }
         if (!input) return;
 

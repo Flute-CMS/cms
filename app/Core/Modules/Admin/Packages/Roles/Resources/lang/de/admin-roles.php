@@ -207,6 +207,8 @@ return [
             'title' => 'Vollzugriff (Inhaber)',
             'desc' => 'Erteilt der Rolle jede Berechtigung des Admin-Panels. Alle anderen Berechtigungen werden ignoriert.',
             'hidden' => 'Vollzugriff umfasst bereits alles unten.',
+            'confirm' => '{1} 1 Mitglied erhält vollen Zugriff auf das Admin-Panel, einschließlich Einstellungen, Zahlungen und Rollen. Speichern?|[2,Inf[ :count Mitglieder erhalten vollen Zugriff auf das Admin-Panel, einschließlich Einstellungen, Zahlungen und Rollen. Speichern?',
+            'confirm_ok' => 'Vollen Zugriff gewähren',
         ],
         'watershed' => 'Berechtigungen hier gelten für das Admin-Panel, nicht im Spiel. Servergruppen werden auf der Serverseite konfiguriert.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administration',
             'sections' => 'Seiten-Editor',
+            'moderation' => 'Moderation',
         ],
     ],
     'perm' => [
         'admin' => 'Admin-Panel öffnen',
         'admin.ai' => 'Flute-KI-Assistent',
+        'admin.announcements' => 'Ankündigungen',
+        'admin.moderation' => 'Meldungen und Banns',
+        'moderation.notes' => 'Team-Notizen',
+        'moderation.team' => 'Aktionen des gesamten Teams',
         'admin.boss' => 'Vollzugriff (Inhaber)',
         'admin.currency' => 'Währungen',
         'admin.footer' => 'Fußzeile',

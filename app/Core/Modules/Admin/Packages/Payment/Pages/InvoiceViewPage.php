@@ -62,7 +62,7 @@ final class InvoiceViewPage extends Page
             return Schema::make([
                 $back,
                 Component::make('empty-state', 'invoice-missing')->props([
-                    'icon' => 'sl.linear.bill',
+                    'icon' => 'sl.linear.bill-list',
                     'title' => 'admin-payment.messages.invoice_not_found',
                 ]),
             ]);
@@ -101,7 +101,7 @@ final class InvoiceViewPage extends Page
                 'action' => 'markInvoicePaid',
                 'rowId' => $invoice->id,
                 'confirm' => __('admin-payment.confirms.mark_paid_detail', [
-                    ':amount' => number_format($invoice->amount, 2, '.', ' ') . ' ' . config('lk.currency_view', ''),
+                    ':amount' => format_amount($invoice->amount) . ' ' . config('lk.currency_view', ''),
                     ':name' => $invoice->user->name ?? '—',
                 ]),
             ]);
@@ -147,12 +147,15 @@ final class InvoiceViewPage extends Page
                 ->props([
                     'title' => __('admin-payment.invoice.title', [
                         ':amount' =>
-                            ReversalLedger::shown($paidMinor, ReversalLedger::places($invoice->currency?->code))
+                            format_amount(
+                                $paidMinor / ( 10 ** ReversalLedger::places($invoice->currency?->code) ),
+                                ReversalLedger::places($invoice->currency?->code),
+                            )
                                 . ' '
                                 . $currency,
                     ]),
                     'description' => '#' . $invoice->id . ' · ' . $invoice->transactionId,
-                    'icon' => 'sl.linear.bill',
+                    'icon' => 'sl.linear.bill-list',
                 ])
                 ->children($actions),
             // A stack, not a bare raw: fragment reloads find their target by data-flute-component.

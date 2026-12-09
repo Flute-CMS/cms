@@ -10,7 +10,7 @@
             $value = (string) ($item['value'] ?? '');
             $copyable = !empty($item['copy']) && $value !== '' && $value !== '—';
         @endphp
-        <div class="flute-facts__row @if(!empty($item['stack'])) flute-facts__row--stack @endif">
+        <div class="flute-facts__row @if(!empty($item['stack'])) flute-facts__row--stack @endif @if(!empty($item['wide'])) flute-facts__row--wide @endif">
             <dt class="flute-facts__label">{{ __((string) ($item['label'] ?? '')) }}</dt>
             <dd class="flute-facts__value">
                 @if(!empty($item['dot']))

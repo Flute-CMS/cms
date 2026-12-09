@@ -51,7 +51,7 @@ final class PaymentHomeProvider implements HomeWidgetProvider
             $paidAt = $invoice->paidAt ?? $invoice->createdAt;
             // `amount` is the balance credit; the payer paid `originalAmount` in the invoice currency.
             $amount =
-                number_format($invoice->currency ? $invoice->originalAmount : $invoice->amount, 2, '.', ' ')
+                format_amount($invoice->currency ? $invoice->originalAmount : $invoice->amount)
                 . ' '
                 . (string) ( $invoice->currency->code ?? config('lk.currency_view', '') );
 

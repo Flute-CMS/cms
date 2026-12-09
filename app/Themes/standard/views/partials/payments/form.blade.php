@@ -75,10 +75,26 @@
 <div class="lk lk--{{ $mode }} {{ $progressive ? 'lk--progressive' : '' }} {{ $isGuest ? 'lk--guest' : '' }}" id="lk-app"
     data-config='@json($jsConfig)'>
     @if (!$isConfigured)
+        @php($needsLogin = $isGuest && $hasGateways)
         <div class="lk-empty">
             <span class="lk-empty__icon"><x-icon path="sl.linear.wallet" /></span>
-            <h3 class="lk-empty__title">{{ __('lk.payments_not_configured') }}</h3>
-            <p class="lk-empty__text">{{ __('lk.payments_not_configured_text') }}</p>
+            <h3 class="lk-empty__title">{{ __($needsLogin ? 'lk.sign_in_title' : 'lk.payments_not_configured') }}</h3>
+            @php($canConnect = user()->can('admin.payments'))
+            <p class="lk-empty__text">{{ __($needsLogin ? 'lk.sign_in_text' : ($canConnect ? 'lk.payments_not_configured_admin' : 'lk.payments_not_configured_text')) }}</p>
+            <div class="lk-empty__actions">
+                @if ($canConnect)
+                    <x-button type="primary" size="small" href="{{ url('/admin/payment/gateways/add') }}" hx-boost="false">
+                        {{ __('lk.connect_gateway') }}
+                    </x-button>
+                @elseif ($needsLogin)
+                    <x-button type="primary" size="small" href="{{ url('/login') }}">{{ __('def.login') }}</x-button>
+                @endif
+                @if ($mode === 'modal')
+                    <x-button type="outline-primary" size="small" data-modal-close="lk-modal">{{ __('def.close') }}</x-button>
+                @else
+                    <x-button type="outline-primary" size="small" href="{{ url('/') }}">{{ __('lk.status.to_home') }}</x-button>
+                @endif
+            </div>
         </div>
     @else
         {{-- No data-wire-*: flute-ui submit would double-fire with lk-payment.js. --}}

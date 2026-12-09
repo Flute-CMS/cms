@@ -9,8 +9,9 @@
     <header class="pboard__head">
         <h2 class="pboard__title">{{ __($t . 'board') }}</h2>
         <p class="pboard__hint">{{ __($t . 'hint') }}</p>
+        <p class="pboard__hint pboard__narrow">{{ __($t . 'narrow_note') }}</p>
         @if($cards !== [])
-            <button type="button" class="flute-ui-button flute-ui-button--ghost flute-ui-button--small pboard__even" data-op="even">
+            <button type="button" class="flute-ui-button flute-ui-button--secondary flute-ui-button--small pboard__even" data-op="even">
                 <span>{{ __($t . 'even') }}</span>
             </button>
         @endif

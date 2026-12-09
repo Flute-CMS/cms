@@ -59,12 +59,15 @@ final class ServerConnectionProbe
                             '%players%' => $result->players,
                             '%max%' => $result->maxPlayers,
                         ]),
+                        ...array_map(static fn(string $note): string => __('admin-server.query_notes.'
+                        . $note), GameCatalog::answerNotes($server->mod)),
                     ]))),
                 ];
             } else {
+                $unsupported = $result->error === QueryResult::ERROR_UNSUPPORTED;
                 $checks[] = [
-                    'label' => 'admin-server.add.test.query',
-                    'status' => $result->error === QueryResult::ERROR_UNSUPPORTED ? 'warn' : 'fail',
+                    'label' => $unsupported ? 'admin-server.add.test.query' : 'admin-server.add.test.query_failed',
+                    'status' => $unsupported ? 'warn' : 'fail',
                     'detail' => self::failure($server, $result),
                 ];
             }

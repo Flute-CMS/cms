@@ -74,6 +74,8 @@ return [
         'select_theme' => 'テーマを選択',
     ],
     'confirmations' => [
+        'delete_named' => '「:name」(:date)のバックアップを削除しますか？',
+        'restore_named' => '「:name」(:date)に作成されたバックアップからファイルを復元しますか？現在のファイルは上書きされます。',
         'backup_all_modules' => '全てのモジュールをバックアップしてもよろしいですか？',
         'backup_all_themes' => '全てのテーマをバックアップしてもよろしいですか？',
         'backup_cms' => 'CMSコアをバックアップしてもよろしいですか？',

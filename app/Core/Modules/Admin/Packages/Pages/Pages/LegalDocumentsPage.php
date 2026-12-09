@@ -68,7 +68,6 @@ final class LegalDocumentsPage extends Page
             Component::make('page-header', 'legal-header')->props([
                 'title' => 'admin-pages.legal.title',
                 'description' => 'admin-pages.legal.description',
-                'icon' => 'sl.linear.notebook',
             ]),
             HubTabs::pages(),
             ...( $documents->placeholderValues()['{contact_email}'] === '' ? [self::noEmailAlert($ctx)] : [] ),
@@ -108,7 +107,7 @@ final class LegalDocumentsPage extends Page
                 Input::make(self::field('slug', $document), __('admin-pages.legal.slug'))
                     ->help(__('admin-pages.legal.slug_help', [':url' => $documents->url($document)]))
                     ->required()
-                    ->value($documents->slug($document)),
+                    ->value('/' . $documents->slug($document)),
                 Textarea::make(self::field('content', $document), __('admin-pages.legal.content'))
                     ->help(__($customized ? 'admin-pages.legal.customized' : 'admin-pages.legal.from_template'))
                     ->translatable()

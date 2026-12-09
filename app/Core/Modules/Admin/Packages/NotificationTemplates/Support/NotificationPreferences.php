@@ -99,6 +99,14 @@ final class NotificationPreferences
         return 'alert_' . str_replace('.', '__', $prefKey);
     }
 
+    /** A channel this user cannot be reached on right now (switched off for the site, nothing linked): its switch is locked and keeps the stored value. */
+    public static function unreachable(string $key, ?User $user): bool
+    {
+        $channel = app(NotificationChannels::class)->get($key);
+
+        return $channel !== null && ( $user === null || !$channel->available($user) );
+    }
+
     public static function settingFor(?User $user): UserNotificationSetting
     {
         $setting = $user !== null ? UserNotificationSetting::findOne(['user_id' => $user->id]) : null;

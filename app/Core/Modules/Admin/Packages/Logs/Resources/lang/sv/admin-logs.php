@@ -23,6 +23,8 @@ return [
         'no_logs' => 'Inga loggar hittades',
         'no_logs_description' => 'Inga loggposter hittades för valda filter',
         'main' => 'Huvudsaklig',
+        'recent' => 'Aktiv',
+        'recent_hint' => 'Skrivet till inom den senaste timmen',
         'entries' => 'poster',
         'entries_loaded' => 'poster laddade',
         'context_data' => 'Kontextdata',

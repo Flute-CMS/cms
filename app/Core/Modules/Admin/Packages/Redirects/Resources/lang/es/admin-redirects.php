@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Redirección guardada.',
+        'target_missing_confirm' => 'No hay nada en esta dirección, así que los visitantes recibirán un error 404. Pulsa de nuevo para guardar de todos modos.',
+        'target_draft_confirm' => 'Esta página sigue siendo un borrador, así que los invitados recibirán un error 404. Pulsa de nuevo para guardar de todos modos.',
         'update_success' => 'Redirección actualizada.',
         'delete_success' => 'Redirección eliminada.',
         'not_found' => 'Redirección no encontrada.',
         'cache_cleared' => 'Caché de redirecciones vaciada.',
         'from_url_required' => 'Introduce la dirección antigua.',
         'to_url_required' => 'Introduce la dirección nueva.',
+        'url_spaces' => 'Una dirección no puede contener espacios.',
         'same_urls' => 'La dirección antigua y la nueva no pueden ser la misma.',
         'condition_incomplete' => 'Rellena el valor de cada condición o elimina las filas sin usar.',
         'condition_value_invalid' => '«:value» no es un valor válido para «:type».',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Seguir el destino lleva de vuelta a esta dirección.',
         'shadow' => 'Sobrescribe una página',
         'shadow_help' => 'En esta dirección existe una página real; la redirección la reemplaza en las visitas habituales.',
+        'target_missing' => 'Apunta a una página que no existe',
+        'target_missing_help' => 'No hay ninguna página en la nueva dirección, así que los visitantes recibirán un error 404.',
+        'target_draft' => 'Apunta a un borrador',
+        'target_draft_help' => 'La página de la nueva dirección aún no está publicada, así que los invitados recibirán un error 404. Publícala y la redirección empezará a funcionar.',
     ],
     'empty' => [
         'title' => 'Aún no hay redirecciones',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => '¿Seguro que quieres eliminar esta redirección? Esta acción no se puede deshacer.',
+        'delete_one' => '¿Eliminar la redirección :from → :to? No se puede restaurar.',
     ],
     'table' => [
         'rule' => 'Regla',

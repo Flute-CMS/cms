@@ -25,14 +25,10 @@ final class CrashGroupColumns
 
             Column::make('source', 'admin-diagnostics.table.source')->align('center')->badge(),
 
-            Column::make('count', 'admin-diagnostics.table.count')
-                ->align('center')
-                ->sortable()
-                ->view('admin::ui.cells.count-pill'),
+            Column::make('count', 'admin-diagnostics.table.count')->align('center')->view('admin::ui.cells.count-pill'),
 
             Column::make('lastSeen', 'admin-diagnostics.table.last_seen')
                 ->align('center')
-                ->sortable()
                 ->view('admin::ui.cells.muted-date'),
         ];
     }

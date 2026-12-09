@@ -9,6 +9,16 @@
     {{-- The chrome follows the OS, never the site's Appearance: that one belongs to the canvas. --}}
     <script @nonce>
         document.documentElement.setAttribute('data-theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        // The shell has no @view-transition: a cross-document transition into it is aborted, and Chrome reports the
+        // rejected promises as uncaught errors. Registered in <head>, before the first render that fires pagereveal.
+        addEventListener('pagereveal', function (e) {
+            var vt = e.viewTransition;
+            if (!vt) return;
+            var quiet = function () {};
+            vt.ready.catch(quiet);
+            vt.finished.catch(quiet);
+            vt.updateCallbackDone.catch(quiet);
+        });
     </script>
     @at('Core/Modules/Admin/UI/Resources/css/admin-ui-tokens.css')
     {{-- Catalogue faces, so font options and theme cards show each font; a file downloads only once something uses it. --}}

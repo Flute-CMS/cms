@@ -90,7 +90,7 @@ PHP/Screen/runtime rules live elsewhere — do not restate them here.
   `.flute-tabs__ink` the same way (no CSS transform transition — it would run twice); the hover plate drops
   instantly when its tab becomes active, so two shapes never overlap. Nav rows and tabs have no press
   scale; the shown pane gets `.is-entering` only on a user switch, never on load or when the remembered tab
-  is restored. A tab switch fades its body in place (`flute-content-fade`: no rise, no row cascade), in-page and hub alike (`#screen-container[data-arrive="tab"]`, set by `shell-product-chrome.js`); the rise of `flute-content-in` is for arriving on another screen. `--dur-3` is 0 under reduced motion, so everything lands instantly.
+  is restored. A tab switch fades its body in place (`flute-content-fade`: no rise, no row cascade), in-page and hub alike (`#screen-container[data-arrive="tab"]`, set by `shell-product-chrome.js`, which also dims the old body with `[data-leaving]` after `--delay-busy` while a slow tab loads); the rise of `flute-content-in` is for arriving on another screen. `--dur-3` is 0 under reduced motion, so everything lands instantly.
 - Busy states wait `--delay-busy` (300 ms): block veils + spinners (`partials/_busy.scss`), the dim of a
   reloading `[data-flute-component]`, the surface skeleton. A fast request shows nothing.
 - First paint is server-decided: `<html data-theme>` from the `theme` cookie, the rail from

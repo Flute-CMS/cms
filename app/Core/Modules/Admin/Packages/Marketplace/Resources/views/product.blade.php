@@ -78,6 +78,8 @@
         @include('admin-marketplace::partials.variants', ['variants' => $module['variants']])
     @endif
 
+    @include('admin-marketplace::partials.conditions', ['conditions' => (array) ($page['conditions'] ?? [])])
+
     @include('admin-marketplace::partials.features', ['features' => $features])
 
     @if($engine !== [] || $needs !== [])

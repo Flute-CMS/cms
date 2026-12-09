@@ -35,8 +35,9 @@ final class UpdateTemplateAction
             'admin.notifications',
         );
 
-        $title = NotificationTemplateForm::keepKey((string) $template->title, $ctx->input('title', ''));
-        $content = NotificationTemplateForm::keepKey((string) $template->content, $ctx->input('content', ''));
+        $names = NotificationTemplateForm::names($template);
+        $title = NotificationTemplateForm::keepKey((string) $template->title, $ctx->input('title', ''), $names);
+        $content = NotificationTemplateForm::keepKey((string) $template->content, $ctx->input('content', ''), $names);
 
         $errors = [];
         if ($title === '') {

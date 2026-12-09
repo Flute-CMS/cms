@@ -11,7 +11,7 @@
         {!! $body !!}
     </section>
 @else
-    <form class="fields-stack" method="post" yoyo:ignore data-settings-section="{{ $section->id() }}"
+    <form class="fields-stack" method="post" yoyo:ignore data-settings-section="{{ $section->id() }}" data-us-dirty
         action="{{ url(route('wire.action')) }}?_surface={{ rawurlencode($surface) }}&_action=save"
         data-wire-surface="{{ $surface }}" data-wire-action="save">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
@@ -19,8 +19,6 @@
         <x-typography variant="h4" as="h3">{{ __($section->title()) }}</x-typography>
         {!! $body !!}
         @include('ui::partials.fields', ['fields' => $fields, 'idPrefix' => 'settings-' . preg_replace('/[^a-z0-9]+/i', '-', $section->id()) . '-'])
-        <div class="fields-stack__actions">
-            <x-button type="primary" :submit="true">{{ __('def.save') }}</x-button>
-        </div>
+        @include('flute::partials.profile-tabs.edit.savebar')
     </form>
 @endif

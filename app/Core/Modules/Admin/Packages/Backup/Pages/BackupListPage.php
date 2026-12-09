@@ -55,13 +55,11 @@ final class BackupListPage extends Page
         $allBackups = $service->getBackups();
         $data = ( new BackupListQuery($service) )->paginate($state, $allBackups);
         $grandTotal = count($allBackups);
-        $dirCount = 0;
-        foreach ($allBackups as $backup) {
-            if ($backup['is_directory'] ?? false) {
-                $dirCount++;
-            }
-        }
-        $zipCount = $grandTotal - $dirCount;
+        $typeCounts = array_count_values(array_map(
+            static fn(array $backup): string => (string) ( $backup['type'] ?? '' ),
+            $allBackups,
+        ));
+        $typeCounts = array_intersect_key($typeCounts, array_flip(BackupFilters::TYPES));
 
         $table = Table::make('backups-table')
             ->columns(BackupColumns::columns())
@@ -79,15 +77,18 @@ final class BackupListPage extends Page
                 RowAction::make('restoreBackup', __('admin-backup.actions.restore'))
                     ->icon('sl.linear.restart')
                     ->color('warning')
-                    ->confirmText(__('admin-backup.confirmations.restore')),
+                    ->confirmUsing(static fn(array $row): string => self::named('restore_named', $row)),
                 RowAction::make('downloadBackup', __('admin-backup.actions.download'))
                     ->icon('sl.linear.download')
                     ->color('primary')
-                    ->confirmText(__('admin-backup.confirmations.download')),
+                    // Only full and core copies carry the database password and site keys; the rest download at once.
+                    ->confirmUsing(static fn(array $row): string => in_array($row['type'] ?? '', ['full', 'cms'], true)
+                        ? __('admin-backup.confirmations.download')
+                        : ''),
                 RowAction::make('deleteBackup', __('admin-backup.actions.delete'))
                     ->icon('sl.linear.trash-bin-trash')
                     ->color('danger')
-                    ->confirmText(__('admin-backup.confirmations.delete')),
+                    ->confirmUsing(static fn(array $row): string => self::named('delete_named', $row)),
             ])
             ->bulkActions([
                 BulkAction::make('bulkDeleteBackups', __('admin.bulk.delete_selected'))
@@ -107,6 +108,7 @@ final class BackupListPage extends Page
                         ])
                         : 'admin-backup.description',
                     'icon' => 'sl.linear.cloud-download',
+                    'docs' => 'maintenance/backups',
                 ])
                 ->children([
                     Component::make('button', 'backups-create')->props([
@@ -117,14 +119,21 @@ final class BackupListPage extends Page
                     ]),
                 ]),
             ...(
-                $grandTotal > 0
+                count($typeCounts) > 1
                     ? [Component::make('list-tabs', 'backups-tabs')->props([
                         'table' => 'backups-table',
-                        'filter' => 'storage',
+                        'filter' => 'type',
                         'tabs' => [
                             ['value' => '', 'label' => 'admin.filters.status.all', 'count' => $grandTotal],
-                            ['value' => 'zip', 'label' => 'admin-backup.filters.storage_zip', 'count' => $zipCount],
-                            ['value' => 'dir', 'label' => 'admin-backup.filters.storage_dir', 'count' => $dirCount],
+                            ...array_map(
+                                static fn(string $type, int $count): array => [
+                                    'value' => $type,
+                                    'label' => 'admin-backup.types.' . $type,
+                                    'count' => $count,
+                                ],
+                                array_keys($typeCounts),
+                                $typeCounts,
+                            ),
                         ],
                     ])] : []
             ),
@@ -189,5 +198,14 @@ final class BackupListPage extends Page
 
             return $filename === '' ? null : new BackupTarget($operation, $filename);
         };
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function named(string $key, array $row): string
+    {
+        return __('admin-backup.confirmations.' . $key, [
+            'name' => (string) ( $row['_name'] ?? '' ),
+            'date' => (string) ( $row['date_formatted'] ?? '' ),
+        ]);
     }
 }

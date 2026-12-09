@@ -312,7 +312,7 @@ declare global {
     _hideBubble(type: FluteRtBubbleType): void;
     _getRefElement(type: FluteRtBubbleType): FluteAnchor | null;
     _isRefVisible(refEl: FluteAnchor | null): boolean;
-    _positionOnce(el: HTMLElement, refEl: FluteAnchor): void;
+    _boundary(): { x: number; y: number; width: number; height: number } | null;
     _startPositioning(type: FluteRtBubbleType, refEl: FluteAnchor): void;
     _stopPositioning(type: FluteRtBubbleType): void;
   }

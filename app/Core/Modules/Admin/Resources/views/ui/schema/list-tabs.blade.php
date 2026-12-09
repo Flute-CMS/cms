@@ -39,6 +39,7 @@
             class="flute-list-tabs__tab @if($active === $value) is-active @endif"
             href="{{ $href }}"
             @if($active === $value) aria-current="page" @endif
+            @if(!empty($tab['hint'])) title="{{ __((string) $tab['hint']) }}" @endif
         >
             <span>{{ __((string) ($tab['label'] ?? '')) }}</span>
             @if(array_key_exists('count', $tab) && $tab['count'] !== null)

@@ -191,6 +191,26 @@
     }
 
     @media (max-width: 640px) {
+        // An even two-column grid instead of a ragged centred 2-1-2 wrap or a row cut at the edge.
+        & &__actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > * {
+                min-width: 0;
+                height: auto;
+                min-height: var(--ui-control-h);
+                padding-block: 6px;
+                justify-content: flex-start;
+            }
+
+            .flute-ui-button__label {
+                white-space: normal;
+                text-align: start;
+                overflow-wrap: break-word;
+            }
+        }
+
         &__next {
             flex-wrap: wrap;
         }
@@ -208,14 +228,14 @@
 
 // Equal-height KPI cells; daily bars sit on the cell floor so values line up across the row.
 .flute-statrow {
-    // Wrapping tiles that grow to fill their row: any count of cells closes the strip without a gap at the end.
-    display: flex;
-    flex-wrap: wrap;
+    // One column width for every row, so a short last row keeps the tiles the size of the ones above.
+    --statrow-min: 200px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--statrow-min), 1fr));
     gap: 12px;
 
     &__cell {
         display: flex;
-        flex: 1 1 200px;
         flex-direction: column;
         min-width: 0;
         padding: 20px 22px 18px;
@@ -233,7 +253,13 @@
         color: var(--ui-color-text-muted);
     }
 
-    &__label-text,
+    &__label-text {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
     &__hint {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -297,13 +323,23 @@
     @media (max-width: 860px) {
         gap: 6px;
 
+        --statrow-min: 140px;
+
         &__cell {
-            flex-basis: 140px;
             padding: 12px 14px 10px;
         }
 
         &__label {
+            align-items: flex-start;
             margin-bottom: 6px;
+        }
+
+        // Narrow tiles: a hint wraps to a second line instead of losing its end.
+        &__hint {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            white-space: normal;
         }
 
         &__value {

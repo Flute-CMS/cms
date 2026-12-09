@@ -29,9 +29,8 @@
         var more = /** @type {HTMLAnchorElement|null} */ (f.querySelector('.flute-wizard-footer__end > a.flute-ui-button--ghost'));
         var busy = picker.hasAttribute('data-pay-install');
         if (submit) {
-            // Installing: the primary shows the kit's busy spinner (solid, not the
-            // dimmed disabled look); nothing picked yet: disabled.
-            submit.disabled = !picked && !busy;
+            // Installing: the primary shows the kit's busy spinner. Nothing picked stays clickable:
+            // the step answers with a message on why it cannot go on.
             if (busy) {
                 submit.setAttribute('aria-busy', 'true');
                 submit.dataset.payBusy = '1';
@@ -189,13 +188,38 @@
         if (picker) {
             e.preventDefault();
             e.stopImmediatePropagation();
+            return;
+        }
+        // Nothing picked: the server's answer lands under a long card list, so say it at the top of the list.
+        var list = f && f.querySelector ? f.querySelector('[data-pay-picker]') : null;
+        if (list && !f.querySelector('input[name="provider"]:checked')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var required = list.querySelector('[data-pay-required]');
+            if (required) {
+                required.removeAttribute('hidden');
+            }
+            list.scrollIntoView({ block: 'start', behavior: global.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            var first = /** @type {HTMLInputElement|null} */ (list.querySelector('[data-pay-card]:not([hidden]) input[name="provider"]:not(:disabled)'));
+            if (first) {
+                first.focus({ preventScroll: true });
+            }
         }
     }, true);
+
+    /** @param {Element} picker */
+    function clearRequired(picker) {
+        var required = picker.querySelector('[data-pay-required]');
+        if (required) {
+            required.setAttribute('hidden', '');
+        }
+    }
 
     doc.addEventListener('change', function (e) {
         var t = /** @type {Element} */ (e.target);
         var picker = t.closest ? t.closest('[data-pay-picker]') : null;
         if (picker && t.matches('input[name="provider"]')) {
+            clearRequired(picker);
             sync(picker);
         }
     });
@@ -204,11 +228,28 @@
         var t = /** @type {Element} */ (e.target);
         var picker = t.matches && t.matches('[data-pay-search]') ? t.closest('[data-pay-picker]') : null;
         if (picker) {
+            clearRequired(picker);
             filter(picker);
         }
     });
 
     doc.addEventListener('click', function (e) {
+        var reset = /** @type {Element} */ (e.target).closest && /** @type {Element} */ (e.target).closest('[data-pay-reset]');
+        var resetPicker = reset ? reset.closest('[data-pay-picker]') : null;
+        if (resetPicker) {
+            var search = /** @type {HTMLInputElement|null} */ (resetPicker.querySelector('[data-pay-search]'));
+            if (search) {
+                search.value = '';
+                search.focus();
+            }
+            resetPicker.querySelectorAll('[data-pay-region]').forEach(function (b) {
+                var all = b.getAttribute('data-pay-region') === '';
+                b.classList.toggle('is-active', all);
+                b.setAttribute('aria-pressed', all ? 'true' : 'false');
+            });
+            filter(resetPicker);
+            return;
+        }
         var chip = /** @type {Element} */ (e.target).closest && /** @type {Element} */ (e.target).closest('[data-pay-region]');
         var picker = chip ? chip.closest('[data-pay-picker]') : null;
         if (!chip || !picker) {
@@ -218,6 +259,7 @@
             b.classList.toggle('is-active', b === chip);
             b.setAttribute('aria-pressed', b === chip ? 'true' : 'false');
         });
+        clearRequired(picker);
         filter(picker);
     });
 

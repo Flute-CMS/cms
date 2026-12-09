@@ -13,11 +13,11 @@
     <span class="player-preview__label">{{ __('admin-payment.preview.balance_of', [':name' => $name]) }}</span>
     <div class="player-preview__row">
         <span class="player-preview__side">
-            <span class="player-preview__value">{{ number_format($before, 2, '.', ' ') }} {{ $unit }}</span>
+            <span class="player-preview__value">{{ format_amount($before) }} {{ $unit }}</span>
         </span>
         <x-icon path="sl.linear.arrow-right" class="player-preview__arrow" />
         <span class="player-preview__side player-preview__side--after">
-            <span class="player-preview__value {{ $after < 0 ? 'is-negative' : '' }}" data-pay-after>{{ number_format($after, 2, '.', ' ') }} {{ $unit }}</span>
+            <span class="player-preview__value {{ $after < 0 ? 'is-negative' : '' }}" data-pay-after>{{ format_amount($after) }} {{ $unit }}</span>
         </span>
     </div>
     <p class="pay-preview__note" data-pay-block @if(!$blocks) hidden @endif>

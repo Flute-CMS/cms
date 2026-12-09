@@ -5,9 +5,11 @@
     $field = (string) $component->getProp('field', '');
     $value = $component->getProp('value'); // string|null (comma-separated)
     $depth = max(0, (int) $component->getProp('depth', 0));
+    // Off when the controlling field is not the one right above, e.g. in another card.
+    $indent = $component->getProp('indent', true) !== false;
 @endphp
 <div
-    class="flute-when"
+    class="flute-when @unless($indent) flute-when--flat @endunless"
     data-flute-when="{{ $field }}"
     data-when-depth="{{ $depth }}"
     @if($value !== null) data-flute-when-value="{{ $value }}" @endif

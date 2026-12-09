@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Seleccionar tema',
     ],
     'confirmations' => [
+        'delete_named' => '¿Eliminar la copia de seguridad ":name" del :date?',
+        'restore_named' => '¿Restaurar los archivos de la copia de seguridad ":name" creada el :date? Los archivos actuales se sobrescribirán.',
         'backup_all_modules' => '¿Seguro que quieres hacer una copia de todos los módulos?',
         'backup_all_themes' => '¿Seguro que quieres hacer una copia de todos los temas?',
         'backup_cms' => '¿Seguro que quieres hacer una copia del núcleo del CMS?',

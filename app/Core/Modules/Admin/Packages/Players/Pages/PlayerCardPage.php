@@ -101,6 +101,11 @@ final class PlayerCardPage extends Page
         return $registry;
     }
 
+    public function httpStatus(PageContext $ctx): int
+    {
+        return $this->subject($ctx)[0] instanceof Player ? 200 : 404;
+    }
+
     public function schema(PageContext $ctx): Schema
     {
         [$player, $user] = $this->subject($ctx);
@@ -146,7 +151,7 @@ final class PlayerCardPage extends Page
     {
         $userId = (int) $ctx->routeParam('user', 0);
         if ($userId > 0) {
-            $user = User::findByPK($userId);
+            $user = user()->find($userId);
 
             return (
                 $user instanceof User ? [app(PlayerService::class)->playersOf($user)[0] ?? null, $user] : [null, null]
@@ -178,6 +183,7 @@ final class PlayerCardPage extends Page
                 'primary' => PlayerSummary::primaryIdentity($player, $user),
                 'can' => [
                     'balance' => $user !== null && user()->canAdjustBalanceOf($user),
+                    'payments' => $ctx->can('admin.payments'),
                     'roles' => $ctx->can('admin.users') && $ctx->can('admin.roles'),
                     'manage' => $ctx->can('admin.users'),
                     'self' => $self,
@@ -215,8 +221,27 @@ final class PlayerCardPage extends Page
                 ),
             ]);
             $groups[PlayerTab::GROUP_MODERATION][] = $this->tab('admin-players.tabs.access', [
-                $this->card('player-roles', 'admin-players.roles', [UserRolesPanel::table($user)]),
-                $this->card('player-bans', 'admin-players.sections.bans', [PlayerCardTables::bans($user)]),
+                $this->card('player-roles', 'admin-players.roles', [UserRolesPanel::table($user)->prop(
+                    'emptyAction',
+                    $ctx->can('admin.users') && $ctx->can('admin.roles')
+                        ? [
+                            'label' => 'admin-players.actions.role',
+                            'icon' => 'sl.linear.shield-user',
+                            'surface' => 'players.role',
+                            'rowId' => $user->id,
+                        ]
+                        : null,
+                )]),
+                $this->card('player-bans', 'admin-players.sections.bans', [PlayerCardTables::bans($user)->prop(
+                    'emptyLink',
+                    isset($player->id)
+                        ? [
+                            'label' => 'admin-players.card.no_bans_link',
+                            'icon' => 'sl.linear.shield-user',
+                            'href' => (string) url('/staff', ['player' => $player->id]),
+                        ]
+                        : null,
+                )]),
             ]);
         }
 
@@ -225,13 +250,20 @@ final class PlayerCardPage extends Page
         foreach (isset($player->id) ? $timeline->tabs($player, false) : [] as $entry) {
             $slug = preg_replace('/[^a-z0-9]+/i', '-', $entry['tab']->id);
             $group = isset($groups[$entry['tab']->group]) ? $entry['tab']->group : self::GROUP_OTHER;
-            $tab = $this->tab($entry['tab']->label, [
-                Component::make('card', 'player-module-' . $slug)->children([
-                    Component::make('lazy', 'player-module-body-' . $slug)->props([
-                        'src' => (string) url('/admin/players/tab', ['id' => $player->id, 'tab' => $entry['tab']->id]),
+            $tab = $this->tab(
+                $entry['tab']->label,
+                [
+                    Component::make('card', 'player-module-' . $slug)->children([
+                        Component::make('lazy', 'player-module-body-' . $slug)->props([
+                            'src' => (string) url('/admin/players/tab', [
+                                'id' => $player->id,
+                                'tab' => $entry['tab']->id,
+                            ]),
+                        ]),
                     ]),
-                ]),
-            ]);
+                ],
+                (string) $slug,
+            );
             $count = $entry['tab']->count;
             if ($count !== null) {
                 $tab->prop($count === 0 ? 'fold' : 'badge', $count === 0 ? true : $count);
@@ -303,10 +335,11 @@ final class PlayerCardPage extends Page
     /**
      * @param list<Component> $children
      */
-    private function tab(string $label, array $children): Component
+    private function tab(string $label, array $children, ?string $key = null): Component
     {
+        // A named key gives the section a readable address (#tab-money) that survives modules adding sections.
         return Component::make('tab')
-            ->props(['label' => $label])
+            ->props(['label' => $label, 'key' => $key ?? (string) preg_replace('/^.*\./', '', $label)])
             ->child(Component::make('stack', null)->props(['gap' => 'lg'])->children($children));
     }
 

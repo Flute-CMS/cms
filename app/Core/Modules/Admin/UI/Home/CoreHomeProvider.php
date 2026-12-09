@@ -42,8 +42,9 @@ final class CoreHomeProvider implements HomeWidgetProvider
                     continue;
                 }
 
-                // A % against fewer than 5 people is noise, not a trend.
-                $trend = $card['base'] >= 5 ? $card['trend'] : null;
+                // A % where either side is under 5 people is noise, not a trend.
+                $now = (int) preg_replace('/\D/', '', $card['value']);
+                $trend = $card['base'] >= 5 && $now >= 5 ? $card['trend'] : null;
 
                 return $cell->props([
                     'label' => 'admin-home.status.on_site',
@@ -57,7 +58,7 @@ final class CoreHomeProvider implements HomeWidgetProvider
                             default => '',
                         },
                     'hint' => $trend !== null ? 'admin-home.status.vs_week' : null,
-                    'empty' => (int) preg_replace('/\D/', '', $card['value']) === 0,
+                    'empty' => $now === 0,
                 ]);
             }
         } catch (Throwable $e) {
@@ -122,6 +123,11 @@ final class CoreHomeProvider implements HomeWidgetProvider
                         : (string) ( $user->avatar ?? '' );
                 } catch (Throwable) {
                     $avatar = (string) ( $user->avatar ?? '' );
+                }
+                // The site-wide placeholder says nothing in a 20px row: the row's own icon reads better.
+                $placeholder = (string) config('profile.default_avatar', 'assets/img/no_avatar.webp');
+                if ($placeholder !== '' && str_contains($avatar, $placeholder)) {
+                    $avatar = '';
                 }
 
                 $rows[] = Component::make('feed-row', 'home-feed-user-' . $userId)->props([

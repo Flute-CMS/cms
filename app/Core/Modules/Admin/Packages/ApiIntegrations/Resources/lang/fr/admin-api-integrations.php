@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Remplacer le secret de cette application ? L\'ancien cessera immédiatement de fonctionner.',
             'delete' => 'Supprimer cette application ? Les joueurs ne pourront plus se connecter via celle-ci.',
         ],
+        'reveal' => [
+            'title' => 'Copiez la clé secrète de l\'application maintenant',
+            'text' => 'La clé secrète de « :name » (ID :client_id) n\'est affichée qu\'une seule fois. Si vous la perdez, vous devrez en générer une nouvelle.',
+        ],
         'stats' => [
             'total' => 'Applications',
             'confidential' => 'Applications serveur',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Ajoutez une adresse et choisissez les événements à lui signaler.',
         'buttons' => [
             'add' => 'Ajouter un webhook',
+            'test' => 'Envoyer un test',
             'pause' => 'Mettre en pause',
             'resume' => 'Reprendre',
+            'rotate' => 'Remplacer la clé de signature',
         ],
         'alerts' => [
             'stopped' => 'Un webhook s\'est arrêté après des échecs',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Supprimer ce webhook ? Il cessera immédiatement de recevoir des événements.',
+            'rotate' => 'Remplacer la clé de signature ? L\'ancienne cessera immédiatement de fonctionner, pensez à mettre à jour votre service.',
+        ],
+        'reveal' => [
+            'title' => 'Copiez la clé de signature maintenant',
+            'text' => 'La clé de :url n\'est affichée qu\'une seule fois. Votre service l\'utilise pour vérifier qu\'une requête provient bien de ce site.',
         ],
         'stats' => [
             'total' => 'Adresses',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Actif',
             'paused' => 'En pause',
+            'failing' => 'Échecs',
+            'failing_hint' => 'Livraisons échouées consécutives : :count. Une livraison réussie remet le compteur à zéro.',
+        ],
+        'groups' => [
+            'everything' => 'Flux complet',
+            'players' => 'Joueurs',
+            'payments' => 'Paiements et achats',
+            'moderation' => 'Modération et commentaires',
+        ],
+        'failures_count' => ':count échec|:count échecs',
+        'http' => [
+            'no_response' => 'aucune réponse',
+            '2xx' => 'accepté',
+            '3xx' => 'redirection, les webhooks ne la suivent pas',
+            '4xx' => 'l\'adresse a rejeté la requête',
+            '5xx' => 'erreur côté destinataire',
+            401 => 'autorisation requise',
+            403 => 'accès refusé',
+            404 => 'adresse introuvable, vérifiez l\'URL',
+            405 => 'l\'adresse refuse ces requêtes, vérifiez l\'URL',
+            410 => 'adresse supprimée',
+            413 => 'message trop volumineux',
+            429 => 'trop de requêtes',
+        ],
+        'http_short' => [
+            'ok' => 'Accepté',
+            'redirect' => 'Redirection',
+            'rejected' => 'Rejeté',
+            'server_error' => 'Erreur serveur',
+            'no_response' => 'Aucune réponse',
         ],
         'events' => [
             'all' => 'Tous les événements, y compris les futurs',
+            'webhook_test' => 'Test de webhook',
             'user_registered' => 'Un nouveau joueur s\'est inscrit',
             'user_updated' => 'Un joueur a modifié son profil',
             'payment_completed' => 'Un paiement a été effectué',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Adresse',
                 'help_json' => 'Une adresse https:// de votre service. Le site y envoie les détails de l\'événement au format JSON. Après l\'enregistrement, vous recevez une clé secrète une seule fois : votre service l\'utilise pour vérifier qu\'un message provient bien de ce site.',
+                'help_json_edit' => 'Les événements arrivent ici au format JSON. La clé de signature a été affichée lors de la création du webhook ; générez-en une nouvelle depuis le menu de la ligne avec « Remplacer la clé de signature ».',
                 'help_discord' => 'Copiez-la dans Discord : paramètres du canal → Intégrations → Webhooks. Le site publiera un message prêt à l\'emploi dans ce canal.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Actif',
                 'help' => 'Désactivez pour suspendre les envois un moment sans supprimer le webhook.',
             ],
+            'state' => [
+                'label' => 'État',
+            ],
             'failures' => [
                 'label' => 'Échecs',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'L\'adresse doit être accessible depuis Internet. Les adresses locales ou inexistantes ne fonctionneront pas.',
+            'url_https' => 'Saisissez une adresse complète commençant par https://',
             'discord_url' => 'Une adresse de webhook Discord ressemble à https://discord.com/api/webhooks/… Copiez-la depuis les paramètres du canal : Intégrations → Webhooks.',
             'created_unsigned' => 'Webhook ajouté.',
             'events_required' => 'Sélectionnez au moins un événement.',
             'created' => 'Webhook ajouté. Copiez la clé secrète maintenant, elle ne s\'affiche qu\'une seule fois.',
             'updated' => 'Webhook mis à jour.',
+            'secret_rotated' => 'Clé de signature remplacée. Copiez-la maintenant, elle n\'est affichée qu\'une seule fois.',
             'deleted' => 'Webhook supprimé.',
             'not_found' => 'Webhook introuvable.',
             'resumed' => 'Webhook réactivé.',
             'paused' => 'Webhook mis en pause.',
+            'test_ok' => 'L\'événement de test est arrivé, l\'adresse a répondu :status.',
+            'test_failed' => 'L\'événement de test n\'est pas arrivé : :reason',
         ],
     ],
 ];

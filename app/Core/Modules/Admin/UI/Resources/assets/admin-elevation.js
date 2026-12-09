@@ -22,6 +22,8 @@
 
     /** @type {Promise<boolean>|null} one prompt for all requests blocked at once */
     var pending = null;
+    /** @type {(() => boolean) | null} settles a prompt that left the page without being answered; true when it did */
+    var dropped = null;
 
     function host() {
         return doc.querySelector('[data-flute-elevation-i18n]');
@@ -327,6 +329,7 @@
 
             /** @param {boolean} value */
             function done(value) {
+                dropped = null;
                 if (root.open) root.close();
                 root.remove();
                 doc.dispatchEvent(new CustomEvent('flute:elevation', { detail: { open: false } }));
@@ -349,6 +352,12 @@
                 done(false);
             });
             panel.addEventListener('submit', submitter(method, input, submit, error, done));
+            // A body morph (navigation, live reload) removes the dialog without a close event.
+            dropped = function () {
+                if (root.isConnected) return false;
+                done(false);
+                return true;
+            };
 
             setTimeout(function () {
                 (method === 'none' ? cancel : input).focus();
@@ -358,17 +367,22 @@
 
     /** @param {string} method @param {string} reason */
     function elevate(method, reason) {
+        if (pending && dropped && dropped()) {
+            pending = null;
+        }
         if (!pending) {
             var el = host();
             var id = el && el.getAttribute('data-dialog');
             var dialog = id ? doc.getElementById(id) : null;
-            pending = (
+            /** @type {Promise<boolean>} */
+            var current = (
                 dialog instanceof HTMLDialogElement && typeof global.openModal === 'function'
                     ? promptInDialog(dialog, method, reason)
                     : prompt(method, reason)
             ).finally(function () {
-                pending = null;
+                if (pending === current) pending = null;
             });
+            pending = current;
         }
         return pending;
     }

@@ -105,18 +105,36 @@ final class RangePage extends Page
                     ]),
                 ])
                 ->bind(['from' => $first, 'to' => $last, 'server' => (string) $server]),
-            Component::make('fact-list', 'staff-kpi-range-facts')->props([
-                'columns' => 2,
-                'items' => array_slice(PeriodPage::facts($rows), 0, 2),
+            Component::make('stats-strip', 'staff-kpi-range-facts')->props([
+                'items' => self::strip(array_slice(PeriodPage::facts($rows), 0, 2), $rows),
             ]),
             RowsTable::make(self::TABLE, $rows, $state, false),
         ]);
     }
 
-    /** @return array{0: string, 1: string} the asked days, else the running period; at most {@see MAX_DAYS} */
+    /**
+     * A big number slot holds a number: without norms the "met" stat shows a dash and says why under it.
+     *
+     * @param list<array{label: string, value: string}> $facts
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, string>>
+     */
+    private static function strip(array $facts, array $rows): array
+    {
+        if (array_filter($rows, static fn(array $r): bool => $r['met'] !== null) !== [] || !isset($facts[1])) {
+            return $facts;
+        }
+        $facts[1] = ['value' => '—', 'hint' => $facts[1]['value']] + $facts[1];
+
+        return $facts;
+    }
+
+    /** @return array{0: string, 1: string} the asked days, else the last seven up to today; at most {@see MAX_DAYS} */
     private static function days(PageContext $ctx): array
     {
-        [$first, $last] = Periods::window();
+        $today = new DateTimeImmutable('today', Periods::zone());
+        $first = $today->modify('-6 days')->format('Y-m-d');
+        $last = $today->format('Y-m-d');
         $day = static function (string $key, string $fallback) use ($ctx): string {
             $value = substr((string) $ctx->input($key, ''), 0, 10);
             $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);

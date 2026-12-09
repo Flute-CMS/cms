@@ -266,6 +266,7 @@
             item.setAttribute('data-owned', '1');
             item.classList.remove('is-locked');
             item.querySelectorAll('.cos-tile__lock, .cos-tile__price').forEach(function (el) { el.remove(); });
+            item.setAttribute('aria-label', item.getAttribute('data-name') || '');
             toast('success', root.getAttribute('data-l-purchased') || '');
             equip(root, p, item, null);
         }).catch(function () {
@@ -379,6 +380,33 @@
         }
     });
 
+    // The name renderer wraps the name in styling and badges, so only the text node holding it changes.
+    document.addEventListener('input', function (e) {
+        var t = e.target;
+        if (!(t instanceof HTMLInputElement) || t.id !== 'pe-name') return;
+        var root = t.closest('[data-pe]');
+        if (!root) return;
+        var prev = t.dataset.pePrev || t.defaultValue.trim();
+        var next = t.value.trim() || t.defaultValue.trim();
+        root.querySelectorAll('[data-cos-preview-name]').forEach(function (el) {
+            var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            for (var n = walker.nextNode(); n; n = walker.nextNode()) {
+                if ((n.nodeValue || '').trim() === prev) {
+                    n.nodeValue = next;
+                    break;
+                }
+            }
+        });
+        t.dataset.pePrev = next;
+    });
+
+    document.addEventListener('reset', function (e) {
+        var name = e.target instanceof HTMLFormElement ? e.target.querySelector('#pe-name') : null;
+        if (!name) return;
+        var field = name;
+        setTimeout(function () { field.dispatchEvent(new Event('input', { bubbles: true })); });
+    });
+
     document.addEventListener('input', function (e) {
         var t = e.target;
         if (!(t instanceof HTMLInputElement) || !t.matches('[data-pe-search]')) return;
@@ -437,10 +465,43 @@
         if (p && p.hasAttribute('data-mode')) footer(root, p);
     });
 
+    /** A picker named by the address (?pick=frames) opens once the editor body arrives. */
+    var startPicker = '';
+
     document.addEventListener('htmx:afterSettle', function (e) {
         var target = e.target;
         if (target instanceof Element && target.closest('#' + MODAL_ID)) {
             target.querySelectorAll('[data-pe]').forEach(init);
+            var root = target.querySelector('[data-pe]');
+            if (root && startPicker) {
+                open(root, startPicker);
+                startPicker = '';
+            }
         }
     });
+
+    // /profile/editor opened directly lands on the profile with ?openEditor: the editor opens over it.
+    function openFromAddress() {
+        var url = new URL(window.location.href);
+        if (!url.searchParams.has('openEditor') || !document.getElementById(MODAL_ID)) return;
+        startPicker = (url.searchParams.get('pick') || '').replace(/[^a-z-]/g, '');
+        url.searchParams.delete('openEditor');
+        url.searchParams.delete('pick');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        var trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.hidden = true;
+        trigger.setAttribute('data-modal-open', MODAL_ID);
+        document.body.appendChild(trigger);
+        setTimeout(function () {
+            trigger.click();
+            trigger.remove();
+        }, 60);
+    }
+
+    if (document.readyState !== 'loading') {
+        openFromAddress();
+    } else {
+        document.addEventListener('DOMContentLoaded', openFromAddress);
+    }
 })();

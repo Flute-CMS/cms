@@ -12,7 +12,7 @@
             'value' => $created->format('d.m.Y'),
         ],
         [
-            'label' => __('profile.overview.last_seen'),
+            'label' => __($user->isOnline() ? 'profile.overview.status' : 'profile.overview.last_seen'),
             'value' => $user->isOnline() ? __('def.online') : $user->getLastLoggedPhrase(),
             'online' => $user->isOnline(),
         ],

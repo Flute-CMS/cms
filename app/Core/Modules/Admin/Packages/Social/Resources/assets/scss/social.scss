@@ -61,6 +61,7 @@
 
     &__actions {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 6px;
         // Rows stretch to the tallest card; the buttons sit on one line across the row.
@@ -80,6 +81,13 @@
 
     &__more {
         margin-left: auto;
+
+        @media (max-width: 640px), (pointer: coarse) {
+            .flute-table__row-action {
+                min-width: 40px;
+                min-height: 40px;
+            }
+        }
     }
 
     &--none &__logo {

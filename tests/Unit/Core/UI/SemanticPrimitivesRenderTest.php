@@ -78,7 +78,7 @@ final class SemanticPrimitivesRenderTest extends FluteTestCase
             'toast__title',
             'toast__description',
             'toast__action',
-            'type="button" class="toast__close-button" aria-label="Close"',
+            'type="button" class="toast__close-button" aria-label="' . __('def.close') . '"',
         ] as $needle) {
             self::assertStringContainsString($needle, $html, $html);
         }

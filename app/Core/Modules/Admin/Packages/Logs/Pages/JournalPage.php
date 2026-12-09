@@ -42,7 +42,7 @@ final class JournalPage extends Page
             $ctx->all(),
             'journal-table',
             ['occurredAt'],
-            ['source', 'entity', 'event', 'period', 'actor'],
+            ['source', 'entity', 'entity_id', 'event', 'period', 'actor'],
         );
 
         $query = app(JournalListQuery::class);
@@ -69,6 +69,7 @@ final class JournalPage extends Page
                 'title' => 'admin-journal.title',
                 'description' => 'admin-journal.description',
                 'icon' => 'sl.linear.clipboard-list',
+                'docs' => 'maintenance/journal',
             ]),
         ];
 

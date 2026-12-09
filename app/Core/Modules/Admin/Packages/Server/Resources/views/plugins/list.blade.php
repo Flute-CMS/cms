@@ -13,7 +13,7 @@
                 <span class="sv-plugin-row__text">
                     <span class="sv-plugin-row__name">{{ $row['plugin']['label'] }}</span>
                     <span class="sv-plugin-row__status">
-                        <span class="flute-dot flute-dot--{{ $row['tone'] }}" aria-hidden="true"></span>{{ $row['text'] }}
+                        <span class="sv-plugin-row__state"><span class="flute-dot flute-dot--{{ $row['tone'] }}" aria-hidden="true"></span>{{ $row['text'] }}</span>
                     </span>
                     @if($row['detail'])
                         <span class="sv-plugin-row__detail">{{ $row['detail'] }}</span>

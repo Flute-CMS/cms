@@ -5,8 +5,10 @@ declare(strict_types = 1);
 namespace Flute\Core\Api\GameLink;
 
 use Flute\Core\Cache\CacheKeys;
+use Flute\Core\Database\Entities\Server;
 use Flute\Core\Players\Values\IdentityRef;
 use Flute\Core\ServerQuery\QueryResult;
+use Flute\Core\Support\RequestMemo;
 use Throwable;
 
 /**
@@ -29,6 +31,45 @@ final class LinkLiveState
         }
 
         return is_array($state) ? $state : null;
+    }
+
+    /** Whether a server of one of these games has its plugin talking now; every caller shares one read of the servers. */
+    public static function anyOnline(string ...$mods): bool
+    {
+        foreach (self::serverMods() as $id => $mod) {
+            if (in_array($mod, $mods, true) && self::get($id) !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** The first server of one of these games, from the same read as anyOnline(). */
+    public static function firstServer(string ...$mods): ?int
+    {
+        foreach (self::serverMods() as $id => $mod) {
+            if (in_array($mod, $mods, true)) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array<int, string> */
+    private static function serverMods(): array
+    {
+        return RequestMemo::remember('gamelink.server_mods', 0, static function (): array {
+            $out = [];
+            foreach (Server::query()->fetchAll() as $server) {
+                if ($server instanceof Server) {
+                    $out[$server->id] = (string) $server->mod;
+                }
+            }
+
+            return $out;
+        });
     }
 
     /** @param array<string, mixed> $state */
