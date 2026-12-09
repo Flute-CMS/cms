@@ -76,11 +76,14 @@ final class TemplateCompiler extends BladeCompiler
         // On a cold site every worker compiles the same views at once, and a page rendered between two publications
         // of one file failed half-way. One worker compiles; the others wait and take its file.
         $compiled = $this->getCompiledPath($source);
+        clearstatcache(true, $compiled);
+        $before = @filemtime($compiled);
         FileLockService::withLock(
             FileLockService::directory() . '/blade-' . basename($compiled) . '.lock',
-            function () use ($source, $compiled): void {
+            function () use ($source, $compiled, $before): void {
+                // Skipped only when another worker wrote the file while this one waited; a direct call still compiles.
                 clearstatcache(true, $compiled);
-                if (!$this->isExpired($source)) {
+                if (@filemtime($compiled) !== $before && !$this->isExpired($source)) {
                     return;
                 }
 

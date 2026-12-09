@@ -34,6 +34,7 @@ final class AdminActionAuthorizationTest extends IntegrationTestCase
     /** Actions a viewer may run, each with what keeps them harmless. */
     private const OPEN_TO_VIEWERS = [
         'NotificationPreferencesPage::saveNotificationPreferences' => 'the admin\'s own preferences',
+        'PageListPage::openPageOnSite' => 'only redirects to a published page any visitor can open',
         'ServerViewPage::recheckServer' => 'drops a cached status, declared on admin.servers.view',
         'StructurePage::saveStructure' => 'gated per zone in the handler (AdminDynamicSaveGatesTest)',
     ];
