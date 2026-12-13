@@ -5,6 +5,16 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.1.0-beta.2]
+
+An early build of 2.1.0. It includes everything from 2.1.0-beta.1.
+
+### Fixed
+
+- A Telegram bot behind a proxy answers commands again after the update. The bot now switches to fetching messages on its own: it removes a webhook left from before, where earlier it waited for "Check again" and stayed silent in the meantime.
+- The bot answers within seconds instead of up to a minute later: one scheduler run keeps listening for about 50 seconds.
+- The Telegram page says when messages are not being fetched, with the time of the last try and the error. Before, a failing bot looked healthy as long as the scheduler ran.
+
 ## [2.1.0-beta.1]
 
 An early build of 2.1.0. Modules and themes made for 2.0 work with it as they are: nothing to change.

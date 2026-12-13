@@ -40,6 +40,25 @@ final class TelegramState
         return app(TaskScheduler::class)->isCronStale();
     }
 
+    /**
+     * The cron poll's last failure, null while it works or has not run.
+     *
+     * @return array{at: string, error: string}|null
+     */
+    public static function pollFailure(): ?array
+    {
+        $state = app(TaskScheduler::class)->state('core.telegram-updates');
+        if (( $state['status'] ?? null ) !== TaskScheduler::STATUS_FAILED) {
+            return null;
+        }
+        $at = strtotime((string) ( $state['last_run_at'] ?? '' ));
+
+        return [
+            'at' => $at !== false ? date('d.m.Y H:i', $at) : '—',
+            'error' => (string) ( $state['error'] ?? '' ),
+        ];
+    }
+
     public static function login(): ?SocialNetwork
     {
         return SocialNetwork::findOne(['key' => 'Telegram']);
@@ -75,6 +94,10 @@ final class TelegramState
         return match (true) {
             self::updates() === '' => ['warning', 'admin-telegram.done.unconfigured'],
             self::updates() === 'polling' && self::cronStale() => ['warning', 'admin-telegram.done.cron_stale'],
+            self::updates() === 'polling' && self::pollFailure() !== null => [
+                'warning',
+                'admin-telegram.done.poll_failed',
+            ],
             default => ['success', 'admin-telegram.done.' . self::updates()],
         };
     }

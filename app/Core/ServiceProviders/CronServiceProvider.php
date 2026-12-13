@@ -68,7 +68,11 @@ class CronServiceProvider extends AbstractServiceProvider
         // Safety-net drain for installs without a supervised `queue:work`.
         $tasks->add('core.queue', [QueueService::class, 'drainBatch'])->label(self::L . 'queue');
         $tasks->add('core.grants', [GrantService::class, 'processExpiries'])->label(self::L . 'grants');
-        $tasks->add('core.telegram-updates', [TelegramUpdates::class, 'poll'])->label(self::L . 'telegram_updates');
+        // Long-polls for most of the minute, so it must not hold the other tasks back.
+        $tasks
+            ->add('core.telegram-updates', [TelegramUpdates::class, 'poll'])
+            ->last()
+            ->label(self::L . 'telegram_updates');
         // Flute Connect: requeue commands a companion claimed but never confirmed.
         $tasks->add('core.command-reaper', static fn() => app(CommandDeliveryQueue::class)->sweepStale(ElapsedTime::shift(
             new DateTimeImmutable(),

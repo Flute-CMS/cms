@@ -87,7 +87,8 @@ final class TelegramChecks
             ],
         ];
 
-        if ($result['updates'] === 'webhook') {
+        // The poll switches an upgraded site off its webhook by itself; the check stored before that is out of date.
+        if ($result['updates'] === 'webhook' && TelegramState::updates() === 'webhook') {
             $lag = $result['webhook_lag'] ?? null;
             $rows[] = is_string($lag)
                 ? [
@@ -109,9 +110,20 @@ final class TelegramChecks
                     ':url' => $url,
                 ]),
         ];
-        $rows[] = TelegramState::cronStale()
-            ? ['label' => __(self::T . 'cron_stale'), 'status' => 'fail', 'detail' => __(self::T . 'cron_how')]
-            : ['label' => __(self::T . 'cron_ok'), 'status' => 'ok'];
+        $failure = TelegramState::pollFailure();
+        $rows[] = match (true) {
+            TelegramState::cronStale() => [
+                'label' => __(self::T . 'cron_stale'),
+                'status' => 'fail',
+                'detail' => __(self::T . 'cron_how'),
+            ],
+            $failure !== null => [
+                'label' => __(self::T . 'poll_failed', [':time' => $failure['at']]),
+                'status' => 'fail',
+                'detail' => $failure['error'],
+            ],
+            default => ['label' => __(self::T . 'cron_ok'), 'status' => 'ok'],
+        };
 
         return $rows;
     }

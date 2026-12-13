@@ -474,16 +474,46 @@ final class TelegramBotTest extends IntegrationTestCase
         $this->mock->append($batch, self::ok(), clone $batch);
         config()->set('app.telegram_updates', 'polling');
 
-        $bot->poll();
+        $bot->poll(false);
         cache()->delete('telegram.updates.offset');
-        $bot->poll();
+        $bot->poll(false);
         self::assertSame(['getUpdates', 'sendRichMessage', 'getUpdates'], $this->methods());
 
         $held = Locks::acquire('telegram.poll', 30);
         self::assertNotNull($held);
-        $bot->poll();
+        $bot->poll(false);
         $held->release();
         self::assertCount(3, $this->methods(), 'a poll already running elsewhere is left alone');
+    }
+
+    public function test_a_site_behind_a_proxy_left_on_a_webhook_drops_it_and_reads_its_messages(): void
+    {
+        $bot = $this->bot();
+        $conflict = new Response(
+            409,
+            [],
+            (string) json_encode([
+                'ok' => false,
+                'error_code' => 409,
+                'description' => "Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first",
+            ]),
+        );
+        $batch = new Response(200, [], (string) json_encode(['ok' => true, 'result' => [$this->message('/online')]]));
+        $this->mock->append(self::ok(), $conflict, self::ok(), $batch, self::ok());
+        config()->set('app.telegram_updates', 'webhook');
+        config()->set('app.telegram_proxy', 'socks5h://127.0.0.1:1080');
+
+        try {
+            $bot->poll(false);
+        } finally {
+            config()->set('app.telegram_proxy', '');
+        }
+
+        self::assertSame(
+            ['deleteWebhook', 'getUpdates', 'deleteWebhook', 'getUpdates', 'sendRichMessage'],
+            $this->methods(),
+        );
+        self::assertSame('polling', config('app.telegram_updates'));
     }
 
     public function test_plain_text_outside_a_form_is_answered_with_the_main_commands(): void

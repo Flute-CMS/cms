@@ -50,9 +50,10 @@ final class TelegramBotApi
 
     /**
      * @param array<string, mixed> $params
+     * @param float $timeout seconds for this call alone (a long poll), 0 = the client's budget
      * @throws TelegramApiException
      */
-    public function call(string $method, array $params = []): mixed
+    public function call(string $method, array $params = [], float $timeout = 0): mixed
     {
         if (preg_match('/^\d{3,15}:[A-Za-z0-9_-]{20,}$/', $this->token) !== 1) {
             throw new TelegramApiException(TelegramApiException::TOKEN);
@@ -62,7 +63,7 @@ final class TelegramBotApi
             $response = ( $this->client ?? self::client() )->request(
                 'POST',
                 self::base() . $this->token . '/' . $method,
-                ['json' => (object) $params, 'http_errors' => false],
+                ['json' => (object) $params, 'http_errors' => false] + ( $timeout > 0 ? ['timeout' => $timeout] : [] ),
             );
         } catch (GuzzleException $e) {
             throw new TelegramApiException(TelegramApiException::NETWORK, str_replace(
