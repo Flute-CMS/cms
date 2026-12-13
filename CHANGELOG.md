@@ -15,6 +15,10 @@ An early build of 2.1.0. It includes everything from 2.1.0-beta.1.
 - The bot answers within seconds instead of up to a minute later: one scheduler run keeps listening for about 50 seconds.
 - The Telegram page says when messages are not being fetched, with the time of the last try and the error. Before, a failing bot looked healthy as long as the scheduler ran.
 
+### Security
+
+- Guzzle 7.18.0, guzzlehttp/psr7 2.13.7 and Composer 2.11.4 with their security fixes.
+
 ## [2.1.0-beta.1]
 
 An early build of 2.1.0. Modules and themes made for 2.0 work with it as they are: nothing to change.
