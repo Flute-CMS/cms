@@ -5,6 +5,15 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.1.0-beta.3]
+
+An early build of 2.1.0. It includes everything from 2.1.0-beta.2.
+
+### Fixed
+
+- An announcement, the site search and whatever a module adds to every page (falling snow, for one) no longer go missing after a click on a menu link or after typing the address in the browser. A page the browser loaded ahead of the click came without them, and that copy was the one shown.
+- The cache of pages for guests no longer fills the disk. Every address with its own query string left two copies of the page behind, and they stayed until the daily cleanup: a few thousand such visits a day took gigabytes on a hosting plan with a small quota. A page is now kept once and removed a minute after it stops being served.
+
 ## [2.1.0-beta.2]
 
 An early build of 2.1.0. It includes everything from 2.1.0-beta.1.

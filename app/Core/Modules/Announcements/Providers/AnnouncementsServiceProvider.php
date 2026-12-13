@@ -64,11 +64,6 @@ final class AnnouncementsServiceProvider extends AbstractServiceProvider
             return;
         }
 
-        // Styles for the bar ride in the theme master (boot()); a prefetch needs no markup of its own.
-        if ($request->isPrefetch()) {
-            return;
-        }
-
         /** @var TemplateAssets $assets */
         $assets = app(TemplateAssets::class);
 

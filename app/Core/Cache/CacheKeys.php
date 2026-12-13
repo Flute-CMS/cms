@@ -85,7 +85,7 @@ final class CacheKeys
         return 'db.' . substr(hash('sha256', implode("\0", $parts)), 0, 16);
     }
 
-    /** Tag on every anonymous page-cache entry (PageCacheStore writes, SitePublisher drops). */
+    /** Tag of the anonymous page cache, dropped by PageCacheStore::flush(); the stored pages themselves are files. */
     public const PAGE_CACHE_TAG = 'page_cache';
 
     /** Tag grouping every cache entry owned by one module. */

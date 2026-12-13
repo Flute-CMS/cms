@@ -31,11 +31,6 @@ final class PageCacheStore
 
     private const TRACKING = '/^(utm_\w+|fbclid|gclid|dclid|gbraid|wbraid|msclkid|yclid|ysclid|igshid|mc_cid|mc_eid|_ga|_gl)$/i';
 
-    public function getKey(FluteRequest $request): ?string
-    {
-        return is_performance() ? $this->buildKey($request) : null;
-    }
-
     public function buildKey(FluteRequest $request, ?string $generation = null): ?string
     {
         $frontKey = $this->buildFrontKey($request, $generation);
@@ -195,45 +190,13 @@ final class PageCacheStore
 
     public function tryServe(FluteRequest $request): ?Response
     {
-        if (RefreshPageCache::isRendering()) {
+        if (RefreshPageCache::isRendering() || !is_performance()) {
             return null;
         }
 
-        $key = $this->getKey($request);
-        if ($key === null) {
-            return null;
-        }
+        $frontKey = $this->frontKey($request);
 
-        try {
-            $cached = cache()->get($key);
-        } catch (Throwable) {
-            return null;
-        }
-
-        if (!is_array($cached) || empty($cached['body'])) {
-            $frontKey = $this->frontKey($request);
-
-            return $frontKey === null ? null : $this->readFront($frontKey, $request, revalidate: true);
-        }
-
-        if (!$this->canServe($cached, $request, booted: true)) {
-            return null;
-        }
-
-        $expires = $cached['expires'] ?? null;
-        if (!empty($cached['warmed']) && is_int($expires) && $expires <= ( time() + self::REFRESH_AHEAD )) {
-            $frontKey = $this->frontKey($request);
-            if ($frontKey !== null) {
-                RefreshPageCache::schedule($frontKey, $expires, $request);
-            }
-        }
-
-        $response = $this->respond($cached);
-        if ($response->isNotModified($request)) {
-            CspNonce::keepStoredPolicy($response);
-        }
-
-        return $response;
+        return $frontKey === null ? null : $this->readFront($frontKey, $request, revalidate: true);
     }
 
     public function tryServeFront(FluteRequest $request): ?Response
@@ -266,6 +229,15 @@ final class PageCacheStore
         $expires = $cached['expires'];
         if ($expires <= time() && ( !$revalidate || !RefreshPageCache::schedule($key, $expires, $request) )) {
             return null;
+        }
+
+        if (
+            $revalidate
+            && !empty($cached['warmed'])
+            && $expires > time()
+            && $expires <= ( time() + self::REFRESH_AHEAD )
+        ) {
+            RefreshPageCache::schedule($key, $expires, $request);
         }
 
         $response = $this->respond($cached);
@@ -371,10 +343,10 @@ final class PageCacheStore
 
         BlockedAddresses::refreshLater();
         $generation ??= self::generation();
-        $key = $this->buildKey($request, $generation);
+        $frontKey = $this->buildFrontKey($request, $generation);
         // A tagged address is served the plain copy but never becomes it: its links may carry the tags on.
         if (
-            $key === null
+            $frontKey === null
             || count(self::untracked($request)) !== count($request->query->all())
             || !$this->shouldStore($request, $response)
         ) {
@@ -396,10 +368,9 @@ final class PageCacheStore
 
             $entry['warmed'] = true;
         }
-        $frontKey = $this->buildFrontKey($request, $generation);
 
-        SWRQueue::queue('page_cache_store.' . $key, static function () use (
-            $key,
+        // The file is the only copy: a second one in the cache pool doubled the bytes and outlived it until the daily prune.
+        SWRQueue::queue('page_cache_store.' . $frontKey, static function () use (
             $frontKey,
             $entry,
             $content,
@@ -410,11 +381,8 @@ final class PageCacheStore
             }
 
             $entry['expires'] = time() + self::TTL;
-            cache()->set($key, $entry, self::TTL, [CacheKeys::PAGE_CACHE_TAG]);
-            if ($frontKey !== null) {
-                $gzip = function_exists('gzencode') && strlen($content) >= 1024 ? gzencode($content, 6) : false;
-                self::writeFront($frontKey, $entry + ['gzip' => $gzip ?: null]);
-            }
+            $gzip = function_exists('gzencode') && strlen($content) >= 1024 ? gzencode($content, 6) : false;
+            self::writeFront($frontKey, $entry + ['gzip' => $gzip ?: null]);
         });
     }
 

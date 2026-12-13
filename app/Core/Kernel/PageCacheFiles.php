@@ -55,12 +55,11 @@ final class PageCacheFiles
             return;
         }
 
-        // Expired copies of addresses nobody asks for any more would otherwise stay forever.
-        if (random_int(1, 50) === 1) {
-            foreach (glob($directory . '/*.bin') ?: [] as $file) {
-                if ((int) @filemtime($file) < ( time() - 3600 )) {
-                    @unlink($file);
-                }
+        // Every query string or cookie value mints an address: a copy past its stale window is never served
+        // again, so it goes on the next write, and the folder holds only the last minute of stored pages.
+        foreach (glob($directory . '/*.bin') ?: [] as $file) {
+            if ((int) @filemtime($file) < ( time() - ( 2 * PageCacheStore::TTL ) )) {
+                @unlink($file);
             }
         }
 
