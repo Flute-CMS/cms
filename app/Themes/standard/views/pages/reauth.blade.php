@@ -127,7 +127,11 @@
         <h1>{{ __('auth.reauth.title') }}</h1>
         @if (!empty($social))
             <p class="description">{{ __('auth.reauth.description_social', ['provider' => $social]) }}</p>
-            <a class="button" href="{{ url('/reauth/social/' . rawurlencode($social)) }}?next={{ rawurlencode($next ?? '/') }}">{{ __('auth.reauth.social_button', ['provider' => $social]) }}</a>
+            <form method="POST" action="{{ url('/reauth/social/' . rawurlencode($social)) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ $next ?? '/' }}">
+                <button type="submit">{{ __('auth.reauth.social_button', ['provider' => $social]) }}</button>
+            </form>
         @else
             <p class="description">{{ __('auth.reauth.description_' . ($method ?? 'password')) }}</p>
         @endif

@@ -5,6 +5,14 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.1.0-beta.5]
+
+An early build of 2.1.0. It includes everything from 2.1.0-beta.4, which was not rolled out to sites.
+
+### Security
+
+- Confirming a protected action through a social network starts only from the button on the page. In 2.1.0-beta.4 a plain link started it too, so a page elsewhere could open the confirmation in the visitor's browser without a click on the site.
+
 ## [2.1.0-beta.4]
 
 An early build of 2.1.0. It includes everything from 2.1.0-beta.3.

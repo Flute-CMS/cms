@@ -167,8 +167,28 @@
      */
     function socialLink(method) {
         var el = host();
-        var url = method === 'none' && el ? el.getAttribute('data-social-url') : '';
-        return url ? url + '?next=' + encodeURIComponent(global.location.pathname + global.location.search) : '';
+        return (method === 'none' && el ? el.getAttribute('data-social-url') : '') || '';
+    }
+
+    /**
+     * Leaves for the sign-in by a form post: the start is refused without the page's token.
+     * @param {string} url
+     */
+    function startSocial(url) {
+        var form = doc.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        /** @type {Record<string, string>} */
+        var fields = { _csrf_token: csrf(), next: global.location.pathname + global.location.search };
+        Object.keys(fields).forEach(function (name) {
+            var input = doc.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = fields[name];
+            form.appendChild(input);
+        });
+        doc.body.appendChild(form);
+        form.submit();
     }
 
     /** @param {string} method @param {string} reason what is being changed, may be empty */
@@ -248,10 +268,12 @@
             submit.disabled = false;
             submit.hidden = none;
             if (field) /** @type {HTMLElement} */ (field).hidden = none;
-            var social = /** @type {HTMLAnchorElement|null} */ (dialog.querySelector('[data-elevation-social]'));
+            var social = /** @type {HTMLElement|null} */ (dialog.querySelector('[data-elevation-social]'));
             if (social) {
                 social.hidden = !socialLink(method);
-                social.href = socialLink(method) || '#';
+                social.onclick = function () {
+                    startSocial(socialLink(method));
+                };
             }
 
             /** @param {boolean} value */
@@ -336,9 +358,12 @@
             actions.appendChild(cancel);
             if (method !== 'none') actions.appendChild(submit);
             if (socialLink(method)) {
-                var social = doc.createElement('a');
+                var social = doc.createElement('button');
+                social.type = 'button';
                 social.className = 'flute-confirm__btn flute-confirm__btn--primary';
-                social.href = socialLink(method);
+                social.onclick = function () {
+                    startSocial(socialLink(method));
+                };
                 social.textContent = i18n('social-label');
                 actions.appendChild(social);
             }

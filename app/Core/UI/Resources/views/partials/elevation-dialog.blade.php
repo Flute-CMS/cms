@@ -9,7 +9,7 @@
         <x-button type="outline-primary" htmlType="button" data-modal-close="{{ $dialog }}">{{ __('auth.reauth.cancel') }}</x-button>
         <x-button type="primary" htmlType="submit" form="{{ $dialog }}-form" data-elevation-submit>{{ __('auth.reauth.submit') }}</x-button>
         @if (!empty($social))
-            <x-button type="primary" href="#" data-elevation-social hidden>{{ __('auth.reauth.social_button', ['provider' => $social]) }}</x-button>
+            <x-button type="primary" htmlType="button" data-elevation-social hidden>{{ __('auth.reauth.social_button', ['provider' => $social]) }}</x-button>
         @endif
     </x-slot:footer>
 </x-alert-dialog>

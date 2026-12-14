@@ -73,11 +73,14 @@ final class ReauthController extends BaseController
     /**
      * An account without a password or a second factor confirms itself by signing in again through the identity
      * it was made with. The sign-in itself runs on the provider's registered return address.
+     *
+     * A form post only: a link would let a page elsewhere start it in the visitor's browser, and a provider that
+     * answers without asking would then open the window for whoever else holds this session.
      */
-    #[Get(uri: '/reauth/social/{provider}', name: 'reauth.social', middleware: ['auth'])]
+    #[Post(uri: '/reauth/social/{provider}', name: 'reauth.social', middleware: ['auth', 'csrf'])]
     public function startSocial(FluteRequest $request, string $provider): Response
     {
-        $next = $this->sanitizeSiteNext($request->query->get('next'));
+        $next = $this->sanitizeSiteNext($request->request->get('next'));
         $known = $this->elevation->socialProvider();
 
         if (!$this->elevation->isEnabled() || $this->elevation->isElevated()) {

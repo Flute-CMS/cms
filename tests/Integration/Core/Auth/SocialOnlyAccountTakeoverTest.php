@@ -216,7 +216,7 @@ final class SocialOnlyAccountTakeoverTest extends IntegrationTestCase
             app()->bind(\Flute\Core\Modules\Auth\Services\SocialService::class, $social);
             $start =
                 static fn(): \Symfony\Component\HttpFoundation\Response => app(\Flute\Core\Auth\Controllers\ReauthController::class)->startSocial(
-                    FluteRequest::create('/reauth/social/' . $network->key, 'GET', ['next' => '/admin/update']),
+                    FluteRequest::create('/reauth/social/' . $network->key, 'POST', ['next' => '/admin/update']),
                     $network->key,
                 );
             $back =
@@ -226,6 +226,13 @@ final class SocialOnlyAccountTakeoverTest extends IntegrationTestCase
                 );
 
             self::assertSame($network->key, $elevation->socialProvider());
+
+            $route = ( new \ReflectionMethod(
+                \Flute\Core\Auth\Controllers\ReauthController::class,
+                'startSocial',
+            ) )->getAttributes()[0];
+            self::assertSame(\Flute\Core\Router\Annotations\Post::class, $route->getName(), 'a link cannot start it');
+            self::assertContains('csrf', $route->getArguments()['middleware']);
 
             $social->profile = $this->profile();
             self::assertSame(302, $start()->getStatusCode());
