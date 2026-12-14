@@ -12,6 +12,7 @@ An early build of 2.1.0. It includes everything from 2.1.0-beta.4, which was not
 ### Security
 
 - Confirming a protected action through a social network starts only from the button on the page. In 2.1.0-beta.4 a plain link started it too, so a page elsewhere could open the confirmation in the visitor's browser without a click on the site.
+- predis 3.8.1 with its security fix.
 
 ## [2.1.0-beta.4]
 
