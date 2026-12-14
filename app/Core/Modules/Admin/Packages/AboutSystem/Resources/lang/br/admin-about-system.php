@@ -175,6 +175,11 @@ return [
             'logs' => 'Logs',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Copiar diagnóstico',
+        'copied' => 'Diagnóstico copiado',
+        'hint' => 'Cole-o no formulário de bug na comunidade',
+    ],
     'report' => [
         'title' => 'Relatório do sistema',
         'description' => 'Baixe um relatório detalhado do sistema incluindo ambiente, módulos e logs para solução de problemas e relatórios de bugs.',

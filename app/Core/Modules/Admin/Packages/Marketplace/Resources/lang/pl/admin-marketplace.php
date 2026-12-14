@@ -262,6 +262,7 @@ return [
         'bad_package' => 'W archiwum nie ma modułu.',
         'needs_flute' => 'Wymaga Flute :version lub nowszego, strona ma :current.',
         'needs_engine_update' => 'Moduł wymaga nowszego Flute. Najpierw zaktualizuj silnik.',
+        'release_encoding_target' => 'Płatne moduły działają na PHP w wersji 8.2 do 8.5. Zmień wersję PHP strony i zainstaluj ponownie.',
         'dependency_failed' => 'Najpierw potrzebny jest moduł „:module”. :reason',
         'apply_failed' => 'Instalacja się nie powiodła, przywrócono poprzednie pliki. :reason',
         'apply_not_undone' => 'Instalacja się nie powiodła. Poprzednie pliki wróciły, ale zmian w bazie nie udało się cofnąć. :reason',

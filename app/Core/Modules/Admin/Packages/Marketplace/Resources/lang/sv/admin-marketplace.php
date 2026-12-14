@@ -263,6 +263,7 @@ return [
         'bad_package' => 'Arkivet innehåller ingen modul.',
         'needs_flute' => 'Kräver Flute :version eller senare, webbplatsen har :current.',
         'needs_engine_update' => 'Modulen behöver en nyare Flute. Uppdatera systemet först.',
+        'release_encoding_target' => 'Betalda moduler kräver PHP 8.2 till 8.5. Byt PHP-versionen för webbplatsen och installera igen.',
         'dependency_failed' => 'Modulen ”:module” behövs först. :reason',
         'apply_failed' => 'Installationen misslyckades och de tidigare filerna är tillbaka. :reason',
         'apply_not_undone' => 'Installationen misslyckades. De tidigare filerna är tillbaka, men databasändringarna gick inte att ångra. :reason',

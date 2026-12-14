@@ -263,6 +263,7 @@ return [
         'bad_package' => 'O arquivo não contém nenhum módulo.',
         'needs_flute' => 'Requer Flute :version ou mais recente; o site tem :current.',
         'needs_engine_update' => 'Este módulo precisa de um Flute mais recente. Atualize primeiro o motor.',
+        'release_encoding_target' => 'Os módulos pagos funcionam em PHP 8.2 a 8.5. Mude a versão do PHP do site e instale novamente.',
         'dependency_failed' => 'Primeiro é preciso o módulo «:module». :reason',
         'apply_failed' => 'A instalação falhou e os ficheiros anteriores foram repostos. :reason',
         'apply_not_undone' => 'A instalação falhou. Os ficheiros anteriores foram repostos, mas não foi possível desfazer as alterações na base de dados. :reason',

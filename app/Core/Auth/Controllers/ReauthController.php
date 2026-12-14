@@ -70,6 +70,29 @@ final class ReauthController extends BaseController
         );
     }
 
+    /**
+     * An account without a password or a second factor confirms itself by signing in again through the identity
+     * it was made with. The sign-in itself runs on the provider's registered return address.
+     */
+    #[Get(uri: '/reauth/social/{provider}', name: 'reauth.social', middleware: ['auth'])]
+    public function startSocial(FluteRequest $request, string $provider): Response
+    {
+        $next = $this->sanitizeSiteNext($request->query->get('next'));
+        $known = $this->elevation->socialProvider();
+
+        if (!$this->elevation->isEnabled() || $this->elevation->isElevated()) {
+            return new RedirectResponse($next, Response::HTTP_FOUND);
+        }
+
+        if ($known === null || strcasecmp($known, $provider) !== 0) {
+            return $this->reauthPage(self::SITE_ACTION, $next, 'auth.reauth.no_factor', Response::HTTP_FORBIDDEN);
+        }
+
+        session()->set(ElevationService::SOCIAL_REAUTH_KEY, ['provider' => $known, 'next' => $next, 'at' => time()]);
+
+        return new RedirectResponse((string) url('/social/' . rawurlencode($known)), Response::HTTP_FOUND);
+    }
+
     private function confirm(FluteRequest $request, string $action, string $next): Response
     {
         if (!$this->elevation->isEnabled() || $this->elevation->isElevated()) {
@@ -242,6 +265,7 @@ final class ReauthController extends BaseController
                 'action' => $action,
                 'next' => $next,
                 'method' => $this->elevation->method(),
+                'social' => $this->elevation->socialProvider(),
                 'error' => $error,
             ]),
             $status,

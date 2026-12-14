@@ -150,7 +150,6 @@ return [
         'description_2fa' => 'Il s\'agit d\'une action sensible. Saisissez le code de votre application 2FA pour confirmer votre identité.',
         'instruction_password' => 'Saisissez votre mot de passe pour confirmer.',
         'instruction_2fa' => 'Saisissez le code de votre application 2FA pour confirmer.',
-        'description_none' => 'Cette action nécessite un mot de passe ou la 2FA. Définissez un mot de passe ou activez la 2FA dans votre profil.',
         'password_label' => 'Mot de passe',
         'code_label' => 'Code 2FA',
         'submit' => 'Confirmer',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => 'Code incorrect.',
         'required_password' => 'Le mot de passe est requis.',
         'required_2fa' => 'Le code est requis.',
-        'no_factor' => 'Cette action nécessite un mot de passe ou la 2FA. Définissez un mot de passe ou activez la 2FA dans votre profil.',
         'too_many_attempts' => 'Trop de tentatives. Réessayez plus tard.',
         'cancelled' => 'Annulé : cette action nécessite une confirmation.',
+        'description_none' => 'Ce compte n\'a ni mot de passe ni 2FA, l\'action ne peut donc pas être confirmée. Contactez l\'administrateur du site.',
+        'no_factor' => 'Ce compte n\'a ni mot de passe ni 2FA, l\'action ne peut donc pas être confirmée. Contactez l\'administrateur du site.',
+        'description_social' => 'Ce compte n\'a ni mot de passe ni 2FA. Pour confirmer l\'action, reconnectez-vous avec :provider.',
+        'social_button' => 'Se connecter avec :provider',
+        'social_mismatch' => 'Ce n\'est pas le compte lié à votre profil. Connectez-vous avec le compte lié.',
     ],
     'oauth' => [
         'consent' => [

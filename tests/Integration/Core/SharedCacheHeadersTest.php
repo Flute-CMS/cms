@@ -11,6 +11,7 @@ use Flute\Core\Support\FluteRequest;
 use Flute\Tests\Support\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 #[RunTestsInSeparateProcesses]
@@ -58,6 +59,23 @@ final class SharedCacheHeadersTest extends IntegrationTestCase
 
         self::assertStringContainsString('private', $cache);
         self::assertStringNotContainsString('public', $cache);
+    }
+
+    public function test_a_redirect_keeps_the_lifetime_its_controller_named(): void
+    {
+        $app = $this->app ??= $this->bootApp('/api/example');
+        foreach ([true, false] as $development) {
+            config()->set('app.development_mode', $development);
+            $app->bind(FluteRequest::class, FluteRequest::create('/files/example', cookies: [
+                'flute_session' => 'abc',
+            ]));
+            $event = new ResponseEvent(new RedirectResponse('https://cdn.example/file', 302, [
+                'Cache-Control' => 'private, max-age=600',
+            ]));
+            HeadersListener::onRouteResponse($event);
+
+            self::assertSame('max-age=600, private', $event->getResponse()->headers->get('Cache-Control'));
+        }
     }
 
     public function test_an_answer_to_a_post_is_never_made_public(): void

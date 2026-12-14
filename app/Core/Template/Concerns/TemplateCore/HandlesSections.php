@@ -101,7 +101,7 @@ trait HandlesSections
                             }
 
                             try {
-                                $item = $this->shellOnly($section) ? '' : (string) $item();
+                                $item = $this->shellOnly($section) ? '' : $this->renderDeferred($item);
                             } catch (Throwable $e) {
                                 logs('templates')->error("Error rendering section '{$section}': " . $e->getMessage());
                                 $item = '';
@@ -122,6 +122,33 @@ trait HandlesSections
         }
 
         return $resolved;
+    }
+
+    /**
+     * A view that fails inside a deferred item makes the view factory drop its whole render state, and that
+     * state is the page's too: the page would then fail on its next `@endpush` or `</x-...>`. A changed
+     * render depth is the sign of it, whether the item let the error out or swallowed it.
+     */
+    private function renderDeferred(\Closure $item): string
+    {
+        $factory = $this->viewFactory ?? null;
+        if ($factory === null) {
+            return (string) $item();
+        }
+        $state = ( static fn(): array => get_object_vars($factory) )->bindTo(null, $factory)();
+
+        try {
+            return (string) $item();
+        } finally {
+            ( static function () use ($factory, $state): void {
+                if (get_object_vars($factory)['renderCount'] === $state['renderCount']) {
+                    return;
+                }
+                foreach ($state as $name => $value) {
+                    $factory->{$name} = $value;
+                }
+            } )->bindTo(null, $factory)();
+        }
     }
 
     /**

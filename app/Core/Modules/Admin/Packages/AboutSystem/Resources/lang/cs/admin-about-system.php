@@ -175,6 +175,11 @@ return [
             'logs' => 'Logy',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Zkopírovat diagnostiku',
+        'copied' => 'Diagnostika zkopírována',
+        'hint' => 'Vložte ji do formuláře pro hlášení chyb v komunitě',
+    ],
     'report' => [
         'title' => 'Systémová zpráva',
         'description' => 'Stáhnout podrobnou systémovou zprávu včetně prostředí, modulů a logů pro řešení problémů a hlášení chyb.',

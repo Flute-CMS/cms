@@ -175,6 +175,11 @@ return [
             'logs' => 'Logs',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Diagnose kopieren',
+        'copied' => 'Diagnose kopiert',
+        'hint' => 'Fügen Sie sie ins Fehlerformular der Community ein',
+    ],
     'report' => [
         'title' => 'Systembericht',
         'description' => 'Laden Sie einen detaillierten Systembericht mit Umgebung, Modulen und Logs zur Fehlerbehebung und für Fehlerberichte herunter.',

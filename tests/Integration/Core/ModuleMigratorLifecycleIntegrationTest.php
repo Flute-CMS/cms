@@ -128,6 +128,73 @@ final class ModuleMigratorLifecycleIntegrationTest extends IntegrationTestCase
         }
     }
 
+    /**
+     * An update swaps the files inside the request that loaded the old entity classes: the diff then reads the old
+     * columns and would write a migration that takes back what the release just changed.
+     */
+    public function test_an_update_keeps_what_its_shipped_migration_changed(): void
+    {
+        $app = $this->bootApp();
+        /** @var DatabaseConnection $db */
+        $db = $app->get(DatabaseConnection::class);
+
+        $suffix = bin2hex(random_bytes(4));
+        $key = "Phpunitmod{$suffix}";
+        $class = "PhpunitModEntity{$suffix}";
+        $table = "phpunit_mod_{$suffix}";
+
+        $moduleRoot = path("app/Modules/{$key}");
+        $entityDir = "{$moduleRoot}/database/Entities";
+        $migrationsDir = "{$moduleRoot}/database/migrations";
+
+        mkdir($entityDir, 0o775, true);
+        mkdir($migrationsDir, 0o775, true);
+        file_put_contents($entityDir . "/{$class}.php", $this->entityClass($class, $table));
+        require $entityDir . "/{$class}.php";
+
+        $migrator = new ModuleMigrator($db);
+
+        try {
+            $migrator->apply($key);
+            $installed = glob($migrationsDir . '/*.php') ?: [];
+
+            ModuleMigrator::carryMigrations($moduleRoot, $moduleRoot);
+            file_put_contents(
+                $entityDir . "/{$class}.php",
+                str_replace("type: 'string'", "type: 'text'", $this->entityClass($class, $table)),
+            );
+            file_put_contents($migrationsDir . '/29990101.000000_0_0_default_widen_' . $suffix . '.php', <<<PHP
+                <?php
+
+                use Cycle\\Migrations\\Migration;
+
+                class Widen{$suffix} extends Migration
+                {
+                    public function up(): void
+                    {
+                        \$this->table('{$table}')->alterColumn('title', 'text', ['nullable' => false])->update();
+                    }
+
+                    public function down(): void
+                    {
+                        \$this->table('{$table}')->alterColumn('title', 'string', ['nullable' => false])->update();
+                    }
+                }
+                PHP);
+
+            $migrator->apply($key);
+            // The update action applies once more after the package step.
+            $migrator->apply($key);
+
+            self::assertStringContainsString('`title` text', $this->createTable(db()->getPrefix() . $table));
+            self::assertCount(count($installed) + 1, glob($migrationsDir . '/*.php') ?: []);
+        } finally {
+            $this->dropTable($table);
+            db()->query('DELETE FROM `' . db()->getPrefix() . "migrations` WHERE `migration` LIKE '%{$suffix}%'");
+            $this->removeTree($moduleRoot);
+        }
+    }
+
     public function test_rollback_applied_undoes_this_runs_migrations_by_name_not_the_newest(): void
     {
         $app = $this->bootApp();

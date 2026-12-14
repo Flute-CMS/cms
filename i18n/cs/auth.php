@@ -150,7 +150,6 @@ return [
         'description_2fa' => 'Jde o citlivou akci. Zadejte kód ze své 2FA aplikace pro potvrzení, že jste to vy.',
         'instruction_password' => 'Pro potvrzení zadejte své heslo.',
         'instruction_2fa' => 'Pro potvrzení zadejte kód ze své 2FA aplikace.',
-        'description_none' => 'Tato akce vyžaduje heslo nebo 2FA. Nastavte si heslo nebo zapněte 2FA ve svém profilu.',
         'password_label' => 'Heslo',
         'code_label' => '2FA kód',
         'submit' => 'Potvrdit',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => 'Nesprávný kód.',
         'required_password' => 'Heslo je povinné.',
         'required_2fa' => 'Kód je povinný.',
-        'no_factor' => 'Tato akce vyžaduje heslo nebo 2FA. Nastavte si heslo nebo zapněte 2FA ve svém profilu.',
         'too_many_attempts' => 'Příliš mnoho pokusů. Zkuste to později.',
         'cancelled' => 'Zrušeno: tato akce vyžaduje potvrzení.',
+        'description_none' => 'Tento účet nemá nastavené heslo ani dvoufázové ověření, proto nelze akci potvrdit. Obraťte se na správce webu.',
+        'no_factor' => 'Tento účet nemá nastavené heslo ani dvoufázové ověření, proto nelze akci potvrdit. Obraťte se na správce webu.',
+        'description_social' => 'Tento účet nemá heslo ani 2FA. Pro potvrzení akce se přihlaste znovu přes :provider.',
+        'social_button' => 'Přihlásit se přes :provider',
+        'social_mismatch' => 'Tohle není účet propojený s vaším profilem. Přihlaste se propojeným účtem.',
     ],
     'oauth' => [
         'consent' => [

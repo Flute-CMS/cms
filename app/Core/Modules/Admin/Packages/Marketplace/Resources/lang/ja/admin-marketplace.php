@@ -263,6 +263,7 @@ return [
         'bad_package' => 'アーカイブにモジュールが含まれていません。',
         'needs_flute' => 'Flute :version 以降が必要です。このサイトは :current です。',
         'needs_engine_update' => 'このモジュールには新しい Flute が必要です。先にエンジンを更新してください。',
+        'release_encoding_target' => '有料モジュールはPHP 8.2〜8.5で動作します。サイトのPHPバージョンを切り替えてから、再度インストールしてください。',
         'dependency_failed' => '先にモジュール「:module」が必要です。:reason',
         'apply_failed' => 'インストールに失敗し、以前のファイルに戻しました。:reason',
         'apply_not_undone' => 'インストールに失敗しました。以前のファイルに戻しましたが、データベースの変更は元に戻せませんでした。:reason',

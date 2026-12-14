@@ -175,6 +175,11 @@ return [
             'logs' => 'Registros',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Copiar diagnóstico',
+        'copied' => 'Diagnóstico copiado',
+        'hint' => 'Pégalo en el formulario de errores de la comunidad',
+    ],
     'report' => [
         'title' => 'Informe del sistema',
         'description' => 'Descarga un informe detallado del sistema que incluye el entorno, los módulos y los registros para solucionar problemas e informar de errores.',

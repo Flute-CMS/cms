@@ -150,7 +150,6 @@ return [
         'description_2fa' => 'To wrażliwa czynność. Wpisz kod z aplikacji 2FA, aby potwierdzić, że to Ty.',
         'instruction_password' => 'Wpisz hasło, aby potwierdzić.',
         'instruction_2fa' => 'Wpisz kod z aplikacji 2FA, aby potwierdzić.',
-        'description_none' => 'Ta czynność wymaga hasła lub 2FA. Ustaw hasło lub włącz 2FA w swoim profilu.',
         'password_label' => 'Hasło',
         'code_label' => 'Kod 2FA',
         'submit' => 'Potwierdź',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => 'Nieprawidłowy kod.',
         'required_password' => 'Hasło jest wymagane.',
         'required_2fa' => 'Kod jest wymagany.',
-        'no_factor' => 'Ta czynność wymaga hasła lub 2FA. Ustaw hasło lub włącz 2FA w swoim profilu.',
         'too_many_attempts' => 'Zbyt wiele prób. Spróbuj ponownie później.',
         'cancelled' => 'Anulowano: ta akcja wymaga potwierdzenia.',
+        'description_none' => 'To konto nie ma hasła ani 2FA, więc nie można potwierdzić tej czynności. Skontaktuj się z administratorem strony.',
+        'no_factor' => 'To konto nie ma hasła ani 2FA, więc nie można potwierdzić tej czynności. Skontaktuj się z administratorem strony.',
+        'description_social' => 'To konto nie ma hasła ani 2FA. Aby potwierdzić działanie, zaloguj się ponownie przez :provider.',
+        'social_button' => 'Zaloguj się przez :provider',
+        'social_mismatch' => 'To nie jest konto powiązane z Twoim profilem. Zaloguj się na powiązane konto.',
     ],
     'oauth' => [
         'consent' => [

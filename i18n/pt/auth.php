@@ -150,7 +150,6 @@ return [
         'description_2fa' => 'Esta é uma ação sensível. Introduza o código da sua aplicação de 2FA para confirmar que é você.',
         'instruction_password' => 'Introduza a sua palavra-passe para confirmar.',
         'instruction_2fa' => 'Introduza o código da sua aplicação de 2FA para confirmar.',
-        'description_none' => 'Esta ação requer uma palavra-passe ou 2FA. Defina uma palavra-passe ou ative o 2FA no seu perfil.',
         'password_label' => 'Palavra-passe',
         'code_label' => 'Código 2FA',
         'submit' => 'Confirmar',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => 'Código incorreto.',
         'required_password' => 'A palavra-passe é obrigatória.',
         'required_2fa' => 'O código é obrigatório.',
-        'no_factor' => 'Esta ação requer uma palavra-passe ou 2FA. Defina uma palavra-passe ou ative o 2FA no seu perfil.',
         'too_many_attempts' => 'Demasiadas tentativas. Tente novamente mais tarde.',
         'cancelled' => 'Cancelado: esta ação requer confirmação.',
+        'description_none' => 'Esta conta não tem palavra-passe nem 2FA, pelo que a ação não pode ser confirmada. Contacte o administrador do site.',
+        'no_factor' => 'Esta conta não tem palavra-passe nem 2FA, pelo que a ação não pode ser confirmada. Contacte o administrador do site.',
+        'description_social' => 'Esta conta não tem palavra-passe nem 2FA. Para confirmar a ação, inicie sessão novamente com :provider.',
+        'social_button' => 'Iniciar sessão com :provider',
+        'social_mismatch' => 'Esta não é a conta ligada ao seu perfil. Inicie sessão com a conta ligada.',
     ],
     'oauth' => [
         'consent' => [

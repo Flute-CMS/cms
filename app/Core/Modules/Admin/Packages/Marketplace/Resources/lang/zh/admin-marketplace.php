@@ -262,6 +262,7 @@ return [
         'bad_package' => '压缩包里没有模块。',
         'needs_flute' => '需要 Flute :version 或更高版本，当前站点为 :current。',
         'needs_engine_update' => '这个模块需要更新版本的 Flute，请先更新系统。',
+        'release_encoding_target' => '付费模块需要 PHP 8.2 至 8.5 版本运行。请切换站点的 PHP 版本后重新安装。',
         'dependency_failed' => '需要先安装模块“:module”。:reason',
         'apply_failed' => '安装失败，已恢复之前的文件。:reason',
         'apply_not_undone' => '安装失败。之前的文件已恢复，但数据库更改无法撤销。:reason',

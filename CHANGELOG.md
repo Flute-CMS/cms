@@ -5,6 +5,23 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.1.0-beta.4]
+
+An early build of 2.1.0. It includes everything from 2.1.0-beta.3.
+
+### Fixed
+
+- A module update no longer takes back a change its own migration has just made. When an update widened a column, the engine could compare the database with the module's previous code, still loaded in the same request, and narrow the column again: saving then failed with "Data too long". A module that was hit needs its next update to put the column right.
+- An account that signs in only through a social network, with no password and no two-factor code, can confirm a protected action again. The "Confirm the action" window offered nothing but "Cancel"; it now asks to sign in through the linked network once more and returns to the page. Another account of that network opens nothing.
+- A redirect keeps the cache lifetime its controller set. The engine treated every redirect as a page and added `no-cache`, so the browser asked the site again for each file a module serves through a signed link.
+- An error in one deferred section of a page no longer takes the other sections with it.
+- `php flute optimize` reads the folders of every module again, so files put into a module by hand show without a new version.
+- The marketplace says which PHP versions paid modules run on when the site's version is outside them, instead of a generic failure.
+
+### Changed
+
+- "About the system" in the admin panel has a short text for a bug report: the versions of the engine, PHP, the database, the theme and the modules, with nothing that names the site.
+
 ## [2.1.0-beta.3]
 
 An early build of 2.1.0. It includes everything from 2.1.0-beta.2.

@@ -175,6 +175,11 @@ return [
             'logs' => 'Logi',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Kopiuj diagnostykę',
+        'copied' => 'Diagnostyka skopiowana',
+        'hint' => 'Wklej ją do formularza zgłoszenia błędu w społeczności',
+    ],
     'report' => [
         'title' => 'Raport systemowy',
         'description' => 'Pobierz szczegółowy raport systemowy zawierający środowisko, moduły i logi do rozwiązywania problemów i zgłaszania błędów.',

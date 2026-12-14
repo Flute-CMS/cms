@@ -175,6 +175,11 @@ return [
             'logs' => 'Logs',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Copy diagnostics',
+        'copied' => 'Diagnostics copied',
+        'hint' => 'Paste it into the bug form in the community',
+    ],
     'report' => [
         'title' => 'System report',
         'description' => 'Download a detailed system report including environment, modules, and logs for troubleshooting and bug reports.',

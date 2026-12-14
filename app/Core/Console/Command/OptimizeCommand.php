@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Console\Command;
 
+use Flute\Core\Cache\CacheKeys;
+use Flute\Core\ModulesManager\ModuleManager;
 use Flute\Core\Optimize\OptimizeService;
 use Flute\Core\Queue\Jobs\RefreshPageCache;
 use Flute\Core\Services\CacheWarmupService;
@@ -38,6 +40,11 @@ class OptimizeCommand extends Command
         $stats = ( new OptimizeService($basePath) )->run();
 
         if (function_exists('is_installed') && is_installed() && function_exists('router')) {
+            // Files put into a module by hand come without a new version: what was read from its folders is read again.
+            foreach (app(ModuleManager::class)->getModules() as $module) {
+                cache()->deleteByTag(CacheKeys::moduleTag((string) $module->key));
+            }
+
             router()->warmupCompiledRoutes(false);
             router()->warmupCompiledRoutes(true);
 

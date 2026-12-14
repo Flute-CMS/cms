@@ -175,6 +175,11 @@ return [
             'logs' => 'Jurnallar',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Diagnostikani nusxalash',
+        'copied' => 'Diagnostika nusxalandi',
+        'hint' => 'Uni hamjamiyatdagi xato hisoboti formasiga joylang',
+    ],
     'report' => [
         'title' => 'Tizim hisoboti',
         'description' => 'Muammolarni bartaraf etish va xatolar haqida xabar berish uchun muhit, modullar va jurnallarni o\'z ichiga olgan batafsil tizim hisobotini yuklab oling.',

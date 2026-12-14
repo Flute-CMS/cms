@@ -150,7 +150,6 @@ return [
         "description_2fa"      => "This is a sensitive action. Enter the code from your 2FA app to confirm it is you.",
         "instruction_password" => "Enter your password to confirm.",
         "instruction_2fa"      => "Enter the code from your 2FA app to confirm.",
-        "description_none"     => "This action needs a password or 2FA. Set a password or enable 2FA in your profile.",
         "password_label"       => "Password",
         "code_label"           => "2FA code",
         "submit"               => "Confirm",
@@ -159,9 +158,13 @@ return [
         "invalid_2fa"          => "Incorrect code.",
         "required_password"    => "Password is required.",
         "required_2fa"         => "Code is required.",
-        "no_factor"            => "This action needs a password or 2FA. Set a password or enable 2FA in your profile.",
         "too_many_attempts"    => "Too many attempts. Try again later.",
         "cancelled"            => "Cancelled: this action needs confirmation.",
+        "description_none" => "This account has no password or 2FA, so the action cannot be confirmed. Contact the site administrator.",
+        "no_factor" => "This account has no password or 2FA, so the action cannot be confirmed. Contact the site administrator.",
+        "description_social" => "This account has no password or 2FA. To confirm the action, sign in with :provider again.",
+        "social_button" => "Sign in with :provider",
+        "social_mismatch" => "This is not the account linked to your profile. Sign in with the linked one.",
     ],
     "oauth" => [
         "consent" => [

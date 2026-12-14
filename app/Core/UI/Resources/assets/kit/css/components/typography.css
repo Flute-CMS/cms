@@ -103,6 +103,31 @@
     margin-block: calc(var(--spacing) * 8);
     border-color: var(--separator);
   }
+  .typography-prose table {
+    display: block;
+    max-width: 100%;
+    margin-block: calc(var(--spacing) * 4);
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+  .typography-prose th,
+  .typography-prose td {
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4) calc(var(--spacing) * 2.5) 0;
+    border-bottom: 1px solid var(--separator);
+    text-align: start;
+    vertical-align: top;
+  }
+  .typography-prose th {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+  }
+  .typography-prose tr:last-child > td {
+    border-bottom: 0;
+  }
   .typography-prose pre {
     margin-block: calc(var(--spacing) * 4);
     overflow-x: auto;

@@ -55,6 +55,11 @@ final class AboutEnvironment
                                 ],
                             ],
                         ]),
+                        Component::make('raw', 'about-env-diagnostics')->props([
+                            'html' => (string) view('admin-about-system::next.diagnostics', [
+                                'text' => AboutDiagnostics::text($server),
+                            ])->toHtml(),
+                        ]),
                     ]),
                 Component::make('card', 'about-env-php')
                     ->props([

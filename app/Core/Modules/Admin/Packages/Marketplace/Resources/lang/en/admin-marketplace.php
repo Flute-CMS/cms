@@ -262,6 +262,7 @@ return [
         'bad_package' => 'The archive has no module inside.',
         'needs_flute' => 'Needs Flute :version or newer. This site runs :current.',
         'needs_engine_update' => 'This module needs a newer Flute. Update the engine first.',
+        'release_encoding_target' => 'Paid modules run on PHP 8.2 to 8.5. Switch the site\'s PHP version and install again.',
         'dependency_failed' => 'The “:module” module is needed first. :reason',
         'apply_failed' => 'The install failed and the previous files are back. :reason',
         'apply_not_undone' => 'The install failed. The previous files are back, but the database changes could not be undone. :reason',

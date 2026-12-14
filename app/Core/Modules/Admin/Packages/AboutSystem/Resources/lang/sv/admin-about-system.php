@@ -175,6 +175,11 @@ return [
             'logs' => 'Loggar',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Kopiera diagnostik',
+        'copied' => 'Diagnostik kopierad',
+        'hint' => 'Klistra in den i felrapportformuläret i communityn',
+    ],
     'report' => [
         'title' => 'Systemrapport',
         'description' => 'Ladda ner en detaljerad systemrapport inklusive miljö, moduler och loggar för felsökning och felrapporter.',

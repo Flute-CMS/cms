@@ -150,7 +150,6 @@ return [
         'description_2fa' => 'Bu nozik amal. Bu siz ekanligingizni tasdiqlash uchun 2FA ilovangizdagi kodni kiriting.',
         'instruction_password' => 'Tasdiqlash uchun parolingizni kiriting.',
         'instruction_2fa' => 'Tasdiqlash uchun 2FA ilovangizdagi kodni kiriting.',
-        'description_none' => 'Bu amal parol yoki 2FA talab qiladi. Profilingizda parol o\'rnating yoki 2FA yoqing.',
         'password_label' => 'Parol',
         'code_label' => '2FA kodi',
         'submit' => 'Tasdiqlash',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => 'Kod noto\'g\'ri.',
         'required_password' => 'Parol talab qilinadi.',
         'required_2fa' => 'Kod talab qilinadi.',
-        'no_factor' => 'Bu amal parol yoki 2FA talab qiladi. Profilingizda parol o\'rnating yoki 2FA yoqing.',
         'too_many_attempts' => 'Juda ko\'p urinish. Keyinroq qayta urinib ko\'ring.',
         'cancelled' => 'Bekor qilindi: bu amal tasdiqlashni talab qiladi.',
+        'description_none' => 'Bu hisobda parol yoki 2FA yo\'q, shuning uchun harakatni tasdiqlash mumkin emas. Sayt administratoriga murojaat qiling.',
+        'no_factor' => 'Bu hisobda parol yoki 2FA yo\'q, shuning uchun harakatni tasdiqlash mumkin emas. Sayt administratoriga murojaat qiling.',
+        'description_social' => 'Bu hisobda parol yoki 2FA yo\'q. Harakatni tasdiqlash uchun :provider orqali qaytadan kirishingiz kerak.',
+        'social_button' => ':provider orqali kirish',
+        'social_mismatch' => 'Bu profilga bog\'langan hisob emas. Bog\'langan hisob orqali kiring.',
     ],
     'oauth' => [
         'consent' => [

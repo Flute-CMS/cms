@@ -161,8 +161,19 @@
             });
     }
 
+    /**
+     * Where an account with nothing to enter signs in again to confirm, coming back to this page; empty when it has no such sign-in.
+     * @param {string} method
+     */
+    function socialLink(method) {
+        var el = host();
+        var url = method === 'none' && el ? el.getAttribute('data-social-url') : '';
+        return url ? url + '?next=' + encodeURIComponent(global.location.pathname + global.location.search) : '';
+    }
+
     /** @param {string} method @param {string} reason what is being changed, may be empty */
     function describe(method, reason) {
+        if (socialLink(method)) return i18n('description-social');
         return reason && method !== 'none' ? reason + ' ' + i18n('instruction-' + method) : i18n('description-' + method);
     }
 
@@ -237,6 +248,11 @@
             submit.disabled = false;
             submit.hidden = none;
             if (field) /** @type {HTMLElement} */ (field).hidden = none;
+            var social = /** @type {HTMLAnchorElement|null} */ (dialog.querySelector('[data-elevation-social]'));
+            if (social) {
+                social.hidden = !socialLink(method);
+                social.href = socialLink(method) || '#';
+            }
 
             /** @param {boolean} value */
             function done(value) {
@@ -319,6 +335,13 @@
             }
             actions.appendChild(cancel);
             if (method !== 'none') actions.appendChild(submit);
+            if (socialLink(method)) {
+                var social = doc.createElement('a');
+                social.className = 'flute-confirm__btn flute-confirm__btn--primary';
+                social.href = socialLink(method);
+                social.textContent = i18n('social-label');
+                actions.appendChild(social);
+            }
             panel.appendChild(actions);
             root.appendChild(backdrop);
             root.appendChild(panel);

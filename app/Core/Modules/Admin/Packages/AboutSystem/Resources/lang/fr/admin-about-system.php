@@ -175,6 +175,11 @@ return [
             'logs' => 'Journaux',
         ],
     ],
+    'diagnostics' => [
+        'copy' => 'Copier les diagnostics',
+        'copied' => 'Diagnostics copiés',
+        'hint' => 'Collez-les dans le formulaire de bug dans la communauté',
+    ],
     'report' => [
         'title' => 'Rapport système',
         'description' => 'Téléchargez un rapport système détaillé incluant l\'environnement, les modules et les journaux pour le dépannage et les rapports de bugs.',

@@ -263,6 +263,7 @@ return [
         'bad_package' => 'V archivu není žádný modul.',
         'needs_flute' => 'Vyžaduje Flute :version nebo novější, web má :current.',
         'needs_engine_update' => 'Modul potřebuje novější Flute. Nejdřív aktualizujte systém.',
+        'release_encoding_target' => 'Placené moduly vyžadují PHP 8.2 až 8.5. Přepněte verzi PHP webu a spusťte instalaci znovu.',
         'dependency_failed' => 'Nejdřív je potřeba modul „:module“. :reason',
         'apply_failed' => 'Instalace selhala, původní soubory jsou zpět. :reason',
         'apply_not_undone' => 'Instalace selhala. Původní soubory jsou zpět, ale změny v databázi se nepodařilo vrátit. :reason',

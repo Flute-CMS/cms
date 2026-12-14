@@ -78,6 +78,21 @@ trait HandlesSocialAuth
     }
 
     /**
+     * The account link of the identity the provider just named, for a sign-in that changes no account; null when
+     * no account has it.
+     *
+     * @throws Exception
+     */
+    public function signedInLink(string $providerName): ?UserSocialNetwork
+    {
+        $social = $this->retrieveSocialNetwork($this->normalizeProviderName($providerName));
+        $authData = $this->authenticate((string) $social['entity']->key);
+        $authData['adapter']->disconnect();
+
+        return $this->findSocialLink($authData['profile'], $social['entity']->key);
+    }
+
+    /**
      * @throws Exception
      * @return array{profile: Profile, adapter: AdapterInterface, tokens: array<string, mixed>}
      */

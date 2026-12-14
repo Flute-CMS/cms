@@ -150,7 +150,6 @@ return [
         'description_2fa' => 'Det här är en känslig åtgärd. Ange koden från din 2FA-app för att bekräfta att det är du.',
         'instruction_password' => 'Ange ditt lösenord för att bekräfta.',
         'instruction_2fa' => 'Ange koden från din 2FA-app för att bekräfta.',
-        'description_none' => 'Den här åtgärden kräver ett lösenord eller 2FA. Ange ett lösenord eller aktivera 2FA i din profil.',
         'password_label' => 'Lösenord',
         'code_label' => '2FA-kod',
         'submit' => 'Bekräfta',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => 'Felaktig kod.',
         'required_password' => 'Lösenord krävs.',
         'required_2fa' => 'Kod krävs.',
-        'no_factor' => 'Den här åtgärden kräver ett lösenord eller 2FA. Ange ett lösenord eller aktivera 2FA i din profil.',
         'too_many_attempts' => 'För många försök. Försök igen senare.',
         'cancelled' => 'Avbruten: den här åtgärden behöver bekräftas.',
+        'description_none' => 'Det här kontot har inget lösenord eller 2FA, så åtgärden kan inte bekräftas. Kontakta webbplatsens administratör.',
+        'no_factor' => 'Det här kontot har inget lösenord eller 2FA, så åtgärden kan inte bekräftas. Kontakta webbplatsens administratör.',
+        'description_social' => 'Det här kontot har inget lösenord eller 2FA. Bekräfta åtgärden genom att logga in med :provider igen.',
+        'social_button' => 'Logga in med :provider',
+        'social_mismatch' => 'Det här är inte kontot som är kopplat till din profil. Logga in med det kopplade kontot.',
     ],
     'oauth' => [
         'consent' => [

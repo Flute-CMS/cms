@@ -150,7 +150,6 @@ return [
         'description_2fa' => '这是一项敏感操作。请输入 2FA 应用中的验证码以确认是您本人。',
         'instruction_password' => '请输入密码以确认。',
         'instruction_2fa' => '请输入 2FA 应用中的验证码以确认。',
-        'description_none' => '此操作需要密码或 2FA。请在个人资料中设置密码或启用 2FA。',
         'password_label' => '密码',
         'code_label' => '2FA 验证码',
         'submit' => '确认',
@@ -159,9 +158,13 @@ return [
         'invalid_2fa' => '验证码错误。',
         'required_password' => '请输入密码。',
         'required_2fa' => '请输入验证码。',
-        'no_factor' => '此操作需要密码或 2FA。请在个人资料中设置密码或启用 2FA。',
         'too_many_attempts' => '尝试次数过多。请稍后再试。',
         'cancelled' => '已取消：此操作需要确认。',
+        'description_none' => '该账号未设置密码或两步验证，无法确认此操作。请联系站点管理员。',
+        'no_factor' => '该账号未设置密码或两步验证，无法确认此操作。请联系站点管理员。',
+        'description_social' => '该账号未设置密码或两步验证。要确认此操作，请重新使用 :provider 登录。',
+        'social_button' => '使用 :provider 登录',
+        'social_mismatch' => '这不是与您的个人资料关联的账号，请使用关联的账号登录。',
     ],
     'oauth' => [
         'consent' => [
