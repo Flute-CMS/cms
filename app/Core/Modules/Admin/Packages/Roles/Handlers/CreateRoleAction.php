@@ -11,6 +11,7 @@ use Flute\Admin\Packages\Roles\Support\RoleRanks;
 use Flute\Admin\Packages\Roles\Support\RoleWriter;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
+use Flute\Core\Authorization\PermissionRegistry;
 use Flute\Core\Database\Entities\Permission;
 use Flute\Core\Database\Entities\Role;
 
@@ -31,10 +32,12 @@ final class CreateRoleAction
             return ActionResult::make()->validationErrors(['name' => __('admin-roles.validation.name_taken')]);
         }
 
+        $registry = app(PermissionRegistry::class);
         $catalog = [];
         foreach (Permission::query()->fetchAll() as $permission) {
-            if (!PermissionCatalogPresenter::isRetired((string) $permission->name)) {
-                $catalog[] = (string) $permission->name;
+            $name = (string) $permission->name;
+            if ($registry->has($name) && !PermissionCatalogPresenter::isRetired($name)) {
+                $catalog[] = $name;
             }
         }
         $granted = RolePresets::resolve((string) $ctx->input('preset', ''), $catalog);

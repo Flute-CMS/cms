@@ -15,6 +15,7 @@ use Flute\Core\Database\Entities\Role;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Database\Seeders\CorePermissionsSeeder;
 use Flute\Core\ModulesManager\ModuleManager;
+use Flute\Core\Optimize\CompiledPaths;
 use Flute\Core\Services\UserService;
 use Flute\Core\Support\AbstractServiceProvider;
 use Psr\Container\ContainerInterface;
@@ -48,12 +49,18 @@ class AuthorizationServiceProvider extends AbstractServiceProvider
         $registry->register(User::class, UserPolicy::class);
         $registry->register(Role::class, RolePolicy::class);
 
+        // Before install there are no modules to read and no tables to seed; the installer seeds them itself.
+        if (!is_installed()) {
+            return;
+        }
+
         $this->syncModulePermissions($container);
         $this->persistCatalogOnDrift($container);
     }
 
     /**
-     * Persists the permission catalog to the DB once per distinct catalog (keyed by a fingerprint of the names).
+     * Persists the permission catalog to the DB once a day per distinct catalog (keyed by a fingerprint of the names).
+     * The mark is a file: with a failing cache a cache mark would run the seeder on every request.
      * Best-effort: a failure never breaks boot.
      */
     private function persistCatalogOnDrift(\DI\Container $container): void
@@ -61,17 +68,15 @@ class AuthorizationServiceProvider extends AbstractServiceProvider
         try {
             $names = $container->get(PermissionRegistry::class)->names();
             sort($names);
-            $key = 'perm_catalog_seeded_v1_' . md5(implode('|', $names)) . '.' . CacheKeys::database();
+            $fingerprint = md5(implode('|', $names));
+            $stamp = storage_path('app/permission-catalog.' . CacheKeys::database());
 
-            cache()->callback(
-                $key,
-                static function () use ($container): int {
-                    $container->get(CorePermissionsSeeder::class)->run();
+            if ((int) @filemtime($stamp) > ( time() - 86400 ) && @file_get_contents($stamp) === $fingerprint) {
+                return;
+            }
 
-                    return 1;
-                },
-                86400,
-            );
+            $container->get(CorePermissionsSeeder::class)->run();
+            CompiledPaths::writeAtomic($stamp, $fingerprint);
         } catch (Throwable $e) {
             if (function_exists('logs')) {
                 logs('modules')->warning('Permission catalog persist skipped: ' . $e->getMessage());

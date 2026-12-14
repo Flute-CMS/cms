@@ -183,18 +183,19 @@ final class PermissionCatalogPresenter
         $meta = [];
         foreach (Permission::findAll() as $permission) {
             $name = (string) $permission->name;
-            if ($name === '' || self::isRetired($name)) {
+            $declaration = $this->registry->get($name);
+            // A row of a removed module stays in the table so reinstalling it returns the grants.
+            if ($declaration === null || self::isRetired($name)) {
                 continue;
             }
 
-            $declaration = $this->registry->get($name);
             $names[] = $name;
             $meta[$name] = [
                 'label' => self::label($name),
                 'desc' => self::describe($name),
                 'can' => (bool) user()->can($name),
-                'group' => $declaration['group'] ?? $this->deriveGroup($name),
-                'implies' => $declaration['implies'] ?? [],
+                'group' => $declaration['group'],
+                'implies' => $declaration['implies'],
             ];
         }
 
@@ -388,12 +389,5 @@ final class PermissionCatalogPresenter
             RolePresets::keys(),
             static fn(string $preset): bool => isset($presetMembers[$preset][$name]),
         ));
-    }
-
-    private function deriveGroup(string $name): string
-    {
-        $dot = strpos($name, '.');
-
-        return $dot === false ? $name : substr($name, 0, $dot);
     }
 }

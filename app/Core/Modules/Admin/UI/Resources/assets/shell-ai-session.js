@@ -291,6 +291,12 @@
             body: JSON.stringify(Object.assign({ run: this.runId, dialog: this.dialogId }, request)),
         }).then(function (response) {
             self.attempt = 0;
+            // Refused before the run was registered (the owner closed the confirmation): nothing to follow.
+            if (response.status === 403) {
+                return response.json().catch(function () { return {}; }).then(function (/** @type {any} */ data) {
+                    self.settle('error', (data && typeof data.error === 'string' && data.error) || '');
+                });
+            }
             return self.consume(response);
         }).then(function () {
             self.dropped();

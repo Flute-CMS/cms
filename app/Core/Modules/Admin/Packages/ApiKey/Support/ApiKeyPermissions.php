@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Admin\Packages\ApiKey\Support;
 
 use Cycle\Database\Injection\Parameter;
+use Flute\Core\Authorization\PermissionRegistry;
 use Flute\Core\Database\Entities\ApiKey;
 use Flute\Core\Database\Entities\Permission;
 
@@ -48,7 +49,12 @@ final class ApiKeyPermissions
      */
     public static function sync(ApiKey $apiKey, array $names): void
     {
-        $apiKey->permissions = [];
+        // A permission of a removed module is not in the picker, so the key keeps it for when the module returns.
+        $registry = app(PermissionRegistry::class);
+        $apiKey->permissions = array_values(array_filter(
+            $apiKey->permissions,
+            static fn(Permission $permission): bool => !$registry->has((string) $permission->name),
+        ));
 
         if ($names === []) {
             return;

@@ -3,8 +3,6 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
-## [Unreleased]
-
 ## [2.1.0-beta.6]
 
 An early build of 2.1.0. It includes everything from 2.1.0-beta.5.
@@ -13,6 +11,11 @@ An early build of 2.1.0. It includes everything from 2.1.0-beta.5.
 
 - The button that confirms a protected action through a social network works in Chrome. In 2.1.0-beta.5 the browser stopped the form on its way to the network's page, and nothing happened after the click.
 - A module update keeps what its migration changed on a site whose folder is reached through a symlink as well.
+- The role editor, the permission picker and a new role no longer show permissions of a removed module under their raw names. Roles, API keys and pages keep those grants through a save, so reinstalling the module brings them back.
+- "Clear all" in the admin bell stays cleared. An alert comes back only when it changes, for example when the number of items waiting for attention changes. New alerts still arrive.
+- The admin alert scan and the permission catalog check no longer run on every request when the cache cannot be written.
+- The install wizard no longer logs warnings about the module manager and the container on every page.
+- The AI panel shows why a run was refused before it started, for example when the owner closes the sign-in confirmation, instead of an empty error.
 
 ## [2.1.0-beta.5]
 
