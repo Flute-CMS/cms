@@ -235,7 +235,7 @@ final class SocialOnlyAccountTakeoverTest extends IntegrationTestCase
             self::assertContains('csrf', $route->getArguments()['middleware']);
 
             $social->profile = $this->profile();
-            self::assertSame(302, $start()->getStatusCode());
+            self::assertStringContainsString('url=' . url('/social/' . $network->key), (string) $start()->getContent());
             $back();
             self::assertFalse($elevation->isElevated(), 'another identity confirms nothing');
             self::assertCount(

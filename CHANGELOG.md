@@ -5,6 +5,15 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.1.0-beta.6]
+
+An early build of 2.1.0. It includes everything from 2.1.0-beta.5.
+
+### Fixed
+
+- The button that confirms a protected action through a social network works in Chrome. In 2.1.0-beta.5 the browser stopped the form on its way to the network's page, and nothing happened after the click.
+- A module update keeps what its migration changed on a site whose folder is reached through a symlink as well.
+
 ## [2.1.0-beta.5]
 
 An early build of 2.1.0. It includes everything from 2.1.0-beta.4, which was not rolled out to sites.

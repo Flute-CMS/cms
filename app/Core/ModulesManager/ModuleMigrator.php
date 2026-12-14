@@ -169,10 +169,13 @@ final class ModuleMigrator
      */
     public static function carryMigrations(string $fromModuleDir, string $toModuleDir): void
     {
-        foreach (get_included_files() as $file) {
-            foreach ([$fromModuleDir, $toModuleDir] as $dir) {
-                if (stripos($file, $dir . '/database/Entities/') === 0) {
+        // Included files are listed by their resolved path: a site behind a symlink would never match its own folder.
+        foreach ([$fromModuleDir, $toModuleDir] as $dir) {
+            $entities = rtrim(str_replace('\\', '/', realpath($dir) ?: $dir), '/') . '/database/Entities/';
+            foreach (get_included_files() as $file) {
+                if (stripos(str_replace('\\', '/', $file), $entities) === 0) {
                     self::$stale[basename($dir)] = true;
+                    break;
                 }
             }
         }

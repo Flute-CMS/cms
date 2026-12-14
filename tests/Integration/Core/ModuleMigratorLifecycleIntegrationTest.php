@@ -158,7 +158,7 @@ final class ModuleMigratorLifecycleIntegrationTest extends IntegrationTestCase
             $migrator->apply($key);
             $installed = glob($migrationsDir . '/*.php') ?: [];
 
-            ModuleMigrator::carryMigrations($moduleRoot, $moduleRoot);
+            ModuleMigrator::carryMigrations($moduleRoot . '/../' . $key . '/', $moduleRoot . '/');
             file_put_contents(
                 $entityDir . "/{$class}.php",
                 str_replace("type: 'string'", "type: 'text'", $this->entityClass($class, $table)),

@@ -93,7 +93,23 @@ final class ReauthController extends BaseController
 
         session()->set(ElevationService::SOCIAL_REAUTH_KEY, ['provider' => $known, 'next' => $next, 'at' => time()]);
 
-        return new RedirectResponse((string) url('/social/' . rawurlencode($known)), Response::HTTP_FOUND);
+        // A page, not a redirect: every hop of a redirect still counts as this form's submission, and the site's
+        // form-action policy would stop it at the provider's address.
+        $target = htmlspecialchars((string) url('/social/' . rawurlencode($known)), ENT_QUOTES);
+        $label = htmlspecialchars((string) __('auth.reauth.social_button', ['provider' => $known]), ENT_QUOTES);
+
+        return new Response(
+            '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='
+            . $target
+            . '">'
+            . '<a href="'
+            . $target
+            . '">'
+            . $label
+            . '</a>',
+            Response::HTTP_OK,
+            ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store'],
+        );
     }
 
     private function confirm(FluteRequest $request, string $action, string $next): Response
