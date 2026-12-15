@@ -23,14 +23,7 @@
         /** @type {WeakMap<HTMLElement, {release(): void}>} */
         var bots = new WeakMap();
 
-        /** Plural forms (one|few|many, or one|other) picked by the page language. @param {number} n @param {string} [forms] */
-        function plural(n, forms) {
-            var list = String(forms || '').split('|');
-            var cat = 'other';
-            try { cat = new Intl.PluralRules(doc.documentElement.lang || 'en').select(n); } catch (e) { cat = n === 1 ? 'one' : 'other'; }
-            var index = cat === 'one' ? 0 : (cat === 'few' ? 1 : list.length - 1);
-            return n + ' ' + (list[index] || list[list.length - 1] || '');
-        }
+        var plural = global.FluteAIPrimitives.plural;
 
         /** 12 s / 2 min 5 s; nothing under a second. @param {number} [ms] */
         function duration(ms) {

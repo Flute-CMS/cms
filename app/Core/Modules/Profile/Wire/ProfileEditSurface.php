@@ -90,7 +90,7 @@ final class ProfileEditSurface implements WireSurface
 
         return (string) view('flute::partials.profile-tabs.edit.social', [
             'user' => user()->getCurrentUser(),
-            'socials' => ProfileEditData::socials(),
+            'socials' => ProfileEditData::socials(user()->getCurrentUser()),
         ]);
     }
 
@@ -128,7 +128,7 @@ final class ProfileEditSurface implements WireSurface
             $rules['privacy'] = 'required|in:hidden,visible';
         }
 
-        $errors = $this->validateInput($context, $rules);
+        $errors = $this->validateInput($context, $rules, ['min-str-len' => __('validator.too_short')]);
         if ($errors !== null) {
             return $errors;
         }

@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Redirecionamento guardado com sucesso.',
+        'target_missing_confirm' => 'Não há nada neste endereço, por isso os visitantes recebem um erro 404. Prima novamente para guardar de qualquer forma.',
+        'target_draft_confirm' => 'Esta página ainda é um rascunho, por isso os convidados recebem um erro 404. Prima novamente para guardar de qualquer forma.',
         'update_success' => 'Redirecionamento atualizado com sucesso.',
         'delete_success' => 'Redirecionamento eliminado com sucesso.',
         'not_found' => 'Redirecionamento não encontrado.',
         'cache_cleared' => 'Cache de redirecionamentos limpa com sucesso.',
         'from_url_required' => 'O campo «De URL» é obrigatório.',
         'to_url_required' => 'O campo «Para URL» é obrigatório.',
+        'url_spaces' => 'Um endereço não pode conter espaços.',
         'same_urls' => 'Os URLs «De» e «Para» não podem ser iguais.',
         'condition_incomplete' => 'Preencha o valor de cada condição ou remova as linhas que não usa.',
         'condition_value_invalid' => '«:value» não é um valor válido para «:type».',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'A cadeia de redirecionamentos volta a este endereço.',
         'shadow' => 'Substitui uma página',
         'shadow_help' => 'Existe uma página real neste endereço; numa visita normal o redirecionamento substitui-a.',
+        'target_missing' => 'Aponta para uma página em falta',
+        'target_missing_help' => 'Não existe nenhuma página no novo endereço, por isso os visitantes recebem um erro 404.',
+        'target_draft' => 'Aponta para um rascunho',
+        'target_draft_help' => 'A página no novo endereço ainda não foi publicada, por isso os convidados recebem um erro 404. Publique-a e o redirecionamento começará a funcionar.',
     ],
     'empty' => [
         'title' => 'Ainda não há redirecionamentos',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Tem a certeza de que quer eliminar este redirecionamento? Esta ação não pode ser anulada.',
+        'delete_one' => 'Eliminar o redirecionamento :from → :to? Não pode ser restaurado.',
     ],
     'table' => [
         'rule' => 'Regra',

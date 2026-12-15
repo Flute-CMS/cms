@@ -318,7 +318,7 @@ final class StructureEditor
     }
 
     /** Routes a visitor never opens as a page: service endpoints, fragments, callbacks, files. */
-    private const NOT_A_PAGE = '#^/(admin|api|_|live|assets|install|sitemap|robots|manifest|sw\\b|favicon|health|metrics|oauth|\\.well-known|social/|reauth|sidebar/|wire|offline|telegram|discord|[il]k/(fail|success)|staff/(peek|pulse)|profile/(editor|cosmetics))|\\.[a-z0-9]{2,5}$#';
+    private const NOT_A_PAGE = '#^/(admin|api|_|live|assets|install|sitemap|robots|manifest|sw\\b|favicon|health|metrics|oauth|\\.well-known|social/|reauth|sidebar/|wire|offline|telegram|discord|[il]k/(fail|success)|staff/(peek|pulse)|profile/(editor|cosmetics)|recover-owner)|\\.[a-z0-9]{2,5}$#';
 
     /**
      * Link suggestions for URL fields: site pages, then plain GET routes (no parameters, no admin/API).
@@ -328,10 +328,23 @@ final class StructureEditor
     public function linkSuggestions(): array
     {
         $links = [];
+        $drafts = [];
 
-        foreach (self::only(SectionPage::query()->where('slug', '!=', null)->fetchAll(), SectionPage::class) as $page) {
-            $links[$page->slug === ReservedSlugRegistry::HOME ? '/' : '/' . $page->slug] = $page->name;
+        foreach (self::only(SectionPage::query()->fetchAll(), SectionPage::class) as $page) {
+            // An unpublished page has no slug column yet: its address lives in the draft.
+            $draftSlug = $page->draft['meta']['slug'] ?? null;
+            $slug = $page->slug ?? ( is_string($draftSlug) && $draftSlug !== '' ? $draftSlug : null );
+            if ($slug === null) {
+                continue;
+            }
+            $path = $slug === ReservedSlugRegistry::HOME ? '/' : '/' . $slug;
+            if ($page->slug === null) {
+                $drafts[$path] = $page->displayName() . ' · ' . __('admin-pages.status.draft');
+            } else {
+                $links[$path] = $page->displayName();
+            }
         }
+        $links += $drafts;
         ksort($links);
 
         foreach (self::only(Page::query()->orderBy('route', 'ASC')->fetchAll(), Page::class) as $page) {

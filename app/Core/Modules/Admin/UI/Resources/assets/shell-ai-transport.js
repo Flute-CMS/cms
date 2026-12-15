@@ -25,7 +25,8 @@
      *   send(request: { dialog?: string }, events: object): FluteAIRunHandle,
      *   attach?(runId: string, after: number, events: object, dialogId?: string): FluteAIRunHandle,
      *   runs?(): Promise<Array<Record<string, unknown>>>,
-     *   retry?(runId: string): Promise<boolean>,
+     *   retry?(runId: string): Promise<{ ok: boolean, error: string }>,
+     *   journal?(runId: string): Promise<FluteAIJournalEvent[]>,
      *   suggest?(tail: { user: string, answer: string }): Promise<string>,
      * }} FluteAITransportImpl
      */
@@ -87,9 +88,21 @@
         }).catch(function () { return []; });
     };
 
+    /** Everything the run journalled so far; for a stopped run the server keeps writing what its last call returned. @param {string} runId @returns {Promise<FluteAIJournalEvent[]>} */
+    HttpTransport.prototype.journal = function (runId) {
+        return global.fetch(this.base + '/runs/' + runId + '/events?after=0', {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'text/event-stream' },
+        }).then(function (response) {
+            return response.ok ? response.text() : '';
+        }).then(function (text) {
+            return SESSION.frames(text);
+        }).catch(function () { return []; });
+    };
+
     /**
      * @param {string} runId
-     * @returns {Promise<boolean>}
+     * @returns {Promise<{ ok: boolean, error: string }>} error: the server's own reason, already in the admin's language
      */
     HttpTransport.prototype.retry = function (runId) {
         return global.fetch(this.base + '/runs/' + runId + '/retry', {
@@ -97,7 +110,11 @@
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': /** @type {FluteBridge} */ (global.Flute).csrf() },
             body: '{}',
-        }).then(function (response) { return response.ok; }).catch(function () { return false; });
+        }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (/** @type {{ error?: string, message?: string }} */ data) {
+                return { ok: response.ok, error: response.ok ? '' : String(data.error || data.message || '') };
+            });
+        }).catch(function () { return { ok: false, error: '' }; });
     };
 
     /**

@@ -53,7 +53,7 @@ final class RedirectResource extends AbstractEntityResource
         return [
             FieldSpec::int('id')->describe('Redirect id'),
             FieldSpec::string('fromUrl')->writable()->rules('required|string'),
-            FieldSpec::string('toUrl')->writable()->rules('required|string'),
+            FieldSpec::string('toUrl')->writable()->rules('required|string|regex:~^(https?:)?/~i'),
         ];
     }
 }

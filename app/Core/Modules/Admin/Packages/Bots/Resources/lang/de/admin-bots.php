@@ -11,6 +11,7 @@ return [
         'enabled' => 'An',
         'platforms' => 'Funktioniert in',
         'greeting' => 'In der Begrüßung',
+        'greeting_hint' => 'Ein Button unter der Begrüßung des Bots und eine Zeile am oberen Rand der Hilfe',
     ],
     'platforms' => [
         'both' => 'Beide',

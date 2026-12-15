@@ -9,7 +9,7 @@ use Cycle\Database\Injection\Parameter;
 use Cycle\Database\Query\SelectQuery;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\PaymentReversalRecord;
-use Flute\Core\Modules\Payments\Services\ReversalLedger;
+use Flute\Core\Modules\Payments\Services\Minor;
 
 /**
  * Read model for Sales → Refunds & disputes: every refund and dispute event, newest first; the row id is the invoice id.
@@ -138,13 +138,15 @@ final class ChargebackListQuery
             'user' => $user->name,
             'transaction' => $invoice->transactionId,
             'amount' => $record->gatewayAmountMinor !== null
-                ? ReversalLedger::shown($record->gatewayAmountMinor, $record->gatewayAmountPlaces) . ' ' . $currency
+                ? format_amount(
+                    $record->gatewayAmountMinor / ( 10 ** ( $record->gatewayAmountPlaces ?? Minor::PLACES ) ),
+                    $record->gatewayAmountPlaces ?? Minor::PLACES,
+                )
+                . ' '
+                . $currency
                 : '—',
             'balance' => $record->balanceDelta != 0
-                ? ( $record->balanceDelta > 0 ? '+' : '' )
-                . number_format($record->balanceDelta, 2, '.', ' ')
-                . ' '
-                . $unit
+                ? ( $record->balanceDelta > 0 ? '+' : '' ) . format_amount($record->balanceDelta) . ' ' . $unit
                 : '—',
             'by' => $record->actor->name ?? __('admin-payment.invoice.provider'),
             'reason' => $record->reason,

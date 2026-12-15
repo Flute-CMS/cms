@@ -72,9 +72,10 @@ final class ServerPanelsPage extends Page
         }
 
         $header = Component::make('page-header', 'server-panels-header')->props([
-            'title' => 'admin-server.title.list',
-            'description' => 'admin-server.title.description',
+            'title' => 'admin-server.panels.title',
+            'description' => 'admin-server.panels.description',
             'icon' => 'sl.linear.server',
+            'docs' => 'servers/panels',
         ]);
         if ($rows !== [] && $ctx->can('admin.servers')) {
             $header->children([Component::make('button', 'panel-connection-create')->props([

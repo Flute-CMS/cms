@@ -49,7 +49,11 @@
                     <x-icon :path="$iicon" class="flute-tree__icon" />
                 @endif
 
-                <span class="flute-tree__label">{{ $ilabel }}</span>
+                @if(!empty($item['open']))
+                    <button type="button" class="flute-tree__label flute-tree__open" data-flute-action="{{ $item['open'] }}" data-row-id="{{ $iid }}">{{ $ilabel }}</button>
+                @else
+                    <span class="flute-tree__label">{{ $ilabel }}</span>
+                @endif
                 @if($imeta)<span class="flute-tree__meta">{{ $imeta }}</span>@endif
 
                 @if($isZone)
@@ -92,7 +96,7 @@
                                 data-flute-action="{{ $action['action'] }}"
                                 data-row-id="{{ $iid }}"
                                 @if(!empty($action['params'])) data-action-params='@json($action['params'])' @endif
-                                @if(!empty($action['confirm'])) data-confirm="{{ $action['confirm'] }}" @endif
+                                @if(!empty($action['confirm'])) data-confirm="{{ $action['confirm'] }}" data-confirm-ok="{{ $action['label'] ?? '' }}" @endif
                                 data-tooltip="{{ $action['label'] ?? '' }}"
                                 aria-label="{{ $action['label'] ?? '' }}"
                             >

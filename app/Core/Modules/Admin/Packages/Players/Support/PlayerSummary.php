@@ -44,7 +44,7 @@ final class PlayerSummary
      * The numbers an operator checks before acting, then what the modules say about the player in one line each.
      *
      * @param callable(string): bool $can
-     * @return list<array{label: string, value: string, dot?: ?string, copy?: bool}>
+     * @return list<array{label: string, value: string, dot?: ?string, copy?: bool, wide?: bool}>
      */
     public static function facts(Player $player, ?User $user, callable $can): array
     {
@@ -71,7 +71,8 @@ final class PlayerSummary
 
         $facts[] = [
             'label' => 'admin-players.last_seen',
-            'value' => PlayerCardTables::moment($player->lastSeenAt ?? null),
+            // Seen in game or signed in on the site, whichever was later.
+            'value' => PlayerCardTables::moment(max($player->lastSeenAt ?? null, $user?->last_logged)),
         ];
         $played = isset($player->id) ? app(PlayerPresence::class)->timeOn($player) : 0;
         if ($played > 0) {
@@ -86,7 +87,8 @@ final class PlayerSummary
         foreach (isset($player->id)
             ? app(PlayerCard::class)->lines($player, $viewer, $can, [PlaytimeCardLine::class])
             : [] as $line) {
-            $facts[] = ['label' => $line->label, 'value' => trim(strip_tags($line->value))];
+            $value = trim(strip_tags($line->value));
+            $facts[] = ['label' => $line->label, 'value' => $value, 'wide' => mb_strlen($value) > 20];
         }
 
         return $facts;
@@ -136,13 +138,13 @@ final class PlayerSummary
     }
 
     /**
-     * @return list<array{id: int, type: string, icon: string, ref: string, label: string}>
+     * @return list<array{id: int, type: string, icon: string, ref: string, label: string, name?: string, href?: string}>
      */
     public static function identities(Player $player): array
     {
         $out = [];
         foreach ($player->identities as $identity) {
-            $out[] = [
+            $row = [
                 // An account that has played nowhere shows identities that are not stored yet.
                 'id' => $identity->id ?? 0,
                 'type' => $identity->type,
@@ -150,6 +152,15 @@ final class PlayerSummary
                 'ref' => (string) $identity->externalRef,
                 'label' => PlayerIdentityLabels::label($identity->type),
             ];
+
+            // A site account reads by its name and opens its page; its number alone says nothing.
+            $account = $identity->type === 'user' && ctype_digit($row['ref']) ? user()->find((int) $row['ref']) : null;
+            if ($account instanceof User) {
+                $row['name'] = (string) $account->name;
+                $row['href'] = (string) url(route('admin.players.user', ['user' => $account->id]));
+            }
+
+            $out[] = $row;
         }
 
         return $out;

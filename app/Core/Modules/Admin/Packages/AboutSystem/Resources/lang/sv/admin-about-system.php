@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'På',
+        'state_off' => 'Av',
+        'state_missing' => 'Inte installerad',
         'ioncube_loaded' => 'Laddad',
         'ioncube_not_loaded' => 'Inte laddad',
         'home' => 'Om',
@@ -171,6 +174,11 @@ return [
             'img-cache' => 'Bildcache',
             'logs' => 'Loggar',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => 'Kopiera diagnostik',
+        'copied' => 'Diagnostik kopierad',
+        'hint' => 'Klistra in den i felrapportformuläret i communityn',
     ],
     'report' => [
         'title' => 'Systemrapport',

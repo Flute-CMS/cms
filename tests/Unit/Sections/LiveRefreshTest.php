@@ -17,7 +17,7 @@ final class LiveRefreshTest extends TestCase
         $attrs = LiveRefresh::attributes(self::INNER, [], self::ctx('page/12'), 's_ab12');
 
         self::assertStringContainsString(' hx-get="/_sections/live/page/12/s_ab12"', $attrs);
-        self::assertStringContainsString('hx-trigger="every 30s [', $attrs);
+        self::assertStringContainsString('hx-trigger="every 30s" data-poll-awake="view idle"', $attrs);
         self::assertStringContainsString('hx-target="this" hx-swap="outerHTML"', $attrs);
         self::assertStringContainsString('hx-select="[data-fs-id=\'s_ab12\']"', $attrs);
         self::assertStringContainsString(
@@ -59,7 +59,7 @@ final class LiveRefreshTest extends TestCase
             $ctx,
             's_1',
         ));
-        self::assertStringContainsString('every 5m [', LiveRefresh::attributes(
+        self::assertStringContainsString('every 5m"', LiveRefresh::attributes(
             '<div data-lx-live="5m">' . $child . '</div>',
             [['html' => $child]],
             $ctx,

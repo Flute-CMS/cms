@@ -17,6 +17,7 @@ return [
         'url' => 'Länk',
     ],
     'welcome' => [
+        'label' => 'Välkommen efter registrering',
         'title' => 'Välkommen, {name}!',
         'content' => 'Tack för din registrering. Välkommen!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Ditt saldo har fyllts på med {amount}. Nuvarande saldo: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Fakturaåterbetalning',
         'title' => 'Återbetalning av faktura {transaction_id}',
         'content' => 'Betalning {transaction_id} har återbetalats ({amount}). Det som krediterades har dragits från ditt saldo.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Din e-postadress har verifierats. Alla funktioner är nu tillgängliga.',
     ],
     'grant_expiring' => [
+        'label' => 'Ett köp är på väg att upphöra',
         'title' => 'Går snart ut: {item}',
         'content' => '«{item}» är aktivt till {date}. Förnya det för att behålla åtkomsten.',
     ],
     'grant_expired' => [
+        'label' => 'Ett köp har upphört',
         'title' => 'Utgått: {item}',
         'content' => '«{item}» gick ut {date} och har tagits bort från ditt konto.',
     ],

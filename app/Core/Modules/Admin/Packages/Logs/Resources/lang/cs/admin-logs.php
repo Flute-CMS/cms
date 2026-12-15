@@ -23,6 +23,8 @@ return [
         'no_logs' => 'Nebyly nalezeny žádné logy',
         'no_logs_description' => 'Pro vybrané filtry nebyly nalezeny žádné záznamy',
         'main' => 'Hlavní',
+        'recent' => 'Aktivní',
+        'recent_hint' => 'Zapsáno během poslední hodiny',
         'entries' => 'záznamů',
         'entries_loaded' => 'záznamů načteno',
         'context_data' => 'Kontextová data',

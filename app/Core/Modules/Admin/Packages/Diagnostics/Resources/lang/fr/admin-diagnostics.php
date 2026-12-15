@@ -3,6 +3,7 @@
 return [
     'title' => 'Erreurs',
     'description' => 'Défaillances du site regroupées par répétition. Le texte de l\'erreur est destiné à un développeur : ouvrez une ligne et demandez à Flute AI ce qui s\'est passé et comment le corriger, ou transmettez-le à l\'auteur du module.',
+    'description_plain' => 'Défaillances du site regroupées par répétition. Le texte de l\'erreur s\'adresse à un développeur : ouvrez une ligne et transmettez l\'erreur à l\'auteur du module.',
     'raw_logs' => 'Fichiers journaux',
     'table' => [
         'error' => 'Erreur',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Dernière occurrence',
         'method' => 'Méthode',
         'empty' => 'Aucune erreur enregistrée, rien à afficher.',
+    ],
+    'sources' => [
+        'log' => 'Journal « :channel »',
+        'fatal' => 'Erreur fatale PHP',
+        'uncaught' => 'Exception non interceptée',
+        'http' => 'Requête du site',
+        'middleware' => 'Traitement de la requête',
+        'event_listener' => 'Écouteur d\'événement',
+        'yoyo_update' => 'Mise à jour d\'un bloc de page',
     ],
     'filters' => [
         'all' => 'Toutes',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Plus rien à traiter',
         'all_clear_hint' => 'Toutes les erreurs enregistrées sont marquées comme résolues.',
         'none_hint' => 'Les erreurs apparaissent ici dès que le site en déclenche une.',
+        'resolved' => 'Aucune erreur résolue pour le moment',
+        'resolved_hint' => 'Une fois l\'erreur traitée, marquez-la comme résolue depuis le menu « ⋯ » de sa ligne : elle sera déplacée ici.',
     ],
     'actions' => [
         'resolve' => 'Marquer comme résolue',
         'reopen' => 'Rouvrir',
+        'copy_report' => 'Copier pour le développeur',
     ],
     'messages' => [
         'resolved' => 'Erreur marquée comme résolue.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Chaque minute',
             'minutes' => 'Toutes les :n minutes',
+            'hours' => 'Toutes les :n heures',
             'hour' => 'Chaque heure',
             'day' => 'Tous les jours à :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Activez le mode planifié pour terminer : les e-mails, les taux de change et les mises à jour cesseront de s\'exécuter pendant qu\'un visiteur attend une page.',
             'button' => 'L\'activer',
         ],
+        'failed_at' => 'L\'exécution de :time a échoué.',
+        'open_errors' => 'Retrouvez-la dans le journal des erreurs',
+        'retry_at' => 'Elle sera relancée automatiquement à :time, ou lancez-la maintenant.',
         'run_now' => 'Exécuter maintenant',
+        'ms' => ':n ms',
         'empty' => 'Aucune tâche enregistrée.',
         'not_found' => 'Cette tâche n\'existe plus.',
         'table' => [

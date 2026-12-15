@@ -258,4 +258,9 @@ abstract class AbstractEntityResource implements ResourceInterface
 
         return $entity;
     }
+
+    public function label(): string
+    {
+        return $this->title();
+    }
 }

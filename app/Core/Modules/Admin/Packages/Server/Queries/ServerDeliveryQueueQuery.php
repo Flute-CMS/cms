@@ -54,9 +54,10 @@ final class ServerDeliveryQueueQuery
         }
 
         $rows = [];
+        $players = $this->playerNames($deliveries);
         foreach ($deliveries as $delivery) {
             if ($delivery instanceof CommandDelivery) {
-                $rows[] = $this->toRow($delivery, $names);
+                $rows[] = $this->toRow($delivery, $names, $players);
             }
         }
 
@@ -143,10 +144,44 @@ final class ServerDeliveryQueueQuery
     }
 
     /**
+     * Names of the known players a delivery carries only an identity of: a SteamID or a UUID tells the owner nothing.
+     *
+     * @param iterable<mixed> $deliveries
+     * @return array<int, string> player id => name
+     */
+    private function playerNames(iterable $deliveries): array
+    {
+        $ids = [];
+        foreach ($deliveries as $delivery) {
+            if (
+                $delivery instanceof CommandDelivery
+                && $delivery->player_name === null
+                && $delivery->player_id !== null
+            ) {
+                $ids[$delivery->player_id] = $delivery->player_id;
+            }
+        }
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $names = db()
+            ->select('id', 'name')
+            ->from('players')
+            ->where('id', 'in', new Parameter(array_values($ids)))
+            ->where('name', '!=', '')
+            ->fetchAll();
+
+        return array_column($names, 'name', 'id');
+    }
+
+    /**
      * @param array<int, string> $names server id => name
+     * @param array<int, string> $players player id => name
      * @return array<string, mixed>
      */
-    private function toRow(CommandDelivery $delivery, array $names): array
+    private function toRow(CommandDelivery $delivery, array $names, array $players): array
     {
         return [
             'id' => $delivery->id,
@@ -164,7 +199,8 @@ final class ServerDeliveryQueueQuery
                     ])
                     : '',
             ])),
-            'player' => $delivery->player_name ?? (string) $delivery->identity_value,
+            'player' =>
+                $delivery->player_name ?? $players[$delivery->player_id ?? 0] ?? (string) $delivery->identity_value,
             'player_url' => $delivery->player_id !== null
                 ? url(route('admin.players.show', ['player' => $delivery->player_id]))
                 : null,

@@ -207,6 +207,8 @@ return [
             'title' => 'Pełny dostęp (właściciel)',
             'desc' => 'Przyznaje roli wszystkie uprawnienia panelu administracyjnego. Pozostałe uprawnienia są ignorowane.',
             'hidden' => 'Pełny dostęp obejmuje już wszystko poniżej.',
+            'confirm' => '{1} 1 członek otrzyma pełny dostęp do panelu administratora, w tym ustawienia, płatności i role. Zapisać?|[2,Inf[ :count członków otrzyma pełny dostęp do panelu administratora, w tym ustawienia, płatności i role. Zapisać?',
+            'confirm_ok' => 'Przyznaj pełny dostęp',
         ],
         'watershed' => 'Uprawnienia tutaj dotyczą panelu administracyjnego, a nie gry. Grupy serwerów konfiguruje się na stronie serwera.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administracja',
             'sections' => 'Redaktor strony',
+            'moderation' => 'Moderacja',
         ],
     ],
     'perm' => [
         'admin' => 'Otwórz panel administracyjny',
         'admin.ai' => 'Asystent AI Flute',
+        'admin.announcements' => 'Ogłoszenia',
+        'admin.moderation' => 'Zgłoszenia i bany',
+        'moderation.notes' => 'Notatki personelu',
+        'moderation.team' => 'Działania całego zespołu',
         'admin.boss' => 'Pełny dostęp (właściciel)',
         'admin.currency' => 'Waluty',
         'admin.footer' => 'Stopka',

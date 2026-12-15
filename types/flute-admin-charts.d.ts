@@ -16,6 +16,8 @@ declare global {
     label?: string;
     caption?: string;
     empty?: string;
+    /** A way out of the empty state, shown under its text. */
+    emptyLink?: { href: string; label: string };
     noData?: string;
     other?: string;
     series: FluteVizSeries[];

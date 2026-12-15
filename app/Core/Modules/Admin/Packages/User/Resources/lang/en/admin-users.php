@@ -108,9 +108,10 @@ return [
             'mail_setup' => 'Set up mail',
         ],
         'uri' => [
-            'placeholder' => 'nickname',
+            'placeholder' => 'e.g. nickname',
             'label' => 'Profile address',
             'help' => 'The profile opens at :url followed by this word. If empty, the address uses the account number.',
+            'hint' => 'Latin letters, digits, dot, hyphen and underscore. If empty, the profile opens by its number.',
         ],
         'locale' => [
             'label' => 'Language of e-mails and notifications',
@@ -334,7 +335,7 @@ return [
         'extend' => 'Extend by :count days',
         'revoke' => 'Revoke role',
         'revoke_confirm' => 'Revoke role “:name”?',
-        'empty' => 'This user has no roles.',
+        'empty' => 'This user has no roles',
         'not_assignable' => 'You cannot grant or revoke this role.',
         'added' => 'Role “:name” granted.',
         'extended' => 'Role “:name” extended.',

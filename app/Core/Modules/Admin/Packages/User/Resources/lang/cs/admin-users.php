@@ -111,6 +111,7 @@ return [
             'placeholder' => 'přezdívka',
             'label' => 'URI',
             'help' => 'Unikátní URI profilu',
+            'hint' => 'Latinská písmena, číslice, tečka, spojovník a podtržítko. Pokud je pole prázdné, profil se otevře podle svého čísla.',
         ],
         'locale' => [
             'label' => 'Jazyk e-mailů a oznámení',

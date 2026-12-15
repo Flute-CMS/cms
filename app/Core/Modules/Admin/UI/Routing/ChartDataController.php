@@ -98,7 +98,11 @@ final class ChartDataController extends BaseController
         $range = $period->toArray();
 
         $csv = '';
-        foreach ([['group', 'chart', 'series', 'bucket', 'value'], ...AnalyticsBoard::rows($period)] as $row) {
+        $header = array_map(
+            static fn(string $column): string => (string) __('admin-dashboard.analytics.csv.' . $column),
+            ['group', 'chart', 'series', 'bucket', 'value'],
+        );
+        foreach ([$header, ...AnalyticsBoard::rows($period)] as $row) {
             $csv .=
                 implode(',', array_map(static fn(string|int|float $cell): string => is_string($cell)
                     ? '"' . str_replace('"', '""', $cell) . '"'

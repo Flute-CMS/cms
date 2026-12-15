@@ -92,7 +92,7 @@ return [
         'reordered' => 'Navigation order updated.',
         'parent_locked' => 'This item is inside a menu item for a higher role. Only someone of that rank can move it out.',
         'delete_locked' => 'Saved. Items for a higher role were kept: :items. Only someone of that rank can delete them.',
-        'too_deep' => 'Not saved. «:item» holds items for a higher role, and in this spot they would be more than :levels levels deep. Put «:item» higher.',
+        'too_deep' => 'Not saved. “:item” holds items for a higher role, and in this spot they would be more than :levels levels deep. Put “:item” higher.',
     ],
     'empty' => [
         'title' => 'No navigation items',

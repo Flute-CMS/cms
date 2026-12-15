@@ -57,10 +57,9 @@ final class NotificationTemplateEditPage extends Page
         }
 
         $header = $this->header(
-            NotificationTemplateForm::display((string) $template->title),
+            NotificationTemplateForm::name((string) $template->title),
             __('admin-notifications.edit.subtitle', [
                 'module' => NotificationTemplateListQuery::sourceLabel($template->module),
-                'key' => $template->key,
             ]),
             (string) ( $template->icon ?? '' ) !== '' ? (string) $template->icon : 'sl.linear.bell-bing',
         );
@@ -77,9 +76,16 @@ final class NotificationTemplateEditPage extends Page
 
         $form = NotificationTemplateForm::build($template, self::url((int) $template->id) . '?_action=updateTemplate');
 
+        $names = NotificationTemplateForm::names($template);
         $panel = view('admin-emails::notification.panel', [
-            'title' => NotificationTemplateForm::display((string) $template->title),
-            'content' => NotificationTemplateForm::display((string) $template->content),
+            'title' => NotificationTemplateForm::braced(
+                NotificationTemplateForm::display((string) $template->title),
+                $names,
+            ),
+            'content' => NotificationTemplateForm::braced(
+                NotificationTemplateForm::display((string) $template->content),
+                $names,
+            ),
             'icon' => (string) ( $template->icon ?? '' ),
             'buttons' => NotificationTemplateForm::buttons($template),
             'variables' => NotificationTemplateForm::variables($template),
@@ -117,13 +123,10 @@ final class NotificationTemplateEditPage extends Page
 
     private function header(string $title, ?string $description, string $icon): Component
     {
-        return Component::make('page-header', 'notification-template-header')
-            ->props(['title' => $title, 'description' => $description, 'icon' => $icon])
-            ->child(Component::make('button', 'notification-template-back')->props([
-                'label' => 'admin-notifications.edit.back',
-                'icon' => 'sl.linear.arrow-left',
-                'variant' => 'secondary',
-                'href' => (string) url('/admin/notification-templates'),
-            ]));
+        return Component::make('page-header', 'notification-template-header')->props([
+            'title' => $title,
+            'description' => $description,
+            'icon' => $icon,
+        ]);
     }
 }

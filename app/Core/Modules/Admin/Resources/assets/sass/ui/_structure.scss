@@ -19,6 +19,11 @@
 		padding: 2px 6px 8px;
 	}
 
+	&__head-add {
+		align-self: center;
+		margin-inline-start: auto;
+	}
+
 	&__title {
 		margin: 0;
 		font-size: 15px;
@@ -128,7 +133,7 @@
 		}
 
 		.flute-iconpick:not(.is-filled) .flute-iconpick__preview {
-			opacity: .45;
+			opacity: .7;
 		}
 	}
 
@@ -359,6 +364,23 @@
 		color: var(--ui-color-text-muted);
 	}
 
+	// The title column is a share of the whole tree, not of what a row's badges leave, so paths line up.
+	@media (min-width: 641px) {
+		container: stree / inline-size;
+
+		&__fields {
+			grid-template-columns: minmax(0, calc(38cqi - var(--stree-indent, 0px))) minmax(0, 1fr);
+		}
+
+		&__item[data-level='2'] {
+			--stree-indent: 28px;
+		}
+
+		&__item[data-level='3'] {
+			--stree-indent: 56px;
+		}
+	}
+
 	@media (max-width: 640px) {
 		padding: 10px 6px 12px;
 
@@ -431,6 +453,14 @@
 
 	.stree__row:is(:hover, :focus-within) button.stree__toggle {
 		opacity: 1;
+	}
+
+	.stree__row:not(:hover, :focus-within) .flute-fieldai__btn:not(.has-bot, [aria-expanded='true']) {
+		opacity: 0;
+	}
+
+	.stree__row:not(:hover, :focus-within) .flute-iconpick:not(.is-filled) .flute-iconpick__preview {
+		opacity: .3;
 	}
 }
 
@@ -597,11 +627,6 @@
 		font-style: italic;
 	}
 
-	&__void {
-		padding: 0 10px;
-		color: var(--ui-color-text-muted);
-	}
-
 	&__ftop {
 		display: grid;
 		grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr);
@@ -640,6 +665,23 @@
 		background: var(--ui-color-fill);
 		font-size: 12px;
 		cursor: pointer;
+
+		&.is-icon {
+			width: 26px;
+			padding: 0;
+			justify-content: center;
+			background: none;
+			color: var(--ui-color-text-muted);
+
+			> span {
+				display: none;
+			}
+
+			svg {
+				width: 18px;
+				height: 18px;
+			}
+		}
 	}
 
 	&__fcols {
@@ -677,10 +719,20 @@
 	}
 
 	&__fbottom {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 6px 16px;
 		padding-top: 10px;
 		border-top: 1px solid var(--ui-line);
 		font-size: 12px;
 		color: var(--ui-color-text-muted);
+	}
+
+	&__flegal {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 14px;
 	}
 
 	@container shell-main (max-width: 640px) {

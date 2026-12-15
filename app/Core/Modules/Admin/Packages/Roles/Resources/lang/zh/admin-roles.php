@@ -207,6 +207,8 @@ return [
             'title' => '完全访问（所有者）',
             'desc' => '授予该角色管理面板的所有权限。其他所有权限将被忽略。',
             'hidden' => '完全访问已包含下方所有内容。',
+            'confirm' => '{1} 1 名成员将获得管理面板的完全访问权限，包括设置、支付和角色。是否保存？|[2,Inf[ :count 名成员将获得管理面板的完全访问权限，包括设置、支付和角色。是否保存？',
+            'confirm_ok' => '授予完全访问权限',
         ],
         'watershed' => '此处的权限仅适用于管理面板，不适用于游戏内。服务器组请在服务器页面配置。',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => '管理',
             'sections' => '站点编辑',
+            'moderation' => '内容审核',
         ],
     ],
     'perm' => [
         'admin' => '打开管理面板',
         'admin.ai' => 'Flute AI 助手',
+        'admin.announcements' => '公告管理',
+        'admin.moderation' => '举报与封禁',
+        'moderation.notes' => '员工备注',
+        'moderation.team' => '团队全部操作',
         'admin.boss' => '完全访问（所有者）',
         'admin.currency' => '货币',
         'admin.footer' => '页脚',

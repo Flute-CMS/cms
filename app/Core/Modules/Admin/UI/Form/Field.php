@@ -49,6 +49,12 @@ abstract class Field extends Component
         return $this->prop('required', $required);
     }
 
+    /** What an empty required field says, in place of the form's generic message. */
+    public function requiredMessage(string $message): static
+    {
+        return $this->prop('requiredMessage', $message);
+    }
+
     public function help(string $help): static
     {
         return $this->prop('help', $help);

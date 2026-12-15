@@ -41,7 +41,7 @@
                         </h5>
                     @endif
                     @if (!$withoutCloseButton)
-                        <button class="modal__close" aria-label="Close modal" data-tooltip="@t('def.close')"
+                        <button class="modal__close" aria-label="{{ __('def.close') }}" data-tooltip="@t('def.close')"
                             data-a11y-dialog-hide="{{ $id }}"></button>
                     @endif
                 </header>
@@ -53,7 +53,7 @@
                         {{ $title }}
                     </h5>
                 @endif
-                <button class="right_sidebar__close" aria-label="Close modal" data-tooltip="@t('def.close')"
+                <button class="right_sidebar__close" aria-label="{{ __('def.close') }}" data-tooltip="@t('def.close')"
                     data-a11y-dialog-hide="{{ $id }}"></button>
             </header>
         @endif

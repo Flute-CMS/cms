@@ -71,8 +71,8 @@ return [
 
     'filters' => [
         'storage' => 'Storage',
-        'storage_zip' => 'ZIP archive',
-        'storage_dir' => 'Directory',
+        'storage_zip' => 'Archives',
+        'storage_dir' => 'Folders',
     ],
 
     'modal' => [
@@ -83,6 +83,8 @@ return [
     ],
 
     'confirmations' => [
+        'delete_named' => 'Delete the backup ":name" from :date?',
+        'restore_named' => 'Restore files from the backup ":name" made :date? Current files will be overwritten.',
         'backup_all_modules' => 'Are you sure you want to backup all modules?',
         'backup_all_themes' => 'Are you sure you want to backup all themes?',
         'backup_cms' => 'Are you sure you want to backup the CMS core?',

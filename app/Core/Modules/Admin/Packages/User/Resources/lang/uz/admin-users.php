@@ -111,6 +111,7 @@ return [
             'placeholder' => 'taxallus',
             'label' => 'URI',
             'help' => 'Noyob profil URI',
+            'hint' => 'Lotin harflari, raqamlar, nuqta, tire va pastki chiziq. Bo\'sh bo\'lsa, profil raqami bo\'yicha ochiladi.',
         ],
         'locale' => [
             'label' => 'Email va bildirishnomalar tili',

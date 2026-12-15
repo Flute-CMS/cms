@@ -22,6 +22,7 @@ final class AccessSection extends SectionProvider
         return $this
             ->makeSection('sl.linear.login-2', 20)
             ->navGroup(self::N . 'access')
+            ->docs(self::G . 'login', 'site/settings-access#access')
             ->banner('auth_enabled', '0', 'admin-main-settings.banners.auth_off', 'warn')
             ->notice(static function (): ?Component {
                 if (!config('app.auth_enabled', true) || EmailService::isConfigured()) {

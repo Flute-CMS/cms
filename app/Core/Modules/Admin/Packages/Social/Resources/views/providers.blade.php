@@ -5,7 +5,7 @@
     $chip = [
         'connected' => ['success', 'admin-social.providers.state.connected'],
         'off' => ['muted', 'admin-social.providers.state.off'],
-        'needs_key' => ['muted', 'admin-social.providers.state.none'],
+        'needs_key' => ['muted', 'admin-social.providers.state.needs_key'],
         'ready' => ['default', 'admin-social.providers.state.ready'],
         'none' => ['muted', 'admin-social.providers.state.none'],
     ];
@@ -34,40 +34,42 @@
                 @elseif(in_array($row['state'], ['none', 'needs_key'], true))
                     <button
                         type="button"
-                        class="flute-ui-button flute-ui-button--{{ $row['state'] === 'needs_key' ? 'primary' : 'secondary' }} flute-ui-button--small"
+                        class="flute-ui-button flute-ui-button--secondary flute-ui-button--small"
                         data-flute-action="setupProvider"
                         data-action-params='@json(['driver' => $row['key']])'
                     >
                         <span class="flute-ui-button__label">{{ __('admin-social.providers.connect') }}</span>
                     </button>
+                    @if($row['key'] === 'Steam')
+                        <a class="flute-ui-button flute-ui-button--ghost flute-ui-button--small" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('users/sign-in#steam') }}" target="_blank" rel="noopener noreferrer">
+                            <span class="flute-ui-button__label">{{ __('def.how_to_set_up') }}</span>
+                            <x-icon path="sl.linear.square-arrow-right-up" />
+                        </a>
+                    @endif
                 @else
                     @include('admin::ui.cells.toggle', [
                         'value' => $row['state'] === 'connected',
                         'row' => $row,
                         'action' => 'toggleSocial',
-                        'onLabel' => 'admin-social.providers.turn_off',
-                        'offLabel' => 'admin-social.providers.turn_on',
+                        'onLabel' => 'admin-social.providers.turn_off_named',
+                        'offLabel' => 'admin-social.providers.turn_on_named',
+                        'labelParams' => [':name' => $row['label']],
                     ])
+                    @if($row['id'] !== null)
+                        <button type="button" class="flute-ui-button flute-ui-button--secondary flute-ui-button--small" data-flute-action="editSocial" data-row-id="{{ $row['id'] }}">
+                            <span class="flute-ui-button__label">{{ __('admin-social.providers.settings') }}</span>
+                        </button>
+                    @endif
                 @endif
-                @if($row['id'] !== null)
-                    <button
-                        type="button"
-                        class="flute-ui-button flute-ui-button--ghost flute-ui-button--small flute-provider__more"
-                        data-flute-action="editSocial"
-                        data-row-id="{{ $row['id'] }}"
-                    >
-                        <x-icon path="sl.linear.settings" />
-                        <span class="flute-ui-button__label">{{ __('admin-social.providers.settings') }}</span>
-                    </button>
-                    <button
-                        type="button"
-                        class="flute-ui-button flute-ui-button--ghost flute-ui-button--small"
-                        data-flute-action="deleteSocial"
-                        data-row-id="{{ $row['id'] }}"
-                        data-confirm="{{ __('admin-social.confirms.delete') }}"
-                        data-tooltip="{{ __('admin-social.buttons.delete') }}"
-                        aria-label="{{ __('admin-social.buttons.delete') }}"
-                    ><x-icon path="sl.linear.trash-bin-trash" /></button>
+                @php
+                    $menu = array_values(array_filter([
+                        $row['console'] ? ['label' => 'admin-social.providers.console', 'href' => $row['console'], 'external' => true, 'icon' => 'sl.linear.square-arrow-right-up'] : null,
+                        $row['id'] !== null && in_array($row['state'], ['none', 'needs_key', 'ready'], true) ? ['label' => 'admin-social.providers.settings', 'action' => 'editSocial', 'rowId' => $row['id'], 'icon' => 'sl.linear.settings'] : null,
+                        $row['id'] !== null ? ['label' => 'admin-social.buttons.delete', 'action' => 'deleteSocial', 'rowId' => $row['id'], 'confirm' => 'admin-social.confirms.delete', 'danger' => true, 'icon' => 'sl.linear.trash-bin-trash'] : null,
+                    ]));
+                @endphp
+                @if($menu !== [])
+                    <span class="flute-provider__more"><x-admin::more-menu :items="$menu" :quiet="true" /></span>
                 @endif
             </div>
         </article>

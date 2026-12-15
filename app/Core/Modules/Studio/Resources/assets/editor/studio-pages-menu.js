@@ -201,7 +201,14 @@
         if (current) {
             var shown = current;
 
-            global.requestAnimationFrame(function () { shown.scrollIntoView({ block: 'nearest' }); });
+            // Centred in the list: at its edge the current page would sit under the scroll fade.
+            global.requestAnimationFrame(function () {
+                var box = shown.closest('.studio-island__pages');
+                if (!box) return shown.scrollIntoView({ block: 'nearest' });
+                var row = shown.getBoundingClientRect();
+                var frame = box.getBoundingClientRect();
+                box.scrollTop += row.top - frame.top - (frame.height - row.height) / 2;
+            });
         }
 
         return search || current || /** @type {HTMLElement | null} */ (menu.querySelector('[role="menuitem"]:not(:disabled)'));

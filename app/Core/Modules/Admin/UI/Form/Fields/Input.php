@@ -33,6 +33,12 @@ final class Input extends Field
         };
     }
 
+    /** Checked in the browser with the other fields, so every error shows on the first submit; the server still decides. */
+    public function pattern(string $regex, string $message): static
+    {
+        return $this->prop('pattern', $regex)->prop('patternMessage', $message);
+    }
+
     public function suffix(string $suffix): static
     {
         return $this->prop('suffix', $suffix);

@@ -921,6 +921,14 @@
         color: var(--muted);
         font-size: var(--p-small);
     }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
 }
 
 .lk-redirect {
@@ -1309,16 +1317,19 @@
         margin-left: 0;
     }
 
+    // Every sum in sight, in even columns that keep to the sheet's edges: a scrolled strip could end on a gap and read as a misaligned row.
     .lk-presets {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
 
-    // The row of chips scrolls out to the sheet's edge, so a cut chip reads as "there is more".
-    .lk--modal .lk-presets {
-        margin-inline: -16px;
-        padding-inline: 16px;
+        // Full rows for the usual counts: 4, 7 and 8 sums in fours, 5 in one row.
+        &:has(> :nth-child(4):last-child, > :nth-child(7):last-child, > :nth-child(8):last-child) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        &:has(> :nth-child(5):last-child) {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
     }
 
     .lk-sum__hero {

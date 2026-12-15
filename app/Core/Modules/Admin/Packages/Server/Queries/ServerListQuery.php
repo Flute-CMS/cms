@@ -183,6 +183,7 @@ final class ServerListQuery
             'players' => self::players($snapshot),
             'url' => (string) url('/admin/servers/' . $server->id),
             'name' => $server->name,
+            '_name' => $server->name,
             'endpoint' => $server->getConnectionString(),
             'game' => ServerGames::name($server->mod),
             'mod' => $server->mod,

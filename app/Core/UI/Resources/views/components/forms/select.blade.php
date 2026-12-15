@@ -16,6 +16,7 @@
     $selectClass = 'select' . ($variant === 'secondary' ? ' select--secondary' : '') . ($fullWidth ? ' select--full-width' : '');
     $triggerClass = 'select__trigger' . ($fullWidth ? ' select__trigger--full-width' : '');
 
+    $accessibleName = $label ?: ($attributes->get('aria-label') ?: ($placeholder ?: $name));
     $hasSearch = $searchable ?? count($options) > (int) $searchThreshold;
 
     // heading => option keys; '' holds the options under no heading (all of them when there are no groups).
@@ -69,7 +70,7 @@
     @if($label)<label @class(['label', 'label--required' => filter_var($required, FILTER_VALIDATE_BOOLEAN)]) data-slot="label" for="{{ $id }}">{{ $label }}</label>@endif
     <input type="hidden" name="{{ $name }}" value="{{ $value }}" data-choice-input data-field="{{ $name }}" @if($yoyo)yoyo @endif>
     {{-- Without scripts the list cannot open: a native select takes over (same name, later in the form, so its value wins). --}}
-    <noscript><span class="select__native-wrap"><select name="{{ $name }}" id="{{ $id }}-native" class="{{ $triggerClass }}" aria-label="{{ $label ?: ($placeholder ?: $name) }}" @disabled($disabled)>
+    <noscript><span class="select__native-wrap"><select name="{{ $name }}" id="{{ $id }}-native" class="{{ $triggerClass }}" aria-label="{{ $accessibleName }}" @disabled($disabled)>
         @if($allowEmpty)<option value="" @selected($currentLabel === null)>{{ $placeholder ?: __('def.select_option') }}</option>@endif
         @foreach($choiceGroups as $heading => $keys)
             @if($heading !== '')<optgroup label="{{ $heading }}">@endif
@@ -85,7 +86,7 @@
     </button>
     <div class="select__popover" data-choice-popover hidden>
         @if($hasSearch)<div class="select__search"><x-icon path="sl.linear.magnifer" /><input type="text" inputmode="search" class="select__search-input" data-choice-search autocomplete="off" spellcheck="false" aria-controls="{{ $listboxId }}" aria-label="{{ __('def.search') }}" placeholder="{{ __('def.search') }}"></div>@endif
-        <div id="{{ $listboxId }}" class="list-box" data-slot="list-box" data-choice-listbox role="listbox" aria-label="{{ $label ?: ($placeholder ?: $name) }}">
+        <div id="{{ $listboxId }}" class="list-box" data-slot="list-box" data-choice-listbox role="listbox" aria-label="{{ $accessibleName }}">
             @if($allowEmpty)<button type="button" id="{{ $id }}-option-empty" class="list-box-item" data-slot="list-box-item" data-choice-option data-value="" role="option" aria-selected="{{ $currentLabel === null ? 'true' : 'false' }}" tabindex="-1" @if($currentLabel === null) data-selected="true" @endif><span data-slot="label">{{ $placeholder ?: __('def.select_option') }}</span><span class="list-box-item__indicator" data-slot="list-box-item-indicator" aria-hidden="true"><x-icon path="sl.linear.unread" data-slot="list-box-item-indicator--checkmark" /></span></button>@endif
             @foreach($choiceGroups as $heading => $keys)
             @if($heading !== '')<div class="list-box-section" data-choice-section role="group" aria-label="{{ $heading }}"><span class="list-box-section__header" aria-hidden="true">{{ $heading }}</span>@endif

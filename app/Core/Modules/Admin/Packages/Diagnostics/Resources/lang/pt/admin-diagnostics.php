@@ -3,6 +3,7 @@
 return [
     'title' => 'Erros',
     'description' => 'Falhas do site agrupadas por repetição. O texto do erro destina-se ao programador: abra uma linha e pergunte ao Flute AI o que aconteceu e como corrigir, ou reencaminhe-o para o autor do módulo.',
+    'description_plain' => 'Falhas do site agrupadas por repetição. O texto do erro destina-se a um programador: abra uma linha e envie o erro ao autor do módulo.',
     'raw_logs' => 'Ficheiros de registo',
     'table' => [
         'error' => 'Erro',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Visto pela última vez',
         'method' => 'Método',
         'empty' => 'Nenhum erro registado, nada para mostrar.',
+    ],
+    'sources' => [
+        'log' => 'Registo “:channel”',
+        'fatal' => 'Erro fatal de PHP',
+        'uncaught' => 'Exceção não capturada',
+        'http' => 'Pedido do site',
+        'middleware' => 'Processamento do pedido',
+        'event_listener' => 'Ouvinte de eventos',
+        'yoyo_update' => 'Atualização de bloco de página',
     ],
     'filters' => [
         'all' => 'Todos',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Nada para analisar',
         'all_clear_hint' => 'Todos os erros registados estão marcados como resolvidos.',
         'none_hint' => 'Os erros aparecem aqui assim que o site gera um.',
+        'resolved' => 'Ainda não há erros resolvidos',
+        'resolved_hint' => 'Depois de tratar de um erro, marque-o como resolvido no menu “⋯” da respetiva linha e ele passa para aqui.',
     ],
     'actions' => [
         'resolve' => 'Marcar como resolvido',
         'reopen' => 'Reabrir',
+        'copy_report' => 'Copiar para o programador',
     ],
     'messages' => [
         'resolved' => 'Erro marcado como resolvido.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'A cada minuto',
             'minutes' => 'A cada :n minutos',
+            'hours' => 'A cada :n horas',
             'hour' => 'A cada hora',
             'day' => 'Diariamente às :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Ative o modo agendado para concluir: o correio, as taxas de câmbio e as atualizações deixarão de ser executados enquanto um visitante espera por uma página.',
             'button' => 'Ativar',
         ],
+        'failed_at' => 'A execução às :time falhou.',
+        'open_errors' => 'Encontre-o no registo de erros',
+        'retry_at' => 'Tenta novamente automaticamente às :time, ou execute-o agora.',
         'run_now' => 'Executar agora',
+        'ms' => ':n ms',
         'empty' => 'Nenhuma tarefa registada.',
         'not_found' => 'Esta tarefa já não existe.',
         'table' => [

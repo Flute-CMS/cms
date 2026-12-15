@@ -11,7 +11,6 @@ return [
     'check_again' => 'Erneut prüfen',
     'checked_ago' => 'Geprüft :ago',
     'never_checked' => 'Noch nicht geprüft',
-
     'cms_update' => 'Kern-Update',
     'module_update' => 'Modul-Update',
     'theme_update' => 'Theme-Update',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Early',
     'channel_stable_hint' => 'Nur getestete Versionen.',
     'channel_early_hint' => 'Frühe Builds vor der stabilen Version, für Testseiten.',
+    'channel_early_confirm' => 'Zum Early Access wechseln? Die Website bietet dann Builds vor der stabilen Veröffentlichung an, und diese können Fehler enthalten. Für eine Live-Website ist Stable die bessere Wahl.',
     'active_channel' => 'Update-Kanal',
     'update_started' => 'Update gestartet',
     'update_in_progress' => 'Es läuft bereits ein Update. Warten Sie, bis es fertig ist.',
     'updates_blocked_badge' => 'Updates verlängern',
     'updates_blocked_hint' => 'Ihr Update-Zeitraum ist abgelaufen. Das Produkt funktioniert weiter, für neue Versionen ist eine Verlängerung nötig.',
-
     'hero_clear' => 'Alles auf dem neuesten Stand',
     'update_action' => 'Aktualisieren',
     'update_to' => 'Auf :version aktualisieren',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'Wird aktualisiert…',
     'whats_new' => 'Neu in :version',
     'no_changelog' => 'Für diese Version wurde kein Änderungsprotokoll veröffentlicht.',
-
     'kind' => [
         'module' => 'Modul',
         'theme' => 'Theme',
     ],
-
     'hero' => [
         'available' => 'Kern-Update verfügbar',
         'released' => 'Veröffentlicht am :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'Während die Dateien ersetzt werden und die Datenbank aktualisiert wird, ist die Website im Wartungsmodus.',
         'note_stay' => 'Lassen Sie diese Seite geöffnet, bis das Update fertig ist.',
     ],
-
     'core' => [
         'checks' => 'Serverprüfung',
         'docker' => 'Auf dem Server ausführen:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Abbrechen ist nicht mehr möglich, die Dateien der Website werden gerade ersetzt. Warten Sie, bis das Update fertig ist.',
         'restore_gone' => 'Version :version kann nicht wiederhergestellt werden, die Dateien dieser Version wurden bereits entfernt.',
     ],
-
     'download' => [
         'start' => 'Flute :version herunterladen',
         'progress' => ':done von :total MB heruntergeladen',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'das Paket konnte nicht gespeichert werden oder die Verbindung brach ab.',
         'bad_package' => 'die Signaturprüfung des Pakets ist fehlgeschlagen, bitte erneut herunterladen.',
     ],
-
     'preflight' => [
         'dir_not_writable' => 'Keine Schreibrechte für :path.',
         'parent_not_writable' => 'Keine Schreibrechte für den Ordner :path.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'Das Update-Paket ist beschädigt oder nicht lesbar.',
         'preflight_failed' => 'Der Server konnte vor dem Update nicht geprüft werden. Details stehen im Fehlerprotokoll.',
     ],
-
     'runner' => [
         'title_update' => 'Flute :version wird installiert',
         'title_restore' => 'Flute :version wird wiederhergestellt',
@@ -151,19 +144,16 @@ return [
             'finish' => 'Wird abgeschlossen',
         ],
     ],
-
     'checking' => [
         'title' => 'Suche nach Updates…',
         'text' => 'Anfrage an den Flute-Updateserver',
     ],
-
     'error' => [
         'title' => 'Updates konnten nicht geprüft werden',
         'cause' => 'Der Flute-Updateserver hat nicht geantwortet: :error',
         'safe' => 'Ihre Website und ihre Daten sind unberührt. Es war nur eine Prüfung.',
         'retry' => 'Erneut versuchen',
     ],
-
     'nokey' => [
         'title' => 'Updates brauchen einen Flute-Schlüssel',
         'text' => 'Der Schlüssel verbindet diese Website mit der Flute-Plattform. Ohne ihn erfährt Flute nichts von neuen Versionen, und die Website bleibt auf :version.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Installation mit einem Klick, mit Backup, Live-Schritten und Verlauf',
         'unlock_market' => 'Erweiterungen im Marktplatz kaufen und installieren',
     ],
-
     'facts' => [
         'title' => 'Version',
         'checked' => 'Letzte Prüfung',
     ],
-
     'rollback' => [
         'title' => 'Zurück zur vorherigen Version',
         'how' => 'Vor jedem Update wird ein Backup erstellt. Die vorherige Version können Sie unter „Backups“ zurückholen.',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Flute :version wiederherstellen? Die Website geht kurz in den Wartungsmodus.',
         'restore_hint' => 'Dateien früherer Versionen bleiben nach einem Update erhalten. Die Datenbank wird nicht zurückgesetzt.',
     ],
-
     'history' => [
         'title' => 'Update-Verlauf',
         'all' => 'Vollständiges Protokoll',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Wiederhergestellt',
         'restore_failed' => 'Wiederherstellung fehlgeschlagen',
     ],
-
     'notes' => [
         'back' => 'Updates',
         'open' => 'Was ist neu',

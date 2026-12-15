@@ -22,7 +22,7 @@
     @media (width >= 48rem) {
       height: calc(var(--spacing) * 9);
     }
-    transition: transform var(--motion-duration-slow) var(--motion-ease-spring), background-color var(--motion-duration-base) var(--motion-ease-standard), box-shadow var(--motion-duration-base) var(--motion-ease-standard);
+    transition: transform var(--motion-duration-slow) var(--motion-ease-spring), background-color var(--motion-duration-base) var(--motion-ease-standard);
     transform: translateZ(0);
     will-change: transform;
     &:is([data-reduce-motion="true"], [data-reduce-motion="true"] *) {
@@ -49,7 +49,7 @@
     --button-fg: currentColor;
     background-color: var(--button-bg);
     color: var(--button-fg);
-    &:focus-visible:not(:focus), &[data-focus-visible="true"] {
+    &:focus-visible, &[data-focus-visible="true"] {
       box-shadow: 0 0 0 var(--ring-offset-width) var(--background), 0 0 0 calc(2px + var(--ring-offset-width)) var(--focus);
       outline-style: none;
     }

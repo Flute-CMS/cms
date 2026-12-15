@@ -96,7 +96,8 @@ final class ScopeRegistry
 
             $rows[] = [
                 'resource' => $resource->name(),
-                'title' => $resource->title(),
+                // label() lives on the base classes, not the interface, so a module implementing the interface itself keeps loading.
+                'title' => method_exists($resource, 'label') ? $resource->label() : $resource->title(),
                 'group' => str_starts_with($resource->name(), 'config.') ? 'config' : 'entity',
                 'can_read' => true,
                 'can_write' => $canWrite,

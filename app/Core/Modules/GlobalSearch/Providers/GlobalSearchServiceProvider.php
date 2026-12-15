@@ -187,7 +187,6 @@ class GlobalSearchServiceProvider extends AbstractServiceProvider implements Req
             || str_starts_with($path, '/api/')
             || $request->headers->has('HX-Request')
             || $request->isXmlHttpRequest()
-            || $request->isPrefetch()
         ) {
             return false;
         }

@@ -3,6 +3,7 @@
 return [
     'title' => 'Meldungen & Anfragen',
     'description' => 'Alles, was auf einen Moderator wartet: Meldungen, Anfragen, Bewerbungen und Inhalte zur Prüfung',
+    'open_desk' => 'Moderationsbereich',
     'columns' => [
         'item' => 'Eintrag',
         'author' => 'Von',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Meine',
     ],
     'urgent' => 'Dringend',
+    'waiting' => 'Wartend',
     'empty' => [
         'items' => 'Hier ist nichts offen, alles erledigt.',
         'no_sources_title' => 'Noch keine Warteschlangen',

@@ -54,27 +54,46 @@ final class ModuleSettingsPage extends SettingsPage
         $sections = $this->sections($ctx, app(SettingsRegistry::class));
         // One section has no rail: the header names it in the admin's language.
         $only = count($sections) === 1 ? $sections[0] : null;
+        // Reached as the last of the module's tabs, the page is named like a tab: "Module › Settings".
+        $tabbed = count(ModuleNav::contributions()[$this->key($ctx)] ?? []) > 1;
 
         return Component::make('page-header', 'settings-header')->props([
-            'title' => $only !== null ? $only->label : $module?->title() ?? $this->key($ctx),
+            'title' => match (true) {
+                $tabbed => 'admin.shell.nav.module_settings',
+                $only !== null => $only->label,
+                default => $module?->title() ?? $this->key($ctx),
+            },
             'description' =>
                 $only !== null && $only->description !== ''
                     ? $only->description
                     : 'admin-main-settings.module.description',
             // The module's own mark: its one section's icon, else the icon of its sidebar entry.
-            'icon' =>
-                $only !== null && $only->icon !== ''
-                    ? $only->icon
-                    : (
-                        isset(ModuleNav::contributions()[$this->key($ctx)])
-                            ? ModuleNav::contributions()[$this->key($ctx)][0]->icon
-                            : 'sl.linear.settings'
-                    ),
+            'icon' => $tabbed
+                ? null
+                : (
+                    $only !== null && $only->icon !== ''
+                        ? $only->icon
+                        : (
+                            isset(ModuleNav::contributions()[$this->key($ctx)])
+                                ? ModuleNav::contributions()[$this->key($ctx)][0]->icon
+                                : 'sl.linear.settings'
+                        )
+                ),
+            // A page of its own carries the guide in its header, like the module screens beside it.
+            'docs' => !$tabbed && $only !== null && $only->docs !== [] ? reset($only->docs) : null,
             // A module with sidebar screens reaches its settings as their last tab, not from the module card.
             'back' => $ctx->can('admin.boss') && !isset(ModuleNav::contributions()[$this->key($ctx)])
                 ? ['label' => 'admin-main-settings.module.back', 'href' => ModuleViewPage::url($this->key($ctx))]
                 : null,
         ]);
+    }
+
+    /** A tabbed page is headed "Settings"; the tab title names the module instead. */
+    public function crumbRecord(PageContext $ctx): ?string
+    {
+        return count(ModuleNav::contributions()[$this->key($ctx)] ?? []) > 1
+            ? ModuleResolver::resolve($this->key($ctx))?->title()
+            : null;
     }
 
     private function key(PageContext $ctx): string

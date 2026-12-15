@@ -20,6 +20,8 @@ final class MarketPage
 
     private const FEATURES = 12;
 
+    private const CONDITIONS = 8;
+
     private const VERSIONS = 10;
 
     private const SLUG = '~^[a-z0-9][a-z0-9_-]{0,63}$~';
@@ -31,6 +33,7 @@ final class MarketPage
      *     summary: string,
      *     about: string,
      *     features: list<array{title: string, text: string, docs: ?string, media: ?array{type: string, url: string, webm: ?string, poster: ?string}}>,
+     *     conditions: list<array{text: string, docs: ?string}>,
      *     requires: array{flute: string, php: string, modules: array<string, string>},
      *     suggests: list<array{slug: string, name: string, constraint: string}>,
      *     versions: list<array{version: string, date: string, changes: string}>,
@@ -66,10 +69,19 @@ final class MarketPage
             }
         }
 
+        $conditions = [];
+        foreach (array_slice(self::items($copy['needs'] ?? null), 0, self::CONDITIONS) as $need) {
+            $text = self::text($need['text'] ?? null, 200);
+            if ($text !== '') {
+                $conditions[] = ['text' => $text, 'docs' => self::docs($need['docs'] ?? null, $code)];
+            }
+        }
+
         return [
             'summary' => self::text($copy['summary'] ?? null, 160),
             'about' => self::text($copy['about'] ?? null, 1500),
             'features' => $features,
+            'conditions' => $conditions,
             'requires' => [
                 'flute' => self::text($requires['flute'] ?? null, 40),
                 'php' => self::text($requires['php'] ?? null, 40),

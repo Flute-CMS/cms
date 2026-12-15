@@ -39,6 +39,11 @@ class RedirectsListener
         }
 
         foreach (self::candidates($request) as $redirect) {
+            // Only a path or a web address: htmx follows HX-Redirect through location.href, so `javascript:` saved over the API would run.
+            if (preg_match('~^(https?:)?/~i', (string) $redirect['toUrl']) !== 1) {
+                continue;
+            }
+
             if (self::checkConditions($redirect, $request)) {
                 $event->setResponse(redirect($redirect['toUrl'], (int) ( $redirect['status'] ?? 302 )));
 

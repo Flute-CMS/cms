@@ -32,7 +32,8 @@
         }
         var h = doc.querySelector('#screen-container h1');
         var crumb = doc.querySelector('[data-shell-crumb]');
-        var title = (h && h.textContent || crumb && crumb.textContent || '').replace(/\s+/g, ' ').trim();
+        // The crumb names the page; a heading may be a greeting (the dashboard) rather than a name.
+        var title = (crumb && crumb.textContent || h && h.textContent || '').replace(/\s+/g, ' ').trim();
         return { page: title.slice(0, 120), path: global.location.pathname + global.location.search };
     }
 

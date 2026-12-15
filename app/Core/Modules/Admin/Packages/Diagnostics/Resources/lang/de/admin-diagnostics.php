@@ -3,6 +3,7 @@
 return [
     'title' => 'Fehler',
     'description' => 'Website-Fehler nach Häufigkeit gruppiert. Der Fehlertext ist für Entwickler gedacht: Öffne eine Zeile und frage Flute AI, was passiert ist und wie du es beheben kannst, oder leite sie an den Modulautor weiter.',
+    'description_plain' => 'Website-Fehler nach Wiederholung gruppiert. Der Fehlertext ist für Entwickler: Zeile öffnen und den Fehler an den Modul-Autor weiterleiten.',
     'raw_logs' => 'Protokolldateien',
     'table' => [
         'error' => 'Fehler',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Zuletzt gesehen',
         'method' => 'Methode',
         'empty' => 'Keine Fehler aufgezeichnet, nichts anzuzeigen.',
+    ],
+    'sources' => [
+        'log' => 'Log „:channel“',
+        'fatal' => 'Fataler PHP-Fehler',
+        'uncaught' => 'Nicht abgefangene Ausnahme',
+        'http' => 'Website-Anfrage',
+        'middleware' => 'Anfrage-Verarbeitung',
+        'event_listener' => 'Event-Listener',
+        'yoyo_update' => 'Aktualisierung eines Seitenblocks',
     ],
     'filters' => [
         'all' => 'Alle',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Nichts mehr zu bearbeiten',
         'all_clear_hint' => 'Jeder aufgezeichnete Fehler ist als behoben markiert.',
         'none_hint' => 'Fehler erscheinen hier, sobald die Website einen auslöst.',
+        'resolved' => 'Noch keine behobenen Fehler',
+        'resolved_hint' => 'Wenn du einen Fehler bearbeitet hast, markiere ihn im Menü „⋯“ der Zeile als behoben – er wird dann hierher verschoben.',
     ],
     'actions' => [
         'resolve' => 'Als behoben markieren',
         'reopen' => 'Wieder öffnen',
+        'copy_report' => 'Für den Entwickler kopieren',
     ],
     'messages' => [
         'resolved' => 'Fehler als behoben markiert.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Jede Minute',
             'minutes' => 'Alle :n Minuten',
+            'hours' => 'Alle :n Stunden',
             'hour' => 'Jede Stunde',
             'day' => 'Täglich um :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Aktiviere den Zeitplan-Modus zum Abschluss: E-Mails, Wechselkurse und Updates laufen dann nicht mehr, während ein Besucher auf eine Seite wartet.',
             'button' => 'Jetzt aktivieren',
         ],
+        'failed_at' => 'Der Lauf um :time ist fehlgeschlagen.',
+        'open_errors' => 'Im Fehlerlog nachsehen',
+        'retry_at' => 'Er wird automatisch um :time erneut versucht, oder starte ihn jetzt.',
         'run_now' => 'Jetzt ausführen',
+        'ms' => ':n ms',
         'empty' => 'Keine Aufgaben registriert.',
         'not_found' => 'Diese Aufgabe existiert nicht mehr.',
         'table' => [

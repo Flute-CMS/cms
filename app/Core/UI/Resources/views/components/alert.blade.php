@@ -46,7 +46,7 @@
         </div>
     </div>
     @if (filter_var($withClose, FILTER_VALIDATE_BOOLEAN))
-        <button type="button" class="close-button" aria-label="Close"
+        <button type="button" class="close-button" aria-label="{{ __('def.close') }}"
             data-hide-closest=".alert">
             <x-icon path="tb.outline.x" />
         </button>

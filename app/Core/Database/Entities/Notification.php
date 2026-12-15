@@ -66,4 +66,24 @@ class Notification extends ActiveRecord
     {
         $this->extra_data = $data ?: null;
     }
+
+    /**
+     * Title or content in the viewer's locale: translation keys in extra_data['i18n'] win over the text stored at send time.
+     *
+     * @param 'title'|'content' $field
+     */
+    public function text(string $field): string
+    {
+        $i18n = $this->extra_data['i18n'][$field] ?? null;
+        if (is_array($i18n) && is_string($i18n[0] ?? null)) {
+            $text = __($i18n[0], is_array($i18n[1] ?? null) ? $i18n[1] : []);
+
+            // A domain not loaded on this side (admin packages on the site) returns the key itself.
+            if ($text !== $i18n[0]) {
+                return $text;
+            }
+        }
+
+        return transValue($field === 'title' ? $this->title : $this->content);
+    }
 }

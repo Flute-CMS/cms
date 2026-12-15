@@ -158,8 +158,15 @@
         form.toggleAttribute('data-us-is-dirty', dirty);
         var bar = form.querySelector('[data-us-savebar]');
         if (bar instanceof HTMLElement) {
+            var opening = dirty && !bar.hasAttribute('data-open');
             // Toggle an attribute, not [hidden], so CSS can animate both in and out.
             bar.toggleAttribute('data-open', dirty);
+            // The bar sticks over the bottom of the pane: the field being typed in moves clear of it (scroll-padding).
+            var typing = document.activeElement;
+            if (opening && typing instanceof HTMLElement && form.contains(typing)) {
+                var field = typing;
+                setTimeout(function () { field.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 320);
+            }
             bar.toggleAttribute('inert', !dirty);
             bar.setAttribute('aria-hidden', dirty ? 'false' : 'true');
         }
@@ -299,24 +306,49 @@
         if (submitter) whenSaved(submitter, function () { commitDefaults(form); });
     }, true);
 
+    // The open tab lives in the address, so a reload or a shared link comes back to it.
+    /** @param {string} tab */
+    function rememberTab(tab) {
+        var url = new URL(window.location.href);
+        if (tab) url.searchParams.set('openSettings', tab);
+        else url.searchParams.delete('openSettings');
+        window.history.replaceState(window.history.state, '', url);
+    }
+
+    document.addEventListener('close', function (event) {
+        var dialog = event.target;
+        if (dialog instanceof HTMLDialogElement && dialog.id === MODAL_ID) rememberTab('');
+    }, true);
+
+    // Escape raises `cancel`, which does not bubble: only a capture listener sees it before the dialog closes.
+    document.addEventListener('cancel', function (event) {
+        var dialog = event.target;
+        if (!(dialog instanceof HTMLDialogElement) || dialog.id !== MODAL_ID) return;
+        if (confirmLeave(dialog.querySelector('.user-settings'))) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
     // Capture phase: must run before htmx's own click handler on the nav link, or a
     // cancelled "leave unsaved changes?" could not stop the request.
     document.addEventListener('click', function (event) {
         var target = event.target;
         if (!(target instanceof Element)) return;
 
+        var dialog = target.closest('#' + MODAL_ID);
+        var closing = dialog && (target.hasAttribute('data-overlay-backdrop') || target.closest('[data-modal-close]'));
+        if (dialog && closing && !confirmLeave(dialog.querySelector('.user-settings'))) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
+
         var root = target.closest('.user-settings');
-        if (!root) return;
+        if (!root || closing) return;
 
         if (target.closest('[data-us-back]')) {
             if (!confirmLeave(root)) return;
             root.setAttribute('data-us-view', 'list');
-            return;
-        }
-
-        if (target.closest('[data-modal-close]') && !confirmLeave(root)) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
             return;
         }
 
@@ -340,6 +372,7 @@
         item.classList.add('active');
         item.setAttribute('aria-current', 'page');
         root.setAttribute('data-us-view', 'detail');
+        if (path) rememberTab(path);
 
         // Re-selecting the loaded tab (phone list → same tab) needs no request.
         if (sameTab) {

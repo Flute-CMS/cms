@@ -10,7 +10,7 @@
     <x-icon path="sl.linear.add-circle" />
     <span>@t('profile.admin_actions.add_balance')</span>
     <span class="profile__admin-dropdown-aside">
-        {{ number_format((float) ($user->balance ?? 0), 2) }} {{ config('lk.currency_view') }}
+        {{ format_amount((float) ($user->balance ?? 0)) }} {{ config('lk.currency_view') }}
     </span>
 </button>
 <button type="button" class="profile__admin-dropdown-item" data-modal-open="profile-remove-balance-modal">

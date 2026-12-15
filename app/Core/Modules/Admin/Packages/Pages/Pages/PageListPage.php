@@ -11,6 +11,7 @@ use Flute\Admin\Packages\Pages\Handlers\DeleteBlockAction;
 use Flute\Admin\Packages\Pages\Handlers\DeletePageAction;
 use Flute\Admin\Packages\Pages\Handlers\DeleteSitePageAction;
 use Flute\Admin\Packages\Pages\Handlers\EditPageAction;
+use Flute\Admin\Packages\Pages\Handlers\OpenPageOnSiteAction;
 use Flute\Admin\Packages\Pages\Queries\PageListQuery;
 use Flute\Admin\Packages\Pages\Tables\PageColumns;
 use Flute\Admin\Support\HubTabs;
@@ -70,10 +71,14 @@ final class PageListPage extends Page
             ->emptyText(__('admin-pages.empty.title'))
             ->emptyView('admin-pages::empty-onboarding')
             ->rowActions([
-                RowAction::make('editPage', __('admin-pages.buttons.settings'))
-                    ->icon('sl.linear.settings')
+                RowAction::make('editPage', __('admin-pages.buttons.edit'))
+                    ->icon('sl.linear.pen-2')
                     ->color('muted')
-                    ->visibleWhen(static fn(array $row): bool => !$row['site']),
+                    ->visibleWhen(static fn(array $row): bool => !$row['site'] || $row['route'] !== ''),
+                RowAction::make('openPageOnSite', __('admin-pages.buttons.open_on_site'))
+                    ->icon('sl.linear.square-arrow-right-up')
+                    ->color('muted')
+                    ->visibleWhen(static fn(array $row): bool => $row['published'] && $row['route'] !== ''),
                 RowAction::make('addPageToMenu', __('admin-pages.buttons.add_to_menu'))
                     ->icon('sl.linear.list')
                     ->color('muted')
@@ -109,14 +114,14 @@ final class PageListPage extends Page
             ->props([
                 'title' => 'admin-pages.title.list',
                 'description' => 'admin-pages.title.description',
-                'icon' => 'sl.linear.file-text',
+                'docs' => 'site/pages',
             ])
             ->children([
                 Component::make('button', 'pages-create')->props([
                     'label' => 'admin-pages.buttons.add_page',
                     'icon' => 'sl.linear.add-circle',
                     'variant' => 'primary',
-                    'action' => 'createPage',
+                    'surface' => 'pages.form',
                 ]),
             ]);
 
@@ -176,6 +181,12 @@ final class PageListPage extends Page
                     'admin.pages',
                 )
                 ->handler(DeletePageAction::class),
+        );
+
+        $registry->register(
+            ActionDescriptor::make('openPageOnSite')
+                ->authorize('admin.pages.view')
+                ->handler(OpenPageOnSiteAction::class),
         );
 
         $registry->register(

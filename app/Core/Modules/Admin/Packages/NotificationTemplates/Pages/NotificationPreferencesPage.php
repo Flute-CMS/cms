@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Admin\Packages\NotificationTemplates\Pages;
 
 use Flute\Admin\Packages\MainSettings\Support\SettingsPlacement;
+use Flute\Admin\Packages\NotificationTemplates\Forms\NotificationTemplateForm;
 use Flute\Admin\Packages\NotificationTemplates\Handlers\SaveNotificationPreferencesAction;
 use Flute\Admin\Packages\NotificationTemplates\Queries\NotificationTemplateListQuery;
 use Flute\Admin\Packages\NotificationTemplates\Support\NotificationPreferences;
@@ -19,6 +20,9 @@ use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Admin\UI\Schema\Schema;
 use Flute\Core\Database\Entities\UserNotificationSetting;
+use Flute\Core\Modules\Notifications\Contracts\ChannelSetup;
+use Flute\Core\Modules\Notifications\Contracts\DescribesChannel;
+use Flute\Core\Modules\Notifications\NotificationChannels;
 
 /** What the signed-in admin receives. One form for all sections: the save handler rewrites the whole switch set. */
 final class NotificationPreferencesPage extends Page
@@ -47,6 +51,7 @@ final class NotificationPreferencesPage extends Page
             'title' => 'admin-notifications.prefs.title',
             'description' => 'admin-notifications.prefs.description',
             'icon' => 'sl.linear.tuning-2',
+            'docs' => 'site/notifications#my',
         ]);
 
         if ($channels === []) {
@@ -106,7 +111,7 @@ final class NotificationPreferencesPage extends Page
     /**
      * @param array<string, string> $channels
      */
-    private function channelsSection(array $channels, UserNotificationSetting $setting, bool $canSetUpMail): Component
+    private function channelsSection(array $channels, UserNotificationSetting $setting, bool $canSetUp): Component
     {
         $section = Component::make('settings-section', 'notification-preferences-channels')->props([
             'sectionId' => 'channels',
@@ -115,17 +120,18 @@ final class NotificationPreferencesPage extends Page
             'icon' => 'sl.linear.inbox',
         ]);
 
-        $section->child(Component::make('alert', 'notification-preferences-scope')->props([
-            'variant' => 'info',
-            'text' => 'admin-notifications.prefs.personal_scope',
-        ]));
-
-        if (!array_key_exists('email', $channels)) {
+        // One notice above the switches: a missing mail channel outranks the scope reminder.
+        if (array_key_exists('email', $channels)) {
+            $section->child(Component::make('alert', 'notification-preferences-scope')->props([
+                'variant' => 'info',
+                'text' => 'admin-notifications.prefs.personal_scope',
+            ]));
+        } else {
             $alert = Component::make('alert', 'notification-preferences-email-off')->props([
                 'variant' => 'warning',
                 'text' => 'admin-notifications.prefs.email_unavailable',
             ]);
-            if ($canSetUpMail) {
+            if ($canSetUp) {
                 $alert->child(Component::make('button', 'notification-preferences-mail-settings')->props([
                     'label' => 'admin-notifications.alerts.mail_settings',
                     'variant' => 'secondary',
@@ -139,19 +145,44 @@ final class NotificationPreferencesPage extends Page
             'title' => 'admin-notifications.prefs.groups.channels',
         ]);
 
+        $registered = app(NotificationChannels::class)->all();
+        $off = [];
         foreach ($channels as $key => $label) {
-            $field = SwitchField::make(
-                NotificationPreferences::channelInputName($key),
-                __($label),
-            )->value($setting->isChannelEnabled($key));
-            // Core describes its own channels; one a module adds goes by its label alone.
+            $channel = $registered[$key] ?? null;
+            $setup = $channel instanceof ChannelSetup ? $channel->setupUrl() : null;
+            $locked = $setup !== null || NotificationPreferences::unreachable($key, user()->getCurrentUser());
+            $field = SwitchField::make(NotificationPreferences::channelInputName($key), __($label))
+                ->value(!$locked && $setting->isChannelEnabled($key))
+                ->prop('disabled', $locked);
+            // Core describes its own channels; one a module adds describes itself or goes by its label alone.
             $help = 'admin-notifications.prefs.channel_help.' . $key;
-
-            if (__($help) !== $help) {
+            if ($channel instanceof DescribesChannel) {
+                $field->help($channel->description());
+            } elseif ($setup !== null) {
+                $field->help('admin-notifications.prefs.channel_not_set_up');
+            } elseif (__($help) !== $help) {
                 $field->help($help);
             }
 
+            if ($setup !== null && $canSetUp) {
+                $off[] = Component::make('button', 'notification-preferences-setup-' . $key)->props([
+                    'label' => $label,
+                    'icon' => 'sl.linear.settings',
+                    'variant' => 'secondary',
+                    'href' => $setup,
+                ]);
+            }
+
             $group->child($field);
+        }
+
+        // Channels switched off for the whole site share one notice, a button to each one's settings.
+        if ($off !== []) {
+            $section->child(
+                Component::make('alert', 'notification-preferences-setup')
+                    ->props(['variant' => 'info', 'text' => 'admin-notifications.prefs.channel_off'])
+                    ->children($off),
+            );
         }
 
         return $section->child($group);
@@ -195,9 +226,12 @@ final class NotificationPreferencesPage extends Page
         $rendered = 0;
 
         foreach ($templates as $template) {
-            $name = (string) $template->title !== '' ? transValue((string) $template->title) : (string) $template->key;
+            $name = (string) $template->title !== ''
+                ? NotificationTemplateForm::name((string) $template->title)
+                : (string) $template->key;
 
             foreach (NotificationPreferences::templateChannels($template) as $channel) {
+                $locked = NotificationPreferences::unreachable($channel, user()->getCurrentUser());
                 $group->child(
                     SwitchField::make(
                         NotificationPreferences::templateInputName((string) $template->key, $channel),
@@ -206,7 +240,8 @@ final class NotificationPreferencesPage extends Page
                         ->help(
                             NotificationPreferences::channels()[$channel] ?? 'admin-notifications.channels.' . $channel,
                         )
-                        ->value($setting->isTemplateChannelEnabled((string) $template->key, $channel)),
+                        ->value(!$locked && $setting->isTemplateChannelEnabled((string) $template->key, $channel))
+                        ->prop('disabled', $locked),
                 );
 
                 $rendered++;
@@ -221,8 +256,7 @@ final class NotificationPreferencesPage extends Page
             ->props([
                 'sectionId' => 'module-' . md5($module),
                 'label' => $label,
-                'description' => 'admin-notifications.prefs.groups.templates_description',
-                'icon' => 'sl.linear.widget-4',
+                'icon' => NotificationTemplateListQuery::sourceIcon($module),
             ])
             ->child($group);
     }

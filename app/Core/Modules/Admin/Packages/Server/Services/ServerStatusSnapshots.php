@@ -59,11 +59,15 @@ final class ServerStatusSnapshots
                 continue;
             }
 
-            $payload = ['success' => true, 'online' => false];
+            $payload = ['success' => true, 'online' => false, 'checkedAt' => time()];
 
             if ($result->online) {
                 $payload = array_merge($payload, ServerLiveStatusService::gameFacts($server, $result));
                 ServerPlayerHistory::record($server->id, $result->players);
+            } elseif ($result->error !== null) {
+                // The server card reads this same entry: without the reason it falls back to a vaguer line.
+                $payload['error'] = $result->error;
+                $payload['errorMessage'] = (string) ( $result->additional['message'] ?? '' );
             }
 
             cache()->set(self::KEY . $server->id, $payload, self::TTL);

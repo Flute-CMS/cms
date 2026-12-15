@@ -37,10 +37,6 @@ final class PageFormFactory
             Input::make('title', __('admin-pages.fields.title.label'))
                 ->required()
                 ->placeholder(__('admin-pages.fields.title.placeholder')),
-            Textarea::make('content', __('admin-pages.fields.content.label'))
-                ->richtext()
-                ->rows(5)
-                ->help(__('admin-pages.fields.content.help')),
             Input::make('route', __('admin-pages.fields.route.label'))
                 ->placeholder(__('admin-pages.fields.route.placeholder'))
                 ->help(__('admin-pages.fields.route.help_new')),
@@ -50,6 +46,14 @@ final class PageFormFactory
                 'admin-pages.fields.in_menu.help',
             ));
         }
+        $fields[] = Component::make('disclosure', 'page-content-more')
+            ->props(['label' => 'admin-pages.fields.content.toggle'])
+            ->child(
+                Textarea::make('content', __('admin-pages.fields.content.label'))
+                    ->richtext()
+                    ->rows(5)
+                    ->help(__('admin-pages.fields.content.help')),
+            );
 
         return Form::make('page-main-form')
             ->action($this->endpoint('savePage'))

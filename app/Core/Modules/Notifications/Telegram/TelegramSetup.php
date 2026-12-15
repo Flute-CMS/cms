@@ -46,7 +46,7 @@ final class TelegramSetup
     /**
      * Idempotent: safe to run again from "Check".
      *
-     * @return array{profile: ?string, updates: string, webhook_error: ?string}
+     * @return array{profile: ?string, updates: string, webhook_error: ?string, webhook_lag: ?string}
      * @throws TelegramApiException when the bot itself is unreachable
      */
     public function configure(string $siteName, string $description, string $command): array
@@ -66,7 +66,8 @@ final class TelegramSetup
         $url = (string) url(self::WEBHOOK_PATH);
         $webhookError = null;
         $mode = 'polling';
-        if (self::isPublicHttps($url)) {
+        // A site that reaches Telegram only through a proxy is usually just as unreachable for Telegram's webhook calls.
+        if (self::isPublicHttps($url) && config('app.telegram_proxy', '') === '') {
             try {
                 $api->call('setWebhook', [
                     'url' => $url,
@@ -86,7 +87,28 @@ final class TelegramSetup
         config()->set('app.telegram_updates', $mode);
         config()->saveOne('app');
 
-        return ['profile' => $profile, 'updates' => $mode, 'webhook_error' => $webhookError];
+        return [
+            'profile' => $profile,
+            'updates' => $mode,
+            'webhook_error' => $webhookError,
+            'webhook_lag' => $mode === 'webhook' ? self::webhookLag($api) : null,
+        ];
+    }
+
+    /**
+     * Telegram's last failure to deliver to the webhook within the hour, else null.
+     * It retries such an update later and later, so the bot answers minutes or an hour late.
+     */
+    private static function webhookLag(TelegramBotApi $api): ?string
+    {
+        try {
+            $info = $api->call('getWebhookInfo');
+        } catch (TelegramApiException) {
+            return null;
+        }
+        $at = is_array($info) && is_int($info['last_error_date'] ?? null) ? $info['last_error_date'] : 0;
+
+        return $at > ( time() - 3600 ) ? trim((string) ( $info['last_error_message'] ?? '' )) : null;
     }
 
     /**

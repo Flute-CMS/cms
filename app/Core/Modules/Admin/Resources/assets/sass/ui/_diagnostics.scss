@@ -246,18 +246,32 @@
 
 @media (max-width: 720px) {
     .flute-err {
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr);
         align-items: start;
         row-gap: 8px;
+        padding-right: 0;
+
+        &__title {
+            -webkit-line-clamp: 3;
+        }
 
         &__go {
-            grid-column: 3;
-            grid-row: 1;
+            display: none;
         }
 
         &__side {
             grid-column: 2;
             grid-row: 2;
+        }
+    }
+
+    .flute-ui-page .flute-table[data-flute-component='diagnostics-errors'] {
+        .flute-card {
+            align-items: flex-start;
+        }
+
+        .flute-card__actions {
+            padding: 4px 4px 0 0;
         }
     }
 }

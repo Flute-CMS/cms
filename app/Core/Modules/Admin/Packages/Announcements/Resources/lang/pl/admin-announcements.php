@@ -7,6 +7,8 @@ return [
     'back' => 'Ogłoszenia',
     'untitled' => 'Bez tytułu',
     'buttons' => [
+        'publish' => 'Opublikuj',
+        'save_draft' => 'Zapisz wersję roboczą',
         'add' => 'Utwórz ogłoszenie',
         'edit' => 'Edytuj',
         'duplicate' => 'Duplikuj',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Dodaj co najmniej jedną stronę.',
     ],
     'messages' => [
+        'created_live' => 'Ogłoszenie opublikowane, gracze mogą je już teraz zobaczyć',
+        'created_draft' => 'Wersja robocza zapisana, nie jest widoczna na stronie',
         'saved' => 'Ogłoszenie zapisane',
         'created' => 'Ogłoszenie utworzone',
         'duplicated' => 'Kopia utworzona jako wersja robocza',

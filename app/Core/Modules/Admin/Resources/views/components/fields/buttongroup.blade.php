@@ -38,7 +38,7 @@
 
 <div class="button-group-wrapper {{ $hasLabel ? 'button-group-wrapper--with-label' : '' }}">
     @if ($hasLabel)
-        <span class="button-group__label">
+        <span class="button-group__label" id="{{ $id }}-label">
             @if ($labelIcon)
                 <x-icon path="{{ $labelIcon }}" class="button-group__label-icon" />
             @endif

@@ -20,11 +20,11 @@
         @if($compare)<input type="hidden" name="compare" value="1">@endif
         <label for="analytics-from">
             <span>{{ __('admin.chart.from') }}</span>
-            @include('admin::ui.schema.partials.date-control', ['id' => 'analytics-from', 'name' => 'from', 'value' => $range['from'], 'config' => ['dateFormat' => 'Y-m-d', 'maxDate' => date('Y-m-d')], 'attrs' => ['required' => 'required']])
+            <span class="flute-field">@include('admin::ui.schema.partials.date-control', ['id' => 'analytics-from', 'name' => 'from', 'value' => $range['from'], 'config' => ['dateFormat' => 'Y-m-d', 'maxDate' => date('Y-m-d')], 'attrs' => ['required' => 'required']])</span>
         </label>
         <label for="analytics-to">
             <span>{{ __('admin.chart.to') }}</span>
-            @include('admin::ui.schema.partials.date-control', ['id' => 'analytics-to', 'name' => 'to', 'value' => $range['to'], 'config' => ['dateFormat' => 'Y-m-d', 'maxDate' => date('Y-m-d')], 'attrs' => ['required' => 'required']])
+            <span class="flute-field">@include('admin::ui.schema.partials.date-control', ['id' => 'analytics-to', 'name' => 'to', 'value' => $range['to'], 'config' => ['dateFormat' => 'Y-m-d', 'maxDate' => date('Y-m-d')], 'attrs' => ['required' => 'required']])</span>
         </label>
         <button type="submit" class="flute-ui-button flute-ui-button--secondary flute-ui-button--small">{{ __('admin.chart.apply') }}</button>
     </form>

@@ -19,7 +19,8 @@ interface NotificationTemplateProviderInterface
      *     variables: array<string, string>,
      *     components?: array|null,
      *     channels?: array<string>|null,
-     *     priority?: int
+     *     priority?: int,
+     *     permission?: string
      * }>
      */
     public function getNotificationTemplates(): array;

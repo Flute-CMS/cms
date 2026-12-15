@@ -3,6 +3,7 @@
 return [
     'title' => 'Xatolar',
     'description' => 'Sayt xatolari takrorlanish bo\'yicha guruhlangan. Xato matni dasturchi uchun: qatorni ochib, Flute AI dan nima bo\'lgani va uni qanday tuzatishni so\'rang yoki modul muallifiga yuboring.',
+    'description_plain' => 'Sayt xatolari takrorlanishiga qarab guruhlangan. Xato matni dasturchi uchun: qatorni oching va xatoni modul muallifiga yuboring.',
     'raw_logs' => 'Log fayllari',
     'table' => [
         'error' => 'Xato',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Oxirgi marta ko\'rilgan',
         'method' => 'Metod',
         'empty' => 'Xatolar qayd etilmagan, ko\'rsatish uchun hech narsa yo\'q.',
+    ],
+    'sources' => [
+        'log' => '“:channel” jurnali',
+        'fatal' => 'PHP jiddiy xatosi',
+        'uncaught' => 'Ushlanmagan istisno',
+        'http' => 'Sayt so‘rovi',
+        'middleware' => 'So‘rovni qayta ishlash',
+        'event_listener' => 'Hodisa tinglovchisi',
+        'yoyo_update' => 'Sahifa blokini yangilash',
     ],
     'filters' => [
         'all' => 'Barchasi',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Ko\'rib chiqish uchun hech narsa qolmadi',
         'all_clear_hint' => 'Barcha qayd etilgan xatolar hal qilingan deb belgilangan.',
         'none_hint' => 'Sayt xato bersa, xatolar shu yerda darhol paydo bo\'ladi.',
+        'resolved' => 'Hali hal qilingan xatolar yo‘q',
+        'resolved_hint' => 'Xato bilan ishlagach, uni qatorning “⋯” menyusidan hal qilingan deb belgilang — u shu yerga ko‘chadi.',
     ],
     'actions' => [
         'resolve' => 'Hal qilingan deb belgilash',
         'reopen' => 'Qayta ochish',
+        'copy_report' => 'Dasturchi uchun nusxalash',
     ],
     'messages' => [
         'resolved' => 'Xato hal qilingan deb belgilandi.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Har daqiqada',
             'minutes' => 'Har :n daqiqada',
+            'hours' => 'Har :n soatda',
             'hour' => 'Har soatda',
             'day' => 'Har kuni :time da',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Tugatish uchun rejali rejimni yoqing: tashrif buyuruvchi sahifani kutayotganda pochta, valyuta kurslari va yangilanishlar ishlamay qoladi.',
             'button' => 'Yoqish',
         ],
+        'failed_at' => ':time da bajarilgan ish muvaffaqiyatsiz tugadi.',
+        'open_errors' => 'Uni xatolar jurnalidan toping',
+        'retry_at' => 'U :time da o‘zi qayta urinadi yoki uni hozir ishga tushiring.',
         'run_now' => 'Hozir ishga tushirish',
+        'ms' => ':n ms',
         'empty' => 'Vazifalar ro\'yxatdan o\'tkazilmagan.',
         'not_found' => 'Bu vazifa endi mavjud emas.',
         'table' => [

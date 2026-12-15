@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => '重定向已保存。',
+        'target_missing_confirm' => '此地址没有任何内容，访客会收到 404 错误。再次按下仍要保存。',
+        'target_draft_confirm' => '此页面仍为草稿，访客会收到 404 错误。再次按下仍要保存。',
         'update_success' => '重定向已更新。',
         'delete_success' => '重定向已删除。',
         'not_found' => '未找到重定向。',
         'cache_cleared' => '重定向缓存已清除。',
         'from_url_required' => '请输入旧地址。',
         'to_url_required' => '请输入新地址。',
+        'url_spaces' => '地址不能包含空格。',
         'same_urls' => '旧地址和新地址不能相同。',
         'condition_incomplete' => '请为每个条件填写值，或移除未使用的行。',
         'condition_value_invalid' => '«:value» 不是“:type”的有效值。',
@@ -104,6 +107,10 @@ return [
         'loop_help' => '跟随目标地址会回到此地址。',
         'shadow' => '覆盖页面',
         'shadow_help' => '此地址上存在真实页面；重定向会在常规访问时替换它。',
+        'target_missing' => '指向一个不存在的页面',
+        'target_missing_help' => '新地址没有对应页面，访客会收到 404 错误。',
+        'target_draft' => '指向一个草稿页面',
+        'target_draft_help' => '新地址的页面尚未发布，访客会收到 404 错误。发布后重定向即会生效。',
     ],
     'empty' => [
         'title' => '暂无重定向',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => '确定要删除此重定向吗？此操作无法撤销。',
+        'delete_one' => '删除重定向 :from → :to？删除后无法恢复。',
     ],
     'table' => [
         'rule' => '规则',

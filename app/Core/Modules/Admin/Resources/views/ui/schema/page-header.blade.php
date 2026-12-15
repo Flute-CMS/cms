@@ -11,6 +11,8 @@
     $status      = $component->getProp('status');
     // Screen key of its Flute AI menu (Ai\Generators\AiGenerators); rendered before the other actions.
     $aiScreen    = $component->getProp('ai');
+    // Docs path of the feature (`site/redirects`), opened in the admin's language.
+    $docs        = $component->getProp('docs');
     $tag         = (int) $component->getProp('level', 1) === 2 ? 'h2' : 'h1';
 @endphp
 <header class="flute-ui-page-header" @if($id) data-flute-component="{{ $id }}" @endif>
@@ -42,8 +44,13 @@
             @endif
         </div>
     </div>
-    @if($component->getChildren() || $aiScreen)
+    @if($component->getChildren() || $aiScreen || $docs)
         <div class="flute-ui-page-header__actions">
+            @if($docs)
+                <a class="flute-ui-button flute-ui-button--ghost flute-ui-page-header__docs" href="{{ \Flute\Admin\UI\Onboarding\Docs::url((string) $docs) }}" target="_blank" rel="noopener noreferrer">
+                    <x-icon path="sl.linear.book" /><span class="flute-ui-button__label">{{ __('def.documentation') }}</span>
+                </a>
+            @endif
             @if($aiScreen)
                 @include('admin::ui.schema.partials.ai-generate', ['screen' => $aiScreen])
             @endif

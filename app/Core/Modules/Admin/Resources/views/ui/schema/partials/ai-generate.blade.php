@@ -10,6 +10,9 @@
             <x-icon path="flute.ai" /><span class="flute-ui-button__label">{{ __('admin.shell.ai.generate.button') }}</span>
         </summary>
         <div class="flute-more__menu" role="menu" popover="manual">
+            @if($aiOffer !== null)
+                <p class="flute-ai-generate__lead">{{ $aiOffer->text() }}</p>
+            @endif
             @foreach($aiGenerators as $gen)
                 @if($aiOffer === null)
                     <button type="button" role="menuitem"

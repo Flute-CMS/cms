@@ -53,8 +53,11 @@
         control.setAttribute('data-ai-ready', '');
         var box = doc.createElement('span');
         box.className = 'flute-fieldai' + (control.tagName === 'TEXTAREA' ? ' flute-fieldai--area' : '');
+        // Moving a node drops its focus: a field focused before the scan (a row just added) keeps it.
+        var focused = doc.activeElement === control;
         control.parentNode && control.parentNode.insertBefore(box, control);
         box.appendChild(control);
+        if (focused) control.focus({ preventScroll: true });
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'flute-fieldai__btn';
@@ -161,8 +164,9 @@
             item(el, t('ai_shorten', 'Shorten'), edit({ action: 'shorten' }));
             var field = paneOf(control);
             if (field) item(el, t('ai_fill_langs', 'Fill the other languages'), function () { fillLanguages(control, /** @type {Element} */ (field)); });
-            (rt().locales || []).forEach(function (/** @type {{code: string, name: string}} */ l) {
-                item(el, t('ai_translate_to', 'Translate: :lang').replace(':lang', l.name), edit({ action: 'translate', lang: l.name + ' (' + l.code + ')' }));
+            var AI = rt().ai;
+            (AI && AI.translateTargets ? AI.translateTargets(control) : []).forEach(function (/** @type {{code: string, name: string}} */ l) {
+                item(el, t('ai_translate_to', 'Translate: :lang').replace(':lang', l.name), edit({ action: 'translate', lang: AI.langLabel(l) }));
             });
         }
         var ask = doc.createElement('input');
@@ -231,7 +235,7 @@
         var text = '';
         job = new AbortController();
         AI.stream({
-            action: cmd.action, lang: cmd.lang || '', instruction: cmd.instruction || '',
+            action: cmd.action, lang: cmd.lang || AI.langLabel(AI.localeOf(control)), instruction: cmd.instruction || '',
             text: control.value, format: 'text', single: single, humanize: false,
         }, {
             /** @param {string} d */

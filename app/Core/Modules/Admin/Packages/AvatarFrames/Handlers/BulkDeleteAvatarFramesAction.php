@@ -57,6 +57,7 @@ final class BulkDeleteAvatarFramesAction
                 sprintf('%s: %d (skipped %d)', __('admin-avatar-frames.messages.deleted'), $done, $skipped),
                 $done > 0 ? 'success' : 'info',
             )
+            ->reload('avatar-frames-header')
             ->reload('avatar-frames-table');
     }
 }

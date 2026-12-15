@@ -103,7 +103,7 @@ final class PeriodPage extends Page
                     Component::make('page-header', 'staff-kpi-period-header')
                         ->props([
                             'title' => self::heading($period),
-                            'description' => self::status($period),
+                            'description' => self::periodStatus($period),
                             'back' => StaffKpiNav::PERIODS,
                         ])
                         ->children($buttons),
@@ -164,7 +164,7 @@ final class PeriodPage extends Page
 
                     return ActionResult::make()
                         ->toast((string) __(self::T . 'closed', [
-                            'sum' => number_format($event->rewardsTotal, 2, ',', ' '),
+                            'sum' => format_balance($event->rewardsTotal),
                             'warns' => $event->warns,
                         ]))
                         ->reload(self::BODY);
@@ -220,7 +220,7 @@ final class PeriodPage extends Page
         ]);
     }
 
-    private static function status(StaffPeriod $period): string
+    private static function periodStatus(StaffPeriod $period): string
     {
         if ($period->isDraft()) {
             return (string) __(self::T . 'draft', ['at' => $period->computedAt?->format('d.m.Y H:i') ?? '—']);
@@ -245,8 +245,13 @@ final class PeriodPage extends Page
 
         return [
             ['label' => self::T . 'facts.staff', 'value' => (string) count($rows)],
-            ['label' => self::T . 'facts.met', 'value' => count($met) . ' / ' . count($rated)],
-            ['label' => self::T . 'facts.rewards', 'value' => number_format($sum, 2, ',', ' ')],
+            [
+                'label' => self::T . 'facts.met',
+                'value' => $rated === []
+                    ? (string) __(self::T . 'facts.no_norms')
+                    : count($met) . ' / ' . count($rated),
+            ],
+            ['label' => self::T . 'facts.rewards', 'value' => format_balance($sum)],
             [
                 'label' => self::T . 'facts.warns',
                 'value' => (string) count(array_filter($rows, static fn(array $r): bool => (bool) $r['warn'])),

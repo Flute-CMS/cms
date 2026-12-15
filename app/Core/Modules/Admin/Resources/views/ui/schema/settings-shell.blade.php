@@ -82,6 +82,12 @@
 
     @include('admin::ui.schema.partials.tab-restore')
     <div class="flute-settings__panels">
+        @if($searchable)
+            <div class="flute-settings__searchempty" data-flute-settings-noresults hidden>
+                <x-icon path="sl.linear.magnifer" />
+                <p>{{ __($search[1] ?? '') }}</p>
+            </div>
+        @endif
         @foreach($sections as $i => $section)
             @php $rail = (string) $section->getProp('rail', ''); @endphp
             <div

@@ -105,6 +105,12 @@ final class WebhookEvents
         return $label === $key ? self::CATALOGUE[$event] ?? $event : $label;
     }
 
+    /** Translation key of a registered event's title; null for the core's own events. */
+    public static function titleKey(string $event): ?string
+    {
+        return self::$registered[$event]['title'] ?? null;
+    }
+
     public static function permission(string $event): ?string
     {
         return self::$registered[$event]['permission'] ?? null;

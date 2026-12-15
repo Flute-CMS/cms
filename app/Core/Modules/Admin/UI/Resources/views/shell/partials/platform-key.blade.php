@@ -4,7 +4,7 @@
      * the marketplace and Flute AI are off. Only for whoever can fix it (admin.boss).
      * Hidden for the browser session after a confirmed dismiss — never for good,
      * the key is foundational. Lives outside #screen-container, so it survives
-     * in-admin navigation; screens that already say "needs a key" hide it (CSS :has).
+     * in-admin navigation; CSS :has shows it on the home screen only.
      * The script below also drives the key modal (FluteKeySurface): shader hero,
      * paste-to-check, success swap.
      */

@@ -1,5 +1,6 @@
 @php
     $rowId = $row['id'] ?? null;
+    $selectName = collect(['_name', 'name', 'title', 'label', 'url'])->map(static fn (string $key): mixed => $row[$key] ?? null)->first(static fn (mixed $value): bool => is_scalar($value) && $value !== '');
     $draggable = isset($groupKey) && $rowId !== null && $component->getGroupDrop() !== null;
     $hasActions = array_filter($rowActions, static fn ($action): bool => $action->isVisibleFor($row)) !== []
         || view()->exists($cardView . '-actions');
@@ -13,7 +14,7 @@
 >
     @if($selectable)
         <label class="flute-card__select">
-            <input type="checkbox" data-flute-select value="{{ $rowId }}" aria-label="{{ __('def.select') }}">
+            <input type="checkbox" data-flute-select value="{{ $rowId }}" aria-label="{{ $selectName !== null ? __('def.select_row', ['name' => $selectName]) : __('def.select') }}">
         </label>
     @endif
     <div class="flute-card__body">

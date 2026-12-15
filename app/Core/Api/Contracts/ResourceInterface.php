@@ -14,6 +14,7 @@ interface ResourceInterface
     /** Stable machine name, e.g. 'config.app' or 'users'. */
     public function name(): string;
 
+    /** English name for OpenAPI and discovery. */
     public function title(): string;
 
     /**

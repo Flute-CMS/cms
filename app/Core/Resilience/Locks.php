@@ -111,8 +111,10 @@ final class Locks
 
     private static function redisKey(string $name): string
     {
-        // Several sites may share one Redis; the site key keeps their locks apart.
-        return 'flute:lock:' . substr(hash('sha256', (string) config('app.key', '')), 0, 12) . ':' . sha1($name);
+        // Several sites (or parallel test workers with one key) may share one Redis; the key and the cache namespace keep their locks apart.
+        $site = (string) config('app.key', '') . '|' . (string) config('cache.namespace', '');
+
+        return 'flute:lock:' . substr(hash('sha256', $site), 0, 12) . ':' . sha1($name);
     }
 
     private static function redisAdd(Redis|ClientInterface $redis, string $key, string $token, int $ttl): bool

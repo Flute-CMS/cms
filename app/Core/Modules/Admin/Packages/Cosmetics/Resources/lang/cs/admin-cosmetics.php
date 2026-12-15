@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'Vlastní balíček z odkazu na .zip',
+        'rights' => 'Za práva k obrázkům v jakémkoli balíčku odpovídá vlastník stránek.',
         'submit' => 'Stáhnout a nainstalovat',
         'fields' => [
             'type' => 'Co je uvnitř',

@@ -29,9 +29,7 @@ final class TestStoredDbConnectionAction
 
         return ActionResult::make()
             ->toast(
-                $result === true
-                    ? __('admin-server.db.test.success')
-                    : __('admin-server.db.test.failed') . ': ' . $result,
+                $result === true ? __('admin-server.db.test.success') : $result,
                 $result === true ? 'success' : 'error',
             )
             ->reload(ServerViewPage::PLUGINS_ID);

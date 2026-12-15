@@ -30,7 +30,7 @@
     @endforeach
     <div class="studio-help__switch" data-studio-help-switch></div>
     <div class="separator" role="separator"></div>
-    <a class="menu-item menu-item--default" role="menuitem" href="{{ \Flute\Admin\UI\Onboarding\Docs::url() }}" target="_blank" rel="noopener">
+    <a class="menu-item menu-item--default" role="menuitem" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('appearance/studio/') }}" target="_blank" rel="noopener">
         <x-icon path="sl.linear.book-2" class="menu-item__icon" />
         <span class="menu-item__content"><span data-slot="label">{{ __('studio-editor.help.docs') }}</span></span>
         <x-icon path="sl.linear.square-arrow-right-up" class="menu-item__icon studio-help__out" />

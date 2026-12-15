@@ -2,7 +2,7 @@
     $_brand = site_brand();
 @endphp
 <a class="navbar__mobile-logo" href="{{ url('/') }}"
-    aria-label="{{ $_brand['name'] }} - Home" itemprop="url">
+    aria-label="{{ $_brand['name'] }} · {{ __('def.home') }}" itemprop="url">
     <img class="navbar__mobile-logo-img navbar__mobile-logo-img--dark"
         src="{{ asset($_brand['logo']['dark']) }}" @if ($__s = $_brand['logoSize']['dark'] ?? null) width="{{ $__s[0] }}" height="{{ $__s[1] }}" @endif
         alt="{{ $_brand['name'] }}" itemprop="logo" fetchpriority="high" decoding="async">

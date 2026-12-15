@@ -1,4 +1,5 @@
 .ak-start {
+	scroll-margin-top: 72px;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 	gap: 20px;
@@ -57,7 +58,8 @@
 			font-size: 0.78rem;
 			line-height: 1.6;
 			color: color-mix(in srgb, var(--fui-text) 88%, transparent);
-			white-space: pre;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
 		}
 	}
 
@@ -137,6 +139,15 @@
 	right: auto;
 	left: 4px;
 	transform: translateY(-50%);
+
+	@container shell-main (max-width: 660px) {
+		top: 14px;
+		transform: none;
+	}
+}
+
+.flute-ui-page .flute-card:has(> .flute-card__select) .ak-row {
+	padding-left: 34px;
 }
 
 .ak-row {
@@ -221,10 +232,6 @@
 		opacity: 0.5;
 	}
 
-	&__never {
-		color: color-mix(in oklab, var(--fui-warning) 80%, white);
-	}
-
 	&__grants {
 		display: flex;
 		flex: 0 0 auto;
@@ -232,7 +239,8 @@
 		gap: 6px;
 
 		@container shell-main (max-width: 660px) {
-			display: none;
+			flex: 1 1 auto;
+			margin-left: 21px;
 		}
 	}
 
@@ -243,7 +251,7 @@
 		gap: 6px;
 
 		@container shell-main (max-width: 660px) {
-			margin-left: 21px;
+			margin-left: auto;
 		}
 	}
 }
@@ -289,6 +297,11 @@
 		height: 15px;
 	}
 
+	@media (hover: none) {
+		width: 44px;
+		height: 44px;
+	}
+
 	&:hover {
 		background: color-mix(in srgb, var(--fui-text) 9%, transparent);
 		color: var(--fui-text);
@@ -311,7 +324,9 @@
 
 .flute-table:has(> .ak-empty) > .flute-table__toolbar,
 .flute-table:has(> .ak-empty) .flute-table__header-desc,
-.flute-ui-page:has(.ak-empty) [data-flute-component='api-keys-create'] {
+.flute-ui-page:has(.ak-empty) [data-flute-component='api-keys-create'],
+.flute-ui-page:has([data-flute-table-empty] [data-flute-action='openCreateOAuthClient']) [data-flute-component='oauth-clients-create'],
+.flute-ui-page:has([data-flute-table-empty] [data-flute-action='openCreateWebhook']) [data-flute-component='webhooks-create'] {
 	display: none;
 }
 
@@ -404,5 +419,12 @@
 @media (prefers-reduced-motion: reduce) {
 	.ak-iconbtn {
 		transition: none;
+	}
+}
+
+@media (pointer: coarse) {
+	.ak-iconbtn {
+		width: 40px;
+		height: 40px;
 	}
 }

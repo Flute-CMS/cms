@@ -151,7 +151,7 @@
                 output: {!! json_encode(__('admin.shell.ai.section.output')) !!},
                 diff: {!! json_encode(__('admin.shell.ai.section.diff')) !!},
                 error: {!! json_encode(__('admin.shell.ai.section.error')) !!},
-                code: {!! json_encode(__('admin.shell.ai.section.code')) !!}
+                details: {!! json_encode(__('admin.shell.ai.section.details')) !!}
             },
             errNet: {!! json_encode(__('admin.shell.ai.err_net')) !!},
             retryNow: {!! json_encode(__('admin.shell.ai.retry_now')) !!},
@@ -192,7 +192,9 @@
                 rateTitle: {!! json_encode(__('admin.shell.ai.limit_rate_title')) !!},
                 rateLead: {!! json_encode(__('admin.shell.ai.limit_rate_lead')) !!},
                 pausedTitle: {!! json_encode(__('admin.shell.ai.limit_paused_title')) !!},
-                pausedLead: {!! json_encode(__('admin.shell.ai.limit_paused_lead')) !!}
+                pausedLead: {!! json_encode(__('admin.shell.ai.limit_paused_lead')) !!},
+                stoppedTitle: {!! json_encode(__('admin.shell.ai.limit_stopped_title')) !!},
+                stoppedLead: {!! json_encode(__('admin.shell.ai.limit_stopped_lead')) !!}
             },
             widgetOf: {!! json_encode(__('admin.shell.ai.widget_of')) !!},
             widgetFilter: {!! json_encode(__('admin.shell.ai.widget_filter')) !!},
@@ -201,6 +203,7 @@
             workDone: {!! json_encode(__('admin.shell.ai.work_done')) !!},
             attachRemove: {!! json_encode(__('admin.shell.ai.attach_remove')) !!},
             attachTooBig: {!! json_encode(__('admin.shell.ai.attach_too_big')) !!},
+            attachOnlyImages: {!! json_encode(__('admin.shell.ai.attach_only_images')) !!},
             aside: {
                 running: {!! json_encode(__('admin.shell.ai.aside.running')) !!},
                 done: {!! json_encode(__('admin.shell.ai.aside.done')) !!},
@@ -212,6 +215,10 @@
                 empty: {!! json_encode(__('admin.shell.ai.sched.empty')) !!},
                 runNow: {!! json_encode(__('admin.shell.ai.sched.run_now')) !!},
                 remove: {!! json_encode(__('admin.shell.ai.sched.delete')) !!},
+                removeAsk: {!! json_encode(__('admin.shell.ai.sched.delete_ask')) !!},
+                edit: {!! json_encode(__('admin.shell.ai.sched.edit')) !!},
+                update: {!! json_encode(__('admin.shell.ai.sched.update')) !!},
+                save: {!! json_encode(__('admin.shell.ai.sched.save')) !!},
                 enable: {!! json_encode(__('admin.shell.ai.sched.enable')) !!},
                 disable: {!! json_encode(__('admin.shell.ai.sched.disable')) !!},
                 next: {!! json_encode(__('admin.shell.ai.sched.next')) !!},
@@ -252,11 +259,14 @@
             planPaused: {!! json_encode(__('admin.shell.ai.plan_paused')) !!},
             planResets: {!! json_encode(__('admin.shell.ai.plan_resets')) !!},
             planEstimate: {!! json_encode(__('admin.shell.ai.plan_estimate')) !!},
+            planPages: {!! json_encode(__('admin.shell.ai.plan_pages')) !!},
+            planTasks: {!! json_encode(__('admin.shell.ai.plan_tasks')) !!},
             errFrozen: {!! json_encode(__('admin.shell.ai.err_frozen')) !!},
             errPlan: {!! json_encode(__('admin.shell.ai.err_plan')) !!},
             errUnavailable: {!! json_encode(__('admin.shell.ai.err_unavailable')) !!},
             compacted: {!! json_encode(__('admin.shell.ai.compacted')) !!},
             toolInterrupted: {!! json_encode(__('admin.shell.ai.tool_interrupted')) !!},
+            elevationRefused: {!! json_encode(__('admin.shell.ai.elevation_refused', ['full' => __('admin.shell.ai.composer.access_full'), 'approve' => __('admin.shell.ai.composer.access_approve')])) !!},
             ctxAll: {!! json_encode(__('admin.shell.ai.ctx_all')) !!},
             ctxCapped: {!! json_encode(__('admin.shell.ai.ctx_capped')) !!},
             ctxSum: {!! json_encode(__('admin.shell.ai.ctx_sum')) !!},

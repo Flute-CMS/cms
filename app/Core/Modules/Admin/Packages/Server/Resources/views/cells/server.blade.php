@@ -13,6 +13,7 @@
             {{ $row['name'] ?? '' }}
         </span>
         <span class="flute-identity__meta">
+            @if($state !== 'success')<span class="sv-row-state sv-row-state--{{ $state }}">{{ $stateLabel }}</span> · @endif
             @if(!empty($row['game'])){{ $row['game'] }} · @endif{{ $row['endpoint'] ?? '' }}@if(!empty($row['map'])) · {{ $row['map'] }}@endif
         </span>
     </span>

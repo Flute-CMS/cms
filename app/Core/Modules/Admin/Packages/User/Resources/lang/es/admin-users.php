@@ -111,6 +111,7 @@ return [
             'placeholder' => 'apodo',
             'label' => 'Dirección del perfil',
             'help' => 'El perfil se abre en :url seguido de esta palabra. Si está vacío, la dirección usa el número de cuenta.',
+            'hint' => 'Letras latinas, dígitos, punto, guion y guion bajo. Si se deja vacío, el perfil se abre por su número.',
         ],
         'locale' => [
             'label' => 'Idioma de los correos y notificaciones',

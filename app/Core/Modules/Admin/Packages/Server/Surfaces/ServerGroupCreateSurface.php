@@ -64,6 +64,7 @@ final class ServerGroupCreateSurface implements AdminSurface
 
         $heading = Component::make('page-header', self::ID . '-header')->props([
             'title' => __('admin-server.groups.create'),
+            'description' => __('admin-server.groups.create_hint'),
             'icon' => 'sl.linear.layers-minimalistic',
         ]);
 

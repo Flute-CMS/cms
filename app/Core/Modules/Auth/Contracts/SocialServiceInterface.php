@@ -24,5 +24,7 @@ interface SocialServiceInterface
 
     public function isEmpty(): bool;
 
+    public function hasAppKeys(string $providerKey): bool;
+
     public function clearAuthData(): void;
 }

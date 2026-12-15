@@ -60,7 +60,7 @@ class SettingsSearchListener
                 $event->add(
                     (new AdminSearchResult($sectionLabel, $target, $icon, $category, $score))
                         ->setGroup('settings')
-                        ->setSubtitle(__('admin.shell.nav.settings')),
+                        ->setSubtitle(__('admin.shell.nav.site_settings')),
                 );
             }
 
@@ -94,7 +94,7 @@ class SettingsSearchListener
                         $fieldScore + 2,
                     ))
                         ->setGroup('settings')
-                        ->setSubtitle(__('admin.shell.nav.settings') . ' · ' . $sectionLabel),
+                        ->setSubtitle(__('admin.shell.nav.site_settings') . ' · ' . $sectionLabel),
                 );
             }
         }

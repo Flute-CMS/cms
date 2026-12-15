@@ -197,7 +197,7 @@ final class WebhookEventListQuery
             // With a currency the column is ISO minor units; without one, a bare number x100.
             return $currency !== null
                 ? Money::ofMinor($minor, $currency)->decimal() . ' ' . $currency
-                : number_format(Minor::major($minor), 2, '.', ' ');
+                : format_amount(Minor::major($minor));
         } catch (Throwable) {
             return '—';
         }

@@ -11,6 +11,7 @@ return [
         'enabled' => '开启',
         'platforms' => '适用于',
         'greeting' => '在欢迎语中',
+        'greeting_hint' => '机器人问候语下方的按钮，以及帮助页面顶部的一行文字',
     ],
     'platforms' => [
         'both' => '两者',

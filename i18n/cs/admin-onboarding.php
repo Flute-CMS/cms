@@ -77,6 +77,7 @@ return [
         'hide' => 'Skrýt',
         'hide_confirm' => 'Skrýt „Začít“ pro všechny administrátory? Každý krok zůstane ve své sekci.',
         'hidden' => '„Začít“ je skryto.',
+        'skip_label' => 'Přeskočit ":step"',
         'learn_more' => 'Zjistit více',
         'done_title' => 'Hotovo',
         'done_text' => 'Vaše komunita je připravena na hráče. Průvodce je vždy po ruce.',

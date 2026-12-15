@@ -8,13 +8,6 @@
     // `pack` or `pack.style`: the style half preselects a style chip in the picker.
     [$package, $style] = array_pad(explode('.', (string) $component->getProp('package', 'sl.linear'), 2), 2, '');
     $fieldId  = 'field-' . $name;
-    // Human name for the key ("sl.linear.home-2" → "Home 2"; Phosphor repeats its style: "-bold").
-    $_parts   = explode('.', $value);
-    $_base    = (string) end($_parts);
-    if (count($_parts) > 2 && $_parts[0] === 'ph' && str_ends_with($_base, '-' . $_parts[1])) {
-        $_base = substr($_base, 0, -strlen('-' . $_parts[1]));
-    }
-    $human    = ucfirst(str_replace('-', ' ', $_base));
 @endphp
 <div class="flute-field flute-field--icon" data-field="{{ $name }}">
     @if($label)
@@ -29,18 +22,19 @@
         data-icon-package="{{ $package }}"
         @if($style !== '') data-icon-style="{{ $style }}" @endif
         data-icon-title="{{ __('admin.fieldkit.choose_icon') }}"
+        data-icon-replace="{{ __('admin.fieldkit.replace') }}"
     >
-        <template data-flute-icon-empty><x-icon path="sl.linear.gallery-minimalistic" /></template>
+        <template data-flute-icon-empty><x-icon path="tb.outline.plus" /></template>
         <input type="hidden" name="{{ $name }}" value="{{ $value }}" data-flute-icon-value @if($required) required @endif>
         <button type="button" class="flute-iconpick__btn" id="{{ $fieldId }}" data-flute-icon-open>
             <span class="flute-iconpick__preview" data-flute-icon-preview>
                 @if($value !== '')
                     <x-icon :path="$value" />
                 @else
-                    <x-icon path="sl.linear.gallery-minimalistic" />
+                    <x-icon path="tb.outline.plus" />
                 @endif
             </span>
-            <span class="flute-iconpick__name" data-flute-icon-name @if($value !== '') title="{{ $value }}" @endif>{{ $value !== '' ? $human : __('admin.fieldkit.choose_icon') }}</span>
+            <span class="flute-iconpick__name" data-flute-icon-name @if($value !== '') title="{{ $value }}" @endif>{{ __($value !== '' ? 'admin.fieldkit.replace' : 'admin.fieldkit.choose_icon') }}</span>
         </button>
         <button type="button" class="flute-iconpick__clear" data-flute-icon-clear @if($value === '') hidden @endif aria-label="{{ __('def.delete') }}">✕</button>
     </div>

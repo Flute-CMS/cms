@@ -78,7 +78,26 @@
             }
             mountWork();
             st.clockTimer = global.setInterval(paintLive, 1000);
+            /* The run waits for the admin's password, not for the model: the clock stands still meanwhile. */
+            var pausedAt = 0;
+            /** @param {Event} e */
+            function onElevation(e) {
+                var opened = !!(/** @type {CustomEvent} */ (e).detail || {}).open;
+                if (opened && st.clockTimer) {
+                    pausedAt = Date.now();
+                    global.clearInterval(st.clockTimer);
+                    st.clockTimer = 0;
+                } else if (!opened && pausedAt) {
+                    st.workFrom += Date.now() - pausedAt;
+                    pausedAt = 0;
+                    st.clockTimer = global.setInterval(paintLive, 1000);
+                    paintLive();
+                }
+            }
+            doc.addEventListener('flute:elevation', onElevation);
             function stopClock() {
+                doc.removeEventListener('flute:elevation', onElevation);
+                pausedAt = 0;
                 if (st.clockTimer) { global.clearInterval(st.clockTimer); st.clockTimer = 0; }
                 if (st.wait) { st.wait.hide(); }
             }
@@ -183,7 +202,7 @@
                 for (var i = 0; i < st.parts.length; i++) {
                     if (WORK.indexOf(st.parts[i].t) >= 0) { st.parts[i].wms = ms; break; }
                 }
-                var calls = st.workBody.querySelectorAll(':scope > .flute-ai-tool, :scope > .flute-ai-agent').length;
+                var calls = st.parts.filter(/** @param {FluteAIPart} p */ function (p) { return p.t === 'tool' || p.t === 'agent'; }).length;
                 parts.setWorkLabel(work, parts.workSummary(calls, ms), false);
                 if (global.FluteAIScroll) { global.FluteAIScroll.lock(work, 200); }
                 work.open = false;

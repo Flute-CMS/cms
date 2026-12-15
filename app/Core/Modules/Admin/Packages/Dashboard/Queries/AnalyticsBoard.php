@@ -14,7 +14,7 @@ final class AnalyticsBoard
 {
     /**
      * @param null|callable(string): bool $can
-     * @return list<array{group: string, charts: list<array{name: string, title: string, type: string, config: array<string, mixed>, total: int|float|null, previous: int|float|null}>}>
+     * @return list<array{group: string, charts: list<array{name: string, title: string, type: string, config: array<string, mixed>, total: int|float|null, previous: int|float|null, previousText: ?string, parts: list<array{label: string, value: int|float|null}>}>}>
      */
     public static function build(ChartPeriod $period, bool $compare = false, ?callable $can = null): array
     {
@@ -27,17 +27,46 @@ final class AnalyticsBoard
                     continue;
                 }
 
+                // Several series of one source (income and spending) each get their own number.
+                $parts = [];
+                $own = array_values((array) ( $config['series'] ?? [] ));
+                if (count($own) > 1 && !isset($config['total'])) {
+                    foreach ($own as $series) {
+                        $parts[] = [
+                            'label' => (string) ( $series['name'] ?? '' ),
+                            'value' => ChartSources::total(['series' => [$series]]),
+                        ];
+                    }
+                }
+
                 $previous = null;
+                $previousText = null;
                 if ($compare) {
-                    $before = ChartSources::resolve($name, $period->previous(), $source['params'], $can) ?? [];
-                    $previous = ChartSources::total($before);
                     $series = array_values((array) ( $config['series'] ?? [] ));
+                    // Days the current window has no data for (collection stopped) are left out of the
+                    // previous one too, or the gap reads as a drop.
+                    $data = array_values((array) ( $series[0]['data'] ?? [] ));
+                    $known = count($data);
+                    while ($known > 0 && $data[$known - 1] === null) {
+                        $known--;
+                    }
+                    $window =
+                        $known > 0 && $known < count($data) && count($data) === count($period->starts())
+                            ? $period->previous()->first($known)
+                            : $period->previous();
+                    $before = ChartSources::resolve($name, $window, $source['params'], $can) ?? [];
+                    $previous = ChartSources::total($before);
+                    $previousText = is_string($before['totalText'] ?? null) ? $before['totalText'] : null;
                     if (count($series) === 1 && isset($before['series'][0]['data'])) {
                         $config['series'] = [
                             $series[0],
                             [
                                 'name' => __('admin-dashboard.analytics.previous'),
-                                'data' => array_values((array) $before['series'][0]['data']),
+                                'data' => array_pad(
+                                    array_values((array) $before['series'][0]['data']),
+                                    count($data),
+                                    null,
+                                ),
                             ],
                         ];
                     }
@@ -50,6 +79,8 @@ final class AnalyticsBoard
                     'config' => $config,
                     'total' => ChartSources::total($config),
                     'previous' => $previous,
+                    'previousText' => $previousText,
+                    'parts' => $parts,
                 ];
             }
 

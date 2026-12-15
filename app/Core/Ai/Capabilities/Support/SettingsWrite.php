@@ -150,8 +150,9 @@ final class SettingsWrite
             $section
             . ': '
             . implode(', ', array_map(static fn(SettingDefinition $d): string => $d->key, $definitions));
+        // A section's id is not its file ("site" keeps `app.name` in app.php); every key written here shares one file.
         $change = ConfigWrite::file(
-            $section,
+            explode('.', $definitions[0]->key, 2)[0],
             static fn() => ( new SettingsPersister() )->persist($definitions, $posted),
             $label,
         );

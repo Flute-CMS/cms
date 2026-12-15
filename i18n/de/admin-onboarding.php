@@ -77,6 +77,7 @@ return [
         'hide' => 'Ausblenden',
         'hide_confirm' => '"Loslegen" für alle Admins ausblenden? Jeder Schritt bleibt in seinem eigenen Abschnitt.',
         'hidden' => '"Loslegen" ist ausgeblendet.',
+        'skip_label' => '":step" überspringen',
         'learn_more' => 'Mehr erfahren',
         'done_title' => 'Alles bereit',
         'done_text' => 'Deine Community ist bereit für Spieler. Die Anleitung ist immer griffbereit.',

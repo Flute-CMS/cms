@@ -3,6 +3,7 @@
 return [
     'title' => 'Errores',
     'description' => 'Fallos del sitio agrupados por repetición. El texto del error es para un desarrollador: abre una fila y pregúntale a Flute AI qué ocurrió y cómo solucionarlo, o reenvíalo al autor del módulo.',
+    'description_plain' => 'Fallos del sitio agrupados por repetición. El texto del error va dirigido al desarrollador: abre una fila y reenvía el error al autor del módulo.',
     'raw_logs' => 'Archivos de registro',
     'table' => [
         'error' => 'Error',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Última vez visto',
         'method' => 'Método',
         'empty' => 'No hay errores registrados, nada que mostrar.',
+    ],
+    'sources' => [
+        'log' => 'Registro «:channel»',
+        'fatal' => 'Error fatal de PHP',
+        'uncaught' => 'Excepción no capturada',
+        'http' => 'Solicitud del sitio',
+        'middleware' => 'Procesamiento de la solicitud',
+        'event_listener' => 'Escucha de eventos',
+        'yoyo_update' => 'Actualización de bloque de página',
     ],
     'filters' => [
         'all' => 'Todos',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'No queda nada por revisar',
         'all_clear_hint' => 'Todos los errores registrados están marcados como resueltos.',
         'none_hint' => 'Los errores aparecen aquí en cuanto el sitio lanza uno.',
+        'resolved' => 'Aún no hay errores resueltos',
+        'resolved_hint' => 'Cuando hayas resuelto un error, márcalo como resuelto desde el menú «⋯» de su fila y pasará aquí.',
     ],
     'actions' => [
         'resolve' => 'Marcar como resuelto',
         'reopen' => 'Reabrir',
+        'copy_report' => 'Copiar para el desarrollador',
     ],
     'messages' => [
         'resolved' => 'Error marcado como resuelto.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Cada minuto',
             'minutes' => 'Cada :n minutos',
+            'hours' => 'Cada :n horas',
             'hour' => 'Cada hora',
             'day' => 'Diariamente a las :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Activa el modo programado para terminar: el correo, los tipos de cambio y las actualizaciones dejarán de ejecutarse mientras un visitante espera una página.',
             'button' => 'Actívalo',
         ],
+        'failed_at' => 'La ejecución de las :time falló.',
+        'open_errors' => 'Búscalo en el registro de errores',
+        'retry_at' => 'Se reintentará automáticamente a las :time, o ejecútalo ahora.',
         'run_now' => 'Ejecutar ahora',
+        'ms' => ':n ms',
         'empty' => 'No hay tareas registradas.',
         'not_found' => 'Esta tarea ya no existe.',
         'table' => [

@@ -24,14 +24,16 @@
 
     <div class="api-pg__body">
         <div class="flute-field">
-            <label class="flute-field__label">{{ __('admin-apikey.playground.key') }}</label>
-            <input type="password" class="flute-field__control" data-pg-key autocomplete="off" spellcheck="false"
+            <label class="flute-field__label" for="api-pg-key">{{ __('admin-apikey.playground.key') }}</label>
+            <input type="password" id="api-pg-key" class="flute-field__control" data-pg-key autocomplete="off" spellcheck="false"
                    placeholder="{{ __('admin-apikey.playground.key_placeholder') }}">
             <small class="flute-field__help">{{ __('admin-apikey.playground.key_help') }}</small>
+            <p class="flute-field__error" data-pg-key-error hidden>{{ __('admin-apikey.playground.key_required') }}</p>
         </div>
 
         <div class="api-pg__request">
             <select class="flute-field__control select__field api-pg__preset" data-pg-preset
+                    aria-label="{{ __('admin-apikey.playground.presets') }}"
                     data-select data-mode="static" data-searchable="auto" data-allow-empty="true">
                 <option value="">{{ __('admin-apikey.playground.presets') }}…</option>
                 @foreach($groups as $groupName => $items)
@@ -53,8 +55,10 @@
             <div class="api-pg__method" data-pg-method>
                 <x-fields.buttongroup name="pg-method" :options="$methods" value="GET" size="small" color="primary" />
             </div>
-            <input type="text" class="flute-field__control api-pg__path" data-pg-path value="/api/v1" spellcheck="false">
-            <button type="button" class="flute-ui-button flute-ui-button--primary api-pg__send" data-pg-send>
+            <input type="text" class="flute-field__control api-pg__path" data-pg-path value="/api/v1" spellcheck="false"
+                   aria-label="{{ __('admin-apikey.playground.path') }}">
+            <button type="button" class="flute-ui-button flute-ui-button--primary api-pg__send" data-pg-send
+                    aria-label="{{ __('admin-apikey.playground.send') }}">
                 <x-icon path="sl.linear.plain-2" />
                 <span class="flute-ui-button__label">{{ __('admin-apikey.playground.send') }}</span>
             </button>

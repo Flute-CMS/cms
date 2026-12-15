@@ -12,13 +12,13 @@
     $left = $moment ? $moment->getTimestamp() - $current->getTimestamp() : 0;
     $text = match (true) {
         !$moment => '',
-        $mode === 'relative' => $moment->diffForHumans($current, \Carbon\CarbonInterface::DIFF_RELATIVE_TO_NOW),
+        $mode === 'relative' => \Flute\Core\UI\RelativeTime::text($moment, $current),
         $mode === 'elapsed' => \Flute\Core\UI\Duration::short(max(60, -$left)),
         $left > 0 => __('def.duration.left', ['time' => \Flute\Core\UI\Duration::short($left)]),
         default => __('def.duration.expired'),
     };
 @endphp
 @if ($moment)
-    <time {{ $attributes->merge(['class' => 'relative-time']) }} datetime="{{ $moment->toIso8601String() }}" title="{{ $moment->isoFormat('LLL') }}" data-relative-time="{{ $mode }}"
+    <time {{ $attributes->merge(['class' => 'relative-time']) }} datetime="{{ $moment->toIso8601String() }}" @unless ($attributes->has('data-tooltip')) title="{{ $moment->isoFormat('LLL') }}" @endunless data-relative-time="{{ $mode }}"
         @if ($mode === 'remaining') data-left="{{ __('def.duration.left') }}" data-expired="{{ __('def.duration.expired') }}" @endif>{{ $text }}</time>
 @endif

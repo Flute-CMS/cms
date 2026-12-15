@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Para blocos sem largura própria',
         'board' => 'Blocos',
         'hint' => 'Arraste os blocos ou mova-os com as setas. Uma linha está sempre preenchida: os blocos esticam para o espaço livre.',
+        'narrow_note' => 'No telemóvel, os blocos empilham-se numa única coluna. As larguras só aparecem num ecrã largo.',
         'even' => 'Mesma largura para todos',
         'left' => 'Anterior',
         'right' => 'Seguinte',

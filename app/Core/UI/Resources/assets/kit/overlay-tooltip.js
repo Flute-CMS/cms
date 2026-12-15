@@ -72,6 +72,10 @@
         // Already showing for this trigger: nothing to redo.
         if (tooltip && tooltipTrigger === trigger) return;
         hideTooltip(true);
+        // Tips still playing their exit go now: tabbing fast left one per control stacked on screen.
+        document.querySelectorAll('[id="flute-tooltip"]').forEach(function (old) {
+            old.remove();
+        });
         tooltipFor = trigger;
         // Rich user-card owns hover for profile links — kit tooltip would
         // fight it and often pin top-left after popover promotion.

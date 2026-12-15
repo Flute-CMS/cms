@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Redirection enregistrée.',
+        'target_missing_confirm' => 'Rien ne se trouve à cette adresse, les visiteurs obtiennent donc une erreur 404. Appuyez à nouveau pour enregistrer quand même.',
+        'target_draft_confirm' => 'Cette page est encore un brouillon, les invités obtiennent donc une erreur 404. Appuyez à nouveau pour enregistrer quand même.',
         'update_success' => 'Redirection mise à jour.',
         'delete_success' => 'Redirection supprimée.',
         'not_found' => 'Redirection introuvable.',
         'cache_cleared' => 'Cache des redirections vidé.',
         'from_url_required' => 'Saisissez l\'ancienne adresse.',
         'to_url_required' => 'Saisissez la nouvelle adresse.',
+        'url_spaces' => 'Une adresse ne peut pas contenir d\'espaces.',
         'same_urls' => 'L\'ancienne et la nouvelle adresse ne peuvent pas être identiques.',
         'condition_incomplete' => 'Renseignez la valeur de chaque condition ou supprimez les lignes inutilisées.',
         'condition_value_invalid' => '«:value» n\'est pas une valeur valide pour «:type».',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Suivre la cible ramène à cette adresse.',
         'shadow' => 'Remplace une page',
         'shadow_help' => 'Une page réelle existe à cette adresse ; la redirection la remplace pour les visites habituelles.',
+        'target_missing' => 'Pointe vers une page manquante',
+        'target_missing_help' => 'Il n\'y a aucune page à la nouvelle adresse, les visiteurs obtiennent donc une erreur 404.',
+        'target_draft' => 'Pointe vers un brouillon',
+        'target_draft_help' => 'La page à la nouvelle adresse n\'est pas encore publiée, les invités obtiennent donc une erreur 404. Publiez-la et la redirection fonctionnera.',
     ],
     'empty' => [
         'title' => 'Aucune redirection pour l\'instant',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Voulez-vous vraiment supprimer cette redirection ? Cette action est irréversible.',
+        'delete_one' => 'Supprimer la redirection :from → :to ? Elle ne pourra pas être restaurée.',
     ],
     'table' => [
         'rule' => 'Règle',

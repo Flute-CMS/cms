@@ -20,7 +20,10 @@ final class LegalSection extends SectionProvider
 
     protected function section(): SettingsSection
     {
-        return $this->makeSection('sl.linear.notebook', 46)->navGroup(self::N . 'money');
+        return $this
+            ->makeSection('sl.linear.notebook', 46)
+            ->navGroup(self::N . 'money')
+            ->docs(self::G . 'legal_documents', 'site/settings-money#legal');
     }
 
     protected function definitions(): array

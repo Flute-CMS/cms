@@ -31,6 +31,10 @@ class ApiKey extends ActiveRecord
     #[Column(type: 'string')]
     public string $name;
 
+    /** Last characters of the plaintext, so an admin can match a stored key to the one a script holds. */
+    #[Column(type: 'string(8)', nullable: true)]
+    public ?string $hint = null;
+
     #[Column(type: 'datetime')]
     public DateTimeImmutable $createdAt;
 
@@ -136,6 +140,12 @@ class ApiKey extends ActiveRecord
         $this->rememberTouch($now->getTimestamp(), $throttleSeconds);
     }
 
+    public function assignPlainKey(string $plainKey): void
+    {
+        $this->key = self::hashPlainKey($plainKey);
+        $this->hint = substr($plainKey, -4);
+    }
+
     public static function hashPlainKey(string $plainKey): string
     {
         return self::HASH_PREFIX . hash('sha256', $plainKey);
@@ -165,7 +175,7 @@ class ApiKey extends ActiveRecord
             }
 
             if ($migrateLegacy) {
-                $apiKey->key = self::hashPlainKey($plainKey);
+                $apiKey->assignPlainKey($plainKey);
                 $apiKey->saveOrFail();
             }
 
@@ -182,7 +192,7 @@ class ApiKey extends ActiveRecord
         }
 
         if ($migrateLegacy) {
-            $apiKey->key = self::hashPlainKey($plainKey);
+            $apiKey->assignPlainKey($plainKey);
             $apiKey->saveOrFail();
         }
 

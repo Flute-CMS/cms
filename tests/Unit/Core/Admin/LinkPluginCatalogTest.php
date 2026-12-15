@@ -70,7 +70,15 @@ final class LinkPluginCatalogTest extends FluteTestCase
             ['CounterStrikeSharp', 'SwiftlyS2', 'Metamod:Source'],
             array_keys(LinkPluginCatalog::commands('730', 'https://site', 'T')),
         );
-        foreach (['730', '240', '440', '550', '10'] as $game) {
+        self::assertSame(
+            'css_flute_setup site T',
+            LinkPluginCatalog::commands('730', 'https://site', 'T')['CounterStrikeSharp'],
+        );
+        self::assertSame(
+            'mm_flute_setup "http://site" T',
+            LinkPluginCatalog::commands('730', 'http://site', 'T')['Metamod:Source'],
+        );
+        foreach (['240', '440', '550', '10'] as $game) {
             foreach (LinkPluginCatalog::commands($game, 'https://site', 'T') as $line) {
                 self::assertStringEndsWith('flute_setup "https://site" T', $line);
             }

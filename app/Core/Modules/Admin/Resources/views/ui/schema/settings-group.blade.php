@@ -19,7 +19,15 @@
 @else
     <section class="flute-settings-group">
         @if($title !== '')
-            <h3 class="flute-settings-group__title">{{ __($title) }}</h3>
+            <h3 class="flute-settings-group__title">
+                {{ __($title) }}
+                @if($docs = $component->getProp('docs'))
+                    <a class="flute-settings-group__docs" href="{{ $docs }}" target="_blank" rel="noopener noreferrer">
+                        {{ __('def.how_to_set_up') }}
+                        <x-icon path="sl.linear.square-arrow-right-up" />
+                    </a>
+                @endif
+            </h3>
         @endif
         <div class="flute-settings-group__body">
             @foreach($component->getChildren() as $child)

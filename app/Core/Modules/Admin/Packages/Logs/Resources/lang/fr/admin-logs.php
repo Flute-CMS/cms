@@ -23,6 +23,8 @@ return [
         'no_logs' => 'Aucun journal trouvé',
         'no_logs_description' => 'Aucune entrée de journal trouvée pour les filtres sélectionnés',
         'main' => 'Principal',
+        'recent' => 'Actif',
+        'recent_hint' => 'Écrit au cours de la dernière heure',
         'entries' => 'entrées',
         'entries_loaded' => 'entrées chargées',
         'context_data' => 'Données de contexte',

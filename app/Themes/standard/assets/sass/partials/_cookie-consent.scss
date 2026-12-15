@@ -17,7 +17,8 @@
     line-height: var(--leading-snug);
     animation: cookie-consent-in var(--duration-slow) var(--ease-out);
 
-    &[hidden] {
+    &[hidden],
+    html:has(dialog[data-overlay][open]) & {
         display: none;
     }
 
@@ -50,12 +51,13 @@
         right: 0;
         bottom: 0;
         width: auto;
-        padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
         border-radius: var(--radius-5) var(--radius-5) 0 0;
 
         html[data-mobile-nav-mode]:not([data-mobile-nav-mode='empty']) & {
             bottom: calc(60px + env(safe-area-inset-bottom, 0px));
-            padding-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
         }
 
         &__actions > * {
@@ -65,6 +67,13 @@
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;
+    }
+}
+
+// While the notice is up, the page scrolls far enough for its last button to clear it.
+@media (max-width: 768px) {
+    html:has(.cookie-consent:not([hidden])) #main {
+        padding-bottom: 9rem;
     }
 }
 

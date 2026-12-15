@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Texto',
+            'toggle' => 'Adicionar texto agora',
             'help' => 'Você pode deixar em branco: a página abre no Studio, onde você a monta com blocos.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Rascunho',
         'members' => 'Somente membros',
         'guests' => 'Somente visitantes',
+        'section' => 'Apenas título',
+        'section_hint' => 'Uma seção integrada abre neste endereço. Este registro altera apenas o título da aba e a descrição de pesquisa.',
     ],
     'permissions' => [
         'help' => 'Somente usuários com uma destas permissões veem a página. Se vazio, não há restrição extra.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Abrir no site',
         'add_to_menu' => 'Adicionar ao menu',
         'add_page' => 'Adicionar página',
         'create' => 'Adicionar página',
+        'edit' => 'Editar',
         'settings' => 'Configurações',
         'open' => 'Abrir',
         'design' => 'Design',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Excluir',
     ],
     'messages' => [
+        'route_routed' => ':route já é uma seção. Pressione novamente para alterar apenas o título e a descrição.',
         'route_changed' => 'O endereço da página mudou. Adicione um redirecionamento para que os links antigos levem ao novo endereço.',
         'page_not_found' => 'Página não encontrada.',
         'block_not_found' => 'Bloco não encontrado.',

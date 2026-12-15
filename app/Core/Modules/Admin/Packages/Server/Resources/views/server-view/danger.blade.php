@@ -17,6 +17,7 @@
                 <p class="sv-danger__hint">{{ __('admin-server.page.delete_hint') }}</p>
             </div>
             <button type="button" class="flute-ui-button flute-ui-button--danger flute-ui-button--small" data-flute-action="deleteServer" data-row-id="{{ $server->id }}"
+                data-confirm-title="{{ __('admin-server.page.confirm_delete_title', ['%name%' => $server->name]) }}"
                 data-confirm="{{ __('admin-server.page.confirm_delete', ['%name%' => $server->name]) }}">
                 <x-icon path="sl.linear.trash-bin-trash" />
                 <span>{{ __('admin-server.page.delete') }}</span>

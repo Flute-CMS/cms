@@ -16,7 +16,8 @@ use Throwable;
  */
 final class IconSprite
 {
-    private const DIR = 'assets/icons/';
+    // Not assets/icons/: archives up to 2.0.2 shipped a sprite and its .br there, which the server kept sending.
+    private const DIR = 'assets/sprites/';
 
     /** @var array<string, array{version: string, ids: array<string, true>}> */
     private static array $loaded = [];
@@ -55,7 +56,7 @@ final class IconSprite
             return $svg;
         }
 
-        $href = url(self::DIR . 'sprite-' . $context . '.svg') . '?v=' . $version . '#' . $id;
+        $href = url(self::DIR . $context . '.svg') . '?v=' . $version . '#' . $id;
 
         return $parts[1] . '<use href="' . htmlspecialchars($href, ENT_QUOTES) . '"/></svg>';
     }
@@ -86,6 +87,9 @@ final class IconSprite
             self::write($file, $sprite);
             \Flute\Core\Template\Precompressed::write($file, $sprite);
             self::write($registry, (string) json_encode($symbols, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+            foreach (['', '.br'] as $suffix) {
+                @unlink(BASE_PATH . 'public/assets/icons/sprite-' . $context . '.svg' . $suffix);
+            }
         } finally {
             flock($lock, LOCK_UN);
             fclose($lock);
@@ -102,12 +106,14 @@ final class IconSprite
         clearstatcache(true, $file);
 
         // A deploy puts the sprite it ships over the grown one while the registry stays; the next icon rebuilds it.
-        if (@filesize($file) !== strlen(self::compose($symbols))) {
+        $sprite = self::compose($symbols);
+        if (@filesize($file) !== strlen($sprite)) {
             return ['version' => '', 'ids' => []];
         }
 
+        // The URL is cached for a year: it follows the file's bytes, so a browser that kept other bytes under it asks again.
         return [
-            'version' => substr(md5(implode(',', array_keys($symbols))), 0, 12),
+            'version' => substr(md5($sprite), 0, 12),
             'ids' => array_fill_keys(array_keys($symbols), true),
         ];
     }
@@ -145,7 +151,7 @@ final class IconSprite
 
     private static function spriteFile(string $context): string
     {
-        return BASE_PATH . 'public/' . self::DIR . 'sprite-' . $context . '.svg';
+        return BASE_PATH . 'public/' . self::DIR . $context . '.svg';
     }
 
     private static function registryFile(string $context): string

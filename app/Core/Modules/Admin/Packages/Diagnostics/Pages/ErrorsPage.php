@@ -81,14 +81,27 @@ final class ErrorsPage extends Page
     {
         return Component::make('page-header', 'diagnostics-header')->props([
             'title' => 'admin-diagnostics.title',
-            'description' => 'admin-diagnostics.description',
+            'description' => self::assistantOn()
+                ? 'admin-diagnostics.description'
+                : 'admin-diagnostics.description_plain',
             'icon' => 'sl.linear.bug',
+            'docs' => 'maintenance/errors',
         ]);
+    }
+
+    /** The description promises the row's "Ask Flute AI" item only where {@see RowAction::askAi()} shows it. */
+    private static function assistantOn(): bool
+    {
+        try {
+            return ai()->assistant();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
      * Counts the list cannot state. A triage action refreshes this strip, so the counts never go on the tabs.
-     * @param array{groups:int,unresolved:int,occurrences:int,last24h:int,lastSeen:string} $summary
+     * @param array{groups:int,unresolved:int,occurrences:int,last24h:int,lastSeen:string,lastSeenAgo:?string} $summary
      */
     private function stats(array $summary): Component
     {
@@ -103,7 +116,8 @@ final class ErrorsPage extends Page
                 [
                     'label' => 'admin-diagnostics.stats.last24h',
                     'value' => (string) $summary['last24h'],
-                    'tone' => $summary['last24h'] > 0 ? 'danger' : 'success',
+                    // Red stays on the unresolved count alone: this one repeats it for the last day.
+                    'tone' => $summary['last24h'] > 0 ? null : 'success',
                     'hint' => $summary['last24h'] > 0
                         ? 'admin-diagnostics.stats.last24h_hint'
                         : 'admin-diagnostics.stats.last24h_quiet',
@@ -116,6 +130,7 @@ final class ErrorsPage extends Page
                 [
                     'label' => 'admin-diagnostics.stats.last_seen',
                     'value' => $summary['lastSeen'],
+                    'hint' => $summary['lastSeenAgo'],
                 ],
             ],
         ]);
@@ -147,7 +162,7 @@ final class ErrorsPage extends Page
     }
 
     /**
-     * @param array{groups:int,unresolved:int,occurrences:int,last24h:int,lastSeen:string} $summary
+     * @param array{groups:int,unresolved:int,occurrences:int,last24h:int,lastSeen:string,lastSeenAgo:?string} $summary
      */
     private function table(PageContext $ctx, CrashGroupsQuery $query, array $summary): Table
     {
@@ -157,6 +172,7 @@ final class ErrorsPage extends Page
 
         // An empty default tab is an all-clear, not an empty store: "no errors" would lie while a resolved pile sits one tab away.
         $allClear = $summary['groups'] > 0;
+        $resolvedTab = ( $state->filters()['status'] ?? '' ) === CrashGroupsQuery::STATUS_RESOLVED;
 
         return Table::make(CrashTriage::TABLE)
             ->columns(CrashGroupColumns::columns())
@@ -168,12 +184,18 @@ final class ErrorsPage extends Page
             ->rows($data['rows'])
             ->total($data['total'])
             ->rowActions($this->rowActions())
-            ->emptyText($allClear ? 'admin-diagnostics.empty.all_clear' : 'admin-diagnostics.table.empty')
-            ->prop(
-                'emptyHint',
-                $allClear ? 'admin-diagnostics.empty.all_clear_hint' : 'admin-diagnostics.empty.none_hint',
-            )
-            ->prop('emptyIcon', $allClear ? 'sl.linear.shield-check' : 'sl.linear.inbox');
+            ->prop('viewFilter', 'status')
+            ->emptyText(match (true) {
+                $resolvedTab => 'admin-diagnostics.empty.resolved',
+                $allClear => 'admin-diagnostics.empty.all_clear',
+                default => 'admin-diagnostics.table.empty',
+            })
+            ->prop('emptyHint', match (true) {
+                $resolvedTab => 'admin-diagnostics.empty.resolved_hint',
+                $allClear => 'admin-diagnostics.empty.all_clear_hint',
+                default => 'admin-diagnostics.empty.none_hint',
+            })
+            ->prop('emptyIcon', $allClear && !$resolvedTab ? 'sl.linear.shield-check' : 'sl.linear.inbox');
     }
 
     /**

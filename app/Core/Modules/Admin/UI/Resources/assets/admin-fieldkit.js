@@ -190,7 +190,8 @@
             }
         }
         if (nameEl) {
-            nameEl.textContent = filled ? icon.label || icon.path : box.getAttribute('data-icon-title') || '';
+            // The pack's own icon names are English: the field says what a click does instead.
+            nameEl.textContent = (filled ? box.getAttribute('data-icon-replace') : box.getAttribute('data-icon-title')) || '';
             if (filled) {
                 nameEl.setAttribute('title', icon.path);
             } else {

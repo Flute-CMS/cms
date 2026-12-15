@@ -181,14 +181,20 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchPage);
     else watchPage();
 
-    // htmx reports a request it aborted itself (a newer keystroke of a live search replaced it) through
-    // console.error. Nothing failed: that one line is dropped, every other error still shows.
+    // htmx reports a request it aborted itself (a newer keystroke of a live search, a tab opened before the
+    // last one loaded) through console.error as one "<event>, <target>" line. Nothing failed: those lines are
+    // dropped, every other error still shows. An abort runs synchronously inside the `htmx:abort` dispatch.
     var report = window.console && window.console.error;
     if (report) {
-        window.console.error = function (/** @type {unknown} */ first, /** @type {unknown} */ _elt, /** @type {any} */ detail) {
-            // The same request also reports `afterRequest` as failed, with no answer (status 0) and no error.
-            var aborted = first === "htmx:afterRequest" && detail && detail.xhr && detail.xhr.status === 0 && !detail.error;
-            if (first !== "htmx:sendAbort" && !aborted) report.apply(window.console, /** @type {any} */ (arguments));
+        var aborting = false;
+        document.addEventListener("htmx:abort", function () {
+            aborting = true;
+            setTimeout(function () { aborting = false; }, 0);
+        }, true);
+        window.console.error = function (/** @type {unknown} */ first) {
+            var text = typeof first === "string" ? first : "";
+            var quiet = /^htmx:sendAbort\b/.test(text) || (aborting && /^htmx:afterRequest\b/.test(text));
+            if (!quiet) report.apply(window.console, /** @type {any} */ (arguments));
         };
     }
 })(window, document);

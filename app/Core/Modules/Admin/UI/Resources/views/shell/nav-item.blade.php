@@ -31,12 +31,16 @@
             hx-push-url="true"
         @endif
         @if ($rowActive) aria-current="page" @endif
+        aria-keyshortcuts="ArrowRight"
         @if (!empty($item['advanced'])) data-mode="advanced" @endif
     >
         @if ($rowIcon !== '')
             <x-icon :path="$rowIcon" class="flute-shell__menu-icon" />
         @endif
         <span class="flute-shell__menu-label">{{ $rowLabel }}</span>
+        @if (!empty($item['external']))
+            <span class="flute-shell__count flute-shell__external" role="img" aria-label="{{ __('admin.shell.nav.on_site') }}" data-tooltip="{{ __('admin.shell.nav.on_site') }}"><x-icon path="sl.linear.arrow-right-up" /></span>
+        @endif
         @if (( $item['count'] ?? null ) !== null)
             <span class="flute-shell__count {{ !empty($item['hot']) ? 'is-hot' : '' }}">{{ $item['count'] }}</span>
         @endif
@@ -45,6 +49,7 @@
         type="button"
         class="flute-shell__pin {{ $rowPinned ? 'is-pinned' : '' }}"
         data-nav-pin="{{ $rowKey }}"
+        tabindex="-1"
         data-label-pin="{{ __('admin.shell.nav.pin') }}"
         data-label-unpin="{{ __('admin.shell.nav.unpin') }}"
         aria-pressed="{{ $rowPinned ? 'true' : 'false' }}"

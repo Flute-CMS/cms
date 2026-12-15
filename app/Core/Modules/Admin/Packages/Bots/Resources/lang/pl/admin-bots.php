@@ -11,6 +11,7 @@ return [
         'enabled' => 'Wł.',
         'platforms' => 'Działa w',
         'greeting' => 'Na powitaniu',
+        'greeting_hint' => 'Przycisk pod powitaniem bota oraz linia na górze pomocy',
     ],
     'platforms' => [
         'both' => 'Oba',

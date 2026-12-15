@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'オン',
+        'state_off' => 'オフ',
+        'state_missing' => '未インストール',
         'ioncube_loaded' => '読み込み済み',
         'ioncube_not_loaded' => '未読み込み',
         'home' => 'について',
@@ -171,6 +174,11 @@ return [
             'img-cache' => '画像キャッシュ',
             'logs' => 'ログ',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => '診断情報をコピー',
+        'copied' => '診断情報をコピーしました',
+        'hint' => 'コミュニティのバグ報告フォームに貼り付けてください',
     ],
     'report' => [
         'title' => 'システムレポート',

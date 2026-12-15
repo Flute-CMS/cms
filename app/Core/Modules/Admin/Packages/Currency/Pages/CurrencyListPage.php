@@ -89,6 +89,7 @@ final class CurrencyListPage extends Page
                 'title' => 'admin-payment.accept.title',
                 'description' => 'admin-payment.accept.description',
                 'icon' => 'sl.linear.card',
+                'docs' => 'start/payments',
             ])
             ->children([
                 Component::make('button', 'currencies-update-rates')->props([

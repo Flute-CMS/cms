@@ -38,7 +38,9 @@ use Throwable;
 
 class PaymentsViewController extends BaseController
 {
-    // Programmatic route in PaymentServiceProvider: the htmx middleware depends on config('lk.only_modal').
+    // A full page when opened directly (a bookmark, a shared link) even under lk.only_modal, like /login.
+    // No 'auth': guests reach it when guest top-up is on; they are sent to login otherwise.
+    #[Get('/lk', name: 'lk', middleware: 'site_mode:balance')]
     public function index(FluteRequest $fluteRequest): Response|string
     {
         if (!user()->isLoggedIn() && !app(PaymentRecipients::class)->guestEnabled()) {

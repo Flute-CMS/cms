@@ -2,6 +2,9 @@
 
 return [
     'title' => '审核',
+    'links_label' => '链接',
+    'back_to_admin' => '返回管理后台',
+    'help' => '帮助',
     'urgent' => '紧急',
     'more' => '更多',
     'waiting' => '等待处理：:count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d 天',
         'hours' => ':h 小时',
+        'now' => '刚刚',
     ],
     'tools' => [
         'any' => '全部',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => '同时显示同事正在处理的记录',
         'empty_title' => '你的工作中没有内容',
         'empty_text' => '在队列中打开一条记录并点击“接手”，同事就会看到已有人正在处理。',
+        'to_queue' => '打开队列',
     ],
     'team' => [
         'view' => '整个团队',

@@ -1,7 +1,8 @@
 /* Canvas overlay. Tokens: studio-tokens.css `.studio-ov` scope. It must not take the site's colours: system colours + accent only. */
 
-/* The site's consent banner and the dev indicator would sit over the blocks being edited. */
+/* The site's consent banner, the dev indicator and floating widgets marked data-studio-hide would sit over the blocks being edited. */
 [data-cookie-consent],
+[data-studio-hide],
 #flute-devbar {
     display: none !important;
 }

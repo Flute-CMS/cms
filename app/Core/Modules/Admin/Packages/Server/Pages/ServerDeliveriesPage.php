@@ -50,6 +50,7 @@ final class ServerDeliveriesPage extends Page
                 'title' => 'admin-server.deliveries.title',
                 'description' => 'admin-server.deliveries.description',
                 'icon' => 'sl.linear.server',
+                'docs' => 'servers/deliveries',
             ]),
             ServersArea::tabs(),
             ...self::noLinkHint($ctx),

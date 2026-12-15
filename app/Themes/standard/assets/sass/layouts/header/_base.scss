@@ -45,6 +45,10 @@ $nav-spring: var(--ease-bounce);
             flex-shrink: 0;
             border-radius: var(--radius);
 
+            @media (pointer: coarse) {
+                min-height: 44px;
+            }
+
             &:focus-visible {
                 @include focus-ring;
             }
@@ -605,6 +609,23 @@ html:not([data-nav-style="pill"]):not([data-nav-style="pill-transparent"]):not([
         }
     }
 
+    // A 44px touch target around the 32px circles, without making them look bigger.
+    @media (pointer: coarse) {
+        .navbar__lang,
+        .navbar__notifications,
+        .navbar__profile-trigger,
+        .navbar__wallet-chip,
+        .navbar__action-widgets > :is(a, button) {
+            position: relative;
+
+            &::after {
+                content: '';
+                position: absolute;
+                inset: -6px;
+            }
+        }
+    }
+
     .global-search-trigger:not(.global-search-trigger--input) {
         min-width: 0;
         width: 32px;
@@ -617,6 +638,11 @@ html:not([data-nav-style="pill"]):not([data-nav-style="pill-transparent"]):not([
 
         &:hover {
             background: var(--transp-1);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--shadow-focus);
         }
 
         .global-search-trigger__icon {

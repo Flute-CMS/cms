@@ -58,11 +58,16 @@ final class ServerViewPage extends Page
         return 'admin.servers.view';
     }
 
+    public function httpStatus(PageContext $ctx): int
+    {
+        $id = (int) $ctx->routeParam('id', '0');
+
+        return $id > 0 && Server::findByPK($id) !== null ? 200 : 404;
+    }
+
     public static function tabUrl(Server $server, string $key): string
     {
-        $index = array_search($key, self::tabKeys($server), true);
-
-        return url('/admin/servers/' . $server->id) . ( $index === false ? '' : '#tab-' . $index );
+        return url('/admin/servers/' . $server->id) . '#tab-' . rawurlencode($key);
     }
 
     public static function settingsUrl(Server $server): string
@@ -71,8 +76,6 @@ final class ServerViewPage extends Page
     }
 
     /**
-     * Display order matters: deep links address tabs by position, so every link goes through here.
-     *
      * @return list<string>
      */
     public static function tabKeys(Server $server): array
@@ -121,15 +124,14 @@ final class ServerViewPage extends Page
         $link = LinkLiveState::get($server->id);
         $keys = self::tabKeys($server);
         $tabUrls = [];
-        foreach ($keys as $i => $key) {
-            $tabUrls[$key] = '#tab-' . $i;
+        foreach ($keys as $key) {
+            $tabUrls[$key] = '#tab-' . $key;
         }
 
         $side = [
             $this->raw('sv-health', 'admin-server::server-view.health', [
                 'rows' => ServerOverview::health(
                     $server,
-                    $snapshot,
                     $link,
                     app(ServerConnectTokenService::class)->hasToken($server),
                     $panel,
@@ -147,7 +149,7 @@ final class ServerViewPage extends Page
         $module = ServerExtensions::header($ctx, $server);
 
         return Schema::make([
-            $this->hero($server, $panel, $snapshot, $link, $tabUrls, $module),
+            $this->hero($server, $panel, $snapshot, $link, $module),
             $this->tabs($ctx, $server, $keys, $panel, $snapshot, $link, $side),
         ]);
     }
@@ -155,7 +157,6 @@ final class ServerViewPage extends Page
     /**
      * @param array<string, mixed> $snapshot
      * @param array<string, mixed>|null $link
-     * @param array<string, string> $tabUrls
      * @param array<string, mixed> $module header badges, quick actions and their overflow from modules
      */
     private function hero(
@@ -163,7 +164,6 @@ final class ServerViewPage extends Page
         ?PanelConnection $panel,
         array $snapshot,
         ?array $link,
-        array $tabUrls,
         array $module,
     ): Component {
         $mod = (string) $server->mod;
@@ -172,13 +172,7 @@ final class ServerViewPage extends Page
         $canPower = $panel !== null && (string) $panel->client_key !== '' && $identifier !== '';
         $hasPanel = $canPower && app(PanelProviderRegistry::class)->for($panel)->providesMetrics();
 
-        $menu = isset($tabUrls['settings'])
-            ? [[
-                'label' => 'admin-server.view.tabs.settings',
-                'icon' => 'sl.linear.pen-2',
-                'href' => $tabUrls['settings'],
-            ]]
-            : [];
+        $menu = [];
         if ($panel !== null && !$panel->isHostingToken() && $identifier !== '') {
             $menu[] = [
                 'label' => 'admin-server.view.open_in_panel',
@@ -198,9 +192,7 @@ final class ServerViewPage extends Page
             'address' => $address,
             'connectUrl' => ConnectAddresses::connectUrl($mod, $address),
             'spareAddresses' => count(ConnectAddresses::of($server)) - 1,
-            'art' => ctype_digit($mod)
-                ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/' . $mod . '/capsule_sm_120.jpg'
-                : null,
+            'art' => ServerGames::art($mod)['webp'] ?? null,
             'canPower' => $canPower,
             'hasPanel' => $hasPanel,
             'hasTps' => isset($link['metrics']['tps']),
@@ -230,7 +222,7 @@ final class ServerViewPage extends Page
         $tabs = [];
         foreach ($keys as $key) {
             $tabs[] = Component::make('tab')
-                ->props(['label' => 'admin-server.page.tabs.' . $key])
+                ->props(['label' => 'admin-server.page.tabs.' . $key, 'key' => $key])
                 ->children(match ($key) {
                     'overview' => [
                         Component::make('split', 'server-view-body')
@@ -275,7 +267,7 @@ final class ServerViewPage extends Page
                     'plugins' => [ServerPluginsTab::build($ctx, $server, $panel)],
                     default => [
                         Component::make('card', 'sv-settings')->children([
-                            ServerFormBuilder::form($server, ServerEditSurface::updateUrl($server)),
+                            ServerFormBuilder::form($server, ServerEditSurface::updateUrl($server), withSubmit: false),
                         ]),
                         $this->raw('sv-danger', 'admin-server::server-view.danger', [
                             'server' => $server,
@@ -285,9 +277,14 @@ final class ServerViewPage extends Page
                 });
         }
 
-        // Module tabs go last: deep links address the tabs above by position.
         return Component::make('tabs', 'server-view-tabs')
-            ->props(['layout' => 'side'])
+            ->props([
+                'layout' => 'side',
+                'search' => 'admin-server.page.tabs_search',
+                'foldLabel' => 'admin-server.page.tabs_empty',
+                // A plain card address opens the overview; only #tab-… picks another tab.
+                'remember' => false,
+            ])
             ->children([...$tabs, ...ServerExtensions::tabs($ctx, $server)]);
     }
 
@@ -325,7 +322,8 @@ final class ServerViewPage extends Page
         $children[] = $this->raw('sv-activity', 'admin-server::server-view.activity', [
             'items' => ServerOverview::activity($server),
             'journalUrl' => user()->can('admin.journal')
-                ? (string) url('/admin/journal?journal-table_filters[entity]=server')
+                ? (string) url('/admin/journal?journal-table_filters[entity]=server&journal-table_filters[entity_id]='
+                . $server->id)
                 : null,
         ]);
 

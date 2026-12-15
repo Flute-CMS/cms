@@ -8,6 +8,7 @@ use Cycle\ORM\EntityManager;
 use Flute\Admin\Packages\Redirects\Support\ClearsRedirectCache;
 use Flute\Admin\Packages\Redirects\Support\ConditionCatalog;
 use Flute\Admin\Packages\Redirects\Support\ConditionValidator;
+use Flute\Admin\Packages\Redirects\Support\RedirectTargetCheck;
 use Flute\Admin\Packages\Redirects\Surfaces\RedirectFormSurface;
 use Flute\Admin\Support\ContentAuditRecorder;
 use Flute\Admin\UI\Action\ActionResult;
@@ -28,6 +29,7 @@ final class SaveRedirectAction
     use ClearsRedirectCache;
 
     private const MAX_URL = 255;
+    private const CONFIRM = 'admin.redirects.confirm_target';
 
     public function __invoke(PageContext $ctx): ActionResult
     {
@@ -42,7 +44,9 @@ final class SaveRedirectAction
             $errors['to_url'] = __('admin-redirects.messages.to_url_required');
         }
         foreach (['from_url' => $fromUrl, 'to_url' => $toUrl] as $field => $url) {
-            if (mb_strlen($url) > self::MAX_URL) {
+            if (preg_match('~\s~u', $url) === 1) {
+                $errors[$field] = __('admin-redirects.messages.url_spaces');
+            } elseif (mb_strlen($url) > self::MAX_URL) {
                 $errors[$field] = __('validator.max-str-len', [
                     'attribute' => __('admin-redirects.fields.' . $field . '.label'),
                     'max' => self::MAX_URL,
@@ -77,6 +81,17 @@ final class SaveRedirectAction
         if ($groups === [] && $this->loops($id, $fromUrl, $toUrl)) {
             return ActionResult::make()->validationErrors(['to_url' => __('admin-redirects.status.loop_help')]);
         }
+
+        // A target that ends in a 404 is asked about once; the second submit with the same address saves.
+        $targetIssue = ( new RedirectTargetCheck() )->issueFor($toUrl);
+        if ($targetIssue !== null && session()->get(self::CONFIRM) !== $toUrl) {
+            session()->set(self::CONFIRM, $toUrl);
+
+            return ActionResult::make()->fieldWarnings([
+                'to_url' => __('admin-redirects.messages.' . $targetIssue . '_confirm'),
+            ]);
+        }
+        session()->remove(self::CONFIRM);
 
         $em = new EntityManager(orm());
 
@@ -126,8 +141,17 @@ final class SaveRedirectAction
 
         $this->clearRedirectCache();
 
-        return ActionResult::make()
-            ->toastWithAction($message, __('def.open'), (string) url($fromUrl))
+        $result = $targetIssue === null
+            ? ActionResult::make()->toastWithAction($message, __('def.open'), (string) url($fromUrl))
+            : ActionResult::make()->toastWithAction(
+                __('admin-redirects.status.' . $targetIssue . '_help'),
+                __('def.open'),
+                (string) url($fromUrl),
+                'warning',
+                $message,
+            );
+
+        return $result
             ->closeSurface(RedirectFormSurface::ID)
             ->reload('redirects-table')
             // Counters live in their own fragment; reload it or they show pre-mutation numbers.

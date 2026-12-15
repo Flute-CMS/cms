@@ -19,6 +19,8 @@ final class AdminAuditRecorderTest extends FluteTestCase
         self::assertFalse(AdminAuditRecorder::isMutatingAction('testDbConnection'));
         self::assertFalse(AdminAuditRecorder::isMutatingAction('editPage'));
         self::assertFalse(AdminAuditRecorder::isMutatingAction('addBlock'));
+        self::assertFalse(AdminAuditRecorder::isMutatingAction('askDeleteExample'));
+        self::assertFalse(AdminAuditRecorder::isMutatingAction('pickProvider'));
         self::assertFalse(AdminAuditRecorder::isMutatingAction('status'));
         self::assertFalse(AdminAuditRecorder::isMutatingAction('state'));
         self::assertTrue(AdminAuditRecorder::isMutatingAction('statusToggle'));

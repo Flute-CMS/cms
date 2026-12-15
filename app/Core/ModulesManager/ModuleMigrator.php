@@ -17,13 +17,17 @@ final class ModuleMigrator
 {
     private DatabaseConnection $db;
 
+    /** @var array<string,true> modules whose entity classes were loaded before their folder was replaced */
+    private static array $stale = [];
+
     public function __construct(?DatabaseConnection $db = null)
     {
         $this->db = $db ?? app(DatabaseConnection::class);
     }
 
     /**
-     * Applies pending shipped migrations, then a non-destructive migration for entity changes; idempotent. A failure
+     * Applies pending shipped migrations, then a non-destructive migration for entity changes, unless the entity
+     * classes in memory are older than the files ({@see carryMigrations()}); idempotent. A failure
      * undoes what this call applied before it is rethrown; a migration it could not undo (an empty or failed
      * down(), or one that failed halfway through up() on MySQL) turns the failure into
      * {@see ModuleUpdateNotUndoneException}.
@@ -43,6 +47,13 @@ final class ModuleMigrator
 
             // Skip the diff without entities: it compares the whole ORM schema, so core-table drift would land in this module's migrations.
             $entityDirs = EntityMigrationGenerator::moduleEntityDirs($key);
+            if ($entityDirs !== [] && isset(self::$stale[$key])) {
+                logs('modules')->info(
+                    "Entity diff of {$key} skipped: its entity classes were loaded before the files changed",
+                );
+                $entityDirs = [];
+            }
+            self::dropCachedCode($entityDirs);
             if ($entityDirs !== []) {
                 $generated = $this->executed($directory);
                 try {
@@ -152,9 +163,23 @@ final class ModuleMigrator
     /**
      * A new copy of a module replaces its folder whole, but the migrations the site generated for it live there
      * too: without them an uninstall could not drop those tables. Files the new copy lacks are carried over.
+     *
+     * Entity classes this process already loaded keep the old columns whatever the new files say; a diff read from
+     * them would undo what the new copy's migrations change, so {@see apply()} writes none for such a module.
      */
     public static function carryMigrations(string $fromModuleDir, string $toModuleDir): void
     {
+        // Included files are listed by their resolved path: a site behind a symlink would never match its own folder.
+        foreach ([$fromModuleDir, $toModuleDir] as $dir) {
+            $entities = rtrim(str_replace('\\', '/', realpath($dir) ?: $dir), '/') . '/database/Entities/';
+            foreach (get_included_files() as $file) {
+                if (stripos(str_replace('\\', '/', $file), $entities) === 0) {
+                    self::$stale[basename($dir)] = true;
+                    break;
+                }
+            }
+        }
+
         $from = $fromModuleDir . '/database/migrations';
         $to = $toModuleDir . '/database/migrations';
 
@@ -170,6 +195,24 @@ final class ModuleMigrator
 
             if (!@copy($file, $target)) {
                 throw new \RuntimeException('Cannot carry migration ' . basename($file));
+            }
+        }
+    }
+
+    /**
+     * The opcode cache may serve a replaced file for as long as its revalidation window lasts.
+     *
+     * @param array<int,string> $dirs
+     */
+    private static function dropCachedCode(array $dirs): void
+    {
+        if (!function_exists('opcache_invalidate')) {
+            return;
+        }
+
+        foreach ($dirs as $dir) {
+            foreach (glob($dir . '/*.php') ?: [] as $file) {
+                @opcache_invalidate($file, true);
             }
         }
     }

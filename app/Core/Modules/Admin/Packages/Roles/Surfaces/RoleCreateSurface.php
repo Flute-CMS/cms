@@ -70,7 +70,9 @@ final class RoleCreateSurface implements AdminSurface
             ];
         }
 
+        // Everything typed into a new role is unsaved by definition: the note and the close warning say nothing here.
         $form = Form::make('roles-create-form')
+            ->dirtyGuard(false)
             ->action((string) url('/admin/ui/action?_surface=' . self::ID . '&_action=createRole'))
             ->method('post')
             ->fields([

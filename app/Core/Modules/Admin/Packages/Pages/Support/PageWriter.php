@@ -6,6 +6,7 @@ namespace Flute\Admin\Packages\Pages\Support;
 
 use Cycle\Database\Injection\Parameter;
 use Flute\Admin\Packages\Pages\Services\AdminPagesService;
+use Flute\Core\Authorization\PermissionRegistry;
 use Flute\Core\Database\Entities\Page;
 use Flute\Core\Database\Entities\Permission;
 
@@ -36,9 +37,13 @@ final class PageWriter
     public function syncPermissions(Page $page, array $requestedNames): void
     {
         // A restriction the actor does not hold stays: dropping it would open the page past their own access.
+        // One of a removed module is not in the picker, so it stays too.
+        $registry = app(PermissionRegistry::class);
         $page->permissions = array_values(array_filter(
             $page->permissions,
-            static fn(Permission $permission): bool => !user()->can((string) $permission->name),
+            static fn(Permission $permission): bool => (
+                !user()->can((string) $permission->name) || !$registry->has((string) $permission->name)
+            ),
         ));
 
         $allowed = $this->filterEscalation($requestedNames);

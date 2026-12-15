@@ -5,9 +5,14 @@
     $required = (bool) $component->getProp('required', false);
     $help     = $component->getProp('help');
     $value    = (string) $component->getProp('value', $component->getProp('default', ''));
-    $placeholder = $component->getProp('placeholder');
     $withTime = (bool) $component->getProp('withTime', false);
     $timeOnly = (bool) $component->getProp('timeOnly', false);
+    // An empty box with only a calendar icon does not say what goes in it.
+    $placeholder = $component->getProp('placeholder') ?: match (true) {
+        $timeOnly => __('def.time_placeholder'),
+        $withTime => __('def.datetime_choose'),
+        default => __('def.date_choose'),
+    };
     $fieldId  = 'field-' . $name;
 
     // Native Flute datepicker config (no flatpickr).

@@ -4,10 +4,10 @@
 @endphp
 @if($installed !== null && (string) $installed !== $version)
     <span class="flute-module-version">
-        <code class="text-muted">{{ $installed }}</code>
+        <span class="text-muted">{{ $installed }}</span>
         <x-icon path="sl.linear.arrow-right" />
-        <code>{{ $version }}</code>
+        <span>{{ $version }}</span>
     </span>
 @else
-    <code>{{ $version }}</code>
+    <span class="flute-module-version">{{ $version }}</span>
 @endif

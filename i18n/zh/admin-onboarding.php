@@ -77,6 +77,7 @@ return [
         'hide' => '隐藏',
         'hide_confirm' => '对所有管理员隐藏“开始使用”？每个步骤仍保留在各自的区块中。',
         'hidden' => '“开始使用”已隐藏。',
+        'skip_label' => '跳过 ":step"',
         'learn_more' => '了解更多',
         'done_title' => '一切就绪',
         'done_text' => '你的社区已准备好迎接玩家。指南随时可用。',

@@ -23,6 +23,7 @@ final class BatchAwareNotificationService extends NotificationService
         string $content,
         ?string $icon = null,
         ?string $url = null,
+        ?array $extra = null,
     ): int {
         $this->syncInserts[] = ['userIds' => $userIds, 'title' => $title, 'content' => $content];
 

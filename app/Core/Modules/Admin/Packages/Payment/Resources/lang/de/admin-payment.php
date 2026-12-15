@@ -76,6 +76,7 @@ return [
         'credited' => 'Gutgeschrieben',
         'promo' => 'Promo-Code',
         'gateway_bonus' => 'Anbieter-Bonus',
+        'gateway_removed' => ':name (entfernt)',
     ],
     'buttons' => [
         'add_gateway' => 'Anbieter hinzufügen',
@@ -230,6 +231,7 @@ return [
         'rejected' => 'Abgelehnt',
         'inactive' => 'Inaktiv',
         'unlimited' => 'Unbegrenzt',
+        'no_expiry' => 'Kein Ablaufdatum',
         'no_minimum' => 'Kein Minimum',
         'all_users' => 'Alle Benutzer',
         'on' => 'An',
@@ -247,6 +249,7 @@ return [
         'remove_gateway' => '„:name“ aus der Liste entfernen? Die Schlüssel und Einstellungen werden gelöscht.',
         'delete_invoice' => 'Möchtest du diese Rechnung wirklich löschen? Das Guthaben des Benutzers wird nicht verändert!',
         'delete_promo' => 'Möchtest du diesen Promo-Code wirklich löschen?',
+        'delete_promo_named' => 'Promo-Code ":code" löschen? Niemand kann ihn danach wieder eingeben; bereits gutgeschriebene Boni bleiben bei den Spielern.',
         'mark_as_paid' => 'Möchtest du diese Rechnung wirklich als bezahlt markieren?',
         'bulk_mark_paid' => 'Die ausgewählten Rechnungen den Guthaben der Spieler gutschreiben? Tu das erst, nachdem du das Geld im Dashboard deines Anbieters siehst.',
         'mark_paid_detail' => ':amount dem Guthaben von :name gutschreiben? Tu das erst, nachdem du das Geld im Dashboard deines Anbieters siehst.',
@@ -333,6 +336,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'Der Aktionscode ist erforderlich.',
+        'code_format' => 'Entferne Leerzeichen und Symbole wie ! oder #.',
         'name_required' => 'Der Anbietername ist erforderlich.',
         'name_taken' => 'Ein Zahlungsanbieter mit diesem Namen existiert bereits. Wähle einen anderen Namen.',
         'adapter_taken' => 'Dieser Zahlungsanbieter ist bereits als ":name" verbunden. Öffne diesen Zahlungsanbieter, um seine Schlüssel zu ändern.',
@@ -424,6 +428,8 @@ return [
     'sales' => [
         'title' => 'Umsätze',
         'description' => 'Aufladerechnungen, Erstattungen und Streitfälle. Käufe, die vom Guthaben bezahlt wurden, zählen hier nicht.',
+        'no_gateway' => 'Aktuell ist kein Zahlungssystem aktiviert, daher können Spieler gerade kein Guthaben aufladen.',
+        'search' => 'Name, Login oder Transaktions-ID',
     ],
     'groups' => [
         'ready' => 'Verbunden',
@@ -449,13 +455,16 @@ return [
         'checkout_mode' => 'So wird die Zahlung geöffnet',
         'checkout_mode_page' => 'Zur Zahlungsseite gehen',
         'checkout_mode_widget' => 'Fenster über der Seite',
-        'checkout_mode_help' => 'Fenster über der Seite ist das offizielle Widget des Zahlungsanbieters direkt im Aufladefenster. Lädt es nicht (Blocker, Netzwerk), wird der Zahler stattdessen zur Zahlungsseite weitergeleitet. Das Guthaben wird erst gutgeschrieben, wenn der Anbieter die Zahlung bestätigt.',
+        'checkout_mode_help_page' => 'Der Zahler gelangt zur Website des Anbieters, bezahlt dort und kommt zurück.',
+        'checkout_mode_help_widget' => 'Das Formular des Anbieters öffnet sich direkt im Auflade-Fenster. Falls es nicht lädt, wird der Zahler zur Zahlungsseite weitergeleitet.',
         'test_mode' => 'Testmodus (Sandbox)',
         'test_mode_help' => 'Es fließt kein echtes Geld. Schalte ihn aus, wenn du live gehst.',
         'secret_saved' => 'Gespeichert. Leer lassen, um ihn beizubehalten',
         'test_mode_warning' => 'Zahlungen sind nicht echt, und Checkout-Adressen können HTTPS überspringen. Um echtes Geld zu nehmen, schalte den Testmodus in den Gateway-Einstellungen aus.',
         'test_mode_on' => 'Testmodus ist an',
         'docs' => 'Wo du die Schlüssel bekommst',
+        'guide' => 'Einrichtungsanleitung',
+        'checkout_mode_help' => 'Fenster über der Seite ist das offizielle Widget des Zahlungsanbieters direkt im Aufladefenster. Lädt es nicht (Blocker, Netzwerk), wird der Zahler stattdessen zur Zahlungsseite weitergeleitet. Das Guthaben wird erst gutgeschrieben, wenn der Anbieter die Zahlung bestätigt.',
     ],
     'reversals' => [
         'type' => [
@@ -514,6 +523,7 @@ return [
             'ready' => 'Bereit zum Verbinden',
             'more' => 'Zur Installation verfügbar',
             'install_one' => 'Zahlungsanbieter installieren',
+            'pick_hint' => 'Wähle zuerst einen Anbieter',
             'search' => 'Anbieter finden',
             'region' => 'Region',
             'regions' => [
@@ -563,6 +573,7 @@ return [
             'open_market' => 'Im Marktplatz öffnen',
             'pick_one' => 'Wähle einen Zahlungsanbieter.',
             'not_found' => 'Nichts gefunden. Versuche einen anderen Namen oder eine andere Region.',
+            'reset' => 'Suche zurücksetzen',
             'ask_owner' => 'Nur der Seiteninhaber kann Module installieren, frage ihn.',
             'installing' => 'Wird installiert…',
             'installing_slow' => 'Das dauert länger als üblich. Installationen laufen als Hintergrundaufgaben, prüfe, ob sie eingerichtet sind.',
@@ -599,7 +610,6 @@ return [
         'keys' => [
             'title' => 'Deine API-Schlüssel des Anbieters',
             'lead' => 'Füge die Schlüssel aus deinem :name-Händler-Dashboard ein.',
-            'where' => 'Öffne dein :name-Dashboard → API- oder Integrationseinstellungen. Kopiere die Schlüssel in die Felder unten und füge dort die Benachrichtigungs-URL ein, damit Zahlungen bestätigt werden.',
             'urls' => 'Füge diese im Dashboard des Anbieters ein',
             'urls_hint' => 'Ohne die Benachrichtigungs-URL kann der Anbieter der Seite nicht mitteilen, dass eine Zahlung eingegangen ist.',
             'more_hint' => 'Beschreibung, Logo, Gebühr, Bonus, Mindestbetrag',

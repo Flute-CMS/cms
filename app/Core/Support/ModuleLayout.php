@@ -8,7 +8,7 @@ use Flute\Core\Cache\CacheKeys;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Outside debug a change on disk shows only after a new module version, `cache:clear` or the TTL.
+ * Outside debug a change on disk shows only after a new module version, `optimize`, `cache:clear` or the TTL.
  * The cache holds this object itself: a change to its fields bumps VERSION.
  */
 final class ModuleLayout

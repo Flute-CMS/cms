@@ -11,7 +11,6 @@ namespace Flute\Core\Kernel {
 
 namespace Flute\Tests\Integration\Core {
     use Flute\Core\Cache\AbstractCacheDriver;
-    use Flute\Core\Cache\CacheKeys;
     use Flute\Core\Cache\SWRQueue;
     use Flute\Core\Database\DatabaseConnection;
     use Flute\Core\Kernel\PageCacheStore;
@@ -149,11 +148,6 @@ namespace Flute\Tests\Integration\Core {
             $expires = time() + $offset;
             $entry = ['body' => $body, 'expires' => $expires, 'warmed' => $warmed];
             PageCacheStore::writeFront($key, $entry);
-            if ($offset > 0) {
-                $cacheKey = $store->getKey($request);
-                self::assertNotNull($cacheKey);
-                cache()->set($cacheKey, $entry, $offset, [CacheKeys::PAGE_CACHE_TAG]);
-            }
 
             return [$store, $request, $key, $body, $expires, $app->get(QueueService::class)];
         }

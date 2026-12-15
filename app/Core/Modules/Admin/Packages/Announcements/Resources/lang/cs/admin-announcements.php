@@ -7,6 +7,8 @@ return [
     'back' => 'Oznámení',
     'untitled' => 'Bez názvu',
     'buttons' => [
+        'publish' => 'Publikovat',
+        'save_draft' => 'Uložit koncept',
         'add' => 'Vytvořit oznámení',
         'edit' => 'Upravit',
         'duplicate' => 'Duplikovat',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Přidejte alespoň jednu stránku.',
     ],
     'messages' => [
+        'created_live' => 'Oznámení bylo publikováno, hráči ho teď vidí',
+        'created_draft' => 'Koncept byl uložen, na webu se nezobrazuje',
         'saved' => 'Oznámení uloženo',
         'created' => 'Oznámení vytvořeno',
         'duplicated' => 'Kopie vytvořena jako koncept',

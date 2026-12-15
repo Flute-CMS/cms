@@ -49,7 +49,7 @@
                         "cards": [
                             { "icon": "sl.linear.lightning", "title": { "ru": "Стабильно", "en": "Stable" }, "text": { "ru": "Хорошее железо и защита от атак: серверы работают, когда ты хочешь играть.", "en": "Good hardware and DDoS protection: the servers are up when you want to play." } },
                             { "icon": "sl.linear.shield-check", "title": { "ru": "Честно", "en": "Fair" }, "text": { "ru": "Понятные правила и администрация, которая их соблюдает сама.", "en": "Clear rules and staff who follow them too." } },
-                            { "icon": "sl.linear.users-group-two-rounded", "title": { "ru": "Сообщество", "en": "Community" }, "text": { "ru": "Ивенты, турниры и общение вне игры.", "en": "Events, tournaments and hanging out outside the game." } }
+                            { "icon": "sl.linear.users-group-two-rounded", "title": { "ru": "Сообщество", "en": "Community" }, "text": { "ru": "Ивенты, розыгрыши и общение вне игры.", "en": "Events, giveaways and hanging out outside the game." } }
                         ]
                     }
                 },

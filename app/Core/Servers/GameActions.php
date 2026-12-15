@@ -67,6 +67,7 @@ final class GameActions
      * @param ?string $dedupeKey ≤ 96 bytes; a repeat answers the delivery already queued
      * @param ?DateTimeImmutable $expiresAt null = the action's default lifetime
      * @param ?bool $requireOnline null = the action's default
+     * @param ?string $playerName who the player is on the site, for the deliveries list where only an identity is known
      *
      * @throws GameActionUnavailable nothing was queued
      */
@@ -80,6 +81,7 @@ final class GameActions
         ?DateTimeImmutable $expiresAt = null,
         ?bool $requireOnline = null,
         ?DateTimeImmutable $notBefore = null,
+        ?string $playerName = null,
     ): CommandDelivery {
         [$name, $core, $module] = $this->resolve($action);
         $this->validate($args, $core?->requiredArgs() ?? $module->requiredArgs ?? []);
@@ -123,6 +125,7 @@ final class GameActions
                 (string) $args['command'],
                 $source,
                 $player,
+                $playerName,
                 requireOnline: $requireOnline,
                 notBefore: $notBefore,
                 expiresAt: $expiresAt,
@@ -136,6 +139,7 @@ final class GameActions
                 $args,
                 $source,
                 $player,
+                $playerName,
                 requireOnline: $requireOnline,
                 notBefore: $notBefore,
                 expiresAt: $expiresAt,

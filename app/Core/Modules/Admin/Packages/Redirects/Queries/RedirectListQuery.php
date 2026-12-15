@@ -6,6 +6,7 @@ namespace Flute\Admin\Packages\Redirects\Queries;
 
 use Flute\Admin\Packages\Redirects\Support\ConditionCatalog;
 use Flute\Admin\Packages\Redirects\Support\RedirectDiagnostics;
+use Flute\Admin\Packages\Redirects\Support\RedirectTargetCheck;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\Redirect;
 
@@ -123,8 +124,13 @@ final class RedirectListQuery
             'conditional' => $row['conditionCount'] > 0,
         ], $rows));
 
+        $targets = new RedirectTargetCheck();
+
         foreach ($rows as $index => $row) {
-            $rows[$index]['issues'] = $diagnostics->issuesFor($row['id']);
+            $issues = $diagnostics->issuesFor($row['id']);
+            $target = $targets->issueFor($row['toUrl']);
+
+            $rows[$index]['issues'] = $target === null ? $issues : [...$issues, $target];
         }
 
         $this->all = $rows;

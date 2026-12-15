@@ -180,6 +180,13 @@ return [
         'previous' => 'Předchozí období',
         'compare' => 'Porovnat s předchozím obdobím',
         'export' => 'Stáhnout CSV',
+        'csv' => [
+            'group' => 'Sekce',
+            'chart' => 'Graf',
+            'series' => 'Řada',
+            'bucket' => 'Období',
+            'value' => 'Hodnota',
+        ],
         'empty_title' => 'Zatím žádné grafy',
         'empty_text' => 'Zde se zobrazí grafy sekcí, ke kterým máte přístup.',
     ],

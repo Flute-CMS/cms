@@ -26,6 +26,12 @@ final class OnboardingState
         return preg_match('/^[0-9A-Za-z][0-9A-Za-z.+\-]{0,31}$/', $version) === 1 ? 'update.' . $version : null;
     }
 
+    /** Key that drops one step that does not fit this site from the setup checklist; null for a malformed step key. */
+    public static function skipKey(string $step): ?string
+    {
+        return preg_match('/^[a-z0-9][a-z0-9._-]{0,63}$/', $step) === 1 ? 'setup.skip.' . $step : null;
+    }
+
     /** Key that hides one contextual page hint for good; null for a malformed slug. */
     public static function hintKey(string $slug): ?string
     {

@@ -9,7 +9,7 @@
 
     /* Active row follows history (swap targets vary: hub tabs, boosted links,
        surfaces). Mirrors ProductShell::activeHref(): a row whose query the URL
-       carries wins, then exact href/also, else the longest href/also the path
+       carries wins, then exact href, then exact also, else the longest href/also the path
        sits under; bare /admin only exactly. A pinned copy lights together with
        its original. */
     (function () {
@@ -33,6 +33,11 @@
                 if (wanted.length && url.pathname.replace(/\/+$/, '') === path && wanted.every(function (kv) { return query.getAll(kv[0]).indexOf(kv[1]) !== -1; })) {
                     best = href; bestLength = Infinity;
                 }
+            });
+            rows.forEach(function (a) {
+                if (bestLength === Infinity) { return; }
+                var href = (a.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+                if (href === path) { best = a.getAttribute('href'); bestLength = Infinity; }
             });
             rows.forEach(function (a) {
                 if (bestLength === Infinity) { return; }

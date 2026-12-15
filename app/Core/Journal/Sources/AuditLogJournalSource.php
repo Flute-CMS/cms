@@ -49,6 +49,8 @@ final class AuditLogJournalSource implements JournalSourceProvider
         'cart-change',
         'cart-quantity',
         'cart-remove',
+        'pickProvider',
+        'setupProvider',
     ];
 
     public function source(): string
@@ -119,6 +121,10 @@ final class AuditLogJournalSource implements JournalSourceProvider
         if ($entity !== '') {
             $select->where('entity', $entity);
         }
+        $entityId = $query->filter('entity_id');
+        if ($entityId !== '') {
+            $select->where('entityId', $entityId);
+        }
 
         $this->filterEvent($select, $query->filter('event'));
 
@@ -163,13 +169,22 @@ final class AuditLogJournalSource implements JournalSourceProvider
             return;
         }
 
-        $verbs = self::EVENT_KINDS[$kind] ?? null;
-
-        if ($verbs === null) {
+        if (!isset(self::EVENT_KINDS[$kind])) {
             foreach (self::EVENT_KINDS['signin'] as $verb) {
                 $select->where('action', 'not like', '%.' . $verb);
             }
 
+            return;
+        }
+
+        self::whereKind($select, $kind);
+    }
+
+    /** Narrows to one event kind's verbs; an unknown kind leaves the select as it is. */
+    public static function whereKind(\Cycle\ORM\Select $select, string $kind): void
+    {
+        $verbs = self::EVENT_KINDS[$kind] ?? null;
+        if ($verbs === null) {
             return;
         }
 

@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Core\Authorization;
 
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Database\Entities\UserSocialNetwork;
 use Flute\Core\Exceptions\ElevationRequiredException;
 use Flute\Core\Services\AuditLogService;
 use Flute\Core\Services\TwoFactorService;
@@ -29,6 +30,11 @@ final class ElevationService
 
     /** The user whose coming social sign-in uses an identity that proves the owner. */
     public const SOCIAL_PROOF_KEY = 'sudo_social_proof';
+
+    /** A confirmation started through a linked sign-in: its provider, the path to return to and when it began. */
+    public const SOCIAL_REAUTH_KEY = 'sudo_social_reauth';
+
+    public const SOCIAL_REAUTH_TTL = 600;
 
     /** The user whose second factor was set up in this session: until the next sign-in it confirms nothing here. */
     public const FRESH_FACTOR_KEY = 'sudo_fresh_factor';
@@ -207,6 +213,30 @@ final class ElevationService
         }
 
         return is_string($user->password) && $user->password !== '' ? 'password' : 'none';
+    }
+
+    /**
+     * The linked sign-in an account with nothing to re-enter confirms itself through: signing in with it again
+     * opens the window. Null when the account has a password or a second factor, or no identity that proves the owner.
+     */
+    public function socialProvider(): ?string
+    {
+        $user = ( $this->currentUserResolver )();
+
+        if (!$user instanceof User || $this->method() !== 'none') {
+            return null;
+        }
+
+        // Asked of the table: the relation on the signed-in user is not always loaded.
+        $links = UserSocialNetwork::query()->load('socialNetwork')->where('user_id', $user->id)->fetchAll();
+
+        foreach ($links as $link) {
+            if (!$link->linkedSignedIn() && $link->socialNetwork->enabled) {
+                return $link->socialNetwork->key;
+            }
+        }
+
+        return null;
     }
 
     /**

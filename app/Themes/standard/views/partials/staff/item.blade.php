@@ -28,7 +28,7 @@
                 <x-chip :type="$item->tone === 'warning' ? 'default' : $item->tone" :variant="$item->tone === 'warning' ? 'secondary' : 'soft'" size="sm">{{ __($item->state) }}</x-chip>
             @endif
             @if ($deadline !== null && $item->overdue())
-                <x-chip type="danger" variant="soft" size="sm" title="{{ __('staff.due.was', ['when' => $item->dueAt->format('d.m.Y H:i')]) }}">{{ $deadline }}</x-chip>
+                <x-chip type="default" variant="secondary" size="sm" title="{{ __('staff.due.was', ['when' => $item->dueAt->format('d.m.Y H:i')]) }}">{{ $deadline }}</x-chip>
             @endif
         </div>
         <p class="staff__meta staff-item__meta">

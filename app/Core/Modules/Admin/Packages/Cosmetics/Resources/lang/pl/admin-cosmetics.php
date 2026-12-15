@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'Własny pakiet z linku do .zip',
+        'rights' => 'Właściciel serwisu odpowiada za prawa do obrazów w każdym pakiecie.',
         'submit' => 'Pobierz i zainstaluj',
         'fields' => [
             'type' => 'Co jest w środku',

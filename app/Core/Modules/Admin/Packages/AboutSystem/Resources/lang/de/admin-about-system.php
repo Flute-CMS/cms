@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'An',
+        'state_off' => 'Aus',
+        'state_missing' => 'Nicht installiert',
         'ioncube_loaded' => 'Geladen',
         'ioncube_not_loaded' => 'Nicht geladen',
         'home' => 'Über',
@@ -171,6 +174,11 @@ return [
             'img-cache' => 'Bild-Cache',
             'logs' => 'Logs',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => 'Diagnose kopieren',
+        'copied' => 'Diagnose kopiert',
+        'hint' => 'Fügen Sie sie ins Fehlerformular der Community ein',
     ],
     'report' => [
         'title' => 'Systembericht',

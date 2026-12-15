@@ -380,11 +380,12 @@
             if (!app.classList.contains('is-chatting')) { thread.renderIdeas(); }
         });
 
-        /* Esc stops a stream (⌘J is shell-wide, bound in shell-ai-dock.js). */
+        /* Esc stops a stream (⌘J is shell-wide, bound in shell-ai-dock.js); inside a dialog (the password prompt) it only closes that. */
         on(global, 'keydown', /** @param {KeyboardEvent} e */ function (e) {
             if (e.key === 'Escape'
                 && app.classList.contains('is-busy')
-                && !app.querySelector('[data-ai-menu]:not([hidden])')) {
+                && !app.querySelector('[data-ai-menu]:not([hidden])')
+                && !(e.target instanceof Element && e.target.closest('dialog[open]'))) {
                 runner.cancel(false);
             }
         }, true);
@@ -464,8 +465,9 @@
     function rememberPage() {
         var path = global.location.pathname;
         if (path.indexOf('/admin') !== 0 || path.indexOf('/admin/ai') === 0) { return; }
-        var heading = doc.querySelector('#screen-container h1, .flute-shell h1');
-        var title = (heading && heading.textContent.trim()) || doc.title || '';
+        // The crumb names the page; a heading may be a greeting (the dashboard) rather than a name.
+        var named = doc.querySelector('[data-shell-crumb]') || doc.querySelector('#screen-container h1, .flute-shell h1');
+        var title = (named && (named.textContent || '').replace(/\s+/g, ' ').trim()) || doc.title || '';
         try {
             global.sessionStorage.setItem('flute.ai.from', JSON.stringify({
                 path: path + global.location.search,

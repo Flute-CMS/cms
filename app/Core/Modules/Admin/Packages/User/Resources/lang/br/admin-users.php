@@ -111,6 +111,7 @@ return [
             'placeholder' => 'apelido',
             'label' => 'URL',
             'help' => 'URL de perfil único',
+            'hint' => 'Letras latinas, dígitos, ponto, hífen e underscore. Se vazio, o perfil abre pelo seu número.',
         ],
         'locale' => [
             'label' => 'Idioma dos e-mails e notificações',

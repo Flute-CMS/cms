@@ -43,6 +43,7 @@ return [
     ],
     'empty' => '这里还没有内容。',
     'empty_hint' => '添加你自己的项目或安装现成的资源包。',
+    'empty_packs' => '安装头像框包',
     'empty_hint_nick' => '添加第一个昵称样式。',
     'unpaid' => [
         'title' => '付费项目无法购买',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => '名称',
+            'placeholder' => '例如：金色头像框',
         ],
         'image' => [
             'label' => '图片',

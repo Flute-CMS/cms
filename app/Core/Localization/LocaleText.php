@@ -394,7 +394,7 @@ final class LocaleText
         // sure; Latin is wrong only as prose (a lowercase word after another).
         return (
             (int) preg_match_all('/\p{Latin}/u', $plain) < $letters
-            || preg_match('/\p{L}[\p{L}\'-]*\s+\p{Ll}/u', $plain) === 1
+            || preg_match('/\p{L}[\p{L}\'-]*\s+\p{Ll}[\p{L}\'-]*(?![\p{L}\p{N}])/u', $plain) === 1
         );
     }
 
@@ -476,12 +476,20 @@ final class LocaleText
 
         $map = [];
         foreach (self::locales() as $locale) {
-            $text = __($value, [], $locale);
+            // Only a language's own text: the fallback one would differ with the admin's UI language.
+            $text = translation()->has($value, $locale) ? __($value, [], $locale) : '';
             if ($text !== $value && $text !== '') {
                 $map[$locale] = $text;
             }
         }
 
-        return $map === [] ? null : $map;
+        if ($map === []) {
+            // No site language has it: the fallback text beats showing the raw key.
+            $text = __($value, [], self::defaultLocale());
+
+            return $text !== $value && $text !== '' ? [self::defaultLocale() => $text] : null;
+        }
+
+        return $map;
     }
 }

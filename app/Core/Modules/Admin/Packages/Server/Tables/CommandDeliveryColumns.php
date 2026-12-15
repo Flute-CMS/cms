@@ -45,7 +45,7 @@ final class CommandDeliveryColumns
             ),
 
             Column::make('createdAt', 'admin-server.connect.columns.created_at')
-                ->width('104px')
+                ->view('admin::ui.cells.muted-date')
                 ->sortable()
                 ->align('right'),
         ];

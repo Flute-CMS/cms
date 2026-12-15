@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Pro bloky bez vlastní šířky',
         'board' => 'Bloky',
         'hint' => 'Bloky přetáhněte nebo je posouvejte šipkami. Řada je vždy plná: bloky se roztáhnou do volného místa.',
+        'narrow_note' => 'Na telefonu se bloky skládají do jednoho sloupce. Šířky se zobrazují jen na široké obrazovce.',
         'even' => 'Stejná šířka pro všechny',
         'left' => 'Dříve',
         'right' => 'Později',

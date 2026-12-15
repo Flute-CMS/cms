@@ -103,6 +103,8 @@ return [
         'saved' => 'Benachrichtigungseinstellungen gespeichert',
         'no_channels' => 'Kein Versandkanal verfügbar: Konfiguriere SMTP, um E-Mails zu erhalten.',
         'personal_scope' => 'Diese Einstellungen gelten nur für dein Konto. Jeder Admin behält seine eigenen.',
+        'channel_off' => 'Für die gesamte Website deaktiviert. Aktiviere es in den Kanaleinstellungen:',
+        'channel_not_set_up' => 'Richte zuerst einen Kanal für die Website ein',
         'email_unavailable' => 'Der E-Mail-Kanal ist ausgeblendet, bis SMTP in den Mail-Einstellungen konfiguriert ist.',
         'telegram_unlinked' => 'Dein Telegram ist nicht verknüpft, daher erreichen dich dort keine Benachrichtigungen.',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => 'Alle Vorlagen',
         'reset' => 'Auf Standard zurücksetzen',
-        'subtitle' => 'Gesendet von :module · :key',
+        'subtitle' => 'Gesendet von :module',
     ],
     'buttons' => [
         'empty' => 'Keine Buttons. Füge einen hinzu, damit Leute direkt aus der Benachrichtigung heraus handeln können.',

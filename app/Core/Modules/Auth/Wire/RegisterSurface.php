@@ -208,13 +208,23 @@ final class RegisterSurface implements WireSurface
         $rules = array_merge($baseRules, $validationEvent->rules);
 
         $validator = validator();
-        $ok = $validator->validate([
-            'name' => $name,
-            'login' => $login,
-            'email' => $email,
-            'password' => $password,
-            'password_confirmation' => $passwordConfirmation,
-        ], $rules);
+        $ok = $validator->validate(
+            [
+                'name' => $name,
+                'login' => $login,
+                'email' => $email,
+                'password' => $password,
+                'password_confirmation' => $passwordConfirmation,
+            ],
+            $rules,
+            // Each message sits under its own field, so it does not name the field again.
+            [
+                'password.confirmed' => __('auth.password_mismatch'),
+                'login.regex' => __('auth.login_rule'),
+                'min-str-len' => __('validator.too_short'),
+                'email.email' => __('validator.type_email'),
+            ],
+        );
 
         if ($ok) {
             return null;

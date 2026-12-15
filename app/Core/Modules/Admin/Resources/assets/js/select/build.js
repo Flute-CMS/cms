@@ -37,8 +37,9 @@
 		select.setAttribute('aria-hidden', 'true');
 
 		// Required on a non-focusable control triggers "invalid form control"
-		// on submit. Mirror required on the trigger; validate on submit.
-		if (select.required) {
+		// on a natively validated submit: there the trigger carries it. A novalidate
+		// form keeps it, so the form's own check reports the field like any other.
+		if (select.required && !(select.form && select.form.noValidate)) {
 			select.required = false;
 			select.dataset.wasRequired = '1';
 			this.required = true;
@@ -61,8 +62,18 @@
 				window.CSS && CSS.escape
 					? CSS.escape(select.id)
 					: String(select.id).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-			var lab = document.querySelector('label[for="' + escId + '"]');
-			if (lab) lab.setAttribute('for', trigger.id);
+			// A rebuilt control finds its label already pointed at the old trigger.
+			var lab = document.querySelector('label[for="' + escId + '"], label[for="' + escId + '-trigger"]');
+			// `for` does not name a div: the combobox takes its name through aria-labelledby; the hidden native select keeps the same name.
+			if (lab) {
+				lab.setAttribute('for', trigger.id);
+				if (!lab.id) lab.id = select.id + '-label';
+				trigger.setAttribute('aria-labelledby', lab.id);
+				select.setAttribute('aria-labelledby', lab.id);
+			}
+		}
+		if (!trigger.hasAttribute('aria-labelledby') && select.getAttribute('aria-label')) {
+			trigger.setAttribute('aria-label', String(select.getAttribute('aria-label')));
 		}
 
 		var label = el('span', 'flute-sel__label flute-sel__label--empty');
@@ -254,7 +265,7 @@
 		// Form submit: re-apply required when value missing so the browser
 		// shows a message on our focusable trigger instead of a hidden control.
 		this._onFormSubmit = function (e) {
-			if (!self.required || self.disabled) return;
+			if (!self.required || self.disabled || self.select.required) return;
 			if (self._selectedValues().length) return;
 			e.preventDefault();
 			self.trigger.focus();

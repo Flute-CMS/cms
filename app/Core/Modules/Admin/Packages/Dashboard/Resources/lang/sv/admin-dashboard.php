@@ -180,6 +180,13 @@ return [
         'previous' => 'Föregående period',
         'compare' => 'Jämför med föregående period',
         'export' => 'Ladda ner CSV',
+        'csv' => [
+            'group' => 'Avsnitt',
+            'chart' => 'Diagram',
+            'series' => 'Serier',
+            'bucket' => 'Period',
+            'value' => 'Värde',
+        ],
         'empty_title' => 'Inga diagram ännu',
         'empty_text' => 'Diagram över de sektioner du har åtkomst till visas här.',
     ],

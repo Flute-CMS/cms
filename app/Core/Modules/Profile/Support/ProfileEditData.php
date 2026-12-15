@@ -9,7 +9,9 @@ use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Database\Entities\UserNotificationSetting;
 use Flute\Core\Localization\LocaleText;
+use Flute\Core\Modules\Notifications\Contracts\DescribesChannel;
 use Flute\Core\Modules\Notifications\NotificationChannels;
+use Flute\Core\Modules\Notifications\Services\NotificationTemplateService;
 use Flute\Core\Modules\Notifications\Services\TelegramNotifier;
 use Flute\Core\Modules\Notifications\Telegram\TelegramLinks;
 use Flute\Core\Modules\Profile\Tabs\Index\Cards\DevicesCard;
@@ -19,10 +21,20 @@ use Flute\Core\Modules\Profile\Tabs\Index\Cards\DevicesCard;
  */
 final class ProfileEditData
 {
-    /** @return list<SocialNetwork> */
-    public static function socials(): array
+    /**
+     * A network the site cannot sign in through yet is left out unless the account is already linked to it.
+     *
+     * @return list<SocialNetwork>
+     */
+    public static function socials(?User $user): array
     {
-        return array_values([...SocialNetwork::findAll(['enabled' => 1])]);
+        return array_values(array_filter(
+            [...SocialNetwork::findAll(['enabled' => 1])],
+            static fn(SocialNetwork $network): bool => (
+                social()->hasAppKeys($network->key)
+                || $user?->hasSocialNetwork($network->key) === true
+            ),
+        ));
     }
 
     public static function devices(User $user): string
@@ -55,7 +67,7 @@ final class ProfileEditData
             'channelSettings' => $setting ? $setting->getChannelSettings() : [],
             'templateSettings' => $setting ? $setting->getTemplateSettings() : [],
             'availableChannels' => self::channels($user),
-            'groupedTemplates' => self::templates(),
+            'groupedTemplates' => self::templates($user),
             'locales' => count($locales) > 2 ? $locales : [],
             'localeFlags' => array_filter($flags),
         ];
@@ -100,7 +112,7 @@ final class ProfileEditData
                 $channels[$key] = [
                     'name' => __($channel->label()),
                     'icon' => 'sl.linear.plain',
-                    'description' => '',
+                    'description' => $channel instanceof DescribesChannel ? __($channel->description()) : '',
                 ];
             }
         }
@@ -109,14 +121,18 @@ final class ProfileEditData
     }
 
     /** @return array<string, list<NotificationTemplate>> core first, then modules by key */
-    private static function templates(): array
+    private static function templates(User $user): array
     {
+        $permissions = app(NotificationTemplateService::class)->permissions();
         $grouped = [];
         foreach (NotificationTemplate::query()
             ->where(['is_enabled' => true])
             ->orderBy('module', 'ASC')
             ->orderBy('priority', 'ASC')
             ->fetchAll() as $template) {
+            if (isset($permissions[$template->key]) && !$user->hasPermission($permissions[$template->key])) {
+                continue;
+            }
             $grouped[$template->module ?? 'core'][] = $template;
         }
         uksort($grouped, static function ($a, $b): int {

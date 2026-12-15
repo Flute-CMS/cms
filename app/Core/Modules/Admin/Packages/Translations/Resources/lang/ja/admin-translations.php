@@ -60,6 +60,8 @@ return [
         'overridden' => '編集済み',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI が翻訳を行います。',
+        'offer_link' => 'Flute AI を設定する',
         'button' => 'AI で翻訳',
         'working' => '翻訳中… :done/:total',
         'one' => '翻訳',

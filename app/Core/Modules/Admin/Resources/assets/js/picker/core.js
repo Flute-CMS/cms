@@ -74,6 +74,12 @@
                 self.open();
             } else if (e.key === 'Backspace' && self.multiple && self.selected.length) {
                 self.toggle(self.selected[self.selected.length - 1]);
+            } else if (self.custom && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                // Free entry: typing on the closed field starts the search with that character.
+                e.preventDefault();
+                self.open();
+                self.search.value = e.key;
+                self.search.dispatchEvent(new Event('input'));
             }
         });
 
@@ -104,6 +110,7 @@
                 self.close();
                 self.trigger.focus();
             } else if (e.key === 'Tab') {
+                self.keepTyped();
                 self.close();
             }
         });
@@ -149,9 +156,26 @@
 
         this.onDoc = function (/** @type {Event} */ e) {
             var t = /** @type {Node} */ (e.target);
-            if (!root.contains(t)) self.close();
+            if (!root.contains(t)) {
+                self.keepTyped();
+                self.close();
+            }
         };
         this.onMove = function () { self.place(); };
+    };
+
+    /** An empty single free-entry field takes what was typed when focus leaves; a chosen value is replaced only on purpose. */
+    proto.keepTyped = function () {
+        var v = this.search.value.trim();
+        if (!this.custom || this.multiple || !v || this.selected.length) return;
+        if (!this.byValue[v]) {
+            var own = { value: v, label: v };
+            this.addOptions([own]);
+            this.list.unshift(own);
+        }
+        this.selected = [v];
+        this.search.value = '';
+        this.sync();
     };
 
     proto.isOpen = function () {

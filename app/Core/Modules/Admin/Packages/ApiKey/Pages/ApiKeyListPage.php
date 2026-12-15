@@ -12,6 +12,8 @@ use Flute\Admin\Packages\ApiKey\Handlers\RegenerateApiKeyAction;
 use Flute\Admin\Packages\ApiKey\Handlers\ToggleApiKeyAction;
 use Flute\Admin\Packages\ApiKey\Queries\ApiKeyListQuery;
 use Flute\Admin\Packages\ApiKey\Support\PlaygroundCatalog;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
+use Flute\Admin\Packages\ApiKey\Surfaces\ApiKeyCreateSurface;
 use Flute\Admin\Packages\ApiKey\Surfaces\ApiKeyEditSurface;
 use Flute\Admin\Packages\ApiKey\Tables\ApiKeyColumns;
 use Flute\Admin\UI\Action\ActionDescriptor;
@@ -21,19 +23,16 @@ use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Admin\UI\Schema\Schema;
 use Flute\Admin\UI\Table\BulkAction;
+use Flute\Admin\UI\Table\Filter;
 use Flute\Admin\UI\Table\Table;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\ApiKey;
 
 /**
- * API keys: one row per key, then how to call the API and a playground; the one-time secret is printed into {@see REVEAL_TARGET}.
+ * API keys: one row per key, then how to call the API and a playground; the one-time secret lands in {@see SecretReveal}.
  */
 final class ApiKeyListPage extends Page
 {
-    /** Attribute + selector of the one-time secret slot (see reveal.blade.php). */
-    public const REVEAL_SLOT = 'data-api-key-reveal';
-    public const REVEAL_TARGET = '[' . self::REVEAL_SLOT . ']';
-
     public function title(): ?string
     {
         return 'admin-apikey.title.list';
@@ -46,7 +45,7 @@ final class ApiKeyListPage extends Page
 
     public function schema(PageContext $ctx): Schema
     {
-        $state = TableState::fromQuery($ctx->all(), 'api-keys-table', ['name', 'createdAt', 'lastUsedAt'], []);
+        $state = TableState::fromQuery($ctx->all(), 'api-keys-table', ['name', 'createdAt', 'lastUsedAt'], ['order']);
 
         $data = ( new ApiKeyListQuery() )->paginate($state);
 
@@ -56,15 +55,25 @@ final class ApiKeyListPage extends Page
         $table = Table::make('api-keys-table')
             ->header(
                 __('admin-apikey.list.title'),
-                __('admin-apikey.list.facts', [
+                __('admin-apikey.list.used_of', [
                     ':total' => $total,
                     ':active' => $active,
-                    ':unused' => $total - $active,
                 ]),
             )
             ->columns(ApiKeyColumns::columns())
             ->cardView('admin-api::key-row')
             ->searchable(['name'])
+            ->filters([
+                Filter::choices(
+                    'order',
+                    __('admin-apikey.order.label'),
+                    [
+                        'used' => (string) __('admin-apikey.order.used'),
+                        'name' => (string) __('admin-apikey.order.name'),
+                    ],
+                    'admin-apikey.order.recent',
+                ),
+            ])
             ->selectable()
             ->state($state)
             ->rows($data['rows'])
@@ -87,20 +96,24 @@ final class ApiKeyListPage extends Page
                 ->props([
                     'title' => 'admin-apikey.title.list',
                     'description' => 'admin-apikey.title.description',
+                    'icon' => 'sl.linear.key',
+                    'docs' => 'dev/api',
                 ])
                 ->children([
+                    Component::make('button', 'api-keys-guide')->props([
+                        'label' => 'admin-apikey.buttons.guide',
+                        'icon' => 'sl.linear.code',
+                        'variant' => 'secondary',
+                        'href' => '#api-guide',
+                    ]),
                     Component::make('button', 'api-keys-create')->props([
                         'label' => 'admin-apikey.buttons.add',
                         'icon' => 'sl.linear.add-circle',
                         'variant' => 'primary',
-                        'action' => 'openCreateApiKey',
+                        'surface' => ApiKeyCreateSurface::ID,
                     ]),
                 ]),
-            // Landing slot for the one-time secret: create/regenerate replace its
-            // contents, so the plaintext travels in the action response only.
-            Component::make('raw', 'api-keys-reveal')->props([
-                'html' => '<div class="ak-reveal-slot" ' . self::REVEAL_SLOT . '></div>',
-            ]),
+            SecretReveal::slot('api-keys-reveal'),
             $table,
             Component::make('raw', 'api-keys-intro')->props(['html' => $intro]),
             Component::make('api-playground', 'api-keys-playground')->props([

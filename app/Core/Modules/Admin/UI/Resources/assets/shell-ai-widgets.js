@@ -24,7 +24,7 @@
         var clear = deps.clear;
         var chartHolder = deps.chartHolder;
 
-        /** A tool result as UI. The payload carries database content: every string lands via textContent and every href is re-checked here. */
+        /** A tool result as UI. The payload carries database content: strings land via textContent (a cell with a markdown link keeps only its links, through the inline renderer) and every href is re-checked here. */
         /** @param {FluteAIWidget} w */
         function widgetNode(w) {
             var card = doc.createElement('div');
@@ -58,8 +58,18 @@
 
         /** @param {unknown} href */
         function safeHref(href) {
-            return typeof href === 'string' && /^\/(?![\/\\])/.test(href) ? href : null;
+            if (typeof href !== 'string' || href.charAt(0) !== '/') { return null; }
+            // Resolved as the browser will: "/\t/evil.example" loses its tab and leaves the site.
+            try {
+                var url = new URL(href, global.location.href);
+                return url.origin === global.location.origin ? url.href : null;
+            } catch (e) {
+                return null;
+            }
         }
+
+        var MD_LINK = /\[[^\]\n]+\]\([^)\s]+\)/;
+        var MD_LINKS = /\[([^\]\n]+)\]\([^)\s]+\)/g;
 
         /**
          * @param {FluteAIWidget} w
@@ -160,13 +170,22 @@
                         if (link) {
                             var a = doc.createElement('a');
                             a.href = link;
-                            a.textContent = row[col.key] || '';
+                            a.textContent = String(row[col.key] || '').replace(MD_LINKS, '$1');
                             td.appendChild(a);
+                        } else if (MD_LINK.test(String(row[col.key] || '')) && global.FluteAIMarkdown) {
+                            td.classList.add('flute-ai-md');
+                            // A cell holds what players typed: markup in it stays text, and a link leads only within the admin.
+                            td.insertAdjacentHTML('beforeend', global.FluteAIMarkdown.inline(String(row[col.key]).replace(/</g, '&lt;')));
+                            td.querySelectorAll('a').forEach(function (/** @type {Element} */ link) {
+                                var to = safeHref(link.getAttribute('href'));
+                                if (to) { link.setAttribute('href', to); } else { link.replaceWith(doc.createTextNode(link.textContent || '')); }
+                            });
+                            if (global.FluteAIRefs) { global.FluteAIRefs.hydrate(td); }
                         } else {
                             td.textContent = row[col.key] || '';
                         }
                         // A long cell wraps; its whole text stays one hover away.
-                        if (String(row[col.key] || '').length > 60) { td.title = String(row[col.key]); }
+                        if ((td.textContent || '').length > 60) { td.title = td.textContent || ''; }
                         tr.appendChild(td);
                     });
                     tbody.appendChild(tr);

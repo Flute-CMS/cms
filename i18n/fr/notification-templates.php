@@ -17,6 +17,7 @@ return [
         'url' => 'Lien',
     ],
     'welcome' => [
+        'label' => 'Bienvenue après inscription',
         'title' => 'Bienvenue, {name} !',
         'content' => 'Merci pour votre inscription. Bienvenue !',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Votre solde a été rechargé de {amount}. Solde actuel : {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Remboursement de facture',
         'title' => 'Remboursement de la facture {transaction_id}',
         'content' => 'Le paiement {transaction_id} a été remboursé ({amount}). Le montant crédité a été déduit de votre solde.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Votre adresse e-mail a été vérifiée. Toutes les fonctionnalités sont désormais disponibles.',
     ],
     'grant_expiring' => [
+        'label' => 'Un achat arrive bientôt à expiration',
         'title' => 'Expire bientôt : {item}',
         'content' => '« {item} » est actif jusqu\'au {date}. Renouvelez-le pour conserver l\'accès.',
     ],
     'grant_expired' => [
+        'label' => 'Un achat a expiré',
         'title' => 'Expiré : {item}',
         'content' => '« {item} » a expiré le {date} et a été retiré de votre compte.',
     ],

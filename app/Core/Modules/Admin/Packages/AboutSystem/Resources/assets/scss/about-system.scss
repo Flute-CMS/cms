@@ -169,3 +169,22 @@
         }
     }
 }
+
+@container shell-main (max-width: 560px) {
+    .flute-ui-page .flute-ui-grid[data-flute-component='about-env'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.flute-about-diagnostics {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    &__hint {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--ui-color-text-muted);
+    }
+}

@@ -22,6 +22,8 @@
 
     /** @type {Promise<boolean>|null} one prompt for all requests blocked at once */
     var pending = null;
+    /** @type {(() => boolean) | null} settles a prompt that left the page without being answered; true when it did */
+    var dropped = null;
 
     function host() {
         return doc.querySelector('[data-flute-elevation-i18n]');
@@ -159,8 +161,39 @@
             });
     }
 
+    /**
+     * Where an account with nothing to enter signs in again to confirm, coming back to this page; empty when it has no such sign-in.
+     * @param {string} method
+     */
+    function socialLink(method) {
+        var el = host();
+        return (method === 'none' && el ? el.getAttribute('data-social-url') : '') || '';
+    }
+
+    /**
+     * Leaves for the sign-in by a form post: the start is refused without the page's token.
+     * @param {string} url
+     */
+    function startSocial(url) {
+        var form = doc.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        /** @type {Record<string, string>} */
+        var fields = { _csrf_token: csrf(), next: global.location.pathname + global.location.search };
+        Object.keys(fields).forEach(function (name) {
+            var input = doc.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = fields[name];
+            form.appendChild(input);
+        });
+        doc.body.appendChild(form);
+        form.submit();
+    }
+
     /** @param {string} method @param {string} reason what is being changed, may be empty */
     function describe(method, reason) {
+        if (socialLink(method)) return i18n('description-social');
         return reason && method !== 'none' ? reason + ' ' + i18n('instruction-' + method) : i18n('description-' + method);
     }
 
@@ -235,6 +268,13 @@
             submit.disabled = false;
             submit.hidden = none;
             if (field) /** @type {HTMLElement} */ (field).hidden = none;
+            var social = /** @type {HTMLElement|null} */ (dialog.querySelector('[data-elevation-social]'));
+            if (social) {
+                social.hidden = !socialLink(method);
+                social.onclick = function () {
+                    startSocial(socialLink(method));
+                };
+            }
 
             /** @param {boolean} value */
             function done(value) {
@@ -317,6 +357,16 @@
             }
             actions.appendChild(cancel);
             if (method !== 'none') actions.appendChild(submit);
+            if (socialLink(method)) {
+                var social = doc.createElement('button');
+                social.type = 'button';
+                social.className = 'flute-confirm__btn flute-confirm__btn--primary';
+                social.onclick = function () {
+                    startSocial(socialLink(method));
+                };
+                social.textContent = i18n('social-label');
+                actions.appendChild(social);
+            }
             panel.appendChild(actions);
             root.appendChild(backdrop);
             root.appendChild(panel);
@@ -327,6 +377,7 @@
 
             /** @param {boolean} value */
             function done(value) {
+                dropped = null;
                 if (root.open) root.close();
                 root.remove();
                 doc.dispatchEvent(new CustomEvent('flute:elevation', { detail: { open: false } }));
@@ -349,6 +400,12 @@
                 done(false);
             });
             panel.addEventListener('submit', submitter(method, input, submit, error, done));
+            // A body morph (navigation, live reload) removes the dialog without a close event.
+            dropped = function () {
+                if (root.isConnected) return false;
+                done(false);
+                return true;
+            };
 
             setTimeout(function () {
                 (method === 'none' ? cancel : input).focus();
@@ -358,17 +415,22 @@
 
     /** @param {string} method @param {string} reason */
     function elevate(method, reason) {
+        if (pending && dropped && dropped()) {
+            pending = null;
+        }
         if (!pending) {
             var el = host();
             var id = el && el.getAttribute('data-dialog');
             var dialog = id ? doc.getElementById(id) : null;
-            pending = (
+            /** @type {Promise<boolean>} */
+            var current = (
                 dialog instanceof HTMLDialogElement && typeof global.openModal === 'function'
                     ? promptInDialog(dialog, method, reason)
                     : prompt(method, reason)
             ).finally(function () {
-                pending = null;
+                if (pending === current) pending = null;
             });
+            pending = current;
         }
         return pending;
     }

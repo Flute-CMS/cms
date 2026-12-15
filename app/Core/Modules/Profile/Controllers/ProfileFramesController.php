@@ -41,15 +41,45 @@ class ProfileFramesController extends BaseController
     ];
 
     /** Lazy-loaded body of the full-size profile editor (appearance: avatar, frame, theme, banner, effect). */
-    #[Get('editor', middleware: 'htmx')]
-    public function editor(FluteRequest $request): View
+    #[Get('editor')]
+    #[Get('cosmetics')]
+    public function editor(FluteRequest $request): View|Response
     {
-        abort_unless($request->isOnlyHtmx(), 404);
-
         $user = user()->getCurrentUser();
         abort_unless($user instanceof User, 403);
 
+        // Opened as an address, the editor is the profile with its modal open.
+        if (!$request->isOnlyHtmx()) {
+            return redirect((string) url(route('profile.show', ['id' => $user->getUrl()]))->addParams([
+                ...$request->query->all(),
+                'openEditor' => '1',
+            ]));
+        }
+
         return view('flute::partials.profile-editor.index', ['user' => $user]);
+    }
+
+    /** The catalogue address opens the editor on the picker of the first enabled kind, owned items and the shop side by side. */
+    #[Get('cosmetics/catalog')]
+    public function catalog(FluteRequest $request): View|Response
+    {
+        $user = user()->getCurrentUser();
+        if (!$request->query->has('pick') && $user instanceof User && CosmeticsService::userCanEquip($user)) {
+            $pickers = [
+                'frames' => CosmeticKind::Frame,
+                'name-styles' => CosmeticKind::NickStyle,
+                'effects' => CosmeticKind::Effect,
+                'profile-frames' => CosmeticKind::ProfileFrame,
+            ];
+            foreach ($pickers as $pick => $kind) {
+                if ($kind->enabled()) {
+                    $request->query->set('pick', $pick);
+                    break;
+                }
+            }
+        }
+
+        return $this->editor($request);
     }
 
     #[Post('cosmetics', middleware: 'csrf')]
@@ -134,27 +164,6 @@ class ProfileFramesController extends BaseController
             'status' => $result['status'],
             'price' => $result['price'],
             'balance' => (float) $user->balance,
-        ]);
-    }
-
-    /** Picker payload for one kind: {@see CosmeticShopService::catalog()} plus the balance. */
-    #[Get('cosmetics/catalog')]
-    public function catalog(FluteRequest $request): JsonResponse
-    {
-        $user = user()->getCurrentUser();
-        $kind = CosmeticKind::tryFrom((string) $request->input('kind'));
-
-        if (!$user instanceof User || $kind === null || !$kind->enabled()) {
-            return new JsonResponse(['success' => false], 404);
-        }
-
-        return new JsonResponse([
-            'success' => true,
-            'kind' => $kind->value,
-            'balance' => (float) $user->balance,
-            'currency' => (string) config('lk.currency_view'),
-            'canEquip' => CosmeticsService::userCanEquip($user),
-            'items' => CosmeticShopService::catalog($user, $kind),
         ]);
     }
 

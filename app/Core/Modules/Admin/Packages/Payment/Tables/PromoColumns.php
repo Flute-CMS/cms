@@ -30,7 +30,7 @@ final class PromoColumns
             Column::make('expiresAt', 'admin-payment.table.expires_at')
                 ->sortable()
                 ->align('right')
-                ->view('admin::ui.cells.muted-date'),
+                ->view('admin::ui.cells.muted-date', ['emptyLabel' => 'admin-payment.status.no_expiry']),
         ];
     }
 }

@@ -15,6 +15,7 @@
       [data-slot="search-field-clear-button"] {
         pointer-events: none;
         opacity: 0%;
+        visibility: hidden;
       }
     }
   }
@@ -142,6 +143,10 @@
     }
     @media (hover: hover) {
       &:hover { color: var(--field-foreground, var(--foreground)); }
+    }
+    @media (pointer: coarse) {
+      position: relative;
+      &::after { content: ""; position: absolute; inset: calc(var(--spacing) * -2.5); }
     }
   }
   /* The icon fills its slot: as inline 1em text it sat off the field's centre line. */

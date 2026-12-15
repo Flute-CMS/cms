@@ -9,6 +9,7 @@ use Flute\Admin\Packages\Payment\Handlers\DeletePromoCodeAction;
 use Flute\Admin\Packages\Payment\Handlers\OpenCreatePromoCodeAction;
 use Flute\Admin\Packages\Payment\Handlers\OpenEditPromoCodeAction;
 use Flute\Admin\Packages\Payment\Queries\PromoCodeListQuery;
+use Flute\Admin\Packages\Payment\Surfaces\PromoCreateSurface;
 use Flute\Admin\Packages\Payment\Surfaces\PromoEditSurface;
 use Flute\Admin\Packages\Payment\Tables\PromoColumns;
 use Flute\Admin\Packages\Payment\Tables\PromoFilters;
@@ -48,13 +49,15 @@ final class PromoListPage extends Page
                     'title' => 'admin-payment.title.promo_codes',
                     'description' => 'admin-payment.title.promo_codes_description',
                     'icon' => 'sl.linear.ticket-sale',
+                    'docs' => 'start/payments#promo-codes',
                 ])
                 ->children([
                     Component::make('button', 'promo-create')->props([
                         'label' => 'admin-payment.buttons.add_promo',
                         'icon' => 'sl.linear.add-circle',
                         'variant' => 'primary',
-                        'action' => 'openCreatePromoCode',
+                        'surface' => PromoCreateSurface::ID,
+                        'surfaceParams' => ['width' => 'md'],
                     ]),
                 ]),
             Table::make('promo-table')
@@ -73,7 +76,10 @@ final class PromoListPage extends Page
                     RowAction::make('deletePromoCode', __('admin-payment.buttons.delete'))
                         ->icon('sl.linear.trash-bin-trash')
                         ->color('danger')
-                        ->confirmText(__('admin-payment.confirms.delete_promo')),
+                        ->confirmText(__('admin-payment.confirms.delete_promo'))
+                        ->confirmUsing(static fn(array $row): string => __('admin-payment.confirms.delete_promo_named', [
+                            ':code' => (string) $row['code'],
+                        ])),
                 ])
                 ->bulkActions([
                     BulkAction::make('bulkDeletePromoCodes', __('admin.bulk.delete_selected'))

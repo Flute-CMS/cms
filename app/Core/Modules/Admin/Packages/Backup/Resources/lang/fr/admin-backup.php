@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Sélectionner un thème',
     ],
     'confirmations' => [
+        'delete_named' => 'Supprimer la sauvegarde « :name » du :date ?',
+        'restore_named' => 'Restaurer les fichiers de la sauvegarde « :name » effectuée le :date ? Les fichiers actuels seront écrasés.',
         'backup_all_modules' => 'Voulez-vous vraiment sauvegarder tous les modules ?',
         'backup_all_themes' => 'Voulez-vous vraiment sauvegarder tous les thèmes ?',
         'backup_cms' => 'Voulez-vous vraiment sauvegarder le cœur du CMS ?',

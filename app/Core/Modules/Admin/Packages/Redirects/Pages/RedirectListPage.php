@@ -65,13 +65,17 @@ final class RedirectListPage extends Page
                 RowAction::make('deleteRedirect', __('admin-redirects.buttons.delete'))
                     ->icon('sl.linear.trash-bin-trash')
                     ->color('danger')
-                    ->confirmText(__('admin-redirects.confirms.delete')),
+                    ->confirmText(__('admin-redirects.confirms.delete'))
+                    ->confirmUsing(static fn(array $row): string => __('admin-redirects.confirms.delete_one', [
+                        ':from' => (string) $row['fromUrl'],
+                        ':to' => (string) $row['toUrl'],
+                    ])),
             ])
             ->bulkActions([
                 BulkAction::make('bulkDeleteRedirects', __('admin.bulk.delete_selected'))
                     ->icon('sl.linear.trash-bin-trash')
                     ->color('danger')
-                    ->confirmText(__('def.are_you_sure')),
+                    ->confirmText(__('admin.confirms.delete_selected')),
             ])
             ->rowSurface(RedirectFormSurface::ID)
             ->prop('rowSurfaceType', 'modal');
@@ -80,14 +84,14 @@ final class RedirectListPage extends Page
             ->props([
                 'title' => 'admin-redirects.title',
                 'description' => 'admin-redirects.description',
-                'icon' => 'sl.linear.arrow-right-down',
+                'docs' => 'site/redirects',
             ])
             ->children([
                 Component::make('button', 'redirects-add')->props([
                     'label' => 'admin-redirects.buttons.add',
                     'icon' => 'sl.linear.add-circle',
                     'variant' => 'primary',
-                    'action' => 'createRedirect',
+                    'surface' => RedirectFormSurface::ID,
                 ]),
             ]);
 

@@ -180,6 +180,13 @@ return [
         'previous' => 'Periodo anterior',
         'compare' => 'Comparar con el periodo anterior',
         'export' => 'Descargar CSV',
+        'csv' => [
+            'group' => 'Sección',
+            'chart' => 'Gráfico',
+            'series' => 'Serie',
+            'bucket' => 'Período',
+            'value' => 'Valor',
+        ],
         'empty_title' => 'Aún no hay gráficos',
         'empty_text' => 'Aquí aparecerán los gráficos de las secciones a las que tengas acceso.',
     ],

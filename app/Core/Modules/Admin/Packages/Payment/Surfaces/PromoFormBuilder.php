@@ -40,17 +40,19 @@ final class PromoFormBuilder
             'amount' => __($f . 'type.amount'),
         ]);
 
-        // One input per kind: each carries its own unit, and `when` only hides.
+        // One input per kind: each carries its own unit, and `when` only hides; flat, as it is the value itself, not a follow-up.
         $percent = Input::make('value_percent', __($f . 'value.label'))
             ->type('number')
             ->suffix('%')
             ->placeholder(__($f . 'value.placeholder'))
-            ->help(__($f . 'value.help_percent'));
+            ->help(__($f . 'value.help_percent'))
+            ->required();
         $amount = Input::make('value_amount', __($f . 'value.label'))
             ->type('number')
             ->suffix($unit)
             ->placeholder(__($f . 'value.placeholder'))
-            ->help(__($f . 'value.help_amount', [':unit' => $unit]));
+            ->help(__($f . 'value.help_amount', [':unit' => $unit]))
+            ->required();
 
         $maxUsages = Input::make('max_usages', __($f . 'max_usages.label'))
             ->type('number')
@@ -98,10 +100,10 @@ final class PromoFormBuilder
             $codeField,
             $type,
             Component::make('when', self::FORM_ID . '-percent')
-                ->props(['field' => 'type', 'value' => 'percentage'])
+                ->props(['field' => 'type', 'value' => 'percentage', 'indent' => false])
                 ->children([$percent]),
             Component::make('when', self::FORM_ID . '-amount')
-                ->props(['field' => 'type', 'value' => 'amount'])
+                ->props(['field' => 'type', 'value' => 'amount', 'indent' => false])
                 ->children([$amount]),
             Component::make('disclosure', self::FORM_ID . '-more')
                 ->props([

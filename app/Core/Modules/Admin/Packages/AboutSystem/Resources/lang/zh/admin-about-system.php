@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => '开启',
+        'state_off' => '关闭',
+        'state_missing' => '未安装',
         'ioncube_loaded' => '已加载',
         'ioncube_not_loaded' => '未加载',
         'home' => '关于',
@@ -171,6 +174,11 @@ return [
             'img-cache' => '图片缓存',
             'logs' => '日志',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => '复制诊断信息',
+        'copied' => '诊断信息已复制',
+        'hint' => '粘贴到社区的错误报告表单中',
     ],
     'report' => [
         'title' => '系统报告',

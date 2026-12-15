@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'O‘z to‘plamingiz .zip havolasidan',
+        'rights' => 'Sayt egasi har qanday paketdagi tasvirlar huquqi uchun javob beradi.',
         'submit' => 'Yuklab olish va o‘rnatish',
         'fields' => [
             'type' => 'Ichida nima bor',

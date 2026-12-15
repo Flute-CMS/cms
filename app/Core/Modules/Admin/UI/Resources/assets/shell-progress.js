@@ -190,6 +190,17 @@
         sessionStorage.removeItem('htmx-history-cache');
     } catch (e) {}
 
+    // A full navigation out of the admin (Studio, the site) lands on a page without @view-transition: Chrome then
+    // rejects the outgoing transition's promises, which surface as an uncaught error. The rejections are expected.
+    window.addEventListener('pageswap', function (e) {
+        var vt = /** @type {{ viewTransition?: ViewTransition | null }} */ (/** @type {unknown} */ (e)).viewTransition;
+        if (!vt) return;
+        var quiet = function () {};
+        vt.ready.catch(quiet);
+        vt.finished.catch(quiet);
+        vt.updateCallbackDone.catch(quiet);
+    });
+
     // For work started outside htmx (raw fetches in admin-tables-*.js, surfaces).
     // Delayed by default like htmx navigation; pass true to paint at once.
     window.FluteShellProgress = {

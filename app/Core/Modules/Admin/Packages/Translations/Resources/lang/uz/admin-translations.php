@@ -60,6 +60,8 @@ return [
         'overridden' => 'tahrirlandi',
     ],
     'ai' => [
+        'offer_why' => 'Tarjimani Flute AI bajaradi.',
+        'offer_link' => 'Flute AI ni sozlash',
         'button' => 'AI bilan tarjima qilish',
         'working' => 'Tarjima qilinmoqda… :done/:total',
         'one' => 'Tarjima qilish',

@@ -25,6 +25,8 @@ final class QuickAction
      * @param ?string $confirmText what the action leads to, under the question `$confirm` asks
      * @param bool $secondary a row of buttons keeps it out of sight, under its «…»; a menu lists it as any other
      * @param string $place one of the `PLACE_*`: an action whose result only the admin can show (an admin surface) stays there
+     * @param string $group the section of the admin card's action menu, one of `PlayerTab::GROUP_*`; any other value lands in "Other"
+     * @param ?array{id: string, ...} $adminSurface the admin card opens this admin surface (id plus its query params) without running handle() first
      */
     public function __construct(
         public readonly string $id,
@@ -42,6 +44,8 @@ final class QuickAction
         public readonly ?string $confirmText = null,
         public readonly bool $secondary = false,
         public readonly string $place = self::PLACE_ANY,
+        public readonly string $group = '',
+        public readonly ?array $adminSurface = null,
     ) {
     }
 

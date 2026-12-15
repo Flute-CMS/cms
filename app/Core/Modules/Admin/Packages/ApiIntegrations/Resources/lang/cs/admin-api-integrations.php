@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Nahradit tajný klíč této aplikace? Starý okamžitě přestane fungovat.',
             'delete' => 'Smazat tuto aplikaci? Hráči se přes ni už nebudou moci přihlásit.',
         ],
+        'reveal' => [
+            'title' => 'Zkopírujte si teď tajný klíč aplikace',
+            'text' => 'Tajný klíč pro „:name“ (ID :client_id) se zobrazí jen jednou. Pokud ho ztratíte, budete muset vydat nový.',
+        ],
         'stats' => [
             'total' => 'Aplikace',
             'confidential' => 'Serverové aplikace',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Přidejte adresu a vyberte, které události se na ni mají hlásit.',
         'buttons' => [
             'add' => 'Přidat webhook',
+            'test' => 'Odeslat test',
             'pause' => 'Pozastavit',
             'resume' => 'Obnovit',
+            'rotate' => 'Vyměnit podpisový klíč',
         ],
         'alerts' => [
             'stopped' => 'Webhook se zastavil kvůli chybám',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Smazat tento webhook? Okamžitě přestane přijímat události.',
+            'rotate' => 'Vyměnit podpisový klíč? Starý přestane okamžitě fungovat, takže aktualizujte svou službu.',
+        ],
+        'reveal' => [
+            'title' => 'Zkopírujte si teď podpisový klíč',
+            'text' => 'Klíč pro :url se zobrazí jen jednou. Vaše služba ho používá k ověření, že požadavek přišel z tohoto webu.',
         ],
         'stats' => [
             'total' => 'Adresy',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Aktivní',
             'paused' => 'Pozastaveno',
+            'failing' => 'Selhává',
+            'failing_hint' => 'Neúspěšných doručení v řadě: :count. Úspěšné doručení počítadlo vynuluje.',
+        ],
+        'groups' => [
+            'everything' => 'Celý feed',
+            'players' => 'Hráči',
+            'payments' => 'Platby a nákupy',
+            'moderation' => 'Moderace a komentáře',
+        ],
+        'failures_count' => ':count selhání|:count selhání|:count selhání',
+        'http' => [
+            'no_response' => 'bez odpovědi',
+            '2xx' => 'přijato',
+            '3xx' => 'přesměrování, webhooky ho nesledují',
+            '4xx' => 'adresa požadavek odmítla',
+            '5xx' => 'chyba na přijímající straně',
+            401 => 'vyžadováno ověření',
+            403 => 'přístup odepřen',
+            404 => 'adresa nenalezena, zkontrolujte URL',
+            405 => 'adresa tyto požadavky odmítá, zkontrolujte URL',
+            410 => 'adresa odebrána',
+            413 => 'zpráva je příliš velká',
+            429 => 'příliš mnoho požadavků',
+        ],
+        'http_short' => [
+            'ok' => 'Přijato',
+            'redirect' => 'Přesměrování',
+            'rejected' => 'Odmítnuto',
+            'server_error' => 'Chyba serveru',
+            'no_response' => 'Bez odpovědi',
         ],
         'events' => [
             'all' => 'Každá událost, včetně budoucích',
+            'webhook_test' => 'Test webhooku',
             'user_registered' => 'Zaregistroval se nový hráč',
             'user_updated' => 'Hráč změnil svůj profil',
             'payment_completed' => 'Platba proběhla',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Adresa',
                 'help_json' => 'Adresa https:// vaší služby. Web tam posílá podrobnosti události jako JSON. Po uložení dostanete jednou tajný klíč: vaše služba ho používá k ověření, že zpráva skutečně přišla z tohoto webu.',
+                'help_json_edit' => 'Události sem přicházejí jako JSON. Podpisový klíč byl zobrazen při vytvoření webhooku; nový vydáte z nabídky řádku pomocí „Vyměnit podpisový klíč“.',
                 'help_discord' => 'Zkopírujte ji v Discordu: nastavení kanálu → Integrace → Webhooky. Web bude do tohoto kanálu posílat hotovou zprávu.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Aktivní',
                 'help' => 'Vypněte, chcete-li na chvíli přestat hlásit, aniž byste webhook smazali.',
             ],
+            'state' => [
+                'label' => 'Stav',
+            ],
             'failures' => [
                 'label' => 'Selhání',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'Adresa musí být dostupná z internetu. Místní a neexistující adresy nebudou fungovat.',
+            'url_https' => 'Zadejte celou adresu, která začíná na https://',
             'discord_url' => 'Adresa webhooku Discord vypadá takto: https://discord.com/api/webhooks/… Zkopírujte ji v nastavení kanálu: Integrace → Webhooky.',
             'created_unsigned' => 'Webhook přidán.',
             'events_required' => 'Vyberte alespoň jednu událost.',
             'created' => 'Webhook přidán. Zkopírujte si nyní tajný klíč, zobrazí se jen jednou.',
             'updated' => 'Webhook aktualizován.',
+            'secret_rotated' => 'Podpisový klíč byl vyměněn. Zkopírujte si ho teď, zobrazí se jen jednou.',
             'deleted' => 'Webhook smazán.',
             'not_found' => 'Webhook nenalezen.',
             'resumed' => 'Webhook obnoven.',
             'paused' => 'Webhook pozastaven.',
+            'test_ok' => 'Testovací událost dorazila, adresa odpověděla :status.',
+            'test_failed' => 'Testovací událost nedorazila: :reason',
         ],
     ],
 ];

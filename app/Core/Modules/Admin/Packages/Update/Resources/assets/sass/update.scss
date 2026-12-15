@@ -686,7 +686,8 @@
 	border-radius: var(--fui-radius-sm);
 	background: var(--ui-color-fill);
 
-	&__btn {
+	// Doubled class: `.flute-shell button` resets buttons at (0,1,1).
+	& &__btn {
 		min-width: 72px;
 		padding: var(--ui-space-1) var(--ui-space-3);
 		border: 0;
@@ -708,6 +709,7 @@
 			box-shadow: var(--ui-shadow-btn);
 			color: var(--fui-text);
 			cursor: default;
+			opacity: 1;
 		}
 
 		&:focus-visible {

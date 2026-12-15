@@ -16,7 +16,7 @@ final class TelegramChecks
 
     private const T = 'admin-telegram.setup.';
 
-    /** @return array{bot: ?string, profile: ?string, updates: string, webhook_error: ?string} */
+    /** @return array{bot: ?string, profile: ?string, updates: string, webhook_error: ?string, webhook_lag: ?string} */
     public static function run(): array
     {
         $site = (string) config('app.name', '');
@@ -35,6 +35,7 @@ final class TelegramChecks
                 'profile' => null,
                 'updates' => (string) config('app.telegram_updates', ''),
                 'webhook_error' => null,
+                'webhook_lag' => null,
             ];
         }
 
@@ -86,8 +87,16 @@ final class TelegramChecks
             ],
         ];
 
-        if ($result['updates'] === 'webhook') {
-            $rows[] = ['label' => __(self::T . 'webhook'), 'status' => 'ok'];
+        // The poll switches an upgraded site off its webhook by itself; the check stored before that is out of date.
+        if ($result['updates'] === 'webhook' && TelegramState::updates() === 'webhook') {
+            $lag = $result['webhook_lag'] ?? null;
+            $rows[] = is_string($lag)
+                ? [
+                    'label' => __(self::T . 'webhook'),
+                    'status' => 'warn',
+                    'detail' => __(self::T . 'webhook_lag', [':url' => $url, ':message' => $lag]),
+                ]
+                : ['label' => __(self::T . 'webhook'), 'status' => 'ok'];
 
             return $rows;
         }
@@ -97,11 +106,24 @@ final class TelegramChecks
             'status' => 'ok',
             'detail' => $result['webhook_error'] !== null
                 ? __(self::T . 'webhook_failed', [':url' => $url, ':message' => $result['webhook_error']])
-                : __(self::T . 'polling_why', [':url' => $url]),
+                : __(self::T . ( config('app.telegram_proxy', '') !== '' ? 'polling_proxy' : 'polling_why' ), [
+                    ':url' => $url,
+                ]),
         ];
-        $rows[] = TelegramState::cronStale()
-            ? ['label' => __(self::T . 'cron_stale'), 'status' => 'fail', 'detail' => __(self::T . 'cron_how')]
-            : ['label' => __(self::T . 'cron_ok'), 'status' => 'ok'];
+        $failure = TelegramState::pollFailure();
+        $rows[] = match (true) {
+            TelegramState::cronStale() => [
+                'label' => __(self::T . 'cron_stale'),
+                'status' => 'fail',
+                'detail' => __(self::T . 'cron_how'),
+            ],
+            $failure !== null => [
+                'label' => __(self::T . 'poll_failed', [':time' => $failure['at']]),
+                'status' => 'fail',
+                'detail' => $failure['error'],
+            ],
+            default => ['label' => __(self::T . 'cron_ok'), 'status' => 'ok'],
+        };
 
         return $rows;
     }

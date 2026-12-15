@@ -114,8 +114,8 @@ final class MainSettingsInputNormalizationTest extends FluteTestCase
         foreach ([587, 587.0, '587', '0587', '587.0', ' 587 '] as $accepted) {
             self::assertSame([['port' => 587], []], $save(['port' => $accepted]), var_export($accepted, true));
         }
-        self::assertSame([['port' => 1], []], $save(['port' => -1]));
-        self::assertSame([['port' => 65535], []], $save(['port' => 1e9]));
+        self::assertSame(['port'], array_keys($save(['port' => -1])[1]));
+        self::assertSame(['port'], array_keys($save(['port' => 1e9])[1]));
         self::assertSame([['ratio' => 2.5], []], $save(['ratio' => 2.5]));
         self::assertSame([['ratio' => 3], []], $save(['ratio' => '3']));
 

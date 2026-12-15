@@ -54,6 +54,9 @@ final class StudioInjector
 
     private const SKIPPED_PREFIXES = ['/admin', '/api', '/live', '/install', '/wire'];
 
+    /** Work tools with their own action bar: the launcher would sit over it, and nothing there is Studio content. */
+    private const NO_LAUNCHER = ['/staff'];
+
     public static function onResponse(ResponseEvent $event): void
     {
         try {
@@ -307,7 +310,7 @@ final class StudioInjector
             $content = self::insert($content, '</body>', $texts . StudioChrome::canvas(), true);
         } elseif ($mode === self::PREVIEW) {
             $content = self::insert($content, '</body>', StudioChrome::preview(), true);
-        } elseif ($editor) {
+        } elseif ($editor && !in_array(self::path(), self::NO_LAUNCHER, true)) {
             $content = self::insert($content, '</body>', StudioChrome::launcher(), true);
         } elseif (self::param() === '1' && !user()->isLoggedIn()) {
             $content = self::insert($content, '</body>', StudioShellGate::loginPrompt(), true);

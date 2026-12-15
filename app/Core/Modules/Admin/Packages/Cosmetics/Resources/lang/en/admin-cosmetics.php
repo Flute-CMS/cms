@@ -3,7 +3,7 @@
 return [
     'title' => [
         'list' => 'Cosmetic packs',
-        'description' => 'Sets of frames and effects from your own repository or archive; you set the price. The site owner answers for the rights to the images. Press “Update pack” when the source gets new items.',
+        'description' => 'Frames and effects from your own repository or archive; you set the price.',
     ],
     'types' => [
         'profile-frames' => 'Profile frames',
@@ -27,13 +27,14 @@ return [
     ],
     'url' => [
         'title' => 'Your own pack from a .zip link',
+        'rights' => 'The site owner answers for the rights to the images in any pack.',
         'submit' => 'Download & install',
         'fields' => [
             'type' => 'What is inside',
             'name' => 'Pack name',
             'name_placeholder' => 'My frames',
             'url' => 'Link to the archive',
-            'url_help' => 'A public link to a .zip archive of images.',
+            'url_help' => 'A public link to a .zip of PNG, GIF, WebP or SVG images. Each image becomes an item named after its file.',
         ],
     ],
     'price' => [

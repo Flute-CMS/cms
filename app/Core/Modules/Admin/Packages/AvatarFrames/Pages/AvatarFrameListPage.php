@@ -63,6 +63,8 @@ class AvatarFrameListPage extends Page
         $query = new AvatarFrameListQuery($kind);
         $data = $query->paginate($state);
         $missing = $query->missingFiles();
+        // Nothing yet: the empty state carries the create button, the header would only repeat it.
+        $isEmpty = $data['total'] === 0 && !$state->hasSearch() && array_filter($state->filters()) === [];
 
         $table = Table::make('avatar-frames-table')
             ->columns(AvatarFrameColumns::columns($kind))
@@ -78,15 +80,15 @@ class AvatarFrameListPage extends Page
                     ? 'admin-avatar-frames.empty_hint_nick'
                     : 'admin-avatar-frames.empty_hint',
             )
+            ->prop('emptyAction', [
+                'label' => 'admin-avatar-frames.kinds.' . $kind->value . '.create',
+                'action' => 'openCreateAvatarFrame',
+            ])
             ->prop(
-                'emptyAction',
+                'emptyLink',
                 $kind === CosmeticKind::NickStyle
-                    ? ['label' => 'admin-avatar-frames.kinds.nick_style.create', 'action' => 'openCreateAvatarFrame']
-                    : [
-                        'label' => 'admin-avatar-frames.missing.action',
-                        'icon' => 'sl.linear.box',
-                        'href' => (string) url('/admin/cosmetic-packs'),
-                    ],
+                    ? null
+                    : ['label' => 'admin-avatar-frames.empty_packs', 'href' => (string) url('/admin/cosmetic-packs')],
             )
             ->rowActions([
                 RowAction::make('openEditAvatarFrame', __('admin-avatar-frames.kinds.' . $kind->value . '.edit'))
@@ -121,18 +123,21 @@ class AvatarFrameListPage extends Page
         $head = [
             Component::make('page-header', 'avatar-frames-header')
                 ->props([
-                    'title' => 'admin-avatar-frames.hub.title',
+                    'title' => 'admin-avatar-frames.kinds.' . $kind->value . '.title',
                     'description' => 'admin-avatar-frames.kinds.' . $kind->value . '.description',
                     'icon' => 'sl.linear.crop',
+                    'docs' => 'appearance/cosmetics',
                 ])
-                ->children([
-                    Component::make('button', 'avatar-frames-create')->props([
-                        'label' => 'admin-avatar-frames.kinds.' . $kind->value . '.create',
-                        'icon' => 'sl.linear.add-circle',
-                        'variant' => 'primary',
-                        'action' => 'openCreateAvatarFrame',
-                    ]),
-                ]),
+                ->children(
+                    $isEmpty
+                        ? []
+                        : [Component::make('button', 'avatar-frames-create')->props([
+                            'label' => 'admin-avatar-frames.kinds.' . $kind->value . '.create',
+                            'icon' => 'sl.linear.add-circle',
+                            'variant' => 'primary',
+                            'action' => 'openCreateAvatarFrame',
+                        ])],
+                ),
             CosmeticAdmin::tabs(),
         ];
 

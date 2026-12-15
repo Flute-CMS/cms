@@ -80,11 +80,19 @@ final class DataDisplayRenderTest extends FluteTestCase
             <x-relative-time mode="remaining" :at="1000000000" :now="1000000000 - 2 * 86400 - 4 * 3600" id="left" />
             <x-relative-time mode="remaining" :at="1000000000" :now="1000000001" id="gone" />
             <x-relative-time mode="elapsed" :at="1000000000" :now="1000000000 + 2 * 3600 + 5 * 60" id="since" />
+            <x-relative-time :at="1000000000" :now="1000000000 + 5" id="fresh" />
+            <x-relative-time :at="1000000000 - 13 * 86400 - 3 * 3600" :now="1000000000" id="midnights" />
             <x-relative-time :at="null" id="none" />
             BLADE);
 
         self::assertMatchesRegularExpression('/id="past"[^>]*data-relative-time="relative"\s*>3 hours ago</', $html);
         self::assertMatchesRegularExpression('/id="future"[^>]*>2 days from now</', $html);
+        self::assertMatchesRegularExpression('/id="fresh"[^>]*>just now</', $html);
+        self::assertMatchesRegularExpression(
+            '/id="midnights"[^>]*>14 days ago</',
+            $html,
+            'days count calendar midnights',
+        );
         self::assertMatchesRegularExpression(
             '/id="left"[^>]*data-left="def\.duration\.left"[^>]*>def\.duration\.left( def\.duration\.short\.d 2 def\.duration\.short\.h 4)?</',
             $html,
@@ -95,7 +103,7 @@ final class DataDisplayRenderTest extends FluteTestCase
             $html,
         );
         self::assertStringNotContainsString('id="none"', $html, 'no moment, no element');
-        self::assertSame(5, preg_match_all('/datetime="2001-09-0\dT[^"]+" title="[^"]+"/', $html));
+        self::assertSame(6, preg_match_all('/datetime="2001-09-0\dT[^"]+"\s+title="[^"]+"/', $html));
     }
 
     public function test_copy_value_is_a_button_that_carries_the_value(): void

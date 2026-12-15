@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Inget här ännu.',
     'empty_hint' => 'Lägg till ett eget objekt eller installera ett färdigt paket.',
+    'empty_packs' => 'Installera ett paket',
     'empty_hint_nick' => 'Lägg till den första smeknamnsstilen.',
     'unpaid' => [
         'title' => 'Betalda objekt kan inte köpas',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Namn',
+            'placeholder' => 'Till exempel Gul-ram',
         ],
         'image' => [
             'label' => 'Bild',

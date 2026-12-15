@@ -160,8 +160,9 @@ class FluteValidator
      * @param string $attribute    The attribute name
      * @param string $rule         The validation rule that failed
      * @param array  $replacements Replacement values for the message
+     * @param ?string $field       The field the error is shown on, when it is not the checked attribute
      */
-    public function addError(string $attribute, string $rule, array $replacements = []): void
+    public function addError(string $attribute, string $rule, array $replacements = [], ?string $field = null): void
     {
         $attributeKey = $this->prefix . $attribute;
         $customMessage = $this->getCustomMessage($attributeKey, $rule);
@@ -188,7 +189,7 @@ class FluteValidator
             }
         }
 
-        $this->errors->add($attributeKey, $message);
+        $this->errors->add($field === null ? $attributeKey : $this->prefix . $field, $message);
     }
 
     /**

@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Log files',
-    'description' => 'What the server itself wrote: raw files from storage/logs, their size and clearing',
+    'description' => 'What the server itself wrote: raw log files, their size and clearing',
     'back_to_errors' => 'Back to errors',
 
     'stats' => [
@@ -25,6 +25,8 @@ return [
         'no_logs' => 'No logs found',
         'no_logs_description' => 'No log entries found for the selected filters',
         'main' => 'Main',
+        'recent' => 'Active',
+        'recent_hint' => 'Written to within the last hour',
         'entries' => 'entries',
         'entries_loaded' => 'entries loaded',
         'context_data' => 'Context Data',

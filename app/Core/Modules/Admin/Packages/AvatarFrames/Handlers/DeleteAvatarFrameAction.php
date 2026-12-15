@@ -29,6 +29,7 @@ final class DeleteAvatarFrameAction
 
         return ActionResult::make()
             ->toast(__('admin-avatar-frames.messages.deleted'), 'success')
+            ->reload('avatar-frames-header')
             ->reload('avatar-frames-table');
     }
 }

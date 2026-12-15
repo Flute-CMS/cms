@@ -54,8 +54,9 @@
             @if($pane['placeholder']) placeholder="{{ $pane['placeholder'] }}" @endif
             {{-- AI button: translatable text has it; other one-liners opt in with ->ai(). --}}
             @if($component->getProp('ai') === false) data-ai="false" @elseif($component->getProp('ai') === true || $component->getProp('translatable') === true) data-ai @endif
+            @if($component->getProp('pattern')) pattern="{{ $component->getProp('pattern') }}" data-msg-pattern="{{ __((string) $component->getProp('patternMessage')) }}" @endif
             @if($component->getProp('list')) list="{{ $component->getProp('list') }}" autocomplete="off" @endif
-            @if($required && !$pane['hidden']) required @endif
+            @if($required && !$pane['hidden']) required @if($component->getProp('requiredMessage')) data-msg-required="{{ __((string) $component->getProp('requiredMessage')) }}" @endif @endif
             value="{{ $pane['value'] }}"
         >
         @if($suffix !== '')<span class="flute-field__suffix" data-field-suffix aria-hidden="true">{{ $suffix }}</span></div>@endif

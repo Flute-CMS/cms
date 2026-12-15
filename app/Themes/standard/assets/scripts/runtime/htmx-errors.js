@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    var ERROR_STATUSES = [400, 403, 404, 422, 500, 503];
+    var ERROR_STATUSES = [400, 403, 404, 422, 429, 500, 503];
 
     /** @param {string} raw */
     function renderDebugOverlay(raw) {

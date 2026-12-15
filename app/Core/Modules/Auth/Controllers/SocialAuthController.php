@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Modules\Auth\Controllers;
 
+use Cycle\Database\Exception\StatementException\ConstrainException;
+use Flute\Core\Authorization\ElevationService;
 use Flute\Core\Exceptions\ConsentRequiredException;
 use Flute\Core\Exceptions\NeedRegistrationException;
 use Flute\Core\Exceptions\SocialBindException;
@@ -17,6 +19,7 @@ use Flute\Core\Modules\Auth\Wire\LoginFlow;
 use Flute\Core\Router\Annotations\Get;
 use Flute\Core\Router\Annotations\Post;
 use Flute\Core\Router\Middlewares\BanCheckMiddleware;
+use Flute\Core\Services\AuditLogService;
 use Flute\Core\Services\TwoFactorService;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
@@ -36,6 +39,10 @@ class SocialAuthController extends BaseController
     public function redirectToProvider(FluteRequest $request, string $provider): Response
     {
         try {
+            if (user()->isLoggedIn() && $this->confirmsLogin($provider)) {
+                return $this->confirmLogin($provider);
+            }
+
             if (user()->isLoggedIn()) {
                 social()->bindSocialNetwork(user()->getCurrentUser(), ucfirst($provider));
 
@@ -113,6 +120,11 @@ class SocialAuthController extends BaseController
             logs()->warning($e->getMessage());
 
             return $this->socialError(SocialService::refusalMessage($e), $request);
+        } catch (ConstrainException $e) {
+            // The account could not be saved: the site's data is at fault, not the visitor.
+            logs()->error($e);
+
+            return $this->socialError(SocialService::refusalMessage($e), $request);
         } catch (Throwable $e) {
             logs()->error($e);
 
@@ -122,6 +134,61 @@ class SocialAuthController extends BaseController
 
             return $this->socialError(__('auth.errors.unknown'), $request);
         }
+    }
+
+    /** Whether this visit continues a login confirmation started at `/reauth/social/{provider}`. */
+    private function confirmsLogin(string $provider): bool
+    {
+        $pending = session()->get(ElevationService::SOCIAL_REAUTH_KEY);
+
+        return (
+            is_array($pending)
+            && strcasecmp((string) ( $pending['provider'] ?? '' ), $provider) === 0
+            && ( time() - (int) ( $pending['at'] ?? 0 ) ) < ElevationService::SOCIAL_REAUTH_TTL
+        );
+    }
+
+    /**
+     * The signed-in user proved the identity the account was made with: the confirmation window opens and the
+     * visit returns to where it was asked. Any other identity opens nothing.
+     */
+    private function confirmLogin(string $provider): Response
+    {
+        $pending = (array) session()->get(ElevationService::SOCIAL_REAUTH_KEY);
+        $user = user()->getCurrentUser();
+
+        try {
+            $link = social()->signedInLink(ucfirst($provider));
+        } catch (Throwable $e) {
+            session()->remove(ElevationService::SOCIAL_REAUTH_KEY);
+
+            throw $e;
+        }
+
+        session()->remove(ElevationService::SOCIAL_REAUTH_KEY);
+
+        if ($link === null || $link->user->id !== $user->id) {
+            return $this->socialError(__('auth.reauth.social_mismatch'));
+        }
+
+        $elevation = app(ElevationService::class);
+        $elevation->rememberSocialSignIn($user->id, !$link->linkedSignedIn());
+        $elevation->grantAfterSocialSignIn();
+
+        if ($elevation->isElevated()) {
+            app(AuditLogService::class)->record(
+                'auth.step_up',
+                'user',
+                $user->id,
+                [
+                    'until' => $elevation->elevatedUntil(),
+                    'via' => 'social:' . $link->socialNetwork->key,
+                ],
+                $user,
+            );
+        }
+
+        return $this->popupGoTo((string) url((string) ( $pending['next'] ?? '/' )));
     }
 
     /**

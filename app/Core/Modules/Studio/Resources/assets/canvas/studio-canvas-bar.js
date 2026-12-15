@@ -64,6 +64,8 @@
         var dots = icon('drag');
         grip.setAttribute('data-studio-grip', '');
         grip.setAttribute('data-tip', C.config.text['tip.drag'] || '');
+        grip.setAttribute('role', 'img');
+        grip.setAttribute('aria-label', C.config.text['tip.drag'] || '');
         if (dots) grip.appendChild(dots);
         C.tip.attach(grip);
         bar.appendChild(make('span', 'studio-ov__sep')).setAttribute('aria-hidden', 'true');

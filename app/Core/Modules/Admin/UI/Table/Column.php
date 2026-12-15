@@ -75,6 +75,12 @@ final class Column extends Component
         return $this->prop('extra', $extra);
     }
 
+    /** A translation key shown as a tooltip by the header: what the column's numbers mean. */
+    public function hint(string $hint): static
+    {
+        return $this->prop('hint', $hint);
+    }
+
     public function badge(bool $badge = true): static
     {
         return $this->prop('badge', $badge);

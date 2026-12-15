@@ -15,7 +15,7 @@
     <ol class="flute-connect__steps">
         <li>
             {{ __('admin-server.plugins.link.step_install') }}
-            <a href="{{ \Flute\Admin\UI\Onboarding\Docs::url('start/servers') }}" target="_blank" rel="noopener">{{ __('admin-server.plugins.link.step_install_docs') }}</a>
+            <a class="flute-connect__docs" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('start/servers') }}#link" target="_blank" rel="noopener">{{ __('admin-server.plugins.link.step_install_docs') }}<x-icon path="sl.linear.square-arrow-right-up" /></a>
             @include('admin-server::server-view.link-download', ['mod' => $mod])
         </li>
         <li>
@@ -50,10 +50,11 @@
             </div>
         </li>
         <li>
-            {{ __('admin-server.plugins.link.step_command') }}
+            {{ __($hasToken ? 'admin-server.plugins.link.step_command_issued' : 'admin-server.plugins.link.step_command') }}
             @include('admin-server::server-view.link-setup', [
                 'siteUrl' => $siteUrl,
-                'token' => '<' . __('admin-server.link.token_placeholder') . '>',
+                'token' => '<TOKEN>',
+                'preview' => true,
                 'mod' => $mod,
             ])
         </li>

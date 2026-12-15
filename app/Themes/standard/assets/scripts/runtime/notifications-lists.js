@@ -106,6 +106,14 @@
             this.watchSeen();
         }
 
+        /** Rows read while the panel was open stay until it closes; they must not greet the next open. @this {FluteNotificationHost} */
+        pruneRead() {
+            var inbox = /** @type {HTMLElement|null|undefined} */ (this.dropdown?.querySelector("[data-notification-list='unread']"));
+            if (!inbox?.dataset.loaded) return;
+            inbox.querySelectorAll('.notification-item.viewed').forEach((i) => i.remove());
+            if (!inbox.querySelector('.notification-item, .notifications__empty')) this.showEmpty(inbox);
+        }
+
         /** @param {HTMLElement} list @this {FluteNotificationHost} */
         showEmpty(list) {
             var tpl = /** @type {HTMLTemplateElement|null} */ (this.dropdown?.querySelector('template[data-notification-empty]'));

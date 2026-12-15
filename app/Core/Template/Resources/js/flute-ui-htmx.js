@@ -243,8 +243,19 @@
     };
     // The same flight across a full page load (cross-document view transition, enabled by
     // the theme's @view-transition): the key rides in sessionStorage to the next page.
+    // A page on either side without @view-transition (Studio, the admin) aborts the transition, and Chrome
+    // reports its rejected promises as uncaught errors. The abort is expected.
+    /** @param {ViewTransition | null | undefined} vt */
+    var quietTransition = function (vt) {
+        if (!vt) return;
+        var quiet = function () {};
+        vt.ready.catch(quiet);
+        vt.finished.catch(quiet);
+        vt.updateCallbackDone.catch(quiet);
+    };
     global.addEventListener('pageswap', function (e) {
-        var ev = /** @type {Event & {viewTransition?: object | null}} */ (e);
+        var ev = /** @type {Event & {viewTransition?: ViewTransition | null}} */ (e);
+        quietTransition(ev.viewTransition);
         if (!ev.viewTransition) return;
         shareFrom(lastPress);
         try {
@@ -252,7 +263,8 @@
         } catch (x) { /* storage closed: no flight */ }
     });
     global.addEventListener('pagereveal', function (e) {
-        var ev = /** @type {Event & {viewTransition?: {finished: Promise<void>} | null}} */ (e);
+        var ev = /** @type {Event & {viewTransition?: ViewTransition | null}} */ (e);
+        quietTransition(ev.viewTransition);
         var key = null;
         try {
             key = global.sessionStorage.getItem('flute-shared');

@@ -13,7 +13,7 @@ return [
         'custom' => 'Edited',
         'standard' => 'Standard',
         'empty' => 'No emails yet. Turn on the Email channel for a notification template.',
-        'mail_off' => 'Mail is not set up: emails are not sent until a mail service is connected in settings.',
+        'mail_off' => 'Mail is not set up: emails are not sent until a mail service is connected.',
     ],
     'system' => [
         'password_reset' => 'Password reset',

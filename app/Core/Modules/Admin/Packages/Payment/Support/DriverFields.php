@@ -145,8 +145,17 @@ final class DriverFields
                     'page' => __('admin-payment.driver.checkout_mode_page'),
                     GatewayCheckout::MODE_WIDGET => __('admin-payment.driver.checkout_mode_widget'),
                 ])
-                ->value($mode === GatewayCheckout::MODE_WIDGET ? $mode : 'page')
-                ->help(__('admin-payment.driver.checkout_mode_help'));
+                ->value($mode === GatewayCheckout::MODE_WIDGET ? $mode : 'page');
+            foreach (['page', GatewayCheckout::MODE_WIDGET] as $option) {
+                $fields[] = Component::make('when', self::PREFIX . 'checkout-hint-' . $option)
+                    ->props(['field' => self::PREFIX . GatewayCheckout::MODE, 'value' => $option])
+                    ->child(Component::make('raw', self::PREFIX . 'checkout-hint-' . $option . '-text')->props([
+                        'html' =>
+                            '<small class="flute-field__help">'
+                                . e(__('admin-payment.driver.checkout_mode_help_' . $option))
+                                . '</small>',
+                    ]));
+            }
         }
 
         return $fields;

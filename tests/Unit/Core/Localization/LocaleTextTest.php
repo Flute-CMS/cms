@@ -32,6 +32,18 @@ namespace Flute\Core\Localization {
             return ['def.home' => ['en' => 'Home', 'ru' => 'Главная']][$key][$locale] ?? $key;
         }
     }
+
+    if (!function_exists(__NAMESPACE__ . '\\translation')) {
+        function translation(): object
+        {
+            return new class {
+                public function has(string $key, string $locale): bool
+                {
+                    return __($key, [], $locale) !== $key;
+                }
+            };
+        }
+    }
 }
 
 namespace Flute\Tests\Unit\Core\Localization {
@@ -189,6 +201,7 @@ namespace Flute\Tests\Unit\Core\Localization {
             yield 'e-mail and mustache placeholder only' => ['admin@example.com {{ user.name }}', 'ru', false];
             yield 'uppercase abbreviation in Russian' => ['VIP', 'ru', false];
             yield 'Latin brand sentence in Russian' => ['Join our Discord server', 'ru', true];
+            yield 'Latin code with digits in Russian' => ['QA r4', 'ru', false];
         }
 
         /** @return iterable<string, array{string, ?string}> */

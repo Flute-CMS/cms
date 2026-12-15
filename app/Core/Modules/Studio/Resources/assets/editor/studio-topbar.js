@@ -94,12 +94,10 @@
     function pending() {
         var count = el('[data-studio-publish-count]');
         var button = el('[data-studio-publish]');
-        var island = el('[data-studio-island-count]');
         var n = (S.store.get().pending || { count: 0 }).count || 0;
         var phrase = S.plural(n, 'topbar.changes');
 
         if (button) button.setAttribute('data-tooltip', n ? S.t('topbar.publish_tip', { count: phrase }) : S.t('topbar.publish_clean'));
-        if (island) island.setAttribute('data-tooltip', S.t('island.pending', { count: n }));
         if (!count) return;
         count.textContent = String(n);
         count.hidden = !n;

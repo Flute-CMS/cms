@@ -7,6 +7,8 @@ return [
     'back' => 'Anúncios',
     'untitled' => 'Sem título',
     'buttons' => [
+        'publish' => 'Publicar',
+        'save_draft' => 'Salvar rascunho',
         'add' => 'Criar anúncio',
         'edit' => 'Editar',
         'duplicate' => 'Duplicar',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Adicione pelo menos uma página.',
     ],
     'messages' => [
+        'created_live' => 'Anúncio publicado, os jogadores já podem vê-lo',
+        'created_draft' => 'Rascunho salvo, ele não é exibido no site',
         'saved' => 'Anúncio salvo',
         'created' => 'Anúncio criado',
         'duplicated' => 'Cópia criada como rascunho',

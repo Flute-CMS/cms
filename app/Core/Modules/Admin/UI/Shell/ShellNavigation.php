@@ -168,7 +168,7 @@ final class ShellNavigation
                     ProductShell::item(
                         'sales',
                         'admin.shell.nav.sales',
-                        'sl.linear.bill',
+                        'sl.linear.bill-list',
                         '/admin/payment/invoices',
                         'admin.payments',
                         also: ['/admin/payment/chargebacks', '/admin/payment/events'],
@@ -222,7 +222,7 @@ final class ShellNavigation
                 'items' => [
                     ProductShell::item(
                         'settings',
-                        'admin.shell.nav.settings',
+                        'admin.shell.nav.site_settings',
                         'sl.linear.settings',
                         '/admin/main-settings',
                         'admin.system',
@@ -236,7 +236,7 @@ final class ShellNavigation
                     ),
                     ProductShell::item(
                         'notifications',
-                        'admin.shell.nav.notifications',
+                        'admin.shell.nav.notification_templates',
                         'sl.linear.bell',
                         '/admin/notification-templates',
                         'admin.notifications.view',

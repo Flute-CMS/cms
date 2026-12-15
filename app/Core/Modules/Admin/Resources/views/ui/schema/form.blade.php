@@ -14,10 +14,13 @@
     data-flute-form="{{ $id }}"
     @if($id !== '') data-flute-component="{{ $id }}" @endif
     @if($dirtyGuard) data-dirty-guard @endif
+    @if($component->getProp('creating')) data-creating @endif
     data-initial-hash="{{ $hash }}"
     novalidate
     data-msg-required="{{ __('validator.required') }}"
     data-msg-invalid="{{ __('validator.invalid') }}"
+    data-msg-url="{{ __('validator.type_url') }}"
+    data-msg-email="{{ __('validator.type_email') }}"
     data-msg-min="{{ __('validator.at_least') }}"
     data-msg-max="{{ __('validator.at_most') }}"
     method="{{ $httpMethod }}"

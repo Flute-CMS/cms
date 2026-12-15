@@ -2,7 +2,8 @@
 
 return [
     'title' => 'Errors',
-    'description' => 'Site failures grouped by repeat. The error text is for a developer: open a row and ask Flute AI what happened and how to fix it, or forward it to the module author.',
+    'description' => 'Site failures grouped by repeat. The error text is for a developer: use the row\'s “⋯” menu to ask Flute AI what happened and how to fix it, or forward the error to the module author.',
+    'description_plain' => 'Site failures grouped by repeat. The error text is for a developer: open a row and forward the error to the module author.',
     'raw_logs' => 'Log files',
 
     'table' => [
@@ -14,6 +15,16 @@ return [
         'last_seen' => 'Last seen',
         'method' => 'Method',
         'empty' => 'No errors recorded, nothing to show.',
+    ],
+
+    'sources' => [
+        'log' => 'Log “:channel”',
+        'fatal' => 'PHP fatal error',
+        'uncaught' => 'Uncaught exception',
+        'http' => 'Site request',
+        'middleware' => 'Request handling',
+        'event_listener' => 'Event listener',
+        'yoyo_update' => 'Page block update',
     ],
 
     'filters' => [
@@ -28,11 +39,11 @@ return [
 
     'stats' => [
         'unresolved' => 'Unresolved',
-        'unresolved_hint' => 'Error groups awaiting triage',
+        'unresolved_hint' => 'Awaiting triage',
         'occurrences' => 'Occurrences',
         'occurrences_hint' => 'All time',
         'last24h' => 'Fired in 24 h',
-        'last24h_hint' => 'Error groups still firing',
+        'last24h_hint' => 'Distinct errors in the last day',
         'last24h_quiet' => 'Quiet for a day',
         'last_seen' => 'Last error',
     ],
@@ -41,11 +52,14 @@ return [
         'all_clear' => 'Nothing left to triage',
         'all_clear_hint' => 'Every recorded error is marked as resolved.',
         'none_hint' => 'Errors show up here as soon as the site throws one.',
+        'resolved' => 'No resolved errors yet',
+        'resolved_hint' => 'Once you have dealt with an error, mark it resolved from the “⋯” menu on its row and it moves here.',
     ],
 
     'actions' => [
         'resolve' => 'Mark as resolved',
         'reopen' => 'Reopen',
+        'copy_report' => 'Copy for the developer',
     ],
 
     'messages' => [
@@ -94,6 +108,7 @@ return [
         'every' => [
             'minute' => 'Every minute',
             'minutes' => 'Every :n minutes',
+            'hours' => 'Every :n hours',
             'hour' => 'Every hour',
             'day' => 'Daily at :time',
         ],
@@ -104,11 +119,15 @@ return [
         'cron_hint' => 'Until this is fixed the site does nothing on a schedule: expired roles stay, e-mail is not sent. Scheduled runs (cron) have to be switched on once on the server: add the line below to your hosting\'s scheduler, or ask the hosting support to do it.',
         'crontab' => 'Line for the scheduler (cron)',
         'cron_mode_hint' => [
-            'title' => 'Cron already runs the scheduler',
-            'text' => 'Turn on scheduled mode to finish: mail, currency rates and updates will stop running while a visitor waits for a page.',
-            'button' => 'Turn it on',
+            'title' => 'Background tasks can move to the server scheduler',
+            'text' => 'The server scheduler (cron) is already set up, but the site still runs tasks when someone opens a page. Switch them to the scheduler and mail, currency rates and updates will run in the background without slowing pages down.',
+            'button' => 'Switch to the scheduler',
         ],
-        'run_now' => 'Run now',
+        'failed_at' => 'The run at :time failed.',
+        'open_errors' => 'Find it in the error log',
+        'retry_at' => 'It retries on its own at :time, or run it now.',
+        'run_now' => 'Run',
+        'ms' => ':n ms',
         'empty' => 'No tasks registered.',
         'not_found' => 'This task no longer exists.',
         'table' => [

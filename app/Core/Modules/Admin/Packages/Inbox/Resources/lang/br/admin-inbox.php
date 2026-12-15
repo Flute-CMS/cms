@@ -3,6 +3,7 @@
 return [
     'title' => 'Denúncias e solicitações',
     'description' => 'Tudo o que aguarda um moderador: denúncias, solicitações, inscrições e conteúdo em análise',
+    'open_desk' => 'Central de moderação',
     'columns' => [
         'item' => 'Item',
         'author' => 'De',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Meus',
     ],
     'urgent' => 'Urgente',
+    'waiting' => 'Aguardando',
     'empty' => [
         'items' => 'Nada por aqui, tudo em dia.',
         'no_sources_title' => 'Nenhuma fila ainda',

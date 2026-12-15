@@ -60,6 +60,8 @@ return [
         'overridden' => 'upraveno',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI překládá.',
+        'offer_link' => 'Nastavit Flute AI',
         'button' => 'Přeložit pomocí AI',
         'working' => 'Překládání… :done/:total',
         'one' => 'Přeložit',

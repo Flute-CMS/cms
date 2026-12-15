@@ -138,6 +138,9 @@
             // parts of the panel report no relatedTarget and are ignored.
             document.addEventListener('focusout', (e) => {
                 var next = /** @type {Element|null} */ (e.relatedTarget);
+                // On a phone the panel sits in a modal sheet that owns focus (its close button lies outside the panel).
+                var d = this.dropdown;
+                if (d && window.FluteSheet?.holds(d)) return;
                 if (this.isOpen && next && !next.closest('[data-notification-dropdown], [data-notification-toggle]')) this.setOpen(false);
             });
             document.addEventListener('notification:dismiss', (e) => {
@@ -245,6 +248,7 @@
                 return;
             }
             clearTimeout(this.refreshTimer);
+            if (open) this.pruneRead();
             var inSheet = open && !!sheet?.present(d, { trigger: t, onClose: () => this.setOpen(false) });
             if (open && !inSheet) this.place();
             d.classList.toggle('is-open', open);

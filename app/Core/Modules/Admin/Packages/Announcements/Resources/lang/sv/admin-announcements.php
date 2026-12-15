@@ -7,6 +7,8 @@ return [
     'back' => 'Meddelanden',
     'untitled' => 'Namnlös',
     'buttons' => [
+        'publish' => 'Publicera',
+        'save_draft' => 'Spara utkast',
         'add' => 'Skapa meddelande',
         'edit' => 'Redigera',
         'duplicate' => 'Duplicera',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Lägg till minst en sida.',
     ],
     'messages' => [
+        'created_live' => 'Annonsen är publicerad och syns nu för spelare',
+        'created_draft' => 'Utkastet är sparat och visas inte på webbplatsen',
         'saved' => 'Meddelandet har sparats',
         'created' => 'Meddelandet har skapats',
         'duplicated' => 'Kopia skapad som utkast',

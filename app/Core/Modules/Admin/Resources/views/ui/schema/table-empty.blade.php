@@ -8,10 +8,12 @@
     // because there is nothing to show — then the way out is clearing the query.
     $emptyResetHref = $emptyResetHref ?? null;
     // Teaching empty state: a primary page action (['label', 'icon', and one of 'action' | 'surface' (opens
-    // that registered modal, e.g. the create form) | 'href'])
+    // that registered modal, e.g. the create form; 'rowId' names its record) | 'href'])
     // and/or a docs link, set via Table::prop('emptyAction' / 'emptyDocs').
     $emptyAction = $emptyAction ?? null;
     $emptyDocs = $emptyDocs ?? null;
+    // A second way to fill the list, e.g. a ready-made set elsewhere: ['label', 'href', 'icon'?].
+    $emptyLink = $emptyLink ?? null;
 @endphp
 <div class="flute-empty-state" data-flute-table-empty>
     <span class="flute-empty-state__icon"><x-icon :path="$emptyIcon" /></span>
@@ -19,7 +21,7 @@
     @if($emptyHint)
         <p class="flute-empty-state__desc">{{ __($emptyHint, $emptyHintParams) }}</p>
     @endif
-    @if($emptyAction || $emptyDocs)
+    @if($emptyAction || $emptyDocs || $emptyLink)
         <div class="flute-empty-state__actions">
             @if($emptyAction)
                 @if(!empty($emptyAction['href']))
@@ -31,6 +33,7 @@
                     <button type="button" class="flute-ui-button flute-ui-button--primary"
                         @if(!empty($emptyAction['surface']))
                             data-flute-surface-open="{{ $emptyAction['surface'] }}" data-surface-params='@json(['type' => 'modal'])'
+                            @isset($emptyAction['rowId']) data-row-id="{{ $emptyAction['rowId'] }}" @endisset
                         @else
                             data-flute-action="{{ $emptyAction['action'] }}"
                         @endif>
@@ -38,6 +41,12 @@
                         <span>{{ __($emptyAction['label']) }}</span>
                     </button>
                 @endif
+            @endif
+            @if(!empty($emptyLink['href']))
+                <a class="flute-ui-button flute-ui-button--secondary" href="{{ $emptyLink['href'] }}">
+                    <x-icon :path="$emptyLink['icon'] ?? 'sl.linear.download-minimalistic'" />
+                    <span>{{ __($emptyLink['label']) }}</span>
+                </a>
             @endif
             @if($emptyDocs)
                 <a class="flute-ui-button flute-ui-button--ghost" href="{{ $emptyDocs }}" target="_blank" rel="noopener">

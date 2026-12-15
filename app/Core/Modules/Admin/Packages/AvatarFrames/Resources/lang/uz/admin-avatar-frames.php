@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Bu yerda hali hech narsa yo\'q.',
     'empty_hint' => 'O\'z elementingizni qo\'shing yoki tayyor to\'plamni o\'rnating.',
+    'empty_packs' => 'Paketni o\'rnatish',
     'empty_hint_nick' => 'Birinchi taxallus uslubini qo\'shing.',
     'unpaid' => [
         'title' => 'Pullik elementlarni sotib bo\'lmaydi',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Nomi',
+            'placeholder' => 'Masalan, Oltin ramka',
         ],
         'image' => [
             'label' => 'Rasm',

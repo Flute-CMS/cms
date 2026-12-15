@@ -68,10 +68,9 @@ final class SaveStructureAction
         $socials = $nav ? [] : $this->input->keys('socials');
         $errors = $this->input->errors($nodes, $socials);
 
+        // The save bar counts the marked fields itself: a toast on top of it would cover its Save button.
         if ($errors !== []) {
-            return ActionResult::make()
-                ->validationErrors($errors)
-                ->toast(__('admin-structure.messages.fix_errors'), 'error');
+            return ActionResult::make()->validationErrors($errors);
         }
 
         if ($nav && $this->leavesLockedParent($nodes)) {

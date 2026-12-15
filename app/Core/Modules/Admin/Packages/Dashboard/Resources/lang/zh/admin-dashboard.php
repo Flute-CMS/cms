@@ -180,6 +180,13 @@ return [
         'previous' => '上一时间段',
         'compare' => '与上一时间段对比',
         'export' => '下载 CSV',
+        'csv' => [
+            'group' => '板块',
+            'chart' => '图表',
+            'series' => '数据系列',
+            'bucket' => '周期',
+            'value' => '数值',
+        ],
         'empty_title' => '暂无图表',
         'empty_text' => '您有权访问的板块图表将显示在此处。',
     ],

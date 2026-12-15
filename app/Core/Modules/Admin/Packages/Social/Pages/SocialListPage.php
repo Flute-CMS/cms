@@ -49,6 +49,7 @@ final class SocialListPage extends Page
             'title' => 'admin-social.title.social',
             'description' => 'admin-social.title.description',
             'icon' => 'sl.linear.login-3',
+            'docs' => 'users/sign-in#oauth',
         ]);
         if ($ctx->can('admin.socials')) {
             $header->child(Component::make('button', 'socials-add')->props([
@@ -123,17 +124,22 @@ final class SocialListPage extends Page
 
         $registry->register(ActionDescriptor::make('setupProvider')
             ->authorize('admin.socials')
-            ->handler(static fn(PageContext $c): ActionResult => (
+            ->readOnly()
+            ->handler(static fn(PageContext $c): ActionResult => match (true) {
+                // Telegram sign-in rides on the site bot: its one wizard sets both up.
                 $c->input('driver') === 'Telegram' && $c->can('admin.boss')
-                    // Telegram sign-in rides on the site bot: its one wizard sets both up.
-                    ? ActionResult::make()->location(TelegramState::stepUrl(
-                        TelegramState::connected() ? 'login' : 'bot',
-                    ))
-                    : ActionResult::make()->openSurface(SocialSetupSurface::ID, [
-                        'type' => 'modal',
-                        'driver' => (string) $c->input('driver', ''),
-                    ])
-            )));
+                    => ActionResult::make()->location(TelegramState::stepUrl(
+                    TelegramState::connected() ? 'login' : 'bot',
+                )),
+                // The bot wizard's first step stores the same application keys, so they are asked in one place.
+                $c->input('driver') === DiscordApi::PROVIDER => ActionResult::make()->location(
+                    DiscordState::stepUrl('app') . '&from=socials',
+                ),
+                default => ActionResult::make()->openSurface(SocialSetupSurface::ID, [
+                    'type' => 'modal',
+                    'driver' => (string) $c->input('driver', ''),
+                ]),
+            }));
 
         // Steam key already in Settings, provider not created yet: one click.
         $registry->register(ActionDescriptor::make('enableSteam')

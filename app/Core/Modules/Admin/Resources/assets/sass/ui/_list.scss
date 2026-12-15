@@ -318,6 +318,7 @@
 .flute-ui-page .flute-toggle-cell,
 #flute-admin-overlay .flute-toggle-cell {
     display: inline-flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 0;
@@ -325,6 +326,21 @@
     input:disabled {
         opacity: .45;
         cursor: not-allowed;
+    }
+
+    &[data-tooltip] {
+        cursor: not-allowed;
+
+        input:disabled {
+            pointer-events: none;
+        }
+    }
+
+    &__lock {
+        width: 14px;
+        height: 14px;
+        margin-inline-start: 6px;
+        color: var(--ui-color-text-muted);
     }
 
     input[aria-busy='true'] {
@@ -417,7 +433,7 @@
     height: 52px;
     border-radius: var(--fui-radius-md);
     margin-bottom: 12px;
-    background: linear-gradient(100deg, var(--transp-05) 40%, var(--transp-1) 50%, var(--transp-05) 60%);
+    background: linear-gradient(100deg, var(--transp-15) 40%, var(--transp-3) 50%, var(--transp-15) 60%);
     background-size: 200% 100%;
     animation: busy-in var(--dur-2) var(--ease-pop) var(--delay-busy) both, flute-skeleton-shimmer 1.6s linear infinite;
 
@@ -478,6 +494,7 @@
     }
 
     &:hover .flute-card__select,
+    &__select:focus-within,
     &__select:has(:checked) {
         opacity: 1;
     }
@@ -777,11 +794,15 @@
             font-size: 14px;
             line-height: 1.4;
         }
+
+        .flute-facts__row--wide {
+            grid-column: span 2;
+        }
     }
 
     &__row {
         display: grid;
-        grid-template-columns: minmax(96px, 34%) minmax(0, 1fr);
+        grid-template-columns: minmax(7.5rem, 36%) minmax(0, 1fr);
         align-items: baseline;
         gap: 14px;
         padding: 6px 0;
@@ -842,8 +863,13 @@
     }
 
     &__row:hover &__copy,
+    &__row--stack &__copy,
     &__copy:focus-visible {
         opacity: 1;
+    }
+
+    @media (hover: none) {
+        &__copy { opacity: 1; }
     }
 }
 
@@ -959,6 +985,10 @@
         overflow-wrap: anywhere;
     }
 
+    .flute-ui-page .flute-table__td.is-blank {
+        display: none;
+    }
+
     .flute-ui-page .flute-table__td[data-label]::before {
         content: attr(data-label);
         font-size: .74rem;
@@ -966,17 +996,18 @@
         color: color-mix(in oklab, var(--fui-muted) 88%, transparent);
     }
 
+    // The checkbox takes the left corner, so the right one stays free for the row menu and the expand toggle.
     .flute-ui-page .flute-table__td--select {
         position: absolute;
         top: .3rem;
-        right: .3rem;
+        left: .3rem;
         width: auto;
         padding: .5rem;
         border-bottom: 0;
     }
 
-    .flute-ui-page .flute-table__td--select + .flute-table__td {
-        padding-right: 2.25rem;
+    .flute-ui-page .flute-table__row > .flute-table__td--select + .flute-table__td {
+        padding-left: 2.25rem;
     }
 
     .flute-ui-page .flute-table__td--select input[type='checkbox'] {
@@ -987,7 +1018,7 @@
         &::before {
             content: '';
             position: absolute;
-            inset: -10px;
+            inset: -12px;
         }
     }
 
@@ -1029,8 +1060,8 @@
     }
 
     .flute-ui-page .flute-table__row-action {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
         margin-left: 0;
     }
 
@@ -1043,6 +1074,61 @@
         grid-template-columns: 1fr;
         gap: .5rem;
         padding: .45rem;
+    }
+
+    // compact(): the first cell takes the line, the short cells after it share one line without their labels.
+    .flute-ui-page .flute-table--compact .flute-table__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: .75rem;
+        padding-bottom: .3rem;
+    }
+
+    .flute-ui-page .flute-table--compact .flute-table__row > .flute-table__td:not(.is-blank, .flute-table__td--select) {
+        display: block;
+        flex: 0 1 auto;
+        min-width: 0;
+        padding: .2rem 0;
+        border-bottom: 0;
+
+        &::before {
+            content: none;
+        }
+    }
+
+    .flute-ui-page .flute-table--compact .flute-table__row > .flute-table__td:is(:first-child, .flute-table__td--select + .flute-table__td) {
+        flex-basis: 100%;
+        padding-block: .6rem .2rem;
+    }
+
+    .flute-ui-page .flute-table--compact .flute-table__row > .flute-table__td--select + .flute-table__td {
+        padding-left: 2.25rem;
+    }
+
+    .flute-ui-page .flute-table--compact .flute-table__row > .flute-table__td.flute-table__td--actions {
+        margin-left: auto;
+        padding: 0;
+    }
+
+    // A row whose only action is the "…" menu keeps it in the card's top corner instead of a line of its own.
+    // The row marks it: :has() nested in :has() is invalid and would drop the whole rule.
+    .flute-ui-page .flute-table__row:not(:has(> .flute-table__td--expand)):has(> .flute-table__td--menu-only) {
+        > .flute-table__td--actions {
+            position: absolute;
+            top: .3rem;
+            right: .3rem;
+            padding: 0;
+            border-bottom: 0;
+        }
+
+        > .flute-table__td:is(:first-child:not(.flute-table__td--select), .flute-table__td--select + .flute-table__td) {
+            padding-right: 2.75rem;
+        }
+
+        > .flute-table__td:nth-last-child(2) {
+            border-bottom: 0;
+        }
     }
 }
 

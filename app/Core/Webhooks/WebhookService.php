@@ -40,7 +40,7 @@ final class WebhookService
             throw new InvalidArgumentException('No valid events supplied.');
         }
 
-        $secret = 'whsec_' . bin2hex(random_bytes(24));
+        $secret = self::newSecret();
 
         $sub = new WebhookSubscription();
         $sub->url = $url;
@@ -53,6 +53,21 @@ final class WebhookService
         $sub->saveOrFail();
 
         return ['subscription' => $sub, 'secret' => $secret];
+    }
+
+    /** Replaces the signing secret; the old one stops verifying at once. Returns the new plaintext. */
+    public function rotateSecret(WebhookSubscription $sub): string
+    {
+        $secret = self::newSecret();
+        $sub->secret = (string) encrypt()->encryptString($secret);
+        $sub->saveOrFail();
+
+        return $secret;
+    }
+
+    private static function newSecret(): string
+    {
+        return 'whsec_' . bin2hex(random_bytes(24));
     }
 
     /** Fan an event out to all subscribers. Safe to call from a listener. */

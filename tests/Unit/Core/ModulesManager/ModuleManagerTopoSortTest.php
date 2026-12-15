@@ -71,6 +71,22 @@ final class ModuleManagerTopoSortTest extends FluteTestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function test_a_loop_through_a_suggestion_boots_without_a_report_even_in_debug(): void
+    {
+        $logged = $this->reportCycles(debug: true);
+
+        $sorted = $this->sort([
+            $this->module('A', [], ['B']),
+            $this->module('B', ['C' => '*']),
+            $this->module('C', [], ['A']),
+        ]);
+
+        self::assertSame(['C', 'B', 'A'], array_map(static fn(ModuleInformation $m) => $m->key, $sorted));
+        self::assertSame([], $logged->lines);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function test_a_module_requiring_itself_fails_the_boot_in_debug(): void
     {
         $this->reportCycles(debug: true);

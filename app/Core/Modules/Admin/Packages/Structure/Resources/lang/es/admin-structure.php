@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Para bloques sin ancho propio',
         'board' => 'Bloques',
         'hint' => 'Arrastra los bloques o muévelos con las flechas. Una fila siempre está completa: los bloques se estiran para ocupar el espacio libre.',
+        'narrow_note' => 'En el móvil los bloques se apilan en una sola columna. Los anchos solo se muestran en pantallas anchas.',
         'even' => 'Mismo ancho para todos',
         'left' => 'Antes',
         'right' => 'Después',

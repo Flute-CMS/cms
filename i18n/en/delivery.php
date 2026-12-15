@@ -68,23 +68,23 @@
         'text' => 'Flute sends "no-cache" with an ETag, but the browser gets ":value". :edge or the server changes it, so remove its own Cache-Control rule for pages.',
     ],
     'html_etag' => [
-        'title' => 'The page ETag is lost on the way',
-        'text' => 'Without it the browser cannot ask "has it changed" and downloads the whole page every time. :edge or the server drops it.',
+        'title' => 'The browser cannot check whether a page changed',
+        'text' => 'The page version tag (ETag) is lost on the way, so the browser downloads the whole page every time. :edge or the server drops it.',
     ],
     'html_304' => [
-        'title' => 'A repeated page request does not get 304',
-        'text' => 'The ETag arrives, but the "not modified" answer does not reach the browser: :edge or the server intercepts it.',
+        'title' => 'An unchanged page is downloaded again',
+        'text' => 'The version tag (ETag) arrives, but :edge or the server intercepts the short "not modified" answer (304).',
     ],
     'html_revalidate' => [
-        'title' => 'Pages are revalidated by ETag',
-        'text' => 'An unchanged page comes back as a 304 without a body.',
+        'title' => 'Unchanged pages are not downloaded again',
+        'text' => 'The browser gets a short "not modified" answer instead of the whole page.',
     ],
     'http2' => [
         'title' => 'The site runs over HTTP/1.1',
-        'text' => 'Over HTTP/2 styles, scripts and fonts load in parallel over one connection, and 103 Early Hints work. Turn HTTP/2 on together with HTTPS.',
+        'text' => 'Over HTTP/2 styles, scripts and fonts load in parallel over one connection, and the browser can get them early. Turn HTTP/2 on together with HTTPS.',
     ],
     'hints_103' => [
-        'title' => '103 Early Hints are on',
+        'title' => 'The browser gets fonts and styles early',
         'text' => 'While the page is built, the browser already downloads the fonts and main styles.',
     ],
     'hints_cloudflare' => [
@@ -96,12 +96,12 @@
         'text' => 'A proxy or CDN in front of the site can send them to the browser early as a 103.',
     ],
     'hints_need_http2' => [
-        'title' => 'Early Hints wait for HTTPS',
-        'text' => 'FrankenPHP can send 103, but browsers take it only over HTTP/2 and HTTP/3. Open the site over https.',
+        'title' => 'Fonts and styles go out early only over HTTPS',
+        'text' => 'FrankenPHP can point the browser to files before the page is ready, but browsers accept that only over HTTPS. Open the site over https.',
     ],
     'hints_unavailable' => [
-        'title' => '103 Early Hints are not available on this server',
-        'text' => 'PHP-FPM cannot send a 103 before the answer. FrankenPHP (also behind nginx with early_hints) or a CDN such as Cloudflare can.',
+        'title' => 'Fonts and styles are not sent early',
+        'text' => 'This server cannot point the browser to files before the page is ready. FrankenPHP and CDNs such as Cloudflare can.',
     ],
     'environment' => [
         'title' => 'The site is served by :server, :protocol',
@@ -117,7 +117,7 @@
     ],
     'images_no_avif' => [
         'title' => 'Images are resized to WebP only',
-        'text' => 'GD in this PHP is built without AVIF, which is another 20–30% lighter than WebP. It needs PHP 8.1+ with GD built against libavif.',
+        'text' => 'AVIF is another 20–30% lighter than WebP, but PHP on this server does not support it. Ask your host to turn on AVIF in the GD extension (PHP 8.1 or newer).',
     ],
     'images_ok' => [
         'title' => 'Image variants: :formats',
@@ -153,7 +153,7 @@
     ],
     'memory_limit' => [
         'title' => 'PHP memory limit is low',
-        'text' => 'Imports, reports and updates can stop halfway. Now :value, set 128M or more.',
+        'text' => 'Imports, reports and updates can stop halfway. Now :value, set 128 MB or more.',
     ],
     'max_execution_time' => [
         'title' => 'Execution time limit is short',

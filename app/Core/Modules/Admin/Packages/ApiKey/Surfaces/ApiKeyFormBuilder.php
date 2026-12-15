@@ -44,8 +44,18 @@ final class ApiKeyFormBuilder
 
         $accessField = ButtonGroup::make('access', __('admin-apikey.access.label'))
             ->options($accessOptions)
-            ->help(__('admin-apikey.access.help'))
             ->value(ApiKeyScopes::presetFor($apiKey));
+
+        // One line about the chosen preset, not a paragraph about all three.
+        $accessHints = [];
+        foreach (ApiKeyScopes::PRESETS as $preset) {
+            $accessHints[] = Component::make('when', self::FORM_ID . '-hint-' . $preset)
+                ->props(['field' => 'access', 'value' => $preset])
+                ->child(Component::make('raw', self::FORM_ID . '-hint-' . $preset . '-text')->props([
+                    'html' =>
+                        '<small class="flute-field__help">' . e(__('admin-apikey.access.help_' . $preset)) . '</small>',
+                ]));
+        }
 
         $scopesField = ScopeMatrix::make('scopes')
             ->groups(ApiKeyScopes::groups())
@@ -69,10 +79,12 @@ final class ApiKeyFormBuilder
 
         $form = Form::make(self::FORM_ID)
             ->action($action)
+            ->prop('creating', !$isEdit)
             ->method('post')
             ->fields([
                 $nameField,
                 $accessField,
+                ...$accessHints,
                 Component::make('when', self::FORM_ID . '-custom')
                     ->props(['field' => 'access', 'value' => 'custom'])
                     ->child($scopesField),

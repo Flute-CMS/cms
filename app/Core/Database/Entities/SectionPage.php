@@ -105,6 +105,15 @@ class SectionPage extends ActiveRecord
         return true;
     }
 
+    /** The page title the editor shows (draft meta title in the viewer's language), falling back to the internal name. */
+    public function displayName(): string
+    {
+        $title = $this->draft['meta']['title'] ?? null;
+        $title = is_string($title) ? trim(transValue($title)) : '';
+
+        return $title !== '' ? $title : $this->name;
+    }
+
     /**
      * A published "home" page wins over the legacy home route, which would otherwise boot first and hide it.
      */

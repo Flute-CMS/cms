@@ -11,6 +11,7 @@ return [
         'enabled' => 'Zapnuto',
         'platforms' => 'Funguje v',
         'greeting' => 'Na přivítání',
+        'greeting_hint' => 'Tlačítko pod pozdravem bota a řádek nahoře v nápovědě',
     ],
     'platforms' => [
         'both' => 'Obojí',

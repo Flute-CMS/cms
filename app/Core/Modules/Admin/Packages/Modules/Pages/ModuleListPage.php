@@ -60,6 +60,7 @@ final class ModuleListPage extends Page
         $updates = count($query->marketUpdates());
 
         $table = Table::make('modules-table')
+            ->prop('compact', true)
             ->columns(ModuleColumns::columns())
             ->filters(ModuleFilters::filters())
             ->searchable(['key', 'name'])
@@ -119,6 +120,7 @@ final class ModuleListPage extends Page
                     'title' => 'admin-modules.extensions.title',
                     'description' => 'admin-modules.extensions.description',
                     'icon' => 'sl.linear.widget',
+                    'docs' => 'modules/install',
                 ])
                 ->children([
                     Component::make('button', 'modules-refresh')->props([
@@ -236,7 +238,12 @@ final class ModuleListPage extends Page
                 ->props([
                     'variant' => $pending !== [] ? 'warning' : 'info',
                     'title' => $pending !== []
-                        ? __('admin-modules.pending.title', ['count' => count($pending)])
+                        ? __('admin-modules.pending.named', [
+                            'names' => implode(', ', array_map(
+                                static fn(array $row): string => (string) $row['name'],
+                                $pending,
+                            )),
+                        ])
                         : __('admin-modules.updates.title', ['count' => $market]),
                     'text' => implode(' ', array_filter([
                         $pending !== [] ? __('admin-modules.pending.text') : null,

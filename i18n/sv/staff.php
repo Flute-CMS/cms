@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderering',
+    'links_label' => 'Länkar',
+    'back_to_admin' => 'Tillbaka till admin',
+    'help' => 'Hjälp',
     'urgent' => 'Brådskande',
     'more' => 'Mer',
     'waiting' => 'Väntar på beslut: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d d',
         'hours' => ':h h',
+        'now' => 'just nu',
     ],
     'tools' => [
         'any' => 'Alla',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Visa även de poster som kollegor arbetar med',
         'empty_title' => 'Inget i ditt arbete',
         'empty_text' => 'Öppna en post i en kö och tryck på "Ta den", så ser kollegorna att någon redan har den.',
+        'to_queue' => 'Öppna kön',
     ],
     'team' => [
         'view' => 'Hela teamet',

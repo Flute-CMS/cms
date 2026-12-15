@@ -52,7 +52,7 @@ final class UserFormBuilder
         // (player page → Give / take balance), never as a raw number.
         $uri = Input::make('uri', __('admin-users.fields.uri.label'))
             ->type('text')
-            ->help(__('admin-users.fields.uri.help', [':url' => rtrim((string) url('/profile'), '/') . '/']))
+            ->help(__('admin-users.fields.uri.hint'))
             ->placeholder(__('admin-users.fields.uri.placeholder'))
             ->value($user->uri ?? '');
         $locale = self::localeField($user);
@@ -68,10 +68,10 @@ final class UserFormBuilder
                 Media::make('avatar', __('admin-users.fields.avatar.label'))
                     ->aspect('1:1')
                     ->accept('image/png, image/jpeg, image/gif, image/webp')
-                    ->value($user->avatar ?? ''),
+                    ->value(self::uploaded($user->avatar, 'profile.default_avatar', 'assets/img/no_avatar.webp')),
                 Media::make('banner', __('admin-users.fields.banner.label'))
                     ->accept('image/png, image/jpeg, image/gif, image/webp')
-                    ->value($user->banner ?? ''),
+                    ->value(self::uploaded($user->banner, 'profile.default_banner', 'assets/img/no_banner.webp')),
             ]);
 
         $flags = [
@@ -94,13 +94,6 @@ final class UserFormBuilder
             ->children($flags);
 
         $fields[] = Hidden::make('id')->value((string) $user->id);
-
-        $fields[] = Component::make('button', self::FORM_ID . '-submit')->props([
-            'type' => 'submit',
-            'variant' => 'primary',
-            'icon' => 'sl.linear.diskette',
-            'label' => 'def.save',
-        ]);
 
         return Form::make(self::FORM_ID)
             ->action($action)
@@ -173,12 +166,20 @@ final class UserFormBuilder
             'email' => $user->email ?? '',
             'uri' => $user->uri ?? '',
             'locale' => $user->locale ?? '',
-            'avatar' => $user->avatar ?? '',
-            'banner' => $user->banner ?? '',
+            'avatar' => self::uploaded($user->avatar, 'profile.default_avatar', 'assets/img/no_avatar.webp'),
+            'banner' => self::uploaded($user->banner, 'profile.default_banner', 'assets/img/no_banner.webp'),
             'verified' => $user->verified,
             'hidden' => $user->hidden,
             'approved' => $user->approved,
             'id' => (string) $user->id,
         ];
+    }
+
+    /** The site's stock picture is not the player's upload: the field stays empty for it. */
+    private static function uploaded(?string $path, string $configKey, string $default): string
+    {
+        $path = (string) $path;
+
+        return $path === (string) config($configKey, $default) ? '' : $path;
     }
 }

@@ -91,6 +91,16 @@
         if (!panel.hasAttribute('tabindex')) {
             panel.setAttribute('tabindex', '-1');
         }
+        // A page swap behind the modal (a wire re-render restoring focus to its button) must not take focus out of it.
+        doc.addEventListener('focusin', function (evt) {
+            var t = /** @type {Element|null} */ (evt.target);
+            if (!ov.classList.contains('is-open') || !t || !t.closest || ov.contains(t)) {
+                return;
+            }
+            if (!t.closest('[role="dialog"], [role="alertdialog"], [popover], .flute-toast, .toast')) {
+                panel.focus({ preventScroll: true });
+            }
+        });
         ov.addEventListener('keydown', function (evt) {
             if (!ov.classList.contains('is-open')) {
                 return;
@@ -125,7 +135,12 @@
             return;
         }
         var items = focusables(panel);
-        (items.length ? items[0] : panel).focus();
+        // Land in the first field so typing can start at once; on touch that would pop the keyboard over the sheet.
+        var touch = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+        var field = touch ? null : items.filter(function (el) {
+            return el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select');
+        })[0];
+        (field || items[0] || panel).focus();
     }
 
     /** @param {HTMLElement} ov */
@@ -221,7 +236,10 @@
         cancel.type = 'button';
         cancel.className = 'flute-ui-button flute-ui-button--secondary';
         cancel.setAttribute('data-flute-overlay-close', '');
-        cancel.textContent = ns.l10n('cancel', 'Cancel');
+        // A form of one button (delete) edits nothing, so there is nothing to cancel.
+        cancel.textContent = form.querySelector('input:not([type=hidden]), select, textarea')
+            ? ns.l10n('cancel', 'Cancel')
+            : ns.l10n('close', 'Close');
         footer.appendChild(cancel);
         Array.prototype.forEach.call(submits, function (/** @type {Element} */ btn) {
             btn.setAttribute('form', formId);
@@ -261,7 +279,7 @@
                 url += '&id=' + encodeURIComponent(payload.record);
             }
             Object.keys(payload).forEach(function (k) {
-                if (['id', 'url', 'type', 'placement', 'record'].indexOf(k) === -1 && payload[k] != null) {
+                if (['id', 'url', 'type', 'placement', 'record', 'title'].indexOf(k) === -1 && payload[k] != null) {
                     url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(payload[k]);
                 }
             });
@@ -272,7 +290,8 @@
         var titleEl = ov.querySelector('.flute-admin-overlay__title');
         resetOverlayChrome(ov);
         if (titleEl) {
-            titleEl.textContent = payload.title || '';
+            // Skeleton bars alone do not say what is coming: the title names it, or says it is loading.
+            titleEl.textContent = payload.title || ns.l10n('loading', 'Loading…');
         }
         var skeletonNodes = [];
         for (var si = 0; si < 4; si++) {
@@ -283,6 +302,11 @@
         bodyEl.replaceChildren.apply(bodyEl, skeletonNodes);
         bodyEl.scrollTop = 0;
         ov.classList.add('is-open');
+        // Off the opener at once: the form arrives later, and keys must not reach the page behind meanwhile.
+        var openPanel = /** @type {HTMLElement|null} */ (ov.querySelector('.flute-admin-overlay__panel'));
+        if (openPanel) {
+            openPanel.focus({ preventScroll: true });
+        }
         var mine = ++surfaceSeq;
         ns.boostBar(1);
         return ns.fetchWithTimeout(url, { credentials: 'same-origin', headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' } })

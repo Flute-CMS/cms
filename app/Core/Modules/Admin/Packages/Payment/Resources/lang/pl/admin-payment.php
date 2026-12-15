@@ -76,6 +76,7 @@ return [
         'credited' => 'Zaksięgowano',
         'promo' => 'Kod promocyjny',
         'gateway_bonus' => 'Bonus operatora',
+        'gateway_removed' => ':name (usunięto)',
     ],
     'buttons' => [
         'add_gateway' => 'Dodaj operatora',
@@ -230,6 +231,7 @@ return [
         'rejected' => 'Odrzucona',
         'inactive' => 'Nieaktywny',
         'unlimited' => 'Bez limitu',
+        'no_expiry' => 'Bez terminu ważności',
         'no_minimum' => 'Bez minimum',
         'all_users' => 'Wszyscy użytkownicy',
         'on' => 'Wł.',
@@ -247,6 +249,7 @@ return [
         'remove_gateway' => 'Usunąć „:name” z listy? Jego klucze i ustawienia zostaną skasowane.',
         'delete_invoice' => 'Czy na pewno chcesz usunąć tę fakturę? Saldo użytkownika nie zostanie zmienione!',
         'delete_promo' => 'Czy na pewno chcesz usunąć ten kod promocyjny?',
+        'delete_promo_named' => 'Usunąć kod promocyjny ":code"? Nikt nie będzie mógł go już wprowadzić; przyznane bonusy zostają u graczy.',
         'mark_as_paid' => 'Czy na pewno chcesz oznaczyć tę fakturę jako opłaconą?',
         'bulk_mark_paid' => 'Zaksięgować wybrane faktury na saldach graczy? Zrób to dopiero po zobaczeniu pieniędzy w panelu dostawcy.',
         'mark_paid_detail' => 'Zaksięgować :amount na saldzie gracza :name? Zrób to dopiero po zobaczeniu pieniędzy w panelu dostawcy.',
@@ -333,6 +336,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'Kod promocyjny jest wymagany.',
+        'code_format' => 'Usuń spacje i symbole, takie jak ! czy #.',
         'name_required' => 'Nazwa dostawcy jest wymagana.',
         'name_taken' => 'Dostawca płatności o tej nazwie już istnieje. Wybierz inną nazwę.',
         'adapter_taken' => 'Ten dostawca płatności jest już podłączony jako ":name". Otwórz go, aby zmienić klucze.',
@@ -424,6 +428,8 @@ return [
     'sales' => [
         'title' => 'Sprzedaż',
         'description' => 'Faktury doładowań, zwroty i spory. Zakupy opłacone z salda nie są tu liczone.',
+        'no_gateway' => 'Brak włączonego systemu płatności — gracze nie mogą teraz doładować konta.',
+        'search' => 'Nazwa, login lub identyfikator transakcji',
     ],
     'groups' => [
         'ready' => 'Połączono',
@@ -449,13 +455,16 @@ return [
         'checkout_mode' => 'Jak otworzyć płatność',
         'checkout_mode_page' => 'Przejdź do strony płatności',
         'checkout_mode_widget' => 'Okno nad witryną',
-        'checkout_mode_help' => 'Okno nad witryną to oficjalny widget dostawcy płatności bezpośrednio w oknie doładowania. Jeśli się nie załaduje (blokada, sieć), płatnik zostanie przeniesiony na stronę płatności. Saldo jest doładowywane dopiero po potwierdzeniu płatności przez dostawcę.',
+        'checkout_mode_help_page' => 'Płatnik przechodzi na stronę operatora, płaci tam i wraca.',
+        'checkout_mode_help_widget' => 'Formularz operatora otwiera się bezpośrednio w oknie doładowania. Jeśli się nie wczyta, płatnik przechodzi na stronę płatności.',
         'test_mode' => 'Tryb testowy (sandbox)',
         'test_mode_help' => 'Prawdziwe pieniądze nie są przenoszone. Wyłącz go przed uruchomieniem produkcyjnym.',
         'secret_saved' => 'Zapisano. Pozostaw puste, aby zachować obecną wartość',
         'test_mode_warning' => 'Płatności nie są prawdziwe, a adresy płatności mogą pomijać HTTPS. Aby przyjmować prawdziwe pieniądze, wyłącz tryb testowy w ustawieniach bramki.',
         'test_mode_on' => 'Tryb testowy jest włączony',
         'docs' => 'Skąd wziąć klucze',
+        'guide' => 'Poradnik konfiguracji',
+        'checkout_mode_help' => 'Okno nad witryną to oficjalny widget dostawcy płatności bezpośrednio w oknie doładowania. Jeśli się nie załaduje (blokada, sieć), płatnik zostanie przeniesiony na stronę płatności. Saldo jest doładowywane dopiero po potwierdzeniu płatności przez dostawcę.',
     ],
     'reversals' => [
         'type' => [
@@ -514,6 +523,7 @@ return [
             'ready' => 'Gotowy do podłączenia',
             'more' => 'Dostępny do instalacji',
             'install_one' => 'Zainstaluj operatora płatności',
+            'pick_hint' => 'Najpierw wybierz operatora',
             'search' => 'Znajdź operatora',
             'region' => 'Region',
             'regions' => [
@@ -563,6 +573,7 @@ return [
             'open_market' => 'Otwórz w marketplace',
             'pick_one' => 'Wybierz operatora płatności.',
             'not_found' => 'Nic nie znaleziono. Spróbuj innej nazwy lub regionu.',
+            'reset' => 'Wyczyść wyszukiwanie',
             'ask_owner' => 'Tylko właściciel strony może instalować moduły — zapytaj go.',
             'installing' => 'Instalowanie…',
             'installing_slow' => 'To trwa dłużej niż zwykle. Instalacje działają jako zadania w tle — sprawdź, czy są skonfigurowane.',
@@ -599,7 +610,6 @@ return [
         'keys' => [
             'title' => 'Twoje klucze API operatora',
             'lead' => 'Wklej klucze z panelu sprzedawcy :name.',
-            'where' => 'Otwórz panel :name → ustawienia API lub integracji. Skopiuj klucze do pól poniżej i wklej tam adres URL powiadomień, aby płatności były potwierdzane.',
             'urls' => 'Wklej je w panelu operatora',
             'urls_hint' => 'Bez adresu URL powiadomień operator nie może poinformować strony, że płatność przeszła.',
             'more_hint' => 'Opis, logo, prowizja, bonus, minimalna kwota',

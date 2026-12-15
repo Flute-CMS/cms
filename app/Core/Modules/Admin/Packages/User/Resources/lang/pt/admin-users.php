@@ -111,6 +111,7 @@ return [
             'placeholder' => 'alcunha',
             'label' => 'URI',
             'help' => 'O perfil abre em :url seguido desta palavra. Se estiver vazio, o endereço usa o número da conta.',
+            'hint' => 'Letras latinas, dígitos, ponto, hífen e sublinhado. Se estiver vazio, o perfil abre pelo seu número.',
         ],
         'locale' => [
             'label' => 'Idioma dos emails e notificações',

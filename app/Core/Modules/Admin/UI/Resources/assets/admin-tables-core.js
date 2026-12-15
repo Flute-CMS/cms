@@ -102,6 +102,7 @@
         ns.applyReactive(root);
         // Rows first: the repeater drops its spare rows, then their lists are mounted once.
         safe(global.FluteRepeater && global.FluteRepeater.init, root);
+        safe(global.FluteValueList && global.FluteValueList.init, root);
         safe(global.Select && global.Select.init && global.Select.init.bind(global.Select), root);
         safe(global.FlutePicker && global.FlutePicker.init, root);
         safe(global.initDatePickers, root);

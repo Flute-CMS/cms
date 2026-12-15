@@ -68,24 +68,6 @@ final class ServerListPage extends Page
             ->rows($rows)
             ->total(count($rows))
             ->footer(false)
-            ->groupBy('groups', $this->groupDefs($groups, $rows), 'admin-server.groups.ungrouped')
-            ->groupDrop('moveServerToGroup')
-            ->groupEmptyText('admin-server.groups.empty_group')
-            ->groupActions([
-                RowAction::make('openEditServerGroup', 'admin-server.groups.edit_short')->inline(),
-                RowAction::make('reorderServerGroup', 'admin-server.groups.move_up')
-                    ->icon('sl.linear.alt-arrow-up')
-                    ->prop('params', ['dir' => 'up'])
-                    ->visibleWhen(static fn(array $g): bool => (int) $g['key'] !== $first),
-                RowAction::make('reorderServerGroup', 'admin-server.groups.move_down')
-                    ->icon('sl.linear.alt-arrow-down')
-                    ->prop('params', ['dir' => 'down'])
-                    ->visibleWhen(static fn(array $g): bool => (int) $g['key'] !== $last),
-                RowAction::make('deleteServerGroup', 'admin-server.groups.delete')
-                    ->icon('sl.linear.trash-bin-trash')
-                    ->color('danger')
-                    ->confirmText(__('admin-server.groups.confirms.delete')),
-            ])
             ->rowActions([
                 RowAction::make('openServerGroups', __('admin-server.groups.move'))->icon(
                     'sl.linear.layers-minimalistic',
@@ -112,12 +94,36 @@ final class ServerListPage extends Page
                     ->confirmText(__('admin.confirms.delete_selected')),
             ]);
 
+        // Without any group the single «ungrouped» header would only add noise.
+        if ($groups !== []) {
+            $table
+                ->groupBy('groups', $this->groupDefs($groups, $rows), 'admin-server.groups.ungrouped')
+                ->groupDrop('moveServerToGroup')
+                ->groupEmptyText('admin-server.groups.empty_group')
+                ->groupActions([
+                    RowAction::make('openEditServerGroup', 'admin-server.groups.edit_short')->inline(),
+                    RowAction::make('reorderServerGroup', 'admin-server.groups.move_up')
+                        ->icon('sl.linear.alt-arrow-up')
+                        ->prop('params', ['dir' => 'up'])
+                        ->visibleWhen(static fn(array $g): bool => (int) $g['key'] !== $first),
+                    RowAction::make('reorderServerGroup', 'admin-server.groups.move_down')
+                        ->icon('sl.linear.alt-arrow-down')
+                        ->prop('params', ['dir' => 'down'])
+                        ->visibleWhen(static fn(array $g): bool => (int) $g['key'] !== $last),
+                    RowAction::make('deleteServerGroup', 'admin-server.groups.delete')
+                        ->icon('sl.linear.trash-bin-trash')
+                        ->color('danger')
+                        ->confirmText(__('admin-server.groups.confirms.delete')),
+                ]);
+        }
+
         return Schema::make([
             Component::make('page-header', 'servers-header')
                 ->props([
                     'title' => 'admin-server.title.list',
                     'description' => 'admin-server.title.description',
                     'icon' => 'sl.linear.server',
+                    'docs' => 'start/servers',
                 ])
                 ->children(
                     $ctx->can('admin.servers')

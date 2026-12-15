@@ -37,6 +37,7 @@
         var r = size / 2 - stroke / 2 - 1;
         var cx = W / 2;
         var cy = H / 2;
+        inst.plot.style.setProperty('--fv-hole', Math.max(0, 2 * (r - stroke / 2) - 16) + 'px');
         var g = u.el('g', { class: 'flute-viz__ring', transform: 'rotate(-90 ' + cx + ' ' + cy + ')' }, ctx.svg);
         u.el('circle', { class: 'flute-viz__track is-ring', cx: cx, cy: cy, r: r, 'stroke-width': stroke, fill: 'none' }, g);
         if (ctx.empty) {
@@ -95,7 +96,8 @@
         var all = slices(inst);
         var shown = all.map(function (p) { return ctx.visible(p.i) ? p : { i: p.i, label: p.label, value: 0 }; });
         var total = shown.reduce(function (a, b) { return a + b.value; }, 0);
-        if (!total) { ctx.empty = true; }
+        // Legend keys are slices, not series: the core's series-based empty check does not apply.
+        ctx.empty = !total;
         var geo = ring(inst, ctx, shown.map(function (p, k) { return { value: p.value, s: Math.min(k, 4) }; }), total,
             u.fmtValue(inst, total), inst.cfg.caption || '');
         ctx.legendItems = all.map(function (p, k) {

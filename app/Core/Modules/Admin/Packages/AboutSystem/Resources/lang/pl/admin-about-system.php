@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Włączony',
+        'state_off' => 'Wyłączony',
+        'state_missing' => 'Nie zainstalowany',
         'ioncube_loaded' => 'Załadowane',
         'ioncube_not_loaded' => 'Niezaładowane',
         'home' => 'O systemie',
@@ -171,6 +174,11 @@ return [
             'img-cache' => 'Cache obrazów',
             'logs' => 'Logi',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => 'Kopiuj diagnostykę',
+        'copied' => 'Diagnostyka skopiowana',
+        'hint' => 'Wklej ją do formularza zgłoszenia błędu w społeczności',
     ],
     'report' => [
         'title' => 'Raport systemowy',

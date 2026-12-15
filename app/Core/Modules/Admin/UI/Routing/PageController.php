@@ -38,16 +38,26 @@ final class PageController extends BaseController
         // request gets the chrome-less body so idiomorph swaps only #screen-container.
         $view = request()->htmx()->isHtmxRequest() ? 'admin::ui.page' : 'admin::ui.shell-chrome';
         $route = router()->getCurrentRoute();
+        // htmx swaps only a 2xx answer: in-panel navigation keeps the page's own empty state on screen.
+        $status = request()->htmx()->isHtmxRequest() ? Response::HTTP_OK : $page->httpStatus($context);
 
-        return response()->view($view, [
-            'schemaHtml' => $schemaHtml,
-            'title' => $page->title(),
-            'crumbParent' => $page->crumbParent($context),
-            // A route with a placeholder (`/admin/servers/{id}`) is a record page:
-            // the top-bar trail names it by its own heading.
-            'crumbRecord' => $route instanceof Route && str_contains($route->getSymfonyRoute()->getPath(), '{')
-                ? ShellCrumbs::heading($schemaHtml)
-                : null,
-        ]);
+        return response()->view(
+            $view,
+            [
+                'schemaHtml' => $schemaHtml,
+                'title' => $page->title(),
+                'crumbParent' => $page->crumbParent($context),
+                // A route with a placeholder (`/admin/servers/{id}`) is a record page:
+                // the top-bar trail names it by its own heading. Any page may name its step itself (a create form).
+                'crumbRecord' =>
+                    $page->crumbRecord($context)
+                        ?? (
+                            $route instanceof Route && str_contains($route->getSymfonyRoute()->getPath(), '{')
+                                ? ShellCrumbs::heading($schemaHtml)
+                                : null
+                        ),
+            ],
+            $status,
+        );
     }
 }

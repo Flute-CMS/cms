@@ -7,7 +7,7 @@ namespace Flute\Core\ServerQuery;
 /**
  * Keys are stored in `servers.mod`: never rename one. `query` is an offset from the game port (int) or a
  * fixed port (`['port' => N]`); an explicit `query_port` setting always wins. `token` says whether the protocol
- * reads the `query_token` setting (`required` or `optional`); `notes` are hint ids (`admin-server.query_notes.<id>`).
+ * reads the `query_token` setting (`required` or `optional`); `notes` are hint ids (`admin-server.query_notes.<id>`) for an address that does not answer, `answer_notes` for one that does.
  */
 final class GameCatalog
 {
@@ -62,6 +62,7 @@ final class GameCatalog
      *     players?: bool,
      *     token?: 'required'|'optional',
      *     notes?: list<string>,
+     *     answer_notes?: list<string>,
      * }>
      */
     private const GAMES = [
@@ -69,7 +70,7 @@ final class GameCatalog
             'name' => 'CS 2 / CS:GO',
             'protocol' => self::VALVE,
             'port' => 27015,
-            'notes' => ['cs2_players'],
+            'answer_notes' => ['cs2_players'],
             'gamebanana' => 18134,
         ],
         '240' => ['name' => 'CS:S', 'protocol' => self::VALVE, 'port' => 27015, 'gamebanana' => 2],
@@ -192,7 +193,7 @@ final class GameCatalog
             'port' => 27015,
             'query' => 15,
             'steam' => '2285150',
-            'notes' => ['the_front_name'],
+            'answer_notes' => ['the_front_name'],
         ],
         'killing_floor_2' => [
             'name' => 'Killing Floor 2',
@@ -409,5 +410,11 @@ final class GameCatalog
     public static function notes(string $key): array
     {
         return self::GAMES[$key]['notes'] ?? [];
+    }
+
+    /** @return list<string> */
+    public static function answerNotes(string $key): array
+    {
+        return self::GAMES[$key]['answer_notes'] ?? [];
     }
 }

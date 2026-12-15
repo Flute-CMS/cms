@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderation',
+    'links_label' => 'Links',
+    'back_to_admin' => 'Zurück zum Admin',
+    'help' => 'Hilfe',
     'urgent' => 'Dringend',
     'more' => 'Mehr',
     'waiting' => 'Warten auf Entscheidung: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d T',
         'hours' => ':h Std.',
+        'now' => 'gerade eben',
     ],
     'tools' => [
         'any' => 'Alle',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Auch Einträge anzeigen, an denen Kollegen arbeiten',
         'empty_title' => 'Nichts in deiner Arbeit',
         'empty_text' => 'Öffne einen Eintrag in einer Warteschlange und klicke auf „Übernehmen“, dann sehen Kollegen, dass bereits jemand daran arbeitet.',
+        'to_queue' => 'Warteschlange öffnen',
     ],
     'team' => [
         'view' => 'Gesamtes Team',

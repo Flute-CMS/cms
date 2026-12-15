@@ -133,7 +133,7 @@
         el.setAttribute('data-variable', name);
         var label = doc.createElement('span');
         label.className = 'rt-var__name';
-        label.textContent = name;
+        label.textContent = def && def.label ? def.label : name;
         el.appendChild(label);
         if (def && def.sample) {
             var sample = doc.createElement('span');

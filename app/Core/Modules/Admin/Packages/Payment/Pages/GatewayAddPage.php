@@ -134,7 +134,10 @@ final class GatewayAddPage extends Page
                 ->handler(AddGatewayKeysAction::class),
         );
         $registry->register(
-            ActionDescriptor::make('pickProvider')->authorize('admin.payments')->handler(PickProviderAction::class),
+            ActionDescriptor::make('pickProvider')
+                ->authorize('admin.payments')
+                ->readOnly()
+                ->handler(PickProviderAction::class),
         );
         $registry->register(
             ActionDescriptor::make('enableAdded')
@@ -218,30 +221,30 @@ final class GatewayAddPage extends Page
         $name = PaymentProviders::driverName($driver);
         // A first connection starts in the sandbox when the provider has one.
         $sandbox = array_key_exists('testMode', DriverFields::rules($driver)) ? ['testMode' => true] : [];
-        $keys = GatewayFormBuilder::keyFields($driver, $own?->getSettings() ?? $sandbox);
+        $keys = GatewayFormBuilder::keyFields($driver, $own?->getSettings() ?? $sandbox, warnTestMode: false);
 
         $reviewed = self::reviewed($driver);
         $fields = [
-            Component::make('alert')->props([
-                'variant' => 'info',
-                'text' => __(self::W . ( $reviewed ? 'keys.reviewed_where' : 'keys.where' ), [':name' => $name]),
-            ]),
-            ...$keys,
-            // Nothing calls back for a payment staff confirm: no address to paste anywhere.
+            // The address comes first: some providers hand out a signing secret only once it is registered.
             ...(
                 $reviewed
-                    ? []
+                    ? [Component::make('alert')->props([
+                        'variant' => 'info',
+                        'text' => __(self::W . 'keys.reviewed_where', [':name' => $name]),
+                    ])]
                     : [
                         Component::make('card', 'gateway-add-urls')
                             ->props(['title' => self::W . 'keys.urls', 'description' => self::W . 'keys.urls_hint'])
                             ->children(GatewayFormBuilder::integrationRows($driver)),
                     ]
             ),
-            GatewayFormBuilder::nameField($own->name ?? $name),
-            ...array_filter([GatewayFormBuilder::methodsField($driver, $own)]),
+            ...$keys,
+            // Prefilled with the provider's name: tucked away so the keys and the address stay the whole step.
             Component::make('disclosure', 'gateway-add-more')
                 ->props(['label' => 'admin-payment.more_options', 'hint' => self::W . 'keys.more_hint'])
                 ->children(array_values(array_filter([
+                    GatewayFormBuilder::nameField($own->name ?? $name),
+                    GatewayFormBuilder::methodsField($driver, $own),
                     ...GatewayFormBuilder::checkoutFields($own),
                     GatewayFormBuilder::amountFields($own),
                     GatewayFormBuilder::methodRatesField($driver, $own),

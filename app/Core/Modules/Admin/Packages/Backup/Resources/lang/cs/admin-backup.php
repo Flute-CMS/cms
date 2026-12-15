@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Vybrat motiv',
     ],
     'confirmations' => [
+        'delete_named' => 'Smazat zálohu ":name" z :date?',
+        'restore_named' => 'Obnovit soubory ze zálohy ":name" vytvořené :date? Stávající soubory budou přepsány.',
         'backup_all_modules' => 'Opravdu chcete zálohovat všechny moduly?',
         'backup_all_themes' => 'Opravdu chcete zálohovat všechny motivy?',
         'backup_cms' => 'Opravdu chcete zálohovat jádro CMS?',

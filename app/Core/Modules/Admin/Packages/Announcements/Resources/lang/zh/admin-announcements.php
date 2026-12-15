@@ -7,6 +7,8 @@ return [
     'back' => '公告',
     'untitled' => '未命名',
     'buttons' => [
+        'publish' => '发布',
+        'save_draft' => '保存草稿',
         'add' => '创建公告',
         'edit' => '编辑',
         'duplicate' => '复制',
@@ -159,6 +161,8 @@ return [
         'pages' => '请至少添加一个页面。',
     ],
     'messages' => [
+        'created_live' => '公告已发布，玩家现在可以看到它了',
+        'created_draft' => '草稿已保存，不会在网站上显示',
         'saved' => '公告已保存',
         'created' => '公告已创建',
         'duplicated' => '副本已创建为草稿',

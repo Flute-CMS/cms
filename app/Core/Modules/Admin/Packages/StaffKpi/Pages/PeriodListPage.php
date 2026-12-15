@@ -52,7 +52,12 @@ final class PeriodListPage extends Page
 
         return Schema::make([
             Component::make('page-header', 'staff-kpi-list-header')
-                ->props(['title' => 'staff_kpi.admin.nav', 'description' => self::T . 'description'])
+                ->props([
+                    'title' => 'staff_kpi.admin.nav',
+                    'description' => self::T . 'description',
+                    'icon' => 'sl.linear.chart-square',
+                    'docs' => 'users/staff-kpi',
+                ])
                 ->children($buttons),
             StaffKpiNav::tabs(),
             ...(
@@ -76,6 +81,8 @@ final class PeriodListPage extends Page
                     Column::make('where', self::T . 'columns.where'),
                     Column::make('status', self::T . 'columns.status')->badge(),
                     Column::make('met', self::T . 'columns.met')->align('right'),
+                    Column::make('rated', self::T . 'columns.rated')->align('right'),
+                    Column::make('staff', self::T . 'columns.staff')->align('right'),
                     Column::make('rewards', self::T . 'columns.rewards')->align('right'),
                     Column::make('warns', self::T . 'columns.warns')->align('right'),
                 ])
@@ -129,8 +136,10 @@ final class PeriodListPage extends Page
                     ? $servers[$p->serverId] ?? '#' . $p->serverId
                     : (string) __(self::T . 'all_servers'),
                 'status' => (string) __('staff_kpi.status.' . $p->status),
-                'met' => (int) $t['met'] . ' / ' . (int) $t['rated'] . ' · ' . (int) $t['staff'],
-                'rewards' => number_format((float) $t['rewards'], 2, ',', ' '),
+                'met' => (string) (int) $t['met'],
+                'rated' => (string) (int) $t['rated'],
+                'staff' => (string) (int) $t['staff'],
+                'rewards' => format_balance((float) $t['rewards']),
                 'warns' => (string) (int) $t['warns'],
             ];
         }, $periods);

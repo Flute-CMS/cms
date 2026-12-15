@@ -30,15 +30,15 @@
     <div @class(['editor__bar', 'composer__bar' => $composer])>
         <x-toolbar @class(['editor__tools', 'composer__tools' => $composer]) aria-label="{{ __('editor.kit.toolbar') }}">
             @foreach ($tools as [$key, $icon, $before, $after, $sample, $block])
-                <button type="button" class="{{ $tool }}" title="{{ __('editor.kit.' . $key) }}" aria-label="{{ __('editor.kit.' . $key) }}"
+                <button type="button" class="{{ $tool }}" data-tooltip="{{ __('editor.kit.' . $key) }}" aria-label="{{ __('editor.kit.' . $key) }}"
                     data-editor-insert @if ($composer) data-format @endif data-before="{{ $before }}" data-after="{{ $after }}" data-sample="{{ $sample }}" @if ($block) data-block @endif><x-icon :path="$icon" aria-hidden="true" /></button>
             @endforeach
             @if ($uploads)
-                <button type="button" class="{{ $tool }}" title="{{ __('editor.kit.upload') }}" aria-label="{{ __('editor.kit.upload') }}" data-editor-pick><x-icon path="sl.linear.gallery" aria-hidden="true" /></button>
+                <button type="button" class="{{ $tool }}" data-tooltip="{{ __('editor.kit.upload') }}" aria-label="{{ __('editor.kit.upload') }}" data-editor-pick><x-icon path="sl.linear.gallery" aria-hidden="true" /></button>
                 <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden data-editor-file tabindex="-1">
             @endif
             @if ($emoji)
-                <button type="button" class="{{ $tool }}" title="{{ __('editor.kit.emoji') }}" aria-label="{{ __('editor.kit.emoji') }}" data-dropdown-open="{{ $uid }}-emoji"
+                <button type="button" class="{{ $tool }}" data-tooltip="{{ __('editor.kit.emoji') }}" aria-label="{{ __('editor.kit.emoji') }}" data-dropdown-open="{{ $uid }}-emoji"
                     aria-expanded="false" aria-controls="{{ $uid }}-emoji"><x-icon path="sl.linear.smile-circle" aria-hidden="true" /></button>
             @endif
         </x-toolbar>
@@ -63,5 +63,5 @@
     </div>
     <x-fields.textarea :name="$name" :value="$value" :rows="$rows" :fullWidth="true" :error="$error" id="{{ $uid }}-input"
         placeholder="{{ $placeholder }}" aria-label="{{ $label ?: $placeholder }}" :maxlength="$maxlength" :mentions="$mentions" {{ $attributes->except('class') }} />
-    <div id="{{ $uid }}" class="editor__preview"></div>
+    <div id="{{ $uid }}" class="editor__preview typography-prose"></div>
 </div>

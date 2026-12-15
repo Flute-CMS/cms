@@ -64,6 +64,7 @@ final class BackupListQuery
                 'date' => $date,
                 'date_formatted' => $date > 0 ? date('d.m.Y H:i', $date) : '',
                 'is_directory' => (bool) ( $backup['is_directory'] ?? false ),
+                '_name' => (string) ( $backup['name'] ?? '' ?: $backup['filename'] ?? '' ),
             ];
         }
 

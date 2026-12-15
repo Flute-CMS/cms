@@ -16,6 +16,40 @@
         gap: var(--space-1) var(--space-3);
     }
 
+    &__head-actions {
+        align-self: center;
+        margin-inline-start: auto;
+
+        @media (width < 40rem) {
+            flex-basis: 100%;
+            margin-inline-start: 0;
+        }
+    }
+
+    &__head-links {
+        display: flex;
+        gap: var(--space-3);
+        order: -1;
+        flex-basis: 100%;
+    }
+
+    &__head-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        color: var(--muted);
+        font-size: var(--small);
+
+        &:hover {
+            color: var(--foreground);
+        }
+
+        svg {
+            width: 1em;
+            height: 1em;
+        }
+    }
+
     &__title {
         font-size: var(--h3);
         font-weight: var(--weight-semibold);
@@ -45,7 +79,7 @@
 
         &--late,
         &--late &-value {
-            color: var(--danger);
+            color: var(--warning);
         }
     }
 
@@ -479,6 +513,10 @@
         gap: var(--space-1);
         max-width: 56ch;
         padding: var(--space-4) var(--staff-pad) var(--space-8);
+
+        .button {
+            margin-top: var(--space-2);
+        }
     }
 
     &__blank {
@@ -580,10 +618,6 @@
 
         &__panel {
             max-height: calc(100dvh - var(--staff-top) - var(--space-4));
-        }
-
-        &__actions {
-            position: static;
         }
 
         &__panel-body {
@@ -901,7 +935,7 @@
         white-space: nowrap;
 
         &--late {
-            color: var(--danger);
+            color: var(--warning);
         }
     }
 
@@ -1084,7 +1118,8 @@
 
 .staff-facts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    // Wide enough for a date with its time or a two-word kind on one line.
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr));
     gap: var(--space-3) var(--space-5);
     margin: 0;
 
@@ -1105,6 +1140,13 @@
     }
 
     &__value--line {
+        white-space: nowrap;
+    }
+
+    &__value--link a {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 

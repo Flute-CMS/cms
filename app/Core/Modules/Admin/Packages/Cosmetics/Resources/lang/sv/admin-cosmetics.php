@@ -27,6 +27,7 @@ return [
     ],
     'url' => [
         'title' => 'Ditt eget paket från en .zip-länk',
+        'rights' => 'Webbplatsens ägare ansvarar för rätten till bilderna i varje paket.',
         'submit' => 'Ladda ner och installera',
         'fields' => [
             'type' => 'Vad som ingår',

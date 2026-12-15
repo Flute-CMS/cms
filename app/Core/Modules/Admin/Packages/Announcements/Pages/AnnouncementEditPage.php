@@ -76,7 +76,8 @@ final class AnnouncementEditPage extends Page
             }
             $actions[] = Component::make('button', 'announcement-delete')->props([
                 'label' => 'admin-announcements.buttons.delete',
-                'variant' => 'ghost',
+                'variant' => 'danger-ghost',
+                'icon' => 'sl.linear.trash-bin-minimalistic',
                 'action' => 'deleteAnnouncement',
                 'rowId' => $a->id,
                 'confirm' => 'admin-announcements.confirms.delete',
@@ -93,6 +94,10 @@ final class AnnouncementEditPage extends Page
         }
 
         $action = $isNew ? '/admin/announcements/new' : '/admin/announcements/' . $a->id;
+        $form = AnnouncementForm::make($a, (string) url($action . '?_action=saveAnnouncement'), $isNew);
+        if ($isNew && $canWrite) {
+            $form->child(self::createButtons());
+        }
 
         return Schema::make([
             Component::make('page-header', self::HEAD)
@@ -110,7 +115,7 @@ final class AnnouncementEditPage extends Page
             Component::make('split', 'announcement-body')
                 ->props(['side' => 'lg', 'sticky' => true])
                 ->children([
-                    AnnouncementForm::make($a, (string) url($action . '?_action=saveAnnouncement')),
+                    $form,
                     AnnouncementPreview::component($a),
                 ]),
         ]);
@@ -158,9 +163,15 @@ final class AnnouncementEditPage extends Page
                 AnnouncementService::forget();
 
                 if ($isNew) {
+                    $created = match (AnnouncementRules::stateOf($a)) {
+                        'live' => 'created_live',
+                        'draft' => 'created_draft',
+                        default => 'created',
+                    };
+
                     return ActionResult::make()
                         ->markClean(AnnouncementForm::ID)
-                        ->toast(__('admin-announcements.messages.created'), 'success')
+                        ->toast(__('admin-announcements.messages.' . $created), 'success')
                         ->location((string) url('/admin/announcements/' . $a->id));
                 }
 
@@ -171,10 +182,29 @@ final class AnnouncementEditPage extends Page
             }));
     }
 
+    /** A new record has nothing to save until edited, so the form ends with its own submit: each button sets the publish state. */
+    private static function createButtons(): Component
+    {
+        $button = static fn(string $label, string $variant, string $published): Component => Component::make(
+            'button',
+            'announcement-' . $label,
+        )->props([
+            'label' => 'admin-announcements.buttons.' . $label,
+            'type' => 'submit',
+            'variant' => $variant,
+            'name' => 'published',
+            'value' => $published,
+        ]);
+
+        return Component::make('stack', 'announcement-create')
+            ->props(['direction' => 'horizontal', 'gap' => 'sm'])
+            ->children([$button('publish', 'primary', '1'), $button('save_draft', 'secondary', '0')]);
+    }
+
     private static function blank(): Announcement
     {
         $a = new Announcement();
-        $a->status = 'published';
+        $a->status = 'draft';
 
         return $a;
     }

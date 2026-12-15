@@ -7,6 +7,7 @@ namespace Flute\Admin\Packages\ApiIntegrations\Queries;
 use Cycle\ORM\Select;
 use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\WebhookSubscription;
+use Flute\Core\Webhooks\WebhookEvents;
 
 /**
  * Read model for webhooks: search, sort whitelist and pagination; never exposes the encrypted signing secret.
@@ -28,7 +29,8 @@ final class WebhookListQuery
         $total = $this->build($state)->count();
 
         $field = self::SORT[$state->sort() ?? ''] ?? 'createdAt';
-        $dir = strtoupper($state->direction()) === 'ASC' ? 'ASC' : 'DESC';
+        // Unsorted means newest first; TableState defaults the direction to ascending.
+        $dir = $state->sort() !== null && $state->direction() === 'asc' ? 'ASC' : 'DESC';
 
         $subs = $this
             ->build($state)
@@ -63,16 +65,20 @@ final class WebhookListQuery
      */
     private function toRow(WebhookSubscription $sub): array
     {
-        $format = default_date_format();
-
         return [
             'id' => $sub->id,
             'url' => $sub->url,
-            'events' => $sub->events,
+            'events' => array_map(static fn(string $event): array => (
+                $event === WebhookEvents::ANY
+                    ? ['label' => __('admin-api-integrations.webhooks.events.all')]
+                    : ['label' => WebhookEvents::label($event), 'tooltip' => $event]
+            ), $sub->events),
             'active' => $sub->active,
+            'format' => $sub->format,
             'failureCount' => $sub->failureCount,
             'lastStatus' => $sub->lastStatus !== null ? (string) $sub->lastStatus : '',
-            'createdAt' => isset($sub->createdAt) ? $sub->createdAt->format($format) : '',
+            'lastError' => (string) $sub->lastError,
+            'createdAt' => isset($sub->createdAt) ? $sub->createdAt->format(default_date_format(true)) : '',
         ];
     }
 }

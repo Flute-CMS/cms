@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Server\Handlers;
 
+use Flute\Admin\Packages\Server\Pages\ServerAddPage;
 use Flute\Admin\Packages\Server\Support\ServerAddDraft;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
@@ -13,7 +14,12 @@ final class AddServerAddressAction
 {
     public function __invoke(PageContext $ctx): ActionResult
     {
-        $mod = (string) ( ServerAddDraft::get()['mod'] ?? '' );
+        $wizard = ServerAddDraft::token($ctx);
+        $mod = (string) ( ServerAddDraft::get($wizard)['mod'] ?? '' );
+        if ($mod === '') {
+            return ServerAddPage::expired();
+        }
+
         [$ip, $port] = ServerAddDraft::parseAddress(
             (string) $ctx->input('address', ''),
             ServerAddDraft::defaultPort($mod),
@@ -66,13 +72,13 @@ final class AddServerAddressAction
             $values['settings__query_token'] = $token;
         }
 
-        ServerAddDraft::merge($values);
-        ServerAddDraft::putStatus([]); // a new address invalidates the last check
+        ServerAddDraft::merge($wizard, $values);
+        ServerAddDraft::putStatus($wizard, []); // a new address invalidates the last check
 
         if ($ctx->input('skip_check') !== null) {
             return ( new AddServerCreateAction() )($ctx);
         }
 
-        return ActionResult::make()->location((string) url('/admin/servers/add?step=check'));
+        return ActionResult::make()->location(ServerAddPage::url('check', $wizard));
     }
 }

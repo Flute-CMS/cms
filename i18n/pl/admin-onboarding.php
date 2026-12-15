@@ -77,6 +77,7 @@ return [
         'hide' => 'Ukryj',
         'hide_confirm' => 'Ukryć „Zaczynamy” dla wszystkich administratorów? Każdy krok pozostaje w swojej sekcji.',
         'hidden' => '„Zaczynamy” zostało ukryte.',
+        'skip_label' => 'Pomiń ":step"',
         'learn_more' => 'Dowiedz się więcej',
         'done_title' => 'Wszystko gotowe',
         'done_text' => 'Twoja społeczność jest gotowa na graczy. Przewodnik masz zawsze pod ręką.',

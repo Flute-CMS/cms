@@ -86,7 +86,8 @@
     padding: 0;
 }
 
-#lk-modal:has(.lk-redirect) .modal__dialog {
+#lk-modal:has(.lk-redirect) .modal__dialog,
+#lk-modal:has(.lk-empty) .modal__dialog {
     max-width: 580px;
 }
 

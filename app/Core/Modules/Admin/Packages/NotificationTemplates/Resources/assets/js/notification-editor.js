@@ -7,11 +7,16 @@
     /** @type {HTMLInputElement|HTMLTextAreaElement|null} */
     var lastText = null;
 
-    /** @param {string} text */
-    function tokens(text) {
+    /** @param {string} text @param {Record<string, string>} labels */
+    function tokens(text, labels) {
         var div = doc.createElement('div');
         div.textContent = text;
-        return div.innerHTML.replace(/\{([a-z0-9_.]+)\}/gi, '<span class="notif-preview__var">{$1}</span>');
+        return div.innerHTML.replace(/\{([a-z0-9_.]+)\}/gi, function (whole, name) {
+            var label = doc.createElement('span');
+            label.className = 'notif-preview__var';
+            label.textContent = labels[name] || whole;
+            return label.outerHTML;
+        });
     }
 
     /** @param {Element} root */
@@ -30,11 +35,17 @@
         var content = /** @type {HTMLTextAreaElement|null} */ (form.querySelector('[name="content"]'));
         var outTitle = panel.querySelector('[data-notif-preview-title]');
         var outContent = panel.querySelector('[data-notif-preview-content]');
+        var preview = panel.querySelector('[data-notif-preview]');
+        /** @type {Record<string, string>} */
+        var labels = {};
+        try {
+            labels = JSON.parse((preview && preview.getAttribute('data-notif-labels')) || '{}');
+        } catch (err) { /* no labels: tokens stay as typed */ }
         if (title && outTitle) {
-            outTitle.innerHTML = tokens(title.value);
+            outTitle.innerHTML = tokens(title.value, labels);
         }
         if (content && outContent) {
-            outContent.innerHTML = tokens(content.value);
+            outContent.innerHTML = tokens(content.value, labels);
         }
 
         const box = /** @type {HTMLElement|null} */ (panel.querySelector('[data-notif-preview-buttons]'));

@@ -34,7 +34,7 @@
             <span class="sv-plugin-row__text">
                 <span class="sv-plugin-row__name">GameLink</span>
                 <span class="sv-plugin-row__status">
-                    <span class="flute-dot flute-dot--{{ $link['tone'] }}" aria-hidden="true"></span>{{ $link['text'] }}
+                    <span class="sv-plugin-row__state"><span class="flute-dot flute-dot--{{ $link['tone'] }}" aria-hidden="true"></span>{{ $link['text'] }}</span>
                     @if($link['live'])
                         <span class="sv-plugin-row__sep">·</span>{{ __('admin-server.plugins.link.synced', ['%ago%' => $link['ago']]) }}
                         <span class="sv-plugin-row__sep">·</span>{{ __('admin-server.plugins.link.token') }} <code>{{ $link['prefix'] }}••••</code>

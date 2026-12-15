@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Selecionar Tema',
     ],
     'confirmations' => [
+        'delete_named' => 'Excluir o backup ":name" de :date?',
+        'restore_named' => 'Restaurar arquivos do backup ":name" feito em :date? Os arquivos atuais serão sobrescritos.',
         'backup_all_modules' => 'Tem certeza de que deseja fazer backup de todos os módulos?',
         'backup_all_themes' => 'Tem certeza de que deseja fazer backup de todos os temas?',
         'backup_cms' => 'Tem certeza de que deseja fazer backup do núcleo do CMS?',

@@ -3,6 +3,7 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    scroll-margin-top: calc(var(--shell-top-h, 52px) + 16px);
 
     &__tools {
         display: flex;
@@ -100,6 +101,12 @@
         }
     }
 
+    &__required {
+        margin: 0;
+        font-size: var(--ui-font-size-sm);
+        color: var(--fui-danger);
+    }
+
     &__caption {
         margin: 0;
         font-size: var(--ui-font-size-sm);
@@ -125,6 +132,15 @@
 
         a {
             color: var(--fui-accent);
+        }
+
+        button {
+            padding: 0;
+            border: 0;
+            background: none;
+            font: inherit;
+            color: var(--fui-accent);
+            cursor: pointer;
         }
     }
 }
@@ -269,7 +285,7 @@
     &__check {
         width: 18px;
         height: 18px;
-        border: 1.5px solid var(--fui-border);
+        border: 1.5px solid var(--fui-muted);
         border-radius: 50%;
         transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
     }

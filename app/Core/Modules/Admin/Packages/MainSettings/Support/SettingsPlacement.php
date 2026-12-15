@@ -89,6 +89,20 @@ final class SettingsPlacement
         );
     }
 
+    /** Address of a section whose page leads back to the admin screen at $from. */
+    public static function urlOfFrom(string $id, string $from): string
+    {
+        [$base, $fragment] = array_pad(explode('#', self::urlOf($id), 2), 2, null);
+
+        return (
+            $base
+            . ( str_contains($base, '?') ? '&' : '?' )
+            . 'back='
+            . rawurlencode($from)
+            . ( $fragment !== null ? '#' . $fragment : '' )
+        );
+    }
+
     /**
      * Sections of a module's own settings page this user may edit.
      *

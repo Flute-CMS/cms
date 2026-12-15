@@ -6,10 +6,10 @@
     @if (!empty($title))
         @php
             // Record name first, so the tab reads the record before the page.
-            $docTitle = ( ( $crumbRecord ?? null ) ? $crumbRecord . ' — ' : '' ) . __((string) $title);
+            $docTitle = ( ( $crumbRecord ?? null ) ? $crumbRecord . ' · ' : '' ) . __((string) $title);
         @endphp
         @section('title', $docTitle)
-        <span hidden data-shell-title="{{ $docTitle }} - {{ config('app.name') }}"></span>
+        <span hidden data-shell-title="{{ \Flute\Core\Seo\SeoHead::title($docTitle, (string) config('app.name'), (string) config('app.title_template', ':title — :site')) }}"></span>
     @endif
     <template data-shell-crumbs-next>@include('admin-ui::shell.partials.crumbs', [
         'crumbs' => \Flute\Admin\UI\Shell\ShellCrumbs::trail(

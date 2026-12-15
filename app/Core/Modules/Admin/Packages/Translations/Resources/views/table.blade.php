@@ -85,6 +85,13 @@
                                 ? 'data-flute-surface-open="' . e($row['surface']) . '" data-row-id="' . e($row['record']) . '" data-surface-params=\'{"type":"modal"}\''
                                 : '';
                             $full = $row['label'] . ($row['detail'] ? ' · ' . mb_strtolower($row['detail']) : '');
+                            $name = $row['label'];
+                            $detail = $row['detail'] ? mb_strtolower($row['detail']) : null;
+                            // A record named by this very text would repeat the source column: its field name stands in.
+                            if ($detail !== null && in_array($name, array_map(static fn(string $v): string => mb_strimwidth(strip_tags($v), 0, 60, '…'), $row['map']), true)) {
+                                $name = \Illuminate\Support\Str::ucfirst($detail);
+                                $detail = null;
+                            }
                         @endphp
                         <tr data-i18n-row="{{ $row['key'] }}" data-format="{{ $row['format'] }}" @class(['is-cont' => $cont])>
                             <th scope="row" title="{{ $full }}">
@@ -92,13 +99,13 @@
                                     @if($cont)
                                         <span class="flute-i18n__name"></span>
                                     @elseif($open !== '')
-                                        <button type="button" class="flute-i18n__name" {!! $open !!}>{{ $row['label'] }}</button>
+                                        <button type="button" class="flute-i18n__name" {!! $open !!}>{{ $name }}</button>
                                     @elseif($row['url'])
-                                        <a class="flute-i18n__name" href="{{ $row['url'] }}">{{ $row['label'] }}</a>
+                                        <a class="flute-i18n__name" href="{{ $row['url'] }}">{{ $name }}</a>
                                     @else
-                                        <span class="flute-i18n__name">{{ $row['label'] }}</span>
+                                        <span class="flute-i18n__name">{{ $name }}</span>
                                     @endif
-                                    @if($row['detail'])<span class="flute-i18n__field">{{ mb_strtolower($row['detail']) }}</span>@endif
+                                    @if($detail)<span class="flute-i18n__field">{{ $detail }}</span>@endif
                                 </span>
                                 @if($wide && $row['inline'])
                                     {{-- Off-screen languages stay in the form for AI and the "all languages" dialog. --}}

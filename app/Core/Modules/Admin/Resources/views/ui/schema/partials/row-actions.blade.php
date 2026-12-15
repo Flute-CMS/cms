@@ -38,4 +38,4 @@
         <span class="flute-ui-button__label">{{ __($action->getProp('label')) }}</span>
     </button>
 @endforeach
-<x-admin::more-menu :items="$menu" :ask="$rowAsk" :quiet="true" />
+<x-admin::more-menu :items="$menu" :ask="$rowAsk" :quiet="true" :name="$rowName ?? null" />

@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Server\Handlers;
 
+use Flute\Admin\Packages\Server\Pages\ServerAddPage;
 use Flute\Admin\Packages\Server\Support\ServerAddDraft;
 use Flute\Admin\Packages\Server\Support\ServerAuditor;
 use Flute\Admin\Packages\Server\Support\ServerConnectionProbe;
@@ -16,12 +17,11 @@ final class AddServerCreateAction
 {
     public function __invoke(PageContext $ctx): ActionResult
     {
-        $draft = ServerAddDraft::get();
+        $wizard = ServerAddDraft::token($ctx);
+        $draft = ServerAddDraft::get($wizard);
 
         if (( $draft['mod'] ?? '' ) === '' || ( $draft['ip'] ?? '' ) === '') {
-            return ActionResult::make()
-                ->toast(__('admin-server.add.errors.expired'), 'warning')
-                ->location((string) url('/admin/servers/add?step=game'));
+            return ServerAddPage::expired();
         }
 
         // Draft first, posted fields over it; identity keys only from the draft.
@@ -38,6 +38,7 @@ final class AddServerCreateAction
         $input['enabled'] = true;
         if (trim((string) ( $input['name'] ?? '' )) === '') {
             $input['name'] = ServerAddDraft::fallbackName(
+                $wizard,
                 (string) $draft['mod'],
                 (string) $draft['ip'],
                 (string) $draft['port'],
@@ -52,7 +53,7 @@ final class AddServerCreateAction
             if (array_diff_key($errors, ['name' => true]) !== []) {
                 return ActionResult::make()
                     ->toast(implode(' ', $errors), 'error')
-                    ->location((string) url('/admin/servers/add?step=address'));
+                    ->location(ServerAddPage::url('address', $wizard));
             }
 
             return ActionResult::make()->validationErrors($errors);
@@ -60,15 +61,15 @@ final class AddServerCreateAction
 
         ( new ServerAuditor() )->saved($server, 'admin.server.created');
 
-        $status = ServerAddDraft::status();
+        $status = ServerAddDraft::status($wizard);
         if (isset($status['rcon'])) {
             ServerConnectionProbe::remember($server, (string) $status['rcon']);
         }
-        ServerAddDraft::clear();
-        ServerAddDraft::merge(['created' => ['id' => $server->id] + $status]);
+        ServerAddDraft::clear($wizard);
+        ServerAddDraft::merge($wizard, ['created' => ['id' => $server->id] + $status]);
 
         return ActionResult::make()
-            ->location((string) url('/admin/servers/add?step=plugins&id=' . $server->id))
+            ->location(ServerAddPage::url('plugins', $wizard, $server))
             ->withDedicatedAudit();
     }
 }

@@ -132,7 +132,8 @@ class AuthenticationService
      */
     protected function resolveVerifiedUser(#[\SensitiveParameter] array $credentials, bool $fromSocial = false): User
     {
-        $this->throttle('login');
+        // Address-wide ceiling sized for a shared NAT (club, dorm); guessing is held per account below.
+        $this->throttle('login', 30, 60, 2);
 
         $validationResult = $this->validator->validateAuth($credentials);
         $this->throttle('login_account', 5, 60, 5, (string) $validationResult->login);

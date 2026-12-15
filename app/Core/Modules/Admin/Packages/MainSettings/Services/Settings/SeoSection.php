@@ -46,7 +46,10 @@ final class SeoSection extends SectionProvider
 
     protected function section(): SettingsSection
     {
-        return $this->makeSection('sl.linear.magnifer', 12)->navGroup(self::N . 'site');
+        return $this
+            ->makeSection('sl.linear.magnifer', 12)
+            ->navGroup(self::N . 'site')
+            ->docs(self::G . 'seo', 'site/settings#branding');
     }
 
     protected function definitions(): array
@@ -65,6 +68,7 @@ final class SeoSection extends SectionProvider
                 ->defG('app.keywords')
                 ->translatable()
                 ->group(self::G . 'seo')
+                ->props(['ai' => false])
                 ->label(self::L . 'keywords')
                 ->placeholder(self::P . 'keywords')
                 ->help(self::H . 'keywords'),
@@ -103,7 +107,7 @@ final class SeoSection extends SectionProvider
                 ->group(self::G . 'seo')
                 ->advanced()
                 ->control('textarea')
-                ->props(['rows' => 4])
+                ->props(['rows' => 4, 'ai' => false])
                 ->label(self::L . 'robots_extra')
                 ->placeholder(self::P . 'robots_extra')
                 ->help(self::H . 'robots_extra')

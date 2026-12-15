@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Yoniq',
+        'state_off' => 'O\'chiq',
+        'state_missing' => 'O\'rnatilmagan',
         'ioncube_loaded' => 'Yuklandi',
         'ioncube_not_loaded' => 'Yuklanmagan',
         'home' => 'Tizim haqida',
@@ -171,6 +174,11 @@ return [
             'img-cache' => 'Rasm keshi',
             'logs' => 'Jurnallar',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => 'Diagnostikani nusxalash',
+        'copied' => 'Diagnostika nusxalandi',
+        'hint' => 'Uni hamjamiyatdagi xato hisoboti formasiga joylang',
     ],
     'report' => [
         'title' => 'Tizim hisoboti',

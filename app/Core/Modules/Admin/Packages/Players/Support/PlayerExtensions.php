@@ -12,6 +12,7 @@ use Flute\Admin\UI\PageContext;
 use Flute\Core\Database\Entities\Player;
 use Flute\Core\Database\Entities\User;
 use Flute\Core\Players\PlayerCard;
+use Flute\Core\Players\Values\PlayerTab;
 use Flute\Core\Players\Values\QuickAction;
 use Flute\Core\Support\FluteRequest;
 
@@ -22,6 +23,15 @@ final class PlayerExtensions
 {
     /** Module actions that stand in the header row; every action is also an item of the page's action menu. */
     private const LEAD = 2;
+
+    /** The order of the menu's sections, as the card's rail; an action of no known group ends it under "Other". */
+    private const GROUPS = [
+        PlayerTab::GROUP_MONEY,
+        PlayerTab::GROUP_MODERATION,
+        PlayerTab::GROUP_GAME,
+        PlayerTab::GROUP_PROGRESS,
+        PlayerTab::GROUP_COMMUNITY,
+    ];
 
     /**
      * Module actions of the page header, none for an admin who cannot manage players: `lead` are the first that are
@@ -43,21 +53,38 @@ final class PlayerExtensions
                 'label' => $action->label,
                 'icon' => $action->icon,
                 'danger' => $action->variant === 'danger',
-                'attrs' => $action->fields === []
-                    ? [
+                'group' => in_array($action->group, self::GROUPS, true) ? $action->group : 'other',
+                'attrs' => match (true) {
+                    $action->adminSurface !== null => [
+                        'data-flute-surface-open' => (string) $action->adminSurface['id'],
+                        'data-surface-params' => json_encode(['type' => 'modal']
+                        + array_diff_key($action->adminSurface, [
+                            'id' => true,
+                        ]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    ],
+                    $action->fields === [] => [
                         'data-flute-action' => $action->id,
                         'data-confirm' => $action->confirm ? __((string) $action->prompt()) : null,
-                    ]
-                    : [
+                    ],
+                    default => [
                         'data-flute-surface-open' => PlayerActionSurface::ID,
                         'data-surface-params' => PlayerActionSurface::params($action),
                     ],
+                },
             ];
             $menu[] = $item;
             if (!$action->secondary && count($lead) < self::LEAD) {
                 $lead[] = $item;
             }
         }
+
+        $rank = array_flip(self::GROUPS);
+        usort(
+            $menu,
+            static fn(array $a, array $b): int => (
+                ( $rank[$a['group']] ?? count($rank) ) <=> ( $rank[$b['group']] ?? count($rank) )
+            ),
+        );
 
         return ['lead' => $lead, 'menu' => $menu];
     }

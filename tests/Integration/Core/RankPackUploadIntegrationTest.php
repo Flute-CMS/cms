@@ -140,9 +140,9 @@ final class RankPackUploadIntegrationTest extends IntegrationTestCase
         self::assertNull($pack->title('5'));
         self::assertNull($pack->rankFor(1000));
         self::assertStringContainsString(
-            $this->pack . '/5.webp',
+            $this->pack . '/5.svg',
             $server->getRank('5', null),
-            'as before the manifest',
+            'a set without a manifest still draws the file it has, not the server\'s format',
         );
     }
 

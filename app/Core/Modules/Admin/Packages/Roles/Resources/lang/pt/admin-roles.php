@@ -207,6 +207,8 @@ return [
             'title' => 'Acesso total (proprietário)',
             'desc' => 'Concede ao cargo todas as permissões do painel de administração. Todas as outras permissões são ignoradas.',
             'hidden' => 'O acesso total já inclui tudo o que está abaixo.',
+            'confirm' => '{1} 1 membro terá acesso total ao painel de administração, incluindo definições, pagamentos e cargos. Guardar?|[2,Inf[ :count membros terão acesso total ao painel de administração, incluindo definições, pagamentos e cargos. Guardar?',
+            'confirm_ok' => 'Conceder acesso total',
         ],
         'watershed' => 'As permissões aqui aplicam-se ao painel de administração, não no jogo. Os grupos de servidor são configurados na página do servidor.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administração',
             'sections' => 'Editor do site',
+            'moderation' => 'Moderação',
         ],
     ],
     'perm' => [
         'admin' => 'Abrir o painel de administração',
         'admin.ai' => 'Assistente Flute AI',
+        'admin.announcements' => 'Anúncios',
+        'admin.moderation' => 'Denúncias e banimentos',
+        'moderation.notes' => 'Notas da equipa',
+        'moderation.team' => 'Ações de toda a equipa',
         'admin.boss' => 'Acesso total (proprietário)',
         'admin.currency' => 'Moedas',
         'admin.footer' => 'Rodapé',

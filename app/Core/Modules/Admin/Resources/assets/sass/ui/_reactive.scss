@@ -20,7 +20,20 @@
         flex-direction: column;
         gap: 0.75rem;
         padding-inline-start: var(--when-indent);
+
+        &:has(> .flute-field__help:only-child) {
+            padding-inline-start: 0;
+        }
     }
+
+    &.flute-when--flat {
+        --when-indent: 0;
+    }
+}
+
+// A hint that follows a choice reads as the help line of the field right above it.
+.flute-form > .flute-when:has(> .flute-when__inner > .flute-field__help:only-child) {
+    margin-top: -0.8rem;
 }
 
 // A grid holding nothing but closed groups would still take a gap of its parent.
@@ -141,6 +154,10 @@
     &--off {
         color: var(--ui-color-text-muted);
         background: var(--ui-color-surface-raised);
+    }
+
+    &[hidden] {
+        display: none;
     }
 }
 

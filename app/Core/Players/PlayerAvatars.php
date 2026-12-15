@@ -17,6 +17,8 @@ use Throwable;
  */
 final class PlayerAvatars
 {
+    private const STEAM_STOCK = 'fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb';
+
     public function __construct(
         private readonly SteamService $steam,
     ) {
@@ -113,6 +115,9 @@ final class PlayerAvatars
 
         $url = is_array($row) ? $row['avatarmedium'] ?? $row['avatarfull'] ?? $row['avatar'] ?? null : null;
 
-        return is_string($url) && str_starts_with($url, 'https://') ? $url : null;
+        // Steam's stock «?» picture is no face: the kit's initial reads better than a row of them.
+        return is_string($url) && str_starts_with($url, 'https://') && !str_contains($url, self::STEAM_STOCK)
+            ? $url
+            : null;
     }
 }

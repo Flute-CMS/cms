@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Text',
+            'toggle' => 'Lägg till text nu',
             'help' => 'Du kan lämna det tomt: sidan öppnas i Studio där du bygger den av block.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Utkast',
         'members' => 'Endast medlemmar',
         'guests' => 'Endast gäster',
+        'section' => 'Endast titel',
+        'section_hint' => 'En inbyggd sektion öppnas på denna adress. Denna post ändrar endast flikens titel och sökbeskrivningen.',
     ],
     'permissions' => [
         'help' => 'Endast användare med en av dessa behörigheter ser sidan. Om tomt finns ingen extra begränsning.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Öppna på webbplatsen',
         'add_to_menu' => 'Lägg till i menyn',
         'add_page' => 'Lägg till sida',
         'create' => 'Lägg till sida',
+        'edit' => 'Redigera',
         'settings' => 'Inställningar',
         'open' => 'Öppna',
         'design' => 'Design',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Ta bort',
     ],
     'messages' => [
+        'route_routed' => ':route är redan en sektion. Tryck igen för att endast ändra dess titel och beskrivning.',
         'route_changed' => 'Sidans adress har ändrats. Lägg till en omdirigering så att gamla länkar leder till den nya adressen.',
         'page_not_found' => 'Sidan hittades inte.',
         'block_not_found' => 'Blocket hittades inte.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Sidan har publicerats.',
         'settings_created' => 'Posten har skapats. Fyll i beskrivning och åtkomst.',
         'no_studio_access' => 'Du har inte rätt att ändra webbplatsen i Studio. Be ägaren om det.',
-        'route_one_word' => 'Adressen till en ny sida är ett ord med latinska bokstäver, t.ex. /rules.',
+        'route_one_word' => 'Adressen till en ny sida är ett ord med latinska bokstäver, t.ex. /about.',
         'content_refused' => 'Texten kunde inte sparas. Ta bort den inklistrade koden och försök igen.',
         'delete_refused' => 'Sidan kunde inte tas bort. Uppdatera listan och försök igen.',
         'route_exists' => 'Det finns redan en sida med den här adressen.',
         'route_reserved' => 'Den här adressen är reserverad för adminpanelen, API:et eller en inbyggd sida. Välj en annan.',
-        'route_required' => 'Ange sidans adress med latinska bokstäver, t.ex. /rules.',
-        'invalid_route' => 'Adressen får bara innehålla latinska bokstäver, siffror, bindestreck och ”/”, t.ex. /rules.',
+        'route_required' => 'Ange sidans adress med latinska bokstäver, t.ex. /about.',
+        'invalid_route' => 'Adressen får bara innehålla latinska bokstäver, siffror, bindestreck och ”/”, t.ex. /about.',
     ],
     'more' => [
         'seo' => 'Sökmotorer (SEO)',

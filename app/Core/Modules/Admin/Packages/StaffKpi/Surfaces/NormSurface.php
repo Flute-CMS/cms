@@ -106,6 +106,9 @@ final class NormSurface implements AdminSurface
                         ->value(self::toForm($norm->conditions)),
                     Input::make('reward', __(self::T . 'fields.reward'))
                         ->type('number')
+                        ->prop('min', 0)
+                        ->suffix((string) config('lk.currency_view', ''))
+                        ->placeholder(__(self::T . 'fields.reward_placeholder'))
                         ->help(__(self::T . 'fields.reward_help')),
                     SwitchField::make('warn', __(self::T . 'fields.warn')),
                     SwitchField::make('active', __(self::T . 'fields.active')),

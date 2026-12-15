@@ -88,6 +88,8 @@ return [
         'dismissed' => 'Checklist hidden.',
         'steps' => [
             'brand' => ['title' => 'Name & logo', 'desc' => 'Give the site your community name and upload a logo.'],
+            'brand_logo' => ['title' => 'Logo', 'desc' => 'The name is set. Upload your own logo.'],
+            'brand_name' => ['title' => 'Site name', 'desc' => 'The logo is in place. Add your community name.'],
             'key' => [
                 'title' => 'Connect your Flute key',
                 'desc' => 'Updates, the marketplace and Flute AI need the key.',
@@ -102,7 +104,7 @@ return [
             ],
             'speed' => [
                 'title' => 'Speed up the site',
-                'desc' => 'The server check found what slows pages down: OPcache, the cache, compression, HTTP/2. What to change and the config lines are in «About the system».',
+                'desc' => 'The server check found what slows pages down: OPcache, the cache, compression, HTTP/2. What to change and the config lines are in “About the system”.',
             ],
             'performance' => [
                 'title' => 'Turn on performance mode',

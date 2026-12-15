@@ -99,7 +99,10 @@
             margin-top: 0.5rem;
         }
 
-        button {
+        button, a.button {
+            display: block;
+            text-align: center;
+            text-decoration: none;
             width: 100%;
             margin-top: 1rem;
             padding: 0.65rem 1rem;
@@ -113,7 +116,7 @@
             transition: background 0.15s;
         }
 
-        button:hover {
+        button:hover, a.button:hover {
             background: var(--accent-hover);
         }
     </style>
@@ -122,7 +125,19 @@
 <body>
     <main class="card">
         <h1>{{ __('auth.reauth.title') }}</h1>
-        <p class="description">{{ __('auth.reauth.description_' . ($method ?? 'password')) }}</p>
+        @if (!empty($social))
+            <p class="description">{{ __('auth.reauth.description_social', ['provider' => $social]) }}</p>
+            <form method="POST" action="{{ url('/reauth/social/' . rawurlencode($social)) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ $next ?? '/' }}">
+                <button type="submit">{{ __('auth.reauth.social_button', ['provider' => $social]) }}</button>
+            </form>
+        @else
+            <p class="description">{{ __('auth.reauth.description_' . ($method ?? 'password')) }}</p>
+        @endif
+        @if (!empty($error) && ($method ?? 'password') === 'none' && empty($social))
+            <p class="error">{{ __($error) }}</p>
+        @endif
 
         @if (($method ?? 'password') !== 'none')
             <form method="POST" action="{{ $action ?? '/admin/reauth' }}" autocomplete="off">

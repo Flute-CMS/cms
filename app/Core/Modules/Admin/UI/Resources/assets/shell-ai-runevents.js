@@ -133,7 +133,7 @@
                         || (a.error ? ASIDE_T.failed : ASIDE_T.done));
                     showGap();
                 },
-                toolCall: /** @param {{ ui?: boolean, kind?: string, auto?: boolean, confirm?: boolean, title?: string, call?: string, tool?: string, diff?: unknown }} call */ function (call) {
+                toolCall: /** @param {{ id?: string, ui?: boolean, kind?: string, auto?: boolean, confirm?: boolean, title?: string, call?: string, tool?: string, diff?: unknown }} call */ function (call) {
                     if (!current()) { return Promise.resolve(false); }
                     var perm = deps.perm();
                     ensureBody();
@@ -155,7 +155,8 @@
                        stops for a human (deletions, bans, writing scripts). */
                     var auto = typeof call.auto === 'boolean'
                         ? call.auto
-                        : (perm === 'full' || (perm === 'readonly' && kind !== 'write')) && !call.confirm;
+                        // A presentation call (a card) never waits for a decision, even without the flag.
+                        : !!call.ui || ((perm === 'full' || (perm === 'readonly' && kind !== 'write')) && !call.confirm);
                     // The admin allowed this tool for the rest of the answer: the server still waits, the panel answers.
                     var trusted = !auto && !!call.tool && !!(st.trusted && st.trusted[call.tool]);
                     // `kind` is persisted with the part: it picks the card's
@@ -181,7 +182,7 @@
                     var card = parts.toolNode(record);
                     hostOf(sub, call.title).appendChild(card);
                     // Pending per scope: parallel subagents have calls in flight at once.
-                    (sub || st).toolPending = { record: record, card: card, sub: sub, t0: Date.now() };
+                    (sub || st).toolPending = { record: record, card: card, sub: sub, t0: Date.now(), id: call.id || '' };
                     if (auto || trusted) {
                         return Promise.resolve(true);
                     }

@@ -6,9 +6,15 @@ namespace Flute\Admin\Packages\Logs\Support;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Flute\Admin\UI\Settings\SettingsRegistry;
+use Flute\Admin\UI\Shell\ProductShell;
+use Flute\Admin\UI\Shell\ShellCrumbs;
+use Flute\Core\Localization\LocaleText;
 
 /**
  * Turns raw journal data into the parts a table row shows: event label and tone, and a readable object name.
+ *
+ * @phpstan-import-type NavGroup from ProductShell
  */
 final class JournalPresenter
 {
@@ -123,6 +129,15 @@ final class JournalPresenter
         'request' => ['requested', 'muted', 'sl.linear.hand-stars'],
         'decide' => ['decided', 'accent', 'sl.linear.check-square'],
         'decided' => ['decided', 'accent', 'sl.linear.check-square'],
+        'rotate' => ['rotated', 'warning', 'sl.linear.restart'],
+        'closed' => ['closed', 'muted', 'sl.linear.lock'],
+        'expired' => ['expired', 'muted', 'sl.linear.clock-circle'],
+        'drawn' => ['drawn', 'success', 'sl.linear.cup-star'],
+        'pinned' => ['pinned', 'accent', 'sl.linear.pin'],
+        'hide' => ['hidden', 'warning', 'sl.linear.eye-closed'],
+        'hidden' => ['hidden', 'warning', 'sl.linear.eye-closed'],
+        'recheck' => ['rechecked', 'muted', 'sl.linear.refresh'],
+        'channel_switched' => ['channel_switched', 'accent', 'sl.linear.refresh'],
     ];
 
     /**
@@ -154,7 +169,9 @@ final class JournalPresenter
 
         if ($known === null) {
             return [
-                'label' => $fallbackLabel !== null && $fallbackLabel !== '' ? $fallbackLabel : self::humanize($raw),
+                'label' =>
+                    self::ownLabel($action)
+                        ?? ( $fallbackLabel !== null && $fallbackLabel !== '' ? $fallbackLabel : self::humanize($raw) ),
                 'detail' => '',
                 'tone' => $fallbackTone,
                 'icon' => self::FALLBACK_ICON,
@@ -162,13 +179,31 @@ final class JournalPresenter
         }
 
         [$key, $tone, $icon] = $known;
+        $own = self::ownLabel($action);
 
         return [
-            'label' => self::translate('admin-journal.events.' . $key, $key),
-            'detail' => $detail,
+            'label' => $own ?? self::translate('admin-journal.events.' . $key, $key),
+            'detail' => $own === null ? $detail : '',
             'tone' => $tone,
             'icon' => $icon,
         ];
+    }
+
+    /**
+     * A module names an action the generic verb reads wrong in its own domain: `example.thing.done` is `example.journal.actions.thing_done`.
+     */
+    private static function ownLabel(string $action): ?string
+    {
+        $dot = strpos($action, '.');
+        if ($dot === false) {
+            return null;
+        }
+        $label = self::translate(
+            substr($action, 0, $dot) . '.journal.actions.' . str_replace('.', '_', substr($action, $dot + 1)),
+            '',
+        );
+
+        return $label === '' ? null : $label;
     }
 
     /**
@@ -229,13 +264,52 @@ final class JournalPresenter
     }
 
     /**
-     * For generic 'admin' targets: the request path says more than the repeated word.
+     * The object as both journal screens name it: the admin screen for a generic target, the saved record's name over its number.
+     *
+     * @param array<string, mixed> $meta
+     * @param \Closure(): list<NavGroup> $navigation
+     * @return array{label: string, id: string}
      */
-    public static function path(?string $url): string
+    public static function named(string $target, array $meta, ?string $url, bool $audit, \Closure $navigation): array
+    {
+        $object = self::object($target);
+
+        if (in_array(mb_strtolower($target), ['', 'admin', 'auth'], true)) {
+            $page = is_string($meta['page'] ?? null) ? $meta['page'] : $url;
+            $object = ['label' => self::screen($page, $navigation()), 'id' => ''];
+
+            return $object['label'] === '' ? self::submittedRecord($meta) : $object;
+        }
+
+        if ($audit && str_starts_with($target, 'settings #')) {
+            $object['id'] = self::settings(substr($target, 10))['section'] ?: $object['id'];
+        } elseif (str_starts_with($object['id'], '#')) {
+            // A record named in the payload reads better than its number: «QA Role», not #7.
+            $object['id'] = self::submittedRecord($meta)['label'] ?: $object['id'];
+        }
+
+        return $object;
+    }
+
+    /**
+     * For generic 'admin' targets: the screen the request came from, named as the top bar names it; its path when no nav row owns it.
+     *
+     * @param list<NavGroup> $navigation
+     */
+    public static function screen(?string $url, array $navigation): string
     {
         $path = parse_url(trim((string) $url), PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
+            return '';
+        }
 
-        return is_string($path) ? $path : '';
+        $labels = array_column(ShellCrumbs::trail($navigation, $path, null, null), 'label');
+        if ($labels === []) {
+            // An endpoint the screens post to names no screen.
+            return str_starts_with($path, '/admin/ui/') ? '' : $path;
+        }
+
+        return implode(' › ', $labels);
     }
 
     /**
@@ -262,6 +336,79 @@ final class JournalPresenter
     }
 
     /**
+     * A settings save names its section and fields by id: the registry turns them back into what the admin saw.
+     *
+     * @param list<mixed> $inputs
+     * @return array{section: string, fields: list<string>}
+     */
+    public static function settings(string $sectionId, array $inputs = []): array
+    {
+        $registry = app(SettingsRegistry::class);
+        $section = $registry->section($sectionId);
+
+        $labels = [];
+        foreach ($registry->definitionsFor($sectionId) as $definition) {
+            if ($definition->label !== '') {
+                $labels[$definition->inputBaseName()] = (string) __($definition->label);
+            }
+        }
+
+        return [
+            'section' => $section !== null && $section->label !== '' ? (string) __($section->label) : '',
+            'fields' => array_map(
+                static fn(mixed $input): string => $labels[(string) $input] ?? (string) $input,
+                $inputs,
+            ),
+        ];
+    }
+
+    /** A stored status (`pending`, `approved`) in the site's language when the journal knows it, as stored otherwise. */
+    public static function word(string $value): string
+    {
+        return preg_match('/\A[a-z_]+\z/', $value) === 1
+            ? self::translate('admin-journal.values.' . $value, $value)
+            : $value;
+    }
+
+    public static function hasField(string $key): bool
+    {
+        return __('admin-journal.fields.' . $key) !== 'admin-journal.fields.' . $key;
+    }
+
+    /**
+     * What a screen action saved, by the title or name it submitted: a generic `admin` row has no other object to show.
+     *
+     * @param array<string, mixed> $meta
+     * @return array{label: string, id: string}
+     */
+    public static function submittedRecord(array $meta, ?string $locale = null): array
+    {
+        $input = is_array($meta['input'] ?? null) ? $meta['input'] : $meta;
+        $id = (string) ( $input['id'] ?? '' );
+
+        foreach (['title', 'name', 'label'] as $key) {
+            $value = $input[$key] ?? null;
+            $name = trim(is_array($value) ? LocaleText::pick($value, $locale) : ( is_string($value) ? $value : '' ));
+            if ($name !== '') {
+                // A renamed record keeps the name it was known by, or the row could not be traced back.
+                $before = $input[$key . '_before'] ?? null;
+                $before = is_string($before) ? trim($before) : '';
+
+                return [
+                    'label' =>
+                        ( $before !== '' && $before !== $name ? '«' . self::clip($before, 80) . '» → ' : '' )
+                            . '«'
+                            . self::clip($name, 80)
+                            . '»',
+                    'id' => ctype_digit($id) && $id !== '0' ? '#' . $id : '',
+                ];
+            }
+        }
+
+        return ['label' => '', 'id' => ''];
+    }
+
+    /**
      * Payload fields worth showing. Credential-shaped keys never leave this class: payloads hold whole request inputs.
      *
      * @param  array<string, mixed> $meta
@@ -269,7 +416,7 @@ final class JournalPresenter
      */
     public static function meaningfulMeta(array $meta): array
     {
-        $noise = ['request_id', 'ip', 'user_agent', 'url', 'method', 'referrer'];
+        $noise = ['request_id', 'ip', 'user_agent', 'url', 'method', 'referrer', 'page'];
 
         $input = $meta['input'] ?? null;
         if (is_array($input)) {
@@ -281,7 +428,13 @@ final class JournalPresenter
         foreach ($meta as $key => $value) {
             $name = (string) $key;
 
-            if (str_starts_with($name, '_') || in_array($name, $noise, true) || self::isSecret($name)) {
+            // `<field>__present` marks a submitted checkbox group, not data.
+            if (
+                str_starts_with($name, '_')
+                || str_ends_with($name, '__present')
+                || in_array($name, $noise, true)
+                || self::isSecret($name)
+            ) {
                 continue;
             }
 

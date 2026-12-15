@@ -125,6 +125,7 @@ final class SocialForm
                     ->value((string) ( $settings['scope'] ?? '' )),
                 Textarea::make('settings__service_token', __('admin-social.labels.service_token'))
                     ->rows(2)
+                    ->ai(false)
                     ->help(__('admin-social.labels.service_token_help'))
                     ->placeholder($masked($settings['service_token'] ?? null))
                     ->value(''),

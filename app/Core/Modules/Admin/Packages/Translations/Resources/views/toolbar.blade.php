@@ -63,7 +63,7 @@
             <span class="flute-i18n-toolbar__progress" data-i18n-status role="status" aria-live="polite"></span>
             <button type="button" class="flute-ui-button flute-ui-button--ghost" data-i18n-cancel hidden>{{ __('admin-translations.ai.cancel') }}</button>
             @if($aiOffer !== null)
-                <span @if(ai()->offerUrl() !== '') data-tooltip="{{ $aiOffer->text() }}" @endif>@if(ai()->offerUrl() === '') {{ $aiOffer->text() }} @endif @include('admin::ui.schema.partials.ai-offer-link', ['offer' => $aiOffer, 'linkClass' => 'flute-ui-button flute-ui-button--secondary'])</span>
+                <span @if(ai()->offerUrl() !== '') data-tooltip="{{ __('admin-translations.ai.offer_why') }} {{ $aiOffer->text() }}" @endif>@if(ai()->offerUrl() === '') {{ $aiOffer->text() }} @endif @include('admin::ui.schema.partials.ai-offer-link', ['offer' => $aiOffer, 'linkClass' => 'flute-ui-button flute-ui-button--secondary', 'linkLabel' => __('admin-translations.ai.offer_link')])</span>
             @else
                 <details class="flute-more" data-i18n-ai-menu>
                     <summary class="flute-ui-button flute-ui-button--primary">

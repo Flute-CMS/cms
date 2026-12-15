@@ -46,7 +46,6 @@
                         <x-icon path="sl.linear.file" />
                         <span class="studio-island__name" data-studio-page-name>{{ $boot['page']['name'] ?? __('studio-editor.topbar.pages') }}</span>
                         <span class="studio-island__saved" data-studio-island-saved hidden></span>
-                        <span class="studio-island__count" data-studio-island-count @if (($boot['pending']['count'] ?? 0) === 0) hidden @endif>{{ $boot['pending']['count'] ?? 0 }}</span>
                         @if ($_current)
                             <span class="studio-dot" data-studio-page-state="{{ $_published ? 'published' : 'draft' }}" aria-hidden="true"></span>
                         @endif

@@ -42,7 +42,7 @@ return [
         'menu_link' => 'Link a game account',
         'card_text' => 'Until it is linked, purchases and perks cannot reach you on the server.',
         'link_more' => 'Link another game account',
-        'link_hint' => 'Get a code and type it in game, it takes a minute.',
+        'link_hint' => 'Get a code and send it in chat on any of our servers. It takes a minute.',
         'generate' => 'Get code',
         'regenerate' => 'New code',
         'step_command' => 'Join any of our servers and send this in chat:',

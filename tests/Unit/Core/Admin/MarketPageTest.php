@@ -31,6 +31,13 @@ final class MarketPageTest extends FluteTestCase
         );
         self::assertNull($page['features'][2]['media']);
         self::assertSame(
+            [
+                ['text' => 'Плагин GameLink на сервере', 'docs' => 'https://docs.flute-cms.com/ru/servers/flute-link'],
+                ['text' => 'Ключ Steam Web API', 'docs' => null],
+            ],
+            $page['conditions'],
+        );
+        self::assertSame(
             ['flute' => '^2.0', 'php' => '>=8.2', 'modules' => ['rewards' => '>=1.0.0']],
             $page['requires'],
         );
@@ -175,6 +182,7 @@ final class MarketPageTest extends FluteTestCase
             'summary' => '',
             'about' => '',
             'features' => [],
+            'conditions' => [],
             'requires' => ['flute' => '', 'php' => '', 'modules' => []],
             'suggests' => [],
             'versions' => [],
@@ -225,6 +233,11 @@ final class MarketPageTest extends FluteTestCase
                             ],
                             ['title' => 'Скидки', 'text' => 'И промокоды.'],
                             ['title' => '', 'text' => 'Без заголовка не показывается.'],
+                        ],
+                        'needs' => [
+                            ['text' => ' Плагин GameLink на сервере ', 'docs' => 'servers/flute-link'],
+                            ['text' => 'Ключ Steam Web API', 'docs' => 'https://evil.test'],
+                            ['text' => ''],
                         ],
                     ],
                 ],

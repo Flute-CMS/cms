@@ -39,6 +39,8 @@ class ProfileEditController extends BaseController
 
         $tab = request()->input('tab');
         $path = is_string($tab) && $tab !== '' ? $tab : null;
+        // The words a person types for the money tab lead to it.
+        $path = in_array($path, ['balance', 'finance'], true) ? 'payments' : $path;
 
         $isModalRequest = $request->isOnlyHtmx() && !request()->htmx()->isBoosted();
 
@@ -79,11 +81,19 @@ class ProfileEditController extends BaseController
      * Lazy-loaded inner panels of the "Finance" tab (balance history / payments).
      * Returns just the yoyo island so each sub-tab fetches on demand with a skeleton.
      */
-    #[Get('settings/finance/{panel}', middleware: 'htmx')]
-    public function financePanel(FluteRequest $request, string $panel): View
+    #[Get('settings/finance/{panel}')]
+    public function financePanel(FluteRequest $request, string $panel): Response|View
     {
-        abort_unless($request->isOnlyHtmx(), 404);
         abort_unless(in_array($panel, ['balance', 'payments'], true), 404);
+
+        // A sub-tab opened in a new tab of the browser: the finance tab of the settings, on the profile.
+        if (!$request->isOnlyHtmx()) {
+            return redirect((string) url(route('profile.show', [
+                'id' => user()->getCurrentUser()->getUrl(),
+            ]))->addParams([
+                'openSettings' => 'payments',
+            ]));
+        }
 
         return view('flute::partials.profile-tabs.edit.finance-panel', [
             'user' => user()->getCurrentUser(),

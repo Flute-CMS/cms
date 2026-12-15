@@ -17,6 +17,7 @@ return [
         'url' => 'Link',
     ],
     'welcome' => [
+        'label' => 'Willkommen nach der Registrierung',
         'title' => 'Willkommen, {name}!',
         'content' => 'Danke für deine Registrierung. Willkommen!',
     ],
@@ -42,6 +43,7 @@ return [
         'content' => 'Dein Guthaben wurde um {amount} aufgeladen. Aktuelles Guthaben: {balance}.',
     ],
     'payment_refunded' => [
+        'label' => 'Rechnungsrückerstattung',
         'title' => 'Rückerstattung der Rechnung {transaction_id}',
         'content' => 'Die Zahlung {transaction_id} wurde zurückerstattet ({amount}). Der gutgeschriebene Betrag wurde von deinem Guthaben abgezogen.',
     ],
@@ -63,10 +65,12 @@ return [
         'content' => 'Deine E-Mail-Adresse wurde bestätigt. Alle Funktionen sind jetzt verfügbar.',
     ],
     'grant_expiring' => [
+        'label' => 'Ein Kauf läuft bald ab',
         'title' => 'Läuft bald ab: {item}',
         'content' => '«{item}» ist bis {date} aktiv. Verlängere es, um den Zugang zu behalten.',
     ],
     'grant_expired' => [
+        'label' => 'Ein Kauf ist abgelaufen',
         'title' => 'Abgelaufen: {item}',
         'content' => '«{item}» ist am {date} abgelaufen und wurde von deinem Konto entfernt.',
     ],

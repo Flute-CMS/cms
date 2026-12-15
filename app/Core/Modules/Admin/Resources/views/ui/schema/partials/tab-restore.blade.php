@@ -7,7 +7,7 @@
     try {
         if (named) {
             key = decodeURIComponent(named[1]);
-        } else if (!location.hash) {
+        } else if (!location.hash && !group.hasAttribute('data-flute-tabs-forget')) {
             var id = group.getAttribute('data-flute-component');
             key = id ? (JSON.parse(localStorage.getItem('flute-admin-ui-tabs') || '{}')[location.pathname + '::' + id] || null) : null;
         }

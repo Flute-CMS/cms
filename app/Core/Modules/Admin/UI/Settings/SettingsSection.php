@@ -48,6 +48,9 @@ final class SettingsSection
     /** @var array<string, SettingsAction> by id */
     public array $actions = [];
 
+    /** @var array<string, string> group title key => documentation path, linked from that group's header */
+    public array $docs = [];
+
     private function __construct(string $id)
     {
         $this->id = $id;
@@ -154,6 +157,13 @@ final class SettingsSection
     public function pill(string $field, string $okKey, string $offKey): self
     {
         $this->pills[] = ['field' => $field, 'ok' => $okKey, 'off' => $offKey];
+
+        return $this;
+    }
+
+    public function docs(string $group, string $path): self
+    {
+        $this->docs[$group] = $path;
 
         return $this;
     }

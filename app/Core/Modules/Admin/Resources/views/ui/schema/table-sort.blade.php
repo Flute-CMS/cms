@@ -21,6 +21,7 @@
 @endphp
 @if($sortOptions !== [])
     <span class="flute-table__phone-sort">
+        <span class="flute-table__filter-label flute-table__phone-sort-label" aria-hidden="true">{{ __('admin.pager.sort') }}</span>
         <select data-flute-href-select data-select data-mode="static" data-searchable="false" data-positioning="dropdown" aria-label="{{ __('admin.pager.sort') }}">
             @unless($sortActive)
                 <option value="" selected>{{ __('admin.pager.sort') }}</option>

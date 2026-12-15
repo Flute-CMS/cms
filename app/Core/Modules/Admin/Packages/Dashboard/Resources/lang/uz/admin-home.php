@@ -84,6 +84,14 @@ return [
                 'title' => 'Nom va logotip',
                 'desc' => 'Saytga jamoangiz nomini bering va logotip yuklang.',
             ],
+            'brand_logo' => [
+                'title' => 'Logo',
+                'desc' => 'Nomi o\'rnatilgan. O\'z logotipingizni yuklang.',
+            ],
+            'brand_name' => [
+                'title' => 'Sayt nomi',
+                'desc' => 'Logotip joyida. Jamoangiz nomini qo\'shing.',
+            ],
             'key' => [
                 'title' => 'Flute kalitingizni ulang',
                 'desc' => 'Yangilanishlar, marketplace va Flute AI uchun kalit kerak.',

@@ -15,6 +15,11 @@ final class InterfaceTranslationsPage extends TranslationsPage
 
     protected const PER_PAGE = 100;
 
+    public function title(): ?string
+    {
+        return 'admin-translations.scopes.interface';
+    }
+
     public function permission(): string|array|null
     {
         return 'admin.translate';

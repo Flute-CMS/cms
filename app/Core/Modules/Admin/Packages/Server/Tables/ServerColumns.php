@@ -24,7 +24,7 @@ final class ServerColumns
             Column::make('peak24h', 'admin-server.stats.peak_24h')->width('112px'),
 
             Column::make('health', 'admin-server.tabs.integrations')
-                ->width('140px')
+                ->width('200px')
                 ->view('admin-server::cells.integrations'),
         ];
     }

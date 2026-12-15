@@ -3,6 +3,7 @@
 return [
     'title' => 'Hlášení a žádosti',
     'description' => 'Vše, co čeká na moderátora: hlášení, žádosti, přihlášky a obsah ke schválení',
+    'open_desk' => 'Moderátorská centrála',
     'columns' => [
         'item' => 'Položka',
         'author' => 'Od',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Moje',
     ],
     'urgent' => 'Urgentní',
+    'waiting' => 'Čekající',
     'empty' => [
         'items' => 'Tady nic není, vše je vyřízené.',
         'no_sources_title' => 'Zatím žádné fronty',

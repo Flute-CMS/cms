@@ -3,6 +3,7 @@
 return [
     'title' => 'Błędy',
     'description' => 'Awarie witryny pogrupowane według powtórzeń. Tekst błędu jest przeznaczony dla programisty: otwórz wiersz i zapytaj Flute AI, co się stało i jak to naprawić, albo przekaż go autorowi modułu.',
+    'description_plain' => 'Awarie strony pogrupowane według powtórzeń. Tekst błędu jest przeznaczony dla programisty: rozwiń wiersz i prześlij błąd do autora modułu.',
     'raw_logs' => 'Pliki dziennika',
     'table' => [
         'error' => 'Błąd',
@@ -13,6 +14,15 @@ return [
         'last_seen' => 'Ostatnio widziano',
         'method' => 'Metoda',
         'empty' => 'Nie zapisano żadnych błędów, nie ma nic do wyświetlenia.',
+    ],
+    'sources' => [
+        'log' => 'Dziennik „:channel”',
+        'fatal' => 'Błąd krytyczny PHP',
+        'uncaught' => 'Nieprzechwycony wyjątek',
+        'http' => 'Zapytanie do strony',
+        'middleware' => 'Obsługa zapytania',
+        'event_listener' => 'Nasłuchiwanie zdarzenia',
+        'yoyo_update' => 'Aktualizacja bloku strony',
     ],
     'filters' => [
         'all' => 'Wszystkie',
@@ -37,10 +47,13 @@ return [
         'all_clear' => 'Nic nie zostało do analizy',
         'all_clear_hint' => 'Każdy zapisany błąd jest oznaczony jako rozwiązany.',
         'none_hint' => 'Błędy pojawią się tutaj, gdy tylko witryna zgłosi któryś z nich.',
+        'resolved' => 'Brak rozwiązanych błędów',
+        'resolved_hint' => 'Gdy poradzisz sobie z błędem, oznacz go jako rozwiązany w menu „⋯” w jego wierszu, a trafi on tutaj.',
     ],
     'actions' => [
         'resolve' => 'Oznacz jako rozwiązany',
         'reopen' => 'Otwórz ponownie',
+        'copy_report' => 'Skopiuj dla programisty',
     ],
     'messages' => [
         'resolved' => 'Błąd oznaczono jako rozwiązany.',
@@ -84,6 +97,7 @@ return [
         'every' => [
             'minute' => 'Co minutę',
             'minutes' => 'Co :n minut',
+            'hours' => 'Co :n godzin',
             'hour' => 'Co godzinę',
             'day' => 'Codziennie o :time',
         ],
@@ -98,7 +112,11 @@ return [
             'text' => 'Włącz tryb zaplanowany, aby dokończyć: wysyłka poczty, kursy walut i aktualizacje przestaną działać, gdy odwiedzający czeka na stronę.',
             'button' => 'Włącz',
         ],
+        'failed_at' => 'Uruchomienie o :time nie powiodło się.',
+        'open_errors' => 'Znajdź go w dzienniku błędów',
+        'retry_at' => 'Spróbuje ponownie samodzielnie o :time albo uruchom go teraz.',
         'run_now' => 'Uruchom teraz',
+        'ms' => ':n ms',
         'empty' => 'Brak zarejestrowanych zadań.',
         'not_found' => 'To zadanie już nie istnieje.',
         'table' => [

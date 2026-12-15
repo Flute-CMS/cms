@@ -11,7 +11,6 @@ return [
     'check_again' => 'Zkontrolovat znovu',
     'checked_ago' => 'Zkontrolováno :ago',
     'never_checked' => 'Zatím nezkontrolováno',
-
     'cms_update' => 'Aktualizace jádra',
     'module_update' => 'Aktualizace modulu',
     'theme_update' => 'Aktualizace motivu',
@@ -31,12 +30,12 @@ return [
     'channel_early' => 'Raný přístup',
     'channel_stable_hint' => 'Pouze otestovaná vydání.',
     'channel_early_hint' => 'Rané buildy před stabilním vydáním, pro testovací weby.',
+    'channel_early_confirm' => 'Přepnout na early access? Stránka bude nabízet sestavení dříve než stabilní verze a mohou obsahovat chyby. Pro ostrý provoz je lepší zůstat na Stable.',
     'active_channel' => 'Kanál aktualizací',
     'update_started' => 'Aktualizace spuštěna',
     'update_in_progress' => 'Aktualizace už probíhá. Počkejte, až skončí.',
     'updates_blocked_badge' => 'Obnovte aktualizace',
     'updates_blocked_hint' => 'Období aktualizací skončilo. Produkt dál funguje, nové verze vyžadují prodloužení.',
-
     'hero_clear' => 'Máte nejnovější verzi',
     'update_action' => 'Aktualizovat',
     'update_to' => 'Aktualizovat na :version',
@@ -45,12 +44,10 @@ return [
     'row_updating' => 'Aktualizuje se…',
     'whats_new' => 'Co je nového ve verzi :version',
     'no_changelog' => 'K tomuto vydání nebyl zveřejněn seznam změn.',
-
     'kind' => [
         'module' => 'Modul',
         'theme' => 'Motiv',
     ],
-
     'hero' => [
         'available' => 'Je dostupná aktualizace jádra',
         'released' => 'Vydáno :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'Během výměny souborů a aktualizace databáze je web v režimu údržby.',
         'note_stay' => 'Nechte tuto stránku otevřenou, dokud aktualizace neskončí.',
     ],
-
     'core' => [
         'checks' => 'Kontrola serveru',
         'docker' => 'Spusťte na serveru:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'Na zrušení je pozdě: soubory webu se právě nahrazují. Počkejte, až aktualizace skončí.',
         'restore_gone' => 'Verzi :version nelze obnovit: její soubory už byly odstraněny.',
     ],
-
     'download' => [
         'start' => 'Stáhnout Flute :version',
         'progress' => 'Staženo :done z :total MB',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'balíček se nepodařilo zapsat na disk nebo se spojení přerušilo.',
         'bad_package' => 'balíček neprošel kontrolou podpisu, stáhněte ho znovu.',
     ],
-
     'preflight' => [
         'dir_not_writable' => 'Chybí oprávnění k zápisu do :path.',
         'parent_not_writable' => 'Chybí oprávnění k zápisu do složky :path.',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => 'Balíček aktualizace je poškozený nebo ho nelze přečíst.',
         'preflight_failed' => 'Server se před aktualizací nepodařilo zkontrolovat. Podrobnosti jsou v protokolu chyb.',
     ],
-
     'runner' => [
         'title_update' => 'Instalace Flute :version',
         'title_restore' => 'Obnova Flute :version',
@@ -151,19 +144,16 @@ return [
             'finish' => 'Dokončení',
         ],
     ],
-
     'checking' => [
         'title' => 'Kontrola aktualizací…',
         'text' => 'Dotaz na aktualizační server Flute',
     ],
-
     'error' => [
         'title' => 'Aktualizace se nepodařilo zkontrolovat',
         'cause' => 'Aktualizační server Flute neodpověděl: :error',
         'safe' => 'Web a jeho data zůstala nedotčená. Šlo jen o kontrolu.',
         'retry' => 'Zkusit znovu',
     ],
-
     'nokey' => [
         'title' => 'Aktualizace vyžadují klíč Flute',
         'text' => 'Klíč propojuje tento web s platformou Flute. Bez něj se Flute o nových vydáních nedozví a web zůstane na verzi :version.',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'Instalace jedním kliknutím se zálohou, průběhem a historií',
         'unlock_market' => 'Nákup a instalace rozšíření z tržiště',
     ],
-
     'facts' => [
         'title' => 'Verze',
         'checked' => 'Poslední kontrola',
     ],
-
     'rollback' => [
         'title' => 'Návrat k předchozí verzi',
         'how' => 'Před každou aktualizací se vytvoří záloha. Předchozí verzi můžete vrátit v sekci „Zálohy“.',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Obnovit Flute :version? Web se na chvíli přepne do režimu údržby.',
         'restore_hint' => 'Soubory dřívějších verzí zůstávají po aktualizaci uložené. Databáze se nevrací.',
     ],
-
     'history' => [
         'title' => 'Historie aktualizací',
         'all' => 'Celý protokol',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => 'Obnoveno',
         'restore_failed' => 'Obnova se nezdařila',
     ],
-
     'notes' => [
         'back' => 'Aktualizace',
         'open' => 'Co je nového',

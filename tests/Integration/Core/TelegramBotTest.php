@@ -8,7 +8,9 @@ use Cycle\Database\DatabaseInterface;
 use Flute\Core\Bots\BotCallback;
 use Flute\Core\Bots\BotCommands;
 use Flute\Core\Database\DatabaseConnection;
+use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Database\Entities\UserSocialNetwork;
 use Flute\Core\Modules\Notifications\Telegram\TelegramApiException;
 use Flute\Core\Modules\Notifications\Telegram\TelegramLinks;
 use Flute\Core\Modules\Notifications\Telegram\TelegramSetup;
@@ -297,6 +299,52 @@ final class TelegramBotTest extends IntegrationTestCase
         self::assertSame(['kind' => 'seen'], FakeFormCommand::$last->args);
     }
 
+    public function test_a_telegram_login_is_the_link_whether_it_came_from_1x_or_openid(): void
+    {
+        $bot = $this->bot(self::ok(), self::ok(), self::ok());
+        $network = SocialNetwork::findOne(['key' => 'Telegram']);
+        if (!$network instanceof SocialNetwork) {
+            $network = new SocialNetwork();
+            $network->key = 'Telegram';
+            $network->icon = '';
+            $network->enabled = false;
+            $network->allowToRegister = false;
+            $network->save();
+        }
+        $login = static function (string $value, ?array $additional) use ($network): User {
+            $user = new User();
+            $user->name = 'PHPUnit Telegram ' . $value;
+            $user->save();
+            $link = new UserSocialNetwork();
+            $link->user = $user;
+            $link->socialNetwork = $network;
+            $link->value = $value;
+            $link->setAdditional($additional);
+            $link->save();
+
+            return $user;
+        };
+
+        // Another account whose id only contains the sender's digits is not the sender.
+        $login('oidc-other', ['telegram_id' => self::USER * 10]);
+        $bot->handle($this->message('/tgform seen'));
+        self::assertNull(self::caller());
+
+        $openId = $login('oidc-sub', ['telegram_id' => self::USER]);
+        $bot->handle($this->message('/tgform seen'));
+        self::assertSame($openId->id, self::caller());
+
+        UserSocialNetwork::findOne(['value' => 'oidc-sub'])?->delete();
+        $legacy = $login((string) self::USER, null);
+        $bot->handle($this->message('/tgform seen'));
+        self::assertSame($legacy->id, self::caller());
+    }
+
+    private static function caller(): ?int
+    {
+        return FakeFormCommand::$last?->user?->id;
+    }
+
     public function test_a_form_asks_field_by_field_and_calls_the_command_with_the_answers(): void
     {
         $bot = $this->bot(...array_fill(0, 7, self::ok()));
@@ -426,16 +474,46 @@ final class TelegramBotTest extends IntegrationTestCase
         $this->mock->append($batch, self::ok(), clone $batch);
         config()->set('app.telegram_updates', 'polling');
 
-        $bot->poll();
+        $bot->poll(false);
         cache()->delete('telegram.updates.offset');
-        $bot->poll();
+        $bot->poll(false);
         self::assertSame(['getUpdates', 'sendRichMessage', 'getUpdates'], $this->methods());
 
         $held = Locks::acquire('telegram.poll', 30);
         self::assertNotNull($held);
-        $bot->poll();
+        $bot->poll(false);
         $held->release();
         self::assertCount(3, $this->methods(), 'a poll already running elsewhere is left alone');
+    }
+
+    public function test_a_site_behind_a_proxy_left_on_a_webhook_drops_it_and_reads_its_messages(): void
+    {
+        $bot = $this->bot();
+        $conflict = new Response(
+            409,
+            [],
+            (string) json_encode([
+                'ok' => false,
+                'error_code' => 409,
+                'description' => "Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first",
+            ]),
+        );
+        $batch = new Response(200, [], (string) json_encode(['ok' => true, 'result' => [$this->message('/online')]]));
+        $this->mock->append(self::ok(), $conflict, self::ok(), $batch, self::ok());
+        config()->set('app.telegram_updates', 'webhook');
+        config()->set('app.telegram_proxy', 'socks5h://127.0.0.1:1080');
+
+        try {
+            $bot->poll(false);
+        } finally {
+            config()->set('app.telegram_proxy', '');
+        }
+
+        self::assertSame(
+            ['deleteWebhook', 'getUpdates', 'deleteWebhook', 'getUpdates', 'sendRichMessage'],
+            $this->methods(),
+        );
+        self::assertSame('polling', config('app.telegram_updates'));
     }
 
     public function test_plain_text_outside_a_form_is_answered_with_the_main_commands(): void

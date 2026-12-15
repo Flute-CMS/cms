@@ -11,6 +11,7 @@ use Flute\Admin\UI\Table\TableState;
 use Flute\Core\Database\Entities\Player;
 use Flute\Core\Database\Entities\PlayerIdentity;
 use Flute\Core\Database\Entities\User;
+use Flute\Core\Moderation\Kpi\Roster;
 use Flute\Core\Players\PlayerTimeline;
 use Flute\Core\Players\SteamId;
 
@@ -93,11 +94,13 @@ final class PlayerListQuery
         $users = $this->byId(User::class, $uids, ['roles', 'blocksReceived']);
         $moduleColumns = app(PlayerTimeline::class)->listColumns($pids);
 
+        // Staff as the staff desk counts it: the roles picked in its settings, else any role with a right.
+        $roster = app(Roster::class);
         $rows = [];
         foreach ($page as $r) {
             $player = $players[(int) $r['pid']] ?? null;
             $user = $users[(int) $r['uid']] ?? null;
-            $row = $this->toRow($r, $player, $user, $user !== null && self::isStaff($user));
+            $row = $this->toRow($r, $player, $user, $user !== null && $roster->isStaff($user));
 
             foreach ($moduleColumns as $column) {
                 $row[$column['def']->key] = $player !== null ? $column['values'][$player->id] ?? null : null;
@@ -174,7 +177,9 @@ final class PlayerListQuery
             . ' UNION ALL'
             . " SELECT NULL, uo.id, uo.name, NULL, uo.created_at FROM {$u} uo"
             . ' WHERE uo.deleted_at IS NULL AND uo.is_temporary = 0'
-            . " AND NOT EXISTS (SELECT 1 FROM {$i} pi WHERE pi.type = 'user' AND pi.external_ref = CAST(uo.id AS CHAR))"
+            // Compared as numbers: a string compare across collations (a utf8mb3 table, another connection
+            // collation) drops the index and turns this into users × identities — seconds per query at 18k users.
+            . " AND uo.id NOT IN (SELECT CAST(pi.external_ref AS UNSIGNED) FROM {$i} pi WHERE pi.type = 'user')"
             . ") t LEFT JOIN {$u} u ON u.id = t.uid AND u.deleted_at IS NULL"
         );
     }
@@ -305,17 +310,6 @@ final class PlayerListQuery
         return $map;
     }
 
-    private static function isStaff(User $user): bool
-    {
-        foreach ($user->roles as $role) {
-            if ($role->priority > 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /**
      * @param array<string, mixed> $r
      * @return array<string, mixed>
@@ -356,9 +350,7 @@ final class PlayerListQuery
             'identities' => $identities,
             'staff' => $staff,
             'roles' => $this->roles($user),
-            'balance' => $user !== null
-                ? number_format($user->balance, 2, '.', ' ') . ' ' . config('lk.currency_view')
-                : '',
+            'balance' => $user !== null ? format_balance($user->balance) : '',
             'status' => $this->status($seen, $user, (int) $r['uid'] > 0),
             'createdAt' => $r['created'] !== null
                 ? ( new DateTimeImmutable((string) $r['created']) )->format('d.m.Y')

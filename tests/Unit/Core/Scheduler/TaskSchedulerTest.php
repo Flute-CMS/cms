@@ -118,6 +118,22 @@ final class TaskSchedulerTest extends FluteTestCase
         self::assertSame(TaskScheduler::STATUS_SKIPPED, $results['b.nightly']);
     }
 
+    public function test_a_task_marked_last_runs_after_the_others_whatever_its_registration_order(): void
+    {
+        $scheduler = new TaskScheduler($this->dir);
+        $order = [];
+        $scheduler->add('long-poll', static function () use (&$order): void {
+            $order[] = 'long-poll';
+        })->last();
+        $scheduler->add('payments', static function () use (&$order): void {
+            $order[] = 'payments';
+        });
+
+        $scheduler->runDue(new DateTimeImmutable('2026-01-01 10:00:00'));
+
+        self::assertSame(['payments', 'long-poll'], $order);
+    }
+
     public function test_failing_task_is_isolated_from_the_rest(): void
     {
         $scheduler = new TaskScheduler($this->dir);

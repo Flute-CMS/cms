@@ -16,7 +16,7 @@ return [
     ],
     'columns' => [
         'text' => 'Text',
-        'key' => 'Phrase',
+        'key' => 'Key',
     ],
     'search' => 'Search texts',
     'search_interface' => 'Search by key or text',
@@ -60,6 +60,8 @@ return [
         'overridden' => 'edited',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI does the translating.',
+        'offer_link' => 'Set up Flute AI',
         'button' => 'Translate with AI',
         'working' => 'Translating… :done/:total',
         'one' => 'Translate',

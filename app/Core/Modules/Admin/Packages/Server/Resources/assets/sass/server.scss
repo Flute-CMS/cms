@@ -546,6 +546,26 @@
         margin-top: 8px;
     }
 
+    &__docs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--fui-accent);
+        font-weight: var(--ui-font-weight-medium);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
     &__token {
         display: flex;
         align-items: center;
@@ -1167,7 +1187,6 @@
 
     &__grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
         gap: 12px;
     }
 
@@ -1207,6 +1226,7 @@
         margin-left: auto;
         font-size: 12px;
         color: var(--fui-muted);
+        white-space: nowrap;
     }
 
     &__status {
@@ -1291,7 +1311,11 @@
 
     &__other {
         summary {
+            display: flex;
+            align-items: center;
+            gap: var(--ui-space-1);
             width: fit-content;
+            list-style: none;
             color: var(--fui-muted);
             font-size: var(--ui-font-size-sm);
             cursor: pointer;
@@ -1302,8 +1326,22 @@
             }
         }
 
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary svg {
+            width: 14px;
+            height: 14px;
+            transition: rotate var(--dur-2) var(--ease-out);
+        }
+
         &[open] summary {
             margin-bottom: var(--ui-space-3);
+        }
+
+        &[open] summary svg {
+            rotate: 180deg;
         }
     }
 
@@ -1347,26 +1385,27 @@
     }
 
     &__block {
-        position: relative;
+        display: flex;
+        align-items: flex-start;
         min-width: 0;
         border-radius: var(--fui-radius-md);
         background: var(--ui-color-fill);
     }
 
     &__code {
-        display: block;
-        padding: var(--ui-space-3) calc(var(--control-height-2) + var(--ui-space-3)) var(--ui-space-3) var(--ui-space-3);
+        flex: 1;
+        min-width: 0;
+        padding: var(--ui-space-3);
         font-family: var(--ui-font-mono), monospace;
         font-size: var(--ui-font-size-xs);
         line-height: 1.6;
         white-space: pre-wrap;
-        word-break: break-all;
+        overflow-wrap: anywhere;
     }
 
     &__copy {
-        position: absolute;
-        top: var(--ui-space-1);
-        right: var(--ui-space-1);
+        flex: none;
+        margin: var(--ui-space-1);
     }
 }
 
@@ -1380,16 +1419,19 @@
 
     &__row {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: var(--ui-space-3);
+        gap: var(--ui-space-2) var(--ui-space-3);
         min-width: 0;
     }
 
     &__name {
         display: flex;
+        flex: 1 1 12rem;
         flex-direction: column;
         min-width: 0;
+        overflow-wrap: anywhere;
 
         small {
             color: var(--fui-muted);
@@ -1462,11 +1504,15 @@
 
 .flute-game-menu-scope {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 260px));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
 
     .flute-field {
         margin: 0;
+    }
+
+    @media (max-width: 640px) {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1484,6 +1530,17 @@
     .flute-game-tiles {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--ui-space-2);
+    }
+
+    // A one-word title (DDraceNetwork) fits a phone tile without breaking mid-word.
+    .flute-game-tiles .flute-game-tile__name {
+        font-size: var(--ui-font-size-xs);
+    }
+}
+
+@container flute-wizard (max-width: 420px) {
+    .flute-game-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
@@ -1542,10 +1599,11 @@
         filter: brightness(1.06);
     }
 
+    // Bottom corner: the top of the art carries the game's wordmark.
     &__check {
         position: absolute;
-        top: var(--ui-space-2);
         right: var(--ui-space-2);
+        bottom: var(--ui-space-2);
         z-index: 1;
         display: grid;
         place-items: center;
@@ -1588,7 +1646,7 @@
         overflow-wrap: anywhere;
     }
 
-    &.is-bare {
+    &.is-bare:not([hidden]) {
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -1626,81 +1684,6 @@
     }
 }
 
-.flute-game-preview {
-    position: absolute;
-    z-index: 5;
-    width: 320px;
-    border-radius: var(--fui-radius);
-    background: var(--ui-color-surface-raised);
-    box-shadow: var(--ui-elev-float);
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    translate: 0 8px;
-    scale: .98;
-    transform-origin: top left;
-    transition:
-        opacity var(--dur-1) var(--ease-exit),
-        translate var(--dur-1) var(--ease-exit),
-        scale var(--dur-1) var(--ease-exit);
-
-    &.is-open {
-        opacity: 1;
-        translate: none;
-        scale: 1;
-        transition-duration: var(--dur-2);
-        transition-timing-function: var(--ease-out);
-    }
-
-    &__media {
-        position: relative;
-        aspect-ratio: 16 / 9;
-        background: var(--ui-tone-2);
-        overflow: hidden;
-    }
-
-    &__poster,
-    &__video {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    &__poster {
-        filter: blur(16px) saturate(1.1);
-        scale: 1.2;
-    }
-
-    &__video {
-        opacity: 0;
-        transition: opacity var(--dur-2) var(--ease-out);
-    }
-
-    &.has-video &__video {
-        opacity: 1;
-    }
-
-    &__text {
-        display: flex;
-        flex-direction: column;
-        gap: var(--ui-space-1);
-        padding: var(--ui-space-3);
-        font-size: var(--ui-font-size-sm);
-
-        span {
-            display: -webkit-box;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 3;
-            overflow: hidden;
-            color: var(--fui-muted);
-            font-size: var(--ui-font-size-xs);
-            line-height: 1.45;
-        }
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .flute-game-tile:hover {
         translate: none;
@@ -1709,22 +1692,23 @@
 
 .flute-sv-badges {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 4px;
 }
 
 .flute-sv-badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 6px;
+    gap: 5px;
+    padding: 2px 7px;
     border-radius: var(--fui-radius-xs);
     background: var(--ui-color-fill);
     color: var(--fui-muted);
+    font-size: var(--ui-font-size-xs);
+    white-space: nowrap;
 
-    svg {
-        width: 14px;
-        height: 14px;
-    }
+    &--warning { color: var(--fui-warning); }
+    &--danger { color: var(--fui-danger); }
 
     .flute-dot {
         width: 6px;
@@ -1738,18 +1722,8 @@
     gap: 14px;
     margin-bottom: 20px;
 
-    &__back {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        align-self: flex-start;
-        font-size: 13px;
-        color: var(--fui-muted);
-        text-decoration: none;
-
-        svg { width: 14px; height: 14px; }
-
-        &:hover { color: var(--fui-text); }
+    &.is-offline &__connect {
+        display: none;
     }
 
     &__main {
@@ -1781,6 +1755,8 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            // Cut from the top, where a cover usually carries the game's logo.
+            object-position: top;
         }
     }
 
@@ -2184,7 +2160,16 @@
     }
 }
 
+.sv-row-state--danger {
+    color: var(--fui-danger);
+}
+
 .sv-health {
+    .flute-dot--muted {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--fui-muted);
+    }
+
     &__list {
         margin: 0;
         padding: 0;
@@ -2206,7 +2191,8 @@
 
     &__text {
         justify-self: end;
-        text-align: right;
+        max-width: 100%;
+        text-align: end;
         text-wrap: balance;
         color: var(--fui-muted);
         text-decoration: none;
@@ -2257,7 +2243,8 @@
     }
 
     .sv-hero__actions {
-        flex: 0 1 auto;
+        flex: 1 1 100%;
+        justify-content: flex-start;
     }
 
     .sv-live {
@@ -2322,7 +2309,7 @@
 }
 
 .sv-panel-line {
-    margin: 28px 0 0;
+    margin: 0 0 20px;
     font-size: var(--ui-font-size-sm);
     line-height: 1.5;
     color: var(--fui-text);
@@ -2353,6 +2340,21 @@
     a {
         color: var(--fui-accent);
     }
+}
+
+.sv-plugin-group + .sv-plugin-group {
+    margin-top: 20px;
+}
+
+.sv-plugin-group[hidden] {
+    display: none;
+}
+
+.sv-plugin-group__title {
+    margin: 0 0 10px;
+    font-size: var(--ui-font-size-sm);
+    font-weight: var(--ui-font-weight-semibold);
+    color: var(--fui-muted);
 }
 
 .sv-plugin-grid {
@@ -2388,6 +2390,23 @@
         display: none;
     }
 
+    &[aria-busy='true'] {
+        cursor: progress;
+        pointer-events: none;
+
+        &::after {
+            content: '';
+            flex: none;
+            width: 16px;
+            height: 16px;
+            margin-left: auto;
+            border: 2px solid var(--fui-border-strong);
+            border-top-color: var(--fui-text);
+            border-radius: 50%;
+            animation: sv-plugin-card-spin 0.8s linear infinite;
+        }
+    }
+
     &__text {
         display: flex;
         flex-direction: column;
@@ -2415,6 +2434,12 @@
         min-height: 66px;
         background: var(--ui-color-fill);
         box-shadow: none;
+    }
+}
+
+@keyframes sv-plugin-card-spin {
+    to {
+        transform: rotate(360deg);
     }
 }
 
@@ -2618,6 +2643,11 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+}
+
+.sv-plugin-row__state .flute-dot {
+    margin-right: 6px;
+    vertical-align: 1px;
 }
 
 .sv-plugin-row__status code {

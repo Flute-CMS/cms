@@ -34,6 +34,7 @@ final class SaveAvatarFrameAction
         return ActionResult::make()
             ->toast(__('admin-avatar-frames.messages.created'), 'success')
             ->closeSurface(AvatarFrameCreateSurface::idFor($this->kind))
+            ->reload('avatar-frames-header')
             ->reload('avatar-frames-table');
     }
 }

@@ -30,6 +30,7 @@ final class NotificationTemplateForm
     {
         $channels = app(NotificationTemplateService::class)->getChannels();
         $enabled = app(NotificationChannels::class)->of($template);
+        $names = self::names($template);
         $chips = array_map(static fn(array $v): array => [
             'name' => $v['name'],
             'label' => $v['description'],
@@ -43,7 +44,7 @@ final class NotificationTemplateForm
             ->required()
             ->placeholder(__('admin-notifications.placeholders.title'))
             ->variables($chips)
-            ->value((string) $template->title);
+            ->value(self::bracedValue((string) $template->title, $names));
         if ($titleHelp !== null) {
             $title->help($titleHelp);
         }
@@ -62,7 +63,7 @@ final class NotificationTemplateForm
                             ->required()
                             ->placeholder(__('admin-notifications.placeholders.content'))
                             ->variables($chips)
-                            ->value((string) $template->content),
+                            ->value(self::bracedValue((string) $template->content, $names)),
                         Icon::make('icon', __('admin-notifications.fields.icon'))->value(
                             (string) ( $template->icon ?? '' ),
                         ),
@@ -89,12 +90,66 @@ final class NotificationTemplateForm
         return transValue($value);
     }
 
-    /** An untouched translation key stays a key, so the message keeps following the language files. */
-    public static function keepKey(string $stored, mixed $posted): string
+    /** The title as a name for lists and headings: a quoted variable drops out, a bare one stays as written ("{name}"). */
+    public static function name(string $title): string
+    {
+        $text = (string) preg_replace('/\s*[«"“]\{\w+\}[»"”]/u', '', self::display($title));
+
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /**
+     * An untouched translation key stays a key, so the message keeps following the language files.
+     *
+     * @param list<string> $names variables the editor showed as `{name}` in place of the file's `:name`
+     */
+    public static function keepKey(string $stored, mixed $posted, array $names = []): string
     {
         $map = LocaleText::merge($stored, $posted);
+        $untouched = self::bracedMap($map, $names) === self::bracedMap(LocaleText::toMap($stored), $names);
 
-        return self::isKey($stored) && $map === LocaleText::toMap($stored) ? $stored : LocaleText::encode($map);
+        return self::isKey($stored) && $untouched ? $stored : LocaleText::encode($map);
+    }
+
+    /**
+     * Language files write a variable as `:name`, the editor offers `{name}`; sending reads both, so the editor and
+     * its preview show one spelling.
+     *
+     * @param list<string> $names
+     */
+    public static function braced(string $text, array $names): string
+    {
+        if ($names === []) {
+            return $text;
+        }
+        $alternatives = implode('|', array_map(static fn(string $n): string => preg_quote($n, '/'), $names));
+
+        return (string) preg_replace('/:(' . $alternatives . ')\b/u', '{$1}', $text);
+    }
+
+    /** @return list<string> */
+    public static function names(NotificationTemplate $template): array
+    {
+        return array_values(array_filter(array_column(self::variables($template), 'name')));
+    }
+
+    /** @param list<string> $names */
+    private static function bracedValue(string $stored, array $names): string
+    {
+        $map = LocaleText::toMap($stored);
+        $braced = self::bracedMap($map, $names);
+
+        return $braced === $map ? $stored : LocaleText::encode($braced);
+    }
+
+    /**
+     * @param array<string, string> $map
+     * @param list<string> $names
+     * @return array<string, string>
+     */
+    private static function bracedMap(array $map, array $names): array
+    {
+        return array_map(static fn(string $text): string => self::braced($text, $names), $map);
     }
 
     /**

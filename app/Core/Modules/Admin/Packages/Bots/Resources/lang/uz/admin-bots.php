@@ -11,6 +11,7 @@ return [
         'enabled' => 'Yoqilgan',
         'platforms' => 'Ishlaydi',
         'greeting' => 'Salomlashuvda',
+        'greeting_hint' => 'Bot salomlashuvi ostidagi tugma va yordam sahifasining yuqorisidagi satr',
     ],
     'platforms' => [
         'both' => 'Ikkalasi',

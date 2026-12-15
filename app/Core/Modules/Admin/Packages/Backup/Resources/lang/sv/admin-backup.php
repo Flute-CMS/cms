@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Välj tema',
     ],
     'confirmations' => [
+        'delete_named' => 'Ta bort säkerhetskopian ":name" från :date?',
+        'restore_named' => 'Återställ filer från säkerhetskopian ":name" skapad :date? Befintliga filer kommer att skrivas över.',
         'backup_all_modules' => 'Är du säker på att du vill säkerhetskopiera alla moduler?',
         'backup_all_themes' => 'Är du säker på att du vill säkerhetskopiera alla teman?',
         'backup_cms' => 'Är du säker på att du vill säkerhetskopiera CMS-kärnan?',

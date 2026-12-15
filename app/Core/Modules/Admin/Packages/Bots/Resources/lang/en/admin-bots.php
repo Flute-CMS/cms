@@ -11,6 +11,7 @@ return [
         'enabled' => 'On',
         'platforms' => 'Works in',
         'greeting' => 'On the greeting',
+        'greeting_hint' => 'A button under the bot\'s greeting and a line at the top of the help',
     ],
     'platforms' => [
         'both' => 'Both',

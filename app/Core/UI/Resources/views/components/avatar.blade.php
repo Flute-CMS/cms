@@ -31,7 +31,7 @@
             @if ($src)
                 <img class="avatar__image" src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
             @else
-                <span class="avatar__fallback avatar__fallback--{{ $fallbackVariant }}">@if ($fallbackText === '')<x-icon path="sl.linear.user" aria-hidden="true" />@else{{ $fallbackText }}@endif</span>
+                <span class="avatar__fallback avatar__fallback--{{ $fallbackVariant }}" @if ((string) $alt !== '') role="img" aria-label="{{ $alt }}" @endif>@if ($fallbackText === '')<x-icon path="sl.linear.user" aria-hidden="true" />@else{{ $fallbackText }}@endif</span>
             @endif
         </span>
         <img class="avatar-cos__frame" src="{{ $frame }}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
@@ -41,7 +41,7 @@
         @if ($src)
             <img class="avatar__image" src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async" />
         @else
-            <span class="avatar__fallback avatar__fallback--{{ $fallbackVariant }}">@if ($fallbackText === '')<x-icon path="sl.linear.user" aria-hidden="true" />@else{{ $fallbackText }}@endif</span>
+            <span class="avatar__fallback avatar__fallback--{{ $fallbackVariant }}" @if ((string) $alt !== '') role="img" aria-label="{{ $alt }}" @endif>@if ($fallbackText === '')<x-icon path="sl.linear.user" aria-hidden="true" />@else{{ $fallbackText }}@endif</span>
         @endif
     </span>
 @endif

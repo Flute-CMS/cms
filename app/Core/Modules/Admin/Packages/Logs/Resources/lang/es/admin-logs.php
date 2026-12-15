@@ -23,6 +23,8 @@ return [
         'no_logs' => 'No se encontraron registros',
         'no_logs_description' => 'No se encontraron entradas de registro para los filtros seleccionados',
         'main' => 'Principal',
+        'recent' => 'Activo',
+        'recent_hint' => 'Escrito en la última hora',
         'entries' => 'entradas',
         'entries_loaded' => 'entradas cargadas',
         'context_data' => 'Datos de contexto',

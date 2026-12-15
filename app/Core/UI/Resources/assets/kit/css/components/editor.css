@@ -88,6 +88,12 @@
 
   .editor[data-mode="preview"] .editor__preview {
     display: block;
+    min-height: var(--editor-height, calc(var(--spacing) * 20));
+  }
+
+  .editor[data-mode="preview"] .editor__preview:has(> .spinner:only-child) {
+    display: grid;
+    place-items: center;
   }
 
   .editor[data-mode="preview"] > .textfield {

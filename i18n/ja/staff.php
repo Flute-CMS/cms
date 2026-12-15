@@ -2,6 +2,9 @@
 
 return [
     'title' => 'モデレーション',
+    'links_label' => 'リンク',
+    'back_to_admin' => '管理画面に戻る',
+    'help' => 'ヘルプ',
     'urgent' => '緊急',
     'more' => 'もっと見る',
     'waiting' => '判断待ち: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d 日',
         'hours' => ':h 時間',
+        'now' => 'たった今',
     ],
     'tools' => [
         'any' => 'すべて',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => '同僚が対応中の記録も表示',
         'empty_title' => 'あなたの作業はありません',
         'empty_text' => 'キューの記録を開いて「取得」を押すと、同僚に誰かが対応中であることが表示されます。',
+        'to_queue' => 'キューを開く',
     ],
     'team' => [
         'view' => 'チーム全体',

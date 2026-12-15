@@ -107,7 +107,11 @@
     /** @param {Element} section @param {Element|null} list */
     function toggleEmpty(section, list) {
         var empty = /** @type {HTMLElement|null} */ (section.querySelector(':scope > [data-structure-empty]'));
-        if (empty && list) empty.hidden = rows(list).length > 0;
+        var tip = /** @type {HTMLElement|null} */ (section.querySelector('[data-structure-tip]'));
+        if (!list) return;
+        var filled = rows(list).length > 0;
+        if (empty) empty.hidden = filled;
+        if (tip) tip.hidden = !filled;
     }
 
     /** @param {HTMLFormElement} form */

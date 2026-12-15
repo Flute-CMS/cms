@@ -25,6 +25,10 @@ return [
             'regenerate' => 'Ushbu ilovaning maxfiy kaliti almashtirilsinmi? Eskisi darhol ishlamay qoladi.',
             'delete' => 'Ushbu ilova o\'chirilsinmi? O\'yinchilar endi u orqali kira olmaydi.',
         ],
+        'reveal' => [
+            'title' => 'Ilova kalitini hozir nusxalab oling',
+            'text' => '":name" (ID :client_id) kaliti faqat bir marta ko\'rsatiladi. Agar uni yo\'qotib qo\'ysangiz, faqat yangisini chiqarishingiz mumkin.',
+        ],
         'stats' => [
             'total' => 'Ilovalar',
             'confidential' => 'Server ilovalari',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => 'Manzil qo\'shing va unga qaysi hodisalar haqida xabar berishni tanlang.',
         'buttons' => [
             'add' => 'Webhook qo\'shish',
+            'test' => 'Sinov yuborish',
             'pause' => 'To\'xtatib turish',
             'resume' => 'Davom ettirish',
+            'rotate' => 'Imzo kalitini almashtirish',
         ],
         'alerts' => [
             'stopped' => 'Webhook xatoliklardan keyin to\'xtatildi',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => 'Bu webhook o‘chirilsinmi? U darhol hodisalarni qabul qilishni to‘xtatadi.',
+            'rotate' => 'Imzo kaliti almashtirilsinmi? Eskisi darhol ishlamay qoladi, shuning uchun xizmatingizni yangilang.',
+        ],
+        'reveal' => [
+            'title' => 'Imzo kalitini hozir nusxalab oling',
+            'text' => ':url uchun kalit faqat bir marta ko\'rsatiladi. Xizmatingiz undan so\'rov shu saytdan kelganini tekshirish uchun foydalanadi.',
         ],
         'stats' => [
             'total' => 'Manzillar',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => 'Faol',
             'paused' => 'To‘xtatilgan',
+            'failing' => 'Xato',
+            'failing_hint' => 'Ketma-ket yetkazib berilmagan: :count. Muvaffaqiyatli yetkazilganda hisoblagich nolga qaytadi.',
+        ],
+        'groups' => [
+            'everything' => 'Butun oqim',
+            'players' => 'O\'yinchilar',
+            'payments' => 'To\'lovlar va xaridlar',
+            'moderation' => 'Moderatsiya va izohlar',
+        ],
+        'failures_count' => ':count marta muvaffaqiyatsizlik|:count marta muvaffaqiyatsizlik',
+        'http' => [
+            'no_response' => 'javob yo\'q',
+            '2xx' => 'qabul qilindi',
+            '3xx' => 'yo\'naltirish, webhook\'lar uni kuzatib bormaydi',
+            '4xx' => 'manzil so\'rovni rad etdi',
+            '5xx' => 'qabul qiluvchi tomonda xato',
+            401 => 'avtorizatsiya talab qilinadi',
+            403 => 'kirish taqiqlangan',
+            404 => 'manzil topilmadi, URL ni tekshiring',
+            405 => 'manzil bu so\'rovlarni rad etadi, URL ni tekshiring',
+            410 => 'manzil o\'chirildi',
+            413 => 'xabar hajmi juda katta',
+            429 => 'juda ko\'p so\'rov',
+        ],
+        'http_short' => [
+            'ok' => 'Qabul qilindi',
+            'redirect' => 'Yo\'naltirildi',
+            'rejected' => 'Rad etildi',
+            'server_error' => 'Server xatosi',
+            'no_response' => 'Javob yo\'q',
         ],
         'events' => [
             'all' => 'Barcha hodisalar, shu jumladan kelgusi hodisalar ham',
+            'webhook_test' => 'Webhook sinovi',
             'user_registered' => 'Yangi o‘yinchi ro‘yxatdan o‘tdi',
             'user_updated' => 'O‘yinchi profilini o‘zgartirdi',
             'payment_completed' => 'To‘lov amalga oshirildi',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => 'Manzil',
                 'help_json' => 'Xizmatining https:// manzili. Sayt hodisa tafsilotlarini u yerga JSON sifatida yuboradi. Saqlagandan so‘ng siz bir marta maxfiy kalit olasiz: xizmatingiz xabar haqiqatan ham shu saytdan kelganini tekshirish uchun undan foydalanadi.',
+                'help_json_edit' => 'Hodisalar bu yerga JSON ko\'rinishida keladi. Imzo kaliti webhook yaratilganda ko\'rsatilgan edi; qator menyusidagi “Imzo kalitini almashtirish” orqali yangisini chiqarishingiz mumkin.',
                 'help_discord' => 'Uni Discord’da nusxalang: kanal sozlamalari → Integratsiyalar → Webhooklar. Sayt o‘sha kanalga tayyor xabar joylaydi.',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => 'Faol',
                 'help' => 'Webhookni o‘chirmasdan bir muddat xabar berishni to‘xtatish uchun o‘chiring.',
             ],
+            'state' => [
+                'label' => 'Holat',
+            ],
             'failures' => [
                 'label' => 'Xatoliklar',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => 'Manzil internetdan ochiq bo\'lishi kerak. Lokal va mavjud bo\'lmagan manzillar ishlamaydi.',
+            'url_https' => 'https:// bilan boshlanadigan to\'liq manzilni kiriting',
             'discord_url' => 'Discord webhook manzili https://discord.com/api/webhooks/… ko‘rinishida bo‘ladi. Uni kanal sozlamalaridan nusxalang: Integratsiyalar → Webhooklar.',
             'created_unsigned' => 'Webhook qo‘shildi.',
             'events_required' => 'Kamida bitta hodisani tanlang.',
             'created' => 'Webhook qo‘shildi. Maxfiy kalitni hoziroq nusxalang, u faqat bir marta ko‘rsatiladi.',
             'updated' => 'Webhook yangilandi.',
+            'secret_rotated' => 'Imzo kaliti almashtirildi. Uni hozir nusxalab oling, faqat bir marta ko\'rsatiladi.',
             'deleted' => 'Webhook o‘chirildi.',
             'not_found' => 'Webhook topilmadi.',
             'resumed' => 'Webhook qayta yoqildi.',
             'paused' => 'Webhook to‘xtatildi.',
+            'test_ok' => 'Sinov hodisasi yetib bordi, manzil :status javob berdi.',
+            'test_failed' => 'Sinov hodisasi yetib bormadi: :reason',
         ],
     ],
 ];

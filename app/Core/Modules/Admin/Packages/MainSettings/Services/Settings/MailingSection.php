@@ -15,7 +15,10 @@ final class MailingSection extends SectionProvider
 
     protected function section(): SettingsSection
     {
-        return $this->makeSection('sl.linear.letter', 40)->navGroup(self::N . 'communication');
+        return $this
+            ->makeSection('sl.linear.letter', 40)
+            ->navGroup(self::N . 'communication')
+            ->docs(self::G . 'smtp', 'site/settings-mail#smtp');
     }
 
     protected function definitions(): array

@@ -38,7 +38,8 @@
             <div class="auth-divider">@t('def.or')</div>
         @endif
 
-        <x-wire.form surface="auth.login" action="login" class="auth-form" data-auth-step="credentials">
+        {{-- novalidate: empty fields get the server's message under the field, in the site's language. --}}
+        <x-wire.form surface="auth.login" action="login" class="auth-form" data-auth-step="credentials" novalidate>
             @if(isset($formEvent))
                 {!! $formEvent->renderSlot('beforeFields') !!}
             @endif
@@ -66,6 +67,23 @@
 
                 @if (config('auth.reset_password'))
                     <x-link class="auth__password-forgot" href="{{ url('/forgot-password') }}">@t('auth.forgot_password')</x-link>
+                @else
+                    <x-popover :id="'auth-forgot-' . uniqid()" variant="ghost" placement="top" class="auth__password-forgot"
+                        :trigger="__('auth.forgot_password')">
+                        <p class="auth__password-forgot-text">{{ __('auth.forgot_password_contact') }}</p>
+                        @php($contacts = footer()->socials()->all())
+                        @if (!empty($contacts))
+                            <div class="auth__password-forgot-links">
+                                @foreach ($contacts as $social)
+                                    <a href="{{ \Flute\Core\Support\UrlSupport::external((string) $social->url) ?? url((string) $social->url) }}"
+                                        target="_blank" rel="noopener noreferrer">
+                                        <x-icon path="{{ $social->icon }}" aria-hidden="true" />
+                                        {{ transValue($social->name) }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </x-popover>
                 @endif
             </div>
 

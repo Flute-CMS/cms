@@ -6,7 +6,7 @@
 <button
     type="button"
     class="flute-tabs__tab @if($i === 0) is-active @endif"
-    data-flute-tab="{{ $i }}"
+    data-flute-tab="{{ $tab->getProp('key') ?? $i }}"
     id="{{ $uid }}-tab-{{ $i }}"
     role="tab"
     aria-selected="{{ $i === 0 ? 'true' : 'false' }}"

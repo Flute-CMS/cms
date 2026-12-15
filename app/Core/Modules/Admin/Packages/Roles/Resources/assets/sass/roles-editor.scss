@@ -116,11 +116,23 @@
         font-variant-numeric: tabular-nums;
     }
 
-    &__hint {
-        margin: 6px 10px 0;
+    &__grip {
+        display: inline-flex;
+        flex: none;
         color: var(--fui-muted);
-        font-size: 12px;
-        line-height: 1.4;
+        opacity: 0;
+        transition: opacity .15s ease-out;
+
+        svg { width: 14px; height: 14px; }
+    }
+
+    &__item:hover &__grip,
+    &__select:focus-visible &__grip {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        &__grip { opacity: 1; }
     }
 
     &__row {
@@ -153,6 +165,10 @@
 
     &__row:first-of-type {
         margin-top: 6px;
+    }
+
+    &__row--create:first-of-type {
+        margin: 0 0 6px;
     }
 
     &__empty {
@@ -670,8 +686,35 @@
         }
     }
 
-    .flute-perm:not(.flute-perm--boss) {
+    // Only a row with labelled tier switches needs its own line for them; a single switch stays on the right.
+    .flute-perm:not(.flute-perm--boss):has(.flute-perm__control-label) {
         flex-wrap: wrap;
+    }
+
+    .flute-perms__group-head {
+        flex-wrap: wrap;
+    }
+
+    .flute-perms__count,
+    .flute-perms__group-actions button {
+        white-space: nowrap;
+    }
+
+    .flute-perms__group-actions {
+        flex-basis: 100%;
+        margin-left: 0;
+    }
+
+    // Finger-sized hit areas: the label around each switch takes the tap.
+    .flute-perm__control {
+        justify-content: flex-end;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .flute-perms__group-actions button {
+        min-height: 44px;
+        padding: 0 6px;
     }
 
     .flute-role-members__term {

@@ -17,7 +17,7 @@
 @endphp
 @if ($isFragment)
     <div id="screen-container" class="flute-ui-page" hx-encoding="multipart/form-data">
-        <span hidden data-shell-title="{{ $title }} - {{ config('app.name') }}"></span>
+        <span hidden data-shell-title="{{ \Flute\Core\Seo\SeoHead::title((string) $title, (string) config('app.name'), (string) config('app.title_template', ':title — :site')) }}"></span>
         @include('admin::pages.partials.error-body', ['code' => $code, 'message' => $message])
         <div id="modals-container"></div>
     </div>

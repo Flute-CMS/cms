@@ -1,7 +1,7 @@
 @php
     /** @var \Flute\Admin\UI\Schema\Component $component */
     // A wizard test step. With `url` it renders a loading row and the client fetches the results from that url, so slow probes never block the first paint;
-    // with `checks` it renders them: each ['label' => .., 'status' => ok|fail|warn|skip, 'detail' => ?string]. `retry` re-runs the checks; `hint` shows only when a check failed.
+    // with `checks` it renders them: each ['label' => .., 'status' => ok|fail|warn|skip, 'detail' => ?string]. `retry` re-runs the checks; `hint` shows only when a check failed and marks the failure as not blocking (the stepper stays neutral).
     $url    = $component->getProp('url');
     $hint   = $component->getProp('hint');
     $checks = (array) $component->getProp('checks', []);
@@ -14,7 +14,7 @@
     ];
     $failed = count(array_filter($checks, static fn ($c) => ($c['status'] ?? '') === 'fail'));
 @endphp
-<div class="flute-wizard-checks" @if($component->getId()) data-flute-component="{{ $component->getId() }}" @endif>
+<div @class(["flute-wizard-checks", "flute-wizard-checks--soft" => is_string($hint) && $hint !== ""]) @if($component->getId()) data-flute-component="{{ $component->getId() }}" @endif>
     @if(is_string($url) && $url !== '')
         <div data-scan-url="{{ $url }}">
             <p class="flute-wizard-checks__row is-running">

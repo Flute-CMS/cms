@@ -138,6 +138,10 @@
             // The composer stays on screen but inert: a text box that silently
             // does nothing is worse than one that says why.
             input.disabled = locked;
+            Array.prototype.forEach.call(app.querySelectorAll('[data-ai-behavior-wrap] :is([data-ai-pop-toggle], [data-ai-mic])'), function (/** @type {HTMLButtonElement} */ control) {
+                control.disabled = locked;
+            });
+            input.placeholder = (locked ? input.dataset.placeholderLocked : input.dataset.placeholderOpen) || input.placeholder;
             var notice = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-paywall]'));
             if (notice) { notice.hidden = !locked; }
             var lead = app.querySelector('[data-ai-paywall-lead]');
@@ -187,8 +191,9 @@
                 if (ok && info.limit && info.renews) {
                     line = T.planResets.replace('{date}', fmtPlanDate(info.renews));
                     if (info.estimate && !info.exhausted) {
-                        line += ' · ' + T.planEstimate.replace('{pages}', String(info.estimate.page_builds))
-                            .replace('{tasks}', String(info.estimate.short_tasks));
+                        var plural = global.FluteAIPrimitives.plural;
+                        line += ' · ' + T.planEstimate.replace('{pages}', plural(Number(info.estimate.page_builds) || 0, T.planPages))
+                            .replace('{tasks}', plural(Number(info.estimate.short_tasks) || 0, T.planTasks));
                     }
                 } else if (ok && info.status === 'canceled' && (info.expires || info.renews)) {
                     line = T.planExpires + ' ' + fmtPlanDate(info.expires || info.renews);

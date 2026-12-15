@@ -31,6 +31,13 @@
         if (!ready) {
             ready = true;
             global.marked.use({ gfm: true, breaks: true });
+            // A block that is only "50." is a number ending a sentence, not an empty item of a list starting at 50.
+            global.marked.use({ tokenizer: { list: /** @this {any} @param {string} src */ function (src) {
+                var m = /^ {0,3}\d{1,9}[.)][ \t]*(?=\n[ \t]*\n|\n?$)/.exec(src);
+                if (!m) { return false; }
+                var text = m[0].trim();
+                return { type: 'paragraph', raw: m[0], text: text, tokens: this.lexer.inline(text) };
+            } } });
             // `[text](flute://type/id)`: a bare span, plain text until
             // shell-ai-refs.js (records) / shell-ai-sources.js (citations) upgrade it.
             global.marked.use({ renderer: { link: function (/** @type {string} */ href, /** @type {string|null} */ title, /** @type {string} */ text) {
@@ -62,6 +69,19 @@
             return '<p>' + esc(String(src)) + '</p>';
         }
         return /** @type {string} */ (global.DOMPurify.sanitize(html, PURIFY));
+    }
+
+    // A table cell carries database text: only its links survive, any other markup is dropped to its text.
+    var PURIFY_LINKS = { ALLOWED_TAGS: ['a', 'span'], ALLOWED_ATTR: ['href', 'title', 'data-ref'] };
+
+    /** One line of markdown (a table cell) → its links as in a message, everything else plain text. @param {unknown} src @returns {string} */
+    function inline(src) {
+        if (!lib()) { return esc(String(src)); }
+        try {
+            return /** @type {string} */ (global.DOMPurify.sanitize(global.marked.parseInline(String(src), { async: false }), PURIFY_LINKS));
+        } catch (e) {
+            return esc(String(src));
+        }
     }
 
     /**
@@ -333,6 +353,7 @@
     global.FluteAIMarkdown = {
         esc: esc,
         render: render,
+        inline: inline,
         blocks: blocks,
         repair: repair,
         Stream: Stream,

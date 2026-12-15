@@ -117,7 +117,7 @@ final class ParserTest extends FluteTestCase
             $source = (string) file_get_contents(
                 BASE_PATH . 'app/Themes/standard/views/partials/staff/' . $view . '.blade.php',
             );
-            self::assertSame(1, preg_match_all('/markdown\(\)->parse\w*\((.*)\) !!}/', $source, $calls), $view);
+            self::assertSame(1, preg_match_all('/markdown\(\)->parse\w*\(([^)]*)\)/', $source, $calls), $view);
             self::assertStringContainsString('remoteImages: false', $calls[1][0], $view);
         }
     }

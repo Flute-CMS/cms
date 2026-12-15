@@ -12,6 +12,7 @@ use Flute\Admin\UI\Form\Fields\Repeater;
 use Flute\Admin\UI\Form\Fields\Select;
 use Flute\Admin\UI\Form\Fields\SwitchField;
 use Flute\Admin\UI\Form\Form;
+use Flute\Admin\UI\Onboarding\Docs;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Admin\UI\Settings\SettingsPersister;
 use Flute\Admin\UI\Support\IconPackField;
@@ -31,7 +32,8 @@ final class ServerFormBuilder
     /** Mods that use a rank pack (stats plugins show ranks next to players). */
     public const RANKED_MODS = ['730', '240', '10', 'all_hl_games_mods', 'xash3d'];
 
-    public static function form(Server $server, string $action): Form
+    /** @param bool $withSubmit false on a page, where the shared unsaved-changes bar saves the form */
+    public static function form(Server $server, string $action, bool $withSubmit = true): Form
     {
         // Game options follow the game select live; the disclosure itself only
         // exists while the saved game has any (no empty "Game options" fold).
@@ -70,12 +72,16 @@ final class ServerFormBuilder
                 self::enabledField($server->enabled),
                 ...$gameOptions,
                 Hidden::make('id')->value((string) $server->id),
-                Component::make('button', self::FORM_ID . '-submit')->props([
-                    'type' => 'submit',
-                    'variant' => 'primary',
-                    'icon' => 'sl.linear.diskette',
-                    'label' => 'def.save',
-                ]),
+                ...(
+                    $withSubmit
+                        ? [Component::make('button', self::FORM_ID . '-submit')->props([
+                            'type' => 'submit',
+                            'variant' => 'primary',
+                            'icon' => 'sl.linear.diskette',
+                            'label' => 'def.save',
+                        ])]
+                        : []
+                ),
             ])
             ->rules([
                 'name' => ['required', 'max:255'],
@@ -127,7 +133,8 @@ final class ServerFormBuilder
                 ->placeholder('203.0.113.10:' . $port)
                 ->help(__('admin-server.add.address.help', ['%port%' => $port]))
                 ->value($ip !== '' ? $ip . ':' . $value('port', $server->port ?? $port) : '')
-                ->required(),
+                ->required()
+                ->requiredMessage(__('admin-server.add.address.required', ['%example%' => '203.0.113.10:' . $port])),
             Input::make('rcon', __('admin-server.fields.rcon.label'))
                 ->type('password')
                 ->placeholder(
@@ -190,6 +197,12 @@ final class ServerFormBuilder
                         ->placeholder('https://ru.example.com/ping')
                         ->help(__('admin-server.fields.check_url.help'))
                         ->value((string) ( $server->getSetting('check_url') ?? '' )),
+                    Component::make('link', self::FORM_ID . '-proxies-docs')->props([
+                        'label' => 'admin-server.fields.proxies.docs',
+                        'href' => Docs::url('servers/server-settings#proxies'),
+                        'icon' => 'sl.linear.book',
+                        'target' => '_blank',
+                    ]),
                 ]),
         ];
     }
@@ -200,6 +213,8 @@ final class ServerFormBuilder
         return [
             'maxRows' => 10,
             'spare' => 1,
+            'addLabel' => 'admin-server.fields.proxies.add',
+            'emptyLabel' => 'admin-server.fields.proxies.empty',
             'columns' => [
                 [
                     'key' => 'address',
@@ -287,8 +302,6 @@ final class ServerFormBuilder
             ->help(__('admin-server.fields.ranks_premier.help'))
             ->value((bool) ( $server->ranks_premier ?? false ));
 
-        $formats = ['webp' => 'webp', 'png' => 'png', 'jpg' => 'jpg', 'gif' => 'gif', 'jpeg' => 'jpeg', 'svg' => 'svg'];
-
         $picked = request()->query->get('ranks');
         $packFields = Component::make('when', self::FORM_ID . '-ranks-pack')
             ->props(['field' => 'ranks_premier', 'value' => '0'])
@@ -307,10 +320,6 @@ final class ServerFormBuilder
                     help: __('admin-server.fields.ranks.help'),
                     describe: self::describeRanks(...),
                 ),
-                Select::make('ranks_format', __('admin-server.fields.ranks_format.label'))
-                    ->options($formats)
-                    ->help(__('admin-server.fields.ranks_format.help'))
-                    ->value((string) ( $server->ranks_format ?? 'webp' )),
             ]);
 
         $premierPreview = Component::make('when', self::FORM_ID . '-ranks-premier')

@@ -11,6 +11,7 @@ return [
         'enabled' => 'オン',
         'platforms' => '動作環境',
         'greeting' => 'あいさつに表示',
+        'greeting_hint' => 'ボットの挨拶の下のボタンとヘルプ上部の一行',
     ],
     'platforms' => [
         'both' => '両方',

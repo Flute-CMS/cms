@@ -180,6 +180,13 @@ return [
         'previous' => 'Poprzedni okres',
         'compare' => 'Porównaj z poprzednim okresem',
         'export' => 'Pobierz CSV',
+        'csv' => [
+            'group' => 'Sekcja',
+            'chart' => 'Wykres',
+            'series' => 'Seria',
+            'bucket' => 'Okres',
+            'value' => 'Wartość',
+        ],
         'empty_title' => 'Brak wykresów',
         'empty_text' => 'Tutaj pojawią się wykresy sekcji, do których masz dostęp.',
     ],

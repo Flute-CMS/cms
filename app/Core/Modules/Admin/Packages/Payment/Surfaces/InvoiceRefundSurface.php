@@ -97,7 +97,7 @@ final class InvoiceRefundSurface implements AdminSurface
                     ->help(__(
                         $viaGateway ? 'admin-payment.refunds.amount_help_gateway' : 'admin-payment.refunds.amount_help',
                         [
-                            ':left' => ReversalLedger::shown($left, $places) . ' ' . $currency,
+                            ':left' => format_amount($left / ( 10 ** $places ), $places) . ' ' . $currency,
                         ],
                     )),
                 Input::make('reason', __('admin-payment.refunds.reason')),

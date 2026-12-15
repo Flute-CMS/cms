@@ -21,7 +21,7 @@
             'queue' => $to(['view' => $sources === [] ? 'online' : 'queue'], []),
             'list' => $lists === [] ? null : $to(['view' => 'list'], []),
             'work' => $sources === [] && $activities === [] ? null
-                : $to(['view' => $sources !== [] && ($working > 0 || $activities === []) ? 'mine' : 'activity'], []),
+                : $to(['view' => $sources !== [] ? 'mine' : 'activity'], []),
             'team' => $teams === [] ? null : $to(['view' => 'team'], []),
         ]);
         $detailed = $selected !== null || $panel !== null || $gone;
@@ -32,7 +32,7 @@
         ];
     @endphp
     <div class="container">
-        <div id="staff" @class(['staff', 'staff--picked' => $picked]) data-staff data-noprogress
+        <div id="staff" @class(['staff', 'staff--picked' => $picked]) data-staff data-noprogress data-float-free
             data-copied="{{ __('staff.player.copied') }}"
             data-staff-pulse="{{ url('staff/pulse') }}" data-staff-pulse-every="{{ (int) config('moderation.poll_seconds', 45) }}"
             data-staff-source="{{ ($source ?? $list)?->key() }}" data-staff-known="{{ $source ? ($counts[$source->key()] ?? 0) : '' }}">
@@ -49,6 +49,17 @@
                         @endforeach
                         <span class="staff__stat staff__stat--calm" data-staff-calm @if ($waiting > 0) hidden @endif>@t('staff.inbox.empty_title')</span>
                     </p>
+                @endif
+                <nav class="staff__head-links" aria-label="{{ __('staff.links_label') }}">
+                    @if (user()->can('admin'))
+                        <a class="staff__head-link" href="{{ url('admin/inbox') }}"><x-icon path="sl.linear.arrow-left" />@t('staff.back_to_admin')</a>
+                    @endif
+                    <a class="staff__head-link" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('users/inbox') }}" target="_blank" rel="noopener noreferrer"><x-icon path="sl.linear.book" />@t('staff.help')</a>
+                </nav>
+                @if ($deskActions !== [])
+                    <div class="staff__head-actions">
+                        <x-quick-actions surface="moderation.desk" :actions="$deskActions" :params="[]" lead size="md" />
+                    </div>
                 @endif
             </header>
 

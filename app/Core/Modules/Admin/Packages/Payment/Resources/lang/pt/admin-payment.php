@@ -76,6 +76,7 @@ return [
         'credited' => 'Creditado',
         'promo' => 'Código promocional',
         'gateway_bonus' => 'Bónus do fornecedor',
+        'gateway_removed' => ':name (removido)',
     ],
     'buttons' => [
         'add_gateway' => 'Adicionar Gateway',
@@ -242,6 +243,7 @@ return [
         'rejected' => 'Recusado',
         'inactive' => 'Inativo',
         'unlimited' => 'Ilimitado',
+        'no_expiry' => 'Sem prazo de validade',
         'no_minimum' => 'Sem mínimo',
         'all_users' => 'Todos os utilizadores',
         'on' => 'Ligado',
@@ -259,6 +261,7 @@ return [
         'remove_gateway' => 'Remover «:name» da lista? As chaves e definições serão eliminadas.',
         'delete_invoice' => 'Tem certeza de que deseja excluir esta fatura? O saldo do usuário não será alterado!',
         'delete_promo' => 'Tem certeza de que deseja excluir este código promocional?',
+        'delete_promo_named' => 'Eliminar o código promocional ":code"? Ninguém poderá voltar a introduzi-lo; os bónus já creditados ficam com os jogadores.',
         'mark_as_paid' => 'Tem certeza de que deseja marcar esta fatura como paga?',
         'bulk_mark_paid' => 'Creditar as faturas selecionadas nos saldos dos jogadores? Só faça isto depois de ver o dinheiro no painel do seu fornecedor.',
         'mark_paid_detail' => 'Creditar :amount no saldo de :name? Só faça isto depois de ver o dinheiro no painel do seu fornecedor.',
@@ -345,6 +348,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'O código promocional é obrigatório.',
+        'code_format' => 'Remova espaços e símbolos como ! ou #.',
         'name_required' => 'O nome do fornecedor é obrigatório.',
         'name_taken' => 'Já existe um fornecedor de pagamento com este nome. Escolha outro nome.',
         'adapter_taken' => 'Este fornecedor de pagamento já está ligado como «:name». Abra esse fornecedor de pagamento para alterar as suas chaves.',
@@ -436,6 +440,8 @@ return [
     'sales' => [
         'title' => 'Vendas',
         'description' => 'Faturas de carregamento, reembolsos e contestações. As compras pagas com o saldo não são contabilizadas aqui.',
+        'no_gateway' => 'Nenhum sistema de pagamento está ativo, pelo que os jogadores não podem carregar as contas neste momento.',
+        'search' => 'Nome, utilizador ou ID da transação',
     ],
     'groups' => [
         'ready' => 'Ligado',
@@ -461,13 +467,16 @@ return [
         'checkout_mode' => 'Como abrir o pagamento',
         'checkout_mode_page' => 'Ir para a página de pagamento',
         'checkout_mode_widget' => 'Janela sobre o site',
-        'checkout_mode_help' => 'A janela sobre o site é o widget oficial do fornecedor de pagamentos diretamente na janela de carregamento. Se não carregar (bloqueador, rede), o pagador é encaminhado para a página de pagamento. O saldo só é carregado quando o fornecedor confirma o pagamento.',
+        'checkout_mode_help_page' => 'O pagador é encaminhado para o site do fornecedor, paga lá e regressa.',
+        'checkout_mode_help_widget' => 'O formulário do fornecedor abre diretamente na janela de carregamento. Se não carregar, o pagador é encaminhado para a página de pagamento.',
         'test_mode' => 'Modo de teste (sandbox)',
         'test_mode_help' => 'Não se movimenta dinheiro real. Desativa-o quando passares para produção.',
         'secret_saved' => 'Guardado. Deixa vazio para manter',
         'test_mode_warning' => 'Os pagamentos não são reais e os endereços de finalização podem não usar HTTPS. Para receber dinheiro real, desativa o modo de teste nas definições do gateway.',
         'test_mode_on' => 'O modo de teste está ativo',
         'docs' => 'Onde obter as chaves',
+        'guide' => 'Guia de configuração',
+        'checkout_mode_help' => 'A janela sobre o site é o widget oficial do fornecedor de pagamentos diretamente na janela de carregamento. Se não carregar (bloqueador, rede), o pagador é encaminhado para a página de pagamento. O saldo só é carregado quando o fornecedor confirma o pagamento.',
     ],
     'reversals' => [
         'type' => [
@@ -526,6 +535,7 @@ return [
             'ready' => 'Pronto para ligar',
             'more' => 'Disponível para instalar',
             'install_one' => 'Instalar um fornecedor de pagamentos',
+            'pick_hint' => 'Escolha primeiro um fornecedor',
             'search' => 'Encontrar um fornecedor',
             'region' => 'Região',
             'regions' => [
@@ -575,6 +585,7 @@ return [
             'open_market' => 'Abrir no marketplace',
             'pick_one' => 'Escolhe um fornecedor de pagamentos.',
             'not_found' => 'Nada encontrado. Tenta outro nome ou região.',
+            'reset' => 'Limpar pesquisa',
             'ask_owner' => 'Só o proprietário do site pode instalar módulos, pede-lhe.',
             'installing' => 'A instalar…',
             'installing_slow' => 'Isto está a demorar mais do que o habitual. As instalações correm como tarefas em segundo plano, verifica se estão configuradas.',
@@ -611,7 +622,6 @@ return [
         'keys' => [
             'title' => 'As chaves de API do teu fornecedor',
             'lead' => 'Cola as chaves do painel de comerciante :name.',
-            'where' => 'Abre o teu painel :name → definições de API ou de integração. Copia as chaves para os campos abaixo e cola lá o URL de notificação para que os pagamentos sejam confirmados.',
             'urls' => 'Cola estes dados no painel do fornecedor',
             'urls_hint' => 'Sem o URL de notificação, o fornecedor não consegue informar o site de que um pagamento foi efetuado.',
             'more_hint' => 'Descrição, logótipo, taxa, bónus, valor mínimo',

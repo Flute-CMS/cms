@@ -48,6 +48,7 @@ final class PageSystemRouteTest extends IntegrationTestCase
             self::assertFalse($save('/api/phpunit'));
             self::assertFalse($save("/{$slug}/unrouted"), 'a reserved slug no route answers on');
             self::assertNull(Page::findOne(['route' => "/{$slug}/unrouted"]));
+            self::assertFalse($save("/{$slug}/routed"), 'a routed address asks before it is retitled');
             self::assertTrue($save("/{$slug}/routed"), 'a page gives a routed address its title and SEO');
             $page = Page::findOne(['route' => "/{$slug}/routed"]);
             self::assertNotNull($page);

@@ -20,8 +20,7 @@ final class AnalyticsPage extends Page
 
     public const DEFAULT_PERIOD = '30d';
 
-    // ponytail: sources whose period number is not a sum, by name; move to the
-    // source description once a third kind of aggregate appears.
+    // Core sources whose period number is not a sum; any other source says so in its config (`aggregate`).
     private const AGGREGATE = ['payments.avg_check' => 'avg', 'servers.online' => 'max'];
 
     public function title(): ?string
@@ -49,6 +48,7 @@ final class AnalyticsPage extends Page
         $header = Component::make('page-header', 'analytics-header')->props([
             'title' => 'admin-dashboard.analytics.title',
             'description' => 'admin-dashboard.analytics.description',
+            'docs' => 'site/admin-home#analytics',
         ]);
 
         if ($groups === []) {
@@ -66,16 +66,26 @@ final class AnalyticsPage extends Page
             Component::make('button', 'analytics-export')->props([
                 'label' => 'admin-dashboard.analytics.export',
                 'href' => (string) url('/admin/analytics/export') . '?' . http_build_query($state),
-                'variant' => 'secondary',
+                'variant' => 'ghost',
                 'icon' => 'sl.linear.download-minimalistic',
                 'download' => true,
             ]),
         ]);
 
         $sections = [];
+        $alerts = [];
         foreach ($groups as $g => $group) {
             $cards = [];
             foreach ($group['charts'] as $chart) {
+                // A source may warn about the whole page (its data stopped coming), not just its own card.
+                $alert = $chart['config']['alert'] ?? null;
+                if (is_array($alert) && is_string($alert['text'] ?? null)) {
+                    $alerts[$alert['text']] ??= self::alert(count($alerts), $alert);
+                    if (( $chart['config']['note'] ?? null ) === $alert['text']) {
+                        unset($chart['config']['note']);
+                    }
+                }
+                unset($chart['config']['alert']);
                 $cards[] = Component::make('chart', 'analytics-' . $g . '-' . count($cards))->props([
                     'title' => $chart['title'],
                     'data' => ['stats' => self::stats($chart, $compare)] + $chart['config'],
@@ -86,7 +96,7 @@ final class AnalyticsPage extends Page
             $sections[] = Component::make('section', 'analytics-group-' . $g)
                 ->props(['title' => $group['group']])
                 ->children([Component::make('grid', 'analytics-grid-' . $g)
-                    ->props(['columns' => 2])
+                    ->props(['columns' => 2, 'fillLast' => true])
                     ->children($cards)]);
         }
 
@@ -99,31 +109,63 @@ final class AnalyticsPage extends Page
                     'state' => $state,
                 ])->render(),
             ]),
+            ...array_values($alerts),
             ...$sections,
         ]);
     }
 
+    /** @param array{text: string, href?: string, action?: string} $alert */
+    private static function alert(int $n, array $alert): Component
+    {
+        $component = Component::make('alert', 'analytics-alert-' . $n)->props([
+            'variant' => 'warning',
+            'text' => $alert['text'],
+        ]);
+        if (isset($alert['href'], $alert['action'])) {
+            $component->children([Component::make('button', 'analytics-alert-' . $n . '-action')->props([
+                'label' => $alert['action'],
+                'variant' => 'secondary',
+                'href' => $alert['href'],
+            ])]);
+        }
+
+        return $component;
+    }
+
     /**
-     * @param array{name: string, config: array<string, mixed>, total: int|float|null, previous: int|float|null} $chart
-     * @return list<array{label: string, value: int|float|null, of?: string}>
+     * @param array{name: string, config: array<string, mixed>, total: int|float|null, previous: int|float|null, previousText: ?string, parts: list<array{label: string, value: int|float|null}>} $chart
+     * @return list<array{label: string, value: int|float|string|null, of?: string}>
      */
     private static function stats(array $chart, bool $compare): array
     {
         $total = $chart['total'];
         $previous = $chart['previous'];
         $unit = trim((string) ( $chart['config']['suffix'] ?? '' ));
-        $label = __('admin-dashboard.analytics.aggregate.' . ( self::AGGREGATE[$chart['name']] ?? 'sum' ));
+        $aggregate = $chart['config']['aggregate'] ?? self::AGGREGATE[$chart['name']] ?? 'sum';
+        $label = __(
+            'admin-dashboard.analytics.aggregate.'
+            . ( in_array($aggregate, ['sum', 'avg', 'max'], true) ? $aggregate : 'sum' ),
+        );
+        $text = $chart['config']['totalText'] ?? null;
 
-        $stats = [['label' => $unit === '' ? $label : $label . ', ' . $unit, 'value' => $total]];
+        $stats = $chart['parts'] !== []
+            ? $chart['parts']
+            : [[
+                'label' => $unit === '' ? $label : $label . ', ' . $unit,
+                'value' => is_string($text) && $total !== null ? $text : $total,
+            ]];
         if (!$compare) {
             return $stats;
         }
 
         if ($total !== null && $previous !== null && $previous != 0) {
             $change = (int) round(( ( $total - $previous ) / abs($previous) ) * 100);
-            $stats[0]['of'] = ( $change > 0 ? '+' : '' ) . $change . ' %';
+            $stats[0]['of'] = ( $change > 0 ? '+' : ( $change < 0 ? '−' : '' ) ) . abs($change) . '%';
         }
-        $stats[] = ['label' => __('admin-dashboard.analytics.previous'), 'value' => $previous];
+        $stats[] = [
+            'label' => __('admin-dashboard.analytics.previous'),
+            'value' => $previous !== null && $chart['previousText'] !== null ? $chart['previousText'] : $previous,
+        ];
 
         return $stats;
     }

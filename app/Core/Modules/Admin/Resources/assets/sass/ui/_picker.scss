@@ -133,6 +133,11 @@
         }
     }
 
+    &__placeholder {
+        color: var(--fui-muted);
+        opacity: .85;
+    }
+
     &--single &__chip {
         padding: 0 calc(var(--ui-control-px) - 6px);
         background: none;
@@ -384,8 +389,9 @@
         }
 
         &:has(:checked) {
-            background: var(--ui-color-text);
-            color: var(--ui-color-bg);
+            background: var(--ui-color-fill-hover);
+            color: var(--ui-color-text);
+            box-shadow: inset 0 0 0 1px var(--ui-color-border-strong);
         }
 
         &:has(:focus-visible) {

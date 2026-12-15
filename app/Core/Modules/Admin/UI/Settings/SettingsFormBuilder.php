@@ -22,6 +22,7 @@ use Flute\Admin\UI\Form\Fields\SwitchField;
 use Flute\Admin\UI\Form\Fields\Textarea;
 use Flute\Admin\UI\Form\Fields\ValueList;
 use Flute\Admin\UI\Form\Form;
+use Flute\Admin\UI\Onboarding\Docs;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Core\Localization\LocaleText;
 
@@ -36,9 +37,13 @@ final class SettingsFormBuilder
             ->method('post');
 
         $form->child(Hidden::make('_section')->value($sectionId));
+        $docs = $registry->section($sectionId)->docs ?? [];
 
         foreach ($this->grouped($definitions, 'basic') as $groupLabel => $groupDefinitions) {
-            $form->child($this->groupComponent($sectionId, (string) $groupLabel, $groupDefinitions, false));
+            $form->child($this->groupComponent($sectionId, (string) $groupLabel, $groupDefinitions, false)->prop(
+                'docs',
+                isset($docs[$groupLabel]) ? Docs::url($docs[$groupLabel]) : null,
+            ));
         }
 
         $advanced = $this->grouped($definitions, 'advanced');
@@ -224,6 +229,14 @@ final class SettingsFormBuilder
                 default => Input::make($definition->input, $label),
             };
 
+        // A single select with a default always holds a value: emptying it would save nothing meaningful.
+        if (
+            $field instanceof Select
+            && $definition->control === 'select'
+            && !in_array($definition->default, [null, ''], true)
+        ) {
+            $field->allowEmpty(false);
+        }
         if ($definition->help !== '') {
             $field->help($definition->help);
         }

@@ -6,6 +6,8 @@ namespace Flute\Core\Modules\Auth\Services\Concerns;
 
 use Flute\Core\Database\Entities\SocialNetwork;
 use Flute\Core\Exceptions\SocialNotFoundException;
+use Hybridauth\Adapter\OAuth1;
+use Hybridauth\Adapter\OAuth2;
 
 trait HandlesProviderLookup
 {
@@ -63,14 +65,45 @@ trait HandlesProviderLookup
             throw new SocialNotFoundException($socialNetworkName);
         }
 
-        // The providers come from the cache, and an entity read back from it is unknown to the ORM: linked to a new
-        // account it would be inserted again (duplicate key). The one handed out here is the ORM's own.
-        $entity = $this->registeredProviders[$key]['entity'];
-        if (isset($entity->id) && !orm()->getHeap()->has($entity)) {
-            $this->registeredProviders[$key]['entity'] = SocialNetwork::findByPK($entity->id) ?? $entity;
-        }
+        $this->registeredProviders[$key]['entity'] = $this->managedSocialNetwork(
+            $this->registeredProviders[$key]['entity'],
+        );
 
         return $this->registeredProviders[$key];
+    }
+
+    /**
+     * The providers come from the cache, and an entity read back from it is unknown to the ORM: linked to a new
+     * account it would be inserted again (duplicate primary key). The one returned here is the ORM's own.
+     */
+    private function managedSocialNetwork(SocialNetwork $socialNetwork): SocialNetwork
+    {
+        if (!isset($socialNetwork->id) || orm()->getHeap()->has($socialNetwork)) {
+            return $socialNetwork;
+        }
+
+        return SocialNetwork::findByPK($socialNetwork->id) ?? $socialNetwork;
+    }
+
+    /**
+     * An OAuth provider saved without its app id fails before the provider page opens, so it is not offered.
+     */
+    public function hasAppKeys(string $providerKey): bool
+    {
+        $adapter = $this->normalizeProviderName($providerKey);
+        $provider = $this->registeredProviders[$adapter] ?? null;
+        if ($provider === null) {
+            return false;
+        }
+
+        $class = is_string($provider['adapter'] ?? null) ? $provider['adapter'] : 'Hybridauth\\Provider\\' . $adapter;
+        if (!is_a($class, OAuth2::class, true) && !is_a($class, OAuth1::class, true)) {
+            return true;
+        }
+
+        $keys = $this->withGoogleKeysForYouTube($adapter, $provider)['keys'] ?? [];
+
+        return !empty($keys['id']) || !empty($keys['key']);
     }
 
     /**
@@ -81,7 +114,7 @@ trait HandlesProviderLookup
         $result = [];
 
         foreach ($this->registeredProviders as $key => $provider) {
-            if ($provider['entity']->allowToRegister === true) {
+            if ($provider['entity']->allowToRegister === true && $this->hasAppKeys($key)) {
                 $result[$key] = $provider;
             }
         }

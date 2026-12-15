@@ -60,6 +60,8 @@ return [
         'overridden' => 'bearbeitet',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI übernimmt die Übersetzung.',
+        'offer_link' => 'Flute AI einrichten',
         'button' => 'Mit KI übersetzen',
         'working' => 'Übersetze… :done/:total',
         'one' => 'Übersetzen',

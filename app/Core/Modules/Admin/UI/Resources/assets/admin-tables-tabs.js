@@ -37,7 +37,7 @@
         /** @param {Element} group */
         function tabMemoryKey(group) {
             var id = group.getAttribute('data-flute-component');
-            if (!id) {
+            if (!id || group.hasAttribute('data-flute-tabs-forget')) {
                 return null;
             }
             return (swappedPath || global.location.pathname) + '::' + id;
@@ -362,7 +362,7 @@
                 label.textContent = name.textContent;
             }
             var glyph = tab.querySelector('svg');
-            var old = picker.querySelector('svg:not(.flute-settings__picker-chev)');
+            var old = picker.querySelector('svg:not(.flute-settings__picker-chev, .flute-tabs__picker-chev)');
             if (glyph) {
                 var copy = glyph.cloneNode(true);
                 if (old) {

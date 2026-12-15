@@ -1,7 +1,7 @@
 @php
     $twoFactorEnabled = $user->two_factor_confirmed_at !== null;
     $deviceCount = sizeof($user->userDevices ?? []);
-    $balance = number_format((float) ($user->balance ?? 0), 2) . ' ' . config('lk.currency_view');
+    $balance = format_amount((float) ($user->balance ?? 0)) . ' ' . config('lk.currency_view');
 @endphp
 
 <div class="profile-overview__rows profile-overview__rows--split">
@@ -15,11 +15,13 @@
             <span class="profile-overview__row-label">@t('profile.overview.email')</span>
             <span class="profile-overview__row-value">
                 <span class="profile-overview__row-val" title="{{ $user->email }}">{{ $user->email }}</span>
+                @if (config('auth.registration.confirm_email'))
                 <span class="profile-overview__row-status {{ $user->verified ? 'is-ok' : 'is-warn' }}"
                     data-tooltip="{{ $user->verified ? __('profile.overview.email_verified') : __('profile.overview.email_unverified') }}"
                     aria-label="{{ $user->verified ? __('profile.overview.email_verified') : __('profile.overview.email_unverified') }}">
                     <x-icon path="{{ $user->verified ? 'sl.bold.check-circle' : 'sl.bold.danger-circle' }}" aria-hidden="true" />
                 </span>
+                @endif
             </span>
         </div>
     @endif

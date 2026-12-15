@@ -153,6 +153,7 @@
         @if ($shellMotion === 'true') data-reduced-motion="true" @endif
         @if ($navCollapsed) data-nav-collapsed="true" @endif
     >
+        <a class="flute-shell__skip" href="#admin-content">{{ __('def.skip_to_content') }}</a>
         <div id="shell-progress" class="flute-shell__progress" aria-hidden="true"><div class="flute-shell__progress-bar"></div></div>
 
         <div class="flute-shell__body">
@@ -176,7 +177,7 @@
             <div class="flute-shell__nav-scrim" data-nav-scrim aria-hidden="true"></div>
     @include('admin-ui::shell.partials.nav')
 
-            <main id="admin-content" class="flute-shell__main">
+            <main id="admin-content" class="flute-shell__main" tabindex="-1">
                 <div class="flute-shell__aura" id="flute-shell-aura" data-shell-aura data-hr-keep data-src="{{ asset('assets/js/libs/paper-shaders.js') }}" aria-hidden="true"></div>
         @include('admin-ui::shell.partials.topbar')
                 <div class="flute-shell__wrap">

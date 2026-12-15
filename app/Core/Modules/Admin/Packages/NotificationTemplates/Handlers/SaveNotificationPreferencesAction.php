@@ -33,7 +33,9 @@ final class SaveNotificationPreferencesAction
 
             $channelSettings = [];
             foreach (array_keys($channels) as $channel) {
-                $channelSettings[$channel] = $this->flag($ctx, NotificationPreferences::channelInputName($channel));
+                $channelSettings[$channel] = NotificationPreferences::unreachable($channel, $user)
+                    ? $setting->isChannelEnabled($channel)
+                    : $this->flag($ctx, NotificationPreferences::channelInputName($channel));
             }
 
             $templateSettings = $setting->getTemplateSettings();
@@ -50,10 +52,9 @@ final class SaveNotificationPreferencesAction
                     $overrides = [];
 
                     foreach (NotificationPreferences::templateChannels($template) as $channel) {
-                        $overrides[$channel] = $this->flag($ctx, NotificationPreferences::templateInputName(
-                            $key,
-                            $channel,
-                        ));
+                        $overrides[$channel] = NotificationPreferences::unreachable($channel, $user)
+                            ? $setting->isTemplateChannelEnabled($key, $channel)
+                            : $this->flag($ctx, NotificationPreferences::templateInputName($key, $channel));
                     }
 
                     if ($overrides !== []) {

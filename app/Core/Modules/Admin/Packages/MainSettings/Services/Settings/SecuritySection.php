@@ -122,6 +122,7 @@ final class SecuritySection extends SectionProvider
         return $this
             ->makeSection('sl.linear.shield-check', 21)
             ->navGroup(self::N . 'access')
+            ->docs(self::G . 'captcha', 'site/settings-access#captcha')
             ->notice(static function (): ?Component {
                 $keys = self::missingCaptchaKeys(static fn(string $key): mixed => config($key));
                 if ($keys === []) {

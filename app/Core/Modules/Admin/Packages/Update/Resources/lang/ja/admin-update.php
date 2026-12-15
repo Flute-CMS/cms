@@ -11,7 +11,6 @@ return [
     'check_again' => '再確認',
     'checked_ago' => ':ago に確認',
     'never_checked' => 'まだ確認されていません',
-
     'cms_update' => 'エンジンの更新',
     'module_update' => 'モジュール更新',
     'theme_update' => 'テーマ更新',
@@ -31,12 +30,12 @@ return [
     'channel_early' => '早期アクセス',
     'channel_stable_hint' => 'テスト済みのリリースのみ。',
     'channel_early_hint' => '安定版より前の先行ビルド。テスト用サイト向けです。',
+    'channel_early_confirm' => 'アーリーアクセスに切り替えますか？安定版リリースより前のビルドが提供されるようになり、バグが含まれる場合があります。運用中のサイトには安定版（Stable）をおすすめします。',
     'active_channel' => '更新チャンネル',
     'update_started' => '更新を開始しました',
     'update_in_progress' => 'すでに更新が実行中です。完了するまでお待ちください。',
     'updates_blocked_badge' => '更新期間を延長',
     'updates_blocked_hint' => '更新期間が終了しました。製品はそのまま使えますが、新しいバージョンには延長が必要です。',
-
     'hero_clear' => '最新バージョンです',
     'update_action' => '更新',
     'update_to' => ':version に更新',
@@ -45,12 +44,10 @@ return [
     'row_updating' => '更新中…',
     'whats_new' => ':version の新機能',
     'no_changelog' => 'このリリースの変更履歴は公開されていません。',
-
     'kind' => [
         'module' => 'モジュール',
         'theme' => 'テーマ',
     ],
-
     'hero' => [
         'available' => 'エンジンの更新があります',
         'released' => 'リリース日 :date',
@@ -61,7 +58,6 @@ return [
         'note_maintenance' => 'ファイルの置き換えとデータベースの更新中は、サイトがメンテナンスモードになります。',
         'note_stay' => '更新が終わるまで、このページを開いたままにしてください。',
     ],
-
     'core' => [
         'checks' => 'サーバーチェック',
         'docker' => 'サーバーで実行してください:',
@@ -72,7 +68,6 @@ return [
         'cancel_late' => 'サイトのファイルを置き換え中のため、キャンセルできません。更新が終わるまでお待ちください。',
         'restore_gone' => 'バージョン :version は復元できません。ファイルはすでに削除されています。',
     ],
-
     'download' => [
         'start' => 'Flute :version をダウンロード',
         'progress' => ':total MB 中 :done MB をダウンロード済み',
@@ -82,7 +77,6 @@ return [
         'interrupted' => 'パッケージをディスクに書き込めないか、接続が切れました。',
         'bad_package' => 'パッケージの署名を確認できませんでした。もう一度ダウンロードしてください。',
     ],
-
     'preflight' => [
         'dir_not_writable' => ':path に書き込み権限がありません。',
         'parent_not_writable' => 'フォルダー :path に書き込み権限がありません。',
@@ -101,7 +95,6 @@ return [
         'release_unreadable' => '更新パッケージが壊れているか、読み込めません。',
         'preflight_failed' => '更新前にサーバーをチェックできませんでした。詳細はエラーログを確認してください。',
     ],
-
     'runner' => [
         'title_update' => 'Flute :version をインストール中',
         'title_restore' => 'Flute :version を復元中',
@@ -151,19 +144,16 @@ return [
             'finish' => '仕上げ中',
         ],
     ],
-
     'checking' => [
         'title' => '更新を確認中…',
         'text' => 'Flute 更新サーバーに問い合わせ中',
     ],
-
     'error' => [
         'title' => '更新を確認できませんでした',
         'cause' => 'Flute 更新サーバーが応答しませんでした: :error',
         'safe' => 'サイトとデータには影響ありません。確認しただけです。',
         'retry' => '再試行',
     ],
-
     'nokey' => [
         'title' => '更新には Flute キーが必要です',
         'text' => 'キーはこのサイトを Flute プラットフォームに接続します。キーがないと Flute は新しいリリースを把握できず、サイトは :version のままになります。',
@@ -171,12 +161,10 @@ return [
         'unlock_install' => 'バックアップ、進行状況の表示、履歴付きのワンクリックインストール',
         'unlock_market' => 'マーケットプレイスで拡張機能を購入してインストール',
     ],
-
     'facts' => [
         'title' => 'バージョン',
         'checked' => '最終確認',
     ],
-
     'rollback' => [
         'title' => '以前のバージョンに戻す',
         'how' => '更新の前には毎回バックアップが作成されます。以前のバージョンは「バックアップ」から戻せます。',
@@ -188,7 +176,6 @@ return [
         'confirm' => 'Flute :version を復元しますか？サイトは短時間メンテナンスモードになります。',
         'restore_hint' => '更新後も、以前のバージョンのファイルは保持されます。データベースは元に戻りません。',
     ],
-
     'history' => [
         'title' => '更新履歴',
         'all' => 'すべてのログ',
@@ -201,7 +188,6 @@ return [
         'restore_completed' => '復元済み',
         'restore_failed' => '復元に失敗',
     ],
-
     'notes' => [
         'back' => '更新',
         'open' => '新機能',

@@ -11,22 +11,22 @@ use Flute\Admin\UI\Table\Filter;
  */
 final class BackupFilters
 {
+    public const TYPES = ['module', 'theme', 'modules', 'themes', 'cms', 'full', 'vendor', 'composer'];
+
     /**
      * @return list<Filter>
      */
     public static function filters(): array
     {
         return [
-            Filter::choices('type', __('admin-backup.table.type'), [
-                'module' => __('admin-backup.types.module'),
-                'theme' => __('admin-backup.types.theme'),
-                'modules' => __('admin-backup.types.modules'),
-                'themes' => __('admin-backup.types.themes'),
-                'cms' => __('admin-backup.types.cms'),
-                'full' => __('admin-backup.types.full'),
-                'vendor' => __('admin-backup.types.vendor'),
-                'composer' => __('admin-backup.types.composer'),
-            ]),
+            Filter::choices(
+                'type',
+                __('admin-backup.table.type'),
+                array_combine(self::TYPES, array_map(
+                    static fn(string $type): string => (string) __('admin-backup.types.' . $type),
+                    self::TYPES,
+                )),
+            ),
             Filter::choices('storage', __('admin-backup.filters.storage'), [
                 'zip' => (string) __('admin-backup.filters.storage_zip'),
                 'dir' => (string) __('admin-backup.filters.storage_dir'),

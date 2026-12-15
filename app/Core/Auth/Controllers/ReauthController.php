@@ -70,6 +70,48 @@ final class ReauthController extends BaseController
         );
     }
 
+    /**
+     * An account without a password or a second factor confirms itself by signing in again through the identity
+     * it was made with. The sign-in itself runs on the provider's registered return address.
+     *
+     * A form post only: a link would let a page elsewhere start it in the visitor's browser, and a provider that
+     * answers without asking would then open the window for whoever else holds this session.
+     */
+    #[Post(uri: '/reauth/social/{provider}', name: 'reauth.social', middleware: ['auth', 'csrf'])]
+    public function startSocial(FluteRequest $request, string $provider): Response
+    {
+        $next = $this->sanitizeSiteNext($request->request->get('next'));
+        $known = $this->elevation->socialProvider();
+
+        if (!$this->elevation->isEnabled() || $this->elevation->isElevated()) {
+            return new RedirectResponse($next, Response::HTTP_FOUND);
+        }
+
+        if ($known === null || strcasecmp($known, $provider) !== 0) {
+            return $this->reauthPage(self::SITE_ACTION, $next, 'auth.reauth.no_factor', Response::HTTP_FORBIDDEN);
+        }
+
+        session()->set(ElevationService::SOCIAL_REAUTH_KEY, ['provider' => $known, 'next' => $next, 'at' => time()]);
+
+        // A page, not a redirect: every hop of a redirect still counts as this form's submission, and the site's
+        // form-action policy would stop it at the provider's address.
+        $target = htmlspecialchars((string) url('/social/' . rawurlencode($known)), ENT_QUOTES);
+        $label = htmlspecialchars((string) __('auth.reauth.social_button', ['provider' => $known]), ENT_QUOTES);
+
+        return new Response(
+            '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url='
+            . $target
+            . '">'
+            . '<a href="'
+            . $target
+            . '">'
+            . $label
+            . '</a>',
+            Response::HTTP_OK,
+            ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store'],
+        );
+    }
+
     private function confirm(FluteRequest $request, string $action, string $next): Response
     {
         if (!$this->elevation->isEnabled() || $this->elevation->isElevated()) {
@@ -242,6 +284,7 @@ final class ReauthController extends BaseController
                 'action' => $action,
                 'next' => $next,
                 'method' => $this->elevation->method(),
+                'social' => $this->elevation->socialProvider(),
                 'error' => $error,
             ]),
             $status,

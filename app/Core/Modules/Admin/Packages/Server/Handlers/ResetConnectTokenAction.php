@@ -12,11 +12,18 @@ use Flute\Core\Database\Entities\Server;
 use Flute\Core\Servers\ServerConnectTokenService;
 
 /**
- * Rotates the pull token: only its hash is persisted; the plaintext is shown once, in a modal, never a toast.
+ * Rotates the pull token: only its hash is persisted; the plaintext is shown in a modal, never a toast.
+ * The cache keeps it for a few minutes, per admin, so a slow or repeated modal load still shows it.
+ * Not the session: it is last-writer-wins across parallel requests.
  */
 final class ResetConnectTokenAction
 {
-    public const REVEAL_SESSION_PREFIX = 'flute_connect_token_reveal_';
+    public const REVEAL_TTL = 600;
+
+    public static function revealKey(int $serverId): string
+    {
+        return 'admin.server.connect_token_reveal.' . (int) ( user()->getCurrentUser()->id ?? 0 ) . '.' . $serverId;
+    }
 
     public function __invoke(PageContext $ctx): ActionResult
     {
@@ -28,7 +35,7 @@ final class ResetConnectTokenAction
         }
 
         $plain = app(ServerConnectTokenService::class)->reset($server);
-        session()->set(self::REVEAL_SESSION_PREFIX . $server->id, $plain);
+        cache()->set(self::revealKey((int) $server->id), $plain, self::REVEAL_TTL);
 
         ( new AdminAuditRecorder() )->record('admin.server.connect_token_reset', 'server', (string) $server->id, [
             'server' => $server->name,

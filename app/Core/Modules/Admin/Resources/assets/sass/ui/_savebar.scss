@@ -60,6 +60,15 @@
         color: var(--fui-text);
     }
 
+    &.is-invalid &__text {
+        color: var(--error);
+    }
+
+    // "Fix 2 fields" already gives the count.
+    &.is-invalid button#{&}__count {
+        display: none;
+    }
+
     & button#{&}__count {
         padding: 0;
         border: 0;
@@ -128,6 +137,10 @@ html[data-savebar] .flute-shell__main {
     vertical-align: middle;
 }
 
+[aria-modal='true'] .flute-field[data-changed] > .flute-field__label::after {
+    content: none;
+}
+
 .flute-savebar-note {
     margin-right: auto;
     font-size: var(--ui-font-size-sm);
@@ -143,6 +156,16 @@ html[data-savebar] .flute-shell__main {
         & button#{&}__count {
             display: none;
         }
+    }
+
+    // Visually hidden, still announced: the footer keeps its two buttons on one row, the dot on each changed label marks the edits.
+    .flute-savebar-note {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }
 

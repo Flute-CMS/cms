@@ -1,7 +1,7 @@
 @props([
     // list<array{label: string, source?: string, params?: array, period?: string, agg?: 'sum'|'avg'|'max'|'last',
     //            format?: array, good?: 'up'|'down', type?: 'bar'|'line',
-    //            value?: int|float, hint?: string, hintParams?: array, hintEmpty?: string, href?: string, meter?: float}>
+    //            value?: int|float, hint?: string, hintParams?: array, hintEmpty?: string, href?: string, meter?: float, tip?: string}>
     'items' => [],
     'key' => 'strip',
     // false = numbers only: no sparkline and no chart dialog (management lists).
@@ -29,6 +29,10 @@
             continue;
         }
         $total = $cfg !== null ? \Flute\Admin\UI\Support\ChartSources::total($cfg, $agg) : null;
+        // A peak over a window that ends now can never be below the live number.
+        if ($agg === 'max' && $live !== null && $total !== null) {
+            $total = max($total, $live);
+        }
         $value = $live ?? $total;
         $delta = null;
         if ($live === null && $value !== null) {
@@ -55,7 +59,7 @@
             'item' => $item,
             'per' => $per,
             'value' => $value,
-            'label' => __((string) $item['label']) . ($live === null ? ' · ' . __('admin.chart.periods.' . $per) : ''),
+            'label' => __((string) $item['label']) . ($live === null ? ' ' . __('admin.chart.over.' . $per) : ''),
             'suffix' => $cfg['suffix'] ?? null,
             'delta' => $delta,
             'tone' => $delta === null || $delta['n'] == 0 ? null : ($delta['n'] * $good > 0 ? 'up' : 'down'),
@@ -84,13 +88,14 @@
                 $tag = $cell['href'] ? 'a' : ($cell['dialog'] ? 'button' : 'div');
             @endphp
             <{{ $tag }} class="flute-spark-strip__item"
+                @if(!empty($item['tip'])) data-tooltip="{{ __((string) $item['tip']) }}" @endif
                 @if($tag === 'a') href="{{ $cell['href'] }}" @elseif($tag === 'button') type="button" data-viz-open="{{ $cell['id'] }}" aria-haspopup="dialog" @endif>
                 <span class="flute-spark-strip__label">{{ $cell['label'] }}</span>
                 <span class="flute-spark-strip__row">
                     <b class="flute-spark-strip__value" @if($cell['value'] !== null) data-viz-num="{{ $cell['value'] }}" data-viz-format="{{ json_encode((object) ($item['format'] ?? [])) }}" @endif>{{ $cell['value'] === null ? '—' : $cell['value'] }}</b>@if($cell['value'] !== null && !empty($cell['suffix']))<span class="flute-spark-strip__unit">{{ $cell['suffix'] }}</span>@endif
                     @if($cell['delta'] !== null)
                         <span class="flute-spark-strip__delta" @if($cell['tone']) data-tone="{{ $cell['tone'] }}" @endif
-                            title="{{ __('admin.chart.vs_previous') }}">{{ $cell['delta']['n'] > 0 ? '+' : '' }}{{ $cell['delta']['n'] }}{{ $cell['delta']['unit'] }}</span>
+                            data-tooltip="{{ __('admin.chart.vs_previous') }}">{{ $cell['delta']['n'] > 0 ? '+' : '' }}{{ $cell['delta']['n'] }}{{ $cell['delta']['unit'] }}</span>
                     @endif
                 </span>
                 @if($cell['hint'] !== null)

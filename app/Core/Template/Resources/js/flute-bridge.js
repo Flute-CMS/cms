@@ -285,7 +285,16 @@
         return document.visibilityState === 'visible' &&
             !window.matchMedia('(prefers-reduced-data: reduce)').matches &&
             (modes.indexOf('seen') === -1 && modes.indexOf('parent') === -1 || !box || !box.checkVisibility || box.checkVisibility()) &&
-            (modes.indexOf('idle') === -1 || !element.contains(document.activeElement));
+            (modes.indexOf('idle') === -1 || !element.contains(document.activeElement)) &&
+            (modes.indexOf('view') === -1 || inView(element));
+    }
+
+    // On screen, and not in the visitor's hands: a swap would drop the hover or the menu they opened.
+    /** @param {Element} element */
+    function inView(element) {
+        var box = element.getBoundingClientRect();
+        return box.top < window.innerHeight && box.bottom > 0 &&
+            !element.matches(':hover') && !element.querySelector('[aria-expanded=true]');
     }
 
     // htmx announces every trigger but a poll's turn: what follows it without an announcement is the poll.

@@ -30,7 +30,7 @@ final class ErrorDetailSchema
 
         // Full width: the stack is the long part, and two columns squeezed every frame onto three lines.
         return Schema::make([
-            self::summaryCard($group),
+            self::summaryCard($group, $payload),
             self::contextCard($group, $payload),
             self::traceCard($payload),
             Component::make('card', 'diagnostics-occurrences-card')
@@ -42,12 +42,15 @@ final class ErrorDetailSchema
     /**
      * Full-width identity. The list clips the message and shortens the class, so both are full here.
      */
-    private static function summaryCard(CrashGroup $group): Component
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private static function summaryCard(CrashGroup $group, array $payload): Component
     {
         $items = [
             [
                 'label' => 'admin-diagnostics.detail.message',
-                'value' => (string) $group->message,
+                'value' => CrashTriage::readable((string) $group->message),
                 'copy' => true,
             ],
             [
@@ -57,14 +60,14 @@ final class ErrorDetailSchema
             ],
             [
                 'label' => 'admin-diagnostics.table.location',
-                'value' => $group->file !== null ? $group->file . ':' . (int) $group->line : '',
+                'value' => CrashTriage::location($group->file, $group->line, (string) $group->message),
                 'copy' => true,
             ],
             [
                 'label' => 'admin-diagnostics.detail.status',
                 'value' => $group->resolvedAt !== null
                     ? (string) __('admin-diagnostics.detail.status_resolved', [
-                        'date' => $group->resolvedAt->format('d.m.Y H:i'),
+                        'date' => $group->resolvedAt->format(default_date_format()),
                     ])
                     : (string) __('admin-diagnostics.detail.status_open'),
                 'dot' => $group->resolvedAt !== null ? 'success' : 'danger',
@@ -72,8 +75,47 @@ final class ErrorDetailSchema
         ];
 
         return Component::make('card', 'diagnostics-summary')
-            ->props(['title' => 'admin-diagnostics.detail.summary'])
+            ->props([
+                'title' => 'admin-diagnostics.detail.summary',
+                'menu' => [[
+                    'label' => 'admin-diagnostics.actions.copy_report',
+                    'icon' => 'sl.linear.copy',
+                    'data' => ['flute-copy' => self::report($group, $payload)],
+                ]],
+            ])
             ->child(Component::make('fact-list', 'diagnostics-summary-list')->props(['items' => $items]));
+    }
+
+    /**
+     * Plain text for a module author: what failed, where, on which request, and the stack.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private static function report(CrashGroup $group, array $payload): string
+    {
+        $lines = [
+            (string) $group->exceptionClass . ': ' . CrashTriage::readable((string) $group->message),
+            CrashTriage::readable((string) $group->file) . ':' . (int) $group->line,
+            trim((string) ( $payload['method'] ?? '' ) . ' ' . (string) ( $payload['url_path'] ?? '' )),
+            '',
+        ];
+
+        foreach (is_array($payload['trace'] ?? null) ? $payload['trace'] : [] as $i => $frame) {
+            if (!is_array($frame)) {
+                continue;
+            }
+            $lines[] =
+                '#'
+                . (int) $i
+                . ' '
+                . CrashTriage::readable((string) ( $frame['file'] ?? '' ))
+                . ':'
+                . (int) ( $frame['line'] ?? 0 )
+                . ' '
+                . (string) ( $frame['call'] ?? $frame['function'] ?? '' );
+        }
+
+        return trim(implode("\n", $lines));
     }
 
     /**
@@ -90,7 +132,7 @@ final class ErrorDetailSchema
                 break;
             }
 
-            $file = is_array($frame) ? (string) ( $frame['file'] ?? '' ) : '';
+            $file = is_array($frame) ? CrashTriage::readable((string) ( $frame['file'] ?? '' )) : '';
 
             $frames[] = [
                 'index' => $i,
@@ -113,10 +155,16 @@ final class ErrorDetailSchema
     private static function contextCard(CrashGroup $group, array $payload): Component
     {
         $items = [
-            ['label' => 'admin-diagnostics.table.source', 'value' => (string) $group->source],
+            ['label' => 'admin-diagnostics.table.source', 'value' => CrashTriage::sourceLabel((string) $group->source)],
             ['label' => 'admin-diagnostics.stats.occurrences', 'value' => (string) $group->count],
-            ['label' => 'admin-diagnostics.detail.first_seen', 'value' => $group->firstSeen->format('d.m.Y H:i')],
-            ['label' => 'admin-diagnostics.table.last_seen', 'value' => $group->lastSeen->format('d.m.Y H:i')],
+            [
+                'label' => 'admin-diagnostics.detail.first_seen',
+                'value' => $group->firstSeen->format(default_date_format()),
+            ],
+            [
+                'label' => 'admin-diagnostics.table.last_seen',
+                'value' => $group->lastSeen->format(default_date_format()),
+            ],
             [
                 'label' => 'admin-diagnostics.detail.url',
                 'value' => (string) ( $payload['url_path'] ?? '' ),
@@ -132,10 +180,7 @@ final class ErrorDetailSchema
 
         return Component::make('card', 'diagnostics-context')
             ->props(['title' => 'admin-diagnostics.detail.context'])
-            ->child(Component::make('fact-list', 'diagnostics-context-list')->props([
-                'items' => $items,
-                'columns' => 2,
-            ]));
+            ->child(Component::make('fact-list', 'diagnostics-context-list')->props(['items' => $items]));
     }
 
     /**
@@ -148,7 +193,7 @@ final class ErrorDetailSchema
             $payload = is_array($occurrence->payload) ? $occurrence->payload : [];
             $rows[] = [
                 'id' => (string) $occurrence->id,
-                'created_at' => $occurrence->createdAt->format('d.m.Y H:i:s'),
+                'created_at' => $occurrence->createdAt->format(default_date_format()),
                 'request_id' => (string) ( $payload['request_id'] ?? '—' ),
                 'method' => (string) ( $payload['method'] ?? '—' ),
                 'url' => (string) ( $payload['url_path'] ?? '—' ),
@@ -167,6 +212,7 @@ final class ErrorDetailSchema
             ->state($state)
             ->rows($rows)
             ->total(count($rows))
+            ->footer(false)
             ->emptyText(__('admin-diagnostics.detail.no_occurrences'));
     }
 

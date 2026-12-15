@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Texto',
+            'toggle' => 'Añade texto ahora',
             'help' => 'Puedes dejarlo vacío: la página se abre en Studio, donde la construyes con bloques.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Borrador',
         'members' => 'Solo miembros',
         'guests' => 'Solo invitados',
+        'section' => 'Solo título',
+        'section_hint' => 'En esta dirección se abre una sección integrada. Este registro solo cambia el título de la pestaña y la descripción de búsqueda.',
     ],
     'permissions' => [
         'help' => 'Solo los usuarios con uno de estos permisos ven la página. Si está vacío, no hay restricción adicional.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Abrir en el sitio',
         'add_to_menu' => 'Añadir al menú',
         'add_page' => 'Añadir página',
         'create' => 'Añadir página',
+        'edit' => 'Editar',
         'settings' => 'Ajustes',
         'open' => 'Abrir',
         'design' => 'Diseño',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Eliminar',
     ],
     'messages' => [
+        'route_routed' => ':route ya es una sección. Pulsa de nuevo para cambiar solo su título y descripción.',
         'route_changed' => 'La dirección de la página ha cambiado. Añade una redirección para que los enlaces antiguos lleven a la nueva dirección.',
         'page_not_found' => 'Página no encontrada.',
         'block_not_found' => 'Bloque no encontrado.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Página publicada.',
         'settings_created' => 'Registro creado. Rellena la descripción y el acceso.',
         'no_studio_access' => 'No tienes permiso para cambiar el sitio en Studio. Pídeselo al propietario.',
-        'route_one_word' => 'La dirección de una página nueva es una palabra en letras latinas, p. ej. /rules.',
+        'route_one_word' => 'La dirección de una página nueva es una palabra en letras latinas, p. ej. /about.',
         'content_refused' => 'No se pudo guardar el texto. Quita el código pegado e inténtalo de nuevo.',
         'delete_refused' => 'No se pudo eliminar la página. Actualiza la lista e inténtalo de nuevo.',
         'route_exists' => 'Ya existe una página con esta dirección.',
         'route_reserved' => 'Esta dirección está reservada para el panel de administración, la API o una página integrada. Elige otra.',
-        'route_required' => 'Introduce la dirección de la página en letras latinas, p. ej. /rules.',
-        'invalid_route' => 'La dirección solo puede contener letras latinas, dígitos, guiones y «/», p. ej. /rules.',
+        'route_required' => 'Introduce la dirección de la página en letras latinas, p. ej. /about.',
+        'invalid_route' => 'La dirección solo puede contener letras latinas, dígitos, guiones y «/», p. ej. /about.',
     ],
     'more' => [
         'seo' => 'Motores de búsqueda (SEO)',

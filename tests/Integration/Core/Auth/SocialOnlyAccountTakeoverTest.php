@@ -187,6 +187,76 @@ final class SocialOnlyAccountTakeoverTest extends IntegrationTestCase
         }
     }
 
+    public function test_a_signed_in_social_only_account_confirms_by_signing_in_again(): void
+    {
+        $this->bootApp()->get(DatabaseConnection::class)->getOrm();
+        app(ConfigurationService::class)->set('auth.step_up_enabled', true);
+        $network = new SocialNetwork();
+        $network->key = 'PhpunitNet' . bin2hex(random_bytes(3));
+        $network->settings = [];
+        $network->icon = '';
+        $network->enabled = true;
+        $network->allowToRegister = true;
+        $network->cooldownTime = 0;
+        $network->save();
+        $owner = $this->profile();
+
+        try {
+            $user = $this->socialOnly();
+            $link = new UserSocialNetwork();
+            $link->value = (string) $owner->identifier;
+            $link->user = $user;
+            $link->socialNetwork = $network;
+            $link->save();
+            user()->setCurrentUser($user, announce: false);
+            $elevation = app(ElevationService::class);
+            $elevation->clear();
+            $social = new ScriptedSocialService($network);
+            $social->adapter = $this->createStub(\Hybridauth\Adapter\AdapterInterface::class);
+            app()->bind(\Flute\Core\Modules\Auth\Services\SocialService::class, $social);
+            $start =
+                static fn(): \Symfony\Component\HttpFoundation\Response => app(\Flute\Core\Auth\Controllers\ReauthController::class)->startSocial(
+                    FluteRequest::create('/reauth/social/' . $network->key, 'POST', ['next' => '/admin/update']),
+                    $network->key,
+                );
+            $back =
+                static fn(): \Symfony\Component\HttpFoundation\Response => app(\Flute\Core\Modules\Auth\Controllers\SocialAuthController::class)->redirectToProvider(
+                    FluteRequest::create('/social/' . $network->key),
+                    $network->key,
+                );
+
+            self::assertSame($network->key, $elevation->socialProvider());
+
+            $route = ( new \ReflectionMethod(
+                \Flute\Core\Auth\Controllers\ReauthController::class,
+                'startSocial',
+            ) )->getAttributes()[0];
+            self::assertSame(\Flute\Core\Router\Annotations\Post::class, $route->getName(), 'a link cannot start it');
+            self::assertContains('csrf', $route->getArguments()['middleware']);
+
+            $social->profile = $this->profile();
+            self::assertStringContainsString('url=' . url('/social/' . $network->key), (string) $start()->getContent());
+            $back();
+            self::assertFalse($elevation->isElevated(), 'another identity confirms nothing');
+            self::assertCount(
+                1,
+                UserSocialNetwork::query()->where('user_id', $user->id)->fetchAll(),
+                'and is not linked',
+            );
+
+            $social->profile = $owner;
+            $start();
+            self::assertStringContainsString('admin\\/update', (string) $back()->getContent());
+            self::assertTrue($elevation->isElevated(), 'the identity the account was made with');
+            self::assertNull(session()->get(ElevationService::SOCIAL_REAUTH_KEY));
+        } finally {
+            foreach (UserSocialNetwork::query()->where('socialNetwork_id', $network->id)->fetchAll() as $row) {
+                $row->delete();
+            }
+            $network->delete();
+        }
+    }
+
     public function test_an_identity_an_admin_linked_never_opens_the_window(): void
     {
         $this->bootApp()->get(DatabaseConnection::class)->getOrm();

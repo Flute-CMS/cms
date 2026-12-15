@@ -77,6 +77,7 @@ return [
         'hide' => 'Dölj',
         'hide_confirm' => 'Dölj "Kom igång" för alla admins? Varje steg finns kvar i sin egen sektion.',
         'hidden' => '"Kom igång" är dold.',
+        'skip_label' => 'Hoppa över ":step"',
         'learn_more' => 'Läs mer',
         'done_title' => 'Klart',
         'done_text' => 'Din community är redo för spelare. Guiden finns alltid nära till hands.',

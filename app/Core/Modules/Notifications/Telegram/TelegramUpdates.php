@@ -16,13 +16,11 @@ use Throwable;
 
 /**
  * `/start` links a private chat with a one-time code; other commands, buttons and form answers go to the shared bot commands.
- * Updates come by webhook, or by `poll()` from cron when the site is not on public HTTPS.
+ * Updates come by webhook, or by `poll()` from cron when the site is not on public HTTPS or reaches Telegram through a proxy.
  */
 final class TelegramUpdates
 {
     public const ALLOWED = ['message', 'callback_query'];
-
-    private const OFFSET = 'telegram.updates.offset';
 
     /** Telegram repeats a webhook it got no answer to, and two pollers may read one batch. */
     private const SEEN = 'telegram.update.';
@@ -363,37 +361,9 @@ final class TelegramUpdates
         return true;
     }
 
-    public function poll(): void
+    /** Cron task `core.telegram-updates`: see {@see TelegramPoller}. */
+    public function poll(bool $wait = PHP_SAPI === 'cli'): void
     {
-        if (!TelegramNotifier::isConfigured() || config('app.telegram_updates') !== 'polling') {
-            return;
-        }
-        $lock = Locks::acquire('telegram.poll', 120);
-        if ($lock === null) {
-            return;
-        }
-
-        try {
-            $updates = $this->api()->call('getUpdates', [
-                'offset' => (int) cache()->get(self::OFFSET, 0),
-                'timeout' => 0,
-                'allowed_updates' => self::ALLOWED,
-            ]);
-
-            foreach (is_array($updates) ? $updates : [] as $update) {
-                if (!is_array($update) || !is_int($update['update_id'] ?? null)) {
-                    continue;
-                }
-                cache()->set(self::OFFSET, $update['update_id'] + 1);
-
-                try {
-                    $this->handle($update);
-                } catch (Throwable $e) {
-                    logs()->warning('Telegram update failed: ' . $e->getMessage());
-                }
-            }
-        } finally {
-            $lock->release();
-        }
+        ( new TelegramPoller($this, $this->client) )->poll($wait);
     }
 }

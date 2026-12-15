@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderatsiya',
+    'links_label' => 'Havolalar',
+    'back_to_admin' => 'Admin panelga qaytish',
+    'help' => 'Yordam',
     'urgent' => 'Shoshilinch',
     'more' => 'Batafsil',
     'waiting' => 'Qaror kutilmoqda: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d kun',
         'hours' => ':h soat',
+        'now' => 'hozir',
     ],
     'tools' => [
         'any' => 'Barchasi',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Hamkasblar ishlayotgan yozuvlarni ham ko\'rsatish',
         'empty_title' => 'Ishingizda hech narsa yo\'q',
         'empty_text' => 'Navbatdagi yozuvni oching va "Olish" tugmasini bosing, shunda hamkasblar kimdir allaqachon shug\'ullanayotganini ko\'radi.',
+        'to_queue' => 'Navbatni ochish',
     ],
     'team' => [
         'view' => 'Butun jamoa',

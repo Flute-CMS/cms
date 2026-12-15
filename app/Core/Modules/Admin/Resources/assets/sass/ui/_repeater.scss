@@ -87,6 +87,10 @@
     .flute-repeater__tools-head {
         width: 88px;
     }
+
+    .flute-repeater:not(:has(.flute-repeater__rows > [data-repeater-row])) .flute-repeater__head {
+        display: none;
+    }
 }
 
 @media (max-width: 640px) {
@@ -94,14 +98,49 @@
         display: none;
     }
 
-    .flute-repeater__row {
-        grid-template-columns: 1fr;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--ui-color-hairline-faint);
+    .flute-repeater__rows {
+        gap: 10px;
     }
 
+    .flute-repeater__row,
     [data-repeater-ready] .flute-repeater__row {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+        border-radius: var(--fui-radius-md);
+        background: var(--ui-color-fill);
+    }
+
+    [data-repeater-ready] .flute-repeater__tools {
+        width: auto;
+        gap: 4px;
+    }
+
+    .flute-repeater__tool {
+        width: 40px;
+        height: 40px;
+    }
+
+    .flute-repeater__row > :not(.flute-field--switch) {
+        grid-column: 1 / -1;
+    }
+
+    .flute-repeater__cell[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-size: .75rem;
+        color: var(--ui-color-text-muted);
+    }
+
+    .flute-repeater__cell.flute-field--switch {
+        justify-content: space-between;
+        gap: 8px;
+
+        &::before {
+            margin: 0;
+            min-width: 0;
+        }
     }
 }
 
@@ -112,4 +151,35 @@
     margin: 0;
     padding: 0;
     border: 0;
+}
+
+.flute-repeater__rows:has(.flute-repeater__detail) {
+    gap: 14px;
+}
+
+.flute-repeater__detail {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+
+    .flute-repeater__cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        &::before {
+            content: attr(data-label);
+            margin: 0;
+            font-size: .75rem;
+            color: var(--ui-color-text-muted);
+            white-space: nowrap;
+        }
+    }
+
+    // One width whatever is picked, so every row of a list wraps its second line at the same place.
+    .flute-repeater__cell .select-wrapper.select-wrapper {
+        width: 180px;
+    }
 }

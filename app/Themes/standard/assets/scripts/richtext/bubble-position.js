@@ -50,14 +50,6 @@
                     return;
                 }
 
-                // Text bubble: virtual element, position once per update
-                if (type === 'text') {
-                    this._stopPositioning(type);
-                    this._positionOnce(el, ref);
-                    this._visible[type] = true;
-                    return;
-                }
-
                 if (!this._isRefVisible(ref)) {
                     this._hideBubble(type);
                     return;
@@ -76,7 +68,7 @@
             var el = this.elements[type];
             if (!el) return;
             el.style.display = 'none';
-            el.querySelectorAll('.bubble-color-dropdown.is-open, .toolbar-color-picker.is-open').forEach(function (/** @type {Element} */ dd) {
+            el.querySelectorAll('.bubble-color-dropdown.is-open, .toolbar-color-picker.is-open, .bubble-heading-menu.is-open').forEach(function (/** @type {Element} */ dd) {
                 dd.classList.remove('is-open');
             });
             this._visible[type] = false;
@@ -101,7 +93,8 @@
                     var range = sel.getRangeAt(0);
                     var rect = range.getBoundingClientRect();
                     if (rect.width === 0 && rect.height === 0) return null;
-                    return { getBoundingClientRect: function () { return rect; } };
+                    // Live rect: the bubble follows the selection while the page or the content area scrolls.
+                    return { contextElement: view.dom, getBoundingClientRect: function () { return range.getBoundingClientRect(); } };
                 }
                 if (type === 'link') {
                     var domAtPos = view.domAtPos(from);
@@ -128,37 +121,30 @@
             return null;
         }
 
-        /** @this {FluteRtBubble} @param {FluteAnchor | null} refEl */
-        _isRefVisible(refEl) {
-            var contentArea = this._wrapper ? this._wrapper.querySelector('.tiptap-content-area') : null;
-            if (!contentArea || !refEl) return false;
-            var caRect = contentArea.getBoundingClientRect();
-            var refRect = refEl.getBoundingClientRect();
-            return refRect.bottom > caRect.top && refRect.top < caRect.bottom;
+        /**
+         * The visible part of the content area below the editor's toolbar and the page's sticky header
+         * (--shell-sticky-top): a bubble never covers either.
+         *
+         * @this {FluteRtBubble}
+         * @returns {{ x: number, y: number, width: number, height: number } | null}
+         */
+        _boundary() {
+            var w = this._wrapper;
+            var contentArea = w ? w.querySelector('.tiptap-content-area') : null;
+            if (!w || !contentArea) return null;
+            var r = contentArea.getBoundingClientRect();
+            var toolbar = w.querySelector('.tiptap-toolbar');
+            var header = parseFloat(getComputedStyle(w).getPropertyValue('--shell-sticky-top')) || 0;
+            var top = Math.max(r.top, header, toolbar ? toolbar.getBoundingClientRect().bottom : 0);
+            return { x: r.left, y: top, width: r.width, height: Math.max(0, r.bottom - top) };
         }
 
-        /** @param {HTMLElement} el @param {FluteAnchor} refEl */
-        _positionOnce(el, refEl) {
-            if (!el || !refEl) return;
-            var FUI = window.FloatingUIDOM;
-            if (!FUI) return;
-
-            el.style.display = 'flex';
-
-            FUI.computePosition(refEl, el, {
-                placement: 'top',
-                strategy: 'absolute',
-                middleware: [
-                    FUI.offset(8),
-                    FUI.flip({ fallbackPlacements: ['bottom'] }),
-                    FUI.shift({ padding: 8 }),
-                ],
-            }).then(function (data) {
-                Object.assign(el.style, {
-                    left: Math.round(data.x) + 'px',
-                    top: Math.round(data.y) + 'px',
-                });
-            });
+        /** @this {FluteRtBubble} @param {FluteAnchor | null} refEl */
+        _isRefVisible(refEl) {
+            var b = this._boundary();
+            if (!b || !refEl) return false;
+            var refRect = refEl.getBoundingClientRect();
+            return refRect.bottom > b.y && refRect.top < b.y + b.height;
         }
 
         /** @this {FluteRtBubble} @param {FluteRtBubbleType} type @param {FluteAnchor} refEl */
@@ -182,13 +168,16 @@
                 }
                 el.style.display = 'flex';
 
+                /** @type {FluteFloatingBoundary} */
+                var boundary = self._boundary() || 'clippingAncestors';
                 fui.computePosition(refEl, el, {
                     placement: placement,
                     strategy: 'absolute',
                     middleware: [
                         fui.offset(8),
-                        fui.flip({ fallbackPlacements: ['top', 'bottom'] }),
-                        fui.shift({ padding: 8 }),
+                        fui.flip({ boundary: boundary, padding: 4, fallbackPlacements: ['top', 'bottom'] }),
+                        // crossAxis: a selection taller than the area still keeps the bubble inside it.
+                        fui.shift({ boundary: boundary, padding: 8, crossAxis: true }),
                     ],
                 }).then(function (data) {
                     Object.assign(el.style, {

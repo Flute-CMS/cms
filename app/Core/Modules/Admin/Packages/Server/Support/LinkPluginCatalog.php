@@ -16,29 +16,41 @@ final class LinkPluginCatalog
     private const CACHE_TTL = 21600;
     private const MISS_TTL = 900;
 
-    /** Build: [platform label, repository, release asset pattern, console setup command, the URL quoted (a console reading `//` as a comment)]. */
+    private const LAST_GOOD_TTL = 2592000;
+
+    /**
+     * Build: [platform label, repository, release asset pattern, console setup command, how the URL is written].
+     * The console reads `//` as a comment: true quotes the URL; 'bare' drops https:// for a plugin that puts it back
+     * (some hosting web consoles strip the quotes).
+     */
     private const CS2 = [
         [
             'CounterStrikeSharp',
             'flute-cs2',
             '/^flute-cs2-css-\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\.zip$/',
             'css_flute_setup',
-            true,
+            'bare',
         ],
-        ['SwiftlyS2', 'flute-cs2', '/^flute-cs2-swiftly-\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\.zip$/', 'sw_flute_setup', true],
+        [
+            'SwiftlyS2',
+            'flute-cs2',
+            '/^flute-cs2-swiftly-\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\.zip$/',
+            'sw_flute_setup',
+            'bare',
+        ],
         [
             'Metamod:Source · Linux',
             'flute-cs2',
             '/^flute-cs2-metamod-linux-\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\.zip$/',
             'mm_flute_setup',
-            true,
+            'bare',
         ],
         [
             'Metamod:Source · Windows',
             'flute-cs2',
             '/^flute-cs2-metamod-windows-\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?\.zip$/',
             'mm_flute_setup',
-            true,
+            'bare',
         ],
     ];
     private const SOURCEMOD = [[
@@ -170,7 +182,7 @@ final class LinkPluginCatalog
     }
 
     /**
-     * @param list<array{0: string, 1: string, 2: string, 3: string, 4?: bool}> $entries
+     * @param list<array{0: string, 1: string, 2: string, 3: string, 4?: bool|'bare'}> $entries
      * @param (callable(string): array{version: ?string, assets: array<string, string>})|null $release
      * @return list<array{platform: string, plugin: string, command: string, version: ?string, url: string, direct: bool}>
      */
@@ -208,7 +220,12 @@ final class LinkPluginCatalog
         $lines = [];
         foreach (self::GAMES[strtolower($game)] ?? [] as $build) {
             [$platform, , , $command] = $build;
-            $line = $command . ' ' . ( $build[4] ?? false ? '"' . $siteUrl . '"' : $siteUrl ) . ' ' . $token;
+            $url = match ($build[4] ?? false) {
+                'bare' => str_starts_with($siteUrl, 'https://') ? substr($siteUrl, 8) : '"' . $siteUrl . '"',
+                true => '"' . $siteUrl . '"',
+                default => $siteUrl,
+            };
+            $line = $command . ' ' . $url . ' ' . $token;
             if (!in_array($line, $lines, true)) {
                 $lines[explode(' · ', $platform)[0]] = $line;
             }
@@ -245,6 +262,15 @@ final class LinkPluginCatalog
             }
         } catch (Throwable) {
             // @mago-expect lint:no-empty-catch-clause — GitHub is down or the repository is not public: the releases page is linked instead.
+        }
+        if ($release['version'] !== null) {
+            cache()->set($key . '.last', $release, self::LAST_GOOD_TTL);
+        } else {
+            // A failed refresh (rate limit, outage) keeps the last release read, so the download list does not change shape.
+            $last = cache()->get($key . '.last');
+            if (is_array($last) && is_array($last['assets'] ?? null)) {
+                $release = ['version' => $last['version'] ?? null, 'assets' => $last['assets']];
+            }
         }
         cache()->set($key, $release, $release['version'] !== null ? self::CACHE_TTL : self::MISS_TTL);
 

@@ -93,6 +93,8 @@ final class RoleEditorPage extends Page
             Component::make('page-header', 'roles-header')->props([
                 'title' => 'admin-roles.title.roles',
                 'description' => 'admin-roles.editor.description',
+                'icon' => 'sl.linear.shield-check',
+                'docs' => 'users/roles',
             ]),
             ...(
                 OnboardingState::hintOpen('roles-default-role')

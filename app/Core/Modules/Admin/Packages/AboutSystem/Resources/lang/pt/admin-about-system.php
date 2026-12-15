@@ -2,6 +2,9 @@
 
 return [
     'labels' => [
+        'state_on' => 'Ativado',
+        'state_off' => 'Desativado',
+        'state_missing' => 'Não instalado',
         'ioncube_loaded' => 'Carregado',
         'ioncube_not_loaded' => 'Não carregado',
         'home' => 'Sobre',
@@ -171,6 +174,11 @@ return [
             'img-cache' => 'Cache de imagens',
             'logs' => 'Registos',
         ],
+    ],
+    'diagnostics' => [
+        'copy' => 'Copiar diagnóstico',
+        'copied' => 'Diagnóstico copiado',
+        'hint' => 'Cole-o no formulário de erro na comunidade',
     ],
     'report' => [
         'title' => 'Relatório do sistema',

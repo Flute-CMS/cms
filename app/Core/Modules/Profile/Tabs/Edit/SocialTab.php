@@ -47,7 +47,7 @@ class SocialTab extends ProfileTab
             ProfileLinkBlock::render($user)
             . view('flute::partials.profile-tabs.edit.social', [
                 'user' => $user,
-                'socials' => ProfileEditData::socials(),
+                'socials' => ProfileEditData::socials($user),
             ])->render()
         );
     }

@@ -100,7 +100,7 @@
 		}
 	},
 	"zones": {
-		"footer.blocks": {"en": "Footer blocks", "ru": "Блоки подвала", "uk": "Блоки підвалу"},
+		"footer.blocks": {"en": "Footer: extra blocks", "ru": "Подвал: дополнительные блоки", "uk": "Підвал: додаткові блоки"},
 		"shell.header": {"en": "Header", "ru": "Шапка", "uk": "Шапка"},
 		"shell.sidebar": {"en": "Sidebar", "ru": "Сайдбар", "uk": "Сайдбар"},
 		"shell.footer": {"en": "Footer", "ru": "Подвал", "uk": "Підвал"}

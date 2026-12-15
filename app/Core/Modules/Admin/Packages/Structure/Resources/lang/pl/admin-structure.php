@@ -102,6 +102,7 @@ return [
         'columns_help' => 'Dla bloków bez własnej szerokości',
         'board' => 'Bloki',
         'hint' => 'Przeciągnij bloki lub przesuń je strzałkami. Rząd jest zawsze pełny: bloki rozciągają się na wolne miejsce.',
+        'narrow_note' => 'Na telefonie bloki układają się w jedną kolumnę. Szerokości są widoczne tylko na szerokim ekranie.',
         'even' => 'Ta sama szerokość dla wszystkich',
         'left' => 'Wcześniej',
         'right' => 'Później',

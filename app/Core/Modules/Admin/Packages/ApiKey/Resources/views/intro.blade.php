@@ -2,7 +2,7 @@
     /** @var string $baseUrl */
     $curl = 'curl -H "Authorization: Bearer <api-key>" \\' . "\n  " . $baseUrl . '/resources';
 @endphp
-<section class="ak-start">
+<section class="ak-start" id="api-guide">
     <div class="ak-start__copy">
         <h2 class="ak-start__title">{{ __('admin-apikey.intro.title') }}</h2>
         <p class="ak-start__sub">{{ __('admin-apikey.intro.sub') }}</p>

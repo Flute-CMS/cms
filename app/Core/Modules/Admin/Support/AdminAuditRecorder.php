@@ -24,6 +24,8 @@ final class AdminAuditRecorder
         'test',
         'edit',
         'add',
+        'ask',
+        'pick',
     ];
 
     /**
@@ -106,7 +108,33 @@ final class AdminAuditRecorder
             return;
         }
 
-        $this->record('admin.action.' . $actionName, 'admin', null, ['input' => $this->sanitizeInput($ctx->all())]);
+        $this->record('admin.action.' . $actionName, 'admin', null, [
+            'page' => $this->currentPage(),
+            'input' => $this->sanitizeInput($ctx->all()),
+        ]);
+    }
+
+    /** The admin screen the action ran on: wire and surface calls post elsewhere, so the referer names it. */
+    private function currentPage(): ?string
+    {
+        if (!function_exists('request')) {
+            return null;
+        }
+
+        try {
+            $request = request();
+            $referer = (string) $request->headers->get('referer', '');
+            $path =
+                $referer !== '' && parse_url($referer, PHP_URL_HOST) === $request->getHost()
+                    ? parse_url($referer, PHP_URL_PATH)
+                    : $request->getPathInfo();
+
+            return is_string($path) && str_starts_with($path, '/admin') && !str_starts_with($path, '/admin/ui/')
+                ? $path
+                : null;
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**

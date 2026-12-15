@@ -41,7 +41,7 @@ final class Reactions
 
     private const TYPE_PATTERN = '/\A[a-z][a-z0-9_.-]{0,47}\z/';
 
-    /** @var array<string, array{keys: list<string>, canReact: ?callable, exclusive: bool, scope: string, label: ?string, poll: bool}> */
+    /** @var array<string, array{keys: list<string>, canReact: ?callable, exclusive: bool, scope: string, label: ?string, poll: bool, free: bool}> */
     private array $sets = [];
 
     /** @var array<string, array{icon: string, label: string, emoji: ?string}> */
@@ -63,6 +63,7 @@ final class Reactions
      * @param string $scope the write restriction that also stops reacting; one of the whole site always does
      * @param ?string $label what the admin reads in the per-type settings (a translation key); else the type's report label
      * @param bool $poll every key shows from the start, with its label and a zero, as answers to a question
+     * @param bool $free false: only the set's own keys, no emoji picker even while the site allows free reactions
      * @throws InvalidArgumentException
      */
     public function registerSet(
@@ -73,6 +74,7 @@ final class Reactions
         string $scope = WriteRestriction::ANY_SCOPE,
         ?string $label = null,
         bool $poll = false,
+        bool $free = true,
     ): void {
         $keys = array_values(array_unique($keys));
         $bad = array_filter(
@@ -90,6 +92,7 @@ final class Reactions
             'scope' => $scope,
             'label' => $label,
             'poll' => $poll,
+            'free' => $free,
         ];
     }
 
@@ -283,7 +286,11 @@ final class Reactions
     /** Whether a type takes keys beyond its set: not a module's set of its own keys, which is a vote, not a reaction. */
     public function open(string $type): bool
     {
-        if (!config('discussion.reactions.free', true) || $this->keys($type) === []) {
+        if (
+            !config('discussion.reactions.free', true)
+            || !( $this->sets[$type]['free'] ?? true )
+            || $this->keys($type) === []
+        ) {
             return false;
         }
         foreach ($this->sets[$type]['keys'] ?? [] as $key) {

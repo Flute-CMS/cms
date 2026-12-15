@@ -7,6 +7,8 @@ return [
     'back' => 'Ankündigungen',
     'untitled' => 'Ohne Titel',
     'buttons' => [
+        'publish' => 'Veröffentlichen',
+        'save_draft' => 'Entwurf speichern',
         'add' => 'Ankündigung erstellen',
         'edit' => 'Bearbeiten',
         'duplicate' => 'Duplizieren',
@@ -159,6 +161,8 @@ return [
         'pages' => 'Füge mindestens eine Seite hinzu.',
     ],
     'messages' => [
+        'created_live' => 'Ankündigung veröffentlicht, Spieler können sie jetzt sehen',
+        'created_draft' => 'Entwurf gespeichert, er wird nicht auf der Website angezeigt',
         'saved' => 'Ankündigung gespeichert',
         'created' => 'Ankündigung erstellt',
         'duplicated' => 'Kopie als Entwurf erstellt',

@@ -84,6 +84,14 @@ return [
                 'title' => 'Nome e logo',
                 'desc' => 'Dê ao site o nome da sua comunidade e envie um logo.',
             ],
+            'brand_logo' => [
+                'title' => 'Logo',
+                'desc' => 'O nome está definido. Envie seu próprio logo.',
+            ],
+            'brand_name' => [
+                'title' => 'Nome do site',
+                'desc' => 'O logo está no lugar. Adicione o nome da sua comunidade.',
+            ],
             'key' => [
                 'title' => 'Conecte sua chave do Flute',
                 'desc' => 'Atualizações, o marketplace e o Flute AI precisam da chave.',

@@ -90,6 +90,8 @@ details.flute-shell__group[open]::details-content { block-size: auto; opacity: 1
     margin-left: auto; color: var(--ui-color-text-muted);
     font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums;
 }
+.flute-shell__external { display: inline-flex; }
+.flute-shell__external svg { width: 12px; height: 12px; }
 .flute-shell__count.is-hot {
     min-width: 18px; padding: 1px 6px; text-align: center;
     border-radius: var(--ui-radius-full);
@@ -183,7 +185,7 @@ details.flute-shell__group[open]::details-content { block-size: auto; opacity: 1
 .flute-shell .flute-shell__pin {
     position: absolute; top: 50%; right: 4px; translate: 0 -50%;
     display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px;
+    width: 24px; height: 24px;
     border-radius: var(--ui-radius-sm);
     color: var(--ui-color-text-muted);
     opacity: 0;

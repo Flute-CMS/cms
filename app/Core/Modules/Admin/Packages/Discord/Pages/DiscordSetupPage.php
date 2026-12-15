@@ -71,11 +71,25 @@ final class DiscordSetupPage extends Page
                 'title' => self::T . $step . '.title',
                 'lead' => self::T . $step . '.lead',
             ])];
+        // Came here to add the sign-in button: say why this is the bot's setup and keep the way back.
+        if ($step === 'app' && $ctx->input('from') === 'socials') {
+            array_unshift(
+                $heading,
+                Component::make('alert', 'discord-from-socials')
+                    ->props(['variant' => 'info', 'text' => self::T . 'from_socials'])
+                    ->child(Component::make('button', 'discord-back-socials')->props([
+                        'label' => self::T . 'back_to_socials',
+                        'variant' => 'secondary',
+                        'href' => (string) url('/admin/socials'),
+                    ])),
+            );
+        }
 
         return Schema::make([
             Component::make('wizard', 'discord-setup')
                 ->props([
                     'title' => self::T . 'title',
+                    'docs' => 'integrations/bots#discord',
                     'tabs' => HubTabs::bots($ctx)?->getProp('tabs') ?? [],
                     'exitUrl' => (string) url('/admin/main-settings#notifications'),
                     'current' => $step,

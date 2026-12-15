@@ -111,6 +111,7 @@ return [
             'placeholder' => 'smeknamn',
             'label' => 'URI',
             'help' => 'Unik profil-URI',
+            'hint' => 'Latinska bokstäver, siffror, punkt, bindestreck och understreck. Om fältet lämnas tomt öppnas profilen via dess nummer.',
         ],
         'locale' => [
             'label' => 'Språk för e-post och aviseringar',

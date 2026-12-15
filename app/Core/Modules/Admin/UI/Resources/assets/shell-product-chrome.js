@@ -29,6 +29,21 @@
 (function () {
     /* No htmx swap runs in a View Transition: the transition freezes rendering until htmx settles, so the admin would freeze mid-glide. */
     document.addEventListener('htmx:beforeTransition', function (e) { e.preventDefault(); });
+    // A slow hub tab dims the body it is about to replace, so the old tab's content does not pass for the new one.
+    document.addEventListener('htmx:beforeRequest', function (e) {
+        var d = /** @type {CustomEvent} */ (e).detail || {};
+        var sc = document.getElementById('screen-container');
+        if (sc && d.target === sc && d.elt && /** @type {Element} */ (d.elt).closest('.flute-page-tabs')) {
+            sc.setAttribute('data-leaving', '');
+        }
+    });
+    // Cleared before the history snapshot too, or Back would restore a dimmed, unclickable page.
+    ['htmx:beforeHistorySave', 'htmx:afterRequest'].forEach(function (name) {
+        document.addEventListener(name, function () {
+            var sc = document.getElementById('screen-container');
+            if (sc) { sc.removeAttribute('data-leaving'); }
+        });
+    });
     document.addEventListener('htmx:afterSwap', function (e) {
         var d = /** @type {CustomEvent} */ (e).detail || {};
         if (!d.target || /** @type {Element} */ (d.target).id !== 'screen-container') { return; }

@@ -207,6 +207,8 @@ return [
             'title' => 'Full åtkomst (ägare)',
             'desc' => 'Ger rollen alla behörigheter i adminpanelen. Alla andra behörigheter ignoreras.',
             'hidden' => 'Full åtkomst inkluderar redan allt nedan.',
+            'confirm' => '{1} 1 medlem får fullständig åtkomst till adminpanelen, inklusive inställningar, betalningar och roller. Spara?|[2,Inf[ :count medlemmar får fullständig åtkomst till adminpanelen, inklusive inställningar, betalningar och roller. Spara?',
+            'confirm_ok' => 'Ge fullständig åtkomst',
         ],
         'watershed' => 'Behörigheterna här gäller adminpanelen, inte i spelet. Servergrupper konfigureras på serversidan.',
         'presets' => [
@@ -219,11 +221,16 @@ return [
         'groups' => [
             'admin' => 'Administration',
             'sections' => 'Webbplatsredigerare',
+            'moderation' => 'Moderering',
         ],
     ],
     'perm' => [
         'admin' => 'Öppna adminpanelen',
         'admin.ai' => 'Flute AI-assistent',
+        'admin.announcements' => 'Meddelanden',
+        'admin.moderation' => 'Anmälningar och bannlysningar',
+        'moderation.notes' => 'Personalanteckningar',
+        'moderation.team' => 'Hela teamets åtgärder',
         'admin.boss' => 'Full åtkomst (ägare)',
         'admin.currency' => 'Valutor',
         'admin.footer' => 'Sidfot',

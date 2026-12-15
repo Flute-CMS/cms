@@ -140,14 +140,16 @@ trait ResolvesModuleDependencies
         $visited = [];
         $visiting = [];
         $stack = [];
+        $soft = [];
         $cycles = [];
 
-        $visit = static function (string $key) use (
+        $visit = static function (string $key, bool $viaSuggest = false) use (
             &$visit,
             &$sorted,
             &$visited,
             &$visiting,
             &$stack,
+            &$soft,
             &$cycles,
             $byKey,
         ): void {
@@ -157,6 +159,10 @@ trait ResolvesModuleDependencies
 
             if (isset($visiting[$key])) {
                 $start = array_search($key, $stack, true);
+                // A loop through a suggestion is no error: two modules may each use the other when present.
+                if ($viaSuggest || $start !== false && in_array(true, array_slice($soft, $start + 1), true)) {
+                    return;
+                }
                 $chain = $start === false ? [$key] : array_slice($stack, $start);
                 $chain[] = $key;
                 $cycles[] = implode(' -> ', $chain);
@@ -166,6 +172,7 @@ trait ResolvesModuleDependencies
 
             $visiting[$key] = true;
             $stack[] = $key;
+            $soft[] = $viaSuggest;
             $module = $byKey[$key] ?? null;
 
             if ($module !== null) {
@@ -174,14 +181,20 @@ trait ResolvesModuleDependencies
                 // A suggested module is never required; when it is there, it boots first.
                 $suggested = (array) ( $module->dependencies['suggests'] ?? [] );
                 $suggested = array_is_list($suggested) ? $suggested : array_keys($suggested);
-                foreach ([...array_keys($dependencies), ...$suggested] as $dependencyKey) {
+                foreach (array_keys($dependencies) as $dependencyKey) {
                     if (is_string($dependencyKey) && isset($byKey[$dependencyKey])) {
                         $visit($dependencyKey);
+                    }
+                }
+                foreach ($suggested as $dependencyKey) {
+                    if (is_string($dependencyKey) && isset($byKey[$dependencyKey])) {
+                        $visit($dependencyKey, true);
                     }
                 }
             }
 
             array_pop($stack);
+            array_pop($soft);
             unset($visiting[$key]);
             $visited[$key] = true;
 

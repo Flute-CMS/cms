@@ -76,6 +76,7 @@ return [
         'credited' => 'Crédité',
         'promo' => 'Code promo',
         'gateway_bonus' => 'Bonus du prestataire',
+        'gateway_removed' => ':name (supprimé)',
     ],
     'buttons' => [
         'add_gateway' => 'Ajouter un prestataire',
@@ -230,6 +231,7 @@ return [
         'rejected' => 'Refusé',
         'inactive' => 'Inactif',
         'unlimited' => 'Illimité',
+        'no_expiry' => 'Sans expiration',
         'no_minimum' => 'Aucun minimum',
         'all_users' => 'Tous les utilisateurs',
         'on' => 'Activé',
@@ -247,6 +249,7 @@ return [
         'remove_gateway' => 'Retirer « :name » de la liste ? Ses clés et paramètres seront supprimés.',
         'delete_invoice' => 'Voulez-vous vraiment supprimer cette facture ? Le solde de l\'utilisateur ne sera pas modifié !',
         'delete_promo' => 'Voulez-vous vraiment supprimer ce code promo ?',
+        'delete_promo_named' => 'Supprimer le code promo ":code" ? Personne ne pourra plus le saisir ; les bonus déjà crédités restent acquis aux joueurs.',
         'mark_as_paid' => 'Voulez-vous vraiment marquer cette facture comme payée ?',
         'bulk_mark_paid' => 'Créditer les factures sélectionnées sur les soldes des joueurs ? Ne le faites qu\'après avoir vu l\'argent dans le tableau de bord de votre prestataire.',
         'mark_paid_detail' => 'Créditer :amount sur le solde de :name ? Ne le faites qu\'après avoir vu l\'argent dans le tableau de bord de votre prestataire.',
@@ -333,6 +336,7 @@ return [
     ],
     'errors' => [
         'code_required' => 'Le code promo est requis.',
+        'code_format' => 'Retirez les espaces et les symboles comme ! ou #.',
         'name_required' => 'Le nom du fournisseur est requis.',
         'name_taken' => 'Un prestataire de paiement portant ce nom existe déjà. Choisissez un autre nom.',
         'adapter_taken' => 'Ce prestataire de paiement est déjà connecté sous le nom « :name ». Ouvrez ce prestataire pour modifier ses clés.',
@@ -424,6 +428,8 @@ return [
     'sales' => [
         'title' => 'Ventes',
         'description' => 'Factures de recharge, remboursements et litiges. Les achats payés depuis le solde ne sont pas comptés ici.',
+        'no_gateway' => 'Aucun système de paiement n\'est activé, les joueurs ne peuvent donc pas recharger en ce moment.',
+        'search' => 'Nom, identifiant ou ID de transaction',
     ],
     'groups' => [
         'ready' => 'Connecté',
@@ -449,13 +455,16 @@ return [
         'checkout_mode' => 'Comment ouvrir le paiement',
         'checkout_mode_page' => 'Aller à la page de paiement',
         'checkout_mode_widget' => 'Fenêtre sur le site',
-        'checkout_mode_help' => 'La fenêtre sur le site est le widget officiel du prestataire de paiement, directement dans la fenêtre de recharge. S\'il ne se charge pas (bloqueur, réseau), le payeur est redirigé vers la page de paiement. Le solde n\'est rechargé que lorsque le prestataire confirme le paiement.',
+        'checkout_mode_help_page' => 'Le payeur se rend sur le site du prestataire, paie là-bas puis revient.',
+        'checkout_mode_help_widget' => 'Le formulaire du prestataire s\'ouvre directement dans la fenêtre de recharge. En cas d\'échec de chargement, le payeur est redirigé vers la page de paiement.',
         'test_mode' => 'Mode test (bac à sable)',
         'test_mode_help' => 'Aucun argent réel ne circule. Désactivez-le lors du passage en production.',
         'secret_saved' => 'Enregistré. Laissez vide pour conserver',
         'test_mode_warning' => 'Les paiements ne sont pas réels et les adresses de paiement peuvent ignorer HTTPS. Pour encaisser de l\'argent réel, désactivez le mode test dans les paramètres de la passerelle.',
         'test_mode_on' => 'Le mode test est activé',
         'docs' => 'Où obtenir les clés',
+        'guide' => 'Guide d\'installation',
+        'checkout_mode_help' => 'La fenêtre sur le site est le widget officiel du prestataire de paiement, directement dans la fenêtre de recharge. S\'il ne se charge pas (bloqueur, réseau), le payeur est redirigé vers la page de paiement. Le solde n\'est rechargé que lorsque le prestataire confirme le paiement.',
     ],
     'reversals' => [
         'type' => [
@@ -514,6 +523,7 @@ return [
             'ready' => 'Prêt à connecter',
             'more' => 'Disponible à l\'installation',
             'install_one' => 'Installer un prestataire de paiement',
+            'pick_hint' => 'Choisissez d\'abord un prestataire',
             'search' => 'Trouver un prestataire',
             'region' => 'Région',
             'regions' => [
@@ -563,6 +573,7 @@ return [
             'open_market' => 'Ouvrir dans la marketplace',
             'pick_one' => 'Choisissez un prestataire de paiement.',
             'not_found' => 'Aucun résultat. Essayez un autre nom ou une autre région.',
+            'reset' => 'Effacer la recherche',
             'ask_owner' => 'Seul le propriétaire du site peut installer des modules, demandez-lui.',
             'installing' => 'Installation…',
             'installing_slow' => 'Cela prend plus de temps que d\'habitude. Les installations s\'exécutent en arrière-plan, vérifiez qu\'elles sont bien configurées.',
@@ -599,7 +610,6 @@ return [
         'keys' => [
             'title' => 'Vos clés d\'API du prestataire',
             'lead' => 'Collez les clés depuis votre tableau de bord marchand :name.',
-            'where' => 'Ouvrez votre tableau de bord :name → paramètres API ou intégration. Copiez les clés dans les champs ci-dessous, et collez-y l\'URL de notification pour que les paiements soient confirmés.',
             'urls' => 'Collez-les dans le tableau de bord du prestataire',
             'urls_hint' => 'Sans l\'URL de notification, le prestataire ne peut pas informer le site qu\'un paiement a été effectué.',
             'more_hint' => 'Description, logo, frais, bonus, montant minimum',

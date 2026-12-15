@@ -53,6 +53,7 @@
 		display.readOnly = true;
 		display.autocomplete = 'off';
 		display.inputMode = 'none';
+		if (input.placeholder) display.placeholder = input.placeholder;
 		if (input.id) {
 			display.id = input.id + '-display';
 			var label = document.querySelector('label[for="' + input.id + '"]');

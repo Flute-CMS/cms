@@ -10,10 +10,13 @@ use Flute\Admin\Packages\ApiIntegrations\Handlers\OpenCreateOAuthClientAction;
 use Flute\Admin\Packages\ApiIntegrations\Handlers\OpenEditOAuthClientAction;
 use Flute\Admin\Packages\ApiIntegrations\Handlers\RegenerateOAuthSecretAction;
 use Flute\Admin\Packages\ApiIntegrations\Queries\OAuthClientListQuery;
+use Flute\Admin\Packages\ApiIntegrations\Surfaces\OAuthClientCreateSurface;
 use Flute\Admin\Packages\ApiIntegrations\Surfaces\OAuthClientEditSurface;
 use Flute\Admin\Packages\ApiIntegrations\Tables\OAuthClientColumns;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
 use Flute\Admin\UI\Action\ActionDescriptor;
 use Flute\Admin\UI\Action\ActionRegistry;
+use Flute\Admin\UI\Onboarding\Docs;
 use Flute\Admin\UI\Page;
 use Flute\Admin\UI\PageContext;
 use Flute\Admin\UI\Schema\Component;
@@ -59,7 +62,7 @@ final class OAuthClientListPage extends Page
                 'label' => 'admin-api-integrations.oauth.buttons.add',
                 'action' => 'openCreateOAuthClient',
             ])
-            ->prop('emptyDocs', 'https://docs.flute-cms.com')
+            ->prop('emptyDocs', Docs::url('integrations/oauth-apps'))
             ->rowActions([
                 RowAction::make('openEditOAuthClient', __('admin-api-integrations.buttons.edit'))
                     ->icon('sl.linear.pen')
@@ -88,15 +91,17 @@ final class OAuthClientListPage extends Page
                     'title' => 'admin-api-integrations.oauth.title.list',
                     'description' => 'admin-api-integrations.oauth.title.description',
                     'icon' => 'sl.linear.plug-circle',
+                    'docs' => 'integrations/oauth-apps',
                 ])
                 ->children([
                     Component::make('button', 'oauth-clients-create')->props([
                         'label' => 'admin-api-integrations.oauth.buttons.add',
                         'icon' => 'sl.linear.add-circle',
                         'variant' => 'primary',
-                        'action' => 'openCreateOAuthClient',
+                        'surface' => OAuthClientCreateSurface::ID,
                     ]),
                 ]),
+            SecretReveal::slot('oauth-clients-reveal'),
             $table,
         ]);
     }

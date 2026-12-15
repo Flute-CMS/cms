@@ -6,12 +6,13 @@
         <button
             type="button"
             class="flute-ui-button flute-ui-button--primary"
-            data-flute-action="createPage"
+            data-flute-surface-open="pages.form"
+            data-surface-params='{"type":"modal"}'
         >
             <x-icon path="sl.linear.add-circle" />
             <span>{{ __('admin-pages.buttons.add_page') }}</span>
         </button>
-        <a class="flute-ui-button flute-ui-button--ghost" href="https://docs.flute-cms.com" target="_blank" rel="noopener noreferrer">
+        <a class="flute-ui-button flute-ui-button--ghost" href="{{ \Flute\Admin\UI\Onboarding\Docs::url('site/pages') }}" target="_blank" rel="noopener noreferrer">
             <x-icon path="sl.linear.book" />
             <span>{{ __('admin-pages.empty.docs') }}</span>
         </a>

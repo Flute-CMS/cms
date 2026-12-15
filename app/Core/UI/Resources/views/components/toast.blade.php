@@ -38,5 +38,5 @@
     @if($action)
         @if(is_object($action))<div class="toast__action">{{ $action }}</div>@else<button type="button" class="toast__action">{{ $action }}</button>@endif
     @endif
-    @if($dismissible)<button type="button" class="toast__close-button" aria-label="Close">@isset($close){{ $close }}@else<x-icon path="tb.outline.x" />@endisset</button>@endif
+    @if($dismissible)<button type="button" class="toast__close-button" aria-label="{{ __('def.close') }}">@isset($close){{ $close }}@else<x-icon path="tb.outline.x" />@endisset</button>@endif
 </div>

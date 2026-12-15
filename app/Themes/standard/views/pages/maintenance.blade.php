@@ -28,6 +28,10 @@
                 <div class="err-page__timer">
                     <span>{{ __('def.maintenance_timer_heading') }}</span>
                     <div class="mt-timer" id="mt-timer" data-end="{{ $endTime }}">
+                        <div class="mt-timer__segment" id="mt-days-segment" hidden>
+                            <span class="mt-timer__value" id="mt-days">--</span>
+                            <span class="mt-timer__label">{{ __('def.timer_days') }}</span>
+                        </div>
                         <div class="mt-timer__segment">
                             <span class="mt-timer__value" id="mt-hours">--</span>
                             <span class="mt-timer__label">{{ __('def.timer_hours') }}</span>
@@ -70,6 +74,8 @@
                 timer.dataset.init = '1';
 
                 var end = new Date(timer.dataset.end).getTime();
+                var dSeg = document.getElementById('mt-days-segment');
+                var dEl = document.getElementById('mt-days');
                 var hEl = document.getElementById('mt-hours');
                 var mEl = document.getElementById('mt-minutes');
                 var sEl = document.getElementById('mt-seconds');
@@ -90,7 +96,10 @@
                     }
 
                     var s = Math.floor(diff / 1000);
-                    hEl.textContent = pad(Math.floor(s / 3600));
+                    var d = Math.floor(s / 86400);
+                    dSeg.hidden = d === 0;
+                    dEl.textContent = '' + d;
+                    hEl.textContent = pad(Math.floor((s % 86400) / 3600));
                     mEl.textContent = pad(Math.floor((s % 3600) / 60));
                     sEl.textContent = pad(s % 60);
 

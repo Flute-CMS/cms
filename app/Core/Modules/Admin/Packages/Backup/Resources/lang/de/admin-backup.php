@@ -74,6 +74,8 @@ return [
         'select_theme' => 'Theme auswählen',
     ],
     'confirmations' => [
+        'delete_named' => 'Backup ":name" vom :date löschen?',
+        'restore_named' => 'Dateien aus dem Backup ":name" vom :date wiederherstellen? Aktuelle Dateien werden überschrieben.',
         'backup_all_modules' => 'Möchtest du wirklich alle Module sichern?',
         'backup_all_themes' => 'Möchtest du wirklich alle Themes sichern?',
         'backup_cms' => 'Möchtest du wirklich den CMS-Kern sichern?',

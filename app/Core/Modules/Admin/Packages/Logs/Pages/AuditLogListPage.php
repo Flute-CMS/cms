@@ -40,7 +40,7 @@ final class AuditLogListPage extends Page
             $ctx->all(),
             'audit-table',
             ['createdAt', 'action', 'entity'],
-            ['entity', 'period', 'actor'],
+            ['entity', 'period', 'actor', 'event'],
         );
 
         $query = new AuditLogListQuery();
@@ -65,6 +65,7 @@ final class AuditLogListPage extends Page
                 'title' => 'admin-audit.title',
                 'description' => 'admin-audit.description',
                 'icon' => 'sl.linear.shield-check',
+                'docs' => 'maintenance/journal',
             ]),
         ];
 

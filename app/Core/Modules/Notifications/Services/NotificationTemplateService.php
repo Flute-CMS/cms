@@ -315,6 +315,27 @@ class NotificationTemplateService
         self::$syncedThisRequest[$cacheKey] = true;
     }
 
+    /**
+     * Templates a provider sends only to holders of a permission (`permission` in its definition).
+     *
+     * @return array<string, string> template key => permission
+     */
+    public function permissions(): array
+    {
+        $this->settle($this->admit(...));
+
+        $out = [];
+        foreach ($this->providers as $provider) {
+            foreach ($provider->getNotificationTemplates() as $template) {
+                if (is_string($template['permission'] ?? null)) {
+                    $out[$template['key']] = $template['permission'];
+                }
+            }
+        }
+
+        return $out;
+    }
+
     public function syncAllProviders(): void
     {
         $this->settle($this->admit(...));

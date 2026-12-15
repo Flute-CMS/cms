@@ -174,6 +174,9 @@
             if (hero) { hero.hidden = msgs.length > 0; }
             syncShader();
             msgs.forEach(function (m) { appendBubble(m, false); });
+            // A message full access refused (password prompt closed) never got a run: the note is all that is left of it.
+            var tail = msgs[msgs.length - 1];
+            if (tail && tail.role === 'user' && tail.refused) { errNote('', null, String(tail.refused)); }
             stick.toBottom(false);
             syncJump();
         }
@@ -324,6 +327,7 @@
                 follow(true);
                 return box;
             }
+            if (why === 'elevation') { message = T.elevationRefused || message; }
             var retry = doc.createElement('button');
             retry.type = 'button';
             retry.className = 'flute-ai-note__action';
@@ -371,8 +375,8 @@
         if (greetEl && T.greet) {
             var hour = new Date().getHours();
             greetEl.textContent = hour >= 5 && hour < 12 ? T.greet.morning
-                : hour >= 12 && hour < 17 ? T.greet.day
-                : hour >= 17 && hour < 23 ? T.greet.evening : T.greet.night;
+                : hour >= 12 && hour < 18 ? T.greet.day
+                : hour >= 18 && hour < 23 ? T.greet.evening : T.greet.night;
         }
 
         return {

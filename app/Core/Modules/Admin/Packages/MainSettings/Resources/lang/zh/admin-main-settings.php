@@ -235,7 +235,9 @@ return [
         'ai_title' => '本月 AI',
         'ai_used' => '已使用 :pct%',
         'ai_resets' => '将于 :date 重置',
-        'ai_estimate' => '大约还可构建 :pages 个页面或执行 :tasks 个短任务',
+        'ai_estimate' => '大约还可完成 :pages 或 :tasks',
+        'ai_pages' => ':count 个页面生成',
+        'ai_tasks' => ':count 个短任务',
         'ai_warn' => '本月的 AI 额度即将用完。',
     ],
     'module' => [

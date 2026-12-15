@@ -4,7 +4,6 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Modules\Payments\Providers;
 
-use Flute\Core\Modules\Payments\Controllers\PaymentsViewController;
 use Flute\Core\Modules\Payments\Factories\PaymentDriverFactory;
 use Flute\Core\Modules\Payments\Gateway\EventJournal;
 use Flute\Core\Modules\Payments\Gateway\GatewayCheckout;
@@ -84,15 +83,6 @@ class PaymentServiceProvider extends AbstractServiceProvider
             'Payments/Controllers',
             true,
         )], 'Flute\\Core\\Modules\\Payments\\Controllers');
-
-        // GET /lk adds 'htmx' from config('lk.only_modal'), which a static #[Route] cannot express.
-        // No 'auth': guests reach it when guest top-up is on; the controller
-        // sends them to login otherwise.
-        router()->group(['middleware' => ['site_mode:balance']], static function ($router): void {
-            $router->get('/lk', [PaymentsViewController::class, 'index'])->middleware(
-                config('lk.only_modal', false) ? 'htmx' : null,
-            );
-        });
 
         $surfaces = $container->get(SurfaceRegistry::class);
         $surfaces->add(SurfaceKeys::PAYMENT_RECIPIENT, SteamRecipientResolver::class, 10);

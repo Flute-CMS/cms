@@ -2,6 +2,9 @@
 
 return [
     'title' => 'Moderacja',
+    'links_label' => 'Linki',
+    'back_to_admin' => 'Powrót do panelu admina',
+    'help' => 'Pomoc',
     'urgent' => 'Pilne',
     'more' => 'Więcej',
     'waiting' => 'Oczekuje na decyzję: :count',
@@ -61,6 +64,7 @@ return [
     'age' => [
         'days' => ':d d',
         'hours' => ':h godz.',
+        'now' => 'właśnie teraz',
     ],
     'tools' => [
         'any' => 'Wszystkie',
@@ -242,6 +246,7 @@ return [
         'colleagues_hint' => 'Pokaż także zgłoszenia, nad którymi pracują współpracownicy',
         'empty_title' => 'Nic w Twojej pracy',
         'empty_text' => 'Otwórz zgłoszenie w kolejce i naciśnij „Przejmij”, a współpracownicy zobaczą, że ktoś już się nim zajmuje.',
+        'to_queue' => 'Otwórz kolejkę',
     ],
     'team' => [
         'view' => 'Cały zespół',

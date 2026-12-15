@@ -95,6 +95,8 @@
                                                         {{ __('admin-onboarding.setup.learn_more') }} <x-icon path="sl.linear.arrow-right-up" />
                                                     </a>
                                                 @endif
+                                                <button type="button" class="flute-setup__link" data-setup-skip="{{ $step['key'] }}"
+                                                    aria-label="{{ __('admin-onboarding.setup.skip_label', ['step' => __($step['title'])]) }}">{{ __('admin-onboarding.skip') }}</button>
                                                 <span class="flute-setup__minutes">{{ __('admin-home.setup.minutes', ['n' => $step['minutes']]) }}</span>
                                             </div>
                                         @endunless

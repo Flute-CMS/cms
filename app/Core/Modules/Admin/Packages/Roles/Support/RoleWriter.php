@@ -6,6 +6,7 @@ namespace Flute\Admin\Packages\Roles\Support;
 
 use Cycle\Database\Injection\Parameter;
 use Flute\Core\Authorization\Actor;
+use Flute\Core\Authorization\PermissionRegistry;
 use Flute\Core\Database\Entities\Permission;
 use Flute\Core\Database\Entities\Role;
 use Flute\Core\Database\Entities\SocialNetwork;
@@ -26,14 +27,16 @@ final class RoleWriter
     public function syncPermissions(Role $role, array $requestedNames): void
     {
         // Permissions the role holds but the actor lacks stay untouched: the actor cannot take them away either.
+        $registry = app(PermissionRegistry::class);
         $kept = [];
         foreach ($role->permissions as $permission) {
-            // Retired rows are not in the editor, so a save must not read them as unticked.
+            // Retired rows and those of a removed module are not in the editor, so a save must not read them as unticked.
             if (
                 isset($permission->name)
                 && (
                     !Actor::can((string) $permission->name)
                     || PermissionCatalogPresenter::isRetired((string) $permission->name)
+                    || !$registry->has((string) $permission->name)
                 )
             ) {
                 $kept[] = $permission;

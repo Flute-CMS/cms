@@ -14,7 +14,7 @@ class AboutSystemHelper
     {
         return [
             'version' => App::VERSION,
-            'author' => 'Flames',
+            'author' => 'FlamesONE',
             'project_link' => 'https://github.com/Flute-CMS/cms',
             'license' => 'PolyForm Shield License 1.0.0',
             'framework' => 'Flute CMS',
@@ -83,11 +83,15 @@ class AboutSystemHelper
         $diskPct = $diskTotal > 0 ? round(( $diskUsed / $diskTotal ) * 100) : 0;
 
         return [
-            'operating_system' => PHP_OS,
+            'operating_system' =>
+                PHP_OS
+                    . ' '
+                    . php_uname('r')
+                    . ( ini_get('open_basedir') === '' && is_file('/.dockerenv') ? ' (Docker)' : '' ),
             'server_software' => $_SERVER['SERVER_SOFTWARE'] ?? 'Unknown',
             'database' => self::detectDatabaseDriver(),
             'server_protocol' => $_SERVER['SERVER_PROTOCOL'] ?? 'Unknown',
-            'server_name' => $_SERVER['SERVER_NAME'] ?? 'Unknown',
+            'server_name' => self::serverName(),
             'server_port' => $_SERVER['SERVER_PORT'] ?? 'Unknown',
             'document_root' => $_SERVER['DOCUMENT_ROOT'] ?? 'Unknown',
             'disk_total_space' => self::formatBytes((int) $diskTotal),
@@ -95,6 +99,21 @@ class AboutSystemHelper
             'disk_used_space' => self::formatBytes((int) $diskUsed),
             'disk_usage_percent' => $diskPct . '%',
         ];
+    }
+
+    /** A server bound to every address reports 0.0.0.0 or ::, which names nothing: the host the site is opened on does. */
+    private static function serverName(): string
+    {
+        $name = (string) ( $_SERVER['SERVER_NAME'] ?? '' );
+        if (!in_array($name, ['', '0.0.0.0', '::', '[::]'], true)) {
+            return $name;
+        }
+
+        try {
+            return (string) request()->getHost();
+        } catch (\Throwable) {
+            return (string) gethostname();
+        }
     }
 
     public static function getResourceUsage(): array
@@ -127,12 +146,7 @@ class AboutSystemHelper
 
     public static function formatBytes(int $bytes, int $precision = 2): string
     {
-        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-        $bytes = max($bytes, 0);
-        $pow = min((int) floor(( $bytes ? log($bytes) : 0 ) / log(1024)), count($units) - 1);
-        $bytes /= 1 << ( 10 * $pow );
-
-        return round($bytes, $precision) . ' ' . $units[$pow];
+        return format_bytes($bytes, $precision);
     }
 
     public static function getRequiredExtensions(): array
@@ -198,6 +212,12 @@ class AboutSystemHelper
         return $out;
     }
 
+    /** An unlimited memory_limit (-1) reads as 0 %, not as a negative share. */
+    public static function memoryPercent(int $current, int $limit): int|float
+    {
+        return $limit > 0 ? min(100, round(( $current / $limit ) * 100)) : 0;
+    }
+
     public static function getSystemHealth(): array
     {
         $currentMemory = memory_get_usage(true);
@@ -212,7 +232,7 @@ class AboutSystemHelper
                 'current' => $currentMemory,
                 'limit' => $memoryLimit,
                 'formatted' => self::formatBytes($currentMemory) . ' / ' . ini_get('memory_limit'),
-                'percentage' => $memoryLimit > 0 ? min(100, round(( $currentMemory / $memoryLimit ) * 100)) : 0,
+                'percentage' => self::memoryPercent($currentMemory, $memoryLimit),
             ],
             'disk_usage' => [
                 'total' => $diskTotal,

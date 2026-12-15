@@ -144,19 +144,16 @@ final class PlayerPanel
         return PlaytimeCardLine::duration(max(0, $seconds));
     }
 
-    /** How long ago or how long left, for a list: whole days from two days on, never "0 min". */
+    /** How long ago or how long left, for a list: one unit only, whole days from two days on, whole hours from one. */
     public static function age(int $seconds): string
     {
         $seconds = max(0, $seconds);
-        if ($seconds >= ( 2 * 86400 )) {
-            return __('staff.age.days', ['d' => intdiv($seconds, 86400)]);
-        }
 
-        return (
-            $seconds >= 3600 && intdiv($seconds % 3600, 60) === 0
-                ? __('staff.age.hours', ['h' => intdiv($seconds, 3600)])
-                : self::duration($seconds)
-        );
+        return match (true) {
+            $seconds >= ( 2 * 86400 ) => __('staff.age.days', ['d' => intdiv($seconds, 86400)]),
+            $seconds >= 3600 => __('staff.age.hours', ['h' => intdiv($seconds, 3600)]),
+            default => self::duration($seconds),
+        };
     }
 
     /**

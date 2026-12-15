@@ -37,11 +37,9 @@ final class AdminDynamicSaveGatesTest extends IntegrationTestCase
                 $this->toast(( new SaveStructureAction() )($viewer->withInput($input($zone)))),
                 "{$zone} zone",
             );
-            self::assertSame(
-                __('admin-structure.messages.fix_errors'),
-                $this->toast(( new SaveStructureAction() )($holder->withInput($input($zone)))),
-                "{$zone} zone",
-            );
+            $refused = ( new SaveStructureAction() )($holder->withInput($input($zone)));
+            self::assertFalse($refused->isOk(), "{$zone} zone");
+            self::assertNull($this->toast($refused), "{$zone} zone");
         }
     }
 

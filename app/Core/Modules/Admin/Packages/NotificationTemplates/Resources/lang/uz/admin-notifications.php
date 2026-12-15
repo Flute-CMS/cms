@@ -103,6 +103,8 @@ return [
         'saved' => 'Bildirishnoma sozlamalari saqlandi',
         'no_channels' => 'Hech qanday yetkazib berish kanali mavjud emas: email olish uchun SMTP sozlang.',
         'personal_scope' => 'Bu sozlamalar faqat sizning hisobingizga tegishli. Har bir admin oʻz sozlamalarini saqlaydi.',
+        'channel_off' => 'Butun sayt uchun o\'chirilgan. Kanal sozlamalarida yoqing:',
+        'channel_not_set_up' => 'Avval sayt uchun kanalni sozlang',
         'email_unavailable' => 'Pochta sozlamalarida SMTP sozlanmaguncha email kanali yashirin turadi.',
         'telegram_unlinked' => 'Telegramingiz bogʻlanmagan, shuning uchun bildirishnomalar unga yetib bormaydi.',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => 'Barcha shablonlar',
         'reset' => 'Standart holatga tiklash',
-        'subtitle' => ':module · :key tomonidan yuborilgan',
+        'subtitle' => ':module tomonidan yuborilgan',
     ],
     'buttons' => [
         'empty' => 'Tugmalar yo\'q. Foydalanuvchilar bildirishnomadan turib harakat qilishi uchun bittasini qo\'shing.',

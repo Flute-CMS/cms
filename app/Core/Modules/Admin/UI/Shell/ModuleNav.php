@@ -88,6 +88,7 @@ final class ModuleNav
                     ...array_map(static fn(NavContribution $c): string => $c->href, array_slice($items, 1)),
                     ...( class_exists($owner) ? [] : [SettingsPlacement::modulePath($owner)] ),
                 ],
+                external: !str_starts_with((string) parse_url($first->href, PHP_URL_PATH), '/admin'),
             );
             $row['tabs'] = count($items) > 1 ? $tabs : [];
             $row['owner'] = class_exists($owner) ? '' : $owner;
@@ -98,13 +99,20 @@ final class ModuleNav
     }
 
     /**
-     * The module that owns a sidebar row reached by this path, '' when none.
+     * The module that owns a sidebar row reached by this path, '' when none. A row that is a filtered view of a shared
+     * screen (`/admin/inbox?…source=x`) owns it only while the request carries that filter.
+     *
+     * @param array<mixed> $query
      */
-    public static function ownerOfPath(string $path): string
+    public static function ownerOfPath(string $path, array $query = []): string
     {
         foreach (self::contributions() as $owner => $items) {
             foreach ($items as $item) {
-                if (rtrim((string) parse_url($item->href, PHP_URL_PATH), '/') === rtrim($path, '/')) {
+                parse_str((string) parse_url($item->href, PHP_URL_QUERY), $wants);
+                if (
+                    rtrim((string) parse_url($item->href, PHP_URL_PATH), '/') === rtrim($path, '/')
+                    && array_replace_recursive($query, $wants) == $query
+                ) {
                     return class_exists($owner) ? '' : $owner;
                 }
             }

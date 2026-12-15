@@ -9,15 +9,22 @@
     var ns = (global.FluteAdminUI = global.FluteAdminUI || {});
 
     var GUARD_SELECTOR = '[data-flute-form][data-dirty-guard]';
-    function confirmMessage() {
+    /** @param {string} key @param {string} fallback */
+    function text(key, fallback) {
         var l10n = /** @type {any} */ (global).FluteAdminL10n;
-        return (l10n && l10n.unsaved_leave) || 'You have unsaved changes. Discard them and leave?';
+        return (l10n && l10n[key]) || fallback;
+    }
+    function confirmMessage() {
+        return text('unsaved_leave', 'You have unsaved changes. Discard them and leave?');
     }
 
     // form element -> baseline serialized string
     var baselines = new WeakMap();
     // form element -> baseline pairs (per-field diff for the changed markers)
     var basePairs = new WeakMap();
+    // form element -> the field wrappers it had at baseline; a field added since is marked `added`
+    /** @type {WeakMap<HTMLFormElement, Set<Element>>} */
+    var baseFields = new WeakMap();
     // form element -> bound input handler (so we don't double-bind)
     var bound = new WeakMap();
 
@@ -35,6 +42,8 @@
             if (!name) continue;
             // A field a condition keeps hidden is disabled until shown: counted either way, or showing it would read as an edit.
             if (el.disabled && !el.closest('.flute-when')) continue;
+            // A blank no-JS spare row is dropped once the repeater enhances, often after the baseline: it is never data.
+            if (el.closest('[data-repeater-spare]')) continue;
 
             var type = (el.type || '').toLowerCase();
             var value;
@@ -109,10 +118,11 @@
      */
     function mark(form, keys) {
         var wrappers = form.querySelectorAll('.flute-field[data-field]');
+        var known = baseFields.get(form);
         for (var i = 0; i < wrappers.length; i++) {
             var key = fieldKey(wrappers[i].getAttribute('data-field') || '');
             if (keys.indexOf(key) !== -1) {
-                wrappers[i].setAttribute('data-changed', '');
+                wrappers[i].setAttribute('data-changed', known && !known.has(wrappers[i]) ? 'added' : '');
             } else {
                 wrappers[i].removeAttribute('data-changed');
             }
@@ -129,6 +139,7 @@
         var pairs = pairsOf(form);
         basePairs.set(form, pairs);
         baselines.set(form, pairs.join('&'));
+        baseFields.set(form, new Set(form.querySelectorAll('.flute-field[data-field]')));
         form.removeAttribute('data-dirty');
         mark(form, []);
     }
@@ -296,6 +307,29 @@
             return f === elt || f.contains(elt);
         });
         if (insideDirty) return; // the form's own request — allow.
+
+        // The admin's own dialog is async: stop this request and click the same element again once the user agrees.
+        var tables = /** @type {{ confirm?: FluteAdminTablesNs['fluteConfirm'] } | undefined} */ (
+            /** @type {any} */ (global).FluteAdminTables
+        );
+        if (tables && tables.confirm && elt instanceof HTMLElement && elt.matches('a, button')) {
+            evt.preventDefault();
+            evt.stopImmediatePropagation();
+            tables.confirm(
+                text('unsaved_lost', confirmMessage()),
+                text('unsaved_discard', 'Leave without saving'),
+                null,
+                text('unsaved_title', 'Unsaved changes'),
+                text('unsaved_stay', 'Stay'),
+            ).then(function (ok) {
+                if (!ok) return;
+                dirtyForms.forEach(function (f) {
+                    baseline(f);
+                });
+                elt.click();
+            });
+            return;
+        }
 
         if (!global.confirm(confirmMessage())) {
             evt.preventDefault();

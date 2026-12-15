@@ -8,7 +8,7 @@
 
 @push('content')
     <div class="container">
-        <section class="auth-container">
+        <section class="auth-container" data-float-free>
             <div class="auth-panel">
                 <div class="auth-pane">
                     <header class="auth-pane__header">

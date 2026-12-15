@@ -145,6 +145,11 @@ class HeadersListener
             ]);
             $response->setExpires(new \DateTimeImmutable('@0'));
             $session->remove('just_logged_in_at');
+        } elseif (
+            $response->isRedirection()
+            && !in_array((string) $response->headers->get('Cache-Control'), ['no-cache, private', 'no-cache'], true)
+        ) {
+            // A redirect that names how long it may be kept (a signed link to a file) is no page: its policy stays.
         } elseif ($isHtml || request()->htmx()->isHtmxRequest() || request()->htmx()->isBoosted() || is_development()) {
             // Kept by the browser but asked again every time: the ETag below turns an unchanged answer into a 304.
             // Never no-store here: it would also shut the back/forward cache.

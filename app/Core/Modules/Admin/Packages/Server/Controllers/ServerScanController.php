@@ -6,13 +6,9 @@ namespace Flute\Admin\Packages\Server\Controllers;
 
 use Flute\Admin\Packages\Server\Integrations\ServerScanService;
 use Flute\Admin\Packages\Server\Services\ServerLiveStatusService;
-use Flute\Admin\Packages\Server\Support\GamePreview;
-use Flute\Admin\Packages\Server\Support\ServerGames;
 use Flute\Core\Database\Entities\Server;
-use Flute\Core\Services\SessionService;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -52,19 +48,5 @@ final class ServerScanController extends BaseController
         ]);
 
         return new Response($html);
-    }
-
-    /** The add wizard's hover card: the game's Steam trailer URL, if any (streamed from Steam's CDN). */
-    public function gamePreview(FluteRequest $request): Response
-    {
-        $mod = (string) $request->input('mod', '');
-        if (!array_key_exists($mod, ServerGames::options())) {
-            return new JsonResponse(null, 404);
-        }
-        app(SessionService::class)->close(); // @mago-expect analysis:mixed-method-access — app() is untyped
-
-        return new JsonResponse(['video' => GamePreview::trailer($mod)], 200, [
-            'Cache-Control' => 'private, max-age=3600',
-        ]);
     }
 }

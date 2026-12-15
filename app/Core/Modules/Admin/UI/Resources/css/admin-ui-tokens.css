@@ -490,12 +490,13 @@
     --ui-control-radius: var(--fui-radius-md);
 }
 
-/* Phones: the default control grows to a 40px touch target. */
+/* Phones: the default control grows to a 40px touch target, a small one to 32px. */
 @media (max-width: 640px) {
     :root,
     .flute-ui,
     [data-flute-ui] {
         --ui-control-h-md: 40px;
+        --ui-control-h-sm: 32px;
     }
 }
 

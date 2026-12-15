@@ -186,6 +186,7 @@ final class SocialSetupSurface implements AdminSurface
         $form->child(
             Textarea::make('client_secret', __('admin-social.setup.apple.private_key'))
                 ->rows(4)
+                ->ai(false)
                 ->required(!$keySaved)
                 ->placeholder($keySaved ? '••••••••' : '-----BEGIN PRIVATE KEY-----')
                 ->help(__('admin-social.setup.apple.private_key_help'))

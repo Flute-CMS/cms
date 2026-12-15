@@ -19,7 +19,8 @@ use Throwable;
  * tick instead of stacking up, and never holds the other tasks back — inside its
  * own try/catch, so one failure cannot starve the rest. A run that dies outright
  * (fatal error, memory or time limit) is recorded as failed and runs after the
- * others from then on, so it cannot hold back the tasks behind it.
+ * others from then on, so it cannot hold back the tasks behind it. A task marked
+ * `last()` (a long poll) runs after both.
  *
  * ponytail: state is one small JSON file per task under storage/app/scheduler
  * (single cron host). Move it to a table if cron ever runs on several nodes.
@@ -75,12 +76,15 @@ final class TaskScheduler
         $this->write('_heartbeat', ['at' => $now->format(DATE_ATOM)]);
 
         $due = [];
+        $last = [];
         $crashed = [];
         foreach ($this->tasks as $name => $task) {
             $state = $this->settle($name);
             if ($task->isDue($now, $this->lastRunAt($name))) {
                 if ($state['crashed'] ?? false) {
                     $crashed[$name] = $task;
+                } elseif ($task->isLast()) {
+                    $last[$name] = $task;
                 } else {
                     $due[$name] = $task;
                 }
@@ -88,7 +92,7 @@ final class TaskScheduler
         }
 
         $results = [];
-        foreach ($due + $crashed as $name => $task) {
+        foreach ($due + $crashed + $last as $name => $task) {
             $results[$name] = $this->run($task, $now, true);
         }
 

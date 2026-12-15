@@ -17,6 +17,7 @@ use Flute\Admin\UI\Table\Filter;
 use Flute\Admin\UI\Table\RowAction;
 use Flute\Admin\UI\Table\Table;
 use Flute\Admin\UI\Table\TableState;
+use Flute\Core\Moderation\Contracts\HasDocs;
 use Flute\Core\Moderation\Inbox;
 use Flute\Core\Moderation\InboxClaims;
 use Flute\Core\Moderation\InboxDenied;
@@ -37,6 +38,7 @@ final class InboxPage extends Page
     /** Prefix of an action that runs over the selected rows. */
     private const BULK = 'bulk.';
     private const CLAIM = 'claim';
+    private const OPEN = 'openItem';
 
     /** The inbox opened on one queue, for a module that gives its queue a sidebar row. */
     public static function queueHref(string $source): string
@@ -55,14 +57,6 @@ final class InboxPage extends Page
         $actor = self::actor();
         $can = self::gate($ctx);
 
-        $components = [
-            Component::make('page-header', 'inbox-header')->props([
-                'title' => 'admin-inbox.title',
-                'description' => 'admin-inbox.description',
-                'icon' => 'sl.linear.inbox',
-            ]),
-        ];
-
         $sources = $inbox->sources($actor, $can);
         $picked = (string) (
             TableState::fromQuery($ctx->all(), self::TABLE, [], ['source'])->filters()['source'] ?? ''
@@ -70,6 +64,23 @@ final class InboxPage extends Page
         $source = $inbox->source($picked, $actor, $can);
         // A queue that exists but is not this viewer's is refused, never swapped for one of theirs.
         $foreign = $source === null && $picked !== '' && $inbox->knows($picked);
+        $components = [
+            Component::make('page-header', 'inbox-header')
+                ->props([
+                    // Opened on one queue from its sidebar row, the heading names that queue as the row and breadcrumb do.
+                    'title' => $source?->label() ?? 'admin-inbox.title',
+                    'description' => 'admin-inbox.description',
+                    'icon' => 'sl.linear.inbox',
+                    'docs' => $source instanceof HasDocs ? $source->docs() : 'users/inbox',
+                ])
+                ->child(Component::make('button', 'inbox-desk')->props([
+                    'label' => 'admin-inbox.open_desk',
+                    'href' => (string) url('staff'),
+                    'icon' => 'sl.linear.arrow-right-up',
+                    'variant' => 'secondary',
+                ])),
+        ];
+
         if ($sources === [] || $foreign) {
             $state = match (true) {
                 $sources !== [] => 'foreign',
@@ -104,8 +115,14 @@ final class InboxPage extends Page
         }
 
         $counts = count($sources) > 1 ? $inbox->counts($actor, $can) : [];
-        // Queues with work come first, so the default tab is never an empty queue while another one waits.
-        usort($sources, static fn($a, $b): int => ( $counts[$b->key()] ?? 0 ) > 0 <=> ( $counts[$a->key()] ?? 0 ) > 0);
+        $overdue = count($sources) > 1 ? $inbox->overdue($actor, $can) : [];
+        // Ranked as on the staff workplace: overdue work first, then the busiest queue; an empty one never opens by default.
+        $rank = static fn($one): array => [
+            ( $counts[$one->key()] ?? 0 ) === 0,
+            -( $overdue[$one->key()] ?? 0 ),
+            -( $counts[$one->key()] ?? 0 ),
+        ];
+        usort($sources, static fn($a, $b): int => $rank($a) <=> $rank($b));
 
         $source ??= $sources[0];
         $key = $source->key();
@@ -171,7 +188,7 @@ final class InboxPage extends Page
         $people = $claims->people(array_values(array_unique($inWork)));
         $rows = array_map(
             static fn(InboxItem $item): array => (
-                self::row($key, $item) + ['claim' => $people[$held->holder($key, $item->id) ?? 0]['name'] ?? '']
+                self::row($key, $item) + ['claim' => $people[$held->holder($key, $item->id) ?? 0]['name'] ?? '—']
             ),
             $page->items,
         );
@@ -221,6 +238,7 @@ final class InboxPage extends Page
             ->rows($rows)
             ->total($page->total ?? ( $state->offset() + count($rows) + ( $page->hasMore ? 1 : 0 ) ))
             ->emptyText('admin-inbox.empty.items')
+            ->prop('compact', true)
             ->prop('viewFilter', 'source');
 
         return Schema::make($components);
@@ -272,6 +290,12 @@ final class InboxPage extends Page
         }
 
         [$source, $id] = self::ref($ctx->input('id'));
+        if ($name === self::OPEN) {
+            return $registry->register(ActionDescriptor::make(self::OPEN)->handler(static fn(): ActionResult => ActionResult::make()->location(self::deskHref(
+                $source,
+                $id,
+            ))));
+        }
         foreach ($inbox->item($source, $id, $actor, $can)->actions ?? [] as $action) {
             if (!$action instanceof QuickAction || !self::inRow($action) || $registry->has($action->id)) {
                 continue;
@@ -338,7 +362,10 @@ final class InboxPage extends Page
             }
         }
 
-        return [array_values($row), array_values($bulk)];
+        // Opening the record leads; decisions wait in the row menu, so a quick dismiss is never the obvious click.
+        $open = RowAction::make(self::OPEN, __('def.open'))->icon('sl.linear.arrow-right-up')->inline();
+
+        return [[$open, ...array_values($row)], array_values($bulk)];
     }
 
     /** A table row posts at once: an action that asks for input or leads elsewhere lives behind the item's link. */
@@ -350,21 +377,31 @@ final class InboxPage extends Page
     /** @return array<string, mixed> */
     private static function row(string $source, InboxItem $item): array
     {
+        $parts = array_values(array_filter([
+            $item->urgent ? __('admin-inbox.urgent') : null,
+            $item->overdue() ? __('staff.overdue') : null,
+            $item->state ?? __('admin-inbox.waiting'),
+        ]));
+        $label = implode(' · ', [$parts[0] ?? '', ...array_map(mb_strtolower(...), array_slice($parts, 1))]);
+
         return [
             'id' => $source . ':' . $item->id,
             'title' => $item->title,
             'desc' => $item->object,
             'author' => (string) $item->author,
-            'state' => $item->state !== null || $item->urgent
-                ? [
-                    'label' => $item->state ?? __('admin-inbox.urgent'),
-                    'tone' => $item->urgent ? 'danger' : $item->tone,
-                ]
-                : null,
+            // Every record in a queue waits for someone: the column is never blank, urgency rides beside the state.
+            'state' => [
+                'label' => $label,
+                'tone' => match (true) {
+                    $item->urgent => 'danger',
+                    $item->overdue() => 'warning',
+                    $item->state !== null => $item->tone,
+                    default => 'muted',
+                },
+            ],
             'age' => $item->at !== null ? carbon($item->at)->diffForHumans() : '',
             // The record itself, with its text and every decision, lives on the staff workplace.
-            '_href' =>
-                url('staff') . '?' . http_build_query(['view' => 'queue', 'source' => $source, 'item' => $item->id]),
+            '_href' => self::deskHref($source, $item->id),
             '_actions' => array_map(
                 static fn(QuickAction $a): string => $a->id,
                 array_filter($item->actions, static fn(mixed $a): bool => $a instanceof QuickAction),
@@ -391,6 +428,11 @@ final class InboxPage extends Page
         }
 
         return $control->options($options);
+    }
+
+    private static function deskHref(string $source, string $id): string
+    {
+        return url('staff') . '?' . http_build_query(['view' => 'queue', 'source' => $source, 'item' => $id]);
     }
 
     /** @return array{string, string} source key and item id of a row reference */

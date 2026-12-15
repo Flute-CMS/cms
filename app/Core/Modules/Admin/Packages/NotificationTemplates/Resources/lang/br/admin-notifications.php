@@ -103,6 +103,8 @@ return [
         'saved' => 'Preferências de notificação salvas',
         'no_channels' => 'Nenhum canal de entrega disponível: configure o SMTP para receber e-mails.',
         'personal_scope' => 'Essas preferências se aplicam apenas à sua conta. Cada admin mantém as suas.',
+        'channel_off' => 'Desativado para todo o site. Ative nas configurações do canal:',
+        'channel_not_set_up' => 'Configure primeiro o canal para o site',
         'email_unavailable' => 'O canal de e-mail fica oculto até o SMTP ser configurado nas configurações de e-mail.',
         'telegram_unlinked' => 'Seu Telegram não está vinculado, então as notificações não chegarão até ele.',
         'groups' => [
@@ -234,7 +236,7 @@ return [
     'edit' => [
         'back' => 'Todos os modelos',
         'reset' => 'Redefinir para o padrão',
-        'subtitle' => 'Enviado por :module · :key',
+        'subtitle' => 'Enviado por :module',
     ],
     'buttons' => [
         'empty' => 'Nenhum botão. Adicione um para permitir que as pessoas ajam direto da notificação.',

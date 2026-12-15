@@ -20,10 +20,38 @@
     };
 
     /**
-     * Every runnable choice; seg rows render as one segmented control, sub rows sit under a folded parent.
-     * @param {boolean} hasText
+     * The language of a field's text: its locale tab, else the admin's own.
+     * @param {Element} el @return {{code: string, name: string}}
      */
-    AI.actions = function (hasText) {
+    AI.localeOf = function (el) {
+        var pane = el.closest('[data-i18n-pane]');
+        var code = (pane && pane.getAttribute('data-i18n-pane')) || global.document.documentElement.lang || '';
+        var known = (RT.locales || []).filter(function (l) { return l.code === code; })[0];
+        return { code: code, name: known ? known.name : code };
+    };
+
+    /** @param {{code: string, name: string}} l */
+    AI.langLabel = function (l) {
+        return l.code === '' ? '' : l.name + ' (' + l.code + ')';
+    };
+
+    /**
+     * Languages a field can be translated into in place. None for one tab of a translatable field:
+     * a translation belongs in the other tab, not over this one.
+     * @param {Element} el
+     */
+    AI.translateTargets = function (el) {
+        var field = el.closest('[data-i18n-field]');
+        if (field && field.querySelectorAll('[data-i18n-pane]').length > 1) return [];
+        var own = AI.localeOf(el).code;
+        return (RT.locales || []).filter(function (l) { return l.code !== own; });
+    };
+
+    /**
+     * Every runnable choice; seg rows render as one segmented control, sub rows sit under a folded parent.
+     * @param {boolean} hasText @param {{code: string, name: string}[]} targets
+     */
+    AI.actions = function (hasText, targets) {
         var t = AI.t;
         if (!hasText) return [];
         /** @type {any[]} */
@@ -37,9 +65,9 @@
             { id: 'casual', group: 'tone', seg: true, label: t('ai_casual', 'Gaming') },
             { id: 'bold', group: 'tone', seg: true, label: t('ai_bold', 'Bold') },
         ];
-        (RT.locales || []).forEach(function (/** @type {{code: string, name: string}} */ l) {
+        targets.forEach(function (l) {
             list.push({
-                id: 'translate', group: 'translate', sub: true, lang: l.name + ' (' + l.code + ')',
+                id: 'translate', group: 'translate', sub: true, lang: AI.langLabel(l),
                 label: l.name, flat: t('ai_translate_to', 'Translate: :lang').replace(':lang', l.name),
             });
         });

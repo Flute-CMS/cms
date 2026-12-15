@@ -312,7 +312,7 @@ declare global {
     _hideBubble(type: FluteRtBubbleType): void;
     _getRefElement(type: FluteRtBubbleType): FluteAnchor | null;
     _isRefVisible(refEl: FluteAnchor | null): boolean;
-    _positionOnce(el: HTMLElement, refEl: FluteAnchor): void;
+    _boundary(): { x: number; y: number; width: number; height: number } | null;
     _startPositioning(type: FluteRtBubbleType, refEl: FluteAnchor): void;
     _stopPositioning(type: FluteRtBubbleType): void;
   }
@@ -418,6 +418,7 @@ declare global {
   interface FluteRtAiPaletteOptions {
     anchor: () => FluteRtAiAnchor | null;
     hasText: boolean;
+    targets: { code: string; name: string }[];
     scope: string;
     keyboard?: boolean;
     onRun: (cmd: FluteRtAiCommand) => void;
@@ -435,7 +436,10 @@ declare global {
   interface FluteRtAi {
     t(key: string, fallback: string): string;
     icon(name: string): string;
-    actions(hasText: boolean): FluteRtAiAction[];
+    localeOf(el: Element): { code: string; name: string };
+    langLabel(l: { code: string; name: string }): string;
+    translateTargets(el: Element): { code: string; name: string }[];
+    actions(hasText: boolean, targets: { code: string; name: string }[]): FluteRtAiAction[];
     matches(a: FluteRtAiAction, q: string): boolean;
     humanize(): boolean;
     setHumanize(on: boolean): void;

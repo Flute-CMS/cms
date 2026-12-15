@@ -86,7 +86,7 @@ final class LogListPage extends Page
         $components[] = Component::make('stats-strip', 'logs-stats')->props([
             'items' => [
                 ['label' => 'admin-logs.stats.files', 'value' => (string) $summary['files']],
-                ['label' => 'admin-logs.stats.entries', 'value' => (string) $summary['entries']],
+                ['label' => 'admin-logs.stats.entries', 'value' => $summary['entries']],
                 [
                     'label' => 'admin-logs.stats.errors',
                     'value' => (string) $summary['errors'],

@@ -374,6 +374,14 @@
             return;
         }
 
+        var skip = t.closest('[data-setup-skip]');
+        if (skip && root.contains(skip)) {
+            markSeen('setup.skip.' + (skip.getAttribute('data-setup-skip') || ''), root.getAttribute('data-seen-url') || undefined).then(function (ok) {
+                if (ok) doc.body.dispatchEvent(new CustomEvent('flute:setup.changed'));
+            });
+            return;
+        }
+
         // A step's own link or surface button: the panel steps aside for it.
         if (t.closest('.flute-setup__step-actions a, .flute-setup__step-actions button')) {
             toggle(false);

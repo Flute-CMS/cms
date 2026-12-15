@@ -3,6 +3,7 @@
 return [
     'title' => 'Informes y solicitudes',
     'description' => 'Todo lo que espera a un moderador: informes, solicitudes, candidaturas y contenido en revisión',
+    'open_desk' => 'Mesa de moderación',
     'columns' => [
         'item' => 'Elemento',
         'author' => 'De',
@@ -16,6 +17,7 @@ return [
         'mine' => 'Míos',
     ],
     'urgent' => 'Urgente',
+    'waiting' => 'En espera',
     'empty' => [
         'items' => 'No hay nada aquí, todo al día.',
         'no_sources_title' => 'Aún no hay colas',

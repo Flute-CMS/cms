@@ -59,6 +59,16 @@ final class ModuleFootprint
         return ['pages' => $pages, 'other' => $other];
     }
 
+    /** "^2.0" or ">=2.0" reads as "2.0 and newer"; any other constraint stays as written. */
+    private static function constraint(string $constraint): string
+    {
+        return (
+            preg_match('/^(?:\^|>=|~)\s*(\d+(?:\.\d+)*)$/', trim($constraint), $m) === 1
+                ? (string) __('admin-modules.view.or_newer', ['version' => $m[1]])
+                : $constraint
+        );
+    }
+
     /**
      * Each requirement of module.json with whether this site meets it.
      *
@@ -72,14 +82,14 @@ final class ModuleFootprint
 
         if (is_string($deps['php'] ?? null)) {
             $rows[] = [
-                'label' => 'PHP ' . $deps['php'],
+                'label' => 'PHP ' . self::constraint($deps['php']),
                 'ok' => $versions->satisfiesVersionConstraint(PHP_VERSION, $deps['php']),
             ];
         }
 
         if (is_string($deps['flute'] ?? null)) {
             $rows[] = [
-                'label' => 'Flute ' . $deps['flute'],
+                'label' => 'Flute ' . self::constraint($deps['flute']),
                 'ok' =>
                     $versions->satisfiesVersionConstraint(App::VERSION, $deps['flute'])
                         && !$versions->targetsFlute1($deps['flute']),
@@ -101,7 +111,9 @@ final class ModuleFootprint
             }
             $rows[] = [
                 // A module this site has is named as in the list; only an absent one keeps its key and version.
-                'label' => $present ? $manager->getModule((string) $key)->title() : $key . ' ' . $version,
+                'label' => $present
+                    ? $manager->getModule((string) $key)->title()
+                    : $key . ' ' . self::constraint((string) $version),
                 'ok' => $ok,
                 'present' => $present,
                 'href' => (string) url('/admin/modules/' . rawurlencode((string) $key)),

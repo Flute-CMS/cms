@@ -25,6 +25,10 @@ return [
             'regenerate' => '要更换此应用的密钥吗？旧密钥将立即失效。',
             'delete' => '要删除此应用吗？玩家将无法再通过它登录。',
         ],
+        'reveal' => [
+            'title' => '立即复制应用密钥',
+            'text' => '“:name”（ID :client_id）的密钥仅显示一次。如果丢失，只能重新签发。',
+        ],
         'stats' => [
             'total' => '应用',
             'confidential' => '服务器应用',
@@ -100,8 +104,10 @@ return [
         'empty_hint' => '添加地址并选择要向其报告的事件。',
         'buttons' => [
             'add' => '添加 Webhook',
+            'test' => '发送测试',
             'pause' => '暂停',
             'resume' => '恢复',
+            'rotate' => '更换签名密钥',
         ],
         'alerts' => [
             'stopped' => 'Webhook 因失败而停止',
@@ -112,6 +118,11 @@ return [
         ],
         'confirms' => [
             'delete' => '删除此 Webhook？删除后将立即停止接收事件。',
+            'rotate' => '要更换签名密钥吗？旧密钥会立即失效，请及时更新你的服务。',
+        ],
+        'reveal' => [
+            'title' => '立即复制签名密钥',
+            'text' => ':url 的密钥仅显示一次。你的服务用它验证请求是否来自本站。',
         ],
         'stats' => [
             'total' => '地址',
@@ -121,9 +132,40 @@ return [
         'status' => [
             'active' => '启用',
             'paused' => '已暂停',
+            'failing' => '失败中',
+            'failing_hint' => '连续投递失败次数：:count。一次成功即会重置计数。',
+        ],
+        'groups' => [
+            'everything' => '全部动态',
+            'players' => '玩家',
+            'payments' => '支付与购买',
+            'moderation' => '审核与评论',
+        ],
+        'failures_count' => ':count 次失败',
+        'http' => [
+            'no_response' => '无响应',
+            '2xx' => '已接受',
+            '3xx' => '发生重定向，Webhook 不会跟随',
+            '4xx' => '地址拒绝了请求',
+            '5xx' => '接收方出错',
+            401 => '需要授权',
+            403 => '访问被拒绝',
+            404 => '地址未找到，请检查 URL',
+            405 => '该地址拒绝此类请求，请检查 URL',
+            410 => '地址已移除',
+            413 => '消息过大',
+            429 => '请求过多',
+        ],
+        'http_short' => [
+            'ok' => '已接受',
+            'redirect' => '重定向',
+            'rejected' => '被拒绝',
+            'server_error' => '服务器错误',
+            'no_response' => '无响应',
         ],
         'events' => [
             'all' => '所有事件，包括未来的事件',
+            'webhook_test' => 'Webhook 测试',
             'user_registered' => '有新玩家注册',
             'user_updated' => '玩家更改了个人资料',
             'payment_completed' => '一笔付款已完成',
@@ -145,6 +187,7 @@ return [
             'url' => [
                 'label' => '地址',
                 'help_json' => '你服务的 https:// 地址。站点会将事件详情以 JSON 形式发送到该地址。保存后你会获得一次性的密钥：你的服务用它来验证消息确实来自本站点。',
+                'help_json_edit' => '事件会以 JSON 格式发送到这里。签名密钥在创建 Webhook 时显示过一次；可在行菜单中通过“更换签名密钥”重新签发。',
                 'help_discord' => '在 Discord 中复制：频道设置 → 集成 → Webhooks。站点会向该频道发送现成的消息。',
             ],
             'format' => [
@@ -158,6 +201,9 @@ return [
                 'label' => '启用',
                 'help' => '关闭可暂时停止上报，而无需删除 Webhook。',
             ],
+            'state' => [
+                'label' => '状态',
+            ],
             'failures' => [
                 'label' => '失败次数',
             ],
@@ -169,15 +215,20 @@ return [
             ],
         ],
         'messages' => [
+            'url_private' => '地址必须可从互联网访问。本地或不存在的地址无法使用。',
+            'url_https' => '请输入以 https:// 开头的完整地址',
             'discord_url' => 'Discord Webhook 地址形如 https://discord.com/api/webhooks/… 请从频道设置中复制：集成 → Webhooks。',
             'created_unsigned' => 'Webhook 已添加。',
             'events_required' => '请至少选择一个事件。',
             'created' => 'Webhook 已添加。请立即复制密钥，它只显示一次。',
             'updated' => 'Webhook 已更新。',
+            'secret_rotated' => '签名密钥已更换。请立即复制，它仅显示一次。',
             'deleted' => 'Webhook 已删除。',
             'not_found' => '未找到 Webhook。',
             'resumed' => 'Webhook 已恢复。',
             'paused' => 'Webhook 已暂停。',
+            'test_ok' => '测试事件已送达，地址返回 :status。',
+            'test_failed' => '测试事件未能送达：:reason',
         ],
     ],
 ];

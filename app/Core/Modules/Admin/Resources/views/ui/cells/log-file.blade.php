@@ -13,7 +13,7 @@
         <span class="flute-user-cell__login">
             {{ $size }}
             @if($active)
-                · <span class="flute-badge flute-badge--success" title="{{ __('admin-logs.labels.main') }}"><x-icon path="sl.linear.record-circle" /></span>
+                · <span class="flute-badge flute-badge--success" data-tooltip="{{ __('admin-logs.labels.recent_hint') }}">{{ __('admin-logs.labels.recent') }}</span>
             @endif
         </span>
     </div>

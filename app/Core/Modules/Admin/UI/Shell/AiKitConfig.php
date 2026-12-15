@@ -37,6 +37,8 @@ final class AiKitConfig
         'up' => 'lu.thumbs-up',
         'down' => 'lu.thumbs-down',
         'edit' => 'lu.pencil',
+        'pause' => 'lu.pause',
+        'play' => 'lu.play',
         'fork' => 'lu.git-branch',
         'sendNow' => 'lu.arrow-up',
         'ai' => 'flute.ai',

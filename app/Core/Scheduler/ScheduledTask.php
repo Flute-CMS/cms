@@ -18,6 +18,8 @@ final class ScheduledTask
 
     private ?string $label = null;
 
+    private bool $last = false;
+
     /** @param callable|class-string|array{class-string, string} $callback */
     public function __construct(
         public readonly string $name,
@@ -69,6 +71,19 @@ final class ScheduledTask
         $this->expression = $expression;
 
         return $this;
+    }
+
+    /** Runs after the other due tasks of a tick: for a task that holds the tick for most of a minute (a long poll). */
+    public function last(): self
+    {
+        $this->last = true;
+
+        return $this;
+    }
+
+    public function isLast(): bool
+    {
+        return $this->last;
     }
 
     /** Human label (translation key or text) shown in the admin list; defaults to the name. */

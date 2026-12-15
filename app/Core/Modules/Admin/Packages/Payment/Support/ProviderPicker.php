@@ -68,6 +68,7 @@ final class ProviderPicker
                     . self::STATUS_ID
                     : '',
                 'canInstall' => $canInstall,
+                'browseAll' => $keySet,
             ])->toHtml(),
         ]);
 
@@ -311,10 +312,21 @@ final class ProviderPicker
     /** Below the ready list: why there is nothing to install, with the one fix. */
     private static function notice(string $kind): Component
     {
-        return Component::make('alert', self::FORM_ID . '-notice')->props([
-            'variant' => 'info',
-            'text' => self::W . ( $kind === 'no_key' ? 'no_key_text' : 'offline_text' ),
-        ]);
+        return Component::make('alert', self::FORM_ID . '-notice')
+            ->props([
+                'variant' => 'info',
+                'text' => self::W . ( $kind === 'no_key' ? 'no_key_text' : 'offline_text' ),
+            ])
+            ->children(
+                $kind === 'no_key'
+                    ? [Component::make('button', 'gateway-add-notice-connect')->props([
+                        'label' => 'admin-marketplace.connect.action',
+                        'icon' => 'sl.linear.key',
+                        'variant' => 'secondary',
+                        'surface' => FluteKeySurface::ID,
+                    ])]
+                    : [],
+            );
     }
 
     /** Nothing to connect and nothing to install: say why and offer the fix. */

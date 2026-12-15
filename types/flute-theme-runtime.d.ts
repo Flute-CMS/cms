@@ -143,6 +143,7 @@ declare global {
     fetchList(list: FluteNotificationList): void;
     render(list: FluteNotificationList, html: string): void;
     showEmpty(list: HTMLElement): void;
+    pruneRead(): void;
     shown(item: HTMLElement): boolean;
     enter(item: HTMLElement): void;
     collapse(item: FluteNotificationItem): Promise<void>;

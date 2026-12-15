@@ -57,7 +57,7 @@ final class DiscussionSection extends SectionProvider
 
         return [
             $this->toggle('discussion.enabled', 'comments_enabled', 'comments', true),
-            $this->number('discussion.max_length', 'comment_max_length', 'comments', 4000),
+            $this->number('discussion.max_length', 'comment_max_length', 'comments', 4000, min: 1),
             $this
                 ->defG('discussion.edit_window_minutes')
                 ->input('comment_edit_window')
@@ -81,13 +81,13 @@ final class DiscussionSection extends SectionProvider
                 ->help(self::H . 'comment_edit_window')
                 ->default('15'),
             $this->toggle('discussion.reply_depth', 'comment_replies', 'comments', true),
-            $this->number('discussion.rate_per_minute', 'comment_rate', 'comments', 10),
-            $this->number('discussion.per_page', 'comment_per_page', 'comments', 20)->advanced(),
+            $this->number('discussion.rate_per_minute', 'comment_rate', 'comments', 10, min: 1),
+            $this->number('discussion.per_page', 'comment_per_page', 'comments', 20, min: 1, max: 100)->advanced(),
             $this->toggle('discussion.editor.emoji', 'editor_emoji', 'editor', true),
             $this->toggle('discussion.editor.stickers', 'editor_stickers', 'editor', true),
             $this->toggle('discussion.editor.uploads', 'editor_uploads', 'editor', true),
-            $this->number('discussion.editor.upload_max_mb', 'editor_upload_max_mb', 'editor', 4),
-            $this->number('discussion.editor.uploads_per_hour', 'editor_uploads_per_hour', 'editor', 30),
+            $this->number('discussion.editor.upload_max_mb', 'editor_upload_max_mb', 'editor', 4, min: 1, max: 20),
+            $this->number('discussion.editor.uploads_per_hour', 'editor_uploads_per_hour', 'editor', 30, min: 1),
             $this->toggle('discussion.reactions.enabled', 'reactions_enabled', 'reactions', true),
             $this
                 ->defG('discussion.emoji.set')
@@ -155,13 +155,20 @@ final class DiscussionSection extends SectionProvider
             ->default($default);
     }
 
-    private function number(string $key, string $name, string $group, int $default): SettingDefinition
-    {
+    private function number(
+        string $key,
+        string $name,
+        string $group,
+        int $default,
+        int $min,
+        ?int $max = null,
+    ): SettingDefinition {
         return $this
             ->defG($key)
             ->input($name)
             ->group(self::G . $group)
             ->control('number')
+            ->props(array_filter(['min' => $min, 'max' => $max, 'step' => 1], static fn(?int $v): bool => $v !== null))
             ->label(self::L . $name)
             ->help(self::H . $name)
             ->default((string) $default);

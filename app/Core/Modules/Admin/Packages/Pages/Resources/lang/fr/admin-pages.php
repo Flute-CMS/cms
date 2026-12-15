@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Texte',
+            'toggle' => 'Ajouter du texte maintenant',
             'help' => 'Vous pouvez laisser vide : la page s\'ouvre dans Studio, où vous la construisez à partir de blocs.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Brouillon',
         'members' => 'Membres uniquement',
         'guests' => 'Invités uniquement',
+        'section' => 'Titre seul',
+        'section_hint' => 'Une section intégrée s\'ouvre à cette adresse. Cet enregistrement modifie uniquement le titre de l\'onglet et la description de recherche.',
     ],
     'permissions' => [
         'help' => 'Seuls les utilisateurs disposant de l\'une de ces autorisations voient la page. Si vide, aucune restriction supplémentaire.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Ouvrir sur le site',
         'add_to_menu' => 'Ajouter au menu',
         'add_page' => 'Ajouter une page',
         'create' => 'Ajouter une page',
+        'edit' => 'Modifier',
         'settings' => 'Paramètres',
         'open' => 'Ouvrir',
         'design' => 'Design',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Supprimer',
     ],
     'messages' => [
+        'route_routed' => ':route est déjà une section. Appuyez à nouveau pour modifier uniquement son titre et sa description.',
         'route_changed' => 'L\'adresse de la page a changé. Ajoutez une redirection pour que les anciens liens mènent à la nouvelle adresse.',
         'page_not_found' => 'Page introuvable.',
         'block_not_found' => 'Bloc introuvable.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Page publiée.',
         'settings_created' => 'Enregistrement créé. Remplissez la description et l\'accès.',
         'no_studio_access' => 'Vous n\'avez pas le droit de modifier le site dans Studio. Demandez-le au propriétaire.',
-        'route_one_word' => 'L\'adresse d\'une nouvelle page est un mot en lettres latines, par ex. /rules.',
+        'route_one_word' => 'L\'adresse d\'une nouvelle page est un mot en lettres latines, par ex. /about.',
         'content_refused' => 'Le texte n\'a pas pu être enregistré. Supprimez le code collé et réessayez.',
         'delete_refused' => 'La page n\'a pas pu être supprimée. Actualisez la liste et réessayez.',
         'route_exists' => 'Une page avec cette adresse existe déjà.',
         'route_reserved' => 'Cette adresse est réservée au panneau d\'administration, à l\'API ou à une page intégrée. Choisissez-en une autre.',
-        'route_required' => 'Saisissez l\'adresse de la page en lettres latines, par ex. /rules.',
-        'invalid_route' => 'L\'adresse ne peut contenir que des lettres latines, des chiffres, des tirets et « / », par ex. /rules.',
+        'route_required' => 'Saisissez l\'adresse de la page en lettres latines, par ex. /about.',
+        'invalid_route' => 'L\'adresse ne peut contenir que des lettres latines, des chiffres, des tirets et « / », par ex. /about.',
     ],
     'more' => [
         'seo' => 'Moteurs de recherche (SEO)',

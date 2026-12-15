@@ -15,6 +15,11 @@
         svg { width: 14px; height: 14px; }
 
         &:hover { color: var(--fui-text); }
+
+        // The top bar's chevron leads back on a narrow screen.
+        @media (max-width: 860px) {
+            .flute-shell:has(.flute-shell__crumb-back) & { display: none; }
+        }
     }
 
     &__main {
@@ -216,6 +221,16 @@
         &[hidden] { display: none; }
     }
 
+    &__group {
+        height: auto;
+        padding: 10px 9px 4px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--fui-muted);
+
+        &:first-child { padding-top: 4px; }
+    }
+
     &__none {
         margin: 0;
         padding: 8px 9px;
@@ -323,10 +338,13 @@
         color: var(--fui-text);
         font: inherit;
         font-variant-numeric: tabular-nums;
+        text-decoration: none;
         cursor: pointer;
+        min-width: 0;
+        text-align: right;
+        white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
 
         &:hover { background: var(--fui-surface-2); }
     }
@@ -648,5 +666,44 @@
         background: color-mix(in srgb, var(--fui-accent) 15%, transparent);
 
         svg { width: 11px; height: 11px; }
+    }
+}
+
+// A phone lists players as short rows: the name, then the status and the last visit on one line.
+// Links and the balance are in the card.
+@media (max-width: 640px) {
+    .flute-table[data-flute-component='players-table'] {
+        .flute-table__row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            column-gap: .75rem;
+        }
+
+        .flute-table__td {
+            flex: 1 1 100%;
+        }
+
+        .flute-table__td:is([data-col='identities'], [data-col='account']) {
+            display: none;
+        }
+
+        .flute-table__td:is([data-col='name'], [data-col='status'], [data-col='lastSeenAt']) {
+            border-bottom: 0;
+        }
+
+        .flute-table__td:is([data-col='status'], [data-col='lastSeenAt']) {
+            display: block;
+            flex: 0 1 auto;
+            padding-top: 0;
+
+            &::before {
+                content: none;
+            }
+        }
+
+        .flute-table__td[data-col='lastSeenAt'] {
+            margin-inline-start: auto;
+        }
     }
 }

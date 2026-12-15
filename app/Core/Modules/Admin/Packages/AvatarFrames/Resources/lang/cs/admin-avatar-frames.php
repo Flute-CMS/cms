@@ -43,6 +43,7 @@ return [
     ],
     'empty' => 'Zatím je tu prázdno.',
     'empty_hint' => 'Přidejte vlastní položku nebo nainstalujte hotový balíček.',
+    'empty_packs' => 'Nainstalovat balíček',
     'empty_hint_nick' => 'Přidejte první styl přezdívky.',
     'unpaid' => [
         'title' => 'Placené položky nelze koupit',
@@ -79,6 +80,7 @@ return [
     'fields' => [
         'name' => [
             'label' => 'Název',
+            'placeholder' => 'Například zlatý rám',
         ],
         'image' => [
             'label' => 'Obrázek',

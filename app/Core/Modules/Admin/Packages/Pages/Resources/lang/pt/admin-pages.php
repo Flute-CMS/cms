@@ -16,6 +16,7 @@ return [
     'fields' => [
         'content' => [
             'label' => 'Texto',
+            'toggle' => 'Adicionar texto agora',
             'help' => 'Podes deixar vazio: a página abre no Studio, onde a constróis a partir de blocos.',
         ],
         'in_menu' => [
@@ -68,6 +69,8 @@ return [
         'draft' => 'Rascunho',
         'members' => 'Apenas membros',
         'guests' => 'Apenas convidados',
+        'section' => 'Apenas título',
+        'section_hint' => 'Uma secção integrada abre neste endereço. Este registo apenas altera o título do separador e a descrição da pesquisa.',
     ],
     'permissions' => [
         'help' => 'Apenas utilizadores com uma destas permissões veem a página. Se estiver vazio, não há restrição adicional.',
@@ -78,9 +81,11 @@ return [
         ],
     ],
     'buttons' => [
+        'open_on_site' => 'Abrir no site',
         'add_to_menu' => 'Adicionar ao menu',
         'add_page' => 'Adicionar página',
         'create' => 'Adicionar página',
+        'edit' => 'Editar',
         'settings' => 'Definições',
         'open' => 'Abrir',
         'design' => 'Design',
@@ -88,6 +93,7 @@ return [
         'delete' => 'Eliminar',
     ],
     'messages' => [
+        'route_routed' => ':route já é uma secção. Prima novamente para alterar apenas o seu título e descrição.',
         'route_changed' => 'Endereço da página alterado. Adiciona um redirecionamento para que as ligações antigas levem ao novo endereço.',
         'page_not_found' => 'Página não encontrada.',
         'block_not_found' => 'Bloco não encontrado.',
@@ -98,13 +104,13 @@ return [
         'page_published' => 'Página publicada.',
         'settings_created' => 'Registo criado. Preenche a descrição e o acesso.',
         'no_studio_access' => 'Não tens permissão para alterar o site no Studio. Pede-a ao proprietário.',
-        'route_one_word' => 'O endereço de uma nova página é uma palavra em letras latinas, por exemplo /rules.',
+        'route_one_word' => 'O endereço de uma nova página é uma palavra em letras latinas, por exemplo /about.',
         'content_refused' => 'Não foi possível guardar o texto. Remova o código colado e tente novamente.',
         'delete_refused' => 'Não foi possível eliminar a página. Atualize a lista e tente novamente.',
         'route_exists' => 'Já existe uma página com este endereço.',
         'route_reserved' => 'Este endereço está reservado para o painel de administração, a API ou uma página integrada. Escolha outro.',
-        'route_required' => 'Introduza o endereço da página em letras latinas, por exemplo /rules.',
-        'invalid_route' => 'O endereço só pode conter letras latinas, dígitos, hífenes e “/”, por exemplo /rules.',
+        'route_required' => 'Introduza o endereço da página em letras latinas, por exemplo /about.',
+        'invalid_route' => 'O endereço só pode conter letras latinas, dígitos, hífenes e “/”, por exemplo /about.',
     ],
     'more' => [
         'seo' => 'Motores de busca (SEO)',

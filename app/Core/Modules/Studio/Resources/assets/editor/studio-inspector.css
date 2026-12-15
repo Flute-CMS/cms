@@ -38,7 +38,8 @@
 }
 
 .studio-field .input,
-.studio-field .textarea {
+.studio-field .textarea,
+.studio-field > [data-ui-choice] {
     width: 100%;
 }
 

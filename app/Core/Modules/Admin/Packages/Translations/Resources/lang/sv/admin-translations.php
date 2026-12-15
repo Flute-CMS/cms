@@ -60,6 +60,8 @@ return [
         'overridden' => 'redigerad',
     ],
     'ai' => [
+        'offer_why' => 'Flute AI gör översättningen.',
+        'offer_link' => 'Konfigurera Flute AI',
         'button' => 'Översätt med AI',
         'working' => 'Översätter… :done/:total',
         'one' => 'Översätt',

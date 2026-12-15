@@ -17,6 +17,7 @@
         var chipTpl = /** @type {Element} */ (tpl.content.firstElementChild);
         var d = text.dataset;
         var numbers = 'listNumbers' in d;
+        var urls = 'listUrl' in d;
         var min = d.listMin !== undefined ? Number(d.listMin) : null;
         var max = d.listMax !== undefined ? Number(d.listMax) : null;
         var limit = d.listMaxitems !== undefined ? Number(d.listMaxitems) : null;
@@ -37,13 +38,19 @@
         text.hidden = true;
         text.after(box);
         var label = field.querySelector('label[for="' + text.id + '"]');
-        if (label instanceof HTMLLabelElement) label.htmlFor = add.id;
+        if (label instanceof HTMLLabelElement) {
+            label.htmlFor = add.id;
+            label.id = label.id || add.id + '-label';
+            add.setAttribute('aria-labelledby', label.id);
+        }
 
         function values() { return parts(text.value); }
 
         /** @param {string} message */
         function say(message) {
             add.setAttribute('aria-invalid', message ? 'true' : 'false');
+            // A save with the rejected text still in the box reports this, not "required".
+            text.setCustomValidity(message);
             if (!error) return;
             error.textContent = message;
             error.hidden = message === '';
@@ -89,6 +96,7 @@
                     }
                     v = String(n);
                 }
+                if (urls && !/^[a-z][a-z0-9+.-]*:\/\/\S+$/i.test(v)) return say((d.listErrUrl || '').replace('%s', v)), false;
                 if (list.indexOf(v) !== -1) continue;
                 if (limit !== null && list.length >= limit) return say(d.listErrCount || ''), false;
                 list.push(v);
@@ -121,6 +129,8 @@
         });
     }
 
+    // A surface (a modal) mounts its content by hand and enhances it through the shell's own pass.
+    window.FluteValueList = { init: init };
     document.addEventListener('DOMContentLoaded', function () { init(document); });
     document.addEventListener('htmx:afterSettle', function (e) {
         var target = /** @type {CustomEvent} */ (e).target;

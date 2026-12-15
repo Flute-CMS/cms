@@ -19,7 +19,7 @@ final class ServerGames
 
     public static function name(string $mod): string
     {
-        return self::options()[$mod] ?? $mod;
+        return self::options()[$mod] ?? mb_ucfirst($mod);
     }
 
     private const ALIASES = [

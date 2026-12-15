@@ -40,6 +40,7 @@ final class UpdateRoleAction
         $writer = new RoleWriter();
         $recorder = new RoleAuditRecorder();
         $before = $recorder->permissionNames($role);
+        $nameBefore = (string) $role->name;
 
         RoleRanks::write(
             [$role],
@@ -68,11 +69,21 @@ final class UpdateRoleAction
             $writer->saveDiscordRoleId($role, $this->nullableString($ctx->input('discord_role_id')));
         }
 
-        $recorder->record($role, 'authz.role_updated', [
-            'name' => $role->name,
-            'permissions_before' => $before,
-            'permissions' => $recorder->permissionNames($role),
-        ]);
+        $after = $recorder->permissionNames($role);
+        // Only what changed, so the journal reads as a diff and the old name still identifies a renamed role.
+        $recorder->record(
+            $role,
+            'authz.role_updated',
+            array_filter(
+                [
+                    'name' => $role->name,
+                    'name_before' => $nameBefore !== $role->name ? $nameBefore : null,
+                    'permissions_added' => array_values(array_diff($after, $before)),
+                    'permissions_removed' => array_values(array_diff($before, $after)),
+                ],
+                static fn(mixed $value): bool => $value !== null && $value !== [],
+            ),
+        );
 
         return ActionResult::make()
             ->toast(__('admin-roles.messages.updated'), 'success')

@@ -27,6 +27,8 @@
             @if($canWrite) data-dirty-guard @endif
             action="{{ url('/admin/roles?_action=updateRole') }}"
             method="post"
+            novalidate
+            data-msg-required="{{ __('validator.required') }}"
         >
             <input type="hidden" name="id" value="{{ $role->id }}">
             <fieldset class="flute-role-form__set" @disabled(!$canWrite)>

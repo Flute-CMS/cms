@@ -7,6 +7,7 @@ namespace Flute\Admin\Packages\Redirects\Surfaces;
 use Flute\Admin\Packages\Redirects\Handlers\SaveRedirectAction;
 use Flute\Admin\Packages\Redirects\Support\ConditionCatalog;
 use Flute\Admin\Packages\Redirects\Support\RedirectDiagnostics;
+use Flute\Admin\Packages\Redirects\Support\RedirectTargetCheck;
 use Flute\Admin\UI\Action\ActionDescriptor;
 use Flute\Admin\UI\Action\ActionRegistry;
 use Flute\Admin\UI\Form\Fields\ButtonGroup;
@@ -172,10 +173,14 @@ final class RedirectFormSurface implements AdminSurface
             return [];
         }
 
-        $diagnostics = RedirectDiagnostics::overAll(true);
+        $issues = RedirectDiagnostics::overAll(true)->issuesFor($redirect->id);
+        $target = ( new RedirectTargetCheck() )->issueFor($redirect->toUrl);
+        if ($target !== null) {
+            $issues[] = $target;
+        }
 
         $alerts = [];
-        foreach ($diagnostics->issuesFor($redirect->id) as $issue) {
+        foreach ($issues as $issue) {
             $alerts[] = Component::make('alert', 'redirect-issue-' . $issue)->props([
                 'variant' => $issue === RedirectDiagnostics::SHADOW ? 'info' : 'warning',
                 'title' => __('admin-redirects.status.' . $issue),

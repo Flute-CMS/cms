@@ -7,6 +7,7 @@ namespace Flute\Admin\Packages\ApiIntegrations\Handlers;
 use Flute\Admin\Packages\ApiIntegrations\Support\IntegrationAudit;
 use Flute\Admin\Packages\ApiIntegrations\Support\WebhookOptions;
 use Flute\Admin\Packages\ApiIntegrations\Surfaces\WebhookCreateSurface;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Webhooks\WebhookEvents;
@@ -41,8 +42,10 @@ final class SaveWebhookAction
 
         try {
             $result = app(WebhookService::class)->register(user()->getCurrentUser(), $url, $events, $format);
-        } catch (InvalidArgumentException $e) {
-            return ActionResult::make()->validationErrors(['url' => $e->getMessage()]);
+        } catch (InvalidArgumentException) {
+            return ActionResult::make()->validationErrors([
+                'url' => __('admin-api-integrations.webhooks.messages.url_private'),
+            ]);
         }
 
         $sub = $result['subscription'];
@@ -57,10 +60,12 @@ final class SaveWebhookAction
 
         // Only a signed delivery has a secret worth showing.
         if ($sub->format === WebhookService::JSON) {
-            $done->toast(
-                __('admin-api-integrations.webhooks.messages.created'),
-                'success',
-            )->event('flute:webhook.secret.revealed', ['url' => $sub->url, 'secret' => $result['secret']]);
+            SecretReveal::into(
+                $done,
+                __('admin-api-integrations.webhooks.reveal.title'),
+                __('admin-api-integrations.webhooks.reveal.text', ['url' => $sub->safeUrl()]),
+                $result['secret'],
+            )->toast(__('admin-api-integrations.webhooks.messages.created'), 'success');
         } else {
             $done->toast(__('admin-api-integrations.webhooks.messages.created_unsigned'), 'success');
         }

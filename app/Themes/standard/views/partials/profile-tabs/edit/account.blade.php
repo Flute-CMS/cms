@@ -24,7 +24,7 @@
                     <label class="us-row__label" for="us-email">
                         <span class="us-row__name">
                             {{ __('profile.edit.main.basic_information.fields.email') }}
-                            @if ($paUser->email)
+                            @if ($paUser->email && config('auth.registration.confirm_email'))
                                 <x-chip :type="$paUser->verified ? 'success' : 'warning'" soft size="sm">
                                     {{ __($paUser->verified ? 'profile.edit.shell.email_verified' : 'profile.edit.shell.email_unverified') }}
                                 </x-chip>
@@ -36,6 +36,12 @@
                             placeholder="{{ __('profile.edit.main.basic_information.fields.email_placeholder') }}"
                             data-field="email" autocomplete="email" />
                         <span class="field-error" data-field-error="email"></span>
+                        @if ($paUser->email && !$paUser->verified && empty($paUser->pendingEmail) && config('auth.registration.confirm_email'))
+                            <x-button type="tertiary" size="small" class="w-auto"
+                                hx-post="{{ url('profile/verify-email') }}" hx-swap="none" hx-params="none">
+                                {{ __('profile.edit.shell.email_send_confirmation') }}
+                            </x-button>
+                        @endif
                         @include('flute::partials.profile-tabs.edit.pending-email', ['user' => $paUser])
                     </div>
                 </div>

@@ -4,10 +4,10 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\ApiKey\Handlers;
 
-use Flute\Admin\Packages\ApiKey\Pages\ApiKeyListPage;
 use Flute\Admin\Packages\ApiKey\Support\ApiKeyMinter;
 use Flute\Admin\Packages\ApiKey\Support\ApiKeyPermissions;
 use Flute\Admin\Packages\ApiKey\Support\ApiKeyScopes;
+use Flute\Admin\Packages\ApiKey\Support\SecretReveal;
 use Flute\Admin\UI\Action\ActionResult;
 use Flute\Admin\UI\PageContext;
 use Flute\Core\Database\Entities\ApiKey;
@@ -38,11 +38,13 @@ final class RegenerateApiKeyAction
             'permissions' => ApiKeyPermissions::selected($apiKey),
         ]);
 
-        $reveal = view('admin-api::reveal', ['name' => $apiKey->name, 'key' => $plain])->render();
-
-        return ActionResult::make()
+        return SecretReveal::into(
+            ActionResult::make(),
+            __('admin-apikey.created_alert.title'),
+            __('admin-apikey.created_alert.description', ['name' => $apiKey->name]),
+            $plain,
+        )
             ->toast(__('admin-apikey.messages.regenerate_success'), 'success')
-            ->replace(ApiKeyListPage::REVEAL_TARGET, $reveal)
             ->reload('api-keys-table')
             ->withDedicatedAudit();
     }

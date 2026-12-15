@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Przekierowanie zapisane.',
+        'target_missing_confirm' => 'Pod tym adresem nic nie ma, więc odwiedzający zobaczą błąd 404. Naciśnij ponownie, aby mimo to zapisać.',
+        'target_draft_confirm' => 'Ta strona to jeszcze szkic, więc goście zobaczą błąd 404. Naciśnij ponownie, aby mimo to zapisać.',
         'update_success' => 'Przekierowanie zaktualizowane.',
         'delete_success' => 'Przekierowanie usunięte.',
         'not_found' => 'Nie znaleziono przekierowania.',
         'cache_cleared' => 'Pamięć podręczna przekierowań wyczyszczona.',
         'from_url_required' => 'Podaj stary adres.',
         'to_url_required' => 'Podaj nowy adres.',
+        'url_spaces' => 'Adres nie może zawierać spacji.',
         'same_urls' => 'Stary i nowy adres nie mogą być takie same.',
         'condition_incomplete' => 'Uzupełnij wartość dla każdego warunku lub usuń nieużywane wiersze.',
         'condition_value_invalid' => '«:value» to nieprawidłowa wartość dla „:type”.',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Przejście do celu prowadzi z powrotem do tego adresu.',
         'shadow' => 'Zastępuje stronę',
         'shadow_help' => 'Pod tym adresem istnieje prawdziwa strona; przekierowanie zastępuje ją przy zwykłych odwiedzinach.',
+        'target_missing' => 'Wskazuje na brakującą stronę',
+        'target_missing_help' => 'Pod nowym adresem nie ma żadnej strony, więc odwiedzający zobaczą błąd 404.',
+        'target_draft' => 'Wskazuje na szkic',
+        'target_draft_help' => 'Strona pod nowym adresem nie została jeszcze opublikowana, więc goście zobaczą błąd 404. Opublikuj ją, a przekierowanie zacznie działać.',
     ],
     'empty' => [
         'title' => 'Brak przekierowań',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Czy na pewno chcesz usunąć to przekierowanie? Tej operacji nie można cofnąć.',
+        'delete_one' => 'Usunąć przekierowanie :from → :to? Nie będzie można go przywrócić.',
     ],
     'table' => [
         'rule' => 'Reguła',

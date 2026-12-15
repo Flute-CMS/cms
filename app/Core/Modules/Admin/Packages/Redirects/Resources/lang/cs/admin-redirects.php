@@ -76,12 +76,15 @@ return [
     ],
     'messages' => [
         'save_success' => 'Přesměrování bylo úspěšně uloženo.',
+        'target_missing_confirm' => 'Na této adrese nic není, takže návštěvníci dostanou chybu 404. Stiskněte znovu pro přesto uložení.',
+        'target_draft_confirm' => 'Tato stránka je stále koncept, takže hosté dostanou chybu 404. Stiskněte znovu pro přesto uložení.',
         'update_success' => 'Přesměrování bylo úspěšně aktualizováno.',
         'delete_success' => 'Přesměrování bylo úspěšně smazáno.',
         'not_found' => 'Přesměrování nebylo nalezeno.',
         'cache_cleared' => 'Mezipaměť přesměrování byla úspěšně vymazána.',
         'from_url_required' => 'Pole „Z URL“ je povinné.',
         'to_url_required' => 'Pole „Na URL“ je povinné.',
+        'url_spaces' => 'Adresa nesmí obsahovat mezery.',
         'same_urls' => 'Adresy „Z URL“ a „Na URL“ nemohou být stejné.',
         'condition_incomplete' => 'Vyplňte hodnotu u každé podmínky nebo nepoužité řádky odeberte.',
         'condition_value_invalid' => '„:value“ není platná hodnota pro „:type“.',
@@ -104,6 +107,10 @@ return [
         'loop_help' => 'Řetězec přesměrování vede zpět na tuto adresu.',
         'shadow' => 'Překrývá stránku',
         'shadow_help' => 'Na této adrese existuje skutečná stránka; při běžné návštěvě ji přesměrování nahradí.',
+        'target_missing' => 'Odkazuje na chybějící stránku',
+        'target_missing_help' => 'Na nové adrese není žádná stránka, takže návštěvníci dostanou chybu 404.',
+        'target_draft' => 'Odkazuje na koncept',
+        'target_draft_help' => 'Stránka na nové adrese zatím není publikována, takže hosté dostanou chybu 404. Publikujte ji a přesměrování začne fungovat.',
     ],
     'empty' => [
         'title' => 'Zatím žádná přesměrování',
@@ -112,6 +119,7 @@ return [
     ],
     'confirms' => [
         'delete' => 'Opravdu chcete smazat toto přesměrování? Tuto akci nelze vrátit zpět.',
+        'delete_one' => 'Smazat přesměrování :from → :to? Nelze jej obnovit.',
     ],
     'table' => [
         'rule' => 'Pravidlo',

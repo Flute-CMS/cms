@@ -31,6 +31,13 @@
                 var prev = btn.getAttribute('data-tooltip');
                 btn.setAttribute('data-tooltip', ns.l10n('copied', 'Copied!'));
                 btn.classList.add('is-copied');
+                var reveal = btn.closest('.ak-reveal');
+                if (reveal) {
+                    reveal.setAttribute('data-copied', '');
+                }
+                doc.body.dispatchEvent(new global.CustomEvent('flute:ui.toast', {
+                    detail: { message: ns.l10n('copied', 'Copied!'), type: 'success' },
+                }));
                 setTimeout(function () {
                     btn.classList.remove('is-copied');
                     if (prev != null) {
@@ -40,6 +47,35 @@
             }).catch(function () {
                 /* clipboard denied — leave silently */
             });
+        });
+
+        // A one-time secret card goes away only when dismissed: the plaintext cannot be fetched again.
+        doc.addEventListener('click', function (e) {
+            var t = /** @type {Element|null} */ (e.target);
+            var btn = t && t.closest && t.closest('[data-ak-dismiss]');
+            var card = btn && btn.closest('.ak-reveal');
+            if (!btn || !card) {
+                return;
+            }
+            var question = btn.getAttribute('data-ak-confirm');
+            if (card.hasAttribute('data-copied') || !question || typeof ns.fluteConfirm !== 'function') {
+                card.remove();
+                return;
+            }
+            var closing = card;
+            ns.fluteConfirm(question, btn.getAttribute('data-ak-confirm-ok')).then(function (accepted) {
+                if (accepted) {
+                    closing.remove();
+                }
+            });
+        });
+
+        // A reload drops the card too, so the browser asks first while the secret is still uncopied.
+        global.addEventListener('beforeunload', function (e) {
+            if (doc.querySelector('.ak-reveal:not([data-copied])')) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
         });
     }
 

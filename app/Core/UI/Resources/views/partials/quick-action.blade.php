@@ -12,13 +12,13 @@
     <button type="button" class="{{ $class }}" @if ($role) role="{{ $role }}" @endif {!! $named !!}
         data-modal-open="{{ $modal }}" hx-get="{{ url($load) }}" hx-target="#{{ $modal }}-content" hx-swap="innerHTML" hx-select="unset" hx-disinherit="*" data-no-prefetch>
         @if ($action->icon !== '')<x-icon :path="$action->icon" aria-hidden="true" />@endif
-        @unless ($iconOnly)<span>{{ __($action->label) }}</span>@endunless
+        @unless ($iconOnly)<span data-slot="label">{{ __($action->label) }}</span>@endunless
     </button>
 @elseif ($action->url !== null)
     <a hx-boost="true" hx-target="#main" hx-swap="outerHTML transition:true" class="{{ $class }}" @if ($role) role="{{ $role }}" @endif {!! $named !!} href="{{ url($action->href($params ?? [])) }}"
         @if (preg_match('#\Ahttps?://#i', $action->url) === 1) target="_blank" rel="noopener" @endif>
         @if ($action->icon !== '')<x-icon :path="$action->icon" aria-hidden="true" />@endif
-        @unless ($iconOnly)<span>{{ __($action->label) }}</span>@endunless
+        @unless ($iconOnly)<span data-slot="label">{{ __($action->label) }}</span>@endunless
     </a>
 @else
     {{-- A form of its own: the browser posts it without scripts, flute-ui.js sends the same form with them. --}}
@@ -33,7 +33,7 @@
         @endforeach
         <button type="submit" class="{{ $class }}" @if ($role) role="{{ $role }}" @endif {!! $named !!}>
             @if ($action->icon !== '')<x-icon :path="$action->icon" aria-hidden="true" />@endif
-            @unless ($iconOnly)<span>{{ __($action->label) }}</span>@endunless
+            @unless ($iconOnly)<span data-slot="label">{{ __($action->label) }}</span>@endunless
         </button>
     </form>
 @endif

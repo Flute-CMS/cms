@@ -39,7 +39,7 @@
             : Math.min(remaining, Math.round((num(box, 'credited') * requested / num(box, 'paid')) * 100) / 100);
         var result = num(box, 'before') - Math.max(0, debit);
 
-        after.textContent = result.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ' ') + ' ' + (box.getAttribute('data-unit') || '');
+        after.textContent = result.toLocaleString(doc.documentElement.lang || undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (box.getAttribute('data-unit') || '');
         after.classList.toggle('is-negative', result < 0);
     }
 

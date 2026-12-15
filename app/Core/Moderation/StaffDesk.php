@@ -7,6 +7,7 @@ namespace Flute\Core\Moderation;
 use Flute\Core\Moderation\Contracts\InboxSource;
 use Flute\Core\Moderation\Contracts\ListsStaff;
 use Flute\Core\Moderation\Contracts\StaffActivitySource;
+use Flute\Core\Moderation\Contracts\StaffDeskAction;
 use Flute\Core\Moderation\Contracts\StaffListSource;
 use Flute\Core\Moderation\Values\ClaimSet;
 use Flute\Core\Moderation\Values\InboxFilter;
@@ -14,7 +15,10 @@ use Flute\Core\Moderation\Values\InboxItem;
 use Flute\Core\Moderation\Values\InboxPage;
 use Flute\Core\Moderation\Values\InboxQuery;
 use Flute\Core\Players\Actor;
+use Flute\Core\Players\Values\QuickAction;
 use Flute\Core\Support\FluteRequest;
+use Flute\Core\Surfaces\SurfaceKeys;
+use Flute\Core\Surfaces\SurfaceRegistry;
 
 /**
  * Reads the moderation page for one request: which view and feed the address names,
@@ -30,7 +34,28 @@ final class StaffDesk
         private readonly StaffLists $lists,
         private readonly InboxClaims $claims,
         private readonly InboxTally $tally,
+        private readonly SurfaceRegistry $registry,
     ) {
+    }
+
+    /** @return list<QuickAction> the header buttons modules give this actor, by `order`; a throwing one is left out */
+    public function actions(Actor $actor): array
+    {
+        $can = static fn(string $permission): bool => $actor->can($permission);
+        $actions = [];
+        foreach ($this->registry->providersAs(
+            SurfaceKeys::STAFF_DESK_ACTION,
+            StaffDeskAction::class,
+            $can,
+        ) as $provider) {
+            $action = $this->inbox->guard($provider, static fn(): ?QuickAction => $provider->action($actor), null);
+            if ($action instanceof QuickAction) {
+                $actions[] = $action;
+            }
+        }
+        usort($actions, static fn(QuickAction $a, QuickAction $b): int => $a->order <=> $b->order);
+
+        return $actions;
     }
 
     /** Null when the address names a view or a feed this actor has no right to. */

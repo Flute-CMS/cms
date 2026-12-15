@@ -88,6 +88,12 @@ $notif-spring: cubic-bezier(0.32, 0.72, 0, 1);
         height: 20px;
     }
 
+    &__empty-hint {
+        max-width: 260px;
+        font-size: var(--text-xs);
+        text-wrap: balance;
+    }
+
     &__date {
         margin: 0;
         padding: 10px 8px 4px;
@@ -372,8 +378,16 @@ $notif-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
     // Phones: the kit bottom sheet carries the panel (FluteSheet.present); only spacing is ours.
     [data-sheet-slot] > & {
+        // The sheet has no fixed height: the flex:1 + min-height:0 chain of the floating panel would collapse to nothing.
+        .notification-dropdown__head,
+        .tabs,
+        .tabs__content {
+            flex: none;
+        }
+
         // The sheet body is the one scroller; a second one here would trap the gesture.
         .notification-dropdown__list {
+            flex: none;
             overflow: visible;
             overscroll-behavior: auto;
         }
@@ -481,8 +495,9 @@ $notif-spring: cubic-bezier(0.32, 0.72, 0, 1);
         overflow-wrap: anywhere;
 
         .notification-dropdown__list & {
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
         }
 
         .notification-item.unread & {

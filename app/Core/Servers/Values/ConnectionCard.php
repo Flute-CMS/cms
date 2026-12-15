@@ -17,6 +17,8 @@ final class ConnectionCard
         public readonly string $icon = '',
         public readonly ?string $actionLabel = null,
         public readonly ?string $actionUrl = null,
+        // A short state in the module's own words; null shows the generic health word.
+        public readonly ?string $verdict = null,
     ) {
     }
 }

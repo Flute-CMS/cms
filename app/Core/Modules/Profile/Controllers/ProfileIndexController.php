@@ -11,6 +11,7 @@ use Flute\Core\Modules\Profile\Events\ProfileRenderEvent;
 use Flute\Core\Modules\Profile\Events\ProfileSearchEvent;
 use Flute\Core\Modules\Profile\Services\ProfileOverviewService;
 use Flute\Core\Modules\Profile\Services\ProfileTabService;
+use Flute\Core\Modules\Profile\Support\ProfileTab;
 use Flute\Core\Support\BaseController;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Support\UserData;
@@ -31,7 +32,9 @@ class ProfileIndexController extends BaseController
 
     public function index(FluteRequest $request, string|int $id, ProfileTabService $profileTabService): Response|View
     {
-        abort_unless($this->path === '' || $profileTabService->getTabsByPath($this->path)->count() !== 0, 404);
+        if ($this->path !== '' && $profileTabService->getTabsByPath($this->path)->count() === 0) {
+            return $this->errors()->notFound();
+        }
         $user = $this->resolveProfileUser($id);
 
         if (!$user) {
@@ -68,11 +71,21 @@ class ProfileIndexController extends BaseController
             return response()->make($profileTabService->renderTabsByPath($this->path, $user));
         }
 
-        breadcrumb()->add(__('def.home'), (string) url('/'))->add(__('def.profile') . " - {$user->name}");
+        breadcrumb()->add(__('def.home'), (string) url('/'))->add((string) $user->name);
 
         $tabs = $profileTabService->getTabs($user);
 
         $profileTabService->cacheTabsForAdmin();
+
+        // A tab this visitor may not open answers as missing instead of quietly showing the first one.
+        if (
+            $this->path !== ''
+            && !$profileTabService->getTabsByPath($this->path)->contains(
+                static fn(ProfileTab $tab): bool => $tab->canView($user),
+            )
+        ) {
+            return $this->errors()->notFound();
+        }
 
         if (empty($this->path) && $tabs->count() > 0) {
             $this->path = $tabs[0]['path'];

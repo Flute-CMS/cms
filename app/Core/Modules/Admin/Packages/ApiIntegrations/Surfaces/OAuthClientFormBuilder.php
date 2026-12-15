@@ -9,6 +9,7 @@ use Flute\Admin\UI\Form\Fields\ButtonGroup;
 use Flute\Admin\UI\Form\Fields\Chips;
 use Flute\Admin\UI\Form\Fields\Input;
 use Flute\Admin\UI\Form\Fields\Picker;
+use Flute\Admin\UI\Form\Fields\ValueList;
 use Flute\Admin\UI\Form\Form;
 use Flute\Admin\UI\Schema\Component;
 use Flute\Core\Api\OAuth\OAuthScopes;
@@ -42,9 +43,8 @@ final class OAuthClientFormBuilder
             ->help(__(self::L . 'confidential.help'))
             ->value($isEdit && !$client->confidential ? '0' : '1');
 
-        // Addresses belong to the other app, so they are typed — one chip each.
-        $redirectField = Picker::make('redirect_uris', __(self::L . 'redirect_uris.label'))
-            ->allowCustom()
+        $redirectField = ValueList::make('redirect_uris', __(self::L . 'redirect_uris.label'))
+            ->prop('type', 'url')
             ->placeholder('https://')
             ->help(__(self::L . 'redirect_uris.help'))
             ->required()
@@ -69,6 +69,7 @@ final class OAuthClientFormBuilder
 
         return Form::make(self::FORM_ID)
             ->action($action)
+            ->prop('creating', !$isEdit)
             ->method('post')
             ->fields([
                 $nameField,

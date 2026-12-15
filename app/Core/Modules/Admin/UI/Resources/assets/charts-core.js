@@ -242,7 +242,14 @@
         inst.geo = type(inst, ctx) || null;
         inst.plot.replaceChildren(svg);
         if (ctx.empty && inst.cfg.type !== 'sparkline') {
-            inst.plot.appendChild(html('div', 'flute-viz__empty', inst.cfg.empty || l10n('chart_empty', '')));
+            var empty = html('div', 'flute-viz__empty', inst.cfg.empty || l10n('chart_empty', ''));
+            var fix = inst.cfg.emptyLink;
+            if (fix) {
+                var link = /** @type {HTMLAnchorElement} */ (html('a', 'flute-viz__empty-link', fix.label));
+                link.href = fix.href;
+                empty.replaceChildren(html('span', '', empty.textContent || ''), link);
+            }
+            inst.plot.appendChild(empty);
         }
         if (ctx.overlay && !ctx.empty) { inst.plot.appendChild(ctx.overlay); }
         legend(inst, ctx.legendItems);

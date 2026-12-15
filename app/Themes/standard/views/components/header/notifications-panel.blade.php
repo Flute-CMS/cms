@@ -33,22 +33,24 @@
                 </details>
             </div>
 
+            {{-- Nothing unread: open on the full list rather than an empty one. --}}
+            @php($unreadCount = notification()->countUnread())
             <x-tabs name="notifications" variant="secondary" :scrollable="false">
                 <x-slot:headings>
-                    <x-tab-heading name="notif-unread" active="true" label="{{ __('def.inbox') }}"
-                        badge="{{ notification()->countUnread() }}" data-notification-count-unread />
-                    <x-tab-heading name="notif-all" label="{{ __('def.general') }}"
+                    <x-tab-heading name="notif-unread" :active="$unreadCount > 0" label="{{ __('def.inbox') }}"
+                        badge="{{ $unreadCount }}" data-notification-count-unread />
+                    <x-tab-heading name="notif-all" :active="$unreadCount === 0" label="{{ __('def.general') }}"
                         badge="{{ notification()->countAll() }}" data-notification-count-all />
                 </x-slot:headings>
 
                 <x-tab-body>
-                    <x-tab-content name="notif-unread" active="true"
+                    <x-tab-content name="notif-unread" :active="$unreadCount > 0"
                         class="notification-dropdown__list" data-notification-list="unread"
                         data-notification-src="{{ url('sidebar/notifications/unread') }}">
                         @include('flute::partials.notifications.skeleton')
                     </x-tab-content>
 
-                    <x-tab-content name="notif-all"
+                    <x-tab-content name="notif-all" :active="$unreadCount === 0"
                         class="notification-dropdown__list" data-notification-list="all"
                         data-notification-src="{{ url('sidebar/notifications/all') }}">
                         @include('flute::partials.notifications.skeleton')

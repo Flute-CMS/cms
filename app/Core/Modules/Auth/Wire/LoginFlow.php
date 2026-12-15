@@ -106,12 +106,21 @@ class LoginFlow
             return $result;
         } catch (AccountNotVerifiedException) {
             return ActionResult::make()->toast($this->translate('auth.account_not_verified'), 'error');
-        } catch (UserNotFoundException) {
-            return ActionResult::make()->toast($this->translate('auth.incorrect_password_or_login'), 'error');
-        } catch (IncorrectPasswordException) {
-            return ActionResult::make()->toast($this->translate('auth.incorrect_password_or_login'), 'error');
-        } catch (TooManyRequestsException) {
-            return ActionResult::make()->toast($this->translate('auth.too_many_requests'), 'error');
+        } catch (UserNotFoundException|IncorrectPasswordException) {
+            // Either may be wrong, so both fields turn red; an empty message keeps the text under the password alone.
+            return ActionResult::make()->validationErrors([
+                'loginOrEmail' => [''],
+                'password' => [$this->translate('auth.incorrect_password_or_login')],
+            ]);
+        } catch (TooManyRequestsException $e) {
+            $wait = $e->getEstimatedWaitingTime();
+
+            return ActionResult::make()->toast(
+                $wait > 0
+                    ? $this->translate('auth.too_many_requests_wait', ['when' => $this->waitPhrase($wait)])
+                    : $this->translate('auth.too_many_requests'),
+                'error',
+            );
         } catch (AccessChangedException) {
             return ActionResult::make()->toast($this->translate('auth.sign_ins_changed'), 'error');
         }
@@ -310,6 +319,18 @@ class LoginFlow
     protected function now(): int
     {
         return time();
+    }
+
+    /** "in 10 minutes" in the site's language. */
+    protected function waitPhrase(int $seconds): string
+    {
+        // One "now" for both ends: a second taken between them would print "in 0 seconds".
+        $now = carbon();
+
+        return $now
+            ->copy()
+            ->addSeconds(max(1, $seconds))
+            ->diffForHumans($now, \Carbon\CarbonInterface::DIFF_RELATIVE_TO_NOW);
     }
 
     protected function translate(string $key, array $args = []): string

@@ -52,6 +52,7 @@ final class NotificationTemplateListPage extends Page
         $data = ( new NotificationTemplateListQuery() )->paginate($state);
 
         $table = Table::make('notification-templates-table')
+            ->prop('compact', true)
             ->columns(NotificationTemplateColumns::columns())
             ->filters(NotificationTemplateFilters::filters())
             ->searchable(['key', 'title', 'module'])
@@ -104,6 +105,7 @@ final class NotificationTemplateListPage extends Page
             'title' => 'admin-notifications.title.list',
             'description' => 'admin-notifications.title.description',
             'icon' => 'sl.linear.bell-bing',
+            'docs' => 'site/notifications',
         ]);
 
         $components = [

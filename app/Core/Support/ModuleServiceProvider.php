@@ -89,7 +89,6 @@ abstract class ModuleServiceProvider implements ModuleServiceProviderInterface
             || str_starts_with($path, '/live/')
             || $path === '/wire'
             || str_starts_with($path, '/wire/')
-            || $request->isPrefetch()
             || !$request->headers->has('HX-Request') && $request->isXmlHttpRequest()
         ) {
             return false;

@@ -158,11 +158,11 @@ final class PickerSources
         try {
             foreach (Permission::findAll() as $permission) {
                 $name = (string) $permission->name;
-                if ($name === '' || !user()->can($name)) {
+                $declared = $registry->get($name);
+                if ($declared === null || !user()->can($name)) {
                     continue;
                 }
-                $declared = $registry->get($name);
-                $group = $declared['group'] ?? explode('.', $name)[0];
+                $group = $declared['group'];
                 $out[] = [
                     'value' => $name,
                     'label' => PermissionCatalogPresenter::label($name),

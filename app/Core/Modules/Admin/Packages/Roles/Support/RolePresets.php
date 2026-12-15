@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace Flute\Admin\Packages\Roles\Support;
 
+use Flute\Core\Authorization\Perm;
 use Flute\Core\Authorization\PermissionRegistry;
 
 /**
@@ -62,10 +63,34 @@ final class RolePresets
         'admin.search',
     ];
 
+    /**
+     * Read rights the junior preset still leaves off: a paid assistant is turned on per role, by hand.
+     *
+     * @var list<string>
+     */
+    private const JUNIOR_OPT_IN = [
+        'admin.ai',
+    ];
+
     /** The core's own list, plus what a module declared `sensitive` (or what implies one that is). */
     public static function isSensitive(string $name): bool
     {
         return in_array($name, self::SENSITIVE, true) || app(PermissionRegistry::class)->isSensitive($name);
+    }
+
+    /** Left out of the moderator and junior presets: a sensitive permission and its children, so neither looks at money. */
+    private static function isWithheld(string $name): bool
+    {
+        $scope = $name;
+        while (!self::isSensitive($scope)) {
+            $dot = strrpos($scope, '.');
+            if ($dot === false) {
+                return false;
+            }
+            $scope = substr($scope, 0, $dot);
+        }
+
+        return true;
     }
 
     /**
@@ -106,12 +131,13 @@ final class RolePresets
             self::ADMIN => array_values($catalog),
             self::MODERATOR => array_values(array_filter(
                 $catalog,
-                static fn(string $name): bool => !self::isSensitive($name),
+                static fn(string $name): bool => !self::isWithheld($name),
             )),
             self::JUNIOR => array_values(array_filter(
                 $catalog,
                 static fn(string $name): bool => (
-                    !self::isSensitive($name)
+                    !self::isWithheld($name)
+                    && !in_array(Perm::write($name), self::JUNIOR_OPT_IN, true)
                     && (
                         in_array($name, self::JUNIOR_BASE, true)
                         || str_ends_with($name, '.view')

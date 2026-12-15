@@ -34,12 +34,24 @@ abstract class Page
         return null;
     }
 
+    /** The record this page shows, when its heading does not name it; null reads the heading. */
+    public function crumbRecord(PageContext $ctx): ?string
+    {
+        return null;
+    }
+
     /**
      * @return null|string|string[]
      */
     public function permission(): string|array|null
     {
         return null;
+    }
+
+    /** The status of a rendered page: a record page that draws its own "not found" state answers 404. */
+    public function httpStatus(PageContext $ctx): int
+    {
+        return 200;
     }
 
     /** False when the address names nothing: the visitor gets a 404 before any permission is asked. */

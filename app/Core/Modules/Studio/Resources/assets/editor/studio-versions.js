@@ -162,6 +162,8 @@
     /** @param {HTMLElement} list @param {boolean} [enter] the menu just opened: rows arrive in turn */
     function load(list, enter) {
         list.setAttribute('aria-busy', 'true');
+        // The draft row needs no answer: the menu is never a bare form while the history loads.
+        if (!list.firstChild) list.replaceChildren(now());
 
         return S.wire.call('studio.versions', 'history', {}, { hush: ['error', 'failed'] }).then(function (answer) {
             var state = answer.events['studio:versions.state'] || {};
@@ -170,7 +172,8 @@
             list.removeAttribute('aria-busy');
             if (!answer.ok) return list.replaceChildren(now(), failed(list));
             list.replaceChildren.apply(list, [now()].concat(rows.length ? rows.map(item) : [empty()]));
-            if (enter) S.motion.stagger(list.children);
+            // The draft row was already on screen while the history loaded: only the rows after it arrive.
+            if (enter) S.motion.stagger(Array.prototype.slice.call(list.children, 1));
         });
     }
 

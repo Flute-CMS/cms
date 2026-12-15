@@ -4,6 +4,7 @@
     /** @var array{pages: list<string>, other: int} $routes */
     /** @var list<array{label: string, ok: bool, present?: bool, href?: string}> $requirements */
     /** @var array<string, string> $dependents key => title */
+    /** @var list<array{title: string, description: string, href: ?string, docs: ?string, done: bool}> $next */
     /** @var string $settings where the module's settings open, '' = none */
     $active = $module->status === \Flute\Core\ModulesManager\ModuleManager::ACTIVE;
     $needsAdaptation = $module->needsAdaptation();
@@ -14,7 +15,7 @@
     $description = trim((string) ($market['description'] ?? '')) ?: trim((string) __($module->description));
     $pages = array_values(array_filter($routes['pages'], static fn(string $p): bool => !str_contains($p, '{')));
     $permissions = array_values(array_filter($module->permissions, static fn($p): bool => is_array($p) && !empty($p['name'])));
-    $adds = ($active && $settings !== '') || $routes['pages'] !== [] || $routes['other'] > 0 || $permissions !== [];
+    $adds = ($active && $settings !== '') || $routes['pages'] !== [] || $permissions !== [];
 @endphp
 <div class="mp-product">
     <div class="flute-form-error" data-form-error role="alert" hidden></div>
@@ -57,6 +58,37 @@
         @endif
     </section>
 
+    @if($next !== [])
+        <section class="mp-section">
+            <h2 class="mp-section__title">{{ __('admin-modules.view.next') }}</h2>
+            <dl class="mp-lines">
+                @foreach($next as $step)
+                    <div class="mp-lines__row">
+                        <dt>{{ __($step['title']) }}</dt>
+                        <dd class="mp-lines__stack">
+                            <span>{{ __($step['description']) }}</span>
+                            <span class="mp-lines__links">
+                                @if($step['done'])
+                                    <span class="mp-state mp-state--active">{{ __('admin-modules.view.next_done') }}</span>
+                                @else
+                                    <span class="mp-state">{{ __('admin-modules.view.next_todo') }}</span>
+                                @endif
+                                @if($step['href'] !== null && !$step['done'])
+                                    <a href="{{ $step['href'] }}">{{ __('admin-modules.view.next_open') }}</a>
+                                @endif
+                                @if($step['docs'] !== null)
+                                    <a href="{{ $step['docs'] }}" target="_blank" rel="noopener noreferrer">{{ __('admin-modules.view.next_docs') }}</a>
+                                @endif
+                            </span>
+                        </dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+    @endif
+
+    @include('admin-marketplace::partials.conditions', ['conditions' => (array) ($market['page']['conditions'] ?? [])])
+
     <section class="mp-section">
         <h2 class="mp-section__title">{{ __('admin-modules.view.adds') }}</h2>
         @if($adds)
@@ -64,7 +96,7 @@
                 @if($active && $settings !== '')
                     <div class="mp-lines__row">
                         <dt>{{ __('admin-modules.view.adds_settings') }}</dt>
-                        <dd><a href="{{ url($settings) }}">{{ url($settings) }}</a></dd>
+                        <dd><a href="{{ url($settings) }}">{{ __('admin-modules.view.open_settings') }}</a></dd>
                     </div>
                 @endif
                 @if($routes['pages'] !== [])
@@ -78,12 +110,6 @@
                                 <span>{{ __('admin-modules.view.adds_more', ['count' => count($routes['pages']) - min(6, count($pages))]) }}</span>
                             @endif
                         </dd>
-                    </div>
-                @endif
-                @if($routes['other'] > 0)
-                    <div class="mp-lines__row">
-                        <dt>{{ __('admin-modules.view.adds_service') }}</dt>
-                        <dd><span>{{ __('admin-modules.view.adds_service_count', ['count' => $routes['other']]) }}</span></dd>
                     </div>
                 @endif
                 @if($permissions !== [])
