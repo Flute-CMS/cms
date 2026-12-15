@@ -234,15 +234,6 @@
     time { font-variant-numeric: tabular-nums; }
 }
 
-.flute-aip__mem-key {
-    overflow: hidden;
-    max-width: 22rem;
-    font-family: var(--ai-font-code);
-    font-size: var(--ai-fs-xs);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .flute-aip__mem-editbar {
     margin-top: 6px;
 

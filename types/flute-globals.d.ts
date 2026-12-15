@@ -554,6 +554,8 @@ interface Window {
     FluteAIRail?: { create(deps: FluteAIRailDeps): FluteAIRailApi };
     /** @see app/Core/Modules/Admin/UI/Resources/assets/shell-ai-run.js */
     FluteAIRun?: { create(deps: FluteAIRunDeps): FluteAIRunApi };
+    /** @see app/Core/Modules/Admin/UI/Resources/assets/shell-ai-runlist.js */
+    FluteAIRunList?: any;
     /** @see app/Core/Modules/Admin/UI/Resources/assets/shell-ai-runevents.js */
     FluteAIRunEvents?: any;
     /** @see app/Core/Modules/Admin/UI/Resources/assets/shell-ai-runview.js */
@@ -829,7 +831,8 @@ declare global {
     aiBusy: boolean;
   }
   /** A tool line from the AI stream (`tool_call` / `tool_result`). */
-  interface StudioAiCall { title?: string; call?: string; kind?: string; confirm?: boolean; auto?: boolean; ui?: boolean }
+  interface StudioAiCall { id?: string; title?: string; call?: string; kind?: string; confirm?: boolean; auto?: boolean; ui?: boolean; tool?: string }
+  interface StudioAiPart { t: 'tool' | 'text'; call?: string; status?: string; result?: string; text?: string }
   interface FluteStudioAi {
     mount(channel: StudioChannel): void;
     mode: { get(): StudioMode; set(mode: StudioMode, opts?: { manualOn?: { doc: StudioDocKey; id: string }; boot?: boolean }): void; toggle(): void; busy(on: boolean): void };
@@ -855,7 +858,7 @@ declare global {
         /** A question waits for the owner: the line keeps quiet about slowness meanwhile. */
         asking(on: boolean): void;
         tick(): void;
-        end(outcome: 'done' | 'stopped' | 'failed', reason?: string, retry?: (() => void) | null): void;
+        end(outcome: 'done' | 'stopped' | 'failed', reason?: string, retry?: (() => void) | null, why?: string): void;
       };
     };
     sync: {
@@ -889,6 +892,12 @@ declare global {
       /** The run ended: open cards fold and the canvas shows the draft again. */
       close(): void;
     };
+    /** An approval card: the yes is sent first from here, a yes the server refused becomes a no (studio-ai-approve.js). */
+    approve: {
+      mark(row: HTMLElement, call: StudioAiCall): void;
+      /** `note`: why a yes was refused, when the step wanted the password. */
+      decide(run: string, call: StudioAiCall, ok: boolean): Promise<{ ok: boolean; note: string }>;
+    };
     /** The page's chats kept in this browser (studio-ai-history.js). */
     history: {
       current(): StudioAiChat | null;
@@ -908,7 +917,7 @@ declare global {
   /** The variant the canvas shows in place of `replace` (or after `after`), sent as `ai-variant`. */
   interface StudioAiVariantShown { doc: StudioDocKey; html: string; replace: string[]; after: string; scroll: boolean }
   /** `off`: a stopped or failed exchange, shown but never sent back as history. `site`: «Весь сайт» for this dialog. */
-  interface StudioAiChat { dialog: string; site?: boolean; ts?: number; messages: { role: string; text: string; ctx?: string[]; outcome?: string; off?: boolean }[] }
+  interface StudioAiChat { dialog: string; site?: boolean; ts?: number; messages: { role: string; text: string; ctx?: string[]; outcome?: string; off?: boolean; parts?: StudioAiPart[] }[] }
   interface StudioAiTargetState { at: { doc: StudioDocKey; id: string } | null; label: string; site: boolean; busy: boolean }
   /** One island activity. `ttl` ms (default 2600; with an action at least 6000; `Infinity` = until done()); busy ones stay until done(). */
   /** S.controls built in studio-controls.js. */
@@ -1606,6 +1615,7 @@ declare global {
     ICONS: Record<string, string>;
     clear(el: Element): void;
     toolButton(cls: string, label: string, icon: string): HTMLButtonElement;
+    iconButton(cls: string, label: string, name: string, fallbackPath?: string): HTMLButtonElement;
   }
   /** What a run starts from (shell-ai-composer.js buildRequest). */
   interface FluteAIRequest {
@@ -1642,6 +1652,9 @@ declare global {
     prompt?: string;
     frequency: string;
     nextLabel?: string;
+    atMinute?: number;
+    weekday?: number;
+    access?: string;
     enabled: boolean;
     lastRun?: unknown;
     dialog: string;

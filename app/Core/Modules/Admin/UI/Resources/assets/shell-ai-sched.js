@@ -67,9 +67,16 @@
             } else if (method && method !== 'GET') {
                 init.headers['X-CSRF-Token'] = csrfToken();
             }
+            // A refusal carries the server's reason, already in the admin's language.
             return global.fetch(schedBase() + (path || ''), init).then(function (r) {
-                return r.ok ? r.json() : null;
-            }).catch(function () { return null; });
+                return r.json().catch(function () { return {}; }).then(function (/** @type {any} */ data) {
+                    return r.ok ? data : { ok: false, error: String(data.error || data.message || '') };
+                });
+            }).catch(function () { return { ok: false, error: '' }; });
+        }
+        /** @param {{ error?: string }} result */
+        function failed(result) {
+            global.FluteAIPrimitives.toast(result.error || SCHED_T.error || '');
         }
         // Shared with the public runtime — see Core/Template/Resources/js/flute-bridge.js.
         function csrfToken() {
@@ -134,7 +141,7 @@
                     now.disabled = true;
                     schedFetch('/' + row.id + '/run', 'POST', {}).then(function (data) {
                         now.disabled = false;
-                        if (!data || !data.ok) { return; }
+                        if (!data.ok) { failed(data); return; }
                         replaceSched(data.schedule);
                         closeSched();
                         // The run is already queued server-side; attach to it.
@@ -143,31 +150,46 @@
                 });
                 item.appendChild(now);
 
-                var toggle = parts.toolButton(
+                // The icon is what a click does: pause a live task, start a paused one.
+                var toggle = parts.iconButton(
                     'flute-aip__sched-act',
                     row.enabled ? (SCHED_T.disable || '') : (SCHED_T.enable || ''),
-                    row.enabled ? ICONS.check : ICONS.retry,
+                    row.enabled ? 'pause' : 'play',
+                    row.enabled ? ICONS.x : ICONS.retry,
                 );
-                toggle.classList.toggle('is-on', row.enabled);
                 toggle.addEventListener('click', function () {
                     schedFetch('/' + row.id, 'POST', { enabled: !row.enabled }).then(function (data) {
-                        if (data && data.ok) { replaceSched(data.schedule); }
+                        if (data.ok) { replaceSched(data.schedule); } else { failed(data); }
                     });
                 });
                 item.appendChild(toggle);
 
+                var edit = parts.iconButton('flute-aip__sched-act', SCHED_T.edit || '', 'edit');
+                edit.addEventListener('click', function () { startEdit(row); });
+                item.appendChild(edit);
+
                 var kill = parts.toolButton('flute-aip__sched-act is-danger', SCHED_T.remove || '', ICONS.x);
                 kill.addEventListener('click', function () {
-                    schedFetch('/' + row.id, 'DELETE').then(function (data) {
-                        if (!data || !data.ok) { return; }
-                        sched.rows = sched.rows.filter(function (r) { return r.id !== row.id; });
-                        renderSched();
+                    askRemove(row).then(function (yes) {
+                        if (!yes) { return; }
+                        schedFetch('/' + row.id, 'DELETE').then(function (data) {
+                            if (!data.ok) { failed(data); return; }
+                            if (editing === row.id) { stopEdit(); }
+                            sched.rows = sched.rows.filter(function (r) { return r.id !== row.id; });
+                            renderSched();
+                        });
                     });
                 });
                 item.appendChild(kill);
 
                 list.appendChild(item);
             });
+        }
+        /** @param {FluteAISchedRow} row @returns {Promise<boolean>} */
+        function askRemove(row) {
+            var message = (SCHED_T.removeAsk || '').replace('{title}', row.title);
+            var tables = /** @type {FluteAdminTablesApi|undefined} */ (global.FluteAdminTables);
+            return tables && tables.confirm ? tables.confirm(message, SCHED_T.remove || null) : Promise.resolve(global.confirm(message));
         }
         /** @param {FluteAISchedRow|null|undefined} row */
         function replaceSched(row) {
@@ -220,8 +242,69 @@
         on(doc, 'keydown', /** @param {KeyboardEvent} e */ function (e) {
             if (e.key === 'Escape' && sched.root && !sched.root.hidden) { closeSched(); }
         });
+        /** The row the form is rewriting; null while it creates a new one. @type {number|string|null} */
+        var editing = null;
+        var startEdit = /** @param {FluteAISchedRow} row */ function (row) {};
+        var stopEdit = function () {};
         const form = sched.form;
         if (form) {
+            var manual = /** @type {HTMLDetailsElement|null} */ (form.closest('details'));
+            var summary = manual ? manual.querySelector('summary') : null;
+            var summaryText = summary ? summary.textContent : '';
+            var submitLabel = form.querySelector('[type="submit"] .flute-ui-button__label');
+            var cancel = /** @type {HTMLElement|null} */ (form.querySelector('[data-ai-sched-cancel]'));
+            /** @param {string} name @param {string} value */
+            var setField = function (name, value) {
+                var field = /** @type {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement|null} */ (form.querySelector('[name="' + name + '"]'));
+                if (!field) { return; }
+                // The kit widgets draw their own face: set them through it, not only the native control.
+                var kitSelect = /** @type {FluteAdminSelectEl} */ (field)._fluteSel;
+                if (kitSelect) { kitSelect.setValue(value, true); return; }
+                field.value = value;
+                var picker = /** @type {AdminDatepickerHost|null} */ (field.closest('[data-datepicker]'));
+                var dp = picker && picker._fluteDp;
+                if (dp) { dp._loadFromInput(); dp._syncUI(); }
+            };
+            /** @param {Partial<FluteAISchedRow>} row */
+            var fill = function (row) {
+                var at = typeof row.atMinute === 'number' ? row.atMinute : 540;
+                setField('title', row.title || '');
+                setField('prompt', row.prompt || '');
+                setField('frequency', row.frequency || 'daily');
+                setField('weekday', String(row.weekday || 1));
+                setField('at', String(Math.floor(at / 60)).padStart(2, '0') + ':' + String(at % 60).padStart(2, '0'));
+                setField('access', row.access || 'readonly');
+                syncSchedFields();
+                if (sched.error) { sched.error.hidden = true; }
+            };
+            startEdit = function (row) {
+                editing = row.id;
+                fill(row);
+                if (summary) { summary.textContent = SCHED_T.edit || ''; }
+                if (submitLabel) { submitLabel.textContent = SCHED_T.update || ''; }
+                if (cancel) { cancel.hidden = false; }
+                if (manual) {
+                    manual.open = true;
+                    manual.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }
+                var prompt = /** @type {HTMLElement|null} */ (form.querySelector('[name="prompt"]'));
+                if (prompt) { prompt.focus({ preventScroll: true }); }
+            };
+            stopEdit = function () {
+                editing = null;
+                // reset() also clears the browser's "the user touched it" mark, so the emptied prompt is not drawn as an error.
+                form.reset();
+                fill({});
+                if (summary) { summary.textContent = summaryText; }
+                if (submitLabel) { submitLabel.textContent = SCHED_T.save || ''; }
+                if (cancel) { cancel.hidden = true; }
+            };
+            if (cancel) {
+                on(cancel, 'click', function () {
+                    stopEdit();
+                    if (manual) { manual.open = false; }
+                });
+            }
             var freqSelect = /** @type {HTMLSelectElement|null} */ (form.querySelector('[name="frequency"]'));
             function syncSchedFields() {
                 var value = freqSelect ? freqSelect.value : 'daily';
@@ -243,24 +326,24 @@
                 }
                 if (!prompt) { return; }
                 var at = String(data.get('at') || '09:00').split(':');
-                schedFetch('', 'POST', {
+                var row = editing === null ? null : sched.rows.filter(function (r) { return r.id === editing; })[0];
+                schedFetch(row ? '/' + row.id : '', 'POST', {
                     title: String(data.get('title') || '').trim(),
                     prompt: prompt,
                     frequency: String(data.get('frequency') || 'daily'),
                     weekday: parseInt(String(data.get('weekday') || '1'), 10) || 1,
                     atMinute: (parseInt(at[0], 10) || 0) * 60 + (parseInt(at[1], 10) || 0),
                     access: String(data.get('access') || 'readonly'),
-                    enabled: true,
+                    enabled: row ? row.enabled : true,
                 }).then(function (result) {
-                    if (!result || !result.ok) {
+                    if (!result.ok) {
                         if (sched.error) {
                             sched.error.hidden = false;
-                            sched.error.textContent = SCHED_T.error || '';
+                            sched.error.textContent = result.error || SCHED_T.error || '';
                         }
                         return;
                     }
-                    form.reset();
-                    syncSchedFields();
+                    stopEdit();
                     replaceSched(result.schedule);
                 });
             });

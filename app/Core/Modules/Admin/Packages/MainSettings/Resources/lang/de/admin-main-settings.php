@@ -235,7 +235,9 @@ return [
         'ai_title' => 'KI diesen Monat',
         'ai_used' => ':pct % verbraucht',
         'ai_resets' => 'Zurücksetzung :date',
-        'ai_estimate' => 'etwa :pages Seitenaufbauten oder :tasks kurze Aufgaben übrig',
+        'ai_estimate' => 'reicht für etwa :pages oder :tasks',
+        'ai_pages' => ':count Seitenaufbau|:count Seitenaufbauten',
+        'ai_tasks' => ':count kurze Aufgabe|:count kurze Aufgaben',
         'ai_warn' => 'Das KI-Limit dieses Monats ist fast aufgebraucht.',
     ],
     'module' => [

@@ -38,6 +38,23 @@
         return '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + path + '"/></svg>';
     }
 
+    /** «3 шага»: the count and its word form from 'one|few|many' (or 'one|other'), by the page language's plural rules. @param {number} n @param {string} [forms] */
+    function plural(n, forms) {
+        var list = String(forms || '').split('|');
+        var lang = doc.documentElement.lang || 'en';
+        var cat = 'other';
+        // `br` is Brazilian Portuguese in the engine and Breton to Intl.
+        try { cat = new Intl.PluralRules(lang === 'br' ? 'pt-BR' : lang).select(n); } catch (e) { cat = n === 1 ? 'one' : 'other'; }
+        var index = cat === 'one' ? 0 : (cat === 'few' ? 1 : list.length - 1);
+        return n + ' ' + (list[index] || list[list.length - 1] || '');
+    }
+
+    /** The kit toast; queued until kit/toast.js has run. @param {string} message @param {string} [variant] */
+    function toast(message, variant) {
+        var detail = { message: message, variant: variant || 'danger' };
+        if (global.ToastKit) { global.ToastKit.show(detail); } else { (global.__fluteToasts = global.__fluteToasts || []).push(detail); }
+    }
+
     /** Collapse animation length: --dur-3, zero under reduced motion. */
     function foldMs() {
         var v = global.getComputedStyle(doc.documentElement).getPropertyValue('--dur-3').trim();
@@ -138,5 +155,5 @@
         };
     }
 
-    global.FluteAIPrimitives = { ICONS: ICONS, clear: clear, svg: svg, create: create };
+    global.FluteAIPrimitives = { ICONS: ICONS, clear: clear, svg: svg, plural: plural, toast: toast, create: create };
 })(window);

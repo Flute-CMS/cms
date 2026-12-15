@@ -235,7 +235,9 @@ return [
         'ai_title' => 'AI this month',
         'ai_used' => ':pct% used',
         'ai_resets' => 'resets :date',
-        'ai_estimate' => 'roughly :pages page builds or :tasks short tasks left',
+        'ai_estimate' => 'roughly :pages or :tasks left',
+        'ai_pages' => ':count page build|:count page builds',
+        'ai_tasks' => ':count short task|:count short tasks',
         'ai_warn' => 'This month\'s AI limit is almost used up.',
     ],
     'module' => [

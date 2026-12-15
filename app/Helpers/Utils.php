@@ -171,14 +171,18 @@ if (!function_exists('is_debug')) {
         }
 
         // Read per call, not the value bound at boot: a worker outlives a settings save.
-        $debug = filter_var(config('app.debug'), FILTER_VALIDATE_BOOLEAN);
-        $debugIps = config('app.debug_ips');
-
-        if (!empty($debugIps) && is_array($debugIps)) {
-            return $cached = in_array(request()->ip(), $debugIps);
+        // The address list narrows debug mode down; it never turns it on by itself.
+        if (!filter_var(config('app.debug'), FILTER_VALIDATE_BOOLEAN)) {
+            return $cached = false;
         }
 
-        return $cached = $debug;
+        $debugIps = config('app.debug_ips');
+
+        if (empty($debugIps)) {
+            return $cached = true;
+        }
+
+        return $cached = is_array($debugIps) && in_array(request()->ip(), $debugIps, true);
     }
 }
 

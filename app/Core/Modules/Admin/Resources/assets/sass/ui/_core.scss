@@ -419,7 +419,9 @@ html.flute-surface-open body {
 }
 
 .flute-ui-page,
-#flute-admin-overlay {
+#flute-admin-overlay,
+// The AI dock shows the schedule sheet outside any page: its form keeps the kit's buttons.
+.flute-aip__sched {
 
     .flute-ui-section {
         display: flex;

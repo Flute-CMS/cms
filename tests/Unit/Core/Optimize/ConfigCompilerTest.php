@@ -38,4 +38,33 @@ final class ConfigCompilerTest extends TestCase
         @rmdir($configDir);
         @rmdir($root);
     }
+
+    public function test_debug_follows_the_base_file_not_the_overlay_or_the_address_list(): void
+    {
+        $root = sys_get_temp_dir() . '/flute-config-compiler-' . bin2hex(random_bytes(6));
+        mkdir($root . '/config', 0o775, true);
+        mkdir($root . '/config-dev', 0o775, true);
+
+        file_put_contents(
+            $root . '/config/app.php',
+            "<?php\n\nreturn ['debug' => false, 'debug_ips' => ['1.2.3.4']];\n",
+        );
+        file_put_contents(
+            $root . '/config-dev/app.php',
+            "<?php\n\nreturn ['debug' => true, 'development_mode' => true];\n",
+        );
+        self::assertFalse(( new ConfigCompiler($root . '/') )->compile()['app']['debug']);
+
+        file_put_contents($root . '/config/app.php', "<?php\n\nreturn ['debug' => true];\n");
+        $app = ( new ConfigCompiler($root . '/') )->compile()['app'];
+        self::assertTrue($app['debug']);
+        self::assertFalse($app['development_mode']);
+
+        foreach (['storage/app/compiled/config.php', 'config/app.php', 'config-dev/app.php'] as $file) {
+            @unlink($root . '/' . $file);
+        }
+        foreach (['storage/app/compiled', 'storage/app', 'storage', 'config', 'config-dev', ''] as $dir) {
+            @rmdir($root . '/' . $dir);
+        }
+    }
 }

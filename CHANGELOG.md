@@ -3,6 +3,30 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.0]
+
+The stable release of 2.1.0. It includes everything from 2.1.0-beta.1 to 2.1.0-beta.6 listed below. Modules and themes made for 2.0 work with it as they are.
+
+### Fixed
+
+- Debug mode turns off with its switch even when "Addresses that see error details" is filled in. Before, those addresses kept seeing detailed errors until they were removed from the list.
+- When Flute AI asks for the password before running with full access and the password is not confirmed, the run ends at once and says how to go on. Before, it waited for several minutes.
+- A step cut off by "Stop" in the AI panel shows its result once the server finishes it, instead of staying "Interrupted". A stopped run says what was saved and can be resumed with "Continue".
+- Runs still going in the background are listed in the AI panel's archive, and a click opens the conversation they belong to.
+- Scheduled AI tasks can be edited, and deleting one asks first. The pause button shows what a click does.
+- Undoing a setting the AI assistant changed works for settings stored in another section's file, the site name among them.
+- Links to records in a table inside an AI answer stay clickable, and a number such as "50." at the end of a sentence no longer turns into a list.
+- The AI limit estimate uses the right plural forms for page builds and short tasks in every language.
+- Attaching a file that is not an image to an AI message shows a message instead of doing nothing.
+- The AI button of a text field translates into the languages of the site, never over one tab of a multilingual field. CSS, keyword, robots.txt and token fields no longer have an AI button.
+- Page previews in the site search no longer try to load a picture that has no address.
+- The admin bell no longer shows "0" after everything is read or cleared.
+- The schedule form in the AI side panel has proper Save and Cancel buttons, and "Once a week" and the weekday fit their fields. Deleting a task asks with a "Delete task" button, and an emptied form is no longer outlined in red after a save.
+- The waiting mark on an AI approval card is no longer cut to one letter.
+- The AI panel and the dashboard switch from afternoon to evening greetings at the same hour.
+- The debug mode notice has its spelling fixed in Russian and Ukrainian.
+- A site installed in a folder named `/app/` (as in many Docker images) no longer breaks script paths that contain `/app/` inside them.
+
 ## [2.1.0-beta.6]
 
 An early build of 2.1.0. It includes everything from 2.1.0-beta.5.

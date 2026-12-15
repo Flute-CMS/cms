@@ -31,16 +31,19 @@ if (!function_exists('flute_register_fatal_handler')) {
             return true;
         }
 
-        $debug = !empty($config['debug']);
-        $debugIps = $config['debug_ips'] ?? [];
-
-        if (!empty($debugIps) && is_array($debugIps)) {
-            // REMOTE_ADDR only: trusted proxies are unknown this early and forwarded headers are spoofable.
-            // Behind a proxy this fails closed; the main pipeline's is_debug() honours trusted proxies.
-            return in_array($_SERVER['REMOTE_ADDR'] ?? '', $debugIps, true);
+        if (empty($config['debug'])) {
+            return false;
         }
 
-        return $debug;
+        $debugIps = $config['debug_ips'] ?? [];
+
+        if (!empty($debugIps)) {
+            // REMOTE_ADDR only: trusted proxies are unknown this early and forwarded headers are spoofable.
+            // Behind a proxy this fails closed; the main pipeline's is_debug() honours trusted proxies.
+            return is_array($debugIps) && in_array($_SERVER['REMOTE_ADDR'] ?? '', $debugIps, true);
+        }
+
+        return true;
     }
 
     function flute_crash_report(array $payload): void

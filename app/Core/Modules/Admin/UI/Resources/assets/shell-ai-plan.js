@@ -191,8 +191,9 @@
                 if (ok && info.limit && info.renews) {
                     line = T.planResets.replace('{date}', fmtPlanDate(info.renews));
                     if (info.estimate && !info.exhausted) {
-                        line += ' · ' + T.planEstimate.replace('{pages}', String(info.estimate.page_builds))
-                            .replace('{tasks}', String(info.estimate.short_tasks));
+                        var plural = global.FluteAIPrimitives.plural;
+                        line += ' · ' + T.planEstimate.replace('{pages}', plural(Number(info.estimate.page_builds) || 0, T.planPages))
+                            .replace('{tasks}', plural(Number(info.estimate.short_tasks) || 0, T.planTasks));
                     }
                 } else if (ok && info.status === 'canceled' && (info.expires || info.renews)) {
                     line = T.planExpires + ' ' + fmtPlanDate(info.expires || info.renews);

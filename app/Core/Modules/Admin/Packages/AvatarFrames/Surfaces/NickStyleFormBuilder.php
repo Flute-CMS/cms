@@ -73,6 +73,7 @@ final class NickStyleFormBuilder
             ->children([
                 Textarea::make('css', __(self::L . 'css.label'))
                     ->rows(10)
+                    ->ai(false)
                     ->help(__(self::L . 'css.help')),
                 Input::make('slug', __(self::L . 'slug.label'))
                     ->type('text')

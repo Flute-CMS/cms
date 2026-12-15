@@ -51,6 +51,20 @@
             updateUsage: deps.updateUsage,
         });
 
+        var renderRunList = global.FluteAIRunList.create({
+            app: app,
+            T: T,
+            store: store,
+            clear: clear,
+            open: function (/** @type {FluteAIRunInfo} */ r) {
+                if (r.dialog && r.dialog !== store.activeId()) {
+                    selectDialog(r.dialog, function () { attachRun(r.run, r.dialog); });
+                    return;
+                }
+                attachRun(r.run, r.dialog);
+            },
+        });
+
         /** @type {{ finish(discard: boolean): void, stopClock(): void, handle?: { detach?(): void } | null }|null} */
         var run = null;
 
@@ -64,6 +78,12 @@
             var transport = TRANSPORT.get();
             if (!transport) { return; }
             thread.clearErrNotes();
+            var open = store.active();
+            var tail = open && open.msgs.length ? open.msgs[open.msgs.length - 1] : null;
+            if (tail && tail.refused) {
+                delete tail.refused;
+                store.save();
+            }
             setBusy(true);
             thread.stickToEnd();
             thread.hideHero();
@@ -103,8 +123,6 @@
                 view.closeThink(true);
                 aside.clearLive();
                 view.stopClock();
-                // A run that ended without an answer still gets its summary.
-                view.sealWork();
                 st.agentStack.forEach(/** @param {string} id */ function (id) {
                     var sub = st.agents[id];
                     if (!sub) { return; }
@@ -113,11 +131,20 @@
                 });
                 st.agentStack = [];
                 if (st.toolPending) {
-                    st.toolPending.record.status = 'denied';
-                    st.toolPending.record.note = T.toolInterrupted;
-                    view.pushPart(st.toolPending.record, st.toolPending.sub);
+                    var cut = st.toolPending;
+                    var ran = cut.record.status === 'running';
+                    cut.record.status = 'denied';
+                    cut.record.note = T.toolInterrupted;
+                    parts.setToolState(cut.card, 'denied', '', undefined, T.toolInterrupted);
+                    // A card stopped while it asked for approval waits outside the steps; a reload shows it among them.
+                    if (!cut.sub && st.workBody && cut.card.parentNode !== st.workBody) { st.workBody.appendChild(cut.card); }
+                    view.pushPart(cut.record, cut.sub);
                     st.toolPending = null;
+                    // Stopping does not stop a call already running on the server: its result is kept, so Continue does not redo it.
+                    if (halted && !discard && ran && cut.id && st.run) { recoverResult(st.run, cut, 0); }
                 }
+                // After the cut call is recorded: the summary counts recorded steps, as a reload does.
+                view.sealWork();
                 var answered = st.parts.filter(/** @param {FluteAIPart} p */ function (p) { return p.t === 'text' && !p.mid; })
                     .map(/** @param {FluteAIPart} p */ function (p) { return p.text; }).join('\n');
                 if (st.textSR && st.textSR.raw && view.isFiller(st.textSR.raw, answered)) {
@@ -140,6 +167,11 @@
                     failed = false;
                 }
                 var d = store.active();
+                var asked = d && d.msgs.length ? d.msgs[d.msgs.length - 1] : null;
+                if (why === 'elevation' && asked && asked.role === 'user') {
+                    asked.refused = why;
+                    store.save();
+                }
                 if (discard || !st.parts.length) {
                     // A regeneration that produced nothing puts the previous
                     // answer back untouched.
@@ -176,6 +208,8 @@
                     st.parts.push(offer);
                     view.body.appendChild(parts.actionsNode(offer));
                 }
+                // Stopped by hand: the answer says so and offers Continue, like a run cut short by a limit.
+                if (halted && !discard && !st.limit) { st.limit = 'stopped'; }
                 if (st.limit) {
                     var limit = { t: 'limit', kind: st.limit };
                     st.parts.push(limit);
@@ -218,6 +252,34 @@
             st.run = st.handle && st.handle.run;
         }
 
+        /**
+         * The call a stop cut off finishes on the server and lands in the run journal; it replaces the "interrupted" note.
+         * ponytail: polls about 30 s; a slower call stays interrupted until the server journals the end of a cancelled run.
+         * @param {string} runId
+         * @param {{ id: string, record: FluteAIPart, card: Element }} cut
+         * @param {number} tries
+         */
+        function recoverResult(runId, cut, tries) {
+            var transport = TRANSPORT.get();
+            if (!transport || !transport.journal) { return; }
+            transport.journal(runId).then(/** @param {FluteAIJournalEvent[]} events */ function (events) {
+                var hit = events.filter(function (/** @type {FluteAIJournalEvent} */ e) { return e.event === 'tool_result' && String(e.data.id || '') === cut.id; })[0];
+                if (!hit) {
+                    if (tries < 15) { global.setTimeout(function () { recoverResult(runId, cut, tries + 1); }, 2000); }
+                    return;
+                }
+                var data = hit.data;
+                cut.record.status = data.error ? 'error' : 'done';
+                cut.record.result = String(data.result || '');
+                if (typeof data.ms === 'number') { cut.record.ms = data.ms; }
+                if (data.diff) { cut.record.diff = data.diff; }
+                delete cut.record.note;
+                parts.setToolState(cut.card, cut.record.status, cut.record.result, cut.record.diff);
+                parts.setToolTime(cut.card, cut.record.ms);
+                store.save();
+            });
+        }
+
         /** @param {boolean} discard */
         function cancelStream(discard) {
             attention.release();
@@ -257,7 +319,8 @@
                     // on the user's message, so replay the answer in.
                     var d = store.active();
                     var last = d && d.msgs.length ? d.msgs[d.msgs.length - 1] : null;
-                    var missed = last && last.role === 'user' && runs.filter(function (r) {
+                    // A refused message never started a run: an older finished one of this dialog is not its answer.
+                    var missed = last && last.role === 'user' && !last.refused && runs.filter(function (r) {
                         return r.status === 'done' && r.dialog === store.activeId();
                     })[0];
                     if (missed) { startReply('', null, { run: missed.run, seq: 0, dialog: missed.dialog }); }
@@ -272,64 +335,16 @@
             });
         }
 
-        /* A run keeps its slot across refreshes: a new slot would call the shared bot over from where the work is. */
-        /** @type {Map<string, HTMLElement>} */
-        var runMarks = new Map();
-
-        /** @param {FluteAIRunInfo[]} pending */
-        function renderRunList(pending) {
-            const host = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-runs]'));
-            if (!host) { return; }
-            clear(host);
-            runMarks.forEach(function (_, id) {
-                if (!pending.some(function (r) { return r.run === id; })) { runMarks.delete(id); }
-            });
-            host.hidden = !pending.length;
-            if (!pending.length) { return; }
-
-            var head = doc.createElement('div');
-            head.className = 'flute-aip__runs-head';
-            head.textContent = (T.run && T.run.activeTitle) || '';
-            host.appendChild(head);
-
-            pending.forEach(function (r) {
-                var row = doc.createElement('button');
-                row.type = 'button';
-                row.className = 'flute-aip__run';
-                if (global.FluteBotAvatar && global.FluteBotAvatar.spot) {
-                    var mark = runMarks.get(r.run);
-                    if (!mark) {
-                        mark = doc.createElement('span');
-                        mark.className = 'flute-aip__run-bot';
-                        runMarks.set(r.run, mark);
-                        global.FluteBotAvatar.spot(mark, { size: 20 });
-                    }
-                    row.appendChild(mark);
-                } else {
-                    row.insertAdjacentHTML('beforeend', '<i class="flute-ai-spin"></i>');
-                }
-                var label = doc.createElement('span');
-                label.textContent = store.trim40(r.title || ((T.run && T.run.working) || ''));
-                row.appendChild(label);
-                row.addEventListener('click', function () {
-                    if (r.dialog && r.dialog !== store.activeId()) {
-                        selectDialog(r.dialog, function () { attachRun(r.run, r.dialog); });
-                        return;
-                    }
-                    attachRun(r.run, r.dialog);
-                });
-                host.appendChild(row);
-            });
-        }
-
         /* A run that died while nobody watched: offer a server-side retry, which replays the request. */
         /** @param {FluteAIRunInfo} info */
         function showRunFailure(info) {
             thread.errNote(info.error || (T.run && T.run.failed) || '', function () {
                 var transport = TRANSPORT.get();
                 if (!transport || !transport.retry) { return; }
-                transport.retry(info.run).then(/** @param {boolean} ok */ function (ok) {
-                    if (ok) { startReply('', null, { run: info.run, seq: 0, dialog: info.dialog }); }
+                transport.retry(info.run).then(/** @param {{ ok: boolean, error: string }} res */ function (res) {
+                    if (res.ok) { startReply('', null, { run: info.run, seq: 0, dialog: info.dialog }); return; }
+                    // 409: the run already finished; the server says so in the admin's language.
+                    global.FluteAIPrimitives.toast(res.error || T.errNet || '');
                 });
             }, '', info.detail || '');
         }

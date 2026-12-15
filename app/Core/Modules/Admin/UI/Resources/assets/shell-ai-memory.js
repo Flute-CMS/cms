@@ -146,15 +146,14 @@
 
             var body = el('div', 'flute-aip__mem-body');
             body.appendChild(el('p', 'flute-aip__mem-text', row.content));
-            var meta = el('p', 'flute-aip__mem-meta');
-            meta.appendChild(el('span', 'flute-aip__mem-key', row.name));
             var when = ago(row.updated);
             if (when) {
+                var meta = el('p', 'flute-aip__mem-meta');
                 var time = el('time', null, when);
                 time.setAttribute('datetime', row.updated);
                 meta.appendChild(time);
+                body.appendChild(meta);
             }
-            body.appendChild(meta);
             item.appendChild(body);
 
             if (row.canEdit) {

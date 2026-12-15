@@ -223,15 +223,13 @@
             // Non-null past the guard below.
             var d = /** @type {FluteAIDialog} */ (store.byId(id));
             if (!d) { return; }
-            var titleSpan = item.querySelector('[data-ai-dialog-title]');
-            if (!titleSpan || titleSpan.querySelector('input')) { return; }
             var inp = doc.createElement('input');
             inp.type = 'text';
             inp.className = 'flute-aip__rename';
             inp.value = d.name || store.trim40(store.title(d));
             inp.maxLength = 60;
-            clear(titleSpan);
-            titleSpan.appendChild(inp);
+            // The field takes the row's place: inside the row <button>, Space would click it.
+            item.replaceWith(inp);
             inp.focus();
             inp.select();
             var done = false;
@@ -241,7 +239,8 @@
                 var v = inp.value.replace(/\s+/g, ' ').trim();
                 if (v) { d.name = v; } else { delete d.name; }
                 store.save();
-                renderChrome();
+                // Deferred: a blur fired by another redraw removing the field must not redraw inside it.
+                queueMicrotask(renderChrome);
             }
             inp.addEventListener('keydown', function (e) {
                 e.stopPropagation();
@@ -249,13 +248,11 @@
                 if (e.key === 'Escape') { done = true; renderList(); }
             });
             inp.addEventListener('blur', commit);
-            inp.addEventListener('click', function (e) { e.stopPropagation(); });
         }
 
         if (dialogList) {
             on(dialogList, 'click', function (e) {
                 var hit = /** @type {Element} */ (e.target);
-                if (hit.closest('input')) { return; }
                 var item = /** @type {HTMLElement|null} */ (hit.closest('.flute-aip__item'));
                 if (!item) { return; }
                 // Every rail row carries its dialog id.

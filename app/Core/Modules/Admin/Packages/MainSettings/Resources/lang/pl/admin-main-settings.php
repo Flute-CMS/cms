@@ -235,7 +235,9 @@ return [
         'ai_title' => 'AI w tym miesiącu',
         'ai_used' => 'wykorzystano :pct%',
         'ai_resets' => 'reset :date',
-        'ai_estimate' => 'około :pages budów stron lub :tasks krótkich zadań',
+        'ai_estimate' => 'wystarczy na około :pages lub :tasks',
+        'ai_pages' => ':count stronę|:count strony|:count stron',
+        'ai_tasks' => ':count krótkie zadanie|:count krótkie zadania|:count krótkich zadań',
         'ai_warn' => 'Limit AI na ten miesiąc jest prawie wykorzystany.',
     ],
     'module' => [

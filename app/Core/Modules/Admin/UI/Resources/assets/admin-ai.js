@@ -380,11 +380,12 @@
             if (!app.classList.contains('is-chatting')) { thread.renderIdeas(); }
         });
 
-        /* Esc stops a stream (⌘J is shell-wide, bound in shell-ai-dock.js). */
+        /* Esc stops a stream (⌘J is shell-wide, bound in shell-ai-dock.js); inside a dialog (the password prompt) it only closes that. */
         on(global, 'keydown', /** @param {KeyboardEvent} e */ function (e) {
             if (e.key === 'Escape'
                 && app.classList.contains('is-busy')
-                && !app.querySelector('[data-ai-menu]:not([hidden])')) {
+                && !app.querySelector('[data-ai-menu]:not([hidden])')
+                && !(e.target instanceof Element && e.target.closest('dialog[open]'))) {
                 runner.cancel(false);
             }
         }, true);

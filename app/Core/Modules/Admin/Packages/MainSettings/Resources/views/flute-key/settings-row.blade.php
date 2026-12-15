@@ -129,7 +129,7 @@
                 </div>
             @endunless
             @if($ai->estimate && !$ai->state->blocks())
-                <small class="flute-keyrow__ai-hint">{{ $t('ai_estimate', ['pages' => $ai->estimate['page_builds'], 'tasks' => $ai->estimate['short_tasks']]) }}</small>
+                <small class="flute-keyrow__ai-hint">{{ $t('ai_estimate', ['pages' => trans_choice('admin-main-settings.platform.ai_pages', (int) $ai->estimate['page_builds']), 'tasks' => trans_choice('admin-main-settings.platform.ai_tasks', (int) $ai->estimate['short_tasks'])]) }}</small>
             @endif
             @if($aiNote)
                 <p class="flute-keyrow__note {{ $aiTone }}" role="status">{{ $aiNote }}</p>

@@ -47,7 +47,9 @@ declare global {
   /** A run the browser remembers so a reload can reattach (shell-ai-session.js, localStorage). */
   interface FluteAILiveRun { run: string; dialog: string | null; seq: number; ts: number }
   /** A tool call as the run stream announces it; `auto` is the server's own verdict. */
-  interface FluteAIToolCall { title?: string; call?: string; /** The tool's own name; a follow-up message starts with it loaded. */ tool?: string; kind?: string; confirm: boolean; diff: unknown; ui: boolean; auto?: boolean }
+  interface FluteAIToolCall { /** The server's call id: matches its tool_result in the run journal. */ id?: string; title?: string; call?: string; /** The tool's own name; a follow-up message starts with it loaded. */ tool?: string; kind?: string; confirm: boolean; diff: unknown; ui: boolean; auto?: boolean }
+  /** One frame of a run's journal (GET /runs/{run}/events). */
+  interface FluteAIJournalEvent { event: string; id: number; data: Record<string, any> }
   /** What a RunSession calls back; other events go through `emit` to an optional handler of the same name. */
   interface FluteAIRunCallbacks {
     error(message: string, why: string, detail: string): void;
@@ -86,6 +88,7 @@ declare global {
   interface FluteAIMarkdownKit {
     esc(text: string): string;
     render(src: unknown): string;
+    inline(src: unknown): string;
     blocks(src: string): string[];
     repair(block: string): string;
     Stream: new (container: HTMLElement, opts?: { plain?: boolean }) => FluteAIStream;

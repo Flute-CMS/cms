@@ -23,14 +23,15 @@ final class ConfigCompiler
         $overlayPath = $this->basePath . 'config-dev';
 
         $merged = $this->scanConfigDirectory($baseConfigPath);
+        $baseDebug = filter_var($merged['app']['debug'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if (is_dir($overlayPath)) {
             $merged = self::deepMerge($merged, $this->scanConfigDirectory($overlayPath));
         }
 
         // The compiled file serves only non-dev environments (shouldUseCompiledConfig), so a leftover
-        // dev overlay must not switch them on there; per-IP debugging via app.debug_ips keeps working.
-        $merged['app'] = [...( $merged['app'] ?? [] ), 'debug' => false, 'development_mode' => false];
+        // dev overlay must not switch them on there: debug follows config/app.php, where the admin saves it.
+        $merged['app'] = [...( $merged['app'] ?? [] ), 'debug' => $baseDebug, 'development_mode' => false];
 
         $export = var_export(array_diff_key($merged, array_flip(self::INFRASTRUCTURE)), true);
         $output =

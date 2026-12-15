@@ -235,7 +235,9 @@ return [
         'ai_title' => '今月のAI',
         'ai_used' => ':pct%使用済み',
         'ai_resets' => ':dateにリセット',
-        'ai_estimate' => '残り約:pagesページ分のビルドまたは:tasks個の短いタスク',
+        'ai_estimate' => '残り約:pages、または:tasks',
+        'ai_pages' => ':count 件のページビルド',
+        'ai_tasks' => ':count 件の短いタスク',
         'ai_warn' => '今月のAI上限がほぼ使い切られています。',
     ],
     'module' => [

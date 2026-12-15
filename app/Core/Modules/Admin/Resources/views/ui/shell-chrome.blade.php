@@ -291,6 +291,7 @@
         'Core/Modules/Admin/UI/Resources/assets/shell-ai-wait.js',
         'Core/Modules/Admin/UI/Resources/assets/shell-ai-runview.js',
         'Core/Modules/Admin/UI/Resources/assets/shell-ai-runevents.js',
+        'Core/Modules/Admin/UI/Resources/assets/shell-ai-runlist.js',
         'Core/Modules/Admin/UI/Resources/assets/shell-ai-run.js',
         'Core/Modules/Admin/UI/Resources/assets/shell-ai-modes.js',
         'Core/Modules/Admin/UI/Resources/assets/shell-ai-files.js',

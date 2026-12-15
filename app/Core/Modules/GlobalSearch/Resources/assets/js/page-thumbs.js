@@ -180,6 +180,8 @@
             const r = node.getBoundingClientRect();
             if (r.top >= box.bottom || r.left >= box.right || xmlUnsafe(node)) return false;
             if (foreignImage(node)) return false;
+            // An <img> with no source draws nothing, and the library would read its empty address: the whole page again.
+            if (node instanceof HTMLImageElement && !node.currentSrc) return false;
             return budget-- > 0;
         };
     }

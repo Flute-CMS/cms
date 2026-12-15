@@ -235,7 +235,9 @@ return [
         'ai_title' => 'AI tento měsíc',
         'ai_used' => 'Využito :pct %',
         'ai_resets' => 'obnoví se :date',
-        'ai_estimate' => 'přibližně :pages sestavení stránek nebo :tasks krátkých úloh zbývá',
+        'ai_estimate' => 'vystačí přibližně na :pages nebo :tasks',
+        'ai_pages' => ':count stránku|:count stránky|:count stránek',
+        'ai_tasks' => ':count krátkou úlohu|:count krátké úlohy|:count krátkých úloh',
         'ai_warn' => 'Měsíční limit AI je téměř vyčerpán.',
     ],
     'module' => [

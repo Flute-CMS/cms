@@ -66,7 +66,10 @@ trait AssetResolution
         $expression = str_replace(['/', '\\'], '/', $expression);
         $normalizeBasePath = str_replace(['/', '\\'], '/', \BASE_PATH);
 
-        $expression = str_replace($normalizeBasePath, '', $expression);
+        // A prefix only: a site installed at /app/ must not lose an inner "/app/" of the asset path.
+        if ($normalizeBasePath !== '' && str_starts_with($expression, $normalizeBasePath)) {
+            $expression = substr($expression, strlen($normalizeBasePath));
+        }
         // Only the LEADING app/ is the PSR-4 root: asset paths may carry an inner one (assets/scripts/app/*.js).
         $expression = preg_replace('#^/?app/#', '', $expression, 1) ?? $expression;
 

@@ -47,6 +47,28 @@
         } catch (e) {}
     }
 
+    /** One SSE frame of the run journal. @param {string} frame @returns {FluteAIJournalEvent} */
+    function parseFrame(frame) {
+        var event = '';
+        var id = 0;
+        /** @type {string[]} */
+        var dataLines = [];
+        frame.split('\n').forEach(function (line) {
+            if (line.indexOf('event:') === 0) { event = line.slice(6).trim(); }
+            else if (line.indexOf('id:') === 0) { id = parseInt(line.slice(3).trim(), 10) || 0; }
+            else if (line.indexOf('data:') === 0) { dataLines.push(line.slice(5).trim()); }
+        });
+        /** @type {Record<string, any>} */
+        var data = {};
+        try { data = JSON.parse(dataLines.join('') || '{}'); } catch (e) { data = {}; }
+        return { event: event, id: id, data: data };
+    }
+
+    /** A whole journal read in one response, e.g. of a run that has ended. @param {string} text @returns {FluteAIJournalEvent[]} */
+    function frames(text) {
+        return text.split('\n\n').map(parseFrame).filter(function (f) { return f.event !== ''; });
+    }
+
     /**
      * One agent run, seen from the browser.
      *
@@ -119,11 +141,14 @@
                e.g. "full" without sudo). Dropping it made the card say
                "running" while the server sat waiting for a decision. */
             /** @type {FluteAIToolCall} */
-            var call = { title: data.title, call: data.call, tool: data.tool, kind: data.kind, confirm: !!data.confirm, diff: data.diff || null, ui: !!data.ui };
+            var call = { id: String(data.id || ''), title: data.title, call: data.call, tool: data.tool, kind: data.kind, confirm: !!data.confirm, diff: data.diff || null, ui: !!data.ui };
             if (typeof data.auto === 'boolean') { call.auto = data.auto; }
             this.events.toolCall(call).then(function (/** @type {boolean} */ approved) {
                 if (data.auto === true) { return; }
-                self.post('/runs/' + self.runId + '/decision', { call: data.id, approved: !!approved }).catch(function () {});
+                var refuse = function () { return self.post('/runs/' + self.runId + '/decision', { call: data.id, approved: false }).catch(function () {}); };
+                // A yes the server refused (password not confirmed) must still end the wait, or the run sits for minutes.
+                self.post('/runs/' + self.runId + '/decision', { call: data.id, approved: !!approved })
+                    .then(function (/** @type {Response} */ r) { if (!r.ok && approved) { refuse(); } }, function () { if (approved) { refuse(); } });
             });
             return;
         }
@@ -230,25 +255,14 @@
                 buffer += decoder.decode(chunk.value, { stream: true });
                 var split;
                 while ((split = buffer.indexOf('\n\n')) >= 0) {
-                    var frame = buffer.slice(0, split);
+                    var frame = parseFrame(buffer.slice(0, split));
                     buffer = buffer.slice(split + 2);
-                    var event = '';
-                    var id = 0;
-                    /** @type {string[]} */
-                    var dataLines = [];
-                    frame.split('\n').forEach(function (line) {
-                        if (line.indexOf('event:') === 0) { event = line.slice(6).trim(); }
-                        else if (line.indexOf('id:') === 0) { id = parseInt(line.slice(3).trim(), 10) || 0; }
-                        else if (line.indexOf('data:') === 0) { dataLines.push(line.slice(5).trim()); }
-                    });
-                    if (event === '') { continue; }
-                    if (id > self.seq) {
-                        self.seq = id;
-                        rememberRun({ run: self.runId, dialog: self.dialogId, seq: id, ts: Date.now() });
+                    if (frame.event === '') { continue; }
+                    if (frame.id > self.seq) {
+                        self.seq = frame.id;
+                        rememberRun({ run: self.runId, dialog: self.dialogId, seq: frame.id, ts: Date.now() });
                     }
-                    var data = {};
-                    try { data = JSON.parse(dataLines.join('') || '{}'); } catch (e) { data = {}; }
-                    self.handle(event, data);
+                    self.handle(frame.event, frame.data);
                 }
                 return pump();
             });
@@ -294,7 +308,7 @@
             // Refused before the run was registered (the owner closed the confirmation): nothing to follow.
             if (response.status === 403) {
                 return response.json().catch(function () { return {}; }).then(function (/** @type {any} */ data) {
-                    self.settle('error', (data && typeof data.error === 'string' && data.error) || '');
+                    self.settle('error', (data && typeof data.error === 'string' && data.error) || '', data && data.key === 'elevation_required' ? 'elevation' : '');
                 });
             }
             return self.consume(response);
@@ -352,5 +366,5 @@
         this.post('/runs/' + this.runId + '/cancel', {}).catch(function () {});
     };
 
-    global.FluteAIRunSession = { RunSession: RunSession, liveRuns: liveRuns, forgetRun: forgetRun };
+    global.FluteAIRunSession = { RunSession: RunSession, liveRuns: liveRuns, forgetRun: forgetRun, frames: frames };
 })(window);

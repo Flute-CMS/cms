@@ -79,16 +79,21 @@ if ($dirArg === null) {
  */
 function git(string $dir, array $args, ?string $input = null): array
 {
+    // Input goes through a file: written into a pipe, a long path list blocks once git fills its own output pipe.
+    $stdin = tmpfile();
+    if ($stdin === false) {
+        throw new RuntimeException('cannot make a temporary file');
+    }
+    fwrite($stdin, (string) $input);
+    rewind($stdin);
     $process = proc_open(
         ['git', '--no-optional-locks', '-C', $dir, ...$args],
-        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        [0 => $stdin, 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
         $pipes,
     );
     if (!is_resource($process)) {
         throw new RuntimeException('cannot run git');
     }
-    fwrite($pipes[0], (string) $input);
-    fclose($pipes[0]);
     $output = (string) stream_get_contents($pipes[1]);
     $error = (string) stream_get_contents($pipes[2]);
     if (proc_close($process) !== 0) {

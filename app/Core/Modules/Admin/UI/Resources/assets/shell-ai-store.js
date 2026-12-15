@@ -304,13 +304,14 @@
                 var waiting = d.waiting || [];
                 delete d.waiting;
                 if (full && Array.isArray(full.msgs)) {
-                    var typed = d.msgs.length;
+                    // A rename or pin made before the history landed is not on the server yet.
+                    var unsent = d.msgs.length > 0 || sent[d.id] !== JSON.stringify(payloadOf(d));
                     // Anything typed while it loaded goes after the history.
                     d.msgs = full.msgs.concat(d.msgs);
                     delete d.lazy;
                     delete d.n;
                     delete d.title;
-                    if (typed) { delete sent[d.id]; save(); }
+                    if (unsent) { delete sent[d.id]; save(); }
                     else { sent[d.id] = JSON.stringify(payloadOf(d)); }
                 }
                 waiting.forEach(function (fn) { fn(); });

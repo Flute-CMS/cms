@@ -704,6 +704,8 @@
 
 .flute-ai-tool.is-await .flute-ai-tool__icon,
 .flute-ai-tool.is-await .flute-ai-tool__state { color: var(--ui-color-caution); }
+// A short "waiting" word is the point of the card: the title gives way, not it.
+.flute-ai-tool.is-await .flute-ai-tool__state { flex-shrink: 0; }
 .flute-ai-tool.is-error .flute-ai-tool__icon { color: var(--ui-color-negative); }
 .flute-ai-tool.is-error .flute-ai-tool__state { color: color-mix(in srgb, var(--ui-color-negative) 80%, var(--ui-color-text-muted)); }
 .flute-ai-tool.is-denied .flute-ai-tool__title { text-decoration: line-through; }
@@ -713,6 +715,15 @@
     font-size: var(--ai-fs-xs);
     font-weight: 500;
     color: var(--ui-color-text-muted);
+}
+
+.flute-ai-tool__call {
+    > summary {
+        min-height: 22px;
+        font-size: var(--ai-fs-sm);
+    }
+
+    > .flute-ai-fold__body { padding-top: 4px; }
 }
 
 .flute-ai-tool__out {

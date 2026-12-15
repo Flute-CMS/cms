@@ -39,8 +39,10 @@
     function run(editor, wrapper, format, cmd, range) {
         var pm = editor.state.doc;
         var empty = pm.textContent.trim() === '';
+        // Every action names the language, or "fix mistakes" may answer in a neighbouring one.
+        var lang = cmd.lang || AI.langLabel(AI.localeOf(wrapper));
         /** @type {FluteRtAiPayload} */
-        var payload = { action: cmd.action, lang: cmd.lang || '', instruction: cmd.instruction || '', humanize: false };
+        var payload = { action: cmd.action, lang: lang, instruction: cmd.instruction || '', humanize: false };
         /** @type {FluteRtAiTarget} */
         var target;
         var fmt = 'text';
@@ -79,6 +81,7 @@
         AI.palette.open({
             anchor: function () { return anchorOf(editor); },
             hasText: !empty,
+            targets: AI.translateTargets(wrapper),
             scope: empty ? '' : picked ? AI.t('ai_selection', 'Selection') : AI.t('ai_whole', 'Whole text'),
             keyboard: keyboard,
             onRun: function (cmd) { AI.unmark('rt-ai-sel'); run(editor, wrapper, format, cmd, range); },

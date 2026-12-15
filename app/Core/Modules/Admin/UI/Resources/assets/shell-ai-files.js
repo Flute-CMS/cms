@@ -65,7 +65,11 @@
         }
 
         function add(/** @type {File|null} */ file) {
-            if (!file || file.type.indexOf('image/') !== 0) { return; }
+            if (!file) { return; }
+            if (file.type.indexOf('image/') !== 0) {
+                note(T.attachOnlyImages || '');
+                return;
+            }
             if (file.size > MAX_IMAGE) {
                 note(T.attachTooBig || '');
                 return;

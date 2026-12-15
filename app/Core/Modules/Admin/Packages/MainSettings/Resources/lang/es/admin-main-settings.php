@@ -235,7 +235,9 @@ return [
         'ai_title' => 'IA este mes',
         'ai_used' => ':pct% usado',
         'ai_resets' => 'se reinicia :date',
-        'ai_estimate' => 'aproximadamente :pages compilaciones de páginas o :tasks tareas cortas restantes',
+        'ai_estimate' => 'alcanza para aproximadamente :pages o :tasks',
+        'ai_pages' => ':count compilación de página|:count compilaciones de páginas',
+        'ai_tasks' => ':count tarea corta|:count tareas cortas',
         'ai_warn' => 'El límite de IA de este mes está casi agotado.',
     ],
     'module' => [

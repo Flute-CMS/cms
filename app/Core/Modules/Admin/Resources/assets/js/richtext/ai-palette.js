@@ -289,8 +289,8 @@
 
     AI.palette = {
         /**
-         * @param {{anchor: () => any, hasText: boolean, scope: string, keyboard?: boolean,
-         *   onRun: (cmd: any) => void, onClose?: () => void}} o
+         * @param {{anchor: () => any, hasText: boolean, targets: {code: string, name: string}[], scope: string,
+         *   keyboard?: boolean, onRun: (cmd: any) => void, onClose?: () => void}} o
          */
         open: function (o) {
             if (!panel) build();
@@ -298,7 +298,7 @@
             if (opts) close(false);
             opts = o;
             uid++;
-            actions = AI.actions(o.hasText);
+            actions = AI.actions(o.hasText, o.targets);
             langsOpen = false;
             active = 0;
             input.value = '';

@@ -114,6 +114,9 @@
                                 <x-icon path="sl.linear.check-circle" />
                                 <span class="flute-ui-button__label">{{ __('admin.shell.ai.sched.save') }}</span>
                             </button>
+                            <button type="button" class="flute-ui-button flute-ui-button--ghost" data-ai-sched-cancel hidden>
+                                <span class="flute-ui-button__label">{{ __('admin.shell.ai.sched.cancel') }}</span>
+                            </button>
                             <span class="flute-aip__sched-error" data-ai-sched-error hidden></span>
                         </div>
                     </form>

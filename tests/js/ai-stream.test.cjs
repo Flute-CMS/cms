@@ -34,6 +34,15 @@ const src = '# Title\n\nPara with **bold**.\n\n- one\n- two\n\n```php\necho 1;\n
 assert.strictEqual(MD.blocks(src).join(''), src);
 assert.strictEqual(MD.blocks(src).length, 5);
 
+// A lone "50." is a number ending the answer, not an empty list item starting at 50; real lists stay lists.
+assert.strictEqual(MD.render('50.').trim(), '<p>50.</p>');
+assert.strictEqual(MD.render('Ответ:\n\n50.').replace(/\n/g, ''), '<p>Ответ:</p><p>50.</p>');
+assert.ok(/<ol>/.test(MD.render('1. a\n2. b')));
+assert.ok(/<code>50\.\s*<\/code>/.test(MD.render('```\n50.\n```')));
+
+// Table cells: an inline markdown link becomes the record chip span, plain text stays text.
+assert.strictEqual(MD.inline('[Public #1](flute://server/1)'), '<span data-ref="server/1">Public #1</span>');
+
 // Repair runs on the tail block only: an open fence after an open `**` must
 // not get `**` injected into the code (the whole-message remend bug).
 const open = 'Para **bold\n\n```php\necho 1;';

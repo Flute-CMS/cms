@@ -82,6 +82,18 @@
             return sec;
         }
 
+        /** The raw call is for whoever wants it: a quiet fold under the result, never the card's body. @param {string} call */
+        function callDetails(call) {
+            var f = base.fold('flute-ai-tool__call', false);
+            f.trigger.textContent = SECTION_T.details || '';
+            f.trigger.insertAdjacentHTML('beforeend', '<span class="flute-ai-chev">' + base.icon('chev') + '</span>');
+            var pre = doc.createElement('pre');
+            pre.className = 'flute-ai-tool__out';
+            pre.textContent = call;
+            f.body.appendChild(pre);
+            return f.el;
+        }
+
         /** @param {unknown} diff */
         function diffNode(diff) {
             var pre = doc.createElement('pre');
@@ -150,8 +162,6 @@
 
             var confirm = body.querySelector('.flute-ai-confirm');
             clear(body);
-            var call = el.getAttribute('data-call');
-            if (call) { body.appendChild(textSection(SECTION_T.code, call, 'code')); }
             if (result) {
                 body.appendChild(textSection(
                     status === 'error' ? SECTION_T.error : SECTION_T.output,
@@ -167,6 +177,8 @@
             if (status === 'denied') {
                 body.appendChild(textSection('', note || T.denied || '', 'denied'));
             }
+            var call = el.getAttribute('data-call');
+            if (call) { body.appendChild(callDetails(call)); }
             if (confirm && status === 'await') { body.appendChild(confirm); }
             el.classList.toggle('is-empty', !body.childElementCount);
             // Closed by default (Claude.ai / Codex). A pending approval opens

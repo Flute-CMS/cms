@@ -235,7 +235,9 @@ return [
         'ai_title' => 'Bu oygi AI',
         'ai_used' => ':pct% ishlatilgan',
         'ai_resets' => ':date da yangilanadi',
-        'ai_estimate' => 'taxminan :pages sahifa yig\'ish yoki :tasks qisqa vazifa qoldi',
+        'ai_estimate' => 'taxminan :pages yoki :tasks qoldi',
+        'ai_pages' => ':count ta sahifa yig‘ish',
+        'ai_tasks' => ':count ta qisqa vazifa',
         'ai_warn' => 'Bu oygi AI limiti deyarli tugadi.',
     ],
     'module' => [

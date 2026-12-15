@@ -235,7 +235,9 @@ return [
         'ai_title' => 'AI denna månad',
         'ai_used' => ':pct % använt',
         'ai_resets' => 'återställs :date',
-        'ai_estimate' => 'ungefär :pages sidbyggen eller :tasks korta uppgifter kvar',
+        'ai_estimate' => 'räcker till ungefär :pages eller :tasks',
+        'ai_pages' => ':count sidbygge|:count sidbyggen',
+        'ai_tasks' => ':count kort uppgift|:count korta uppgifter',
         'ai_warn' => 'Månadens AI-gräns är nästan slut.',
     ],
     'module' => [
