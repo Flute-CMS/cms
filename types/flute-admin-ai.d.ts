@@ -57,7 +57,7 @@ declare global {
     thinkingDelta(text: string): void;
     thinkingDone(): void;
     textDelta(text: string): void;
-    toolCall(call: FluteAIToolCall): Promise<boolean>;
+    toolCall(call: FluteAIToolCall): Promise<boolean | string>;
     toolResult(result: string | { text: string; diff?: unknown; widget?: unknown; error: boolean; ms?: number }): void;
   }
   /** One agent run seen from the browser (shell-ai-session.js `new RunSession(...)`). */
@@ -133,7 +133,7 @@ declare global {
     toolNode(p: FluteAIToolPart): HTMLDetailsElement;
     setToolState(el: Element, status: string, result?: unknown, diff?: unknown, note?: string): void;
     setToolTime(el: Element, ms?: unknown): void;
-    approvalButtons(el: Element, okLabel: string, noLabel: string, decide: (ok: boolean, rest: boolean) => void, alwaysLabel?: string): void;
+    approvalButtons(el: Element, okLabel: string, noLabel: string, decide: (ok: boolean, rest: boolean, note: string) => void, alwaysLabel?: string, askWhy?: boolean): void;
     workNode(label: string): HTMLDetailsElement;
     setWorkLabel(el: Element, label: string, live?: boolean): void;
     workSummary(steps: number, ms?: number): string;
@@ -172,6 +172,8 @@ declare global {
     assistant(msg: FluteAIMsg): HTMLDivElement;
     live(): { el: HTMLDivElement; body: HTMLDivElement };
     actions(el: Element, msg: FluteAIMsg): void;
+    undoable(msg: FluteAIMsg): FluteAIStoredPart | null;
+    undoRun(part: FluteAIStoredPart): Promise<void>;
   }
   /** @see app/Core/Modules/Admin/UI/Resources/assets/shell-ai-thread.js */
   interface FluteAIThreadDeps {

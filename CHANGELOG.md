@@ -3,6 +3,16 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.1-beta.1]
+
+Early build of 2.1.1.
+
+### Changed
+
+- When you turn down an AI step, you can say what to do instead. The assistant gets your note and tries another way.
+- If you edit an earlier message in the AI panel after the assistant has already changed the site, the panel asks whether to undo those changes or keep them.
+- The unused context meter is gone from the AI panel.
+
 ## [2.1.0]
 
 The stable release of 2.1.0. It includes everything from 2.1.0-beta.1 to 2.1.0-beta.6 listed below. Modules and themes made for 2.0 work with it as they are.

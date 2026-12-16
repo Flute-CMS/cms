@@ -143,11 +143,14 @@
             /** @type {FluteAIToolCall} */
             var call = { id: String(data.id || ''), title: data.title, call: data.call, tool: data.tool, kind: data.kind, confirm: !!data.confirm, diff: data.diff || null, ui: !!data.ui };
             if (typeof data.auto === 'boolean') { call.auto = data.auto; }
-            this.events.toolCall(call).then(function (/** @type {boolean} */ approved) {
+            this.events.toolCall(call).then(function (/** @type {boolean | string} */ answer) {
                 if (data.auto === true) { return; }
+                // A string is a no with the owner's words on what to do instead.
+                var approved = answer === true;
+                var note = typeof answer === 'string' ? answer : '';
                 var refuse = function () { return self.post('/runs/' + self.runId + '/decision', { call: data.id, approved: false }).catch(function () {}); };
                 // A yes the server refused (password not confirmed) must still end the wait, or the run sits for minutes.
-                self.post('/runs/' + self.runId + '/decision', { call: data.id, approved: !!approved })
+                self.post('/runs/' + self.runId + '/decision', { call: data.id, approved: approved, note: note })
                     .then(function (/** @type {Response} */ r) { if (!r.ok && approved) { refuse(); } }, function () { if (approved) { refuse(); } });
             });
             return;

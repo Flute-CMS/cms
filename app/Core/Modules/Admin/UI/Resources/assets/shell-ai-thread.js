@@ -230,12 +230,63 @@
             input.dispatchEvent(new Event('input', { bubbles: true }));
             rewriting = { d: d, msg: msg };
             for (var el = bubbles.get(msg) || null; el; el = el.nextElementSibling) { el.classList.add('is-rewriting'); }
+            offerUndo(d.msgs.slice(idx + 1));
             input.focus();
+        }
+
+        /* Rewriting an earlier message drops the answers after it, not what they changed on the site: the owner picks. */
+        /** @param {FluteAIMsg[]} later */
+        function offerUndo(later) {
+            var changed = later.filter(function (m) { return m.role !== 'user' && MSG.undoable(m); });
+            if (!changed.length) { return; }
+            var back = doc.createElement('button');
+            back.type = 'button';
+            back.className = 'flute-ai-note__action';
+            back.textContent = T.rewriteUndo || '';
+            var keep = doc.createElement('button');
+            keep.type = 'button';
+            keep.className = 'flute-ai-note__action';
+            keep.textContent = T.rewriteKeep || '';
+            var row = doc.createElement('div');
+            row.className = 'flute-ai-note__links';
+            row.appendChild(back);
+            row.appendChild(keep);
+            var bar = note('is-rewrite-undo', T.rewriteAsk || '', row);
+            log.appendChild(bar);
+            follow(true);
+            keep.addEventListener('click', function () { bar.remove(); });
+            back.addEventListener('click', function () {
+                back.disabled = keep.disabled = true;
+                // Newest first: a later run may have built on what an earlier one changed.
+                changed.slice().reverse().reduce(function (chain, m) {
+                    return chain.then(function () {
+                        var found = MSG.undoable(m);
+                        if (!found) { return; }
+                        var part = found;
+                        return MSG.undoRun(part).then(function () {
+                            var el = bubbles.get(m);
+                            var line = el && el.querySelector('.flute-ai-changes');
+                            if (line) { parts.paintChanges(line, part); }
+                            if (el) { MSG.actions(el, m); }
+                        });
+                    });
+                }, Promise.resolve()).then(function () {
+                    store.save();
+                    bar.remove();
+                }, function (/** @type {Error} */ e) {
+                    store.save();
+                    var span = bar.querySelector('span');
+                    if (span) { span.textContent = (e && e.message) || (T.changes && T.changes.failed) || ''; }
+                    bar.classList.add('is-error');
+                    back.disabled = keep.disabled = false;
+                });
+            });
         }
 
         function dropRewrite() {
             rewriting = null;
             log.querySelectorAll('.is-rewriting').forEach(function (el) { el.classList.remove('is-rewriting'); });
+            log.querySelectorAll('.is-rewrite-undo').forEach(function (el) { el.remove(); });
         }
 
         /* Called as the rewritten text is sent: only now the old tail goes. */

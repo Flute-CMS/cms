@@ -305,29 +305,6 @@
 .flute-shell button.flute-shell__ai-send svg { transition: scale var(--ui-motion-duration-fast) var(--ui-motion-ease-standard); }
 .flute-shell button.flute-shell__ai-send:hover svg { scale: 1.1; }
 
-.flute-shell button.flute-shell__ai-ring {
-    width: var(--ai-h-sm); height: var(--ai-h-sm); border-radius: var(--ai-r);
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer;
-    transition: background var(--ui-motion-duration-fast) var(--ui-motion-ease-standard);
-}
-.flute-shell button.flute-shell__ai-ring:hover { background: var(--ui-color-fill); }
-.flute-shell button.flute-shell__ai-ring[hidden] { display: none; }
-.flute-shell__ai-ring svg { width: 17px; height: 17px; transform: rotate(-90deg); }
-.flute-shell__ai-ring-track {
-    fill: none;
-    stroke: var(--ui-color-border);
-    stroke-width: 2.5;
-}
-.flute-shell__ai-ring-fill {
-    fill: none;
-    stroke: var(--ui-color-text-muted);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 0.5s var(--ui-motion-ease-standard), stroke var(--dur-4) var(--ease-std);
-}
-.flute-shell__ai-ring-fill.is-warm { stroke: var(--ui-color-accent); }
-.flute-shell__ai-ring-fill.is-hot { stroke: var(--ai-c-danger); }
 
 .flute-shell__pop.flute-shell__ai-usage-pop {
     top: auto; bottom: calc(100% + 8px);
@@ -349,14 +326,6 @@
     font-size: 10.5px; font-weight: 650;
 }
 .flute-shell__ai-plan-badge svg { width: var(--ai-ic-sm); height: var(--ai-ic-sm); }
-.flute-shell__ai-usage-ctx {
-    display: flex; align-items: center; gap: 10px;
-    padding: 4px 0 12px;
-}
-.flute-shell__ai-ring-big { width: 44px; height: 44px; flex: 0 0 44px; transform: rotate(-90deg); }
-.flute-shell__ai-usage-ctx-meta { display: flex; flex-direction: column; gap: 1px; }
-.flute-shell__ai-usage-ctx-meta b { font-size: 15px; font-weight: 650; }
-.flute-shell__ai-usage-ctx-meta small { font-size: 11px; color: var(--ui-color-text-muted); }
 .flute-shell__ai-usage-row {
     display: flex; align-items: baseline; justify-content: space-between;
     font-size: 11.5px;
@@ -380,19 +349,6 @@
     // Cut to its share (--fill, shell-ai-plan.js) by clip-path: no layout, the rounded end stays.
     clip-path: inset(0 calc(100% - var(--fill, 0%)) 0 0 round var(--fui-radius-pill));
     transition: clip-path var(--dur-5) var(--ease-pop);
-}
-.flute-shell__ai-usage-note {
-    display: block;
-    margin-top: 10px;
-    font-size: 10.5px;
-    color: var(--ui-color-text-muted);
-}
-.flute-shell__ai-ctx-note {
-    display: block;
-    margin: -4px 0 8px;
-    font-size: 10.5px;
-    line-height: 1.45;
-    color: var(--ui-color-text-muted);
 }
 
 .flute-shell__ai-limitbar {

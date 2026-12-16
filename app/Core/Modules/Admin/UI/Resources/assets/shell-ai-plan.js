@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * Flute AI — plan, quota and context usage: /usage sync, paywall, limit bar.
+ * Flute AI — plan and quota: /usage sync, paywall, limit bar.
  *
  * window.FluteAIPlan.create({ app, input, T, store, on }) -> api with:
- *   fetch(fresh) / usage() / limitOver()
+ *   fetch(fresh) / limitOver()
  */
 (function (global) {
     'use strict';
@@ -24,65 +24,6 @@
         var T = deps.T;
         var store = deps.store;
         var on = deps.on;
-
-        function updateUsage() {
-            var d = store.active();
-            var sumBase = d && d.sum ? Math.min(d.sum.upto || 0, d.msgs.length) : 0;
-            var chars = d && d.sum && d.sum.text ? d.sum.text.length : 0;
-            var mine = 0;
-            (d ? d.msgs : []).forEach(function (m, i) {
-                if (i >= sumBase) {
-                    chars += (m.parts ? store.msgText(m) : (m.text || '')).length + 40;
-                }
-                mine++;
-            });
-            var all = 0;
-            store.all().forEach(function (x) { all += x.msgs.length || x.n || 0; });
-            var ctxPct = Math.min(98, Math.round(chars / 14000 * 100));
-            var sessionPct = Math.min(96, mine * 4);
-            var weekPct = Math.min(96, Math.round(all * 1.5));
-            /**
-             * @param {string} sel
-             * @param {number} r
-             * @param {number} pct
-             */
-            function ring(sel, r, pct) {
-                var c = /** @type {SVGElement|null} */ (app.querySelector(sel));
-                if (!c) { return; }
-                var len = 2 * Math.PI * r;
-                c.style.strokeDasharray = len.toFixed(1);
-                c.style.strokeDashoffset = (len * (1 - pct / 100)).toFixed(1);
-                c.classList.toggle('is-warm', pct >= 60 && pct < 85);
-                c.classList.toggle('is-hot', pct >= 85);
-            }
-            ring('[data-ai-ring]', 7.5, ctxPct);
-            ring('[data-ai-ring-big]', 18, ctxPct);
-            /** @type {HTMLElement|null} */
-            var el;
-            if ((el = app.querySelector('[data-ai-ctx-pct]'))) { el.textContent = ctxPct + '%'; }
-            if ((el = app.querySelector('[data-ai-session-pct]'))) { el.textContent = sessionPct + '%'; }
-            if ((el = app.querySelector('[data-ai-week-pct]'))) { el.textContent = weekPct + '%'; }
-            if ((el = app.querySelector('[data-ai-bar-session]'))) { el.style.width = sessionPct + '%'; }
-            if ((el = app.querySelector('[data-ai-bar-week]'))) { el.style.width = weekPct + '%'; }
-            var ringBtn = /** @type {HTMLElement|null} */ (app.querySelector('.flute-shell__ai-ring'));
-            if (ringBtn) {
-                ringBtn.setAttribute('data-tooltip', T.usage + ' · ' + ctxPct + '%');
-                // An empty ring says nothing: it appears once the dialog uses context.
-                ringBtn.hidden = ctxPct === 0;
-            }
-            var ctxNote = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-ctx-note]'));
-            if (ctxNote) {
-                var total = d ? d.msgs.length : 0;
-                ctxNote.textContent = !d || !total
-                    ? ''
-                    : d.sum
-                        ? T.ctxSum.replace('{n}', String(total - sumBase))
-                        : total > 12
-                            ? T.ctxCapped.replace('{n}', String(total))
-                            : T.ctxAll.replace('{n}', String(total));
-                ctxNote.hidden = !total;
-            }
-        }
 
         /** @param {string|undefined} value */
         function fmtPlanDate(value) {
@@ -320,7 +261,6 @@
 
         return {
             fetch: fetchPlan,
-            usage: updateUsage,
             limitOver: function () { return limitOver; },
         };
     }

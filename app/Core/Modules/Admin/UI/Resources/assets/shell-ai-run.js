@@ -48,7 +48,6 @@
             attention: attention,
             compactNote: thread.compactNote,
             perm: deps.perm,
-            updateUsage: deps.updateUsage,
         });
 
         var renderRunList = global.FluteAIRunList.create({

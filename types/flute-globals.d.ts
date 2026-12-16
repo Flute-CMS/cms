@@ -1463,7 +1463,7 @@ declare global {
   }
   type FluteAIL10nTable = NonNullable<Window['FluteAIL10n']>;
   interface FluteAIPlanDeps { app: Element; input: HTMLTextAreaElement; T: FluteAIL10nTable; store: FluteAIStoreApi; on: FluteAIOn }
-  interface FluteAIPlanApi { fetch(fresh?: boolean): void; usage(): void; limitOver(): boolean }
+  interface FluteAIPlanApi { fetch(fresh?: boolean): void; limitOver(): boolean }
   interface FluteAIRailDeps {
     app: Element;
     T: FluteAIL10nTable;
@@ -1472,7 +1472,6 @@ declare global {
     parts: { clear(el: Element): void };
     on: FluteAIOn;
     newLabel: string;
-    updateUsage: () => void;
     selectDialog: (id: string, then?: () => void) => void;
     deleteDialog: (id: string) => void;
     closePops: (except: Element | null) => void;
@@ -1563,7 +1562,6 @@ declare global {
     perm: () => string;
     renderChrome: () => void;
     renderMessages: () => void;
-    updateUsage: () => void;
     selectDialog: (id: string, then?: () => void) => void;
     alive: () => boolean;
   }
@@ -1584,7 +1582,6 @@ declare global {
     attention: FluteAIAttentionApi;
     compactNote: (el: Element) => void;
     perm: () => string;
-    updateUsage: () => void;
   }
   /** A subagent's row in the run panel. */
   interface FluteAIAsideRow { row: HTMLElement; line: HTMLElement; steps: HTMLElement }

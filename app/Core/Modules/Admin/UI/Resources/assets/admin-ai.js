@@ -175,7 +175,6 @@
             if (composer) { composer.syncSend(); }
         }
         function renderChrome() { rail.renderChrome(); }
-        function updateUsage() { plan.usage(); }
         function autosize() { composer.autosize(); }
 
         /**
@@ -292,7 +291,6 @@
             parts: parts,
             on: on,
             newLabel: NEW_LABEL,
-            updateUsage: updateUsage,
             selectDialog: selectDialog,
             deleteDialog: deleteDialog,
             closePops: closePops,
@@ -314,7 +312,6 @@
             perm: function () { return composer.perm(); },
             renderChrome: renderChrome,
             renderMessages: renderMessages,
-            updateUsage: updateUsage,
             selectDialog: selectDialog,
             alive: function () { return mounted === instance; },
         });
