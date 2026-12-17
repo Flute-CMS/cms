@@ -331,4 +331,17 @@ final class CalculatorTest extends KpiCase
         self::assertNull($member->leftAt);
         self::assertNotNull($member->joinedAt, 'came back: a newcomer again');
     }
+
+    public function test_without_chosen_roles_only_admin_or_moderation_rights_make_staff(): void
+    {
+        $this->boot();
+        config()->set('staff_kpi.roles', []);
+        $player = $this->manager('phpunit.player.right');
+        $admin = $this->manager('moderation.notes');
+        $roster = $this->app->get(\Flute\Core\Moderation\Kpi\Roster::class);
+        $roster->forget();
+
+        self::assertFalse($roster->isStaff($player), 'a player role with its own rights is not staff');
+        self::assertTrue($roster->isStaff($admin));
+    }
 }

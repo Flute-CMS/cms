@@ -44,7 +44,7 @@ final class App
     /**
      * @var string
      */
-    public const VERSION = '2.1.1-beta.1';
+    public const VERSION = '2.1.1-beta.2';
 
     protected string $basePath = BASE_PATH;
 

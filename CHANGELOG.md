@@ -3,6 +3,16 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.1-beta.2]
+
+Early build of 2.1.1. Also includes everything from 2.1.1-beta.1.
+
+### Fixed
+
+- In Studio's colour picker the colour code field looks like a field again, so a code like `CCFF01` can be pasted straight into it.
+- Players no longer get the "Staff" mark just because their role has some rights. Until staff roles are chosen in the staff settings, only roles with admin or moderation rights count as staff.
+- The "Owners" column of frames, effects and name styles counts people who wear a free item, not only those who bought one.
+
 ## [2.1.1-beta.1]
 
 Early build of 2.1.1.
