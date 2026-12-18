@@ -103,6 +103,7 @@
             var task = global.FluteAIContext && global.FluteAIContext.action ? global.FluteAIContext.action() : null;
             if (task) { request.action = task; request.input = { request: message, page: global.location.pathname + global.location.search }; }
             if (modes.unlimited()) { request.unlimited = true; }
+            if (modes.speed() === 'normal') { request.speed = 'normal'; }
             if (files.count()) { request.images = files.payload(); }
 
             return request;

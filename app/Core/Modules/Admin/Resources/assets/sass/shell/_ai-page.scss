@@ -523,25 +523,6 @@ body #screen-container.flute-ui-page:has(.flute-aip) {
     }
 }
 
-.flute-shell .flute-aip__plan {
-    max-width: 190px;
-
-    span {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    &.is-off .flute-shell__ai-top-dot {
-        background: var(--ui-color-text-muted);
-    }
-
-    &.is-warn .flute-shell__ai-top-dot {
-        background: var(--ai-c-warn);
-    }
-}
-
 .flute-aip__main {
     position: relative;
     display: flex;
@@ -723,6 +704,9 @@ body #screen-container.flute-ui-page:has(.flute-aip) {
 }
 
 .flute-aip [data-ai-pop='ai-plan'] { width: 300px; }
+.flute-aip [data-ai-pop='ai-plan'] [data-ai-top-fast] { margin-top: 12px; }
+.flute-aip [data-ai-pop='ai-plan'] .flute-shell__ai-plan-detail { margin-top: 10px; padding: 0; }
+.flute-aip [data-ai-pop='ai-plan'] .flute-shell__ai-plan-links { margin-top: 12px; }
 
 .flute-aip__box .flute-aip__pop--right {
     left: auto;
@@ -2137,8 +2121,33 @@ body #screen-container.flute-ui-page:has(.flute-aip) {
     color: var(--ui-color-text);
 }
 
+// Usage ring: the conic share of the month's AI limit, opened into the plan popover.
+.flute-shell .flute-aip button.flute-aip__ring {
+    --ring-c: var(--ui-color-text);
+
+    i {
+        display: block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: conic-gradient(var(--ring-c) var(--fill, 0%), color-mix(in srgb, var(--ui-color-text) 20%, transparent) 0);
+        mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    }
+
+    &.is-warn { --ring-c: var(--ai-c-warn); }
+    &.is-hot { --ring-c: var(--ai-c-danger); }
+}
+
 .flute-aip__auto-icon {
     display: none;
+}
+
+/* Fast answers chosen: a bolt before the access label. */
+.flute-aip__auto-fast {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-left: -4px;
 }
 
 .flute-aip__auto > span {

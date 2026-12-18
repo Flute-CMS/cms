@@ -3,6 +3,21 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.1]
+
+The stable release of 2.1.1. It includes everything from 2.1.1-beta.1 and 2.1.1-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
+
+### Changed
+
+- The AI panel can answer fast or at the usual speed. Pick it in the composer menu next to the access mode; the menu also shows how many free fast answers are left this month.
+- AI usage moved from the top bar into the composer: a ring shows how much of the month's limit is used, and a click on it opens the plan with the fast answers next to the limit.
+- Release images are also published to Docker Hub as `flamesina/flute-cms`.
+
+### Security
+
+- Guzzle 7.19.1 and PSR-7 2.13.8 for the 2026-12-17 Guzzle advisory.
+- Symfony 7.4.27 and nette/php-generator 4.2.5 for the 2026-12-16 advisories.
+
 ## [2.1.1-beta.2]
 
 Early build of 2.1.1. Also includes everything from 2.1.1-beta.1.

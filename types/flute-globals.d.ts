@@ -1625,6 +1625,8 @@ declare global {
     action?: string;
     input?: { request: string; page: string };
     unlimited?: boolean;
+    /** 'normal' asks the gateway for the usual route even with fast answers on offer. */
+    speed?: 'normal';
     images?: unknown;
   }
   /** A widget action button: a panel link, a composer prompt or an admin surface (shell-ai-widgets.js). */
@@ -1673,6 +1675,8 @@ declare global {
     manage?: string;
     subscribe?: string;
     topup?: string;
+    /** Fast answers on offer: bought for the period, or the share of this month's free ones left. */
+    fast?: { bought: boolean; leftPct?: number | null } | null;
   }
   /** One block of an assistant reply (`t` is its kind: text, changes, sources, …). */
   interface FluteAIPart { t: string; text?: string; mid?: boolean; [key: string]: unknown }

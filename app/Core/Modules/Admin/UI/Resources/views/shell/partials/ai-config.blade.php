@@ -259,6 +259,7 @@
             planTopup: {!! json_encode(__('admin.shell.ai.plan_topup')) !!},
             planChange: {!! json_encode(__('admin.shell.ai.plan_change')) !!},
             planWarn: {!! json_encode(__('admin.shell.ai.plan_warn')) !!},
+            planUsageTip: {!! json_encode(__('admin.shell.ai.plan_usage_tip')) !!},
             planPaused: {!! json_encode(__('admin.shell.ai.plan_paused')) !!},
             planResets: {!! json_encode(__('admin.shell.ai.plan_resets')) !!},
             planEstimate: {!! json_encode(__('admin.shell.ai.plan_estimate')) !!},

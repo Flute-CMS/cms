@@ -58,6 +58,27 @@ final class AiAllowanceTest extends TestCase
         self::assertSame(['page_builds' => 2, 'short_tasks' => 18], $ai->estimate);
     }
 
+    public function test_fast_answers_read_as_bought_or_a_share_of_the_free_tokens_left(): void
+    {
+        $free = AiAllowance::fromPayload([
+            'used_pct' => 10,
+            'state' => 'ok',
+            'fast_free' => 2_000_000,
+            'fast_left' => 1_250_000,
+        ]);
+        self::assertFalse($free->fast);
+        self::assertSame(62, $free->fastLeftPct);
+
+        $bought = AiAllowance::fromPayload(['used_pct' => 10, 'state' => 'ok', 'fast' => true, 'fast_free' => 0]);
+        self::assertTrue($bought->fast);
+        self::assertNull($bought->fastLeftPct);
+
+        $over = AiAllowance::fromPayload(['used_pct' => 10, 'state' => 'ok', 'fast_free' => 100, 'fast_left' => 500]);
+        self::assertSame(100, $over->fastLeftPct);
+
+        self::assertNull(AiAllowance::fromPayload(['used_pct' => 10, 'state' => 'ok'])->fastLeftPct);
+    }
+
     public function test_platform_budget_codes_classify_before_the_generic_quota(): void
     {
         self::assertSame(

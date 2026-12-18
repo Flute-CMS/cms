@@ -54,35 +54,6 @@
                 </div>
             </h1>
             <div class="flute-shell__spring"></div>
-            <div class="flute-aip__meta">
-            <div class="flute-aip__popwrap" data-ai-plan-wrap hidden>
-                <button type="button" class="flute-aip__tool flute-aip__plan" data-ai-pop-toggle="ai-plan" aria-haspopup="true" aria-expanded="false">
-                    <i class="flute-shell__ai-top-dot" aria-hidden="true"></i>
-                    <span data-ai-top-plan>{{ __('admin.shell.ai.plan_none') }}</span>
-                    <x-icon path="lu.chevron-down" class="flute-aip__tool-caret" />
-                </button>
-                <div class="flute-shell__pop flute-aip__pop flute-aip__pop--right" data-ai-pop="ai-plan" hidden>
-                    <div class="flute-shell__ai-usage-head">
-                        <span class="flute-shell__pop-title">{{ __('admin.shell.ai.plan_sub_title') }}</span>
-                        <span class="flute-shell__ai-plan-badge" data-ai-top-badge>{{ __('admin.shell.ai.plan_none') }}</span>
-                    </div>
-                    <div data-ai-top-usage hidden>
-                        <div class="flute-shell__ai-usage-row">
-                            <span>{{ __('admin.shell.ai.plan_usage') }}</span>
-                            <small data-ai-top-used></small>
-                        </div>
-                        <div class="flute-shell__ai-usage-bar"><i data-ai-top-bar></i></div>
-                    </div>
-                    <small class="flute-shell__ai-plan-detail" data-ai-top-date hidden></small>
-                    <p class="flute-shell__ai-top-note" data-ai-top-note hidden></p>
-                    <div class="flute-shell__ai-plan-links">
-                        <a class="flute-shell__ai-plan-cta" data-ai-top-topup href="#" target="_blank" rel="noopener" hidden>{{ __('admin.shell.ai.plan_topup') }}</a>
-                        <a class="flute-shell__ai-plan-cta" data-ai-top-manage href="{{ ai()->offerUrl() }}" target="_blank" rel="noopener">{{ __('admin.shell.ai.plan_manage') }}</a>
-                        <a class="flute-shell__ai-plan-cta is-ghost" href="{{ \Flute\Admin\Packages\MainSettings\Support\SettingsPlacement::urlOf('ai') }}">{{ __('admin.shell.ai.plan_settings') }}</a>
-                    </div>
-                </div>
-            </div>
-            </div>
             <button type="button" class="flute-aip__iconbtn" data-ai-export hidden data-tooltip="{{ __('admin.shell.ai.export') }}" aria-label="{{ __('admin.shell.ai.export') }}">
                 <x-icon path="sl.linear.export" />
             </button>
