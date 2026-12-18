@@ -197,8 +197,8 @@
         }
 
         /** The decision sits inside what it is about, bottom-right, so it stays attached to the call once the run scrolls on. */
-        /** @param {Element} el @param {string} okLabel @param {string} noLabel @param {(ok: boolean, rest: boolean) => void} decide @param {string} [alwaysLabel] */
-        function approvalButtons(el, okLabel, noLabel, decide, alwaysLabel) {
+        /** @param {Element} el @param {string} okLabel @param {string} noLabel @param {(ok: boolean, rest: boolean, note: string) => void} decide @param {string} [alwaysLabel] @param {boolean} [askWhy] */
+        function approvalButtons(el, okLabel, noLabel, decide, alwaysLabel, askWhy) {
             var body = /** @type {HTMLElement} */ (el.querySelector('.flute-ai-fold__body') || el);
             var box = doc.createElement('div');
             box.className = 'flute-ai-confirm';
@@ -226,15 +226,31 @@
             var f = folds.get(el);
             if (f) { f.setOpen(true); } else if (el instanceof HTMLDetailsElement) { el.open = true; }
             var settled = false;
-            /** @param {boolean} ok @param {boolean} [rest] */
-            function settle(ok, rest) {
+            /** @param {boolean} ok @param {boolean} [rest] @param {string} [note] */
+            function settle(ok, rest, note) {
                 if (settled) { return; }
                 settled = true;
                 box.remove();
-                decide(ok, !!rest);
+                decide(ok, !!rest, note || '');
             }
             allow.addEventListener('click', function () { settle(true); });
-            deny.addEventListener('click', function () { settle(false); });
+            // A no can say what to do instead: the field replaces the buttons, Enter sends it (empty is a plain no), Esc too.
+            deny.addEventListener('click', function () {
+                if (!askWhy || box.querySelector('input')) { settle(false, false, box.querySelector('input') ? /** @type {HTMLInputElement} */ (box.querySelector('input')).value.trim() : ''); return; }
+                var note = doc.createElement('input');
+                note.type = 'text';
+                note.className = 'flute-ai-confirm__note';
+                note.maxLength = 500;
+                note.placeholder = T.denyNote || '';
+                note.setAttribute('aria-label', T.denyNote || noLabel);
+                note.addEventListener('keydown', function (/** @type {KeyboardEvent} */ e) {
+                    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); settle(false, false, note.value.trim()); }
+                    if (e.key === 'Escape') { e.preventDefault(); settle(false); }
+                });
+                Array.prototype.forEach.call(box.querySelectorAll('button'), function (/** @type {HTMLButtonElement} */ b) { if (b !== deny) { b.remove(); } });
+                box.insertBefore(note, deny);
+                note.focus({ preventScroll: true });
+            });
         }
 
         return {

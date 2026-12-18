@@ -23,7 +23,6 @@
         var parts = deps.parts;
         var on = deps.on;
         var NEW_LABEL = deps.newLabel;
-        var updateUsage = deps.updateUsage;
         var selectDialog = deps.selectDialog;
         var deleteDialog = deps.deleteDialog;
         var closePops = deps.closePops;
@@ -181,7 +180,7 @@
             var d = store.active();
             exportBtn.hidden = !(d && d.msgs.length);
         }
-        function renderChrome() { renderList(); renderTitle(); syncExport(); updateUsage(); }
+        function renderChrome() { renderList(); renderTitle(); syncExport(); }
 
         /* Deleting a dialog cannot be undone, so the row asks first — in
            place, naming the dialog, rather than through a browser prompt. */

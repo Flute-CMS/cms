@@ -89,10 +89,44 @@
                 </div>
 
                 <div class="flute-aip__tools">
+                    <div class="flute-aip__popwrap" data-ai-plan-wrap hidden>
+                        <button type="button" class="flute-aip__round flute-aip__ring" data-ai-pop-toggle="ai-plan" data-ai-ring aria-haspopup="true" aria-expanded="false"
+                            aria-label="{{ __('admin.shell.ai.plan_sub_title') }}" data-tooltip="{{ __('admin.shell.ai.plan_sub_title') }}">
+                            <i aria-hidden="true"></i>
+                        </button>
+                        <div class="flute-shell__pop flute-aip__pop flute-aip__pop--right" data-ai-pop="ai-plan" hidden>
+                            <div class="flute-shell__ai-usage-head">
+                                <span class="flute-shell__pop-title">{{ __('admin.shell.ai.plan_sub_title') }}</span>
+                                <span class="flute-shell__ai-plan-badge" data-ai-top-badge>{{ __('admin.shell.ai.plan_none') }}</span>
+                            </div>
+                            <div data-ai-top-usage hidden>
+                                <div class="flute-shell__ai-usage-row">
+                                    <span>{{ __('admin.shell.ai.plan_usage') }}</span>
+                                    <small data-ai-top-used></small>
+                                </div>
+                                <div class="flute-shell__ai-usage-bar"><i data-ai-top-bar></i></div>
+                            </div>
+                            <div data-ai-top-fast hidden>
+                                <div class="flute-shell__ai-usage-row">
+                                    <span>{{ __('admin.shell.ai.speed_fast_used') }}</span>
+                                    <small data-ai-top-fast-used data-bought="{{ __('admin.shell.ai.speed_fast_bought') }}"></small>
+                                </div>
+                                <div class="flute-shell__ai-usage-bar" data-ai-top-fast-meter><i data-ai-top-fast-bar></i></div>
+                            </div>
+                            <small class="flute-shell__ai-plan-detail" data-ai-top-date hidden></small>
+                            <p class="flute-shell__ai-top-note" data-ai-top-note hidden></p>
+                            <div class="flute-shell__ai-plan-links">
+                                <a class="flute-shell__ai-plan-cta" data-ai-top-topup href="#" target="_blank" rel="noopener" hidden>{{ __('admin.shell.ai.plan_topup') }}</a>
+                                <a class="flute-shell__ai-plan-cta" data-ai-top-manage href="{{ ai()->offerUrl() }}" target="_blank" rel="noopener">{{ __('admin.shell.ai.plan_manage') }}</a>
+                                <a class="flute-shell__ai-plan-cta is-ghost" href="{{ \Flute\Admin\Packages\MainSettings\Support\SettingsPlacement::urlOf('ai') }}">{{ __('admin.shell.ai.plan_settings') }}</a>
+                            </div>
+                        </div>
+                    </div>
                     <div class="flute-aip__popwrap">
                         <button type="button" class="flute-aip__auto" data-ai-pop-toggle="ai-settings" aria-haspopup="true" aria-expanded="false"
                             aria-label="{{ __('admin.shell.ai.composer.settings') }}" data-tooltip="{{ __('admin.shell.ai.composer.access') }}">
                             <x-icon path="sl.linear.shield-check" class="flute-aip__auto-icon" />
+                            <x-icon path="sl.linear.bolt" class="flute-aip__auto-fast" data-ai-speed-mark hidden />
                             <span data-ai-access-label data-approve="{{ __('admin.shell.ai.composer.access_approve') }}"
                                 data-full="{{ __('admin.shell.ai.composer.access_full') }}">{{ __('admin.shell.ai.composer.access_approve') }}</span>
                             <i class="flute-aip__auto-dot" aria-hidden="true"></i>
@@ -109,6 +143,25 @@
                                     <x-icon path="lu.check" class="flute-aimenu__check" />
                                 </button>
                             @endforeach
+                            {{-- Shown by the plan answer only while the site has fast answers to offer. --}}
+                            <div data-ai-speed hidden>
+                                <div class="flute-aimenu__label">{{ __('admin.shell.ai.speed') }}</div>
+                                <button type="button" class="flute-aimenu__row" role="menuitemradio" aria-checked="true" data-ai-speed-pick="fast">
+                                    <span class="flute-aimenu__text">
+                                        <b>{{ __('admin.shell.ai.speed_fast') }}</b>
+                                        <small data-ai-speed-left data-template="{{ __('admin.shell.ai.speed_fast_left', ['pct' => '{pct}']) }}"
+                                            data-bought="{{ __('admin.shell.ai.speed_fast_bought') }}"></small>
+                                    </span>
+                                    <x-icon path="lu.check" class="flute-aimenu__check" />
+                                </button>
+                                <button type="button" class="flute-aimenu__row" role="menuitemradio" aria-checked="false" data-ai-speed-pick="normal">
+                                    <span class="flute-aimenu__text">
+                                        <b>{{ __('admin.shell.ai.speed_normal') }}</b>
+                                        <small>{{ __('admin.shell.ai.speed_normal_hint') }}</small>
+                                    </span>
+                                    <x-icon path="lu.check" class="flute-aimenu__check" />
+                                </button>
+                            </div>
                             @if (user()->can('admin.boss'))
                                 <button type="button" class="flute-aimenu__row" role="menuitemcheckbox" aria-pressed="false" data-ai-unlimited>
                                     <span class="flute-aimenu__text">

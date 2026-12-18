@@ -1,6 +1,7 @@
 // @ts-check
 /**
- * Flute AI modes with consequences: the confirmation before acting on its own, and the owner's no-step-limit switch.
+ * Flute AI modes with consequences: the confirmation before acting on its own, the owner's no-step-limit switch,
+ * and the answer speed (fast while the plan offers it, or the usual route; remembered per browser).
  * "Don't ask again" for full access is kept per browser (localStorage). The
  * unlimited switch lasts for this tab only (sessionStorage): a long job is a
  * decision about now, not a new default that quietly spends the quota later.
@@ -16,6 +17,7 @@
 
     var REMEMBER_FULL = 'flute-ai-full-ok';
     var UNLIMITED = 'flute-ai-unlimited';
+    var SPEED = 'flute-ai-speed';
 
     /** @param {Storage} store @param {string} key */
     function read(store, key) {
@@ -98,6 +100,29 @@
             });
         }
 
+        /* Answer speed: the plan answer shows the choice ([data-ai-speed]) only while fast answers are on offer. */
+        var speedGroup = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-speed]'));
+        var speedMark = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-speed-mark]'));
+        var usual = false;
+        try { usual = global.localStorage.getItem(SPEED) === 'normal'; } catch (e) { /* storage blocked: fast by default */ }
+        function offered() { return !!speedGroup && !speedGroup.hidden; }
+        function paintSpeed() {
+            app.querySelectorAll('[data-ai-speed-pick]').forEach(function (row) {
+                row.setAttribute('aria-checked', (row.getAttribute('data-ai-speed-pick') === 'normal') === usual ? 'true' : 'false');
+            });
+            if (speedMark) { speedMark.hidden = !offered() || usual; }
+        }
+        app.querySelectorAll('[data-ai-speed-pick]').forEach(function (row) {
+            on(row, 'click', function () {
+                closePop(row);
+                usual = row.getAttribute('data-ai-speed-pick') === 'normal';
+                try { if (usual) { global.localStorage.setItem(SPEED, 'normal'); } else { global.localStorage.removeItem(SPEED); } } catch (e) { /* lasts this page only */ }
+                paintSpeed();
+            });
+        });
+        on(app, 'flute-ai-plan', paintSpeed);
+        paintSpeed();
+
         /* Composer menus: Auto writes the hidden behaviour select, so acting on its own still goes through confirm(). */
 
         var select = /** @type {HTMLSelectElement|null} */ (app.querySelector('[data-ai-behavior-select]'));
@@ -160,6 +185,8 @@
         return {
             confirm: confirm,
             unlimited: function () { return unlimitedOn; },
+            /** @returns {'fast'|'normal'} */
+            speed: function () { return offered() && usual ? 'normal' : 'fast'; },
         };
     }
 

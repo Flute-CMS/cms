@@ -1,9 +1,9 @@
 // @ts-check
 /**
- * Flute AI — plan, quota and context usage: /usage sync, paywall, limit bar.
+ * Flute AI — plan and quota: /usage sync, paywall, limit bar.
  *
  * window.FluteAIPlan.create({ app, input, T, store, on }) -> api with:
- *   fetch(fresh) / usage() / limitOver()
+ *   fetch(fresh) / limitOver()
  */
 (function (global) {
     'use strict';
@@ -24,65 +24,6 @@
         var T = deps.T;
         var store = deps.store;
         var on = deps.on;
-
-        function updateUsage() {
-            var d = store.active();
-            var sumBase = d && d.sum ? Math.min(d.sum.upto || 0, d.msgs.length) : 0;
-            var chars = d && d.sum && d.sum.text ? d.sum.text.length : 0;
-            var mine = 0;
-            (d ? d.msgs : []).forEach(function (m, i) {
-                if (i >= sumBase) {
-                    chars += (m.parts ? store.msgText(m) : (m.text || '')).length + 40;
-                }
-                mine++;
-            });
-            var all = 0;
-            store.all().forEach(function (x) { all += x.msgs.length || x.n || 0; });
-            var ctxPct = Math.min(98, Math.round(chars / 14000 * 100));
-            var sessionPct = Math.min(96, mine * 4);
-            var weekPct = Math.min(96, Math.round(all * 1.5));
-            /**
-             * @param {string} sel
-             * @param {number} r
-             * @param {number} pct
-             */
-            function ring(sel, r, pct) {
-                var c = /** @type {SVGElement|null} */ (app.querySelector(sel));
-                if (!c) { return; }
-                var len = 2 * Math.PI * r;
-                c.style.strokeDasharray = len.toFixed(1);
-                c.style.strokeDashoffset = (len * (1 - pct / 100)).toFixed(1);
-                c.classList.toggle('is-warm', pct >= 60 && pct < 85);
-                c.classList.toggle('is-hot', pct >= 85);
-            }
-            ring('[data-ai-ring]', 7.5, ctxPct);
-            ring('[data-ai-ring-big]', 18, ctxPct);
-            /** @type {HTMLElement|null} */
-            var el;
-            if ((el = app.querySelector('[data-ai-ctx-pct]'))) { el.textContent = ctxPct + '%'; }
-            if ((el = app.querySelector('[data-ai-session-pct]'))) { el.textContent = sessionPct + '%'; }
-            if ((el = app.querySelector('[data-ai-week-pct]'))) { el.textContent = weekPct + '%'; }
-            if ((el = app.querySelector('[data-ai-bar-session]'))) { el.style.width = sessionPct + '%'; }
-            if ((el = app.querySelector('[data-ai-bar-week]'))) { el.style.width = weekPct + '%'; }
-            var ringBtn = /** @type {HTMLElement|null} */ (app.querySelector('.flute-shell__ai-ring'));
-            if (ringBtn) {
-                ringBtn.setAttribute('data-tooltip', T.usage + ' · ' + ctxPct + '%');
-                // An empty ring says nothing: it appears once the dialog uses context.
-                ringBtn.hidden = ctxPct === 0;
-            }
-            var ctxNote = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-ctx-note]'));
-            if (ctxNote) {
-                var total = d ? d.msgs.length : 0;
-                ctxNote.textContent = !d || !total
-                    ? ''
-                    : d.sum
-                        ? T.ctxSum.replace('{n}', String(total - sumBase))
-                        : total > 12
-                            ? T.ctxCapped.replace('{n}', String(total))
-                            : T.ctxAll.replace('{n}', String(total));
-                ctxNote.hidden = !total;
-            }
-        }
 
         /** @param {string|undefined} value */
         function fmtPlanDate(value) {
@@ -153,19 +94,13 @@
         function applyTopPlan(info) {
             var wrap = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-plan-wrap]'));
             if (!wrap || !info) { return; }
-            wrap.hidden = false;
             var ok = info.state === 'ok';
+            // Without a plan the paywall notice above the composer already says it all.
+            wrap.hidden = !ok;
             var invalid = info.state === 'invalid';
             var warn = ok && (info.status === 'past_due' || info.status === 'canceled' || info.exhausted === true
                 || info.limit === 'warn');
             var title = ok ? (info.plan || 'Flute AI') : invalid ? T.planInvalid : T.planNone;
-            var label = wrap.querySelector('[data-ai-top-plan]');
-            if (label) { label.textContent = title; }
-            var chip = wrap.querySelector('.flute-aip__plan');
-            if (chip) {
-                chip.classList.toggle('is-off', !ok);
-                chip.classList.toggle('is-warn', warn);
-            }
             var badge = wrap.querySelector('[data-ai-top-badge]');
             if (badge) {
                 badge.textContent = title;
@@ -183,6 +118,36 @@
                 if (bar) {
                     bar.style.setProperty('--fill', info.usagePct + '%');
                     bar.classList.toggle('is-hot', pct >= 90 || !!info.exhausted);
+                }
+            }
+            var ring = /** @type {HTMLElement|null} */ (wrap.querySelector('[data-ai-ring]'));
+            if (ring) {
+                var shown = hasUsage && typeof pct === 'number' ? Math.min(100, pct) : 0;
+                ring.style.setProperty('--fill', shown + '%');
+                ring.classList.toggle('is-hot', shown >= 90 || !!info.exhausted);
+                ring.classList.toggle('is-warn', warn && shown < 90 && !info.exhausted);
+                var tip = (wrap.querySelector('[data-ai-top-badge]') || {}).textContent || '';
+                if (hasUsage) { tip = T.planUsageTip.replace('{pct}', String(pct)); }
+                ring.setAttribute('data-tooltip', tip);
+                ring.setAttribute('aria-label', tip);
+            }
+            var fastRow = /** @type {HTMLElement|null} */ (wrap.querySelector('[data-ai-top-fast]'));
+            if (fastRow) {
+                var fastInfo = ok && info.fast ? info.fast : null;
+                fastRow.hidden = !fastInfo;
+                if (fastInfo) {
+                    var fastUsed = fastRow.querySelector('[data-ai-top-fast-used]');
+                    var meter = /** @type {HTMLElement|null} */ (fastRow.querySelector('[data-ai-top-fast-meter]'));
+                    var fastPct = 100 - Math.max(0, Math.min(100, fastInfo.leftPct || 0));
+                    if (fastUsed) { fastUsed.textContent = fastInfo.bought ? fastUsed.getAttribute('data-bought') || '' : fastPct + '%'; }
+                    if (meter) {
+                        meter.hidden = !!fastInfo.bought;
+                        var fastBar = /** @type {HTMLElement|null} */ (meter.querySelector('i'));
+                        if (fastBar) {
+                            fastBar.style.setProperty('--fill', fastPct + '%');
+                            fastBar.classList.toggle('is-hot', fastPct >= 100);
+                        }
+                    }
                 }
             }
             var date = /** @type {HTMLElement|null} */ (wrap.querySelector('[data-ai-top-date]'));
@@ -283,6 +248,18 @@
                 var text = promo.querySelector('[data-ai-promo-text]');
                 if (text) { text.textContent = invalid ? T.planPromoInvalid : T.planPromo; }
             }
+            var speed = /** @type {HTMLElement|null} */ (app.querySelector('[data-ai-speed]'));
+            if (speed) {
+                var fast = ok && info.fast ? info.fast : null;
+                speed.hidden = !fast;
+                var left = speed.querySelector('[data-ai-speed-left]');
+                if (left && fast) {
+                    left.textContent = fast.bought
+                        ? left.getAttribute('data-bought') || ''
+                        : (left.getAttribute('data-template') || '').replace('{pct}', String(fast.leftPct || 0));
+                }
+                app.dispatchEvent(new CustomEvent('flute-ai-plan'));
+            }
             var modelLabel = app.querySelector('[data-ai-model-label]');
             var modelName = ok ? (info.detail || info.plan || '') : '';
             if (modelLabel && modelName) { modelLabel.textContent = store.trim40(modelName); }
@@ -320,7 +297,6 @@
 
         return {
             fetch: fetchPlan,
-            usage: updateUsage,
             limitOver: function () { return limitOver; },
         };
     }

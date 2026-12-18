@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace Flute\Core\Services;
 
 use Cycle\Database\Injection\Fragment;
+use Cycle\Database\Injection\Parameter;
 use Flute\Core\Database\Entities\AvatarFrame;
 use Flute\Core\Database\Entities\NicknameStyle;
 use Flute\Core\Database\Entities\ProfileEffect;
@@ -259,6 +260,24 @@ final class CosmeticShopService
         $out = [];
         foreach ($query->fetchAll() as $row) {
             $out[(int) $row['item_id']] = ['owners' => (int) $row['owners'], 'revenue' => (float) $row['revenue']];
+        }
+
+        // A free item is worn without a purchase row: its wearers count as owners too.
+        $column = 'u.' . strtolower((string) preg_replace('/[A-Z]/', '_$0', $kind->userField()));
+        $wearers = db()
+            ->select([$column . ' AS item_id', new Fragment('COUNT(*) AS wearers')])
+            ->from('users AS u')
+            ->leftJoin('user_cosmetics', 'uc')
+            ->on('uc.user_id', 'u.id')
+            ->on('uc.item_id', $column)
+            ->onWhere('uc.kind', $kind->value)
+            ->where($column, 'IN', new Parameter($ids))
+            ->where('uc.user_id', null)
+            ->groupBy($column);
+        foreach ($wearers->fetchAll() as $row) {
+            $id = (int) $row['item_id'];
+            $out[$id] ??= ['owners' => 0, 'revenue' => 0.0];
+            $out[$id]['owners'] += (int) $row['wearers'];
         }
 
         return $out;

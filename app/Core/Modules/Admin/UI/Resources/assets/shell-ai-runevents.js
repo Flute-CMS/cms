@@ -21,7 +21,6 @@
         var store = deps.store;
         var aside = deps.aside;
         var attention = deps.attention;
-        var updateUsage = deps.updateUsage;
         var ASIDE_T = T.aside || {};
 
         /**
@@ -193,7 +192,7 @@
                     // Waiting on the admin, not on the model: the pastime goes.
                     if (st.wait) { st.wait.hide(); } else { st.wait = { hide: function () {} }; }
                     return new Promise(function (resolve) {
-                        parts.approvalButtons(card, T.allow, T.deny, /** @param {boolean} ok @param {boolean} rest */ function (ok, rest) {
+                        parts.approvalButtons(card, T.allow, T.deny, /** @param {boolean} ok @param {boolean} rest @param {string} note */ function (ok, rest, note) {
                             if (!current()) { return; }
                             if (ok && rest && call.tool) {
                                 st.trusted = st.trusted || {};
@@ -210,8 +209,8 @@
                                 pushPart(record, sub);
                                 (sub || st).toolPending = null;
                             }
-                            resolve(ok);
-                        }, call.tool ? T.allowRest : undefined);
+                            resolve(ok ? true : (note || false));
+                        }, call.tool ? T.allowRest : undefined, true);
                     });
                 },
                 toolResult: /** @param {string | { ms?: number, text?: string, diff?: unknown, widget?: FluteAIWidget, error?: unknown }} result */ function (result) {
@@ -343,7 +342,6 @@
                         var base = d.sum ? Math.min(d.sum.upto || 0, d.msgs.length) : 0;
                         d.sum = { text: c.summary, upto: base + (c.upto || 0) };
                         store.save();
-                        updateUsage();
                     }
                     deps.compactNote(el);
                 },

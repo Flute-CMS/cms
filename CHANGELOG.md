@@ -3,6 +3,41 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.1]
+
+The stable release of 2.1.1. It includes everything from 2.1.1-beta.1 and 2.1.1-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
+
+### Changed
+
+- The AI panel can answer fast or at the usual speed. Pick it in the composer menu next to the access mode; the menu also shows how many free fast answers are left this month.
+- AI usage moved from the top bar into the composer: a ring shows how much of the month's limit is used, and a click on it opens the plan with the fast answers next to the limit.
+- Release images are also published to Docker Hub as `flamesina/flute-cms`.
+
+### Security
+
+- Guzzle 7.19.1 and PSR-7 2.13.8 for the 2026-12-17 Guzzle advisory.
+- Symfony 7.4.27 and nette/php-generator 4.2.5 for the 2026-12-16 advisories.
+
+## [2.1.1-beta.2]
+
+Early build of 2.1.1. Also includes everything from 2.1.1-beta.1.
+
+### Fixed
+
+- In Studio's colour picker the colour code field looks like a field again, so a code like `CCFF01` can be pasted straight into it.
+- Players no longer get the "Staff" mark just because their role has some rights. Until staff roles are chosen in the staff settings, only roles with admin or moderation rights count as staff.
+- The "Owners" column of frames, effects and name styles counts people who wear a free item, not only those who bought one.
+
+## [2.1.1-beta.1]
+
+Early build of 2.1.1.
+
+### Changed
+
+- When you turn down an AI step, you can say what to do instead. The assistant gets your note and tries another way.
+- If you edit an earlier message in the AI panel after the assistant has already changed the site, the panel asks whether to undo those changes or keep them.
+- The unused context meter is gone from the AI panel.
+
 ## [2.1.0]
 
 The stable release of 2.1.0. It includes everything from 2.1.0-beta.1 to 2.1.0-beta.6 listed below. Modules and themes made for 2.0 work with it as they are.

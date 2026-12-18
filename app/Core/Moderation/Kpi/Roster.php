@@ -161,7 +161,22 @@ final class Roster
         $query = db()->select('id', 'name', 'priority')->from('roles')->orderBy('priority', 'DESC');
         $query = $chosen !== []
             ? $query->where('id', 'IN', new Parameter($chosen))
-            : $query->where('id', 'IN', db()->select('role_id')->from('role_permissions'));
+            : $query->where(
+                'id',
+                'IN',
+                // A player role carries rights too (profile, comments): only admin and moderation rights make staff.
+                db()
+                    ->select('rp.role_id')
+                    ->from('role_permissions AS rp')
+                    ->innerJoin('permissions', 'p')
+                    ->on('p.id', 'rp.permission_id')
+                    ->where(static function ($q): void {
+                        $q
+                            ->where('p.name', 'admin')
+                            ->orWhere('p.name', 'LIKE', 'admin.%')
+                            ->orWhere('p.name', 'LIKE', 'moderation.%');
+                    }),
+            );
         $out = [];
         foreach ($query->fetchAll() as $row) {
             $out[(int) $row['id']] = ['name' => (string) $row['name'], 'priority' => (int) $row['priority']];

@@ -24,10 +24,10 @@
     {{-- Catalogue faces, so font options and theme cards show each font; a file downloads only once something uses it. --}}
     <style>{!! app(\Flute\Core\Modules\Studio\Fonts\FontCatalog::class)->css() !!}</style>
     @include('ui::partials.kit-styles', ['only' => [
-        'base.css', '_animate.css', 'label.css', 'description.css', 'field-error.css', 'button.css', 'toggle-button.css',
+        'base.css', '_animate.css', 'close-button.css', 'label.css', 'description.css', 'field-error.css', 'button.css', 'toggle-button.css',
         'toggle-button-group.css', 'input-group.css', 'input.css', 'textfield.css', 'textarea.css', 'select.css',
         'switch.css', 'tabs.css', 'menu.css', 'menu-item.css', 'popover.css', 'modal.css', 'toast.css', 'kbd.css', 'separator.css', 'forms.css',
-        'list-box.css', 'list-box-item.css', 'list-box-section.css', 'color-area.css', 'color-field.css', 'color-picker.css', 'color-slider.css',
+        'list-box.css', 'list-box-item.css', 'list-box-section.css', 'color-area.css', 'color-field.css', 'color-input-group.css', 'color-picker.css', 'color-slider.css',
         'color-swatch.css', 'slider.css', 'number-field.css', 'search-field.css', 'tooltip.css', 'dropdown.css', 'disclosure.css', 'chip.css',
         'empty-state.css', 'checkbox.css', 'choice.css', 'color.css', 'overlay.css', 'fx.css',
     ]])

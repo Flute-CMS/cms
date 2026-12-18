@@ -16,6 +16,8 @@ final class AiAllowance
 {
     /**
      * @param ?array{page_builds: int, short_tasks: int} $estimate roughly what the rest of the budget still buys
+     * @param bool $fast fast answers bought for this period
+     * @param ?int $fastLeftPct share of the free fast answers left this month; null when the site gets none
      */
     public function __construct(
         public readonly AiState $state,
@@ -24,6 +26,8 @@ final class AiAllowance
         public readonly ?string $topupUrl,
         public readonly ?string $planUrl,
         public readonly ?array $estimate = null,
+        public readonly bool $fast = false,
+        public readonly ?int $fastLeftPct = null,
     ) {
     }
 
@@ -42,6 +46,8 @@ final class AiAllowance
             default => AiState::tryFrom($ai['state']) ?? AiState::Ok,
         };
         $estimate = is_array($ai['estimate'] ?? null) ? $ai['estimate'] : [];
+        $fastFree = is_int($ai['fast_free'] ?? null) ? $ai['fast_free'] : 0;
+        $fastLeft = is_int($ai['fast_left'] ?? null) ? $ai['fast_left'] : 0;
 
         return new self(
             state: $state,
@@ -52,6 +58,8 @@ final class AiAllowance
             estimate: is_int($estimate['page_builds'] ?? null) && is_int($estimate['short_tasks'] ?? null)
                 ? ['page_builds' => $estimate['page_builds'], 'short_tasks' => $estimate['short_tasks']]
                 : null,
+            fast: ( $ai['fast'] ?? false ) === true,
+            fastLeftPct: $fastFree > 0 ? (int) floor(( max(0, min($fastLeft, $fastFree)) * 100 ) / $fastFree) : null,
         );
     }
 

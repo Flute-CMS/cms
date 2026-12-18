@@ -113,12 +113,10 @@
             return null;
         }
 
-        /** @param {Element} el @param {FluteAIStoredPart} part @param {HTMLButtonElement} btn */
-        function undo(el, part, btn) {
+        /** Takes back what one run changed on the site; the part records how many changes went. @param {FluteAIStoredPart} part @returns {Promise<void>} */
+        function undoRun(part) {
             var base = (global.FluteAIBackend && global.FluteAIBackend.base) || '/admin/ai';
-            var line = el.querySelector('.flute-ai-changes');
-            btn.disabled = true;
-            global.fetch(base + '/runs/' + encodeURIComponent(part.run) + '/undo', {
+            return global.fetch(base + '/runs/' + encodeURIComponent(part.run) + '/undo', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {
@@ -132,6 +130,14 @@
             }).then(function (res) {
                 if (!res.ok) { throw new Error(res.data.error || ''); }
                 part.undone = res.data.undone || 0;
+            });
+        }
+
+        /** @param {Element} el @param {FluteAIStoredPart} part @param {HTMLButtonElement} btn */
+        function undo(el, part, btn) {
+            var line = el.querySelector('.flute-ai-changes');
+            btn.disabled = true;
+            undoRun(part).then(function () {
                 btn.remove();
                 if (line) { parts.paintChanges(line, part); }
                 deps.onChange();
@@ -205,7 +211,7 @@
             el.appendChild(row);
         }
 
-        return { user: user, assistant: assistant, live: live, actions: actions };
+        return { user: user, assistant: assistant, live: live, actions: actions, undoable: undoable, undoRun: undoRun };
     }
 
     global.FluteAIMessage = { create: create };

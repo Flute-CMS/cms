@@ -841,6 +841,27 @@
     &:hover { background: var(--ui-color-fill-hover); }
 }
 
+/* A no with a reason: the field takes the row the other buttons left. */
+.flute-ai-confirm__note {
+    flex: 1 1 220px;
+    min-width: 0;
+    height: var(--ai-h);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--fui-radius-xs);
+    background: var(--ui-color-fill);
+    font: inherit;
+    font-size: var(--ai-fs);
+    color: var(--ui-color-text);
+
+    &::placeholder { color: var(--ui-color-text-muted); }
+
+    &:focus-visible {
+        outline: 2px solid var(--ui-color-focus-ring);
+        outline-offset: 0;
+    }
+}
+
 .flute-ai-task__title {
     min-width: 0;
     overflow: hidden;
