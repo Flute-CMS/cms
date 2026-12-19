@@ -39,7 +39,8 @@
      * @returns {{ ready: Promise<unknown>, apply: () => void } | null}
      */
     function prepare(html) {
-        var headEnd = html.search(/<\/head>/i);
+        // Only real elements of the answer: a <link> written inside a script or a text is not one.
+        var doc = new DOMParser().parseFromString(html, 'text/html');
         /** @type {Set<string>} */
         var have = new Set();
         // A sheet held only by the old #main leaves with it, so the new page needs its own stand-in.
@@ -49,27 +50,24 @@
 
         /** @type {Array<{ link: HTMLLinkElement, media: string|null }>} */
         var added = [];
-        var tag = /<link\b[^>]*>/gi;
-        var match;
-        while ((match = tag.exec(html))) {
-            var tpl = document.createElement('template');
-            tpl.innerHTML = match[0];
-            var link = tpl.content.firstElementChild;
-            if (!(link instanceof HTMLLinkElement) || !/(^|\s)stylesheet(\s|$)/i.test(link.rel)) continue;
+        doc.querySelectorAll('link[rel~="stylesheet"]').forEach(function (found) {
+            // The parser runs without scripts, so <noscript> fallbacks come out as elements too.
+            if (!(found instanceof HTMLLinkElement) || found.closest('noscript')) return;
+            var link = /** @type {HTMLLinkElement} */ (document.importNode(found, false));
             var media = link.getAttribute('media');
-            if (media === 'print' || !link.getAttribute('href')) continue;
+            if (media === 'print' || !link.getAttribute('href')) return;
             var href = new URL(link.getAttribute('href') || '', document.baseURI).href;
-            if (have.has(href)) continue;
+            if (have.has(href)) return;
             have.add(href);
 
             // A head link goes in as the very tag head-support will compare and keep; one from the
             // page body is a stand-in until its own tag has the sheet from cache.
-            var copy = headEnd > -1 && match.index < headEnd ? link : /** @type {HTMLLinkElement} */ (link.cloneNode());
+            var copy = doc.head.contains(found) ? link : /** @type {HTMLLinkElement} */ (link.cloneNode());
             if (copy !== link) copy.setAttribute('data-nav-early', '');
             copy.media = 'print';
             document.head.appendChild(copy);
             added.push({ link: copy, media: media });
-        }
+        });
         if (!added.length) return null;
 
         return {
