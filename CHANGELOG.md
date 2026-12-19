@@ -3,6 +3,14 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.2-beta.1]
+
+Early build of 2.1.2. Also includes everything from 2.1.1.
+
+### Fixed
+
+- Moving between pages no longer shows the new page without its styles for a moment. The page is drawn once the styles it brings have loaded; if they take longer than two seconds, it is drawn anyway.
+
 ## [2.1.1]
 
 The stable release of 2.1.1. It includes everything from 2.1.1-beta.1 and 2.1.1-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
