@@ -30,6 +30,7 @@ return [
         'missing' => 'There is no such starter.',
         'stale' => 'The draft changed while the starter was being applied. Open the window again.',
         'failed' => 'The starter could not be applied. You can bring the draft back from Version history.',
+        'reason' => 'Reason: :reason',
         'held' => 'The starter is in the draft but not published: those parts of the site have other unpublished edits. Check them and publish.',
         'no_checkpoint' => 'The draft version could not be saved, so the starter was not applied. Nothing changed.',
     ],

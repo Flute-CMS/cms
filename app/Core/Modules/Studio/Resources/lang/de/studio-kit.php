@@ -31,6 +31,7 @@ return [
         'missing' => 'Diesen Starter gibt es nicht.',
         'stale' => 'Der Entwurf hat sich geändert, während der Starter angewendet wurde. Öffne das Fenster erneut.',
         'failed' => 'Der Starter konnte nicht angewendet werden. Du kannst den Entwurf über den Versionsverlauf wiederherstellen.',
+        'reason' => 'Grund: :reason',
         'held' => 'Der Starter ist im Entwurf, aber nicht veröffentlicht: Diese Teile der Website haben andere unveröffentlichte Änderungen. Prüfe sie und veröffentliche.',
         'no_checkpoint' => 'Die Entwurfsversion konnte nicht gespeichert werden, daher wurde der Starter nicht angewendet. Nichts hat sich geändert.',
     ],

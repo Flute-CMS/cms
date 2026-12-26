@@ -17,7 +17,7 @@ class CompileJson extends PostgresJsonExpression
     {
         $path = $this->getPath($statement);
 
-        if (!empty($path)) {
+        if ($path !== '') {
             return \sprintf('%s->%s->>%s', $this->getField($statement), $path, $this->getAttribute($statement));
         }
 

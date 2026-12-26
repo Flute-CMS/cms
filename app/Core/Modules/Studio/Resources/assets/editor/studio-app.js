@@ -287,7 +287,7 @@
         ch.on('reload', function () { reloadCanvas(); });
         ch.on('ready', function (data) {
             if (landed) { landed(); landed = null; }
-            if (Array.isArray(data.order)) S.store.set({ order: data.order.concat(S.foreign.active ? [S.foreignInserts.key] : []).filter(function (/** @type {unknown} */ k, /** @type {number} */ i, /** @type {unknown[]} */ all) { return typeof k === 'string' && all.indexOf(k) === i; }) });
+            if (Array.isArray(data.order)) S.store.set({ order: data.order.concat(S.foreign.active && !S.pageMissing ? [S.foreignInserts.key] : []).filter(function (/** @type {unknown} */ k, /** @type {number} */ i, /** @type {unknown[]} */ all) { return typeof k === 'string' && all.indexOf(k) === i; }) });
             loadMissing();
             sendSelection(false);
         });

@@ -31,6 +31,7 @@ return [
         'missing' => 'Det finns inget sådant startpaket.',
         'stale' => 'Utkastet ändrades medan startpaketet användes. Öppna fönstret igen.',
         'failed' => 'Startpaketet kunde inte användas. Du kan återställa utkastet från Versionshistoriken.',
+        'reason' => 'Orsak: :reason',
         'held' => 'Startpaketet ligger i utkastet men är inte publicerat: de delarna av sajten har andra opublicerade ändringar. Granska dem och publicera.',
         'no_checkpoint' => 'Utkastversionen kunde inte sparas, så startpaketet användes inte. Inget ändrades.',
     ],

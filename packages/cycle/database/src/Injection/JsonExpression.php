@@ -91,7 +91,7 @@ abstract class JsonExpression implements FragmentInterface
     /**
      * @param non-empty-string $statement
      *
-     * @return non-empty-string
+     * @return string Empty string when the statement has no path.
      */
     protected function getPath(string $statement): string
     {
@@ -142,6 +142,26 @@ abstract class JsonExpression implements FragmentInterface
     }
 
     /**
+     * Prefix of a string literal written into the SQL text, such as the JSON path.
+     */
+    protected function getStringLiteralPrefix(): string
+    {
+        return '';
+    }
+
+    /**
+     * Writes a value into the SQL text as a string literal, doubling the quote inside it.
+     *
+     * @param non-empty-string $quote
+     *
+     * @return non-empty-string
+     */
+    protected function quoteStringLiteral(string $value, string $quote = "'"): string
+    {
+        return $this->getStringLiteralPrefix() . $quote . \str_replace($quote, $quote . $quote, $value) . $quote;
+    }
+
+    /**
      * Transforms a string like "options->languages" into a correct path like $."options"."languages".
      *
      * @param non-empty-string $value
@@ -151,12 +171,10 @@ abstract class JsonExpression implements FragmentInterface
      */
     private function wrapPath(string $value, string $delimiter = '->'): string
     {
-        $value = \preg_replace("/(\\+)?'/", "''", $value);
-
         $segments = \explode($delimiter, $value);
         $path = \implode('.', \array_map(fn(string $segment): string => $this->wrapPathSegment($segment), $segments));
 
-        return "'$" . (\str_starts_with($path, '[') ? '' : '.') . $path . "'";
+        return $this->quoteStringLiteral('$' . (\str_starts_with($path, '[') ? '' : '.') . $path);
     }
 
     /**
@@ -166,12 +184,15 @@ abstract class JsonExpression implements FragmentInterface
      */
     private function wrapPathSegment(string $segment): string
     {
-        $parts = $this->parseArraySyntax($segment);
+        $indexes = $this->parseArraySyntax($segment);
+        $key = \array_shift($indexes);
 
-        if (isset($parts[1])) {
-            return \sprintf('"%s"[%s]', $parts[0], $parts[1]);
-        }
+        // A quoted path member is read as a JSON string.
+        $key = \json_encode($key, \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
 
-        return \sprintf('"%s"', $segment);
+        return $key . \implode('', \array_map(
+            static fn(string $index): string => "[$index]",
+            $indexes,
+        ));
     }
 }

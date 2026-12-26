@@ -70,7 +70,7 @@
         "flute-fork": {
             "upstream": "https://github.com/cycle/database",
             "base": "2.15.1",
-            "commit": "46da0b8118bc274678546dff57318a021fe87315"
+            "commit": "a634a98724d5621d325bc228778464262d6e44b9"
         }
     }
 }

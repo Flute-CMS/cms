@@ -485,6 +485,8 @@ return [
         'create' => 'Erstellen',
         'created' => 'Seite „:name“ erstellt',
         'absent' => [
+            'home_title' => 'Es gibt noch keine Startseite',
+            'home_lead' => 'Besucher sehen hier vorerst eine leere Seite. Erstelle die Startseite oder beginne mit einer Vorlage, sie öffnet sich sofort im Editor.',
             'title' => 'Unter :path gibt es noch keine Seite',
             'lead' => 'Besucher sehen hier vorerst „Seite nicht gefunden“. Erstelle die Seite, und sie öffnet sich sofort im Editor.',
             'create' => 'Seite erstellen',

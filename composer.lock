@@ -1158,7 +1158,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/cycle/database",
-                "reference": "d1eff39489a5cd5eb84a2c1f5021b3ae14f2aae5"
+                "reference": "61a6076b4ebdf35dee2dc118389ec6465824147b"
             },
             "require": {
                 "ext-pdo": "*",
@@ -1176,7 +1176,7 @@
                 "flute-fork": {
                     "upstream": "https://github.com/cycle/database",
                     "base": "2.15.1",
-                    "commit": "46da0b8118bc274678546dff57318a021fe87315"
+                    "commit": "a634a98724d5621d325bc228778464262d6e44b9"
                 }
             },
             "autoload": {
@@ -4165,16 +4165,16 @@
         },
         {
             "name": "nesbot/carbon",
-            "version": "3.15.2",
+            "version": "3.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon.git",
-                "reference": "43b160763c066ffa86450b215fde6253e5c866b1"
+                "reference": "05dde16e4a413e72ac500454b4890fb5e4c27057"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/43b160763c066ffa86450b215fde6253e5c866b1",
-                "reference": "43b160763c066ffa86450b215fde6253e5c866b1",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon/zipball/05dde16e4a413e72ac500454b4890fb5e4c27057",
+                "reference": "05dde16e4a413e72ac500454b4890fb5e4c27057",
                 "shasum": ""
             },
             "require": {
@@ -4261,13 +4261,10 @@
                 {
                     "url": "https://opencollective.com/Carbon#sponsor",
                     "type": "opencollective"
-                },
-                {
-                    "url": "https://tidelift.com/subscription/pkg/packagist-nesbot-carbon?utm_source=packagist-nesbot-carbon&utm_medium=referral&utm_campaign=readme",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-12-02T10:25:43+00:00"
+            "time": "2026-12-26T11:48:04+00:00",
+            "published-time": "2026-12-26T11:58:22+00:00"
         },
         {
             "name": "nette/php-generator",
@@ -5166,16 +5163,16 @@
         },
         {
             "name": "predis/predis",
-            "version": "v3.8.1",
+            "version": "v3.8.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/predis/predis.git",
-                "reference": "3eb6e58b2719ce9d0fe1b91e426b992f4756d339"
+                "reference": "8ff5e849413ea5891fe64582dcb070467adfb748"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/predis/predis/zipball/3eb6e58b2719ce9d0fe1b91e426b992f4756d339",
-                "reference": "3eb6e58b2719ce9d0fe1b91e426b992f4756d339",
+                "url": "https://api.github.com/repos/predis/predis/zipball/8ff5e849413ea5891fe64582dcb070467adfb748",
+                "reference": "8ff5e849413ea5891fe64582dcb070467adfb748",
                 "shasum": ""
             },
             "require": {
@@ -5217,7 +5214,7 @@
             ],
             "support": {
                 "issues": "https://github.com/predis/predis/issues",
-                "source": "https://github.com/predis/predis/tree/v3.8.1"
+                "source": "https://github.com/predis/predis/tree/v3.8.2"
             },
             "funding": [
                 {
@@ -5225,8 +5222,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T01:38:08+00:00",
-            "published-time": "2026-12-14T01:38:48+00:00"
+            "time": "2026-12-18T20:46:59+00:00",
+            "published-time": "2026-12-18T20:52:01+00:00"
         },
         {
             "name": "psr/cache",

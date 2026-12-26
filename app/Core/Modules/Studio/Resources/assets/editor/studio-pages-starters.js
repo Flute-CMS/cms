@@ -32,8 +32,10 @@
         /** @type {HTMLInputElement | null} */
         var themeBox = null;
         var note = P.make('p', 'studio-starters__note');
+        var refusal = P.make('p', 'studio-starters__refusal');
         var shownRole = '';
 
+        refusal.setAttribute('role', 'alert');
         root.hidden = true;
         list.setAttribute('role', 'radiogroup');
         list.setAttribute('aria-label', S.t('pages.starter'));
@@ -160,6 +162,8 @@
         function apply() {
             var chosen = roles();
 
+            refusal.remove();
+
             return S.wire.call('studio.starters', 'apply', {
                 key: picked.key,
                 roles: chosen,
@@ -171,7 +175,15 @@
                 var first = written.find(function (/** @type {any} */ p) { return p.role === chosen[0]; }) || written[0];
                 var row = first && picked.pages.find(function (/** @type {any} */ p) { return p.role === first.role; });
 
-                if (state.status !== 'applied') return false;
+                if (state.status !== 'applied') {
+                    if (state.message) {
+                        refusal.textContent = state.message;
+                        plan.append(refusal);
+                        refusal.scrollIntoView({ block: 'nearest' });
+                    }
+
+                    return false;
+                }
                 // Held back from publishing: a reload would drop the warning before it is read.
                 if (state.held && state.held.length) return true;
                 P.go(row ? P.url(row.slug) : '/', S.t('pages.starter_done', { name: picked.label }));

@@ -17,6 +17,7 @@ use Flute\Core\Modules\Studio\Site\SiteLayers;
 use Flute\Core\Modules\Studio\Starters\StarterApplier;
 use Flute\Core\Modules\Studio\Starters\StarterCatalog;
 use Flute\Core\Modules\Studio\Starters\StarterPartialException;
+use Flute\Core\Modules\Studio\Starters\StarterSite;
 use Flute\Tests\Support\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -108,6 +109,34 @@ final class StarterApplyTest extends IntegrationTestCase
                     ->table('site_versions')
                     ->delete(['id' => ['>=' => $checkpoint]])
                     ->run();
+            }
+        }
+    }
+
+    public function test_a_live_page_keeps_its_address_over_an_older_draft_that_names_it(): void
+    {
+        $app = $this->bootApp('/');
+        $app->get(DatabaseConnection::class)->getOrm();
+        $doc = static fn(string $slug): array => ['version' => 3, 'meta' => ['slug' => $slug], 'sections' => []];
+        $made = [];
+
+        try {
+            foreach (['older draft' => null, 'live' => 'starter-live-page'] as $name => $slug) {
+                $page = new SectionPage();
+                $page->name = $name;
+                $page->slug = $slug;
+                $page->draft = $doc('starter-live-page');
+                $page->published = $slug === null ? null : $doc($slug);
+                $page->saveOrFail();
+                $made[] = $page;
+            }
+
+            $targets = $app->get(StarterSite::class)->targets([['role' => 'x', 'slugs' => ['starter-live-page']]]);
+
+            self::assertSame($made[1]->id, $targets['x']['page']);
+        } finally {
+            foreach ($made as $page) {
+                $page->delete();
             }
         }
     }

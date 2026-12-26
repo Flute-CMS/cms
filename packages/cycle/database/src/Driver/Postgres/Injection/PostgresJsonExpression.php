@@ -18,10 +18,9 @@ abstract class PostgresJsonExpression extends JsonExpression
 {
     /**
      * Returns the compiled quoted path without the field name and attribute.
+     * Empty string when the attribute follows the field directly.
      *
      * @param non-empty-string $statement
-     *
-     * @return non-empty-string
      */
     protected function getPath(string $statement, string $quote = "'"): string
     {
@@ -65,7 +64,7 @@ abstract class PostgresJsonExpression extends JsonExpression
 
         $attribute = \array_pop($path);
 
-        return \filter_var($attribute, FILTER_VALIDATE_INT)
+        return \filter_var($attribute, FILTER_VALIDATE_INT) !== false
             ? (int) $attribute
             : $attribute;
     }
@@ -88,7 +87,7 @@ abstract class PostgresJsonExpression extends JsonExpression
             foreach ($parsedAttributes as $attribute) {
                 $result[] = \filter_var($attribute, FILTER_VALIDATE_INT) !== false
                     ? $attribute
-                    : $quote . $attribute . $quote;
+                    : $this->quoteStringLiteral($attribute, $quote);
             }
         }
 

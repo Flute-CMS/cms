@@ -12,7 +12,10 @@
     if (!S || S.pageMissing || !slug) return;
 
     var doc = global.document;
-    var path = '/' + slug;
+    var home = slug === 'home';
+    var path = home ? '/' : '/' + slug;
+    var label = home ? S.t('pages.home') : path;
+    var lead = S.t(home ? 'pages.absent.home_lead' : 'pages.absent.lead');
 
     S.store.set({ order: S.store.get().order.filter(function (/** @type {StudioDocKey} */ key) { return key !== S.foreignInserts.key; }) });
 
@@ -53,7 +56,7 @@
         box.setAttribute('data-studio-missing', '');
         box.setAttribute('aria-labelledby', 'studio-missing-title');
         actions.append(primary, button('button--ghost', S.t('pages.absent.list'), pages));
-        box.append(h('h2', 'studio-missing__title', S.t('pages.absent.title', { path: path.replace(/-/g, '‑') })), h('p', 'studio-missing__lead', S.t('pages.absent.lead')), actions);
+        box.append(h('h2', 'studio-missing__title', home ? S.t('pages.absent.home_title') : S.t('pages.absent.title', { path: path.replace(/-/g, '‑') })), h('p', 'studio-missing__lead', lead), actions);
         box.firstElementChild?.setAttribute('id', 'studio-missing-title');
         if (frame) frame.setAttribute('inert', '');
         stage.setAttribute('data-missing', '');
@@ -61,7 +64,7 @@
         S.motion.enter(box, 'rise');
         var name = doc.querySelector('[data-studio-page-name]');
 
-        if (name) name.textContent = path;
+        if (name) name.textContent = label;
         primary.focus({ preventScroll: true });
     }
 
@@ -71,8 +74,8 @@
         var head = h('header', 'studio-foreign__head');
         var rows = [];
 
-        head.append(h('h3', 'studio-foreign__title', path));
-        section.append(head, h('p', 'studio-tree__note studio-foreign__lead', S.t('pages.absent.lead')));
+        head.append(h('h3', 'studio-foreign__title', label));
+        section.append(head, h('p', 'studio-tree__note studio-foreign__lead', lead));
         if ((S.boot.can || {}).edit) rows.push(row('new-page', S.t('pages.absent.create'), create));
         rows.push(row('page', S.t('pages.absent.list'), pages));
         section.append.apply(section, rows);

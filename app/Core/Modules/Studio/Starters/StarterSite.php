@@ -151,7 +151,7 @@ final class StarterSite
     }
 
     /**
-     * Pages by address, the published one and the one typed into the draft.
+     * Pages by address, the published one and the one typed into the draft; a live page keeps its address over another's draft.
      *
      * @return array<string, array{id: int, name: string}>
      *
@@ -159,23 +159,26 @@ final class StarterSite
      */
     private static function existing(): array
     {
-        $out = [];
+        $live = [];
+        $drafts = [];
 
         foreach (SectionPage::query()->fetchAll() as $page) {
             if (!$page instanceof SectionPage) {
                 continue;
             }
 
+            $row = ['id' => $page->id, 'name' => $page->name];
             $draft = is_array($page->draft['meta'] ?? null) ? $page->draft['meta']['slug'] ?? null : null;
 
-            foreach ([$page->slug, $draft] as $slug) {
-                if (is_string($slug) && $slug !== '' && !isset($out[$slug])) {
-                    $out[$slug] = ['id' => $page->id, 'name' => $page->name];
-                }
+            if (is_string($page->slug) && $page->slug !== '') {
+                $live[$page->slug] = $row;
+            }
+            if (is_string($draft) && $draft !== '') {
+                $drafts[$draft] ??= $row;
             }
         }
 
-        return $out;
+        return $live + $drafts;
     }
 
     /**

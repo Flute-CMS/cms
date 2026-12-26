@@ -485,6 +485,8 @@ return [
         'create' => 'Utwórz',
         'created' => 'Utworzono stronę „:name”',
         'absent' => [
+            'home_title' => 'Nie ma jeszcze strony głównej',
+            'home_lead' => 'Odwiedzający widzą tu na razie pustą stronę. Utwórz stronę główną albo zacznij od szablonu, a od razu otworzy się w edytorze.',
             'title' => 'Nie ma jeszcze strony pod :path',
             'lead' => 'Odwiedzający widzą tu na razie „Nie znaleziono strony”. Utwórz stronę, a od razu otworzy się w edytorze.',
             'create' => 'Utwórz stronę',

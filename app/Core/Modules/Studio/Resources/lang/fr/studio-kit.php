@@ -31,6 +31,7 @@ Modifiez uniquement les textes (titres, sous-titres, cartes, questions et répon
         'missing' => 'Ce modèle n\'existe pas.',
         'stale' => 'Le brouillon a changé pendant l\'application du modèle. Rouvrez la fenêtre.',
         'failed' => 'Le modèle n\'a pas pu être appliqué. Vous pouvez restaurer le brouillon depuis l\'historique des versions.',
+        'reason' => 'Raison : :reason',
         'held' => 'Le modèle est dans le brouillon mais n\'est pas publié : ces parties du site ont d\'autres modifications non publiées. Vérifiez-les et publiez.',
         'no_checkpoint' => 'La version du brouillon n\'a pas pu être enregistrée, le modèle n\'a donc pas été appliqué. Rien n\'a changé.',
     ],

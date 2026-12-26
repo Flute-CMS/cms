@@ -485,6 +485,8 @@ return [
         'create' => 'Criar',
         'created' => 'Página “:name” criada',
         'absent' => [
+            'home_title' => 'Ainda não há página inicial',
+            'home_lead' => 'Por agora, os visitantes veem aqui uma página vazia. Cria a página inicial ou começa com um modelo, e ela abre logo no editor.',
             'title' => 'Ainda não existe nenhuma página em :path',
             'lead' => 'Por agora, os visitantes veem aqui “Página não encontrada”. Crie a página e ela abre logo no editor.',
             'create' => 'Criar página',

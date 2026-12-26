@@ -3,6 +3,23 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.2-beta.2]
+
+Early build of 2.1.2. Also includes everything from 2.1.2-beta.1.
+
+### Fixed
+
+- A home page that was created but not published yet opens in Studio. Before, `/` kept showing the "This page is empty for now" card, so a home page made from a template looked as if it had not been created.
+- On a site without a home page, Studio opened at `/` offers to create one or start from a template, instead of calling the empty page a built-in section.
+- Blocks added to an empty page no longer land inside the narrow "This page is empty for now" card, where their text was squeezed to a letter per line.
+- When a template cannot be applied, the message is shown in the template window and tells the site owner the reason. The log keeps the full error.
+- A template picks the live page at its address, even when another page's draft names the same address. Before, applying it failed.
+
+### Security
+
+- The database layer refuses a condition whose operator came as SQL text, and an empty group of conditions no longer drops the filter from a query. JSON paths are escaped on every database. These are the fixes of cycle/database 2.23.3 to 2.24.2, carried into the bundled copy.
+- Predis 3.8.2 and Carbon 3.17.0 for the 2026-12-25 and 2026-12-26 advisories.
+
 ## [2.1.2-beta.1]
 
 Early build of 2.1.2. Also includes everything from 2.1.1.

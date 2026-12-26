@@ -65,7 +65,8 @@
             if (!best || el.getBoundingClientRect().height > best.getBoundingClientRect().height) best = el;
         });
         // A wrapper that one child fills is not a part; columns side by side are not places one above another.
-        for (var depth = 0; best && depth < 6; depth++) {
+        // The card of an empty page is not content either: a block goes below it at full width, never inside.
+        for (var depth = 0; best && !best.hasAttribute('data-fs-empty') && depth < 6; depth++) {
             var inner = children(best);
             var tallest = inner.reduce(function (/** @type {Element | null} */ a, /** @type {Element} */ b) { return a && a.getBoundingClientRect().height >= b.getBoundingClientRect().height ? a : b; }, null);
 

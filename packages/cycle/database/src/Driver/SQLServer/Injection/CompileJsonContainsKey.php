@@ -20,18 +20,22 @@ class CompileJsonContainsKey extends SQLServerJsonExpression
 
         if (\count($key) === 1) {
             return \sprintf(
-                '\'%s\' IN (SELECT [key] FROM openjson(%s%s))',
-                \array_shift($key),
+                '%s IN (SELECT [key] FROM openjson(%s%s))',
+                $this->quoteStringLiteral(\array_shift($key)),
                 $this->getField($statement),
                 $this->getPath(\implode('->', $path)),
             );
         }
 
-        $path[] = \array_shift($key);
+        $index = \array_pop($key);
+        $path[] = \array_shift($key) . \implode('', \array_map(
+            static fn(string $parent): string => "[$parent]",
+            $key,
+        ));
 
         return \sprintf(
             '%s IN (SELECT [key] FROM openjson(%s%s))',
-            \array_pop($key),
+            $this->quoteStringLiteral($index),
             $this->getField($statement),
             $this->getPath(\implode('->', $path)),
         );

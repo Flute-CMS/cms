@@ -32,7 +32,7 @@ class CompileJsonLength extends PostgresJsonExpression
         $attribute = $this->getAttribute($statement);
         $field = $this->getField($statement);
 
-        $fullPath = !empty($path)
+        $fullPath = $path !== ''
             ? \sprintf('%s->%s->%s', $field, $path, $attribute)
             : \sprintf('%s->%s', $field, $attribute);
 

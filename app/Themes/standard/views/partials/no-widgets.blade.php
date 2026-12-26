@@ -12,11 +12,15 @@
 
     // Visitors get a calm empty page; whoever can add blocks is told where.
     $canEdit = !$hasBlocks && empty($stackContent) && user()->can(\Flute\Core\Modules\Studio\Inserts\InsertStore::PERMISSION);
+
+    if (!$hasBlocks && empty($stackContent)) {
+        \Flute\Core\Modules\Studio\Http\StudioMissingPage::markEmpty();
+    }
     $inStudio = $canEdit && \Flute\Core\Modules\Studio\Http\StudioInjector::requested() !== '';
 @endphp
 
 @if (!$hasBlocks && empty($stackContent))
-    <div class="container mt-5">
+    <div class="container mt-5" data-fs-empty>
         <div class="row justify-content-center align-items-center">
             <div class="col-md-6 col-lg-4">
                 <x-card class="page-no-widgets">

@@ -471,6 +471,8 @@ return [
         'create' => 'Create',
         'created' => 'Page “:name” created',
         'absent' => [
+            'home_title' => 'There is no home page yet',
+            'home_lead' => 'Visitors see an empty page here for now. Create the home page or start from a template, and it opens right away in the editor.',
             'title' => 'There is no page at :path yet',
             'lead' => 'Visitors see “Page not found” here for now. Create the page and it opens right away in the editor.',
             'create' => 'Create page',

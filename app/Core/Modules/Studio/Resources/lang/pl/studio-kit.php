@@ -31,6 +31,7 @@ Zmień tylko teksty (tytuły, podtytuły, karty, pytania i odpowiedzi, zasady, e
         'missing' => 'Nie ma takiego szablonu startowego.',
         'stale' => 'Wersja robocza zmieniła się podczas stosowania szablonu startowego. Otwórz okno ponownie.',
         'failed' => 'Nie udało się zastosować szablonu startowego. Możesz przywrócić wersję roboczą z historii wersji.',
+        'reason' => 'Powód: :reason',
         'held' => 'Szablon startowy jest w wersji roboczej, ale nie został opublikowany: te części strony mają inne nieopublikowane zmiany. Sprawdź je i opublikuj.',
         'no_checkpoint' => 'Nie udało się zapisać wersji roboczej, więc szablon startowy nie został zastosowany. Nic się nie zmieniło.',
     ],

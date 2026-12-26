@@ -18,13 +18,23 @@ final class StudioMissingPage
 {
     public const ROUTE = 'sections.fallback';
 
+    private const HOME_ROUTE = 'home';
+
+    /** Request attribute: the theme drew its "nothing here yet" card instead of content. */
+    private const EMPTY = 'studio.empty_page';
+
     /** The address of this 404 an editor can create a page at, or null. */
     public static function of(Response $response): ?string
     {
         return $response->getStatusCode() === 404 ? self::here() : null;
     }
 
-    /** Same rule without the response, for the 404 view itself. */
+    public static function markEmpty(): void
+    {
+        request()->attributes->set(self::EMPTY, true);
+    }
+
+    /** Same rule without the response, for the 404 view itself. A front page with nothing on it counts too. */
     public static function here(): ?string
     {
         if (!EditTarget::allowed()) {
@@ -36,9 +46,19 @@ final class StudioMissingPage
         /** @var ReservedSlugRegistry $reserved */
         $reserved = app(ReservedSlugRegistry::class);
 
+        $path = request()->getPathInfo() ?: '/';
+        $route = router()->getCurrentRoute()?->getName();
+
+        if ($path === '/' && $route === self::HOME_ROUTE) {
+            $home = ReservedSlugRegistry::HOME;
+            $isEmpty = request()->attributes->getBoolean(self::EMPTY);
+
+            return $isEmpty && $slugs->resolve($home) === null && $slugs->draftOnly($home) === null ? $home : null;
+        }
+
         return self::free(
-            request()->getPathInfo() ?: '/',
-            router()->getCurrentRoute()?->getName(),
+            $path,
+            $route,
             static fn(string $slug): bool => (
                 $reserved->isReserved($slug)
                 || $slugs->resolve($slug) !== null

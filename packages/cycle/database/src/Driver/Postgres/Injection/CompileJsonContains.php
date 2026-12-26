@@ -19,11 +19,11 @@ class CompileJsonContains extends PostgresJsonExpression
         $field = $this->getField($statement);
         $attribute = $this->findAttribute($statement);
 
-        if (empty($attribute)) {
+        if ($attribute === null) {
             return \sprintf('(%s)::jsonb @> ?', $field);
         }
 
-        if (!empty($path)) {
+        if ($path !== '') {
             return \sprintf('(%s->%s->%s)::jsonb @> ?', $field, $path, $attribute);
         }
 

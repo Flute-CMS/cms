@@ -18,11 +18,11 @@ class CompileJsonContainsKey extends PostgresJsonExpression
         $path = $this->getPath($statement);
         $attribute = $this->getAttribute($statement);
         $fullPath = $this->getField($statement);
-        if (!empty($path)) {
+        if ($path !== '') {
             $fullPath .= '->' . $path;
         }
 
-        if (!\filter_var($attribute, FILTER_VALIDATE_INT)) {
+        if (!\is_int($attribute)) {
             return \sprintf('coalesce((%s)::jsonb ?? %s, false)', $fullPath, $attribute);
         }
 
