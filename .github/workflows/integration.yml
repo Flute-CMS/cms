@@ -112,7 +112,6 @@ jobs:
 
       # The dump and client of the server itself, so no version of them has to match on the runner.
       - name: A database copy per test worker
-        if: ${{ !inputs.coverage }}
         env:
           DB_CONTAINER: ${{ job.services.db.id }}
         run: |
@@ -147,17 +146,15 @@ jobs:
 
       # --fail-on-skipped: a skip in CI means broken infrastructure (DB down,
       # php -S failed to start) — that must never produce a green run.
-      # Coverage keeps one process: the suite's report is one file.
+      # Coverage of the whole suite in one process does not fit in its memory: a report per file here too.
       - name: Integration tests
         if: ${{ !cancelled() }}
         run: |
           if [ "$COVERAGE" = true ]; then
-            vendor/bin/phpunit --testsuite integration --fail-on-skipped --exclude-group requires-modules \
-              --do-not-fail-on-empty-test-suite --coverage-php "$RUNNER_TEMP/coverage/integration.cov"
-          else
-            TEST_DB_PER_WORKER=1 php tests/parallel.php integration "$TEST_WORKERS" -- \
-              --fail-on-skipped --exclude-group requires-modules
+            export TEST_COVERAGE_DIR="$RUNNER_TEMP/coverage"
           fi
+          TEST_DB_PER_WORKER=1 php tests/parallel.php integration "$TEST_WORKERS" -- \
+            --fail-on-skipped --exclude-group requires-modules
 
       - name: Merge the coverage reports
         if: ${{ inputs.coverage && !cancelled() }}
