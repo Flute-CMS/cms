@@ -9,7 +9,12 @@ use Flute\Tests\Support\FluteTestCase;
 
 final class CacheBackendTest extends FluteTestCase
 {
+    private const ENVIRONMENT = ['CACHE_DRIVER', 'REDIS_HOST', 'REDIS_PORT', 'REDIS_PASSWORD'];
+
     private string $file;
+
+    /** @var array<string, string|false> */
+    private array $environment = [];
 
     public static function setUpBeforeClass(): void
     {
@@ -21,6 +26,12 @@ final class CacheBackendTest extends FluteTestCase
     {
         parent::setUp();
 
+        // A runner with a Redis of its own names it there, and the environment wins over what is found.
+        foreach (self::ENVIRONMENT as $key) {
+            $this->environment[$key] = getenv($key);
+            putenv($key);
+        }
+
         $this->file = sys_get_temp_dir() . '/flute-cache-' . bin2hex(random_bytes(4)) . '.php';
         copy(BASE_PATH . 'config/cache.php', $this->file);
     }
@@ -28,6 +39,10 @@ final class CacheBackendTest extends FluteTestCase
     protected function tearDown(): void
     {
         @unlink($this->file);
+
+        foreach ($this->environment as $key => $value) {
+            putenv($value === false ? $key : "{$key}={$value}");
+        }
 
         parent::tearDown();
     }

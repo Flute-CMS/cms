@@ -60,27 +60,31 @@ final class ProfileEffectLayers
                 }
             }
 
-            $bound = static fn(string $key, int $default): int => max(self::BOUNDS[$key][0], min(
-                self::BOUNDS[$key][1],
-                (int) ( $layer[$key] ?? $default ),
-            ));
             $out[] = [
                 'src' => rtrim($packRel, '/') . '/' . $file,
                 'loop' => (bool) ( $layer['loop'] ?? false ),
-                'start' => $bound('start', 0),
-                'duration' => $bound('duration', 0),
-                'loop_delay' => $bound('loop_delay', 0),
-                'z' => $bound('z', 100 + count($out)),
-                'x' => $bound('x', 0),
-                'y' => $bound('y', 0),
-                'w' => $bound('w', self::CARD_WIDTH),
-                'h' => $bound('h', 880),
+                'start' => self::bound($layer, 'start', 0),
+                'duration' => self::bound($layer, 'duration', 0),
+                'loop_delay' => self::bound($layer, 'loop_delay', 0),
+                'z' => self::bound($layer, 'z', 100 + count($out)),
+                'x' => self::bound($layer, 'x', 0),
+                'y' => self::bound($layer, 'y', 0),
+                'w' => self::bound($layer, 'w', self::CARD_WIDTH),
+                'h' => self::bound($layer, 'h', 880),
             ];
         }
 
         usort($out, static fn(array $a, array $b): int => $a['z'] <=> $b['z']);
 
         return $out;
+    }
+
+    /** @param array<array-key, mixed> $layer */
+    private static function bound(array $layer, string $key, int $default): int
+    {
+        [$min, $max] = self::BOUNDS[$key];
+
+        return max($min, min($max, (int) ( $layer[$key] ?? $default )));
     }
 
     /**
