@@ -18,6 +18,7 @@
     var shaders = new Map();
     var timer = 0;
     var tries = 0;
+    var lost = 0;
 
     function hero() {
         return doc.querySelector('[data-update-hero]');
@@ -66,7 +67,8 @@
         if (!node) {
             return;
         }
-        if (doc.hidden) {
+        // Each poll brings the next part of a download, so that one goes on in a background tab too.
+        if (doc.hidden && node.getAttribute('data-state') !== 'download') {
             schedule();
             return;
         }
@@ -74,14 +76,18 @@
         url.hash = '';
         url.searchParams.set('_fragment', HERO);
         global
-            .fetch(url.toString(), { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .fetch(url.toString(), {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: AbortSignal.timeout(90000),
+            })
             .then(function (r) {
-                return r.ok ? r.text() : null;
+                return r.ok ? r.text() : Promise.reject(r.status);
             })
             .then(function (html) {
+                lost = 0;
                 var live = hero();
-                if (html == null || !live) {
-                    schedule();
+                if (!live) {
                     return;
                 }
                 var tpl = doc.createElement('template');
@@ -110,7 +116,16 @@
                     reloadPanel();
                 }
             })
-            .catch(schedule);
+            .catch(function (reason) {
+                lost++;
+                var note = /** @type {HTMLElement | null} */ (doc.querySelector('[data-update-lost]'));
+                if (note && lost > 2) {
+                    note.textContent = String(note.textContent).replace(/ \(\d+\)$/, '')
+                        + (typeof reason === 'number' ? ' (' + reason + ')' : '');
+                    note.hidden = false;
+                }
+                schedule();
+            });
     }
 
     function reloadPanel() {

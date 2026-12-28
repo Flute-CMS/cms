@@ -50,6 +50,8 @@
 
 @if($download['error'] !== null)
     <p class="up-hero__text">{{ __('admin-update.download.failed', ['reason' => $download['error']]) }}</p>
+@elseif($download['started'])
+    <p class="up-hero__text" data-update-lost hidden>{{ __('admin-update.runner.lost') }}</p>
 @endif
 
 <div class="up-hero__actions">

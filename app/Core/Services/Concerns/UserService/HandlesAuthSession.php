@@ -146,7 +146,7 @@ trait HandlesAuthSession
                 // The same cut of the header the device row was saved with.
                 $currentDeviceDetails = mb_substr((string) request()->headers->get('User-Agent', ''), 0, 255);
 
-                if ($currentDeviceDetails !== $tokenInfo->userDevice->deviceDetails) {
+                if (!SessionDeviceService::sameBrowser($currentDeviceDetails, $tokenInfo->userDevice->deviceDetails)) {
                     logs()->warning('auth.token.device_mismatch');
                     $this->sessionExpired();
 

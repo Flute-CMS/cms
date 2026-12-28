@@ -3,6 +3,19 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.3-beta.1]
+
+Early build of 2.1.3.
+
+### Fixed
+
+- The download of an engine update goes on when its page is left in a background tab. Before, it stood still until the tab was opened again. If the site stops answering during the download, the page now says so and shows the error code.
+- "Remember me" survives a browser update. With "Sign out when the browser changes" on, the site compared the browser together with its version, so every update silently signed people out. Another browser or device is still refused.
+
+### Changed
+
+- Predis 3.9.0 and nette/php-generator 4.2.6 close security issues found in their previous versions.
+
 ## [2.1.2]
 
 The stable release of 2.1.2. It includes everything from 2.1.2-beta.1 and 2.1.2-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
