@@ -60,6 +60,9 @@ if (!class_exists('FluteUpdateRunner', false)) {
 
         public const STEP_BUDGET = 8.0;
 
+        /** How long a console process leaves the opcache step to a web request, which alone can reset the site's opcache. */
+        private const OPCACHE_WAIT = 60;
+
         private const LOG_LINES = 50;
 
         /** @var resource|string|null flock handle, or the lock directory when flock is unsupported */
@@ -71,6 +74,8 @@ if (!class_exists('FluteUpdateRunner', false)) {
         private static ?array $running = null;
 
         private static bool $shutdownHooked = false;
+
+        private static bool $console = false;
 
         public static function read(string $base): ?array
         {
@@ -255,6 +260,10 @@ if (!class_exists('FluteUpdateRunner', false)) {
                         return $journal;
                     }
 
+                    if (self::leavesOpcacheToWeb($journal, $step)) {
+                        return $journal;
+                    }
+
                     if ($phase === 'rollback' && $step === 'migrations' && ( $journal['migrations_applied'] ?? [] ) === []) {
                         self::write($base, self::advance($journal));
 
@@ -280,7 +289,15 @@ if (!class_exists('FluteUpdateRunner', false)) {
                             : self::runAppStep($base, $journal, $appSteps);
                     } catch (Throwable $e) {
                         self::$running = null;
-                        self::write($base, self::failStep($base, $journal, ...self::errorOf($e)));
+                        [$code, $message] = self::errorOf($e);
+                        if ($code === 'stale_code' && $journal['attempt'] < self::MAX_ATTEMPTS && self::resetOpcache()) {
+                            $journal['holder'] = null;
+                            $journal = self::log($journal, 'opcache_reset_again', $message);
+                            self::write($base, $journal);
+
+                            return $journal;
+                        }
+                        self::write($base, self::failStep($base, $journal, $code, $message));
 
                         continue;
                     }
@@ -531,6 +548,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
                 return 2;
             }
 
+            self::$console = true;
             $until = microtime(true) + 25;
             $seen = '';
             while (microtime(true) < $until) {
@@ -655,6 +673,35 @@ if (!class_exists('FluteUpdateRunner', false)) {
             return $phase !== $finished && in_array($finished, ['switch', 'migrate'], true);
         }
 
+        /** PHP-FPM keeps its own opcache: reset from cron, it would go on running the old code. */
+        private static function leavesOpcacheToWeb(array $journal, string $step): bool
+        {
+            return (
+                self::$console
+                && $step === 'opcache'
+                && ( $journal['from_cli'] ?? false ) !== true
+                && ( time() - (int) ( $journal['step_since'] ?? 0 ) ) < self::OPCACHE_WAIT
+            );
+        }
+
+        private static function resetOpcache(): bool
+        {
+            self::loadSwitch();
+
+            return FluteUpdateSwitch::resetOpcache();
+        }
+
+        private static function loadSwitch(): void
+        {
+            if (class_exists('FluteUpdateSwitch', false)) {
+                return;
+            }
+            if (!is_file(__DIR__ . '/update-switch.php')) {
+                throw new RuntimeException('runner_missing: update-switch.php is not beside the runner');
+            }
+            require_once __DIR__ . '/update-switch.php';
+        }
+
         private static function timeout(array $journal): ?array
         {
             $phase = $journal['phase'];
@@ -721,6 +768,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
             $journal['attempt'] = 0;
             $journal['holder'] = null;
             $journal['rollback_since'] = time();
+            $journal['step_since'] = time();
 
             return $journal;
         }
@@ -759,12 +807,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
                 return self::close($base, $journal);
             }
 
-            if (!class_exists('FluteUpdateSwitch', false)) {
-                if (!is_file(__DIR__ . '/update-switch.php')) {
-                    throw new RuntimeException('runner_missing: update-switch.php is not beside the runner');
-                }
-                require_once __DIR__ . '/update-switch.php';
-            }
+            self::loadSwitch();
 
             $switch = 'FluteUpdateSwitch';
             $method = $phase === 'rollback' && $step !== 'opcache' ? 'undo' . ucfirst($step) : $step;

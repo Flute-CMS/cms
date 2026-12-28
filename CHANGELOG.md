@@ -3,6 +3,24 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.2]
+
+The stable release of 2.1.2. It includes everything from 2.1.2-beta.1 and 2.1.2-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
+
+### Fixed
+
+- Home page templates and new servers no longer fail on hostings that create databases in the old latin1 encoding. The installer switches such a database to utf8mb4, and the update converts the tables of a site that already runs on one. Before, a template answered "The starter could not be applied", and a server with a Cyrillic or Georgian name was not saved.
+- When the database refuses to save something, the log now says why. Before, the write was lost without a trace.
+- An update started from the admin panel is no longer rolled back when the site's cron steps in halfway on a server where PHP keeps old code in memory (`opcache.validate_timestamps=0`).
+- An address with a list where a single value is expected, such as `?page[]=1`, answers "Bad request" instead of an error page and is not counted as a crash.
+- When the server cannot refresh a cached page in the background, the reason goes to the log instead of being reported as a crash each time.
+- Checking a request limit could fail for a new visitor if the daily cleanup ran at the same moment.
+- Payment logos no longer cause an error on hostings with `open_basedir`.
+
+### Changed
+
+- Guzzle, Illuminate, Monolog, PHP-DI, the AWS SDK and other libraries are updated to their latest compatible versions.
+
 ## [2.1.2-beta.2]
 
 Early build of 2.1.2. Also includes everything from 2.1.2-beta.1.

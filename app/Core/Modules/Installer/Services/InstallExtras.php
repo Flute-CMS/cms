@@ -188,13 +188,17 @@ final class InstallExtras
             ? trim($name)
             : ServerGames::name($mod) . ' · ' . $probe['ip'] . ':' . $probe['port'];
         $server = new Server();
-        $errors = ( new ServerSaver() )->save($server, [
-            'name' => mb_substr($name, 0, 100),
-            'ip' => $probe['ip'],
-            'port' => $probe['port'],
-            'mod' => $mod,
-            'enabled' => true,
-        ]);
+        try {
+            $errors = ( new ServerSaver() )->save($server, [
+                'name' => mb_substr($name, 0, 100),
+                'ip' => $probe['ip'],
+                'port' => $probe['port'],
+                'mod' => $mod,
+                'enabled' => true,
+            ]);
+        } catch (Throwable $e) {
+            $errors = [$e->getMessage()];
+        }
 
         if ($errors !== []) {
             logs('installer')->warning('First server was not saved: ' . json_encode($errors));

@@ -17,11 +17,20 @@ final class RecoveringEntityManager extends EntityManager
     public function run(bool $throwException = true, ?RunnerInterface $runner = null): StateInterface
     {
         try {
-            return parent::run($throwException, $runner);
+            $state = parent::run($throwException, $runner);
         } catch (Throwable $e) {
             $this->clean();
 
             throw $e;
         }
+
+        // `save()` answers a refused write with false and few callers read it: without this line the reason is lost.
+        if (!$throwException && !$state->isSuccess()) {
+            logs('database')->error('Entity not saved: ' . $state->getLastError()->getMessage(), [
+                'exception' => $state->getLastError(),
+            ]);
+        }
+
+        return $state;
     }
 }

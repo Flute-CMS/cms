@@ -123,7 +123,7 @@ final class ServerSaver
         }
         $server->setSettings(array_filter($settings, static fn($v): bool => $v !== '' && $v !== null));
 
-        $server->save(false);
+        $server->saveOrFail(false);
 
         return [];
     }
