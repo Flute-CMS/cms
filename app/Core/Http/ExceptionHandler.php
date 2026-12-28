@@ -13,6 +13,7 @@ use Flute\Core\Support\ExceptionReporter;
 use Flute\Core\Support\FluteRequest;
 use Flute\Core\Theme\ThemeHealth;
 use Flute\Core\Theme\ThemePreview;
+use Symfony\Component\HttpFoundation\Exception\RequestExceptionInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -63,6 +64,11 @@ final class ExceptionHandler
             $response->headers->add($exception->getHeaders());
 
             return $response;
+        }
+
+        // `?page[]=1` where a scalar is read: the visitor's address is wrong, the site is not broken.
+        if ($exception instanceof RequestExceptionInterface) {
+            return $this->renderHttpException(400, __('def.bad_request'), $exception);
         }
 
         // A module whose licence ran out after this process booted it: its pages are gone, not broken.

@@ -485,6 +485,8 @@ return [
         'create' => 'Skapa',
         'created' => 'Sidan ”:name” skapad',
         'absent' => [
+            'home_title' => 'Det finns ingen startsida än',
+            'home_lead' => 'Besökare ser en tom sida här så länge. Skapa startsidan eller börja från en mall, så öppnas den direkt i redigeraren.',
             'title' => 'Det finns ingen sida på :path ännu',
             'lead' => 'Besökare ser ”Sidan hittades inte” här tills vidare. Skapa sidan så öppnas den direkt i redigeraren.',
             'create' => 'Skapa sida',

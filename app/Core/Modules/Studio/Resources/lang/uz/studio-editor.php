@@ -485,6 +485,8 @@ return [
         'create' => 'Yaratish',
         'created' => '“:name” sahifasi yaratildi',
         'absent' => [
+            'home_title' => 'Bosh sahifa hali yo‘q',
+            'home_lead' => 'Hozircha tashrif buyuruvchilar bu yerda bo‘sh sahifani ko‘radi. Bosh sahifani yarating yoki shablondan boshlang, u darhol muharrirda ochiladi.',
             'title' => ':path manzilida hali sahifa yo‘q',
             'lead' => 'Hozircha tashrif buyuruvchilar bu yerda “Sahifa topilmadi”ni ko‘radi. Sahifani yarating va u darhol tahrirlovchida ochiladi.',
             'create' => 'Sahifa yaratish',

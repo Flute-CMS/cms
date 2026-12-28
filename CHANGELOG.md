@@ -3,6 +3,49 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [2.1.2]
+
+The stable release of 2.1.2. It includes everything from 2.1.2-beta.1 and 2.1.2-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
+
+### Fixed
+
+- Home page templates and new servers no longer fail on hostings that create databases in the old latin1 encoding. The installer switches such a database to utf8mb4, and the update converts the tables of a site that already runs on one. Before, a template answered "The starter could not be applied", and a server with a Cyrillic or Georgian name was not saved.
+- When the database refuses to save something, the log now says why. Before, the write was lost without a trace.
+- An update started from the admin panel is no longer rolled back when the site's cron steps in halfway on a server where PHP keeps old code in memory (`opcache.validate_timestamps=0`).
+- An address with a list where a single value is expected, such as `?page[]=1`, answers "Bad request" instead of an error page and is not counted as a crash.
+- When the server cannot refresh a cached page in the background, the reason goes to the log instead of being reported as a crash each time.
+- Checking a request limit could fail for a new visitor if the daily cleanup ran at the same moment.
+- Payment logos no longer cause an error on hostings with `open_basedir`.
+
+### Changed
+
+- Guzzle, Illuminate, Monolog, PHP-DI, the AWS SDK and other libraries are updated to their latest compatible versions.
+
+## [2.1.2-beta.2]
+
+Early build of 2.1.2. Also includes everything from 2.1.2-beta.1.
+
+### Fixed
+
+- A home page that was created but not published yet opens in Studio. Before, `/` kept showing the "This page is empty for now" card, so a home page made from a template looked as if it had not been created.
+- On a site without a home page, Studio opened at `/` offers to create one or start from a template, instead of calling the empty page a built-in section.
+- Blocks added to an empty page no longer land inside the narrow "This page is empty for now" card, where their text was squeezed to a letter per line.
+- When a template cannot be applied, the message is shown in the template window and tells the site owner the reason. The log keeps the full error.
+- A template picks the live page at its address, even when another page's draft names the same address. Before, applying it failed.
+
+### Security
+
+- The database layer refuses a condition whose operator came as SQL text, and an empty group of conditions no longer drops the filter from a query. JSON paths are escaped on every database. These are the fixes of cycle/database 2.23.3 to 2.24.2, carried into the bundled copy.
+- Predis 3.8.2 and Carbon 3.17.0 for the 2026-12-25 and 2026-12-26 advisories.
+
+## [2.1.2-beta.1]
+
+Early build of 2.1.2. Also includes everything from 2.1.1.
+
+### Fixed
+
+- Moving between pages no longer shows the new page without its styles for a moment. The page is drawn once the styles it brings have loaded; if they take longer than two seconds, it is drawn anyway.
+
 ## [2.1.1]
 
 The stable release of 2.1.1. It includes everything from 2.1.1-beta.1 and 2.1.1-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.

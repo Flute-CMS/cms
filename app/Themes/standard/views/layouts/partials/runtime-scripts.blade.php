@@ -7,7 +7,7 @@
             'modals',
             'ui-state-dom', 'ui-state-theme', 'ui-state-confirm', 'ui-state',
             'navigation-profile', 'navigation-priority', 'navigation',
-            'htmx-csrf', 'htmx-errors', 'htmx-progress', 'htmx-navigation', 'htmx-swap',
+            'htmx-csrf', 'htmx-errors', 'htmx-progress', 'htmx-styles', 'htmx-navigation', 'htmx-swap',
             'session', 'app',
         ],
     );

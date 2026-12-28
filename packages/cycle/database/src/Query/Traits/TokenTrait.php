@@ -20,13 +20,21 @@ use Cycle\Database\Injection\Parameter;
 trait TokenTrait
 {
     /**
+     * Operators the array syntax accepts as keys. A request value can reach that syntax as an
+     * array, so its keys must not carry SQL: the symbol class leaves out quotes, parentheses,
+     * whitespace, `-`, `/`, `#` and `?`. Other operators go through where($column, $operator, $value).
+     */
+    private const ARRAY_OPERATOR_PATTERN = '/^(?:[<>=!~@&|^*]+'
+        . '|(?:NOT +)?(?:I?LIKE|IN|BETWEEN|REGEXP|RLIKE|GLOB|MATCH|SIMILAR +TO)'
+        . '|IS(?: +NOT)?(?: +DISTINCT +FROM)?)\z/';
+
+    /**
      * Convert various amount of where function arguments into valid where token.
-     *
-     * @psalm-param non-empty-string $boolean Boolean joiner (AND | OR).
      *
      * @param array $params Set of parameters collected from where functions.
      * @param array $tokens Array to aggregate compiled tokens. Reference.
      * @param callable $wrapper Callback or closure used to wrap/collect every potential parameter.
+     * @psalm-param non-empty-string $boolean Boolean joiner (AND | OR).
      *
      * @throws BuilderException
      */
@@ -146,11 +154,10 @@ trait TokenTrait
     /**
      * Convert simplified where definition into valid set of where tokens.
      *
-     * @psalm-param non-empty-string $grouper Grouper type (see self::TOKEN_AND, self::TOKEN_OR).
-     *
      * @param array $where Simplified where definition.
      * @param array $tokens Array to aggregate compiled tokens. Reference.
      * @param callable $wrapper Callback or closure used to wrap/collect every potential parameter.
+     * @psalm-param non-empty-string $grouper Grouper type (see self::TOKEN_AND, self::TOKEN_OR).
      *
      * @throws BuilderException
      */
@@ -176,9 +183,19 @@ trait TokenTrait
                 $token === CompilerInterface::TOKEN_AND_NOT ||
                 $token === CompilerInterface::TOKEN_OR_NOT
             ) {
+                (!\is_array($value) || $value === []) and throw new BuilderException(\sprintf(
+                    'Group `%s` expects a non-empty array of conditions',
+                    $key,
+                ));
+
                 $tokens[] = [$boolean, '('];
 
                 foreach ($value as $nested) {
+                    (!\is_array($nested) || $nested === []) and throw new BuilderException(\sprintf(
+                        'Group `%s` expects every member to be a non-empty array of conditions',
+                        $key,
+                    ));
+
                     if (\count($nested) === 1) {
                         $this->flattenWhere($token, $nested, $tokens, $wrapper);
                         continue;
@@ -203,6 +220,12 @@ trait TokenTrait
                 continue;
             }
 
+            // An empty group is not a valid condition.
+            $value === [] and throw new BuilderException(\sprintf(
+                'Empty array of conditions for column `%s`',
+                $key,
+            ));
+
             if (\count($value) === 1) {
                 $this->pushCondition(
                     $boolean,
@@ -224,12 +247,11 @@ trait TokenTrait
     /**
      * Build set of conditions for specified identifier.
      *
-     * @psalm-param non-empty-string $innerJoiner Inner boolean joiner.
-     * @psalm-param non-empty-string $key Column identifier.
-     *
      * @param array $where Operations associated with identifier.
      * @param array $tokens Array to aggregate compiled tokens. Reference.
      * @param callable $wrapper Callback or closure used to wrap/collect every potential parameter.
+     * @psalm-param non-empty-string $innerJoiner Inner boolean joiner.
+     * @psalm-param non-empty-string $key Column identifier.
      */
     private function pushCondition(string $innerJoiner, string $key, array $where, &$tokens, callable $wrapper): array
     {
@@ -239,6 +261,13 @@ trait TokenTrait
             }
 
             $operation = \strtoupper($operation);
+            if (\preg_match(self::ARRAY_OPERATOR_PATTERN, $operation) !== 1) {
+                throw new BuilderException(\sprintf(
+                    'Unsupported operator `%s` in the array syntax, use where($column, $operator, $value) instead',
+                    $operation,
+                ));
+            }
+
             if ($operation !== 'BETWEEN' && $operation !== 'NOT BETWEEN') {
                 // AND|OR [name] [OPERATION] [nestedValue]
                 if (\is_array($value) && \in_array($operation, ['IN', 'NOT IN'], true)) {

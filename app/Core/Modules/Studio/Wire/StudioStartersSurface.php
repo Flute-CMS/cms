@@ -94,12 +94,14 @@ final class StudioStartersSurface implements StaffSurface
                 StudioSiteSurface::allowed('components', $context->can(...)),
             );
         } catch (StarterPartialException $e) {
+            $cause = $e->getPrevious() ?? $e;
             logs('sections')->warning('studio.starter_failed', [
-                'error' => $e->getPrevious()?->getMessage(),
+                'error' => self::reason($cause),
                 'kept' => $e->kept,
+                'exception' => $cause,
             ]);
 
-            return $this->failure('partial', __('studio-kit.starters.failed'));
+            return $this->failure('partial', self::failed($cause, $context));
         } catch (AccessDeniedHttpException) {
             return $this->failure('forbidden', __('studio.site.errors.forbidden'));
         } catch (StaleRevisionException) {
@@ -107,23 +109,21 @@ final class StudioStartersSurface implements StaffSurface
         } catch (SectionDocumentException $e) {
             logs('sections')->warning('studio.starter_invalid', ['errors' => $e->errors]);
 
-            return $this->failure('invalid', __('studio-kit.starters.failed'));
+            return $this->failure('invalid', self::failed($e, $context));
         } catch (\InvalidArgumentException $e) {
             logs('sections')->warning('studio.starter_invalid', ['error' => $e->getMessage()]);
 
-            return $this->failure('invalid', __('studio-kit.starters.failed'));
+            return $this->failure('invalid', self::failed($e, $context));
         } catch (ElevationRequiredException $e) {
             throw $e;
         } catch (\RuntimeException $e) {
-            logs('sections')->warning('studio.starter_failed', ['error' => $e->getMessage()]);
+            logs('sections')->warning('studio.starter_failed', ['error' => $e->getMessage(), 'exception' => $e]);
 
             return $this->failure(
                 'failed',
-                __(
-                    $e->getMessage() === StarterApplier::NO_CHECKPOINT
-                        ? 'studio-kit.starters.no_checkpoint'
-                        : 'studio-kit.starters.failed',
-                ),
+                $e->getMessage() === StarterApplier::NO_CHECKPOINT
+                    ? __('studio-kit.starters.no_checkpoint')
+                    : self::failed($e, $context),
             );
         }
 
@@ -138,6 +138,25 @@ final class StudioStartersSurface implements StaffSurface
         $answer = $this->emit(['status' => 'applied'] + $result);
 
         return $result['held'] === [] ? $answer : $answer->toast(__('studio-kit.starters.held'), 'warning');
+    }
+
+    /** The cause can quote a query or a path, so only the site's owner reads it. */
+    private static function failed(\Throwable $cause, PageContext $context): string
+    {
+        $message = __('studio-kit.starters.failed');
+
+        return $context->can('admin.boss')
+            ? $message . ' ' . __('studio-kit.starters.reason', ['reason' => self::reason($cause)])
+            : $message;
+    }
+
+    private static function reason(\Throwable $cause): string
+    {
+        $text = $cause instanceof SectionDocumentException
+            ? (string) json_encode($cause->errors, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+            : $cause->getMessage();
+
+        return mb_strimwidth($text !== '' ? $text : $cause::class, 0, 300, '…');
     }
 
     private function key(PageContext $context): string

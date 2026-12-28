@@ -32,7 +32,12 @@ class BucketRepository extends Repository
         try {
             db()
                 ->insert('buckets')
-                ->values(['id' => $id, 'tokens' => $tokens, 'replenished_at' => $replenishedAt, 'expires_at' => 0])
+                ->values([
+                    'id' => $id,
+                    'tokens' => $tokens,
+                    'replenished_at' => $replenishedAt,
+                    'expires_at' => $replenishedAt + 60,
+                ])
                 ->run();
 
             return true;

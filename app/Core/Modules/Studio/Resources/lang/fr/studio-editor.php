@@ -485,6 +485,8 @@ return [
         'create' => 'Créer',
         'created' => 'Page « :name » créée',
         'absent' => [
+            'home_title' => 'Il n’y a pas encore de page d’accueil',
+            'home_lead' => 'Pour l’instant, les visiteurs voient ici une page vide. Créez la page d’accueil ou partez d’un modèle, elle s’ouvre aussitôt dans l’éditeur.',
             'title' => 'Il n\'y a pas encore de page à :path',
             'lead' => 'Les visiteurs voient « Page introuvable » ici pour l\'instant. Créez la page et elle s\'ouvre aussitôt dans l\'éditeur.',
             'create' => 'Créer une page',

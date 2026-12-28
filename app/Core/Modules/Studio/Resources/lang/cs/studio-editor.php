@@ -485,6 +485,8 @@ return [
         'create' => 'Vytvořit',
         'created' => 'Stránka „:name“ vytvořena',
         'absent' => [
+            'home_title' => 'Úvodní stránka zatím neexistuje',
+            'home_lead' => 'Návštěvníci tu zatím vidí prázdnou stránku. Vytvořte úvodní stránku nebo začněte ze šablony a hned se otevře v editoru.',
             'title' => 'Na :path zatím žádná stránka není',
             'lead' => 'Návštěvníci zde zatím uvidí „Stránka nenalezena“. Vytvořte stránku a hned se otevře v editoru.',
             'create' => 'Vytvořit stránku',

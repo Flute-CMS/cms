@@ -31,6 +31,7 @@ Měň jen texty (nadpisy, podnadpisy, karty, otázky a odpovědi, pravidla, popi
         'missing' => 'Takový startér neexistuje.',
         'stale' => 'Koncept se během používání startéru změnil. Otevřete okno znovu.',
         'failed' => 'Startér se nepodařilo použít. Koncept můžete vrátit z historie verzí.',
+        'reason' => 'Důvod: :reason',
         'held' => 'Startér je v konceptu, ale není publikovaný: tyto části webu mají jiné nepublikované úpravy. Zkontrolujte je a publikujte.',
         'no_checkpoint' => 'Verzi konceptu se nepodařilo uložit, takže startér nebyl použit. Nic se nezměnilo.',
     ],

@@ -4,7 +4,10 @@ namespace Flute\Tests\Integration\Sections;
 
 use Flute\Core\Database\DatabaseConnection;
 use Flute\Core\Database\Entities\Page;
+use Flute\Core\Database\Entities\Permission;
+use Flute\Core\Database\Entities\Role;
 use Flute\Core\Database\Entities\SectionPage;
+use Flute\Core\Database\Entities\User;
 use Flute\Core\Modules\Home\Controllers\HomeController;
 use Flute\Core\Modules\Page\Services\PageManager;
 use Flute\Core\Modules\Page\Services\WidgetManager;
@@ -76,6 +79,72 @@ final class HomeCutoverTest extends IntegrationTestCase
             $this->restoreHome($parked);
             $app->get(SlugMap::class)->invalidate();
         }
+    }
+
+    public function test_studio_opens_a_home_that_was_never_published(): void
+    {
+        $app = $this->bootApp('/');
+        request()->query->set('studio', 'canvas');
+        $app->get(DatabaseConnection::class)->getOrm();
+        $home = $app->get(HomeController::class);
+        $parked = $this->parkExistingHome();
+        $page = null;
+        [$editor, $role] = $this->editor();
+
+        try {
+            $service = $app->get(SectionPageService::class);
+            $page = $service->create('Home');
+            $service->saveDraft(
+                $page->id,
+                [
+                    'version' => 1,
+                    'meta' => ['title' => 'Home', 'slug' => 'home', 'seo' => ['description' => '']],
+                    'sections' => [['id' => 'home_hero', 'type' => 'hero', 'settings' => ['title' => 'Draft hero']]],
+                ],
+                0,
+            );
+
+            self::assertStringContainsString('Draft hero', $this->body($home->index()));
+
+            user()->clearCurrentUser();
+            self::assertStringNotContainsString(
+                'Draft hero',
+                $this->body($home->index()),
+                'visitors never see a draft',
+            );
+        } finally {
+            if ($page !== null) {
+                SectionPage::query()->where('id', $page->id)->fetchOne()?->delete();
+            }
+            $editor->delete();
+            $role->delete();
+            $this->restoreHome($parked);
+            $app->get(SlugMap::class)->invalidate();
+        }
+    }
+
+    /** @return array{User, Role} */
+    private function editor(): array
+    {
+        $role = new Role();
+        $role->name = 'phpunit_home_' . bin2hex(random_bytes(3));
+        $role->priority = 5;
+        $role->save();
+        $role->addPermission(Permission::findOne(['name' => 'sections.edit']));
+        $role->save();
+
+        $user = new User();
+        $user->name = 'PHPUnit Home Editor';
+        $user->email = $role->name . '@example.test';
+        $user->verified = true;
+        $user->save();
+        $user->addRole($role);
+        $user->save();
+
+        user()->clearCurrentUser();
+        user()->setCurrentUser($user);
+
+        return [$user, $role];
     }
 
     /**

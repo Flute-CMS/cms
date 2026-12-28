@@ -31,6 +31,7 @@ Altere apenas os textos (títulos, subtítulos, cards, perguntas e respostas, re
         'missing' => 'Esse modelo inicial não existe.',
         'stale' => 'O rascunho mudou enquanto o modelo inicial era aplicado. Abra a janela novamente.',
         'failed' => 'Não foi possível aplicar o modelo inicial. Você pode recuperar o rascunho no Histórico de versões.',
+        'reason' => 'Motivo: :reason',
         'held' => 'O modelo inicial está no rascunho, mas não publicado: essas partes do site têm outras edições não publicadas. Verifique-as e publique.',
         'no_checkpoint' => 'Não foi possível salvar a versão do rascunho, então o modelo inicial não foi aplicado. Nada mudou.',
     ],

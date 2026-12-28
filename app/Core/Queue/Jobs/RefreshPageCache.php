@@ -10,7 +10,6 @@ use Flute\Core\Kernel\PageCacheStore;
 use Flute\Core\Queue\Contracts\JobInterface;
 use Flute\Core\Queue\QueueService;
 use Flute\Core\Support\FluteRequest;
-use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -131,10 +130,16 @@ final class RefreshPageCache implements JobInterface
                     json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR),
                 ) ? 0 : 2);
                 CODE], BASE_PATH, input: json_encode($payload, JSON_THROW_ON_ERROR));
-        $process->disableOutput();
         $exit = $process->run();
+        // The console PHP of a hosting may lack an extension or the memory: visitors still render the page themselves.
         if ($exit !== 0 && $exit !== 2) {
-            throw new ProcessFailedException($process);
+            logs()->warning('The page cache was not refreshed in the background', [
+                'php' => $php,
+                'exit' => $exit,
+                'output' => mb_substr(trim($process->getErrorOutput() ?: $process->getOutput()), -500),
+            ]);
+
+            return false;
         }
 
         return $exit === 0;

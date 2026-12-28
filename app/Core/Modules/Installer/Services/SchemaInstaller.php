@@ -7,6 +7,7 @@ namespace Flute\Core\Modules\Installer\Services;
 use Flute\Core\Database\DatabaseConnection;
 use Flute\Core\Database\EntityMigrationGenerator;
 use Flute\Core\Database\Seeders\SeederRunner;
+use Flute\Core\Database\Support\TableCharset;
 use PDOException;
 use RuntimeException;
 
@@ -98,6 +99,7 @@ final class SchemaInstaller
         /** @var DatabaseConnection $db */
         $db = app(DatabaseConnection::class);
 
+        TableCharset::repair($db->getDbal()->database());
         $db->markMigrationsExecuted(null, self::IDEMPOTENT_INFRA_MIGRATIONS);
         $db->runMigrations();
     }

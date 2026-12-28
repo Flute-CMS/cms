@@ -155,6 +155,7 @@
         // The edit-mode switch lands on the Site tab when Studio has no page; this page still has its own tab.
         S.store.on('mode', function (state) { if (state.mode === 'manual') home(); });
         channel.on('foreign', function (data) {
+            if (S.pageMissing) return;
             var was = title + '|' + S.foreignInserts.points().length;
 
             if (first) home();

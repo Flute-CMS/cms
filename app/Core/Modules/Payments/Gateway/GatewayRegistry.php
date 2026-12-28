@@ -189,7 +189,8 @@ final class GatewayRegistry
     {
         $dir = dirname((string) ( new ReflectionClass($driver) )->getFileName());
         $root = $dir;
-        while (!is_file($root . '/module.json') && dirname($root) !== $root) {
+        // Never above the site: `open_basedir` turns a look outside it into an error.
+        while (strlen($root) > strlen(rtrim((string) realpath(BASE_PATH), '/')) && !is_file($root . '/module.json')) {
             $root = dirname($root);
         }
 

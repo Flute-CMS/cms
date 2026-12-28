@@ -470,6 +470,41 @@ final class UpdateJournalTest extends FluteTestCase
         self::assertNull(FluteUpdateRunner::enterCli($this->base, ['flute', 'cache:clear']));
     }
 
+    public function test_cron_leaves_the_opcache_of_a_web_update_to_a_web_request(): void
+    {
+        $steps = static fn(string $phase, string $step, array $journal): array => $journal;
+        $phase = fn(array $fields): string => $this->tickFromConsole([
+            'phase' => 'switch',
+            'step' => 'opcache',
+            ...$fields,
+        ], $steps);
+
+        self::assertSame('switch', $phase(['step_since' => time() - 30]));
+        self::assertSame('migrate', $phase(['step_since' => time() - 61]), 'nobody visits the site');
+        self::assertSame(
+            'migrate',
+            $phase(['step_since' => time(), 'from_cli' => true]),
+            'the update runs in this console',
+        );
+
+        $this->journal(['phase' => 'switch', 'step' => 'opcache', 'step_since' => time()]);
+        self::assertSame('migrate', FluteUpdateRunner::tick($this->base, runnerSteps: $steps)['phase'] ?? null);
+    }
+
+    /** @param array<string, mixed> $fields */
+    private function tickFromConsole(array $fields, callable $steps): string
+    {
+        $this->journal($fields);
+        $console = new \ReflectionProperty(FluteUpdateRunner::class, 'console');
+        $console->setValue(null, true);
+
+        try {
+            return (string) ( FluteUpdateRunner::tick($this->base, runnerSteps: $steps)['phase'] ?? '' );
+        } finally {
+            $console->setValue(null, false);
+        }
+    }
+
     /** @param array<string, mixed> $fields */
     private function journal(array $fields): void
     {

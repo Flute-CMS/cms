@@ -31,6 +31,7 @@ Faqat matnlarni (sarlavhalar, podzogolovkalar, kartochkalar, savol-javoblar, qoi
         'missing' => 'Bunday boshlang‘ich to‘plam yo‘q.',
         'stale' => 'Boshlang‘ich to‘plam qo‘llanayotganda qoralama o‘zgardi. Oynani qayta oching.',
         'failed' => 'Boshlang‘ich to‘plamni qo‘llab bo‘lmadi. Qoralamani Versiyalar tarixidan qaytarishingiz mumkin.',
+        'reason' => 'Sabab: :reason',
         'held' => 'Boshlang‘ich to‘plam qoralamada, lekin nashr etilmagan: saytning bu qismlarida boshqa nashr etilmagan o‘zgarishlar bor. Ularni tekshirib, nashr eting.',
         'no_checkpoint' => 'Qoralama versiyasini saqlab bo‘lmadi, shuning uchun boshlang‘ich to‘plam qo‘llanmadi. Hech narsa o‘zgarmadi.',
     ],

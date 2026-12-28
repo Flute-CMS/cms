@@ -224,6 +224,15 @@
 			"wikimedia/composer-merge-plugin": true,
 			"phpstan/extension-installer": true
 		},
+		"audit": {
+			"ignore": {
+				"GHSA-j4xr-cvcj-3vcf": "fixed in packages/cycle/database, the fork keeps its base version number",
+				"GHSA-pp9g-prmg-x6c5": "fixed in packages/cycle/database, the fork keeps its base version number",
+				"GHSA-xc6w-588x-m445": "fixed in packages/cycle/database, the fork keeps its base version number",
+				"GHSA-f9v6-j7gg-3vvq": "fixed in packages/cycle/database, the fork keeps its base version number",
+				"GHSA-h9gf-7rq8-q8h8": "fixed in packages/cycle/database, the fork keeps its base version number"
+			}
+		},
 		"platform": {
 			"php": "8.2.999"
 		}
