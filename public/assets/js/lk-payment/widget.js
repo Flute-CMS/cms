@@ -79,7 +79,7 @@
         function poll() {
             if (finished) return;
             polls++;
-            fetch(statusUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+            fetch(statusUrl, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (data) {
                     if (finished) return;

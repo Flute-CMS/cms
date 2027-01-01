@@ -37,6 +37,8 @@
         aiBusy: false,
         // Document edits queued or parked, not yet answered by the server.
         unsent: 0,
+        // Documents whose last read brought nothing, by key.
+        unread: {},
     };
     /** @type {Record<string, Array<(state: any) => void>>} */
     var subs = {};
@@ -100,6 +102,22 @@
             blocks: Array.isArray(payload.blocks) ? payload.blocks : [],
         };
         set({ docs: docs });
+        unread(key, false);
+    }
+
+    /** @param {string} name @param {string} key @param {boolean} on */
+    function flag(name, key, on) {
+        if (!!state[name][key] === on) return;
+        var next = Object.assign({}, state[name]);
+
+        if (on) next[key] = true;
+        else delete next[key];
+        set({ [name]: next });
+    }
+
+    /** @param {StudioDocKey} key @param {boolean} on */
+    function unread(key, on) {
+        flag('unread', key, on);
     }
 
     /** @param {StudioDocKey} key @param {string} id */
@@ -151,13 +169,7 @@
         remember: remember,
         carry: carry,
         forget: forget,
-        draft: function (/** @type {string} */ name, /** @type {boolean} */ on) {
-            if (!!state.drafts[name] === on) return;
-            var next = Object.assign({}, state.drafts);
-
-            if (on) next[name] = true;
-            else delete next[name];
-            set({ drafts: next });
-        },
+        draft: function (/** @type {string} */ name, /** @type {boolean} */ on) { flag('drafts', name, on); },
+        unread: unread,
     };
 })(window);

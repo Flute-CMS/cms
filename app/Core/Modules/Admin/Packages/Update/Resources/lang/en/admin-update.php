@@ -108,7 +108,7 @@ return [
         'title_restore' => 'Restoring Flute :version',
         'title_rollback' => 'Restoring the previous version',
         'title_stuck' => 'The previous version could not be restored',
-        'stuck_text' => 'The site stays in maintenance. Fix what stopped the rollback, such as file permissions or disk space, then run on the server:',
+        'stuck_text' => 'The site stays in maintenance. Fix what stopped the rollback, such as file permissions or disk space. The site retries the rollback on its own every five minutes.',
         'step_of' => 'step :n of :total',
         'eta' => 'about :time left',
         'seconds' => ':n s',

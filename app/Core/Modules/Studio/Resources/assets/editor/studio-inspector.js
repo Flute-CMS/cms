@@ -257,6 +257,7 @@
         if (!sel || !record || !S.store.block(sel.doc, sel.id)) {
             drop();
             shown = null;
+            if (sel && !record && S.store.get().unread[sel.doc]) parts.body.replaceChildren.apply(parts.body, S.ops.unread(sel.doc, 'studio-inspector__empty'));
 
             return;
         }
@@ -327,6 +328,7 @@
         parts.list.setAttribute('role', 'tablist');
         container.appendChild(parts.list);
         tabsRoot.appendChild(container);
+        tabsRoot.hidden = true;
         parts.strip = tabsRoot;
         parts.notice = node('div', 'studio-inspector__notice');
         parts.notice.setAttribute('role', 'status');
@@ -349,7 +351,7 @@
             S.inspectorMenu.close();
             refresh();
         });
-        S.store.on('docs', function () { refresh(); });
+        ['docs', 'unread'].forEach(function (name) { S.store.on(name, function () { refresh(); }); });
         S.store.on('tab', function () { refresh(true); });
         host.addEventListener('focusout', function () {
             setTimeout(function () {

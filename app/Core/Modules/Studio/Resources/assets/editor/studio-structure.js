@@ -147,7 +147,11 @@
         if (blocks.length) head.appendChild(h('span', 'studio-tree__count', String(blocks.length)));
         section.appendChild(head);
         blocks.forEach(function (/** @type {any} */ row) { byId[row.id] = row; });
-        if (!record) return section;
+        if (!record) {
+            if (S.store.get().unread[key]) section.append.apply(section, S.ops.unread(key, 'studio-tree__empty'));
+
+            return section;
+        }
         if (top.length) {
             var tree = list(key, '', top, 1, byId);
 
@@ -344,7 +348,7 @@
         root.addEventListener('pointerover', onHover);
         root.addEventListener('pointerout', onHover);
         S.store.on('docs', function () { render(true); });
-        ['order', 'labels', 'frame'].forEach(function (name) { S.store.on(name, function () { render(); }); });
+        ['order', 'labels', 'frame', 'unread'].forEach(function (name) { S.store.on(name, function () { render(); }); });
         // A zone block selected on the canvas: back from the inspector lands inside that zone.
         S.store.on('selection', function (state) {
             var sel = state.selection;

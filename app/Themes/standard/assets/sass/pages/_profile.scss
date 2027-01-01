@@ -1664,10 +1664,6 @@
         width: 100%;
         height: auto;
         pointer-events: none;
-
-        @media (prefers-reduced-motion: reduce) {
-            display: none;
-        }
     }
 
     .profile__socials {

@@ -727,6 +727,10 @@ html[data-nav-scrolled='true'] .navbar {
         transform-origin: bottom right;
     }
 
+    &[data-placement='top-start'] {
+        transform-origin: bottom left;
+    }
+
     &.active {
         animation: langs-in var(--duration-150) var(--ease-out) forwards;
     }

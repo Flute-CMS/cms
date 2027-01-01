@@ -100,7 +100,7 @@ return [
         'title_restore' => 'Flute :version tiklanmoqda',
         'title_rollback' => 'Oldingi versiya tiklanmoqda',
         'title_stuck' => 'Oldingi versiyani tiklab boʻlmadi',
-        'stuck_text' => 'Sayt texnik xizmat rejimida qoladi. Qaytarishni to‘xtatgan sababni, masalan fayl huquqlari yoki joy yetishmasligini bartaraf eting va serverda bajaring:',
+        'stuck_text' => 'Sayt texnik xizmat rejimida qoladi. Qaytarishni to‘xtatgan sababni, masalan fayl huquqlari yoki joy yetishmasligini bartaraf eting. Sayt qaytarishni har besh daqiqada o‘zi takrorlaydi.',
         'step_of' => 'qadam :n / :total',
         'eta' => 'taxminan :time qoldi',
         'seconds' => ':n s',

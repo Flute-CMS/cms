@@ -79,7 +79,7 @@
     /** @returns {Promise<Array<Record<string, unknown>>>} */
     HttpTransport.prototype.runs = function () {
         return global.fetch(this.base + '/runs', {
-            credentials: 'same-origin',
+            credentials: 'same-origin', cache: 'no-store',
             headers: { 'Accept': 'application/json' },
         }).then(function (response) {
             return response.ok ? response.json() : { runs: [] };
@@ -91,7 +91,7 @@
     /** Everything the run journalled so far; for a stopped run the server keeps writing what its last call returned. @param {string} runId @returns {Promise<FluteAIJournalEvent[]>} */
     HttpTransport.prototype.journal = function (runId) {
         return global.fetch(this.base + '/runs/' + runId + '/events?after=0', {
-            credentials: 'same-origin',
+            credentials: 'same-origin', cache: 'no-store',
             headers: { 'Accept': 'text/event-stream' },
         }).then(function (response) {
             return response.ok ? response.text() : '';

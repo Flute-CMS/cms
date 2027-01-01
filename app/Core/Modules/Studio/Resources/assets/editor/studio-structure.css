@@ -217,6 +217,10 @@
     font-size: var(--ui-font-size-sm);
 }
 
+.studio-tree__empty + .button {
+    margin: var(--ui-space-2) 0 0 var(--ui-space-2);
+}
+
 .studio-tree__add.button--ghost {
     justify-content: flex-start;
     height: var(--ui-space-8);

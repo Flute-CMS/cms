@@ -17,6 +17,15 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[PreserveGlobalState(false)]
 final class CoreHttpFlowContractTest extends IntegrationTestCase
 {
+    public function test_utility_routes_are_excluded_from_the_sitemap(): void
+    {
+        $routes = $this->bootApp('/')->get(RouterInterface::class)->getRoutes();
+
+        foreach (['auth.owner-recovery', 'header.item', 'header.balance'] as $name) {
+            self::assertTrue($routes->get($name)?->getDefault('_noindex'), $name);
+        }
+    }
+
     public function test_unsafe_admin_api_routes_are_csrf_protected(): void
     {
         $routes = $this->bootApp('/admin')->get(RouterInterface::class)->getRoutes();

@@ -342,7 +342,7 @@
         const marker = 'data-gamelink-waiting="' + waiting.getAttribute('data-gamelink-waiting') + '"';
         gameLinkPolling = true;
         fetch(window.Flute.url('/wire') + '?_surface=profile.edit&_fragment=profile-game-link', {
-            credentials: 'same-origin',
+            credentials: 'same-origin', cache: 'no-store',
             headers: { Accept: 'text/html' },
         })
             .then(function (r) {

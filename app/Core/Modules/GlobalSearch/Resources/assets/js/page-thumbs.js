@@ -106,6 +106,8 @@
     }
 
     function captureWorthy() {
+        // The preview pane is hidden at this breakpoint in main.scss.
+        if (window.matchMedia('(max-width: 980px)').matches || document.hidden) return false;
         const p = location.pathname;
         if (p.startsWith('/admin') || p.startsWith('/api')) return false;
         return !!document.body && document.body.scrollHeight > 200;

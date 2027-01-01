@@ -5,7 +5,6 @@ declare(strict_types = 1);
 namespace Flute\Core\Modules\Studio\Translate;
 
 use Closure;
-use Flute\Core\Localization\LocaleText;
 use Flute\Core\Modules\Sections\Document\DocumentTranslations;
 use Flute\Core\Modules\Sections\Sections\SectionRegistry;
 
@@ -38,16 +37,9 @@ final class DocumentUnit implements TranslationUnit
         return $this->label;
     }
 
-    /**
-     * The language a document is written in: its texts' script, else the site default.
-     *
-     * @mago-ignore analysis:less-specific-nested-argument-type — untyped JSON / container data, narrowed where read
-     */
     public static function sourceOf(array $texts): string
     {
-        $sample = mb_substr(implode(' ', array_column($texts, 'text')), 0, 4000);
-
-        return LocaleText::scriptLocale(strip_tags($sample), LocaleText::locales()) ?? LocaleText::defaultLocale();
+        return DocumentTranslations::sourceOf($texts);
     }
 
     /** @mago-ignore analysis:mixed-assignment — untyped JSON / container data, narrowed where read */

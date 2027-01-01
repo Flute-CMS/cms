@@ -68,8 +68,10 @@
 
         <p class="up-hero__note" data-r="note">{{ __('admin-update.runner.stay') }}</p>
 
-        <div class="up-hero__cli" data-r="retry" hidden>
-            <x-copy-value value="php flute update:core --retry-rollback" />
+        <div class="up-hero__actions" data-r="retry" hidden>
+            <button type="button" class="flute-ui-button flute-ui-button--primary" data-update-retry>
+                <span class="flute-ui-button__label">{{ __('admin-update.runner.retry') }}</span>
+            </button>
         </div>
 
         <div class="up-hero__actions" data-r="cancel" @if(!in_array($phase, ['prepare', 'backup'], true)) hidden @endif>
@@ -113,12 +115,6 @@
             @endif
         </p>
     </div>
-
-    @if($phase === 'stuck')
-        <div class="up-hero__cli">
-            <x-copy-value value="php flute update:core --retry-rollback" />
-        </div>
-    @endif
 
     @if($phase !== 'done' && $code !== 'cancelled' && !$known)
         <details class="up-hero__details">

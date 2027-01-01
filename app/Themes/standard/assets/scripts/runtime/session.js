@@ -49,6 +49,7 @@
         authCheckPending = true;
         fetch(u('api/auth/check'), {
             method: 'HEAD',
+            cache: 'no-store',
             priority: 'low',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
         })

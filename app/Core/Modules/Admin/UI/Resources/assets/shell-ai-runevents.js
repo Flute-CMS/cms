@@ -377,6 +377,7 @@
                     var owner = sub || st;
                     if (owner.textSR) {
                         owner.textSR.append(text);
+                        if (!sub && st.textEl) { view.clipLive(st.textEl); }
                         return;
                     }
                     // The answer is written below the work block; if more
@@ -386,6 +387,8 @@
                     (sub ? sub.body : view.body).appendChild(block);
                     if (!sub) {
                         st.textEl = block;
+                        // After the first step the words may be thinking aloud: a window on their last lines until the turn says what they were.
+                        if (st.workSteps > 0) { block.classList.add('is-live-text'); }
                         view.foldWork();
                     }
                     owner.textSR = new MD.Stream(block);

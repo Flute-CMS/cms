@@ -6,6 +6,25 @@ namespace Flute\Core\Seo;
 
 final class SeoHead
 {
+    /** First non-empty public snippet, ready for the layout to escape. */
+    public static function excerpt(string ...$sources): string
+    {
+        foreach ($sources as $source) {
+            $plain = strip_tags((string) preg_replace(
+                '~<(?:br\b[^>]*|/(?:p|div|li|h[1-6]|tr|blockquote))>~i',
+                ' ',
+                $source,
+            ));
+            $plain = html_entity_decode($plain, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $plain = trim((string) preg_replace('/\s+/u', ' ', $plain));
+            if ($plain !== '') {
+                return mb_strlen($plain) > 160 ? rtrim(mb_substr($plain, 0, 159)) . '…' : $plain;
+            }
+        }
+
+        return '';
+    }
+
     /** Site locales whose code is not their BCP 47 tag. */
     private const TAGS = ['br' => 'pt-BR'];
 

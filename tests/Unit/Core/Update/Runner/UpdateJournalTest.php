@@ -470,6 +470,24 @@ final class UpdateJournalTest extends FluteTestCase
         self::assertNull(FluteUpdateRunner::enterCli($this->base, ['flute', 'cache:clear']));
     }
 
+    public function test_cron_retries_a_stuck_rollback_once_its_pause_is_over(): void
+    {
+        $code = sprintf(
+            'require %s; echo FluteUpdateRunner::enterCli(%s, ["flute", "cron:run"]);',
+            var_export(self::projectPath('bootstrap/update-runner.php'), true),
+            var_export($this->base, true),
+        );
+        $phase = fn(): mixed => FluteUpdateRunner::read($this->base)['phase'] ?? null;
+
+        $this->journalRaw(['phase' => 'stuck', 'step' => 'close', 'heartbeat_at' => time() - 60]);
+        self::assertSame('2', $this->php($code, quiet: false));
+        self::assertSame('stuck', $phase());
+
+        $this->journalRaw(['phase' => 'stuck', 'step' => 'close', 'heartbeat_at' => time() - 301]);
+        self::assertSame('0', $this->php($code, quiet: false));
+        self::assertSame('failed', $phase());
+    }
+
     public function test_cron_leaves_the_opcache_of_a_web_update_to_a_web_request(): void
     {
         $steps = static fn(string $phase, string $step, array $journal): array => $journal;

@@ -93,10 +93,6 @@
         display: block;
         object-fit: fill;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-        display: none;
-    }
 }
 
 // Full-card effect (Discord): cover the entire preview, not a short top strip.

@@ -15,6 +15,7 @@
     }
 
     var P = global.FluteAIPrimitives;
+    var NARRATION_FOLD = 160;
 
     /** @param {{ T: FluteAIL10nTable, MD: FluteAIMarkdownKit, act?: (prompt: string) => void, onChange?: () => void }} deps @returns {FluteAIPartsApi} */
     function create(deps) {
@@ -50,6 +51,11 @@
             if (global.FluteAICode) { global.FluteAICode.decorate(el, false); }
             if (global.FluteAIRefs) { global.FluteAIRefs.hydrate(el); }
             return el;
+        }
+
+        /** Narration past a line or two is folded: a short "Checking the logs" stays in sight. @param {HTMLElement} el */
+        function foldNarration(el) {
+            return (el.textContent || '').trim().length > NARRATION_FOLD ? reasoning.wrap(el) : el;
         }
 
         /** "Changes applied: 3" under the answer; Undo lives in the actions row. @param {FluteAIStoredPart} part */
@@ -161,7 +167,7 @@
                 case 'limit': return limitNode(part);
                 case 'actions': return actionsNode(part);
                 case 'sources': return global.FluteAISources.node(part);
-                default: return textNode(part);
+                default: return part.mid ? foldNarration(textNode(part)) : textNode(part);
             }
         }
 
@@ -262,6 +268,7 @@
             questionControls: question.questionControls,
             widgetNode: widgets.widgetNode,
             textNode: textNode,
+            foldNarration: foldNarration,
             changesNode: changesNode,
             limitNode: limitNode,
             actionsNode: actionsNode,

@@ -9,6 +9,10 @@
     font-size: var(--ui-font-size-sm);
 }
 
+.studio-inspector__empty + .button {
+    margin-top: var(--ui-space-3);
+}
+
 .studio-inspector__tabs {
     position: sticky;
     top: 0;

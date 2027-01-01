@@ -3,6 +3,81 @@
 Notable changes of the engine, newest first. Modules and themes keep their own
 changelogs on the [marketplace](https://flute-cms.com/market).
 
+## [Unreleased]
+
+## [2.1.3]
+
+The stable release of 2.1.3. It includes everything from 2.1.3-beta.1 and 2.1.3-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.
+
+### Fixed
+
+- The download of an engine update goes on when its page is left in a background tab. Before, it stood still until the tab was opened again. If the site stops answering during the download, the page now says so and shows the error code.
+- "Remember me" survives a browser update. With "Sign out when the browser changes" on, the site compared the browser together with its version, so every update silently signed people out. Another browser or device is still refused.
+- The download of an engine update no longer stands still on servers whose nginx puts a long cache lifetime on every answer (`expires max`). A site already stuck on such a server gets through by reloading the update page a few times.
+- On the same servers module installs, the payment window, the first-run installer and live parts of the admin no longer show an old answer from the browser's cache.
+- A rollback that could not finish is tried again by the site itself every five minutes, and the update page has a Retry button. Before, the site stayed in maintenance until someone ran a command on the server.
+- Studio shows the blocks of a page on servers with nginx's default buffers. Before, the list of blocks and the block settings stayed empty there once a page had about a dozen blocks. If a page's blocks cannot be read, the panel now says so and offers to try again.
+- Pages carried over from 1.x show their text again when it was saved per language. Before, such a block printed raw `{"ru":"…"}`.
+- Pages with a live chat or timers no longer slow down because of the cookie notice.
+- The header and the side menu no longer blink on every page change in Firefox, and the loading bar no longer flashes on background refreshes.
+- Links to other sites in the profile menu open as ordinary pages.
+- Names with `_` inside are shown as they are in notification pop-ups.
+- Profile effects stay visible with "reduce motion" on: without the intro and replays.
+
+### Added
+
+- Search engines get more about a page: collections, articles, products and FAQ are marked up, a page built in Studio lists only the languages it is fully translated into, and service addresses are closed from indexing.
+- The starter home page comes with an English translation and a picture in its first block.
+
+### Changed
+
+- Feature cards without pictures and the FAQ block have a new default look: open columns and rows instead of plates.
+- Side menu items without an icon get a `#` mark, and the current page is marked on the edge of the menu.
+- The AI chat in the admin folds long reasoning.
+- Predis 3.9.0 and nette/php-generator 4.2.7 close security issues found in their previous versions.
+
+## [2.1.3-beta.2]
+
+Early build of 2.1.3. Also includes everything from 2.1.3-beta.1.
+
+### Fixed
+
+- The download of an engine update no longer stands still on servers whose nginx puts a long cache lifetime on every answer (`expires max`). A site already stuck on such a server gets through by reloading the update page a few times.
+- On the same servers module installs, the payment window, the first-run installer and live parts of the admin no longer show an old answer from the browser's cache.
+- A rollback that could not finish is tried again by the site itself every five minutes, and the update page has a Retry button. Before, the site stayed in maintenance until someone ran a command on the server.
+- Studio shows the blocks of a page on servers with nginx's default buffers. Before, the list of blocks and the block settings stayed empty there once a page had about a dozen blocks. If a page's blocks cannot be read, the panel now says so and offers to try again.
+- Pages carried over from 1.x show their text again when it was saved per language. Before, such a block printed raw `{"ru":"…"}`.
+- Pages with a live chat or timers no longer slow down because of the cookie notice.
+- The header and the side menu no longer blink on every page change in Firefox, and the loading bar no longer flashes on background refreshes.
+- Links to other sites in the profile menu open as ordinary pages.
+- Names with `_` inside are shown as they are in notification pop-ups.
+- Profile effects stay visible with "reduce motion" on: without the intro and replays.
+
+### Added
+
+- Search engines get more about a page: collections, articles, products and FAQ are marked up, a page built in Studio lists only the languages it is fully translated into, and service addresses are closed from indexing.
+- The starter home page comes with an English translation and a picture in its first block.
+
+### Changed
+
+- Feature cards without pictures and the FAQ block have a new default look: open columns and rows instead of plates.
+- Side menu items without an icon get a `#` mark, and the current page is marked on the edge of the menu.
+- The AI chat in the admin folds long reasoning.
+- nette/php-generator 4.2.7 closes a security issue left in 4.2.6.
+
+## [2.1.3-beta.1]
+
+Early build of 2.1.3.
+
+### Fixed
+
+- The download of an engine update goes on when its page is left in a background tab. Before, it stood still until the tab was opened again. If the site stops answering during the download, the page now says so and shows the error code.
+- "Remember me" survives a browser update. With "Sign out when the browser changes" on, the site compared the browser together with its version, so every update silently signed people out. Another browser or device is still refused.
+
+### Changed
+
+- Predis 3.9.0 and nette/php-generator 4.2.6 close security issues found in their previous versions.
+
 ## [2.1.2]
 
 The stable release of 2.1.2. It includes everything from 2.1.2-beta.1 and 2.1.2-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.

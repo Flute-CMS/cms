@@ -100,7 +100,7 @@ return [
         'title_restore' => 'Flute :version wird wiederhergestellt',
         'title_rollback' => 'Vorherige Version wird wiederhergestellt',
         'title_stuck' => 'Die vorherige Version konnte nicht wiederhergestellt werden',
-        'stuck_text' => 'Die Website bleibt im Wartungsmodus. Beheben Sie, was das Zurücksetzen gestoppt hat, etwa Dateirechte oder fehlenden Speicherplatz, und führen Sie auf dem Server aus:',
+        'stuck_text' => 'Die Website bleibt im Wartungsmodus. Beheben Sie, was das Zurücksetzen gestoppt hat, etwa Dateirechte oder fehlenden Speicherplatz. Die Website versucht es alle fünf Minuten von selbst erneut.',
         'step_of' => 'Schritt :n von :total',
         'eta' => 'noch etwa :time',
         'seconds' => ':n s',

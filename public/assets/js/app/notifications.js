@@ -20,7 +20,7 @@ function notificationRequest(path, method) {
 
     return fetch(appUrl(path), {
         method: method,
-        credentials: 'same-origin',
+        credentials: 'same-origin', cache: 'no-store',
         headers: headers,
     });
 }

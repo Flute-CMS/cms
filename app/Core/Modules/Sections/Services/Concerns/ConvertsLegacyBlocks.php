@@ -87,7 +87,7 @@ trait ConvertsLegacyBlocks
             if ($widget === 'Editor' && $conditions === null && $permissions === []) {
                 // rich content → rich-text ONLY without block conditions/permissions
                 // markdown→HTML with the same parser the widget used
-                $content = (string) ( $settings['content'] ?? '' );
+                $content = transValue($settings['content'] ?? '', LocaleText::defaultLocale());
                 $html = $content === '' ? '' : ( new Parser() )->parse($content, true, false);
                 if (trim($html) === '') {
                     // empty Editor (settings '{}') — no content, rich-text needs

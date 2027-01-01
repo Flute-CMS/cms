@@ -1,12 +1,19 @@
 @extends('flute::layouts.app')
 
 @php
+    $_fsLang = $pageLanguages['content'] ?? (string) app()->getLang();
     $_fsSeo = is_array($meta['seo'] ?? null) ? $meta['seo'] : [];
     $_fsSeoTitle = trim((string) ($_fsSeo['title'] ?? ''));
     $_fsTitle = $_fsSeoTitle ?: trim((string) ($meta['title'] ?? ''));
-    $_fsDescription = trim((string) ($_fsSeo['description'] ?? ''));
+    $_fsDescription = \Flute\Core\Modules\Sections\Document\PageSeo::description((string) ($_fsSeo['description'] ?? ''), $sectionsHtml);
     $_fsImage = trim((string) ($_fsSeo['image'] ?? ''));
 @endphp
+
+@if (!empty($leadImage) && !request()->htmx()->omitsLayoutShell())
+    @push('head')
+        <link rel="preload" as="image" href="{{ $leadImage }}" fetchpriority="high">
+    @endpush
+@endif
 
 @if ($_fsTitle !== '')
     @section('title', $_fsTitle)
@@ -31,5 +38,5 @@
 @endif
 
 @push('content')
-    <div data-fs-canvas data-fs-page="{{ $pageId }}" @if (($revision ?? null) !== null) data-fs-revision="{{ $revision }}" @endif>{!! $sectionsHtml !!}</div>
+    <div data-fs-canvas data-fs-page="{{ $pageId }}" lang="{{ \Flute\Core\Seo\SeoHead::langTag($_fsLang) }}" @if (($revision ?? null) !== null) data-fs-revision="{{ $revision }}" @endif>{!! $sectionsHtml !!}</div>
 @endpush

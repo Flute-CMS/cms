@@ -4,6 +4,9 @@ declare(strict_types = 1);
 
 namespace Flute\Core\Modules\Sections\Document;
 
+use Flute\Core\Localization\LocaleText;
+use Flute\Core\Modules\Sections\Sections\SectionRegistry;
+
 /**
  * `meta.seo` of a page document: how the page reads in search results and in a
  * shared link. `description` is always there (legacy shape); the rest is stored
@@ -44,6 +47,72 @@ final class PageSeo
         }
 
         return $out;
+    }
+
+    /**
+     * Source first. A language switch alone does not make another indexable page.
+     *
+     * @return array{locales: non-empty-list<string>, content: string}
+     */
+    public static function languages(array $document, SectionRegistry $registry, ?string $requested): array
+    {
+        $texts = DocumentTranslations::texts($document, $registry);
+        if ($texts === []) {
+            return ['locales' => LocaleText::locales(), 'content' => $requested ?? LocaleText::defaultLocale()];
+        }
+
+        $source = DocumentTranslations::sourceOf($texts);
+        $locales = [$source];
+        $content = $source;
+        foreach (LocaleText::locales() as $locale) {
+            $entries = $document[DocumentTranslations::KEY][$locale] ?? null;
+            if ($locale === $source || !is_array($entries)) {
+                continue;
+            }
+
+            $complete = true;
+            $translated = 0;
+            $total = 0;
+            foreach ($texts as $key => $row) {
+                $entry = $entries[$key] ?? null;
+                $present = is_array($entry) && is_string($entry['t'] ?? null) && trim($entry['t']) !== '';
+                if (!$present || DocumentTranslations::state($entry, $row['text']) === 'stale') {
+                    $complete = false;
+                }
+
+                // Stale translations are still rendered. Use the predominant body language for readers.
+                if ($locale === $requested && $row['node'] !== DocumentTranslations::META) {
+                    $length = mb_strlen(strip_tags($row['text']));
+                    $total += $length;
+                    $translated += $present ? $length : 0;
+                }
+            }
+            if ($complete) {
+                $locales[] = $locale;
+            }
+            if ($locale === $requested && ( $complete || ( $translated * 2 ) > $total )) {
+                $content = $locale;
+            }
+        }
+
+        return ['locales' => $locales, 'content' => $content];
+    }
+
+    /** Read only the plain subtitle that survived visibility rules and localization. */
+    public static function description(string $written, string $html): string
+    {
+        if (trim($written) !== '') {
+            return trim($written);
+        }
+
+        if (!preg_match('~<p class="fs-head__subtitle fs-hero__subtitle"[^>]*>([^<]+)</p>~u', $html, $match)) {
+            return '';
+        }
+
+        $text = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+
+        return mb_strimwidth($text, 0, self::DESCRIPTION_ADVISED, '…', 'UTF-8');
     }
 
     private static function text(mixed $value, int $max): string

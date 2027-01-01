@@ -18,7 +18,7 @@
     animation: cookie-consent-in var(--duration-slow) var(--ease-out);
 
     &[hidden],
-    html:has(dialog[data-overlay][open]) & {
+    html[data-cookie-notice='covered'] & {
         display: none;
     }
 
@@ -72,7 +72,7 @@
 
 // While the notice is up, the page scrolls far enough for its last button to clear it.
 @media (max-width: 768px) {
-    html:has(.cookie-consent:not([hidden])) #main {
+    html[data-cookie-notice] #main {
         padding-bottom: 9rem;
     }
 }

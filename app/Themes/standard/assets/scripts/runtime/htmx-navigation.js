@@ -11,8 +11,14 @@
         el.setAttribute('hx-swap', swap.replace(/\s*transition:true/g, ''));
     }
 
+    // Gecko freezes the whole screen into one snapshot for the swap and paints fixed canvases over it,
+    // so the header and sidebar blink with every page; a plain swap there changes only #main.
+    function viewTransitionsUsable() {
+        return typeof document.startViewTransition === 'function' && !/\bGecko\/\d/.test(navigator.userAgent);
+    }
+
     function dropUnsupportedViewTransitions() {
-        if (typeof document.startViewTransition === 'function') return;
+        if (viewTransitionsUsable()) return;
 
         document.querySelectorAll('[hx-swap*="transition:true"]').forEach(stripTransition);
         htmx?.on('htmx:afterProcessNode', function (evt) {

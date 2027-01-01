@@ -7,12 +7,12 @@
   {{#has_items}}<div class="fs-faq__body" data-fs-filtered>
   {{#has_search}}<label class="fs-faq__search"><i data-icon="sl.linear.magnifer" aria-hidden="true"></i><input type="search" data-fs-filter placeholder="{{search_label}}" aria-label="{{search_label}}" autocomplete="off"></label>{{/has_search}}
   <div class="fs-faq__list" data-fs-slot="items">
-    {{#items}}{{#is_open}}<details class="fs-faq__item" data-fs-row open>
-        <summary class="fs-faq__question"><span>{{question}}</span><i class="fs-faq__mark" data-icon="sl.linear.add-circle" aria-hidden="true"></i></summary>
-        <div class="fs-faq__answer">{{answer}}</div>
-      </details>{{/is_open}}{{^is_open}}<details class="fs-faq__item" data-fs-row>
-        <summary class="fs-faq__question"><span>{{question}}</span><i class="fs-faq__mark" data-icon="sl.linear.add-circle" aria-hidden="true"></i></summary>
-        <div class="fs-faq__answer">{{answer}}</div>
+    {{#items}}{{#is_open}}<details class="fs-faq__item" itemscope itemtype="https://schema.org/Question" data-fs-row open>
+        <summary class="fs-faq__question"><span itemprop="name">{{question}}</span><i class="fs-faq__mark" data-icon="sl.linear.add-circle" aria-hidden="true"></i></summary>
+        <div class="fs-faq__answer" itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><span itemprop="text">{{answer}}</span></div>
+      </details>{{/is_open}}{{^is_open}}<details class="fs-faq__item" itemscope itemtype="https://schema.org/Question" data-fs-row>
+        <summary class="fs-faq__question"><span itemprop="name">{{question}}</span><i class="fs-faq__mark" data-icon="sl.linear.add-circle" aria-hidden="true"></i></summary>
+        <div class="fs-faq__answer" itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><span itemprop="text">{{answer}}</span></div>
       </details>{{/is_open}}
     {{/items}}
   </div>

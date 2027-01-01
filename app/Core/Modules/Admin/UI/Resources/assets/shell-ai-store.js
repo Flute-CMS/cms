@@ -136,7 +136,7 @@
                 return;
             }
             fetch(endpoint(), {
-                credentials: 'same-origin',
+                credentials: 'same-origin', cache: 'no-store',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
             }).then(function (response) {
                 return response.ok ? response.json() : null;
@@ -293,7 +293,7 @@
             if (d.waiting) { d.waiting.push(done); return; }
             d.waiting = [done];
             fetch(endpoint() + '?id=' + encodeURIComponent(d.id), {
-                credentials: 'same-origin',
+                credentials: 'same-origin', cache: 'no-store',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
             }).then(function (response) {
                 return response.ok ? response.json() : null;

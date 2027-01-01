@@ -168,11 +168,13 @@
      * @param {number} [ms]
      */
     function fetchWithTimeout(url, options, ms) {
+        options = options || {};
+        // A server that puts a lifetime on every answer (`expires max`) would have a reload shown from the browser's cache.
+        options.cache = options.cache || 'no-store';
         if (typeof AbortController === 'undefined') {
             return global.fetch(url, options);
         }
         var controller = new AbortController();
-        options = options || {};
         // A caller's own signal (a newer reload superseding this one) aborts it too.
         if (options.signal) {
             options.signal.addEventListener('abort', function () {

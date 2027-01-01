@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class HeaderItemController extends BaseController
 {
     /** One `HeaderItem` by its view; only registered elements are reachable, never an arbitrary view. */
-    #[Route(uri: '/header/item', methods: ['GET'], name: 'header.item')]
+    #[Route(uri: '/header/item', methods: ['GET'], name: 'header.item', defaults: ['_noindex' => true])]
     public function item(FluteRequest $request, HeaderItems $items): Response
     {
         $view = (string) $request->query->get('view', '');
@@ -28,7 +28,7 @@ final class HeaderItemController extends BaseController
     }
 
     /** The site balance the theme shows in the header. */
-    #[Route(uri: '/header/balance', methods: ['GET'], name: 'header.balance')]
+    #[Route(uri: '/header/balance', methods: ['GET'], name: 'header.balance', defaults: ['_noindex' => true])]
     public function balance(): Response
     {
         $shown = user()->isLoggedIn() && payments()->isTopUpAvailable();
@@ -38,6 +38,6 @@ final class HeaderItemController extends BaseController
 
     private static function fresh(string $html): Response
     {
-        return response()->make($html, 200, ['Cache-Control' => 'private, no-store']);
+        return response()->make($html, 200, ['Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
     }
 }

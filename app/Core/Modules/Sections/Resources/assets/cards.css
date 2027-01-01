@@ -354,3 +354,46 @@ a.fs-calendar__title:focus-visible::after { outline: 2px solid var(--focus, var(
 .fs-download__name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .fs-download__size { color: var(--fs-muted); font-variant-numeric: tabular-nums; }
 .fs-download__empty { color: var(--fs-muted); }
+
+/* Default feature cards without pictures are open columns: no plates, each column parted from the next by a hairline,
+   the icon in the accent above a large title. Pictures keep their cards. */
+.fs-feature-cards.fs-v-default .fs-feature-cards__grid:not(:has(.fs-feature-cards__card--art)) { gap: 1.75rem 0; }
+.fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art) {
+    padding: 0.25rem clamp(1.25rem, 3cqi, 2.5rem);
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 1px 0 0 var(--fs-line);
+}
+.fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art):first-child { padding-inline-start: 0; box-shadow: none; }
+a.fs-feature-cards__card:not(.fs-feature-cards__card--art):is(.fs-v-default *):hover { background: none; }
+.fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art) .fs-feature-cards__card-title { gap: 1rem; font-size: calc(1.25rem * var(--fs-type)); }
+.fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art) .fs-feature-cards__icon { width: 2rem; height: 2rem; color: var(--accent); }
+.fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art) .fs-feature-cards__card-text { font-size: 1rem; }
+
+@container (max-width: 44rem) {
+    .fs-feature-cards.fs-v-default .fs-feature-cards__grid:not(:has(.fs-feature-cards__card--art)) { grid-template-columns: minmax(0, 1fr); }
+    .fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art) { padding: 1.5rem 0 0; box-shadow: inset 0 1px 0 var(--fs-line); }
+    .fs-feature-cards.fs-v-default .fs-feature-cards__card:not(.fs-feature-cards__card--art):first-child { padding-top: 0; }
+}
+
+/* The default FAQ beside a wide page: the heading stays on the left while the questions run on the right,
+   each question a row parted from the next by a hairline instead of a plate. */
+.fs-faq.fs-v-default .fs-faq__list { gap: 0; }
+.fs-faq.fs-v-default .fs-faq__item { border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--fs-line); }
+.fs-faq.fs-v-default .fs-faq__item:not([open]):hover { background: none; }
+.fs-faq.fs-v-default .fs-faq__item:not([open]):hover .fs-faq__question > span { color: var(--accent); }
+.fs-faq.fs-v-default .fs-faq__question { padding: 1.375rem 0; font-size: 1.0625rem; }
+.fs-faq.fs-v-default .fs-faq__question > span { transition: color var(--duration-fast, 120ms) ease; }
+.fs-faq.fs-v-default .fs-faq__answer { padding: 0 3rem 1.5rem calc(1.25rem + 0.875rem); font-size: 1rem; }
+.fs-faq.fs-v-default .fs-faq__search { margin-bottom: 0.5rem; }
+
+@container (min-width: 60rem) {
+    .fs-faq.fs-v-default:not([data-align="center"]) .fs-faq__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+        align-items: start;
+        column-gap: clamp(2rem, 6cqi, 6rem);
+    }
+    .fs-faq.fs-v-default:not([data-align="center"]) .fs-faq__inner > .fs-head { position: sticky; top: calc(var(--header-height, 4rem) + 1.5rem); margin: 0; }
+    .fs-faq.fs-v-default:not([data-align="center"]) .fs-faq__list { box-shadow: inset 0 1px 0 var(--fs-line); }
+}

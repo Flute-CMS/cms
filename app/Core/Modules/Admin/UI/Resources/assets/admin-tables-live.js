@@ -48,7 +48,7 @@
             return;
         }
         global
-            .fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) {
                 return r.ok ? r.text() : null;
             })

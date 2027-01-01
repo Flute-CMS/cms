@@ -100,6 +100,19 @@ final class UpdateEndpointTest extends FluteTestCase
         self::assertSame('fetch', json_decode((string) file_get_contents($this->journalFile()), true)['step']);
     }
 
+    public function test_a_stuck_rollback_is_retried_from_the_page(): void
+    {
+        copy(self::projectPath('bootstrap/update-switch.php'), $this->base . 'bootstrap/update-switch.php');
+        $this->journal(['phase' => 'stuck', 'step' => 'close', 'heartbeat_at' => time()]);
+
+        self::assertSame('stuck', $this->request('GET', self::TOKEN)[1]['phase'], 'watching retries nothing');
+        [$status, $body] = $this->request('POST', self::TOKEN);
+
+        self::assertSame(200, $status);
+        self::assertSame('failed', $body['phase'], 'the rollback went through: the site is open again');
+        self::assertContains('rollback_retried', array_column($body['log'], 'code'));
+    }
+
     /** @param array<string, mixed> $set */
     private function journal(array $set): void
     {

@@ -14,12 +14,12 @@
         @endif
         <div class="fs-faq__list" data-fs-slot="items">
             @foreach ($items as $i => $item)
-                <details class="fs-faq__item" data-fs-row @if($i === 0 && !empty($settings['open_first'])) open @endif>
+                <details class="fs-faq__item" itemscope itemtype="https://schema.org/Question" data-fs-row @if($i === 0 && !empty($settings['open_first'])) open @endif>
                     <summary class="fs-faq__question">
-                        <span>{{ $item['question'] ?? '' }}</span>
+                        <span itemprop="name">{{ $item['question'] ?? '' }}</span>
                         <x-icon path="sl.linear.add-circle" class="fs-faq__mark" aria-hidden="true" />
                     </summary>
-                    <div class="fs-faq__answer">{{ $item['answer'] ?? '' }}</div>
+                    <div class="fs-faq__answer" itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer"><span itemprop="text">{{ $item['answer'] ?? '' }}</span></div>
                 </details>
             @endforeach
         </div>

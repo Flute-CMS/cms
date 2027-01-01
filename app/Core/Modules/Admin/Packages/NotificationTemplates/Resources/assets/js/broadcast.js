@@ -33,7 +33,7 @@
         var request = ++latest;
         global
             .fetch(url.toString(), {
-                credentials: 'same-origin',
+                credentials: 'same-origin', cache: 'no-store',
                 headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
             })
             .then(function (r) {

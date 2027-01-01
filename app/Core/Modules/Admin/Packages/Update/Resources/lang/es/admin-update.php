@@ -100,7 +100,7 @@ return [
         'title_restore' => 'Restaurando Flute :version',
         'title_rollback' => 'Restaurando la versión anterior',
         'title_stuck' => 'No se pudo restaurar la versión anterior',
-        'stuck_text' => 'El sitio sigue en mantenimiento. Corrige lo que detuvo la reversión, como los permisos de archivos o la falta de espacio, y ejecuta en el servidor:',
+        'stuck_text' => 'El sitio sigue en mantenimiento. Corrige lo que detuvo la reversión, como los permisos de archivos o la falta de espacio. El sitio repite la reversión por sí solo cada cinco minutos.',
         'step_of' => 'paso :n de :total',
         'eta' => 'quedan unos :time',
         'seconds' => ':n s',

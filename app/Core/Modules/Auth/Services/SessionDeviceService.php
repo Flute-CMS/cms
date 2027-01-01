@@ -23,6 +23,14 @@ class SessionDeviceService
 
     private const TOUCH_INTERVAL = 300;
 
+    /** Versions are left out: an updated browser is the same browser. */
+    public static function sameBrowser(string $agent, string $other): bool
+    {
+        $name = static fn(string $value): string => (string) preg_replace('~(?<=/|rv:| OS )\d[\d._]*~', '', $value);
+
+        return $name($agent) === $name($other);
+    }
+
     /**
      * Bind the session to its own row: the row this session already holds for the user, else a new one.
      * Two sessions of one browser on one address are two rows, so «end the others» ends exactly the others.

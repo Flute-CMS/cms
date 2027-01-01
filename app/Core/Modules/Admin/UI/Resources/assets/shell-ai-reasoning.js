@@ -83,7 +83,15 @@
             };
         }
 
-        return { node: node, live: live };
+        /** Thinking aloud the model wrote as plain text, folded the same way. @param {HTMLElement} el */
+        function wrap(el) {
+            var s = shell(false);
+            s.label.textContent = T.thinkLabel || '';
+            s.text.replaceWith(el);
+            return s.f.el;
+        }
+
+        return { node: node, live: live, wrap: wrap };
     }
 
     global.FluteAIReasoning = { create: create };

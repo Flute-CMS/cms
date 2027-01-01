@@ -45,6 +45,18 @@ final class DocumentTranslations
         return $ctx->isPreview() ? self::$forced : LocaleText::currentLocale();
     }
 
+    /**
+     * The language a document is written in: its texts' script, else the site default.
+     *
+     * @mago-ignore analysis:less-specific-nested-argument-type — untyped JSON / container data, narrowed where read
+     */
+    public static function sourceOf(array $texts): string
+    {
+        $sample = mb_substr(implode(' ', array_column($texts, 'text')), 0, 4000);
+
+        return LocaleText::scriptLocale(strip_tags($sample), LocaleText::locales()) ?? LocaleText::defaultLocale();
+    }
+
     public static function hash(string $text): string
     {
         return substr(md5(trim($text)), 0, 8);

@@ -97,6 +97,27 @@
         return /** @type {HTMLElement | null} */ (document.querySelector('[data-cookie-consent]'));
     }
 
+    // Styles key on this attribute: `html:has(…)` restyles the whole page on every DOM change.
+    // "covered" while a kit dialog is open over the notice.
+    function markNotice() {
+        var el = banner();
+        var root = document.documentElement;
+        if (!el || el.hidden) {
+            root.removeAttribute('data-cookie-notice');
+            dialogs.disconnect();
+
+            return;
+        }
+        var state = document.querySelector('dialog[data-overlay][open]') ? 'covered' : 'shown';
+        // Even the same value would restyle the page.
+        if (root.getAttribute('data-cookie-notice') !== state) {
+            root.setAttribute('data-cookie-notice', state);
+        }
+        dialogs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    }
+
+    var dialogs = new MutationObserver(markNotice);
+
     /** @param {'all' | 'necessary'} choice */
     function set(choice) {
         if (choice !== 'all' && choice !== 'necessary') {
@@ -115,6 +136,7 @@
         if (el) {
             el.hidden = true;
         }
+        markNotice();
 
         activate();
         document.dispatchEvent(new CustomEvent('flute:consent', { detail: { value: choice } }));
@@ -144,6 +166,7 @@
         if (el && enabled && value() === null) {
             el.hidden = false;
         }
+        markNotice();
 
         activate();
     }

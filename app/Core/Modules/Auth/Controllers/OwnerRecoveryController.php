@@ -20,7 +20,7 @@ final class OwnerRecoveryController extends BaseController
     }
 
     // no-store is load-bearing: the page carries this browser's code and must never land in the page cache.
-    #[Get(self::PATH, name: 'auth.owner-recovery', middleware: ['ban.check:sign-in'])]
+    #[Get(self::PATH, name: 'auth.owner-recovery', middleware: ['ban.check:sign-in'], defaults: ['_noindex' => true])]
     public function show(): Response
     {
         if (!is_installed() || !OwnerRecovery::isEnabled()) {

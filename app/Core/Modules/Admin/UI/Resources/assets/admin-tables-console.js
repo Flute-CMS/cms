@@ -128,7 +128,7 @@
                                 return;
                             }
                             global
-                                .fetch(pollUrl, { credentials: 'same-origin', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                                .fetch(pollUrl, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
                                 .then(function (r) {
                                     return r.ok ? r.json() : null;
                                 })
