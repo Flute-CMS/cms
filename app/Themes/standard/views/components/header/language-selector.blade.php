@@ -1,7 +1,8 @@
-@props(['placement' => 'bottom-start', 'menuId' => 'langs'])
+@props(['placement' => 'bottom-start', 'menuId' => 'langs', 'as' => 'li'])
 @if (count(config('lang.available')) > 1)
     @php($currentLang = app()->getLang())
-    <li hx-boost="false">
+    {{-- A list item in the header's action list; a Studio block wraps it in a div, so it passes as="div". --}}
+    <{{ $as === 'div' ? 'div' : 'li' }} hx-boost="false">
         <button type="button"
             class="navbar__lang"
             data-dropdown-open="{{ $menuId }}"
@@ -44,5 +45,5 @@
                 </a>
             @endforeach
         </div>
-    </li>
+    </{{ $as === 'div' ? 'div' : 'li' }}>
 @endif

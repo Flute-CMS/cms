@@ -307,6 +307,19 @@ final class ComponentMarkup
                 $keep = true;
             }
 
+            // Keep the catalog FAQ's microdata without allowing arbitrary schema URLs or template slots.
+            if ($name === 'itemscope') {
+                $keep = in_array($tag, ['details', 'div'], true) && in_array($value, ['', 'itemscope'], true);
+            } elseif ($name === 'itemtype') {
+                $keep =
+                    $tag === 'details' && $value === 'https://schema.org/Question'
+                    || $tag === 'div' && $value === 'https://schema.org/Answer';
+            } elseif ($name === 'itemprop') {
+                $keep =
+                    $tag === 'div' && $value === 'acceptedAnswer'
+                    || $tag === 'span' && in_array($value, ['name', 'text'], true);
+            }
+
             if ($name === 'data-icon') {
                 // an engine icon path, or a slot holding one (FreeformIcons::render re-checks the filled value);
                 // its SVG is put in on render, never markup of the author

@@ -107,8 +107,20 @@
             function showGap() {}
 
             /* A text block is written below the work block; if more work follows it was thinking aloud and moves into the block as narration. */
+            /** @param {Element|null} el */
+            function unclip(el) {
+                if (el) { el.classList.remove('is-live-text', 'is-clipped'); }
+            }
+            /** The live window fades its top only once the text outgrows it. @param {HTMLElement} el */
+            function clipLive(el) {
+                if (el.classList.contains('is-live-text') && !el.classList.contains('is-clipped') && el.scrollHeight > el.clientHeight + 2) {
+                    el.classList.add('is-clipped');
+                }
+            }
+
             function closeText() {
                 if (!st.textSR) { return; }
+                unclip(st.textEl);
                 st.textSR.finish();
                 if (st.textSR.raw) {
                     var record = { t: 'text', text: st.textSR.raw, mid: 1 };
@@ -116,7 +128,7 @@
                     st.midParts.push({ record: record, el: st.textEl });
                     if (st.textEl) {
                         st.textEl.classList.add('is-narration');
-                        if (st.workBody && st.textEl.parentNode === body) { st.workBody.appendChild(st.textEl); }
+                        if (st.workBody && st.textEl.parentNode === body) { st.workBody.appendChild(parts.foldNarration(st.textEl)); }
                     }
                 } else if (st.textEl) {
                     st.textEl.remove();
@@ -128,6 +140,7 @@
             st.turnAnswers = [];
             function commitAnswer() {
                 if (!st.textSR) { return; }
+                unclip(st.textEl);
                 st.textSR.finish();
                 if (st.textSR.raw) {
                     var record = { t: 'text', text: st.textSR.raw };
@@ -145,7 +158,7 @@
                     st.midParts.push(a);
                     if (a.el) {
                         a.el.classList.add('is-narration');
-                        if (st.workBody) { st.workBody.appendChild(a.el); }
+                        if (st.workBody) { st.workBody.appendChild(parts.foldNarration(a.el)); }
                     }
                 });
                 st.turnAnswers = [];
@@ -158,7 +171,9 @@
                 delete last.record.mid;
                 if (last.el) {
                     last.el.classList.remove('is-narration');
+                    var fold = last.el.parentElement && last.el.parentElement.closest('.flute-ai-reasoning');
                     body.appendChild(last.el);
+                    if (fold) { fold.remove(); }
                 }
             }
             /* The last turn only closes off an answer the turn before already
@@ -188,6 +203,7 @@
             }
 
             function sealWork() {
+                unclip(st.textEl);
                 if (!st.work) { return; }
                 var work = st.work;
                 st.work = null;
@@ -306,6 +322,7 @@
                 sealWork: sealWork,
                 hostOf: hostOf,
                 foldWork: foldWork,
+                clipLive: clipLive,
                 announceStep: announceStep,
                 blockingHost: blockingHost,
                 pushPart: pushPart,

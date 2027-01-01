@@ -322,6 +322,26 @@ final class LegacyPageMigrationTest extends IntegrationTestCase
         self::assertNotContains($reserved->id, SectionPage::cutoverLegacyPageIds());
     }
 
+    public function test_editor_saved_per_language_gives_the_default_language(): void
+    {
+        $app = $this->bootApp('/');
+        $app->get(DatabaseConnection::class)->getOrm();
+        config()->set('lang.locale', 'ru');
+        $texts = ['en' => '<p>Season</p>', 'ru' => '<p>Сезон</p>'];
+        $page = $this->makeLegacyPage('/mig-lang-' . bin2hex(random_bytes(3)), 'Lang');
+        $this->addBlock($page, 'Editor', ['x' => 0, 'y' => 0], ['content' => json_encode($texts)]);
+        $this->addBlock($page, 'Editor', ['x' => 0, 'y' => 1], ['content' => $texts]);
+        $this->addBlock($page, 'Editor', ['x' => 0, 'y' => 2], ['content' => json_encode(['en' => '<p>Only</p>'])]);
+
+        $app->get(LegacyPageMigrationService::class)->migrate(true, $page->id);
+
+        $sections = SectionPage::query()->where('legacy_page_id', $page->id)->fetchOne()->published['sections'];
+        self::assertSame(
+            ['<p>Сезон</p>', '<p>Сезон</p>', '<p>Only</p>'],
+            array_map(static fn(array $section): string => trim($section['settings']['content']), $sections),
+        );
+    }
+
     public function test_missing_widget_is_reported_and_still_converted(): void
     {
         $app = $this->bootApp('/');

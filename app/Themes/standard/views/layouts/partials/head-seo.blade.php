@@ -1,10 +1,18 @@
 @php
     $_siteName ??= transConfig('app.name');
     $_seoBase = \Flute\Core\Seo\SeoHead::base();
-    $_seoLocales = array_values(array_map('strval', (array) config('lang.available')));
-    $_canonical = \Flute\Core\Seo\SeoHead::canonical($_seoBase, request()->getPathInfo(), request()->query->all(), $_seoLocales);
-    $_alternates = \Flute\Core\Seo\SeoHead::alternates($_seoBase, request()->getPathInfo(), request()->query->all(), $_seoLocales);
-    $_langTag = \Flute\Core\Seo\SeoHead::langTag((string) app()->getLang());
+    $_seoLocales = $pageLanguages['locales'] ?? array_values(array_map('strval', (array) config('lang.available')));
+    $_seoLocale = $pageLanguages['content'] ?? (string) app()->getLang();
+    $_seoQuery = request()->query->all();
+    if (isset($pageLanguages) && !in_array((string) app()->getLang(), $_seoLocales, true)) {
+        unset($_seoQuery['lang']);
+        if ($_seoLocales[0] !== config('lang.locale')) {
+            $_seoQuery['lang'] = $_seoLocales[0];
+        }
+    }
+    $_canonical = \Flute\Core\Seo\SeoHead::canonical($_seoBase, request()->getPathInfo(), $_seoQuery, $_seoLocales);
+    $_alternates = \Flute\Core\Seo\SeoHead::alternates($_seoBase, request()->getPathInfo(), $_seoQuery, $_seoLocales);
+    $_langTag = \Flute\Core\Seo\SeoHead::langTag($_seoLocale);
     $isPartialRequest ??= request()->htmx()->omitsLayoutShell();
 @endphp
 @include('flute::partials.head-meta')
@@ -36,7 +44,7 @@
 <meta property="og:url" content="{{ $_canonical }}">
 <meta property="og:type" content="@yield('og_type', 'website')">
 <meta property="og:site_name" content="{{ $_siteName }}">
-<meta property="og:locale" content="{{ \Flute\Core\Seo\SeoHead::ogLocale((string) app()->getLang()) }}">
+<meta property="og:locale" content="{{ \Flute\Core\Seo\SeoHead::ogLocale($_seoLocale) }}">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $_final_title }}">
@@ -67,5 +75,7 @@
         $_siteName,
         config('app.logo') ? asset(config('app.logo')) : '',
         request()->getPathInfo() === '/',
+        $_seoCollection ?? false,
+        $_seoEntity ?? [],
     )) }}
 @endunless

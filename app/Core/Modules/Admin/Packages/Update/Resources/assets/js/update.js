@@ -78,6 +78,8 @@
         global
             .fetch(url.toString(), {
                 credentials: 'same-origin',
+                // A server that puts a lifetime on every answer (`expires max`) would have each poll read from the browser's cache.
+                cache: 'no-store',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 signal: AbortSignal.timeout(90000),
             })
@@ -173,6 +175,8 @@
         watch.observe(btn, { attributes: true, attributeFilter: ['aria-busy'] });
     });
 
+    var STUCK_POLL = 30000;
+    var turnTimer = 0;
     var driving = false;
     var misses = 0;
 
@@ -230,6 +234,7 @@
         var retry = /** @type {HTMLElement | null} */ (node.querySelector('[data-r="retry"]'));
         if (retry) {
             retry.hidden = !stuck;
+            /** @type {HTMLButtonElement} */ (retry.querySelector('button')).disabled = !stuck;
         }
         if (bar && barFill) {
             /** @type {HTMLElement} */ (bar).hidden = !counted;
@@ -258,6 +263,12 @@
         return doc.querySelector('[data-update-runner]');
     }
 
+    /** @param {number} ms */
+    function again(ms) {
+        global.clearTimeout(turnTimer);
+        turnTimer = global.setTimeout(turn, ms);
+    }
+
     function turn() {
         const node = runnerNode();
         if (!node) {
@@ -266,11 +277,13 @@
         }
         var phase = node.getAttribute('data-phase');
         var early = phase === 'prepare' || phase === 'backup';
+        // A stuck rollback is only watched: the site retries it on its own, and a POST here would retry it at once.
+        var watch = early || phase === 'stuck';
         var tables = /** @type {FlutePkgAdminTables|undefined} */ (global.FluteAdminTables);
         var step = early && tables ? Promise.resolve(tables.postAction('stepCoreUpdate', {})) : Promise.resolve();
         step.then(function () {
             return global.fetch(node.getAttribute('data-endpoint') || '/update.php', {
-                method: early ? 'GET' : 'POST',
+                method: watch ? 'GET' : 'POST',
                 credentials: 'same-origin',
                 cache: 'no-store',
                 headers: { 'X-Flute-Update-Token': node.getAttribute('data-token') || '' },
@@ -286,20 +299,28 @@
                     return;
                 }
                 renderRunner(node, s);
-                if (s.phase === 'stuck') {
-                    driving = false;
-                    return;
-                }
-                global.setTimeout(turn, s.phase === 'prepare' || s.phase === 'backup' ? 300 : 1000);
+                again(s.phase === 'stuck' ? STUCK_POLL : s.phase === 'prepare' || s.phase === 'backup' ? 300 : 1000);
             })
             .catch(function () {
                 misses++;
                 if (misses > 5) {
                     setText(node, 'note', runnerLabels(node).lost || '');
                 }
-                global.setTimeout(turn, Math.min(10000, 1000 * misses));
+                again(Math.min(10000, 1000 * misses));
             });
     }
+
+    doc.addEventListener('click', function (e) {
+        var button = /** @type {Element} */ (e.target).closest && /** @type {Element} */ (e.target).closest('[data-update-retry]');
+        var node = button && runnerNode();
+        if (!node || node.getAttribute('data-phase') !== 'stuck') {
+            return;
+        }
+        global.clearTimeout(turnTimer);
+        node.setAttribute('data-phase', 'rollback');
+        /** @type {HTMLButtonElement} */ (button).disabled = true;
+        turn();
+    });
 
     doc.body.addEventListener('flute:update.runner', function (e) {
         var detail = /** @type {CustomEvent} */ (e).detail || {};

@@ -38,6 +38,7 @@ final class PublicRenderFlowTest extends IntegrationTestCase
                             'variant' => 'cinematic',
                             'settings' => [
                                 'title' => 'МАРКЕР-ГЕРОЯ',
+                                'image' => 'assets/img/social-image.jpg',
                                 'cta_label' => 'Discord',
                                 'cta_url' => 'https://discord.gg/x',
                             ],
@@ -64,6 +65,10 @@ final class PublicRenderFlowTest extends IntegrationTestCase
             self::assertSame(200, $response->getStatusCode());
             self::assertStringContainsString('МАРКЕР-ГЕРОЯ', $html);
             self::assertStringContainsString('fs-v-cinematic', $html);
+            self::assertSame(1, substr_count(
+                $html,
+                'rel="preload" as="image" href="' . e(asset('assets/img/social-image.jpg')) . '"',
+            ));
             self::assertStringNotContainsString('СКРЫТЫЙ-МАРКЕР', $html); // hidden section skipped
             self::assertStringNotContainsString('deleted.module.section', $html); // unknown section silently skipped
             self::assertStringContainsString('<!DOCTYPE html>', $html); // the theme's layout
@@ -78,7 +83,7 @@ final class PublicRenderFlowTest extends IntegrationTestCase
         }
     }
 
-    private function dispatch(\Flute\Core\App $app, string $uri)
+    private function dispatch(\Flute\Core\App $app, string $uri): \Symfony\Component\HttpFoundation\Response
     {
         $request = FluteRequest::create($uri, 'GET');
         $app->bind(FluteRequest::class, $request);

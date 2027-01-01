@@ -66,6 +66,22 @@ final class JsonLdTest extends TestCase
         self::assertSame(self::BASE . '/#website', $graph['@graph'][2]['isPartOf']['@id']);
     }
 
+    public function test_a_page_identifies_its_main_entity_by_the_canonical_address(): void
+    {
+        $url = self::BASE . '/guide?lang=en';
+        $page = JsonLd::page(self::BASE, $url, 'Guide', 'Read this', 'en', 'Arena', '', false, false, [
+            '@type' => 'TechArticle',
+            'headline' => 'Guide',
+        ]);
+        self::assertSame($url . '#webpage', $page['mainEntity']['mainEntityOfPage']['@id']);
+        self::assertSame($url, $page['mainEntity']['url']);
+        self::assertSame('Read this', $page['mainEntity']['description']);
+        self::assertSame(
+            'CollectionPage',
+            JsonLd::page(self::BASE, $url, 'Guides', '', 'en', 'Arena', '', false, true)['@type'],
+        );
+    }
+
     public function test_other_page_points_at_the_site(): void
     {
         $page = JsonLd::page(self::BASE, self::BASE . '/news', 'News', '', 'en', 'Arena', '', false);

@@ -100,7 +100,7 @@ return [
         'title_restore' => 'Återställer Flute :version',
         'title_rollback' => 'Återställer föregående version',
         'title_stuck' => 'Föregående version kunde inte återställas',
-        'stuck_text' => 'Sajten är kvar i underhållsläge. Åtgärda det som stoppade återställningen, till exempel filbehörigheter eller diskutrymme, och kör på servern:',
+        'stuck_text' => 'Sajten är kvar i underhållsläge. Åtgärda det som stoppade återställningen, till exempel filbehörigheter eller diskutrymme. Sajten försöker igen på egen hand var femte minut.',
         'step_of' => 'steg :n av :total',
         'eta' => 'cirka :time kvar',
         'seconds' => ':n s',

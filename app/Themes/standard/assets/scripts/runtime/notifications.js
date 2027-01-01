@@ -113,7 +113,7 @@
             /** @type {Record<string, string>} */
             var headers = { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' };
             if (method !== 'GET') headers['X-CSRF-Token'] = this.csrfToken || '';
-            return fetch(u(url), { method, headers, keepalive, credentials: 'same-origin' });
+            return fetch(u(url), { method, headers, keepalive, credentials: 'same-origin', cache: 'no-store' });
         }
 
         /** @this {FluteNotificationHost} */
@@ -433,7 +433,9 @@
                 if (!list.length) return;
                 this.playSound(kindOf(list));
                 // Oldest first, so the newest ends up in front of the stack.
-                if (this.popupEnabled && !this.isOpen) list.slice(0, 3).reverse().forEach((n) => this.showNotificationPopup(n));
+                if (!this.popupEnabled || this.isOpen) return;
+                list.filter((n) => document.dispatchEvent(new CustomEvent('flute:notification', { detail: n, cancelable: true })))
+                    .slice(0, 3).reverse().forEach((n) => this.showNotificationPopup(n));
             });
         }
     }

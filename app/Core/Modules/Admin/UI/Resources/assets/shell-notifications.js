@@ -59,7 +59,7 @@
             loading = true;
 
             fetch(base + '/feed', {
-                credentials: 'same-origin',
+                credentials: 'same-origin', cache: 'no-store',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
             }).then(function (response) {
                 return response.ok ? response.text() : null;

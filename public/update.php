@@ -20,7 +20,8 @@ if ($token === '' || $expected === '' || !hash_equals($expected, hash('sha256', 
     exit();
 }
 
-$staged = $base . 'storage/app/update/' . basename((string) ($journal['paths']['runner'] ?? '')) . '/update-runner.php';
+$staged =
+    $base . 'storage/app/update/' . basename((string) ( $journal['paths']['runner'] ?? '' )) . '/update-runner.php';
 $runner = !empty($journal['paths']['runner']) && is_file($staged) ? $staged : $base . 'bootstrap/update-runner.php';
 if (!is_file($runner)) {
     http_response_code(503);
@@ -29,7 +30,10 @@ if (!is_file($runner)) {
 }
 require_once $runner;
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+if (( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) === 'POST') {
+    if (( $journal['phase'] ?? null ) === 'stuck' && FluteUpdateRunner::retryRollback($base)) {
+        $journal = FluteUpdateRunner::read($base) ?? $journal;
+    }
     if (!in_array($journal['phase'] ?? null, FluteUpdateRunner::APPLYING, true)) {
         http_response_code(409);
         echo json_encode(FluteUpdateRunner::status($journal), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

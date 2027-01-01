@@ -199,7 +199,7 @@
         if (!el || !url || document.hidden) return;
 
         asked = Date.now();
-        fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
             .then((response) => (response.ok ? response.json() : null))
             .then((data) => { if (data && data.counts) show(data); })
             .catch(function () { /* the next tick asks again */ });

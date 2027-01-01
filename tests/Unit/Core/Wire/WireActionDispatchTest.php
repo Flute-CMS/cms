@@ -113,6 +113,7 @@ namespace Flute\Tests\Unit\Core\Wire {
     use Flute\Core\Router\Annotations\Route;
     use Flute\Core\Wire\Contracts\WireSurface;
     use Flute\Core\Wire\Controllers\WireActionController;
+    use Flute\Core\Wire\WireEngine;
     use Flute\Core\Wire\WireRegistry;
     use Flute\Tests\Support\FluteTestCase;
     use ReflectionMethod;
@@ -224,6 +225,17 @@ namespace Flute\Tests\Unit\Core\Wire {
             $html = json_decode((string) $response->getContent(), true)['flute:component.replace']['html'];
             self::assertGreaterThan(200 * 1024, strlen($html));
             self::assertSame(str_repeat('<p>Ответ в ветке</p>', 8000), $html);
+        }
+
+        public function test_events_that_fill_a_default_nginx_buffer_together_with_the_other_headers_go_to_the_body(): void
+        {
+            $result = ActionResult::make()->event('studio:content.state', ['blocks' => str_repeat('b', 2000)]);
+
+            [$body, $headers] = WireEngine::answer($result, true);
+
+            self::assertArrayNotHasKey('HX-Trigger', $headers);
+            self::assertSame('body', $headers[WireEngine::EVENTS_HEADER]);
+            self::assertStringContainsString('studio:content.state', $body);
         }
 
         public function test_a_client_that_reads_headers_only_and_a_small_answer_keep_the_header(): void

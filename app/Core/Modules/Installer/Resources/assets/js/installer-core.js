@@ -22,7 +22,7 @@
     /** The page's token dies with its session (sign-in, a long pause): a fresh page has the next one. */
     async function renewToken() {
         try {
-            const html = await (await fetch(location.href, { credentials: 'same-origin' })).text();
+            const html = await (await fetch(location.href, { credentials: 'same-origin', cache: 'no-store' })).text();
             const token = new DOMParser().parseFromString(html, 'text/html').querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             if (token) boot.csrf = token;
             return !!token;

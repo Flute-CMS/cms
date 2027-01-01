@@ -100,7 +100,7 @@ return [
         'title_restore' => 'Obnova Flute :version',
         'title_rollback' => 'Obnova předchozí verze',
         'title_stuck' => 'Předchozí verzi se nepodařilo obnovit',
-        'stuck_text' => 'Web zůstává v režimu údržby. Odstraňte, co zastavilo návrat, třeba oprávnění souborů nebo nedostatek místa, a spusťte na serveru:',
+        'stuck_text' => 'Web zůstává v režimu údržby. Odstraňte, co zastavilo návrat, třeba oprávnění souborů nebo nedostatek místa. Web návrat sám opakuje každých pět minut.',
         'step_of' => 'krok :n z :total',
         'eta' => 'zbývá asi :time',
         'seconds' => ':n s',

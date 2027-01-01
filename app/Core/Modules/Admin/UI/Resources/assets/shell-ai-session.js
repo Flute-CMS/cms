@@ -333,7 +333,7 @@
 
         global.fetch(this.base + '/runs/' + this.runId + '/events?after=' + this.seq, {
             method: 'GET',
-            credentials: 'same-origin',
+            credentials: 'same-origin', cache: 'no-store',
             signal: this.controller.signal,
             headers: { 'Accept': 'text/event-stream' },
         }).then(function (response) {

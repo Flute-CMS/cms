@@ -31,6 +31,14 @@
         return !!(target && target.id === 'main');
     }
 
+    // A poll (hx-trigger="every …") refreshes a region in the background: the page-level bar
+    // would blink on every tick, so polls never show it nor end a running one.
+    /** @param {FluteThemeHtmxEvent} event */
+    function isPoll(event) {
+        var trigger = event && event.detail && event.detail.elt;
+        return !!(trigger && trigger.getAttribute && /(^|,)\s*every\s/.test(trigger.getAttribute('hx-trigger') || ''));
+    }
+
     function settleNavigation() {
         document.documentElement.removeAttribute('data-navigating');
         if (navLink) navLink.removeAttribute('data-nav-busy');
@@ -76,6 +84,7 @@
         var trigger = event.detail && event.detail.elt;
         // A region that shows its own busy state opts out of the page-level feedback.
         if (trigger && trigger.closest && trigger.closest('[data-noprogress]')) return;
+        if (isPoll(event)) return;
         if (isNavigation(event)) {
             var elt = event.detail.elt;
             navLink = elt && elt.closest ? elt.closest('a, button') : null;
@@ -91,6 +100,7 @@
         var event = /** @type {FluteThemeHtmxEvent} */ (evt);
         var trigger = event && event.detail && event.detail.elt;
         if (trigger && trigger.hasAttribute('data-noprogress')) return;
+        if (isPoll(event)) return;
         done();
     });
     htmx.on('htmx:sendError', done);

@@ -54,6 +54,7 @@ final class JsonLd
     }
 
     /**
+     * @param array<string, mixed> $entity
      * @return array<string, mixed>
      */
     public static function page(
@@ -65,9 +66,11 @@ final class JsonLd
         string $site,
         string $logo,
         bool $home,
+        bool $collection = false,
+        array $entity = [],
     ): array {
         $page = [
-            '@type' => 'WebPage',
+            '@type' => $collection ? 'CollectionPage' : 'WebPage',
             '@id' => $url . '#webpage',
             'url' => $url,
             'name' => $name,
@@ -75,6 +78,16 @@ final class JsonLd
             'inLanguage' => $lang,
             'isPartOf' => ['@id' => self::id('website', $base)],
         ];
+
+        if (!empty($entity['@type'])) {
+            $page['mainEntity'] = $entity
+            + [
+                '@id' => $url . '#main',
+                'url' => $url,
+                'description' => $description,
+                'mainEntityOfPage' => ['@id' => $page['@id']],
+            ];
+        }
 
         if (!$home) {
             return $page;

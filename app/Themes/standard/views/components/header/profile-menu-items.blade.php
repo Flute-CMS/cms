@@ -19,7 +19,10 @@
             @if ($itemCounter !== null)<x-badge size="small">{{ $itemCounter }}</x-badge>@endif
         </x-topup>
     @elseif ($item->url)
-        <a href="{{ url($item->url) }}" class="profile-dropdown__menu-item">
+        @php($itemHref = \Flute\Core\Support\UrlSupport::external($item->url) ?? (string) url($item->url))
+        @php($itemAway = parse_url($itemHref, PHP_URL_HOST) !== parse_url((string) url('/'), PHP_URL_HOST))
+        {{-- Another site is a plain page load: the menu's boost would fetch it into this page. --}}
+        <a href="{{ $itemHref }}" class="profile-dropdown__menu-item" @if ($itemAway) hx-boost="false" @endif>
             @if ($item->icon !== '')<x-icon :path="$item->icon" class="profile-dropdown__menu-icon" aria-hidden="true" />@endif
             <span class="profile-dropdown__menu-label">{{ __($item->label) }}</span>
             @if ($itemCounter !== null)<x-badge size="small">{{ $itemCounter }}</x-badge>@endif

@@ -317,6 +317,20 @@
     tbody tr:last-child td { border-bottom: 0; }
 }
 
+/* Words streamed after the first step: a window on the last lines until the turn shows whether they were the answer. */
+.flute-ai-text.is-live-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-height: calc(var(--ai-lh) * 1em * 5);
+    overflow: hidden;
+
+    &.is-clipped {
+        color: var(--ui-color-text-muted);
+        mask-image: linear-gradient(to bottom, transparent, #000 2.5em);
+    }
+}
+
 .flute-ai-text.is-narration {
     font-size: var(--ai-fs);
     line-height: var(--ai-lh);

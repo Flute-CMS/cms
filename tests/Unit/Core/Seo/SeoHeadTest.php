@@ -11,6 +11,15 @@ final class SeoHeadTest extends TestCase
 {
     private const BASE = 'https://example.test';
 
+    public function test_excerpt_keeps_words_apart_and_decodes_entities_once(): void
+    {
+        self::assertSame('A & B Следующий', SeoHead::excerpt('<p>A &amp; B</p><p>Следующий</p>'));
+        self::assertSame('VIP!', SeoHead::excerpt('<strong>VIP</strong>!'));
+        self::assertSame('Коротко', SeoHead::excerpt('Коротко', 'Запасной'));
+        self::assertSame('Запасной', SeoHead::excerpt('<br>', 'Запасной'));
+        self::assertSame(160, mb_strlen(SeoHead::excerpt(str_repeat('ы', 170))));
+    }
+
     public function test_title_gets_the_site_name_once(): void
     {
         self::assertSame('News — Arena', SeoHead::title(' News ', 'Arena', ':title — :site'));

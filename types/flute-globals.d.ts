@@ -1048,6 +1048,8 @@ declare global {
       forget(): void;
       /** Marks a code draft typed but not saved (`state.drafts`). */
       draft(name: string, on: boolean): void;
+      /** Marks a document whose read brought nothing (`state.unread`). */
+      unread(key: StudioDocKey, on: boolean): void;
     };
     history: {
       push(entry: StudioHistoryEntry): void;
@@ -1064,6 +1066,8 @@ declare global {
       apply(doc: StudioDocKey, op: string, data?: Record<string, unknown>, opts?: { record?: boolean }): Promise<any>;
       batch(doc: StudioDocKey, steps: StudioOpStep[]): Promise<any>;
       load(doc: StudioDocKey): Promise<any>;
+      /** What a panel shows in place of a document that was not read: a line and a retry button. */
+      unread(doc: StudioDocKey, cls: string): HTMLElement[];
       rewind(doc: StudioDocKey, to: number, from: number): Promise<StudioWireAnswer>;
       idle(): Promise<void>;
       inspect(doc: StudioDocKey, id: string): Promise<any>;

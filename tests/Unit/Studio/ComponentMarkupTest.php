@@ -49,6 +49,14 @@ final class ComponentMarkupTest extends FluteTestCase
         self::assertSame('<button type="button">S</button>', ComponentMarkup::clean($html));
     }
 
+    public function test_arbitrary_microdata_does_not_pass_the_faq_rules(): void
+    {
+        $html = ComponentMarkup::clean(
+            '<details itemtype="https://example.org" itemprop="price"><span itemscope itemprop="{{prop}}">Q</span></details>',
+        );
+        self::assertStringNotContainsString('item', $html);
+    }
+
     public function test_kbd_is_allowed(): void
     {
         self::assertSame('<kbd>⌘K</kbd>', ComponentMarkup::clean('<kbd>⌘K</kbd>'));

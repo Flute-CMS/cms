@@ -148,6 +148,7 @@ declare global {
     questionControls(card: Element, options: Array<string | { label?: string; description?: string }>, decide: (answer: string) => void): FluteAIQuestionControls;
     widgetNode(w: FluteAIWidget): HTMLElement;
     textNode(part: FluteAIStoredPart): HTMLDivElement;
+    foldNarration(el: HTMLElement): HTMLElement;
     changesNode(part: FluteAIStoredPart): HTMLDivElement;
     limitNode(part?: FluteAIStoredPart): HTMLDivElement;
     actionsNode(part: FluteAIStoredPart): HTMLDivElement;

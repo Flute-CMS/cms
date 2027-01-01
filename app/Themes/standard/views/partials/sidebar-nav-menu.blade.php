@@ -1,3 +1,4 @@
+{{-- A link without its own icon gets a channel mark, so every row keeps one column. --}}
 @php
     $isOpenGroup = static function (array $item) use (&$isOpenGroup): bool {
         foreach ($item['children'] as $child) {
@@ -17,9 +18,7 @@
                 <a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif
                     class="sidebar-nav__item {{ active($item['url']) }}" data-nav-link="side"
                     data-sidebar-label="{{ transValue($item['title']) }}">
-                    @if ($item['icon'])
-                        <x-icon path="{{ $item['icon'] }}" class="sidebar-nav__item-icon" aria-hidden="true" />
-                    @endif
+                    <x-icon path="{{ $item['icon'] ?: 'sl.linear.hashtag' }}" class="sidebar-nav__item-icon" aria-hidden="true" />
                     <span class="sidebar-nav__item-text">{{ transValue($item['title']) }}</span>
                 </a>
             @else
@@ -31,9 +30,7 @@
                     <button type="button" class="sidebar-nav__item{{ $isOpen ? ' has-active' : '' }}"
                         data-sidebar-group-trigger aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
                         aria-controls="{{ $groupId }}" data-sidebar-label="{{ transValue($item['title']) }}">
-                        @if ($item['icon'])
-                            <x-icon path="{{ $item['icon'] }}" class="sidebar-nav__item-icon" aria-hidden="true" />
-                        @endif
+                        <x-icon path="{{ $item['icon'] ?: 'sl.linear.hashtag' }}" class="sidebar-nav__item-icon" aria-hidden="true" />
                         <span class="sidebar-nav__item-text">{{ transValue($item['title']) }}</span>
                         <x-icon path="sl.linear.alt-arrow-right" class="sidebar-nav__chevron" aria-hidden="true" />
                     </button>

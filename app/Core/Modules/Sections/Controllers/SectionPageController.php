@@ -6,6 +6,7 @@ namespace Flute\Core\Modules\Sections\Controllers;
 
 use Flute\Core\Database\Entities\SectionPage;
 use Flute\Core\Modules\Sections\Document\DocumentTranslations;
+use Flute\Core\Modules\Sections\Document\PageSeo;
 use Flute\Core\Modules\Sections\Renderer\SectionRenderer;
 use Flute\Core\Modules\Sections\Sections\SectionContext;
 use Flute\Core\Modules\Sections\Sections\SectionRegistry;
@@ -74,14 +75,26 @@ class SectionPageController extends BaseController
             $editing ? SectionContext::MODE_PREVIEW : SectionContext::MODE_PUBLIC,
             document: $frozen === null ? 'page/' . $page->id : null,
         );
+        $locale = DocumentTranslations::localeFor($context);
+        $pageLanguages = PageSeo::languages($document ?? [], $this->registry, $locale);
         // Localized here, not only in render(): the title and SEO in <head> follow the language too.
-        $document = DocumentTranslations::localize(
-            $document ?? [],
-            DocumentTranslations::localeFor($context),
-            $this->registry,
-        );
+        $document = DocumentTranslations::localize($document ?? [], $locale, $this->registry);
 
         $html = $this->renderer->render($document, $context);
+
+        // Only preload the leading hero when its asset actually survived visibility and template overrides.
+        $first = $document['sections'][0] ?? null;
+        $leadImage = null;
+        if (!$editing && ( $first['type'] ?? '' ) === 'hero' && !empty($first['settings']['image'])) {
+            $image = asset((string) $first['settings']['image']);
+            if (
+                $image !== ''
+                && str_contains($html, 'data-fs-id="' . $first['id'] . '"')
+                && str_contains($html, e($image))
+            ) {
+                $leadImage = $image;
+            }
+        }
 
         // Page CSS is validated on write and re-checked here: a snapshot can reach the DB around the normalizer.
         $pageCss = CustomCssSanitizer::rendered(
@@ -94,6 +107,8 @@ class SectionPageController extends BaseController
         }
         $themed = (string) view('sections::page', [
             'sectionsHtml' => $html,
+            'pageLanguages' => $pageLanguages,
+            'leadImage' => $leadImage,
             'pageId' => $page->id,
             'revision' => $editing ? $page->revision : null,
             'meta' => is_array($document['meta'] ?? null) ? $document['meta'] : [],

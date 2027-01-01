@@ -182,6 +182,34 @@ namespace Flute\Tests\Unit\Sections {
             self::assertSame('ok', DocumentTranslations::state(['t' => 'Join', 'h' => $entry['h']], 'Заходи'));
         }
 
+        public function test_search_languages_require_a_complete_current_translation(): void
+        {
+            $doc = $this->doc();
+            self::assertSame(['ru'], PageSeo::languages($doc, $this->registry, 'en')['locales']);
+            $doc['i18n']['de']['@meta:title'] = ['t' => 'Startseite', 'h' => DocumentTranslations::hash('Главная')];
+            foreach (DocumentTranslations::texts($doc, $this->registry) as $key => $row) {
+                $doc['i18n']['en'][$key] = ['t' => 'English ' . $key, 'h' => DocumentTranslations::hash($row['text'])];
+            }
+            self::assertSame(['ru', 'en'], PageSeo::languages($doc, $this->registry, 'en')['locales']);
+            $doc['i18n']['en']['faq:items.0.answer']['h'] = 'old';
+            self::assertSame(['ru'], PageSeo::languages($doc, $this->registry, 'en')['locales']);
+            self::assertSame('en', PageSeo::languages($doc, $this->registry, 'en')['content']);
+            self::assertSame('ru', PageSeo::languages($doc, $this->registry, 'de')['content']);
+            unset($doc['i18n']['en']['faq:items.0.answer']);
+            self::assertSame(['ru'], PageSeo::languages($doc, $this->registry, 'en')['locales']);
+            $GLOBALS['__lt_config']['lang.locale'] = 'en';
+            self::assertSame(['ru'], PageSeo::languages($doc, $this->registry, 'en')['locales']);
+        }
+
+        public function test_description_prefers_authored_copy_then_the_rendered_hero(): void
+        {
+            $hero = '<p class="fs-head__subtitle fs-hero__subtitle" data-fs-slot="text"> Игры &amp;   турниры </p>';
+            self::assertSame('Вручную', PageSeo::description(' Вручную ', $hero));
+            self::assertSame('Игры & турниры', PageSeo::description('', $hero));
+            self::assertSame('', PageSeo::description('', '<p>Private</p>'));
+            self::assertSame('', PageSeo::description('', str_replace('fs-hero', 'fs-faq', $hero)));
+        }
+
         public function test_page_seo_keeps_only_valid_values(): void
         {
             self::assertSame(

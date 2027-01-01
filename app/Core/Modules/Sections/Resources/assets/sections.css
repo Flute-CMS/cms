@@ -49,17 +49,6 @@
     line-height: 1.14;
 }
 
-/* Room beside the title: the lead moves there instead of stacking under it. */
-@container (min-width: 60rem) {
-    .fs:not([data-align="center"], .fs-hero, .fs-cta-banner, .fs-faq) .fs-head:has(> .fs-head__title):has(> .fs-head__subtitle) {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-        align-items: end;
-        column-gap: 3rem;
-    }
-    .fs:not([data-align="center"], .fs-hero, .fs-cta-banner, .fs-faq) .fs-head:has(> .fs-head__title):has(> .fs-head__subtitle) > .fs-head__eyebrow { grid-column: 1 / -1; }
-    .fs:not([data-align="center"], .fs-hero, .fs-cta-banner, .fs-faq) .fs-head:has(> .fs-head__title):has(> .fs-head__subtitle) > .fs-head__subtitle { justify-self: end; text-align: end; }
-}
-
 .fs-button,
 .fs-hero__cta,
 .fs-cta-banner__cta {
@@ -306,4 +295,23 @@
 
 @media (prefers-reduced-motion: reduce) {
     .fs-button, .fs-hero__cta, .fs-cta-banner__cta { transition: none; }
+}
+
+/* The default hero over a picture is a banner in the content width: the words stand on the left over a shade
+   laid at an angle, the main button is light on the art, the chosen server sits at the bottom on the right. */
+.fs-hero.fs-v-default[data-media="background"] {
+    justify-content: flex-end;
+    min-height: clamp(22rem, 42cqi, 30rem);
+    padding-block: clamp(1.75rem, 4cqi, 3rem);
+    --fs-scrim: linear-gradient(100deg, rgb(0 0 0 / 0.88) 0%, rgb(0 0 0 / 0.66) 34%, rgb(0 0 0 / 0.1) 70%),
+        linear-gradient(to top, rgb(0 0 0 / 0.5), transparent 42%);
+    --fs-btn-bg: #fff;
+    --fs-btn-fg: #111;
+}
+.fs-hero.fs-v-default[data-media="background"] .fs-hero__title { max-width: 14ch; font-weight: 800; letter-spacing: -0.035em; }
+.fs-hero.fs-v-default[data-media="background"] .fs-head__subtitle { max-width: 34rem; color: rgb(255 255 255 / 0.82); }
+.fs-hero.fs-v-default[data-media="background"] .fs-hero__cta--quiet { background: rgb(0 0 0 / 0.55); }
+.fs-hero.fs-v-default[data-media="background"] .fs-hero__server { background: rgb(0 0 0 / 0.5); --muted: rgb(255 255 255 / 0.7); }
+@container (min-width: 58rem) {
+    .fs-hero.fs-v-default[data-media="background"]:not([data-align="center"]) .fs-hero__inner > .fs-hero__server { justify-self: end; width: auto; max-width: 28rem; }
 }

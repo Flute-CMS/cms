@@ -138,7 +138,7 @@
                 return;
             }
             global
-                .fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
                 .then(function (r) {
                     return r.ok ? r.json() : null;
                 })

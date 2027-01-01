@@ -83,6 +83,28 @@ final class DefaultTemplateParityTest extends IntegrationTestCase
 
         self::assertNotSame($blade, $template, 'override did not apply');
         self::assertParity($blade, $template);
+
+        if ($type === 'faq') {
+            foreach ([$blade, $template] as $html) {
+                $dom = new \DOMDocument();
+                @$dom->loadHTML($html, LIBXML_NONET);
+                $xpath = new \DOMXPath($dom);
+                $questions = $xpath->query('//*[@itemscope and @itemtype="https://schema.org/Question"]');
+                self::assertNotFalse($questions);
+                self::assertCount(count($settings['items']), $questions);
+                foreach ($questions as $i => $question) {
+                    self::assertInstanceOf(\DOMElement::class, $question);
+                    self::assertSame($settings['items'][$i]['question'], $xpath->evaluate(
+                        'string(.//*[@itemprop="name"])',
+                        $question,
+                    ));
+                    self::assertSame($settings['items'][$i]['answer'], $xpath->evaluate(
+                        'string(.//*[@itemprop="acceptedAnswer" and @itemscope and @itemtype="https://schema.org/Answer"]//*[@itemprop="text"])',
+                        $question,
+                    ));
+                }
+            }
+        }
     }
 
     /** Data branches a fresh install cannot reach through the renderer (live rows): view vs template directly. */

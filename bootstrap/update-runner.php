@@ -18,7 +18,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
 
         public const APPLYING = ['switch', 'migrate', 'verify', 'finish', 'rollback'];
 
-        /** Phases during which the site answers with the maintenance page; `stuck` keeps it until an operator acts. */
+        /** Phases during which the site answers with the maintenance page; `stuck` keeps it until a retried rollback goes through. */
         public const HOLDING = ['switch', 'migrate', 'verify', 'finish', 'rollback', 'stuck'];
 
         public const TERMINAL = ['done', 'failed', 'stuck'];
@@ -62,6 +62,9 @@ if (!class_exists('FluteUpdateRunner', false)) {
 
         /** How long a console process leaves the opcache step to a web request, which alone can reset the site's opcache. */
         private const OPCACHE_WAIT = 60;
+
+        /** How often a stuck rollback is tried again: its cause (file permissions, disk space) is fixed outside the site. */
+        private const STUCK_RETRY = 300;
 
         private const LOG_LINES = 50;
 
@@ -473,7 +476,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
             self::answerMaintenance($base, $journal['phase'] === 'stuck');
             self::finishResponse();
 
-            if ($journal['phase'] !== 'stuck') {
+            if ($journal['phase'] !== 'stuck' || self::retryWhenDue($base, $journal)) {
                 ignore_user_abort(true);
                 self::tick($base);
             }
@@ -502,7 +505,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
                 if (!self::holds($journal)) {
                     break;
                 }
-                if ($journal['phase'] !== 'stuck') {
+                if ($journal['phase'] !== 'stuck' || self::retryWhenDue($base, $journal)) {
                     self::tick($base);
                 }
                 if (!self::isApplying($base) || class_exists('Flute\\Core\\App', false)) {
@@ -542,10 +545,15 @@ if (!class_exists('FluteUpdateRunner', false)) {
                 return 75;
             }
 
-            if ($journal['phase'] === 'stuck' && ( !in_array('--retry-rollback', $argv, true) || !self::retryRollback($base) )) {
-                fwrite(STDERR, self::stuckHelp($journal));
+            if ($journal['phase'] === 'stuck') {
+                $retried = in_array('--retry-rollback', $argv, true)
+                    ? self::retryRollback($base)
+                    : $command === 'cron:run' && self::retryWhenDue($base, $journal);
+                if (!$retried) {
+                    fwrite(STDERR, self::stuckHelp($journal));
 
-                return 2;
+                    return 2;
+                }
             }
 
             self::$console = true;
@@ -573,7 +581,7 @@ if (!class_exists('FluteUpdateRunner', false)) {
 
             return 'The engine update could not be rolled back (' . ( $error['code'] ?? 'unknown' ) . ': '
                 . ( $error['message'] ?? '' ) . '). The site stays in maintenance. Fix the cause (file permissions,'
-                . " disk space), then run `php flute update:core --retry-rollback`.\n";
+                . " disk space): the site retries on its own, `php flute update:core --retry-rollback` retries now.\n";
         }
 
         /** Sends a stuck update back into its rollback, from the step that failed: rollback steps are safe to repeat. */
@@ -603,6 +611,11 @@ if (!class_exists('FluteUpdateRunner', false)) {
                     self::release($base);
                 }
             }
+        }
+
+        private static function retryWhenDue(string $base, array $journal): bool
+        {
+            return time() - (int) ( $journal['heartbeat_at'] ?? 0 ) >= self::STUCK_RETRY && self::retryRollback($base);
         }
 
         public static function removeTree(string $path): void

@@ -100,7 +100,7 @@ return [
         'title_restore' => 'Przywracanie Flute :version',
         'title_rollback' => 'Przywracanie poprzedniej wersji',
         'title_stuck' => 'Nie udało się przywrócić poprzedniej wersji',
-        'stuck_text' => 'Strona pozostaje w trybie konserwacji. Usuń to, co zatrzymało przywracanie, na przykład uprawnienia plików lub brak miejsca, i uruchom na serwerze:',
+        'stuck_text' => 'Strona pozostaje w trybie konserwacji. Usuń to, co zatrzymało przywracanie, na przykład uprawnienia plików lub brak miejsca. Strona sama ponawia przywracanie co pięć minut.',
         'step_of' => 'krok :n z :total',
         'eta' => 'zostało około :time',
         'seconds' => ':n s',

@@ -167,7 +167,7 @@
             let status = '';
             for (let tries = 0; tries < 300 && status !== 'done' && status !== 'failed'; tries++) {
                 try {
-                    const res = await fetch(poll + '?slug=' + encodeURIComponent(slug), { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+                    const res = await fetch(poll + '?slug=' + encodeURIComponent(slug), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
                     // An empty state is an install nobody asked for: waiting will not bring it.
                     // A gateway's 5xx is not the module's verdict: the install goes on behind it.
                     status = res.status >= 500 ? 'lost' : (res.ok && (await res.json()).state) || 'failed';

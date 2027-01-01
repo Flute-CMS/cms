@@ -1,7 +1,8 @@
 // @ts-check
 
 /**
- * Profile-effect player for [data-pfx] layer lists; prefers-reduced-motion stops it (CSS hides the container too).
+ * Profile-effect player for [data-pfx] layer lists. Under prefers-reduced-motion the effect stays visible as its loop
+ * layers only, without the intro and without replays.
  * A layer is {src, loop, start, duration, loop_delay, z, x, y, w} on Discord's 450px reference card. An intro (loop=false)
  * shows at `start` for `duration` ms once; a loop layer with loop_delay hides after `duration` and returns after the delay
  * as a fresh <img>, so the APNG restarts. Any change of data-pfx or a new [data-pfx] replays from 0.
@@ -80,10 +81,15 @@
      */
     function play(el) {
         clear(el);
-        if (reduce && reduce.matches) return;
         var layers;
         try { layers = JSON.parse(el.getAttribute('data-pfx') || '[]'); } catch (e) { layers = []; }
         if (!Array.isArray(layers)) return;
+        if (reduce && reduce.matches) {
+            var valid = layers.filter(function (/** @type {FxLayer | null} */ l) { return !!(l && l.src); });
+            var still = valid.filter(function (/** @type {FxLayer} */ l) { return !!l.loop; });
+            (still.length ? still : valid.slice(-1)).forEach(function (/** @type {FxLayer} */ l) { show(el, l); });
+            return;
+        }
         layers.forEach(function (/** @type {FxLayer | null} */ layer) {
             if (!layer || !layer.src) return;
             var start = num(layer.start);

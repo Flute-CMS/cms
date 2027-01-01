@@ -100,7 +100,7 @@ return [
         'title_restore' => '正在恢复 Flute :version',
         'title_rollback' => '正在恢复上一个版本',
         'title_stuck' => '无法恢复上一个版本',
-        'stuck_text' => '站点仍处于维护模式。请先解决导致回滚中断的问题，例如文件权限或磁盘空间，然后在服务器上运行：',
+        'stuck_text' => '站点仍处于维护模式。请解决导致回滚中断的问题，例如文件权限或磁盘空间。站点每五分钟会自动重试回滚。',
         'step_of' => '第 :n 步，共 :total 步',
         'eta' => '剩余约 :time',
         'seconds' => ':n 秒',

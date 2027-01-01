@@ -104,7 +104,7 @@
             var plain = (/** @type {unknown} */ s) => String(s || '')
                 .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // markdown links/images → their text
                 .replace(/<[^>]*>/g, '')
-                .replace(/[*_`#>~]+/g, '')
+                .replace(/[*`#>~]+|(?<![\p{L}\p{N}])_+|_+(?![\p{L}\p{N}])/gu, '')
                 .replace(/\s+/g, ' ')
                 .trim();
             var url = notification.url && notification.type !== 'button' ? u(notification.url) : '';

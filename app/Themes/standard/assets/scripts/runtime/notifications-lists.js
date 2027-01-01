@@ -59,7 +59,7 @@
             var rev = this.rev;
             list._pending = fetch(u(list.dataset.notificationSrc || ''), {
                 headers: { 'HX-Request': 'true', 'X-Requested-With': 'XMLHttpRequest' },
-                credentials: 'same-origin',
+                credentials: 'same-origin', cache: 'no-store',
             })
                 .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
                 .then((html) => {

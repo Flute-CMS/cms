@@ -226,10 +226,29 @@
                 var state = answer.events['studio:content.state'];
 
                 if (state && typeof state.revision === 'number') S.store.putDoc(key, state);
+                else if (!S.store.doc(key)) S.store.unread(key, true);
 
                 return state || null;
             });
         });
+    }
+
+    /** What a panel shows in place of a document that was not read. @param {StudioDocKey} key @param {string} cls */
+    function unread(key, cls) {
+        var text = global.document.createElement('p');
+        var again = global.document.createElement('button');
+
+        text.className = cls;
+        text.textContent = S.t('common.error');
+        again.type = 'button';
+        again.className = 'button button--secondary button--sm';
+        again.textContent = S.t('status.retry');
+        again.addEventListener('click', function () {
+            again.disabled = true;
+            load(key).finally(function () { again.disabled = false; });
+        });
+
+        return [text, again];
     }
 
     /** The server writes back revision `to` only if the draft is still at `from`. @returns {Promise<StudioWireAnswer>} */
@@ -306,6 +325,7 @@
         apply: apply,
         batch: batch,
         load: load,
+        unread: unread,
         rewind: rewind,
         idle: idle,
         inspect: inspect,

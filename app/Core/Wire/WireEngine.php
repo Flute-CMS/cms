@@ -26,8 +26,8 @@ final class WireEngine
     /** Response header that says where the events are: `X-Wire-Events: body`. */
     public const EVENTS_HEADER = 'X-Wire-Events';
 
-    /** nginx hands a proxied response 4–8 KiB for all of its headers. */
-    private const HEADER_LIMIT = 4096;
+    /** nginx gives all headers of an answer 4 KiB by default, and cookies, CSP and the rest already take over 2 of them. */
+    private const HEADER_LIMIT = 1024;
 
     public static function events(): EventSerializer
     {
