@@ -31,6 +31,10 @@ final class BlockedAddresses
 
     public static function refreshLater(): void
     {
+        if (!is_installed()) {
+            return;
+        }
+
         clearstatcache(true, self::path());
         if ((int) @filemtime(self::path()) < ( time() - self::REFRESH_SECONDS )) {
             SWRQueue::queue('blocked_addresses', self::refresh(...));

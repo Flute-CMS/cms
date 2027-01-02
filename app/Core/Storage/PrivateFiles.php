@@ -100,7 +100,10 @@ final class PrivateFiles
 
         $response = new StreamedResponse(static function () use ($stream, $head): void {
             echo $head;
-            fpassthru($stream);
+            // Not fpassthru(): into an output buffer (`output_buffering` of php.ini) it hands the whole file at once.
+            while (!feof($stream) && ( $chunk = fread($stream, 65_536) ) !== false) {
+                echo $chunk;
+            }
             fclose($stream);
         });
         $response->headers->set('Content-Type', $image ? $type : 'application/octet-stream');

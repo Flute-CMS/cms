@@ -185,9 +185,7 @@ trait HandlesEntityDirs
         }
 
         try {
-            if (!isset($this->dbal)) {
-                $this->dbal = $this->databaseManager->getDbal();
-            }
+            $this->ensureDbal();
 
             $database = $this->dbal->database();
             $select = $database->select()->from('modules')->columns('key', 'status');
