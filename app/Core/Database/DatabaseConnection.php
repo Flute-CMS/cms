@@ -152,6 +152,8 @@ class DatabaseConnection
 
     public function getDbal(): DatabaseManager
     {
+        $this->ensureDbal();
+
         return $this->dbal;
     }
 
@@ -171,13 +173,7 @@ class DatabaseConnection
 
     protected function connect(): void
     {
-        $this->dbal = $this->databaseManager->getDbal();
-
-        $timingLogger = new \Flute\Core\Database\DatabaseTimingLogger(
-            logs('database'),
-            (bool) config('database.debug'),
-        );
-        $this->dbal->setLogger($timingLogger);
+        $this->ensureDbal();
 
         if (!$this->shouldSynchronouslyCompileSchema() && is_file(self::schemaFile())) {
             $this->ensureInstalledModuleEntityDirs();

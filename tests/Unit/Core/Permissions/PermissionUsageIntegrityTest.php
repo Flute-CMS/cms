@@ -19,6 +19,11 @@ final class PermissionUsageIntegrityTest extends FluteTestCase
         $registry = new PermissionRegistry();
         $registry->registerMany(CorePermissions::declarations());
 
+        // A module declares its own in its manifest.
+        foreach (glob(self::projectPath('app/Modules') . '/*/module.json') ?: [] as $manifest) {
+            $registry->registerMany(json_decode((string) file_get_contents($manifest), true)['permissions'] ?? []);
+        }
+
         $used = $this->collectUsedPermissionStrings();
 
         // Sanity: the scanner actually found something.

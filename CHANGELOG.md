@@ -5,6 +5,13 @@ changelogs on the [marketplace](https://flute-cms.com/market).
 
 ## [Unreleased]
 
+## [2.1.4]
+
+### Fixed
+
+- A new site could not be installed from 2.1.2 or 2.1.3: the installer stopped at 14%, on preparing the database. Sites that were updated to these versions are not affected. An install that stopped there continues once the files are replaced.
+- A large private file, such as a match demo, no longer fails to download on hosting with PHP output buffering: it is sent in parts instead of being read into memory whole.
+
 ## [2.1.3]
 
 The stable release of 2.1.3. It includes everything from 2.1.3-beta.1 and 2.1.3-beta.2 listed below. Modules and themes made for 2.0 work with it as they are.

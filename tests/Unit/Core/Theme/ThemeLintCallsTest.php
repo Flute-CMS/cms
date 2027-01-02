@@ -49,7 +49,13 @@ final class ThemeLintCallsTest extends FluteTestCase
             "{{ ['Foo', 'bar']() }}" => 'dynamic calls',
             '{{ $obj->{"x"}() }}' => 'dynamic calls',
             '{{ (fn() => 1)() }}' => 'dynamic calls',
-            "{{ collect(['<?php' => public_path('x.php')])->each('file_put_contents') }}" => 'inline closure',
+            // With short tags on, PHP itself opens at the `<?` and the view is refused before its calls are read.
+            "{{ collect(['<?php' => public_path('x.php')])->each('file_put_contents') }}" => filter_var(
+                ini_get('short_open_tag'),
+                FILTER_VALIDATE_BOOL,
+            )
+                ? 'raw PHP'
+                : 'inline closure',
             "{{ collect([1])->sortBy(['a', 'b']) }}" => 'inline closure',
             '@php $c = collect([1]); @endphp {{ $c->map("system") }}' => 'inline closure',
             '{{ $items->each->delete() }}' => 'calls ->delete()',
